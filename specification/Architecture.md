@@ -4,7 +4,7 @@ Dec 24, 2026
 
 This document describes how the game is built: the engine setup, the modules and the signals between them, data formats, performance budgets, tests and the build. What the modules implement is in [Design.md](Design.md) and [UX.md](UX.md).
 
-Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](../concept/Poltva%20Dry%20Ford%20level%20specification.md).
+Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](concept/Poltva%20Dry%20Ford%20level%20specification.md) or was approved after it. Where they differ, this document wins.
 
 ## Environment
 
@@ -52,13 +52,13 @@ poltva/
 | Module | Kind, folder | Responsibility | Emits | Listens to |
 | --- | --- | --- | --- | --- |
 | WaterSystem | autoload, `autoload/` | Single source of truth for the water level and state | `water_state_changed`, `water_level_changed` | `stage_changed` |
-| NoiseBus | autoload, `autoload/` | Sound events with a radius | `noise_emitted` | none |
-| QuestState | autoload, `autoload/` | Stages, the choice, checkpoints, saving *(proposed)* | `stage_changed`, `bell_rang` | `water_state_changed` |
+| NoiseBus | autoload, `autoload/` | Sound events with a radius; masks them while the bell rings | `noise_emitted` | `bell_rang` |
+| QuestState | autoload, `autoload/` | Stages, the choice, checkpoints, known facts, the bell's timing, saving *(proposed)* | `stage_changed`, `bell_rang`, `fact_learned`, `checkpoint_reached` | `water_state_changed`, `player_failed` |
 | VoicePlayer | autoload, `autoload/` | Plays lines with subtitles | none | `bell_rang` |
 | LightGrid | `level/` | Lamp brightness driven by the water | none | `water_state_changed` |
-| CrowdDirector | `actors/` | Schedule and reactions of 30 residents | none | `water_state_changed`, `noise_emitted`, `bell_rang`, `stage_changed` |
+| CrowdDirector | `actors/` | Schedule and reactions of 30 residents | none | `water_state_changed`, `noise_emitted`, `bell_rang`, `stage_changed`, `weapon_drawn`, `fact_learned` |
 | EnemyAI | `actors/` | States idle, search, attack, retreat; navigation | none | `water_level_changed`, `noise_emitted`, `bell_rang` |
-| Player | `player/` | Movement, lamp, weapons, damp | none (noise goes through NoiseBus) | `water_level_changed` |
+| Player | `player/` | Movement, lamp, weapons, damp | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_level_changed`, `checkpoint_reached` |
 
 ## Signal contract
 
@@ -67,8 +67,14 @@ poltva/
 | `water_state_changed(state)` | WaterSystem | LightGrid, CrowdDirector, QuestState |
 | `water_level_changed(height)` | WaterSystem | Water shader, Player, EnemyAI |
 | `noise_emitted(position, radius, source)` | NoiseBus | EnemyAI, CrowdDirector |
-| `bell_rang(duration)` | QuestState | EnemyAI, CrowdDirector, VoicePlayer |
+| `bell_rang(duration)` | QuestState | NoiseBus, EnemyAI, CrowdDirector, VoicePlayer |
 | `stage_changed(stage)` | QuestState | WaterSystem, CrowdDirector |
+| `fact_learned(fact)` | QuestState | CrowdDirector |
+| `checkpoint_reached(stage)` | QuestState | Player |
+| `weapon_drawn(is_drawn)` | Player | CrowdDirector |
+| `player_failed(cause)` | Player | QuestState |
+
+While the bell rings, NoiseBus drops every sound event for the duration given in `bell_rang`. No other module implements the masking.
 
 Argument types *(proposed)*:
 
@@ -77,17 +83,18 @@ Argument types *(proposed)*:
 - `position`: `Vector3` in world space. `radius`: `float`, metres. `source`: `StringName`, such as `&"player_step"`.
 - `duration`: `float`, seconds.
 - `stage`: `int`, from 1 to 5.
+- `fact`: `StringName`. `is_drawn`: `bool`. `cause`: `StringName`, `&"hits"` or `&"drowned"`.
 
 Timing *(proposed)*: `water_state_changed` fires when a transition starts and carries the target state, so listeners have the full 40 seconds to react. `water_level_changed` fires on every physics tick while the height moves.
 
-Signals likely needed later *(proposed)*: `checkpoint_reached(stage)` and `choice_made(choice)` from QuestState.
+Signal likely needed later *(proposed)*: `choice_made(choice)` from QuestState.
 
 ## Water
 
 - The water is a plane with a shader, and WaterSystem sets its height. There is no fluid simulation.
 - WaterSystem moves the height between the levels in `balance.tres` over `water_transition_s`.
-- New states are requested by QuestState through `stage_changed` and by the gates in zone 6.
-- Player compares its camera height with the water height to run the air timer and to make the harpoon gun damp after a dunking.
+- New states are requested by QuestState through `stage_changed` and by the gates in zone 6 *(proposed)*.
+- Player compares its camera height with the water height to run the air timer and to make the harpoon gun damp after a dunking *(proposed)*.
 
 ## Light
 
@@ -145,7 +152,7 @@ Recordings are OGG Vorbis, mono, 48 kHz.
 
 ### Save file
 
-The game writes JSON to `user://save.json` at every checkpoint. The file holds the format version, stage, water state, equipment, lines heard and the player's choice. A corrupted file does not stop the game: it offers to restart the level.
+The game writes JSON to `user://save.json` at every checkpoint. The file holds the format version, stage, water state, equipment, whether the harpoon gun is damp, lines heard, facts known and the player's choice. A corrupted file does not stop the game: it offers to restart the level.
 
 Example *(proposed)*:
 
@@ -154,8 +161,9 @@ Example *(proposed)*:
   "version": 1,
   "stage": 3,
   "water": "drought",
-  "equipment": { "harpoons": 5, "wrench": true, "lamp_charge_s": 180.0 },
+  "equipment": { "harpoons": 5, "wrench": true, "lamp_charge_s": 180.0, "gun_damp": false, "matches": 4 },
   "lines_heard": ["teofila_bell_01"],
+  "facts_known": ["bell_rings_by_itself"],
   "choice": null
 }
 ```
@@ -194,7 +202,7 @@ A frame has 16.6 ms, and these limits leave about 3 ms spare.
 - One test checks that every zone has an exit in every water state. For each state it asks NavigationServer3D for a path from each zone's entry point to at least one exit marker *(proposed method)*.
 - One test checks `lines.json` against the recordings present.
 - One automated test passes through every stage without errors.
-- Stage 0 captures the scene from five fixed viewpoints. Headless mode does not render, so this runs in a normal window: the probe scene holds five `Marker3D` cameras, and a script saves a PNG from each *(proposed)*.
+- Phase 0 captures the scene from five fixed viewpoints. Headless mode does not render, so this runs in a normal window: the probe scene holds five `Marker3D` cameras, and a script saves a PNG from each *(proposed)*.
 
 ## Build
 

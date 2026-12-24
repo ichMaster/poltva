@@ -16,13 +16,19 @@ The design lives in `specification/`, in English. These five files are the maint
 | `Design.md` | Station, zones, water states, characters, story, mechanics, balance values |
 | `UX.md` | Player experience: pacing, onboarding, on-screen information, controls, voice and subtitles, menus |
 | `Architecture.md` | Engine setup, modules, signal contract, data formats, budgets, tests, build |
-| `Roadmap.md` | Development stages with exit criteria, status, definition of done, risks |
+| `Roadmap.md` | Development phases with acceptance criteria, status, definition of done, risks |
 
-- Items marked *(proposed)* were added beyond the original specification and await the owner's review. When the owner approves or changes one, update the text and remove the mark. Each document ends with its open questions.
-- `concept/` holds the original concept, which the five files were drawn from. It is kept for reference and is not updated:
-  - `concept/Poltva Dry Ford level specification.md` is the original combined specification in English.
-  - `concept/Полтва специфікація рівня «Сухий Брід».md` is its Ukrainian version, which is no longer maintained: do not update it or sync it with anything.
+- Items marked *(proposed)* await the owner's review. When the owner approves or changes one, update the text and remove the mark. Design.md, UX.md and Architecture.md end with open questions.
+- `specification/concept/` holds the original concept, which the five files were drawn from. It is kept for reference, is not updated, and gives way to the five files where they differ:
+  - `specification/concept/Poltva Dry Ford level specification.md` is the original combined specification in English.
+  - `specification/concept/Полтва специфікація рівня «Сухий Брід».md` is its Ukrainian version, which is no longer maintained: do not update it or sync it with anything.
 - When code and documents disagree, ask which one should change.
+
+## Working by phases
+
+Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill (`/run-phase 0`). It commits on its own and pushes only after the owner says the phase is validated. It splits the work among as many parallel agents as the files allow. Each phase leaves `phases/phase-N/plan.md` and `decisions.md` in English and `phases/phase-N/validation.md` in Ukrainian. The validation files are the one exception to English documents.
+
+"Phase" means a step of development, 0 to 5. "Stage" means a part of the story, 1 to 5.
 
 ## Toolchain
 
@@ -51,4 +57,4 @@ Details are in `specification/Architecture.md` and `specification/Design.md`.
 - Gameplay numbers come from `data/balance.tres` and lines from `data/lines.json`; code holds no tuning literals.
 - Models are rebuilt from their Blender scripts; exported glTF is never edited by hand.
 - Every fight can be avoided, and a water change never traps the player without an exit.
-- Code stays within the frame budget in Architecture.md. Stage 0 of the Roadmap must pass before later stages start.
+- Code stays within the frame budget in Architecture.md. Phase 0 of the Roadmap must pass before later phases start.

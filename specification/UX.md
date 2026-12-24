@@ -4,7 +4,7 @@ Dec 24, 2026
 
 This document describes Dry Ford from the player's side: what they should feel at each point, how the game tells them what they need to know, and how they control it. The content itself (zones, story, numbers) is in [Design.md](Design.md).
 
-Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](../concept/Poltva%20Dry%20Ford%20level%20specification.md).
+Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](concept/Poltva%20Dry%20Ford%20level%20specification.md) or was approved after it. Where they differ, this document wins.
 
 ## Experience goals
 
@@ -12,7 +12,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 2. The player learns by looking and listening, not by reading instructions *(proposed)*.
 3. The player always knows what the water is doing and has time to react to it: a transition takes 40 seconds.
 4. The player can finish the level without killing anyone, and the game never forces a fight.
-5. The player sees the station react to what they do.
+5. The player sees the station react to what they do *(proposed)*.
 
 ## Emotional arc
 
@@ -21,7 +21,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light and the guard's question |
 | 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
 | 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies on their own lamp |
-| 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the wall |
+| 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the dam |
 | 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the gates |
 
 ## Arrival as the tutorial
@@ -87,16 +87,24 @@ All keys can be remapped in the settings.
 - A subtitle starts with the speaker's name *(proposed)*.
 - Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement *(proposed)*.
 
+## Moving past feelers
+
+- Ostap's bell rings at a fixed interval in stages 3 and 4. The player hears the rhythm before meeting the first feeler and can time a move to it.
+- Pools and dry ground look and sound different, so the player can see where feelers can reach *(proposed)*.
+
 ## Failure and checkpoints
 
 - After three hits or 20 seconds under water the player returns to the last checkpoint.
+- Each checkpoint restores all hits. There is no other healing.
 - Checkpoints sit at the boundaries of the five story stages, and the game saves at each one.
 - On failure the screen fades out and back in at the checkpoint, with no menu in between *(proposed)*.
 - A corrupted save does not stop the game: it offers to restart the level.
 
 ## The choice and the ending
 
-- The player rings the bell to tell the truth, or silently closes the gates. Both are physical actions with no confirmation dialog *(proposed)*.
+- The player rings the bell to tell the truth, or silently closes the gates. There is time for only one.
+- Before the dam cracks, Ostap says plainly that one excludes the other and what each will cost, so the player chooses knowingly *(proposed)*.
+- Both are physical actions with no confirmation dialog *(proposed)*.
 - The consequences of the choice are visible in the hall.
 - The final shot shows the wall with the children's marks and a new water line on it.
 - Credits follow the final shot, then the main menu *(proposed)*.

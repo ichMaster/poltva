@@ -4,7 +4,7 @@ Dec 24, 2026
 
 This document describes the level: the place, its zones, the people in it, the story and the mechanics. How the player perceives and controls all this is in [UX.md](UX.md). How it is built is in [Architecture.md](Architecture.md). Why it exists is in [Vision.md](Vision.md).
 
-Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](../concept/Poltva%20Dry%20Ford%20level%20specification.md).
+Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](concept/Poltva%20Dry%20Ford%20level%20specification.md) or was approved after it. Where they differ, this document wins.
 
 ## The station
 
@@ -32,10 +32,10 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | --- | --- | --- | --- |
 | 1. Entrance tunnel | 60 × 4 | Darkness, water marks on the wall | Teaches movement, light and listening |
 | 2. Guard footbridge | 10 × 6 | Gate, guard, lantern | First conversation and a test of attention |
-| 3. Main hall | 45 × 18 | Canal, three tiers, market | Trade, rumours, quests |
+| 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
-| 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages | Stealth and the first fight |
-| 6. Sluice hall | 25 × 20 | Three gates, the keeper's hideout | Water control, main fight |
+| 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools | Stealth and the first fight |
+| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the keeper's hideout, a stove, stairs to zone 7 | Water control, main fight |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
 The route through the zones:
@@ -43,8 +43,17 @@ The route through the zones:
 ```
 1 Entrance tunnel → 2 Guard footbridge → 3 Main hall ↔ 4 Bell room
 3 Main hall → canal bed (drought only) → 5 Walled-up passage → 6 Sluice hall
-6 Sluice hall → 7 Upper walkway → 3 Main hall
+6 Sluice hall → stairs (always open) → 7 Upper walkway → 3 Main hall
 ```
+
+### Walls, doors and exits
+
+- **The brickwork in zone 5** is thin and fresh. Hnat's Masons put it up to hide the passage to the sluice. It holds no water, and the player gets through a gap in it.
+- **The Masons' dam** stands in the channel beyond the sluice hall and holds back the water. It causes the drought: the canal below it runs shallow while the pressure behind it grows. This is what breaks in stage 5.
+- **The stairs from zone 6 to zone 7** are open in every water state, so the sluice hall always has an exit.
+- **The door from zone 7 to the hall** opens only from the walkway side. The player cannot use it to skip zone 5, and once opened it stays open.
+- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level *(proposed)*.
+- **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock *(proposed)*.
 
 ## Water states
 
@@ -54,15 +63,15 @@ The water has three states, and each one changes the available routes. The state
 | --- | --- | --- | --- | --- |
 | Drought | −1.5 m | Canal bed, entrance to zone 5 | Boat | Barely glowing |
 | Working | 0 m | Market, boat, all tiers | Canal bed | Normal |
-| Surge | +2.5 m | Upper walkway | Footbridge, lowest tier | Bright, then fails |
+| Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5 | Bright, then fails |
 
 ## Characters
 
 | Character | Who they are | What they want | What they hide |
 | --- | --- | --- | --- |
 | Myroslava | The heroine, a storm-drain walker | To find the source of the strange surges | She fears deep water |
-| Teofila | Old bell-ringer, a Counter | To preserve the surge ledger | She is going deaf and carries food behind the wall |
-| Hnat Tseholka | Head of the Masons | To wall up the canal | He knows the wall will not hold |
+| Teofila | Old bell-ringer, a Counter | To preserve the surge ledger | She is going deaf and carries food to Ostap |
+| Hnat Tseholka | Head of the Masons | To wall up the canal | He knows the dam will not hold |
 | Yurchyk | A boy who sells maps | To earn a place higher up | Half his maps are out of date |
 | Ostap | The sluice keeper | To warn people | He is alive, though recorded as "taken by the water" |
 
@@ -83,19 +92,24 @@ The player finds out who rings the bell at night and decides whether the communi
 | 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard. |
 | 2. Station | 5 | Working | She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim and the canal bed is exposed. Behind the fish cages the player finds fresh brickwork and a passage. |
-| 4. Sluice | 4 | Drought *(proposed)* | Ostap lives behind the wall. He pulls the bell cable because the pressure is growing and the wall will soon fall. Hnat walled up the passage to hide this. |
-| 5. Great surge | 3 | Surge | The wall cracks. The player switches the gates and returns to the hall by the upper walkway. |
+| 4. Sluice | 4 | Drought *(proposed)* | Ostap lives in the sluice hall, beyond the brickwork. He pulls the bell cable because the pressure is growing and the Masons' dam will soon fall. Hnat walled up the passage to hide this. |
+| 5. Great surge | 3 | Surge | The dam cracks. The player rings the bell or closes the gates, then returns to the hall by the upper walkway. |
 
 The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five stages.
 
 ### The choice
 
-Before the finale the player can ring the bell and tell the truth, or silently close the gates. Both actions happen in the sluice hall, where the bell cable that Ostap pulls and the three gates are *(proposed)*.
+When the dam cracks, the player can ring the bell and tell the truth, or silently close the gates. The bell cable and the gate controls are both in the sluice hall, and there is time for only one of them:
+
+- **Ringing the bell** takes the time in which the gates could still move. The pressure jams them open, and the full surge reaches the hall.
+- **Closing the gates** holds back most of the surge, but the water turned away from the hall floods the gate channel and cuts Ostap off. The bell cable goes under with it.
+
+The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. The player can therefore always leave, while Ostap can leave only if the gates stay open *(proposed)*.
 
 | Ending | What happens | What the hall shows afterwards *(proposed)* |
 | --- | --- | --- |
 | Truth | People manage to climb up, but the lowest tier is lost and the community removes Hnat. | The lowest tier's chains hang empty, and its residents crowd the middle tier. |
-| Silence | The tier survives, but Ostap is left behind the water and Hnat keeps his power. | The hall looks as before. Teofila no longer carries food behind the wall. |
+| Silence | The tier survives, but Ostap is left behind the water and Hnat keeps his power. | The hall looks as before. Teofila no longer carries food to the sluice. |
 
 The final shot shows the wall with the children's marks and a new water line on it.
 
@@ -106,7 +120,8 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 - **Water.** The state changes with the story and through the gates in zone 6. A transition takes 40 seconds.
 - **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state.
 - **Sound.** A footstep is heard at 4 metres, running at 10 and moving through water at 14. The bell drowns out everything for 6 seconds.
-- **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove.
+- **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound.
+- **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove. There are two stoves: one in the main hall and one in Ostap's hideout.
 
 ### Weapons
 
@@ -119,6 +134,10 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 | --- | --- | --- | --- |
 | Feeler, a blind creature with long whiskers | 4 | By sound and ripples | Loses the trail when the bell rings |
 | Mason guard | 3 | By light and movement | Retreats once wounded |
+
+Feelers never leave the water. In the drought they keep to the deep pools left in zone 5, so the dry stretches between the pools are safe.
+
+A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
 Each enemy moves through four behaviour states:
 
@@ -134,11 +153,16 @@ Each enemy moves through four behaviour states:
 
 ### Failure
 
-The player survives three hits or 20 seconds under water, then returns to the last checkpoint.
+The player survives three hits or 20 seconds under water, then returns to the last checkpoint. Reaching a checkpoint or returning to one restores all hits; there is no other healing.
 
 ### Trade
 
-The station has a market, and the currency is dry matches in sealed tubes. Yurchyk sells maps, and an out-of-date map shows a route that the current water state has closed *(proposed)*. The rest of the goods are not decided yet (see open questions).
+The currency is dry matches in sealed tubes, which the player finds on the level *(proposed)*. Trade in this version is limited to two goods:
+
+- **Yurchyk's maps.** An out-of-date map shows a route that the current water state has closed *(proposed)*.
+- **An oiled rag** from a market stall, which dries the harpoon gun once without a stove *(proposed)*.
+
+The other market stalls are scenery.
 
 ## Voice-over content
 
@@ -161,10 +185,13 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `run_noise_radius_m` | 10 | How far running is heard |
 | `wade_noise_radius_m` | 14 | How far moving through water is heard |
 | `bell_mask_s` | 6 | How long the bell drowns out all other sound |
+| `bell_interval_s` | 90 *(proposed)* | Time between Ostap's rings in stages 3 and 4 |
 | `damp_misfire_chance` | 0.25 | Misfire chance of a wet harpoon gun |
 | `harpoon_capacity` | 1 | Shots per load |
 | `harpoon_reload_s` | 3 | Reload time |
-| `player_max_hits` | 3 | Hits the player survives |
+| `player_max_hits` | 3 | The hit that sends the player back to the checkpoint |
+| `guard_hits_to_retreat` | 1 | Hits after which a guard retreats |
+| `feeler_hits_to_die` | 2 | Hits that kill a feeler |
 | `air_s` | 20 | Time the player survives under water |
 | `enemy_sense_hz` | 10 | Sense checks per second |
 | `enemy_search_s` | 12 | Search duration |
@@ -175,7 +202,6 @@ The number of harpoons, feelers and guards is set by placing them in the level s
 
 ## Open questions
 
-1. What the player buys and sells besides maps, and how they get matches.
-2. How many hits each enemy takes, and how much a feeler's and a guard's hit costs the player.
-3. How fast the crank recharges the lamp.
-4. Whether the guard on the footbridge belongs to the Masons.
+1. How many matches the level holds, and what the two goods cost.
+2. How fast the crank recharges the lamp.
+3. Whether the guard on the footbridge belongs to the Masons.

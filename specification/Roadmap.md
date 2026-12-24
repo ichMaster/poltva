@@ -2,13 +2,15 @@
 
 Dec 24, 2026
 
-This document sets the order of work on Dry Ford and says when the level is done. Each stage ends with a build that can be launched and played through. The content of each stage is described in [Design.md](Design.md), [UX.md](UX.md) and [Architecture.md](Architecture.md).
+This document sets the order of work on Dry Ford and says when each phase and the whole level are done. Each phase ends with a build that can be launched and played through. The content of each phase is described in [Design.md](Design.md), [UX.md](UX.md) and [Architecture.md](Architecture.md).
 
-Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](../concept/Poltva%20Dry%20Ford%20level%20specification.md).
+A **phase** is a step of development, from 0 to 5. A **stage** is a part of the story, from 1 to 5, as in `stage_changed(stage)`.
+
+Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](concept/Poltva%20Dry%20Ford%20level%20specification.md) or was approved after it. Where they differ, this document wins.
 
 ## Status
 
-| Stage | Status |
+| Phase | Status |
 | --- | --- |
 | 0. Technical probe | Not started |
 | 1. Grey box | Not started |
@@ -17,95 +19,270 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 4. Story | Not started |
 | 5. Atmosphere | Not started |
 
-## Before Stage 0 *(proposed)*
+A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated.
 
-- Install Blender on the development machine; it is not there yet.
-- Choose the test framework.
-- Create `project.godot` with strict typing and a macOS export preset.
+## How a phase is described
 
-## Stage 0: technical probe
+Each phase has a goal, a scope in one line, a list of what gets built with links to the sections that describe it, a list of what is left for later, the questions to settle before starting, and its acceptance criteria. The linked sections hold the details and numbers. The division of work between phases below the scope line is *(proposed)*.
 
-**Goal.** Prove that Godot on a MacBook M1 gives the speed and the mood the level needs.
+## How acceptance criteria work
 
-**Scope.** One hall with water, six shadow-casting lamps and 30 moving figures.
+Every criterion has an identifier, a result that can be observed or measured, and a way to check it. The last column says who checks it:
 
-**Exit criteria.**
+- **Test:** an automated test in `tests/` passes or fails.
+- **Agent:** Claude Code runs the check and records the evidence: a measurement, a log or a screenshot.
+- **Owner:** a person judges it, because it depends on feel, mood or language.
 
-- The scene runs at 60 frames per second on a MacBook M1.
-- The agent captures the scene from five fixed viewpoints, compares the shots with the station description in [Design.md](Design.md#the-station) and fixes the differences.
+A phase is ready for validation when all its Test and Agent criteria pass. It is Validated when the owner accepts it, including the Owner criteria.
 
-**Gate.** If the probe misses the required speed or mood, the engine choice is reviewed before any later stage starts.
+The criteria restate numbers from [Design.md](Design.md) and [Architecture.md](Architecture.md). If a number changes there, it changes here in the same commit. Thresholds that appear only in this document are *(proposed)*.
 
-**Contents** *(proposed)*: WaterSystem with three states and the water shader, the hall built by a Blender script, LightGrid with the six-shadow limit, simple moving figures that simplify beyond 20 metres, frame time measured against each line of the budget, the viewpoint capture script.
+**How frame time is measured** *(proposed)*. A release build at 1920 × 1080 with vertical sync off, for 60 seconds after a 5-second warm-up. "Holds 60 fps" means the 99th percentile of frame time is at most 16.6 ms. The target is a MacBook M1. The development machine is an M1 Pro, whose GPU is roughly twice as fast, so on it graphics must stay within 4.5 ms instead of 9 ms. CPU limits stay the same. A result from the M1 Pro is always reported as such.
 
-## Stage 1: grey box
+### Criteria common to every phase
+
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| C-1 | The `.app` exports without errors, launches and shows everything in the phase's scope | Export, launch, go through the scope | Agent |
+| C-2 | All tests pass, including those of earlier phases | Full headless run with exit code 0 | Test |
+| C-3 | A 5-minute run writes no errors to the log, and scripts have no untyped declarations | Log of the run, project warnings set to Error | Agent |
+| C-4 | Code review is done, and no confirmed correctness finding is left unfixed | Review report in the phase's decisions file | Agent |
+| C-5 | Code holds no gameplay numbers; they come from `balance.tres` | Code review | Agent |
+| C-6 | The documents describe what was built | Compare the changed behaviour with `specification/` | Agent |
+
+## Phase 0: technical probe
+
+**Goal.** Prove that Godot gives the speed and the mood the level needs.
+
+**Scope.** One hall with water, six shadow-casting lamps and 30 moving figures. It includes the project setup: `project.godot` with strict typing, the test framework and the macOS export preset *(proposed)*.
+
+**What gets built.**
+
+- **Project setup.** `project.godot` with the Forward+ renderer and strict typing, the folders from [Project structure](Architecture.md#project-structure), the test framework with a first passing test, the macOS export preset and `.gitignore`. The exact commands go into `CLAUDE.md`.
+- **Balance file.** `data/balance.gd` and `data/balance.tres` with every field from [Balance values](Design.md#balance-values), including those that later phases use.
+- **WaterSystem.** Three states, 40-second transitions and both water signals, as described in [Water](Architecture.md#water) and the [Signal contract](Architecture.md#signal-contract). Heights come from [Water states](Design.md#water-states).
+- **Water surface.** A plane with the first version of the water shader: greenish, reflecting the lamps, moving with the level.
+- **The hall.** Built by a Blender script through the [Asset pipeline](Architecture.md#asset-pipeline): brick vault, canal, three tiers of decking on chains, curtains and laundry, following [The station](Design.md#the-station). This is the hall's first look, not its final version.
+- **LightGrid.** Six shadow-casting lamps and further shadowless ones, with brightness that follows the water, as in [Light](Architecture.md#light).
+- **Moving figures.** 30 simple figures that walk along the tiers and turn into silhouettes beyond 20 metres, as in [Crowd](Architecture.md#crowd). They have no schedule or reactions.
+- **Measuring tools.** A frame-time recorder that reports each line of the [Performance budget](Architecture.md#performance-budget), and the script that saves shots from five fixed viewpoints, described in [Tests](Architecture.md#tests).
+
+**Not in this phase.** Player control, sound, enemies and any zone other than the hall. The camera moves only between the five viewpoints and in a simple free flight for looking around.
+
+**Settle before starting.** Installing Blender and the Godot export templates if they are missing; the test framework; whether the player's lamp counts toward the six shadow-casting lights.
+
+**Acceptance criteria.**
+
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 0.1 | The scene holds a hall of 45 × 18 m with a 14 m vault, water, six shadow-casting lamps and 30 moving figures | Count nodes and measure bounds | Test |
+| 0.2 | The scene holds 60 fps | Frame-time measurement as defined above | Agent |
+| 0.3 | Average cost per frame: figures up to 2.5 ms, physics and navigation up to 1.5 ms, other logic up to 0.6 ms | Profiler measurement in the same run | Agent |
+| 0.4 | Water reaches −1.5 m, 0 m and +2.5 m within 0.01 m, and each transition takes 40 s within 0.5 s | Drive WaterSystem through all states | Test |
+| 0.5 | Memory stays within 2 GB and the scene loads within 10 s | Measure in the release build | Agent |
+| 0.6 | The hall model is rebuilt from its Blender script with one command, and the scene still loads | Delete the glTF, rebuild, run the tests | Agent |
+| 0.7 | Shots from five fixed viewpoints match the station description: brick vault, canal, three tiers on chains, curtains, yellow light on dark brick | Compare each shot with [Design.md](Design.md#the-station) point by point and list what differs | Agent |
+| 0.8 | The mood is right | Look at the five shots and the running scene | Owner |
+
+**Gate.** If 0.2, 0.3 or 0.8 fails, the engine choice is reviewed before any later phase starts.
+
+## Phase 1: grey box
+
+**Goal.** Prove that the layout and the water routes work before anything is built on them.
 
 **Scope.** Seven zones of simple blocks, the heroine's movement and three water states.
 
-**Exit criteria** *(proposed)*:
+**What gets built.**
 
-- The whole loop of zones can be walked.
-- A navigation mesh is baked for each water state.
-- The test that every zone has an exit in every water state passes.
-- A debug key switches the water state.
+- **Seven zone scenes** from simple blocks, with sizes and contents from [Level layout](Design.md#level-layout). The hall from Phase 0 is fitted into the layout.
+- **Connections between zones.** The gap in the brickwork, the stairs that are always open, the one-way door to the hall and the rungs at both ends of zone 5, all from [Walls, doors and exits](Design.md#walls-doors-and-exits).
+- **Water routes.** The canal bed, the boat, the footbridge and the lowest tier open and close as the [Water states](Design.md#water-states) table says, and the lowest tier can be winched up.
+- **Player.** First-person walking, running, crouching, looking and interacting with the keys from [Controls](UX.md#controls), plus wading, swimming and climbing rungs.
+- **Navigation.** One baked navigation mesh per water state and the switch between them, as in [Enemy AI](Architecture.md#enemy-ai).
+- **Gates.** Three gates in zone 6 that request a water state from WaterSystem. The choice they serve comes in Phase 4.
+- **Scripted walker.** A test helper that walks the player along a route. Later phases use it for sneaking and for full playthroughs.
+- **Debug key** that switches the water state.
 
-## Stage 2: danger
+**Not in this phase.** Enemies, residents, weapons, conversations and final materials.
 
-**Scope.** Lamp, sound, harpoon gun, feelers and guards.
+**Settle before starting.** When characters switch to the next navigation mesh during a transition.
 
-**Exit criteria** *(proposed)*:
+**Acceptance criteria.**
 
-- NoiseBus emits sound events with radii from `balance.tres`.
-- EnemyAI runs all four states for both enemy types.
-- Damp and misfire work.
-- Failure returns the player to the last checkpoint.
-- Every fight in the grey box can be avoided.
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 1.1 | Seven zones exist as separate scenes, each within 5% of its size in Design.md | Measure bounds | Test |
+| 1.2 | The loop 1 → 2 → 3 → 4 → 3 → 5 → 6 → 7 → 3 can be walked in drought | A scripted walker reaches each zone in order | Test |
+| 1.3 | Every zone has an exit in every water state, and 6 → 7 → 3 works in all three | Path query for each zone and state | Test |
+| 1.4 | From any point in zone 5 the player reaches a floor above the surge level within the 40 s of a transition | Scripted walker from the farthest points | Test |
+| 1.5 | Every "Open" and "Closed" entry of the water states table holds | One check per table entry | Test |
+| 1.6 | The door from zone 7 to the hall cannot be opened from the hall | Try it from both sides | Test |
+| 1.7 | Each water state has its own baked navigation mesh, and the active one follows the state | Compare the active mesh after each transition | Test |
+| 1.8 | Walking, running, crouching and looking work with the keys in UX.md, and a debug key switches the water state | Simulated input | Test |
+| 1.9 | The route can be found without explanation, and movement feels right | Walk the loop | Owner |
 
-## Stage 3: station life
+## Phase 2: danger
+
+**Goal.** Prove that sneaking, listening and fighting work, and that fighting is optional.
+
+**Scope.** Lamp, sound, harpoon gun, wrench, feelers and guards.
+
+**What gets built.**
+
+- **Player's lamp.** Charge, dimming and the hand crank, from [Mechanics](Design.md#mechanics).
+- **NoiseBus.** Sound events with a radius, and masking while the bell rings, as in the [Signal contract](Architecture.md#signal-contract). The player's steps, running, wading and cranking go through it.
+- **Bell rhythm.** Ostap's rings at a fixed interval, so the player can move under them, as in [Moving past feelers](UX.md#moving-past-feelers). QuestState appears here in its first form: it sends `bell_rang` and keeps the last checkpoint in memory.
+- **Weapons.** The harpoon gun with reload, pickups, damp and misfire, and the wrench for close combat, from [Weapons](Design.md#weapons). Two stoves dry the gun.
+- **Feelers and guards.** Four feelers in the pools of zone 5 and in zone 6, and three Mason guards, with the senses, states and hit counts from [Enemies](Design.md#enemies) and [Enemy AI](Architecture.md#enemy-ai).
+- **Failure.** Three hits or 20 seconds under water, the return to the checkpoint and the restored hits, from [Failure](Design.md#failure) and [Failure and checkpoints](UX.md#failure-and-checkpoints).
+- **Feedback without a HUD.** Lamp flicker, the visible harpoon, dripping water, darkened screen edge, muffled sound and footsteps by surface, from [Information without a HUD](UX.md#information-without-a-hud-proposed).
+- **Weapon rule in the station.** Weapons do not fire in zones 2, 3 and 4, from [Combat rules](Design.md#combat-rules).
+
+**Not in this phase.** Residents' reactions to weapons, saving to a file and final enemy models. Enemies use simple shapes.
+
+**Settle before starting.** How fast the crank recharges the lamp; the interval between Ostap's rings.
+
+**Acceptance criteria.**
+
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 2.1 | A full lamp lasts 240 s within 1 s, and the crank recharges it at the rate in `balance.tres` | Timed run | Test |
+| 2.2 | Enemies hear a step at 4 m, cranking at 8 m, running at 10 m and wading at 14 m | An enemy 0.5 m inside each radius reacts, one 0.5 m outside does not | Test |
+| 2.3 | For 6 s after a ring no noise reaches enemies, and Ostap rings at the set interval | Emit noise during and after a ring | Test |
+| 2.4 | Both enemy types go through idle, search, attack and retreat; search lasts 12 s, and an attack ends 5 s after contact is lost | Drive each transition | Test |
+| 2.5 | A guard retreats after one hit, a feeler dies after two, and feelers never leave the water | Scripted hits and a 5-minute patrol | Test |
+| 2.6 | The harpoon gun holds one shot and reloads in 3 s; the level holds 8 harpoons | Timed run, count of pickups | Test |
+| 2.7 | A damp gun misfires in 25% of shots within 3 points, and each of the two stoves dries it | 2,000 shots with a fixed random seed | Test |
+| 2.8 | The third hit or 20 s under water returns the player to the last checkpoint with all hits restored | Scripted failure of both kinds | Test |
+| 2.9 | Weapons do not fire in the station | Press fire in zones 2, 3 and 4 | Test |
+| 2.10 | Zones 5 and 6 can be passed without any enemy attacking and without a shot | Scripted route | Test |
+| 2.11 | Sneaking is tense but fair, and moving under the bell can be learned without a hint | Play zones 5 and 6 | Owner |
+
+## Phase 3: station life
+
+**Goal.** Make the station feel inhabited.
 
 **Scope.** Residents, schedule, conversations with draft voice-over, trade.
 
-**Exit criteria** *(proposed)*:
+**What gets built.**
 
-- 30 residents follow the schedule and react to the weapon, the bell and alarms.
-- Crowd and enemies together stay within 2.5 ms per frame.
-- VoicePlayer shows subtitles and falls back to text when a recording is missing.
-- The test of `lines.json` against the recordings passes on the draft recordings.
+- **30 residents** with homes on the three tiers and the 8-minute schedule from [Residents](Design.md#residents). They replace the moving figures of Phase 0.
+- **CrowdDirector.** The schedule, the reactions to a drawn weapon, the bell and an alarm, the climb to the upper tiers and help for those who fall behind, as in [How the station reacts](UX.md#how-the-station-reacts) and [Crowd](Architecture.md#crowd).
+- **Named characters in place.** Teofila, Hnat, Yurchyk, Ostap and the footbridge guard, from [Characters](Design.md#characters).
+- **Conversations.** They play in the world without pausing the game, with short answers where one is needed, as in [Interaction and conversation](UX.md#interaction-and-conversation-proposed).
+- **The guard's question** and the water marks on the tunnel wall, from [Arrival as the tutorial](UX.md#arrival-as-the-tutorial).
+- **Text of the lines in Ukrainian.** `data/lines.json` in the format from [lines.json](Architecture.md#linesjson): first versions of the conversations and all 20 rumours with their conditions, from [Voice-over content](Design.md#voice-over-content).
+- **VoicePlayer** with draft recordings, subtitles, pauses for the bell and the text-only fallback, as in [VoicePlayer](Architecture.md#voiceplayer) and [Voice and subtitles](UX.md#voice-and-subtitles).
+- **Known facts.** QuestState remembers what the player has learned and tells the crowd through `fact_learned`.
+- **Trade.** Matches, Yurchyk's maps and the oiled rag, from [Trade](Design.md#trade).
 
-## Stage 4: story
+**Not in this phase.** The order of story stages, the choice, the endings and final recordings.
 
-**Scope.** Five stages, the choice and two endings.
+**Settle before starting.** Where the draft voices come from; how many matches the level holds and what the two goods cost; whether the footbridge guard is a Mason; the language of subtitles.
 
-**Exit criteria** *(proposed)*:
+**Acceptance criteria.**
 
-- QuestState drives the water through the five stages.
-- The game saves at checkpoints and handles a corrupted save.
-- Both endings are reachable, and their consequences are visible in the hall.
-- The automated test passes through every stage without errors.
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 3.1 | All 30 residents work, eat, trade and sleep within one cycle of 480 s | Accelerated run of a full cycle | Test |
+| 3.2 | When a weapon is drawn, residents nearby fall silent and back away; when the bell rings, they look at the water | Trigger each and check their state within 2 s | Test |
+| 3.3 | In an alarm every resident is above the water by the end of the 40 s transition | Run the surge | Test |
+| 3.4 | Crowd and enemies together take up to 2.5 ms per frame on average, with 30 residents in the hall | Profiler measurement | Agent |
+| 3.5 | Beyond 20 m residents are silhouettes with simplified animation | Check the detail level at 19 m and 21 m | Test |
+| 3.6 | There are 20 rumours; each can be heard, and none plays when its conditions are not met | Go through the combinations of water state and known facts | Test |
+| 3.7 | Two story lines never overlap, a missing recording leaves the subtitle, and residents' lines pause for the bell and resume | Drive VoicePlayer through each case | Test |
+| 3.8 | Every line in `lines.json` has all fields and an existing draft recording: OGG Vorbis, mono, 48 kHz | Compare the file with the recordings | Test |
+| 3.9 | The right water mark gets the player past the guard, and a wrong one sends them back without failure | Give both answers | Test |
+| 3.10 | Both goods can be bought for matches, and nothing can be bought without enough of them | Scripted purchases | Test |
+| 3.11 | The station feels alive, and the Ukrainian lines sound natural | Spend one cycle in the hall | Owner |
 
-## Stage 5: atmosphere
+## Phase 4: story
+
+**Goal.** Make the level playable from the first minute to either ending.
+
+**Scope.** Five stages, the choice and two endings. It also includes saving, menus and settings *(proposed)*.
+
+**What gets built.**
+
+- **QuestState in full.** The five stages, their start and end conditions and the water state of each, from [Story and walkthrough](Design.md#story-and-walkthrough).
+- **Stage events.** The bell that rings by itself, the requests of Teofila and Hnat, the drought, the meeting with Ostap and the cracking dam.
+- **The choice.** The bell cable and the gates, each ruling out the other, with Ostap's warning beforehand, from [The choice](Design.md#the-choice) and [The choice and the ending](UX.md#the-choice-and-the-ending).
+- **Two endings.** Their consequences in the hall and the final shot of the wall with the children's marks.
+- **Saving.** A file at every checkpoint, loading, and the offer to restart when the file is broken, from [Save file](Architecture.md#save-file).
+- **Menus and settings.** Main menu, pause menu, key remapping, sound, subtitles and display, from [Menus and settings](UX.md#menus-and-settings).
+- **Remaining lines.** The text and draft recordings of the conversations that belong to story events.
+- **Automated playthrough.** The scripted walker finishes the level once per ending, and once without a kill.
+- **Pacing.** Stage lengths are adjusted toward the minutes in the [Emotional arc](UX.md#emotional-arc).
+
+**Not in this phase.** Final materials, light, sound and voices.
+
+**Settle before starting.** The set of menus and settings; whether there is a journal; gamepad support.
+
+**Acceptance criteria.**
+
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 4.1 | The five stages run in order, each with the water state from the walkthrough table | Automated playthrough | Test |
+| 4.2 | Both endings can be reached, and choosing one makes the other impossible | One automated playthrough per ending, trying the other action after the choice | Test |
+| 4.3 | The hall shows the consequences from the endings table | Check the objects, take a shot of each ending | Agent |
+| 4.4 | The level can be completed without a kill | Automated playthrough with no attacks | Test |
+| 4.5 | A save at each checkpoint restores every field listed in Architecture.md | Save, load, compare | Test |
+| 4.6 | A cut-off file, invalid JSON and an unknown version each lead to the offer to restart the level | Load the three broken files | Test |
+| 4.7 | Every key can be remapped, subtitles can be turned off, and both settings survive a restart | Change, restart, compare | Test |
+| 4.8 | One playthrough takes the owner 15–20 minutes, and the story and the price of each choice are clear | Play the level to the end | Owner |
+
+## Phase 5: atmosphere
+
+**Goal.** Bring the level to its final look and sound.
 
 **Scope.** Materials, light, sound, final voice-over, optimisation.
 
-**Exit criteria.** Every condition of the definition of done below is met.
+**What gets built.**
+
+- **Final models and materials** for all seven zones, residents, named characters, enemies and weapons, through the [Asset pipeline](Architecture.md#asset-pipeline). The look follows [The station](Design.md#the-station) and the palette in [Vision.md](Vision.md#pillars). It includes the wet-brick shader and the final water shader.
+- **Final light.** Lamps of every zone in every water state, including the surge in which they burn bright and then fail, within the limit of six shadows from [Light](Architecture.md#light).
+- **Final sound.** Water, dripping, boards, the crowd, the bell, weapons and enemies, and the reverb of each zone.
+- **Final voice-over.** Recordings of five character voices and four resident voices replace the drafts, from [Voice-over content](Design.md#voice-over-content).
+- **Sound captions** for important sounds, from [Voice and subtitles](UX.md#voice-and-subtitles).
+- **Optimisation** until every zone fits the [Performance budget](Architecture.md#performance-budget) on a MacBook M1.
+- **Release build.** The signed `.app`, from [Build](Architecture.md#build).
+- **Trial with new players** and the fixes that follow from it.
+
+**Not in this phase.** New mechanics, zones, characters or story events.
+
+**Settle before starting.** Who records the final voices; whether there is music; access to a MacBook M1 for the final measurement.
+
+**Acceptance criteria.**
+
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 5.1 | No grey-box material is left in any zone | Scan the materials of all scenes | Test |
+| 5.2 | Every line has a final recording and a subtitle | Compare `lines.json` with the recordings | Test |
+| 5.3 | Each final recording says exactly what its subtitle says | Listen with subtitles on | Owner |
+| 5.4 | The level holds 60 fps on a MacBook M1 in every zone, with 30 residents in the hall and during the surge | Frame-time measurement per zone | Agent |
+| 5.5 | Station lamps barely glow in drought, are normal in the working state, and in the surge burn bright and then fail | Read lamp brightness in each state | Test |
+| 5.6 | Voices echo more in the hall than in the passages | Compare the reverb of the zones, then listen | Agent |
+| 5.7 | Shots from the five viewpoints match the station description | Same comparison as 0.7 | Agent |
+| 5.8 | Three people who have not seen the level finish it in 15–20 minutes without help | Watch them play | Owner |
 
 ## Definition of done
 
-The level is done when every condition is met:
+The level is done when every condition is met. The criteria that prove each one are in brackets.
 
-- [ ] A new player finishes the level in 15–20 minutes without outside help.
-- [ ] Both endings are reachable, and their consequences are visible in the hall.
-- [ ] The level can be completed without a single kill.
-- [ ] A water change never traps the player without an exit.
-- [ ] The frame rate stays at 60 or above with 30 residents in the hall.
-- [ ] An automated test passes through every stage without errors.
-- [ ] Every line has a recording and a subtitle that match.
+- [ ] A new player finishes the level in 15–20 minutes without outside help (5.8).
+- [ ] Both endings are reachable, and their consequences are visible in the hall (4.2, 4.3).
+- [ ] The level can be completed without a single kill (4.4).
+- [ ] A water change never traps the player without an exit (1.3, 1.4).
+- [ ] The frame rate stays at 60 or above with 30 residents in the hall (5.4).
+- [ ] An automated test passes through every stage without errors (4.1).
+- [ ] Every line has a recording and a subtitle that match (5.2, 5.3).
 
 ## Risks *(proposed)*
 
 | Risk | Effect | Response |
 | --- | --- | --- |
-| Stage 0 misses 60 fps or the mood | The engine choice is reviewed | Run the probe before building content |
-| Recording five character voices and four resident voices takes longer than planned | Final voice-over arrives late | Draft voice-over in Stage 3 and the text-only fallback in VoicePlayer |
+| Phase 0 misses 60 fps or the mood | The engine choice is reviewed | Run the probe before building content |
+| No MacBook M1 is at hand, only an M1 Pro | The target speed stays unproven until late | Use the stricter graphics limit on the M1 Pro and measure on an M1 as early as possible |
+| Recording five character voices and four resident voices takes longer than planned | Final voice-over arrives late | Draft voice-over in Phase 3 and the text-only fallback in VoicePlayer |
 | Level geometry changes often | Three navigation meshes must be rebaked each time, and exits can break | Rebake as part of the build and run the exits test on every change |
 | Distribution outside one's own Mac | Notarization needs an Apple Developer account | Local signing until the game is distributed |

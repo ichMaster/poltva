@@ -9,7 +9,7 @@ This document says what Poltva is and what every decision about it should serve.
 - [Architecture.md](Architecture.md): how the game is built in Godot.
 - [Roadmap.md](Roadmap.md): the order of work and the definition of done.
 
-Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](../concept/Poltva%20Dry%20Ford%20level%20specification.md).
+Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](concept/Poltva%20Dry%20Ford%20level%20specification.md) or was approved after it. Where they differ, this document wins.
 
 ## The game
 
@@ -27,13 +27,13 @@ One image holds the place together: on one wall children mark their height besid
 
 ## The story in one sentence
 
-The bell rings at night because Ostap, the sluice keeper recorded as "taken by the water", is warning that the wall the Masons built will soon give way, and the player decides whether the settlement hears that warning.
+The bell rings at night because Ostap, the sluice keeper recorded as "taken by the water", is warning that the dam the Masons built will soon give way, and the player decides whether the settlement hears that warning.
 
 ## Pillars
 
 Every feature serves at least one of these, and none works against them.
 
-1. **Water rules everything.** Water controls routes, light, sound and combat. Its three states open and close parts of the level, set the brightness of the lamps and change how far the player is heard.
+1. **Water rules everything.** Water controls routes, light, sound and combat. Its three states open and close parts of the level, and set the brightness of the lamps. Moving through water is the loudest thing the player can do, and a dunking makes the harpoon gun unreliable.
 2. **The station is alive.** Thirty residents work, eat, trade and sleep on a schedule. They fall silent when the player draws a weapon, look at the water when the bell rings and help each other climb during an alarm.
 3. **Attention beats firepower.** The first test is reading a water mark off a tunnel wall. Feelers hunt by sound and guards by light. Every fight can be avoided, and the level can be finished without a single kill.
 4. **Choices cost something.** Telling the truth saves people but loses the lowest tier. Silence saves the tier but leaves Ostap behind the water. The consequences are visible in the hall.
