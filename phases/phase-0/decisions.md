@@ -264,7 +264,7 @@ To change a decision, name its number and say what you want instead.
   | The hall | on | 16.3 and 18.1 ms | 0.17 and 0.04 % |
   | The hall with four times the pixels | on | 22.6 ms | 1.93 % |
 
-- **Proposed instead:** Vertical sync on, as in the game, and at most 1 % of the pictures may stay on the screen longer than 1/60 s. This rule would accept the hall and reject the one with four times the pixels. It needs your approval, because it replaces a rule of the Roadmap. `tools/measure.sh --frames --vsync` already shows the number.
+- **Proposed instead:** Vertical sync on, as in the game, and at each viewpoint at most 1 % of the pictures may stay on the screen longer than 1/60 s. In two full runs of the finished build the worst viewpoint had 0.59 and 0.81 %. This rule would accept the hall and reject the one with four times the pixels. It needs your approval, because it replaces a rule of the Roadmap. `tools/measure.sh --frames --vsync` already shows the number.
 - **Alternatives:** Keep the rule and review the engine, as the gate says. The waiting happens in macOS, so another engine would probably meet it too; this was not tried.
 - **Two mistakes on the way:** An early run gave 12 ms and looked like a pass. In two of the last runs all limits were kept, but the screen had been locked, no picture had reached it, and macOS had paced the frames. Such runs no longer count, and the tool does not start while the screen is locked.
 - **Cost to change:** Low.
@@ -337,7 +337,7 @@ To change a decision, name its number and say what you want instead.
 ### D31. Cheaper gloss
 
 - **Chosen:** Curtains, laundry and timber no longer shine in the light of the lamps; raincoats, stone, brick, mud and metal do. What wet surfaces mirror of the dim hall comes from a short formula instead of the engine's sky reflection. The search for reflections in the water takes 9 steps instead of 12, and the widest ring of the glow around lamps is gone.
-- **Why:** The GPU time was at the limit: 4.48 to 4.88 ms in three runs, with 4.5 allowed. Now it is between 4.18 and 4.31 ms in five runs, the last two with the final build. In the pictures from the five viewpoints the difference is hard to see.
+- **Why:** The GPU time was at the limit: 4.48 to 4.88 ms in three runs, with 4.5 allowed. Now it is between 4.18 and 4.38 ms in seven runs, the last four with the finished build. In the pictures from the five viewpoints the difference is hard to see.
 - **Alternatives:** Simply leaving the reflection out was cheaper still, but in a drought the bed of the canal disappeared in the dark. Other savings that were measured: shorter ranges of the lamps, no smoothing of edges (0.44 ms), no shadows of people (0.25 ms).
 - **Cost to change:** Low.
 - **Where:** `shaders/surface_*`, `shaders/water.gdshader`, `level/environments/`, `level/hall_atmosphere.gd`
