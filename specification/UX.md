@@ -1,0 +1,120 @@
+# Poltva: Player experience
+
+Dec 24, 2026
+
+This document describes Dry Ford from the player's side: what they should feel at each point, how the game tells them what they need to know, and how they control it. The content itself (zones, story, numbers) is in [Design.md](Design.md).
+
+Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](../concept/Poltva%20Dry%20Ford%20level%20specification.md).
+
+## Experience goals
+
+1. A new player finishes the level in 15–20 minutes without outside help.
+2. The player learns by looking and listening, not by reading instructions *(proposed)*.
+3. The player always knows what the water is doing and has time to react to it: a transition takes 40 seconds.
+4. The player can finish the level without killing anyone, and the game never forces a fight.
+5. The player sees the station react to what they do.
+
+## Emotional arc
+
+| Stage | Minutes | What the player should feel *(proposed)* | What carries it |
+| --- | --- | --- | --- |
+| 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light and the guard's question |
+| 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
+| 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies on their own lamp |
+| 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the wall |
+| 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the gates |
+
+## Arrival as the tutorial
+
+Zone 1 teaches movement, light and listening, and the guard footbridge tests attention.
+
+- Myroslava follows the sound of the bell, which grows louder as she approaches, so the player learns to move toward sound.
+- The water marks on the tunnel wall hold the answer to the guard's question, so a player who looked around passes.
+- A wrong answer does not end the game: the guard sends Myroslava back to look at the wall *(proposed)*.
+- The tunnel is dark enough that the lamp is needed. The key hint for the lamp appears once, after a few seconds in darkness *(proposed)*.
+- The lamp starts with a partial charge, so it runs low in the tunnel and the player learns to crank it before the first danger *(proposed)*.
+
+## Information without a HUD *(proposed)*
+
+The game keeps on-screen interface to a minimum and tells the player things through the world.
+
+| What the player needs to know | How the game shows it |
+| --- | --- |
+| Water state and a coming change | The sound of the water, station lamps brightening or dimming, residents turning to look at the water, rumours, the water marks on the walls |
+| Lamp charge | The lamp's light dims and flickers as the charge runs out |
+| Whether the harpoon gun is loaded | The harpoon is visible on the gun |
+| Harpoons left | A small count appears briefly on reload and pickup |
+| A wet harpoon gun | Water drips from the gun, and a misfire makes a wet click |
+| Damage taken | The screen edge darkens after a hit and clears slowly |
+| Air under water | Sound becomes muffled, the view narrows, Myroslava's breathing becomes strained |
+| The player's own noise | Footsteps sound different on boards, brick and water |
+| Where to go next | The bell, light and what people say; no objective markers |
+
+## Controls
+
+| Action | Key |
+| --- | --- |
+| Move and look | WASD and mouse |
+| Run, crouch | Shift, C |
+| Interact | E |
+| Lamp, crank | F, hold R |
+| Shoot, wrench strike | Left button, right button |
+| Holster weapon | Q |
+
+All keys can be remapped in the settings.
+
+## Interaction and conversation *(proposed)*
+
+- E talks, trades, picks up and works the gates; at a gate it uses the wrench without a separate step.
+- A short prompt appears next to an object within reach.
+- Conversations play in the world without pausing the game, and the player can walk away.
+- Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or closing the gates.
+
+## How the station reacts
+
+- When the player draws a weapon, people fall silent and back away. Holstering it with Q lets them return to their routine *(proposed)*.
+- In the station weapons do not fire. Myroslava keeps the weapon lowered when the player presses fire there, so the rule reads as her choice *(proposed)*.
+- When the bell rings, everyone looks at the water.
+- During an alarm residents climb to the upper tiers and help those who fall behind.
+
+## Voice and subtitles
+
+- Every line is voiced in Ukrainian.
+- A voice comes from where the character stands and echoes more in the hall than in the narrow passages.
+- While the bell rings, residents fall silent and resume their line afterwards.
+- Two story lines never play at once.
+- Subtitles are on by default and can be turned off in the settings. If a recording does not exist yet, the subtitle appears on its own.
+- A subtitle starts with the speaker's name *(proposed)*.
+- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement *(proposed)*.
+
+## Failure and checkpoints
+
+- After three hits or 20 seconds under water the player returns to the last checkpoint.
+- Checkpoints sit at the boundaries of the five story stages, and the game saves at each one.
+- On failure the screen fades out and back in at the checkpoint, with no menu in between *(proposed)*.
+- A corrupted save does not stop the game: it offers to restart the level.
+
+## The choice and the ending
+
+- The player rings the bell to tell the truth, or silently closes the gates. Both are physical actions with no confirmation dialog *(proposed)*.
+- The consequences of the choice are visible in the hall.
+- The final shot shows the wall with the children's marks and a new water line on it.
+- Credits follow the final shot, then the main menu *(proposed)*.
+
+## Menus and settings
+
+The specification fixes two settings: every key can be remapped, and subtitles can be turned off. The rest is *(proposed)*:
+
+- **Main menu:** Continue, New game, Settings, Quit.
+- **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu.
+- **Controls:** key remapping, mouse sensitivity, invert Y, hold or toggle for run and crouch.
+- **Audio:** master, voice and effects volume.
+- **Subtitles:** on or off, sound captions, text size.
+- **Display:** fullscreen or windowed, brightness, head bob on or off.
+
+## Open questions
+
+1. Language of the interface and subtitles: Ukrainian only, or Ukrainian voice with English subtitles as well.
+2. Gamepad support.
+3. Whether Myroslava keeps a journal of what she has learned, and which key opens it.
+4. Music: the specification names none. Is the soundtrack only ambient sound and voices?
