@@ -34,7 +34,7 @@ Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill
 
 - Godot 4.7 (4.7.2 is installed at `/opt/homebrew/bin/godot`), Forward+ renderer, GDScript with strict typing.
 - Target: macOS on Apple Silicon (arm64), 60 fps at 1920 × 1080 on a MacBook M1.
-- Models: Python scripts run in Blender, exported to glTF. Blender is not on PATH on this machine yet.
+- Models: Python scripts run in Blender, exported to glTF. Blender 5.3.1 is installed at `/opt/homebrew/bin/blender`.
 
 ## Commands
 
