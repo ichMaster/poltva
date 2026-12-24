@@ -8,6 +8,14 @@ To change a decision, name its number and say what you want instead.
 | --- | --- | --- | --- |
 | D1 | <the choice in one line> | Low / Medium / High | Open / Confirmed / Changed |
 
+## Working time
+
+By the clock, from the owner's message until everything stopped.
+
+| Start | End | Time | What |
+| --- | --- | --- | --- |
+| <date, hh:mm> | <hh:mm> | <h min> | The phase, up to its commit |
+
 ## Answers before the start
 
 1. **<Question>** <The owner's answer.>

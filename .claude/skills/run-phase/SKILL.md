@@ -36,6 +36,15 @@ With no number given, take the first phase that is not Validated. If the phase b
 
 Start both documents from [templates/decisions.md](templates/decisions.md) and [templates/validation.md](templates/validation.md). Keep an empty `phases/.gdignore` so that Godot does not import the screenshots.
 
+## Working time
+
+The owner wants to see in the Roadmap how long Claude worked on each phase, by the clock.
+
+- A stretch of work begins when the owner's message starts it and ends when everything has stopped: the report is written, and no agent or background command is running. Take both times from `date`, not from an estimate.
+- Write the start into the table "Working time" of `decisions.md` as the first thing you do, in Part 1, 3 and 4, and the end just before the commit that closes the stretch. If a stretch broke off without an end, take the time of its last commit or file and say so.
+- The time between two stretches, when the work waits for the owner, does not count. Waiting for answers to the questions in Part 1 does.
+- In the Status table of the Roadmap keep the start of the first stretch, the end of the last one and the sum of all stretches, and update them in every commit that closes a stretch.
+
 ## Parallel work
 
 - **Split as far as files allow.** A package is a piece that one agent can finish and test alone, in files no other package touches. Make packages small and numerous rather than few and large.
@@ -72,7 +81,7 @@ Agents never ask the owner, push, or edit the files in `phases/`, `specification
    - permission to install software or add third-party code or assets;
    - uncommitted changes that were there before: whether to commit them first, as a separate commit.
 4. Ask them all now, with AskUserQuestion, in several calls if there are more than four. Give each a recommended option and say what it affects. Do not ask what the documents already answer or what is cheap to change later; that becomes a decision in Part 2. If nothing is left to ask, start at once.
-5. Create `decisions.md`. Record the base commit (`git rev-parse HEAD`, after any commit from step 3) and the answers. Set the phase to In progress in the Roadmap. Write approved answers into `specification/` and remove their *(proposed)* marks.
+5. Create `decisions.md`. Record the base commit (`git rev-parse HEAD`, after any commit from step 3), the start of the work and the answers. Set the phase to In progress in the Roadmap. Write approved answers into `specification/` and remove their *(proposed)* marks.
 
 ## Part 2. The phase
 
@@ -102,7 +111,7 @@ Record a decision when the owner could reasonably have wanted something else: ho
 8. **Check again** every criterion that the fixes could have affected.
 9. **Document.** Bring `specification/` and the Commands section of `CLAUDE.md` in line with what was built. Items that came from your own decisions are marked *(proposed)*.
 10. **Write `validation.md`.** Run every command in it yourself first.
-11. **Commit.** Set the phase to Awaiting validation and make one commit, `Phase N: <name>`. Check with `git log` that no temporary commits are left and with `git worktree list` that no worktrees are. Do not push.
+11. **Commit.** Set the phase to Awaiting validation, write down the working time and make one commit, `Phase N: <name>`. Check with `git log` that no temporary commits are left and with `git worktree list` that no worktrees are. Do not push.
 12. **Report** in the owner's language: what can be launched, criteria passed and not passed, the decisions most worth a look, links to both files.
 
 ### When something cannot be done
@@ -125,7 +134,7 @@ Each request is one fix with one commit. If a message holds several separate req
 3. Make the change, and update `specification/` if it changes the design.
 4. Run all tests and re-check the affected criteria. Review the diff with `code-review` at level `low`, or `high` if the change is large, and fix what it finds.
 5. Update `validation.md`: mark what must be looked at again and remove what is out of date.
-6. Commit as `Phase N fix: <what changed>`. Do not push.
+6. Add the stretch to the working time, and commit as `Phase N fix: <what changed>`. Do not push.
 7. Say what changed and what to look at again.
 
 Ask only if the request can be read in ways that lead to different results.
@@ -138,7 +147,7 @@ This part needs a clear statement that the whole phase is validated, such as "в
 2. Run all tests. If something fails, stop and report; do not push.
 3. If a criterion is still failed or unchecked, name it. The owner's statement stands, so record it in the Roadmap as accepted with that exception. If the statement might not have taken it into account, ask first.
 4. In `decisions.md` set every Open decision to Confirmed, and remove the matching *(proposed)* marks in `specification/`. Leave marks that this phase did not touch.
-5. Set the phase to Validated in the Roadmap, tick any items of the definition of done it proves, and commit as `Phase N: validated`.
+5. Set the phase to Validated in the Roadmap with its final working time, tick any items of the definition of done it proves, and commit as `Phase N: validated`.
 6. Run `git fetch`, then `git push origin HEAD`. If the remote has commits that are missing here, stop and report. Never force-push.
 7. Report the pushed commits. Do not start the next phase unless asked.
 
