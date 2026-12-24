@@ -65,7 +65,7 @@ The water has three states, and each one changes the available routes. The state
 | Working | 0 m | Market, boat, all tiers | Canal bed | Normal |
 | Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5 | Bright, then fails |
 
-The boat is moored to two posts in the canal and rises with the water up to 1.2 m, where it would touch the lowest tier. In a surge it stays under water *(proposed)*.
+The boat is moored to two posts in the canal, in the open strip between the tiers, and floats at every water level. In a drought it lies on the canal bed, and in a surge it floats beside the edge of the lowest tier. At the working level a jetty leads to it from the left quay *(proposed)*.
 
 ## Characters
 

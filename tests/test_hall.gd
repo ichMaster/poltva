@@ -9,7 +9,7 @@ func after_each() -> void:
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 
 
-func test_boat_floats_lies_on_the_bed_and_stays_moored() -> void:
+func test_boat_floats_at_every_level_and_lies_on_the_bed_in_a_drought() -> void:
 	var hall: Node3D = HALL.instantiate()
 	add_child_autofree(hall)
 	var boat: MeshInstance3D = hall.find_child("Boat", true, false)
@@ -18,9 +18,17 @@ func test_boat_floats_lies_on_the_bed_and_stays_moored() -> void:
 	var bounds: AABB = boat.global_transform * boat.get_aabb()
 	var bed_y: float = HallLayout.section("hall")["canal_bed_y"]
 	assert_almost_eq(bounds.position.y, bed_y, 0.15, "lies on the canal bed")
-	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
-	bounds = boat.global_transform * boat.get_aabb()
-	assert_lt(bounds.end.y, 2.25, "stays below the lowest deck")
+	WaterSystem.set_physics_process(false)
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	var afloat: bool = false
+	while WaterSystem.is_moving():
+		WaterSystem.advance(1.0)
+		var height: float = WaterSystem.get_height()
+		afloat = afloat or height > bed_y + 0.2
+		if afloat:
+			assert_almost_eq(boat.global_position.y, height, 0.001, "floats at %.2f m" % height)
+	assert_almost_eq(boat.global_position.y, BALANCE.water_level_surge_m, 0.001, "floats in the surge")
+	WaterSystem.set_physics_process(true)
 
 
 func test_the_current_turns_the_wheel() -> void:

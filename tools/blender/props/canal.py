@@ -1,4 +1,4 @@
-"""What stands in the canal: fish cages on posts, a moored boat and the water wheel."""
+"""What stands in the canal: fish cages on posts, a moored boat with its jetty and the water wheel."""
 
 import math
 import random
@@ -16,9 +16,14 @@ MOSS = (0.42, 0.50, 0.30)
 
 CAGES = [(2.15, -14.6), (2.2, -12.4), (2.1, -9.3), (2.2, -7.1), (2.15, 12.6),
          (-2.2, -15.4), (-2.15, -13.2), (-2.2, 10.2), (-2.15, 14.8)]
-BOAT = (-2.15, 0.0, 2.6)
-# Above the boat's ropes in the surge, below the lowest deck.
-MOORING_TOP = 1.9
+# Between the tiers, so that nothing hangs over the boat while it rises to the level of the surge.
+BOAT = (-0.7, 0.0, -2.0)
+SURGE = common.LAYOUT["marks_wall"]["highest_water_mark_y"]
+# Above the boat's ropes in the surge.
+MOORING_TOP = SURGE + 0.6
+JETTY_END = -1.42
+# Another boat can tie up between these two posts on the quay.
+FREE_BERTH = (0.0, 5.1)
 
 
 def build(batch):
@@ -26,6 +31,7 @@ def build(batch):
     for x, z in CAGES:
         _cage(batch, rng, x, z)
     _boat(batch, rng)
+    _jetty(batch, random.Random(405))
     _wheel(batch, rng)
     _wheel_frame(batch, rng)
 
@@ -78,7 +84,7 @@ def _cage(batch, rng, x, z):
 
 
 def _boat(batch, rng):
-    """A flat-bottomed boat. Its origin lies at the water line, so it can follow the water later."""
+    """A flat-bottomed boat. Its origin lies at the water line, so it can follow the water."""
     batch.set_origin("Boat", BOAT)
     kit = fu.Kit(batch, "Boat")
     f = Frame(BOAT, 0.05)
@@ -158,7 +164,7 @@ def _mooring(batch, rng, f, rail):
     for a, b in ((rail[0], rail[1]), (rail[-2], rail[-1])):
         x, y, z = -(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
         px, _, pz = f(-0.55, 0.0, z)
-        levels = [BED - 0.12, -0.6, -0.05, 0.2, 1.2, MOORING_TOP - 0.03, MOORING_TOP]
+        levels = [BED - 0.12, -0.6, -0.05, 0.2, 1.7, MOORING_TOP - 0.03, MOORING_TOP]
         tube(still("wood_dark"), [(px, k, pz) for k in levels], [radius] * 6 + [radius - 0.015], 10,
              [c for k in levels for c in [shade(_wet(rng, k), 0.72 if k < 0.1 else 0.95)] * 10])
         # A cleat along the gunwale, the rope wound around it.
@@ -188,7 +194,7 @@ def _mooring(batch, rng, f, rail):
             rest.append(f(-0.01 + r * math.cos(k), lie + 0.0011 * i, z + d * (0.32 - r * math.sin(k))))
         tube(boat("rope"), rest, thick, 4, cord)
     # Posts on the quay to tie up another boat, a rope wound around each and coiled beside it.
-    for z in (BOAT[2] - 2.6, BOAT[2] + 2.5):
+    for z in FREE_BERTH:
         x, cord = -HALL["canal_half_width"] - 0.22, fu.cord(rng)
         tube(still("wood_dark"), [(x, QUAY - 0.05, z), (x, QUAY + 0.55, z)], [0.075, 0.068], 9, fu.wood(rng))
         turns = [(x + 0.083 * math.cos(k), QUAY + 0.40 - 0.0042 * i, z + 0.083 * math.sin(k)) for i, k in enumerate(spread(0.0, 7 * math.pi, 28))]
@@ -196,6 +202,33 @@ def _mooring(batch, rng, f, rail):
         turns += [(x - 0.03 + (0.15 - 0.0022 * i) * math.cos(k), QUAY + 0.012 + 0.0012 * i, z + 0.27 + (0.15 - 0.0022 * i) * math.sin(k))
                   for i, k in enumerate(spread(-2.4, 5.2 * math.pi, 30))]
         tube(still("rope"), turns, 0.011, 4, cord)
+
+
+def _jetty(batch, rng):
+    """A jetty from the left quay to the side of the boat, as high as the quay. It ends beside the
+    boat, not above it, so the boat passes it when the water rises or falls."""
+    kit = fu.Kit(batch, "Jetty")
+    timber, wall, z = kit("wood_dark"), -HALL["canal_half_width"], BOAT[2]
+    thick, high = 0.036, 0.12
+    under = QUAY - thick
+    for side in (-1, 1):
+        # A post in the bed. One of the two is tall enough to hold on to.
+        px, pz, top = JETTY_END - 0.13, z + side * 0.53, QUAY + (1.05 if side < 0 else 0.16)
+        levels = [BED - 0.12, -0.6, -0.05, 0.2, top - 0.02, top]
+        tube(timber, [(px, y, pz) for y in levels], [0.056] * 5 + [0.044], 9,
+             [c for y in levels for c in [shade(_wet(rng, y), 0.72 if y < 0.1 else 0.95)] * 9])
+        # Stringers from the wall of the canal to a beam across the posts.
+        beam(timber, (wall - 0.06, under - high / 2, z + side * 0.36), (JETTY_END - 0.03, under - high / 2, z + side * 0.36),
+             0.085, high, _wet(rng, 0.2), 0.008)
+        lashing(kit("rope"), (px, under - high - 0.09, pz), (px, under - high + 0.01, pz), 0.062, fu.cord(rng), 0.07)
+    beam(timber, (JETTY_END - 0.13, under - high - 0.045, z - 0.66), (JETTY_END - 0.13, under - high - 0.045, z + 0.66),
+         0.075, 0.09, _wet(rng, 0.1), 0.008)
+    count = 9
+    width = (JETTY_END - wall - 0.01) / count
+    for i in range(count):
+        half = 0.47 + rng.uniform(-0.02, 0.03)
+        box(kit("wood"), Frame((wall + 0.01 + (i + 0.5) * width, QUAY - thick / 2, z)), (0, 0, rng.uniform(-0.015, 0.015)),
+            (width - rng.uniform(0.008, 0.016), thick, 2 * half), shade(fu.wood(rng), 0.9), 0.004)
 
 
 def _wheel_radius():

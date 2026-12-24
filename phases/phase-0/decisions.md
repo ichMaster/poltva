@@ -33,7 +33,7 @@ To change a decision, name its number and say what you want instead.
 | D25 | Air and dripping water | Medium | Open |
 | D26 | The lamp at the wall of marks hangs higher than the other wall lamps | Low | Open |
 | D27 | Lamps dim through the colour of their light | Low | Open |
-| D28 | The boat is moored to posts and stays under water in a surge | Low now, Medium later | Open |
+| D28 | The boat is moored to posts between the tiers and floats at every water level | Low now, Medium later | Changed |
 | D29 | The water wheel turns with the height of the water | Low | Open |
 | D30 | How fast the crank recharges the lamp stays open | Low | Open |
 | D31 | Cheaper gloss | Low | Open |
@@ -307,14 +307,16 @@ To change a decision, name its number and say what you want instead.
 - **Where:** `level/station_lamp.gd`
 - **Departs from the documents:** no. Whoever reads the strength of a lamp must multiply energy and colour.
 
-### D28. The boat is moored to posts and stays under water in a surge
+### D28. The boat is moored to posts between the tiers and floats at every water level
 
-- **Chosen:** Two posts stand in the canal beside the boat, and its rope loops slide along them. The boat rises to 1.2 m and no further.
-- **Why:** The lowest tier hangs over the canal at 2.4 m, so the boat has no room to float at 2.5 m. The first version had ropes to the quay that hung in the air.
-- **Alternatives:** Let the boat drift out into the middle, between the tiers, where it could float in a surge. That needs an answer in Phase 1, because the boat is one of the routes.
+- **Changed:** December 24, 2026, at the owner's request.
+- **Chosen:** The boat lies in the open strip between the left and right tiers, so nothing hangs over it. It floats at every level up to the surge at 2.5 m, and in a drought it lies on the bed. Its rope loops slide along two posts that reach 3.1 m. A jetty as high as the quay leads to it at the working level. In a surge the boat floats beside the edge of the lowest tier.
+- **Before:** The boat lay at the left quay, under the lowest tier, which hangs at 2.4 m. It rose to 1.2 m and stayed under water in a surge.
+- **Why the jetty:** The strip between the tiers is 3 m wide, and the boat now lies 1.7 m away from the quay.
+- **Left for Phase 1:** How the player boards the boat in a surge, because the rope rail of the lowest tier is closed there, and where the boat can go. No other decision depends on this one.
 - **Cost to change:** Low now, Medium after Phase 1.
 - **Where:** `tools/blender/props/canal.py`, `level/hall.gd`
-- **Departs from the documents:** no. Design.md now says it, marked *(proposed)*.
+- **Departs from the documents:** no. Design.md now says it; the jetty is marked *(proposed)*.
 
 ### D29. The water wheel turns with the height of the water
 
@@ -337,7 +339,7 @@ To change a decision, name its number and say what you want instead.
 ### D31. Cheaper gloss
 
 - **Chosen:** Curtains, laundry and timber no longer shine in the light of the lamps; raincoats, stone, brick, mud and metal do. What wet surfaces mirror of the dim hall comes from a short formula instead of the engine's sky reflection. The search for reflections in the water takes 9 steps instead of 12, and the widest ring of the glow around lamps is gone.
-- **Why:** The GPU time was at the limit: 4.48 to 4.88 ms in three runs, with 4.5 allowed. Now it is between 4.18 and 4.38 ms in seven runs, the last four with the finished build. In the pictures from the five viewpoints the difference is hard to see.
+- **Why:** The GPU time was at the limit: 4.48 to 4.88 ms in three runs, with 4.5 allowed. Now it is between 4.18 and 4.38 ms in eight runs, the last one after the boat had moved (D28). In the pictures from the five viewpoints the difference is hard to see.
 - **Alternatives:** Simply leaving the reflection out was cheaper still, but in a drought the bed of the canal disappeared in the dark. Other savings that were measured: shorter ranges of the lamps, no smoothing of edges (0.44 ms), no shadows of people (0.25 ms).
 - **Cost to change:** Low.
 - **Where:** `shaders/surface_*`, `shaders/water.gdshader`, `level/environments/`, `level/hall_atmosphere.gd`

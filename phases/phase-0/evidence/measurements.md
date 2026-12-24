@@ -2,7 +2,7 @@
 
 MacBook Pro with an M1 Pro, 1920 x 1080, release build, 60 seconds after a warm-up of 5 seconds, screen unlocked. Other programs were open.
 
-The last six full runs, in the order in which they were made. Times are in milliseconds, memory in MB, loading in seconds at a first start.
+The last seven full runs, in the order in which they were made. Times are in milliseconds, memory in MB, loading in seconds at a first start.
 
 | Build | Graphics, limit 4.5 | Frame time, slowest viewpoint, limit 16.6 | Crowd, limit 2.5 | Physics and navigation, limit 1.5 | Other logic, limit 0.6 | Memory, limit 2048 | Loading, limit 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -12,6 +12,9 @@ The last six full runs, in the order in which they were made. Times are in milli
 | with D31, but without its formula for the sheen | 4.18 | 19.15 | 0.18 | 0.01 | 0.23 | 469 | 8.1 |
 | 6cfc942, the build of the phase | 4.32 | 21.19 | 0.19 | 0.01 | 0.26 | 463 | 8.9 |
 | 6cfc942, the build of the phase | 4.38 | 19.90 | 0.18 | 0.01 | 0.22 | 468 | 7.3 |
+| with the boat between the tiers (D28) | 4.38 | 24.86 | 0.20 | 0.01 | 0.26 | 463 | 9.5 |
+
+The loading of the last build was measured three more times, in short runs: 8.8, 8.7 and 8.9 s.
 
 The frame time misses its limit in every run. Decision D23 in [decisions.md](../decisions.md) explains why.
 

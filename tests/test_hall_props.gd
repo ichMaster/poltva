@@ -252,6 +252,26 @@ func test_boat_is_moored_at_every_height() -> void:
 		assert_eq(loops, 1, "ropes of the boat around the post at %s" % post.get_center())
 
 
+## At the working level a step leads from the end of the jetty over the side of the boat.
+func test_a_jetty_leads_from_the_quay_to_the_boat() -> void:
+	var quay: float = HallLayout.section("hall")["quay_y"]
+	var wall_x: float = -float(HallLayout.section("hall")["canal_half_width"])
+	var boat: AABB = _bounds["Boat"]
+	var middle: float = boat.get_center().z
+	var side_x: float = INF
+	for corner: Vector3 in _faces["Boat"]:
+		if absf(corner.z - middle) < 0.5:
+			side_x = minf(side_x, corner.x)
+	var planks: AABB = AABB()
+	for piece: AABB in _pieces(_faces["Jetty"]):
+		if absf(piece.end.y - quay) < 0.02 and piece.size.z > 0.8:
+			planks = piece if planks.size == Vector3.ZERO else planks.merge(piece)
+	assert_almost_eq(planks.end.y, quay, 0.01, "as high as the quay")
+	assert_lt(planks.position.x, wall_x + 0.03, "begins at the quay")
+	assert_between(side_x - planks.end.x, 0.03, 0.25, "gap between the jetty and the side of the boat")
+	assert_almost_eq(planks.get_center().z, middle, 0.3, "ends at the middle of the boat")
+
+
 func test_homes_stand_on_their_decks() -> void:
 	var tiers: Dictionary = HallLayout.section("tiers")
 	var decks: Array = tiers["deck_y"]
@@ -317,10 +337,8 @@ func _instances() -> Array[MeshInstance3D]:
 func _boat_heights() -> Vector2:
 	var hall: Node3D = HALL.instantiate()
 	var lowest: float = float(HallLayout.section("hall")["canal_bed_y"]) + float(hall.get("boat_draught_m"))
-	var highest: float = hall.get("boat_highest_m")
 	hall.free()
-	assert_lt(lowest, highest)
-	return Vector2(lowest, highest)
+	return Vector2(lowest, BALANCE.water_level_surge_m)
 
 
 ## The props together with the walls, the canal and the decks.

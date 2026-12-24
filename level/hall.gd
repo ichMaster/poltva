@@ -1,14 +1,12 @@
 extends Node3D
 ## The main hall: models built by the scripts in tools/blender, with Godot materials.
-## The boat rises and falls with the water as far as the bed and its mooring allow, and the
-## current turns the water wheel.
+## The boat rises and falls with the water down to the bed of the canal, and the current turns
+## the water wheel.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 
 ## How far the boat's water line stays above the canal bed when the boat lies on it.
 @export var boat_draught_m: float = 0.15
-## The mooring rope stops the boat below the lowest deck; in the surge the water covers it.
-@export var boat_highest_m: float = 1.2
 ## How fast the wheel turns at the drought, working and surge levels, radians per second.
 ## A surge that covers all of the wheel stops it while the lamps fail. It turns again as soon
 ## as it stands out of the falling water.
@@ -64,4 +62,4 @@ func _on_water_level_changed(height: float) -> void:
 		# The water has arrived, or was put there at once. LightGrid starts anew here as well.
 		_surge_stands_s = 0.0
 	var bed_y: float = HallLayout.section("hall")["canal_bed_y"]
-	_boat.position.y = clampf(height, bed_y + boat_draught_m, boat_highest_m)
+	_boat.position.y = maxf(height, bed_y + boat_draught_m)
