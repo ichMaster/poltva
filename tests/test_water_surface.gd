@@ -1,0 +1,184 @@
+extends GutTest
+## The water surface follows WaterSystem and feeds its shader.
+
+const SCENE: PackedScene = preload("res://level/water_surface.tscn")
+const STEP_S: float = 0.1
+
+var _surface: MeshInstance3D
+
+
+func before_each() -> void:
+	WaterSystem.set_physics_process(false)
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+
+
+func after_each() -> void:
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	WaterSystem.set_physics_process(true)
+
+
+func test_starts_at_the_current_height() -> void:
+	for state: WaterSystem.State in [WaterSystem.State.DROUGHT, WaterSystem.State.SURGE]:
+		WaterSystem.set_state_immediately(state)
+		_add_surface()
+		assert_eq(_surface.global_position.y, WaterSystem.get_height())
+
+
+func test_starts_at_the_current_height_during_a_transition() -> void:
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	WaterSystem.advance(13.0)
+	_add_surface()
+	assert_eq(_surface.global_position.y, WaterSystem.get_height())
+	_run(5.0)
+	assert_gt(_agitation(), 0.5, "the surface knows that the level is moving")
+
+
+func test_every_signal_moves_the_plane_exactly_there() -> void:
+	_add_surface()
+	for height: float in [0.731, -1.25, 9.0, -20.0]:
+		WaterSystem.water_level_changed.emit(height)
+		assert_almost_eq(_surface.global_position.y, height, 0.00001)
+
+
+func test_the_height_comes_from_the_level_signal_alone() -> void:
+	_add_surface()
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	_run(10.0)
+	assert_eq(_surface.global_position.y, 0.0, "a started transition does not move the plane")
+	WaterSystem.water_level_changed.emit(0.4)
+	_run(10.0)
+	assert_almost_eq(_surface.global_position.y, 0.4, 0.00001, "time does not move the plane")
+
+
+func test_a_parent_that_is_not_at_the_origin_does_not_shift_the_water() -> void:
+	var parent: Node3D = Node3D.new()
+	parent.position.y = 3.0
+	add_child_autofree(parent)
+	_surface = SCENE.instantiate()
+	parent.add_child(_surface)
+	assert_almost_eq(_surface.global_position.y, WaterSystem.get_height(), 0.00001)
+	WaterSystem.water_level_changed.emit(1.5)
+	assert_almost_eq(_surface.global_position.y, 1.5, 0.00001)
+
+
+func test_covers_the_hall_and_both_tunnels() -> void:
+	_add_surface()
+	var hall: Dictionary = HallLayout.section("hall")
+	var bounds: AABB = _surface.global_transform * _surface.get_aabb()
+	var end_z: float = float(hall["length"]) / 2.0 + float(hall["tunnel_depth"])
+	assert_gte(bounds.end.x, float(hall["width"]) / 2.0)
+	assert_lte(bounds.position.x, float(hall["width"]) / -2.0)
+	assert_gte(bounds.end.z, end_z)
+	assert_lte(bounds.position.z, -end_z)
+
+
+func test_runs_faster_and_rougher_only_while_the_level_moves() -> void:
+	_add_surface()
+	_run(5.0)
+	assert_eq(_agitation(), 0.0, "calm at rest")
+	var calm_flow: float = _flow_in(1.0)
+	assert_gt(calm_flow, 0.0, "the canal always flows")
+
+	WaterSystem.request_state(WaterSystem.State.DROUGHT)
+	_run(10.0, true)
+	assert_eq(_agitation(), 1.0, "rough while moving")
+	assert_gt(_flow_in(1.0), calm_flow * 2.0, "faster while moving")
+
+	while WaterSystem.is_moving():
+		WaterSystem.advance(STEP_S)
+	_run(20.0)
+	assert_eq(_agitation(), 0.0, "calm again after the last signal")
+	assert_almost_eq(_flow_in(1.0), calm_flow, 0.001)
+
+
+func test_the_surface_changes_smoothly() -> void:
+	_add_surface()
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	WaterSystem.advance(STEP_S)
+	_surface._process(1.0 / 60.0)
+	assert_between(_agitation(), 0.0001, 0.1, "it does not turn rough in one frame")
+
+
+func test_setting_a_state_at_once_leaves_the_water_calm() -> void:
+	_add_surface()
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	_run(3.0)
+	assert_eq(_agitation(), 0.0)
+
+
+func test_works_without_lamps() -> void:
+	_add_surface()
+	_run(1.0)
+	assert_eq(_parameter(&"lamp_count"), 0)
+	assert_gt(_flow_in(1.0), 0.0)
+
+
+func test_lamps_are_followed_as_they_change() -> void:
+	_add_surface()
+	var near: OmniLight3D = _add_lamp(Vector3(1, 5, 2), 2.0)
+	var far: OmniLight3D = _add_lamp(Vector3(-3, 8, -9), 0.5)
+	_run(STEP_S)
+	assert_eq(_parameter(&"lamp_count"), 2)
+	assert_eq(_lamp(0), Vector4(1, 5, 2, 2.0))
+	near.light_energy = 0.25
+	far.visible = false
+	_run(STEP_S)
+	assert_eq(_lamp(0).w, 0.25, "a weaker lamp")
+	near.light_color = Color(0.5, 0.25, 0.1).linear_to_srgb()
+	_run(STEP_S)
+	assert_almost_eq(_lamp(0).w, 0.125, 0.001, "station lamps dim through their colour")
+	assert_eq(_lamp(1).w, 0.0, "a hidden lamp gives no light")
+	near.free()
+	far.free()
+	_run(STEP_S)
+	assert_eq(_parameter(&"lamp_count"), 0, "removed lamps are forgotten")
+
+
+func test_more_lamps_than_the_shader_holds_do_no_harm() -> void:
+	_add_surface()
+	for index: int in 40:
+		_add_lamp(Vector3(index, 5, 0), 1.0)
+	_run(STEP_S)
+	assert_eq(_parameter(&"lamp_count"), 32)
+	assert_eq((_parameter(&"lamps") as PackedVector4Array).size(), 32)
+
+
+func _add_surface() -> void:
+	_surface = SCENE.instantiate()
+	add_child_autofree(_surface)
+	_surface.set_process(false)
+
+
+func _add_lamp(place: Vector3, energy: float) -> OmniLight3D:
+	var lamp: OmniLight3D = OmniLight3D.new()
+	lamp.light_energy = energy
+	lamp.position = place
+	lamp.add_to_group(&"station_lamps")
+	add_child_autofree(lamp)
+	return lamp
+
+
+## Lets time pass for the surface, and for the water as well when asked.
+func _run(seconds: float, with_water: bool = false) -> void:
+	for step: int in roundi(seconds / STEP_S):
+		if with_water:
+			WaterSystem.advance(STEP_S)
+		_surface._process(STEP_S)
+
+
+func _flow_in(seconds: float) -> float:
+	var before: float = _parameter(&"flow_distance")
+	_run(seconds)
+	return float(_parameter(&"flow_distance")) - before
+
+
+func _agitation() -> float:
+	return _parameter(&"agitation")
+
+
+func _lamp(index: int) -> Vector4:
+	return (_parameter(&"lamps") as PackedVector4Array)[index]
+
+
+func _parameter(parameter: StringName) -> Variant:
+	return (_surface.material_override as ShaderMaterial).get_shader_parameter(parameter)

@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface_cloth.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/cloth_weave.png" id="2"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_relief.png" id="3"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/cloth_color = Color(0.82, 0.8, 0.75, 1)
+shader_parameter/crumple_strength = 0.3
+shader_parameter/noise_map = ExtResource("4")
+shader_parameter/passing = 0.7
+shader_parameter/passing_color = Color(1.0, 0.94, 0.84, 1)
+shader_parameter/passing_contrast = 0.45
+shader_parameter/relief_map = ExtResource("3")
+shader_parameter/stain_color = Color(0.55, 0.5, 0.42, 1)
+shader_parameter/stains = 0.35
+shader_parameter/weave_map = ExtResource("2")
+shader_parameter/weave_strength = 0.5
+shader_parameter/weave_tile = 0.2

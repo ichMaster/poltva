@@ -1,0 +1,31 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface_masonry.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/slab_relief.png" id="2"]
+[ext_resource type="Texture2D" path="res://materials/textures/slab_detail.png" id="3"]
+[ext_resource type="Texture2D" path="res://materials/textures/brick_tones.png" id="4"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/algae_below = -0.1
+shader_parameter/block_color_a = Color(0.42, 0.39, 0.34, 1)
+shader_parameter/block_color_b = Color(0.36, 0.35, 0.32, 1)
+shader_parameter/block_color_burnt = Color(0.3, 0.28, 0.25, 1)
+shader_parameter/block_size = Vector2(0.9, 0.6)
+shader_parameter/blocks_in_tile = Vector2(4, 6)
+shader_parameter/detail_map = ExtResource("3")
+shader_parameter/joint_color = Color(0.16, 0.14, 0.11, 1)
+shader_parameter/noise_map = ExtResource("5")
+shader_parameter/pattern_origin = Vector3(0, 0.3, 0)
+shader_parameter/puddles = 1.0
+shader_parameter/relief_map = ExtResource("2")
+shader_parameter/roughness_dry = 0.85
+shader_parameter/roughness_wet = 0.3
+shader_parameter/salts = 0.25
+shader_parameter/streaks = 0.5
+shader_parameter/tone_map = ExtResource("4")
+shader_parameter/tone_spread = 0.28
+shader_parameter/wet_below = 1.0
+shader_parameter/wet_darkening = 0.4
+shader_parameter/wet_fade = 1.6

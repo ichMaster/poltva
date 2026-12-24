@@ -12,7 +12,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 | Phase | Status |
 | --- | --- |
-| 0. Technical probe | Not started |
+| 0. Technical probe | Awaiting validation. Criterion 0.2 is not met, see D23 in its [decisions](../phases/phase-0/decisions.md) |
 | 1. Grey box | Not started |
 | 2. Danger | Not started |
 | 3. Station life | Not started |
@@ -37,7 +37,11 @@ A phase is ready for validation when all its Test and Agent criteria pass. It is
 
 The criteria restate numbers from [Design.md](Design.md) and [Architecture.md](Architecture.md). If a number changes there, it changes here in the same commit. Thresholds that appear only in this document are *(proposed)*.
 
-**How frame time is measured** *(proposed)*. A release build at 1920 × 1080 with vertical sync off, for 60 seconds after a 5-second warm-up. "Holds 60 fps" means the 99th percentile of frame time is at most 16.6 ms. The target is a MacBook M1. The development machine is an M1 Pro, whose GPU is roughly twice as fast, so on it graphics must stay within 4.5 ms instead of 9 ms. CPU limits stay the same. A result from the M1 Pro is always reported as such.
+**How frame time is measured.** A release build at 1920 × 1080 with vertical sync off, for 60 seconds after a 5-second warm-up *(proposed)*. "Holds 60 fps" means that at each of the five viewpoints the 99th percentile of frame time is at most 16.6 ms *(proposed)*. The target is a MacBook M1. The development machine is an M1 Pro, whose GPU is roughly twice as fast, so on it graphics must stay within 4.5 ms instead of 9 ms. CPU limits stay the same. A result from the M1 Pro is always reported as such. It is enough to pass the gate of Phase 0; the measurement on an M1 is required in Phase 5.
+
+The GPU time comes from a second run of the same length that presents nothing, because in a window macOS lowers the clock of a GPU that is partly idle and the same work then takes longer. The limit applies to the time from the start of a frame's first Metal command buffer to the end of its last, averaged over all frames of a viewpoint and then over the five viewpoints with equal weight. Frames overlap on the GPU in this run, so this time is slightly higher than the cost of a frame drawn alone *(proposed)*. `tools/measure.sh` does both runs and compares every line with its limit. The screen must be unlocked, or macOS shows no pictures and the run does not count.
+
+Without vertical sync the frame time on macOS also holds the time that the app waits for a free picture buffer, and an empty picture misses the limit too. Decision D23 of [Phase 0](../phases/phase-0/decisions.md) shows this and proposes another rule for the frame time. Until the owner decides, the rule above applies.
 
 ### Criteria common to every phase
 
@@ -45,7 +49,7 @@ The criteria restate numbers from [Design.md](Design.md) and [Architecture.md](A
 | --- | --- | --- | --- |
 | C-1 | The `.app` exports without errors, launches and shows everything in the phase's scope | Export, launch, go through the scope | Agent |
 | C-2 | All tests pass, including those of earlier phases | Full headless run with exit code 0 | Test |
-| C-3 | A 5-minute run writes no errors to the log, and scripts have no untyped declarations | Log of the run, project warnings set to Error | Agent |
+| C-3 | A 5-minute run writes no errors to the log, and scripts have no untyped declarations | Log of the run, in the release build and in a debug build, which checks more *(proposed)*; project warnings set to Error | Agent |
 | C-4 | Code review is done, and no confirmed correctness finding is left unfixed | Review report in the phase's decisions file | Agent |
 | C-5 | Code holds no gameplay numbers; they come from `balance.tres` | Code review | Agent |
 | C-6 | The documents describe what was built | Compare the changed behaviour with `specification/` | Agent |
@@ -58,7 +62,7 @@ The criteria restate numbers from [Design.md](Design.md) and [Architecture.md](A
 
 **What gets built.**
 
-- **Project setup.** `project.godot` with the Forward+ renderer and strict typing, the folders from [Project structure](Architecture.md#project-structure), the test framework with a first passing test, the macOS export preset and `.gitignore`. The exact commands go into `CLAUDE.md`.
+- **Project setup.** `project.godot` with the renderer from [Architecture.md](Architecture.md) and strict typing, the folders from [Project structure](Architecture.md#project-structure), the test framework with a first passing test, the macOS export preset and `.gitignore`. The exact commands go into `CLAUDE.md`.
 - **Balance file.** `data/balance.gd` and `data/balance.tres` with every field from [Balance values](Design.md#balance-values), including those that later phases use.
 - **WaterSystem.** Three states, 40-second transitions and both water signals, as described in [Water](Architecture.md#water) and the [Signal contract](Architecture.md#signal-contract). Heights come from [Water states](Design.md#water-states).
 - **Water surface.** A plane with the first version of the water shader: greenish, reflecting the lamps, moving with the level.

@@ -1,0 +1,26 @@
+{
+  "_comment": "Positions shared by the Blender scripts and the Godot scenes. Godot axes: x across the hall, y up, z along the canal. Metres. y = 0 is the working water level.",
+  "hall": { "width": 18.0, "length": 45.0, "quay_y": 0.3, "vault_apex_y": 14.3, "vault_spring_y": 6.3, "canal_half_width": 3.0, "canal_bed_y": -1.45, "tunnel_radius": 2.6, "tunnel_depth": 4.0 },
+  "tiers": {
+    "deck_y": [2.4, 5.6, 8.8], "deck_thickness": 0.15, "inner_x": 1.5, "outer_x": 6.5, "end_z": 21.0,
+    "walkway_x": [1.6, 3.8], "homes_x": [3.9, 6.4], "bridge_z": [-11.0, 11.0], "bridge_width": 1.5
+  },
+  "end_bridge": { "z": 21.4, "y": 0.3, "width": 1.8 },
+  "marks_wall": { "x": 9.0, "z": -14.5, "width": 4.0, "highest_water_mark_y": 2.5 },
+  "water_wheel": { "position": [0.0, 0.3, -20.8], "radius": 1.7 },
+  "lamp_range_m": { "wall": 6.5, "under_tier_2": 5.6, "under_tier_3": 5.6, "vault": 7.0 },
+  "lamp_strength": { "wall": 1.0, "under_tier_2": 1.0, "under_tier_3": 1.0, "vault": 1.3 },
+  "lamps": {
+    "wall": [[8.6, 3.7, -14.4], [8.6, 2.2, 8.0], [-8.6, 2.2, -6.0], [-8.6, 2.2, 15.0]],
+    "under_tier_2": [[3.8, 5.3, -16.0], [3.8, 5.3, -5.0], [3.8, 5.3, 6.0], [3.8, 5.3, 16.5], [-3.8, 5.3, -13.5], [-3.8, 5.3, -2.5], [-3.8, 5.3, 8.5], [-3.8, 5.3, 18.5]],
+    "under_tier_3": [[3.8, 8.5, -13.5], [3.8, 8.5, -2.5], [3.8, 8.5, 8.5], [3.8, 8.5, 18.5], [-3.8, 8.5, -16.0], [-3.8, 8.5, -5.0], [-3.8, 8.5, 6.0], [-3.8, 8.5, 16.5]],
+    "vault": [[3.0, 12.2, -16.0], [3.0, 12.2, -5.0], [3.0, 12.2, 6.0], [3.0, 12.2, 16.5], [-3.0, 12.2, -13.5], [-3.0, 12.2, -2.5], [-3.0, 12.2, 8.5], [-3.0, 12.2, 18.5]]
+  },
+  "viewpoints": [
+    { "name": "1_arrival", "position": [0.4, 1.95, 21.2], "target": [0.0, 4.2, -10.0] },
+    { "name": "2_canal", "position": [-0.6, 0.9, 7.0], "target": [0.6, 5.2, -20.0] },
+    { "name": "3_lowest_tier", "position": [2.6, 4.05, 15.0], "target": [3.6, 3.7, -10.0] },
+    { "name": "4_top_tier", "position": [2.0, 10.45, -19.0], "target": [-2.5, 3.0, 6.0] },
+    { "name": "5_marks_wall", "position": [6.4, 1.95, -10.6], "target": [9.0, 1.7, -14.6] }
+  ]
+}

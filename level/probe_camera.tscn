@@ -1,0 +1,79 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://level/probe_camera.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.02, 0.02, 0.018, 0.6)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="ProbeCamera" type="Camera3D" groups=["probe_camera"]]
+current = true
+fov = 75.0
+far = 200.0
+script = ExtResource("1")
+
+[node name="Interface" type="CanvasLayer" parent="." groups=["probe_ui"]]
+layer = 100
+
+[node name="Panel" type="PanelContainer" parent="Interface"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Rows" type="VBoxContainer" parent="Interface/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Status" type="Label" parent="Interface/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 20
+text = "0 кадрів/с
+Вода: +0,00 м, робочий рівень"
+
+[node name="Help" type="HBoxContainer" parent="Interface/Panel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Keys" type="Label" parent="Interface/Panel/Rows/Help"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 18
+text = "1 – 5
+W A S D
+Q, E
+Shift
+Миша
+Esc
+F1, F2, F3
+
+Shift + F1 – F3
+H"
+
+[node name="Actions" type="Label" parent="Interface/Panel/Rows/Help"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 18
+text = "точки огляду
+летіти
+вниз, вгору
+швидше
+дивитися, після клацання у вікні
+відпустити мишу, вдруге – вийти
+вода: посуха, робочий рівень, приплив
+за 40 с; на MacBook разом із fn
+те саме відразу
+сховати або показати підказку"

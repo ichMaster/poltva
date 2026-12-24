@@ -1,0 +1,212 @@
+extends Node3D
+## The air of the main hall: tone mapping, haze, mist on the water, lit air around the
+## station lamps, dripping water, dust and steam. Follows the water through WaterSystem's signals
+## and the lamps through the node group "station_lamps".
+
+const LAMP_GROUP: StringName = &"station_lamps"
+## The size of the lamp list in shaders/atmosphere_lamps.gdshaderinc.
+const MAX_LAMPS: int = 32
+## The global shader parameter in shaders/surface_common.gdshaderinc.
+const SHEEN_PARAMETER: StringName = &"hall_sheen"
+
+@export_group("Air by water state")
+@export var drought: HallAir
+@export var working: HallAir
+@export var surge: HallAir
+## What glossy surfaces mirror of the dim hall, before the ambient energy of the air.
+@export var sheen_color: Color = Color(0.35, 0.33, 0.27)
+
+@export_group("Lamps")
+## How far the lit air around a lamp reaches. Below the headroom of a tier, so that it
+## never shows on the other side of the boards.
+@export_range(0.5, 6.0, 0.05, "suffix:m") var halo_radius: float = 2.2
+## How much of the lamps' average light the haze takes on.
+@export_range(0.0, 0.1, 0.0005) var haze_lamp_share: float = 0.013
+
+@export_group("Drips and dust")
+## Wet places in the vault and under the tiers. Each lets a drop go once in four seconds.
+@export_range(1, 1000) var drip_count: int = 160
+@export_range(0, 2000, 10) var mote_count: int = 500
+
+var _air: HallAir
+## Drops and rings.
+var _drip_materials: Array[ShaderMaterial] = []
+## Drops, rings and dust. The renderer lights none of them: their shaders do it themselves,
+## because on Mobile it would give each of these hall-wide meshes only 8 of the 28 lamps.
+var _lamp_lit: Array[ShaderMaterial] = []
+
+@onready var _world: WorldEnvironment = $WorldEnvironment
+@onready var _mist: MeshInstance3D = $Mist
+@onready var _halos: MultiMeshInstance3D = $LampHalos
+@onready var _drips: GPUParticles3D = $Drips
+## Stands over the cauldron of the soap boiler; move the node together with the cauldron.
+@onready var _steam: GPUParticles3D = $CauldronSteam
+@onready var _motes: MultiMeshInstance3D = $Motes
+@onready var _mist_material: ShaderMaterial = _mist.material_override
+@onready var _halo_material: ShaderMaterial = _halos.material_override
+@onready var _drip_process: ShaderMaterial = _drips.process_material
+@onready var _steam_material: ShaderMaterial = _steam.draw_pass_1.surface_get_material(0)
+
+
+func _ready() -> void:
+	# The blending writes into the environment, so the file itself must stay untouched.
+	_world.environment = _world.environment.duplicate() as Environment
+	for pass_index: int in _drips.draw_passes:
+		_drip_materials.append(_drips.get_draw_pass_mesh(pass_index).surface_get_material(0) as ShaderMaterial)
+	_lamp_lit = _drip_materials.duplicate()
+	_lamp_lit.append(_motes.multimesh.mesh.surface_get_material(0) as ShaderMaterial)
+	_place_in_hall()
+	WaterSystem.water_level_changed.connect(_on_water_level_changed)
+	_on_water_level_changed(WaterSystem.get_height())
+	_update_lamps()
+
+
+func _process(_delta: float) -> void:
+	_update_lamps()
+
+
+## Gives every effect the size of the hall.
+func _place_in_hall() -> void:
+	var hall: Dictionary = HallLayout.section("hall")
+	var tiers: Dictionary = HallLayout.section("tiers")
+	var width: float = hall["width"]
+	var length: float = hall["length"]
+	var tunnels: float = hall["tunnel_depth"]
+	var bed: float = hall["canal_bed_y"]
+	var apex: float = hall["vault_apex_y"]
+	var bounds: AABB = AABB(Vector3(-width, bed, -length) * Vector3(0.5, 1.0, 0.5), Vector3(width, apex - bed, length))
+	var decks: Vector3 = HallLayout.vector(tiers["deck_y"] as Array)
+	var deck_thickness: float = tiers["deck_thickness"]
+	var deck_x: Vector2 = Vector2(float(tiers["inner_x"]), float(tiers["outer_x"]))
+
+	_mist.scale = Vector3(width, 1.0, length + 2.0 * tunnels)
+
+	var halos: MultiMesh = MultiMesh.new()
+	halos.transform_format = MultiMesh.TRANSFORM_3D
+	halos.use_custom_data = true
+	halos.mesh = _halos.multimesh.mesh
+	_halos.multimesh = halos
+	_halos.custom_aabb = bounds
+	_halo_material.set_shader_parameter("deck_undersides", decks - Vector3.ONE * deck_thickness)
+	_halo_material.set_shader_parameter("deck_x", deck_x)
+
+	var motes: MultiMesh = MultiMesh.new()
+	motes.transform_format = MultiMesh.TRANSFORM_3D
+	motes.mesh = _motes.multimesh.mesh
+	motes.instance_count = mote_count
+	_motes.multimesh = motes
+	_motes.custom_aabb = bounds
+
+	_drips.amount = drip_count
+	_drips.visibility_aabb = bounds
+	var bridges: Array = tiers["bridge_z"]
+	var shape: Dictionary[String, Variant] = {
+		"places": drip_count,
+		"half_width": width * 0.5,
+		"half_length": length * 0.5,
+		"vault_spring_y": hall["vault_spring_y"],
+		"vault_apex_y": apex,
+		"quay_y": hall["quay_y"],
+		"canal_half_width": hall["canal_half_width"],
+		"canal_bed_y": bed,
+		"deck_y": decks,
+		"deck_thickness": deck_thickness,
+		"deck_x": deck_x,
+		"bridge_z": absf(float(bridges[0])),
+		"bridge_half_width": float(tiers["bridge_width"]) * 0.5,
+	}
+	for parameter: String in shape:
+		_drip_process.set_shader_parameter(parameter, shape[parameter])
+
+
+func _on_water_level_changed(height: float) -> void:
+	_air = _air_at(height)
+	_mist.position.y = height + _air.mist_thickness * 0.5
+	_mist.scale.y = _air.mist_thickness
+	_mist_material.set_shader_parameter("water_height", height)
+	_halo_material.set_shader_parameter("water_height", height)
+	_drip_process.set_shader_parameter("water_height", height)
+	# The surge floods the hearth.
+	_steam.emitting = height < _steam.global_position.y
+	_apply_air()
+
+
+## The air belongs to the height of the water, not to a clock: it eases exactly as long as the
+## water moves and turns around together with it.
+func _air_at(height: float) -> HallAir:
+	var middle: float = WaterSystem.level_of(WaterSystem.State.WORKING)
+	if height < middle:
+		var low: float = WaterSystem.level_of(WaterSystem.State.DROUGHT)
+		return drought.blended(working, smoothstep(low, middle, height))
+	var high: float = WaterSystem.level_of(WaterSystem.State.SURGE)
+	return working.blended(surge, smoothstep(middle, high, height))
+
+
+func _apply_air() -> void:
+	var environment: Environment = _world.environment
+	environment.ambient_light_color = _air.ambient_color
+	environment.ambient_light_energy = _air.ambient_energy
+	var sheen: Color = sheen_color.srgb_to_linear() * _air.ambient_energy
+	RenderingServer.global_shader_parameter_set(SHEEN_PARAMETER, Vector3(sheen.r, sheen.g, sheen.b))
+	environment.fog_density = _air.haze_density
+	environment.adjustment_saturation = _air.saturation
+	_mist_material.set_shader_parameter("thickness", _air.mist_thickness)
+	_mist_material.set_shader_parameter("density", _air.mist_density)
+	_halo_material.set_shader_parameter("strength", _air.halo_strength)
+	var fogged: Array[ShaderMaterial] = [_mist_material, _halo_material, _steam_material]
+	for material: ShaderMaterial in fogged + _drip_materials:
+		material.set_shader_parameter("haze_density", _air.haze_density)
+	# The part of the ambient light that does not come from the sky.
+	var ambient: Color = _air.ambient_color.srgb_to_linear() * _air.ambient_energy * (1.0 - environment.ambient_light_sky_contribution)
+	for material: ShaderMaterial in _drip_materials:
+		material.set_shader_parameter("ambient", Vector3(ambient.r, ambient.g, ambient.b))
+
+
+## Halos take the light of their lamps every frame, so dimming and flicker need no signal.
+## Dust and drips get the list of burning lamps. The haze takes the average of all lamps, dark
+## ones included, so it fades when they fail.
+func _update_lamps() -> void:
+	var lamps: Array[Node] = get_tree().get_nodes_in_group(LAMP_GROUP)
+	var halos: MultiMesh = _halos.multimesh
+	if halos.instance_count < lamps.size():
+		halos.instance_count = lamps.size()
+	var lit: int = 0
+	var total: Color = Color.BLACK
+	var places: PackedVector4Array = PackedVector4Array()
+	var lights: PackedVector4Array = PackedVector4Array()
+	var size: Basis = Basis.from_scale(Vector3.ONE * halo_radius)
+	for node: Node in lamps:
+		var lamp: OmniLight3D = node as OmniLight3D
+		if lamp == null or not lamp.is_visible_in_tree():
+			continue
+		var light: Color = lamp.light_color.srgb_to_linear() * lamp.light_energy
+		var place: Vector3 = lamp.global_position
+		if lit < MAX_LAMPS:
+			places.append(Vector4(place.x, place.y, place.z, lamp.omni_range))
+			lights.append(Vector4(light.r, light.g, light.b, lamp.omni_attenuation))
+		halos.set_instance_transform(lit, Transform3D(size, place))
+		halos.set_instance_custom_data(lit, light)
+		total += light
+		lit += 1
+	halos.visible_instance_count = lit
+	_light_dust_and_drips(places, lights)
+
+	var light_in_haze: Color = Color.WHITE * _air.haze_brightness
+	if lit > 0:
+		light_in_haze += total * (haze_lamp_share / float(lamps.size()))
+	light_in_haze.a = 1.0
+	var haze: Color = light_in_haze * _air.haze_color.srgb_to_linear()
+	var mist: Color = light_in_haze * _air.mist_color.srgb_to_linear()
+	_world.environment.fog_light_color = haze.linear_to_srgb()
+	_mist_material.set_shader_parameter("light", Vector3(mist.r, mist.g, mist.b))
+	_steam_material.set_shader_parameter("light", Vector3(haze.r, haze.g, haze.b))
+
+
+func _light_dust_and_drips(places: PackedVector4Array, lights: PackedVector4Array) -> void:
+	var count: int = places.size()
+	places.resize(MAX_LAMPS)
+	lights.resize(MAX_LAMPS)
+	for material: ShaderMaterial in _lamp_lit:
+		material.set_shader_parameter("lamp_count", count)
+		material.set_shader_parameter("lamp_places", places)
+		material.set_shader_parameter("lamp_lights", lights)

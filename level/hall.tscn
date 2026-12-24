@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://level/hall.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/hall_structure.glb" id="2"]
+[ext_resource type="PackedScene" path="res://models/hall_tiers.glb" id="3"]
+[ext_resource type="PackedScene" path="res://models/hall_props.glb" id="4"]
+
+[node name="Hall" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Structure" parent="." instance=ExtResource("2")]
+
+[node name="Tiers" parent="." instance=ExtResource("3")]
+
+[node name="Props" parent="." instance=ExtResource("4")]

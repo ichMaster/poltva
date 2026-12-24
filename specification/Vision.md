@@ -37,7 +37,7 @@ Every feature serves at least one of these, and none works against them.
 2. **The station is alive.** Thirty residents work, eat, trade and sleep on a schedule. They fall silent when the player draws a weapon, look at the water when the bell rings and help each other climb during an alarm.
 3. **Attention beats firepower.** The first test is reading a water mark off a tunnel wall. Feelers hunt by sound and guards by light. Every fight can be avoided, and the level can be finished without a single kill.
 4. **Choices cost something.** Telling the truth saves people but loses the lowest tier. Silence saves the tier but leaves Ostap behind the water. The consequences are visible in the hall.
-5. **Mood comes from light and sound.** A dripping vault, creaking boards, voices that echo in the hall and close in around the player in the passages, and a lamp that runs down. The palette is dark brick, rust, greenish water and yellow light.
+5. **Mood comes from light and sound.** A dripping vault, creaking boards, voices that echo in the hall and close in around the player in the passages, and a lamp that runs down. The palette is dark brick, rust, greenish water and yellow light. The look is realistic, and everything in it is generated: models by Blender scripts, surfaces by shaders. No third-party textures or models are used.
 
 ## Tone
 

@@ -1,0 +1,132 @@
+[gd_scene load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://level/hall_atmosphere.gd" id="1"]
+[ext_resource type="Environment" path="res://level/environments/hall_environment.tres" id="2"]
+[ext_resource type="Resource" path="res://level/environments/air_drought.tres" id="3"]
+[ext_resource type="Resource" path="res://level/environments/air_working.tres" id="4"]
+[ext_resource type="Resource" path="res://level/environments/air_surge.tres" id="5"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_mist.gdshader" id="6"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_halo.gdshader" id="7"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_drip.gdshader" id="8"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_drop.gdshader" id="9"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_ring.gdshader" id="10"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_motes.gdshader" id="11"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_steam.gdshader" id="12"]
+
+[sub_resource type="FastNoiseLite" id="mist_noise"]
+frequency = 0.012
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="mist_noise_texture"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("mist_noise")
+
+[sub_resource type="ShaderMaterial" id="mist_material"]
+render_priority = 1
+shader = ExtResource("6")
+shader_parameter/noise_texture = SubResource("mist_noise_texture")
+
+[sub_resource type="BoxMesh" id="mist_box"]
+
+[sub_resource type="ShaderMaterial" id="halo_material"]
+render_priority = 2
+shader = ExtResource("7")
+
+[sub_resource type="QuadMesh" id="halo_quad"]
+
+[sub_resource type="MultiMesh" id="halos"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("halo_quad")
+
+[sub_resource type="ShaderMaterial" id="drip_process"]
+shader = ExtResource("8")
+
+[sub_resource type="ShaderMaterial" id="drop_material"]
+render_priority = 3
+shader = ExtResource("9")
+
+[sub_resource type="QuadMesh" id="drop_quad"]
+material = SubResource("drop_material")
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+render_priority = 3
+shader = ExtResource("10")
+
+[sub_resource type="PlaneMesh" id="ring_quad"]
+material = SubResource("ring_material")
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="mote_material"]
+render_priority = 3
+shader = ExtResource("11")
+
+[sub_resource type="QuadMesh" id="mote_quad"]
+material = SubResource("mote_material")
+
+[sub_resource type="MultiMesh" id="motes"]
+transform_format = 1
+mesh = SubResource("mote_quad")
+
+[sub_resource type="ParticleProcessMaterial" id="steam_process"]
+emission_shape = 1
+emission_sphere_radius = 0.22
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.45
+initial_velocity_max = 0.7
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="steam_material"]
+render_priority = 2
+shader = ExtResource("12")
+shader_parameter/noise_texture = SubResource("mist_noise_texture")
+
+[sub_resource type="QuadMesh" id="steam_quad"]
+material = SubResource("steam_material")
+
+[node name="HallAtmosphere" type="Node3D"]
+script = ExtResource("1")
+drought = ExtResource("3")
+working = ExtResource("4")
+surge = ExtResource("5")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2")
+
+[node name="Mist" type="MeshInstance3D" parent="."]
+material_override = SubResource("mist_material")
+cast_shadow = 0
+mesh = SubResource("mist_box")
+
+[node name="LampHalos" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("halo_material")
+cast_shadow = 0
+multimesh = SubResource("halos")
+
+[node name="Drips" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 160
+lifetime = 4.0
+preprocess = 4.0
+fixed_fps = 0
+process_material = SubResource("drip_process")
+draw_passes = 2
+draw_pass_1 = SubResource("drop_quad")
+draw_pass_2 = SubResource("ring_quad")
+
+[node name="Motes" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("motes")
+
+[node name="CauldronSteam" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 1.25, -4.6)
+cast_shadow = 0
+amount = 18
+lifetime = 6.0
+preprocess = 6.0
+process_material = SubResource("steam_process")
+draw_pass_1 = SubResource("steam_quad")
+visibility_aabb = AABB(-2, -1, -2, 4, 7, 4)

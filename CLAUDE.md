@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-The repository holds no code yet, only the design documents of Dry Ford, the first level of Poltva: an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS.
+Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of Phase 0, a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. There is no player, sound or enemy yet. The status of each phase is in `specification/Roadmap.md`.
 
 ## Documents
 
@@ -32,21 +32,27 @@ Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill
 
 ## Toolchain
 
-- Godot 4.7 (4.7.2 is installed at `/opt/homebrew/bin/godot`), Forward+ renderer, GDScript with strict typing.
+- Godot 4.7 (4.7.2 is installed at `/opt/homebrew/bin/godot`), Mobile renderer, GDScript with strict typing. The Mobile renderer lights a mesh with at most 8 omni lights.
 - Target: macOS on Apple Silicon (arm64), 60 fps at 1920 × 1080 on a MacBook M1.
 - Models: Python scripts run in Blender, exported to glTF. Blender 5.3.1 is installed at `/opt/homebrew/bin/blender`.
 
 ## Commands
 
-`project.godot`, a test framework and export presets do not exist yet. The specification fixes only that tests run without a window through `godot --headless`. Once the framework and presets are chosen, replace this section with the exact commands, including how to run a single test.
-
-Standard Godot CLI calls that apply once `project.godot` exists:
-
 ```
-godot --headless --path . --import        # import assets, then quit
-godot --path .                            # run the game
-godot --headless --path . --export-release "<preset>" build/Poltva.app
+tools/test.sh                          # all tests, without a window
+tools/test.sh water_system             # one file, tests/test_water_system.gd
+tools/test.sh water_system redirect    # the tests of that file with "redirect" in the name
+godot --path .                         # run the game
+tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders
+tools/build_models.sh                  # rebuild models/*.glb from tools/blender/
+tools/capture.sh <folder> working,drought,surge   # pictures from the five viewpoints
+tools/measure.sh                       # frame time, GPU, memory and loading of the build: two runs of 60 s
+tools/measure.sh --first-start         # the same with empty shader caches
+tools/measure.sh --soak 5 [--debug]    # criterion C-3: no errors or warnings in the log
+tools/measure.sh --frames --vsync      # how long pictures stay on the screen, as the player sees them
 ```
+
+Tests use GUT 9.7.1 in `addons/gut`. Measure with the screen unlocked and no other work running on the machine: other programs on the GPU make the result worse. Godot has no GPU times on Metal, so `tools/measure.sh` takes them from a small library that it compiles and loads into the app.
 
 ## Rules every change must keep
 

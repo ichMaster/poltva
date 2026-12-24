@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HallAir" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://level/environments/hall_air.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ambient_color = Color(0.44, 0.53, 0.56, 1)
+ambient_energy = 0.95
+haze_color = Color(0.72, 0.9, 0.95, 1)
+haze_brightness = 0.02
+haze_density = 0.016
+halo_strength = 0.013
+mist_color = Color(0.66, 0.88, 0.9, 1)
+mist_density = 0.06
+mist_thickness = 1.4
+saturation = 0.85

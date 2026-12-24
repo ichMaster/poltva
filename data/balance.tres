@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Balance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+water_level_drought_m = -1.5
+water_level_working_m = 0.0
+water_level_surge_m = 2.5
+water_transition_s = 40.0
+lamp_charge_s = 240.0
+crank_recharge_rate = 0.0
+surge_bright_s = 8.0
+surge_failing_s = 7.0
+crank_noise_radius_m = 8.0
+step_noise_radius_m = 4.0
+run_noise_radius_m = 10.0
+wade_noise_radius_m = 14.0
+bell_mask_s = 6.0
+bell_interval_s = 90.0
+damp_misfire_chance = 0.25
+harpoon_capacity = 1
+harpoon_reload_s = 3.0
+player_max_hits = 3
+guard_hits_to_retreat = 1
+feeler_hits_to_die = 2
+air_s = 20.0
+enemy_sense_hz = 10.0
+enemy_search_s = 12.0
+enemy_lose_s = 5.0
+crowd_cycle_s = 480.0

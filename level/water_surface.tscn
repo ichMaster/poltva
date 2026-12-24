@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/water_surface.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://shaders/water_ripples.png" id="3"]
+[ext_resource type="Texture2D" path="res://shaders/water_scum.png" id="4"]
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(20, 53)
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = -100
+shader = ExtResource("2")
+shader_parameter/ripple_texture = ExtResource("3")
+shader_parameter/scum_texture = ExtResource("4")
+
+[node name="WaterSurface" type="MeshInstance3D" groups=["water_surface"]]
+material_override = SubResource("material")
+cast_shadow = 0
+mesh = SubResource("plane")
+script = ExtResource("1")
