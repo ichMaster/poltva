@@ -171,7 +171,7 @@ func test_the_limits_are_those_of_the_documents() -> void:
 	)
 	assert_string_contains(budget, "| Other logic | %s ms |" % FrameLimits.OTHER_LOGIC_MS)
 	var roadmap: String = FileAccess.get_file_as_string("res://specification/Roadmap.md")
-	assert_string_contains(roadmap, "is at most %s ms" % FrameLimits.FRAME_TIME_P99_MS)
+	assert_string_contains(roadmap, "at most %d %% of the pictures" % roundi(FrameLimits.LATE_PICTURES_PERCENT))
 	assert_string_contains(roadmap, "within %s ms instead" % FrameLimits.graphics_ms("Apple M1 Pro"))
 
 
@@ -421,25 +421,44 @@ func test_each_limit_is_applied_to_its_own_part() -> void:
 	_assert_only_miss(runs, "load")
 
 
-func test_two_slow_frames_in_a_hundred_miss_the_frame_time() -> void:
+func test_more_than_one_late_picture_in_a_hundred_misses_the_limit() -> void:
 	var runs: Runs = _good_runs()
-	for row: int in runs.window.samples.count:
-		if row % 50 == 0:
-			runs.window.samples.frame_usec[row] = 16700
-	_assert_only_miss(runs, "frame_time_p99")
+	_show(runs.window, 0, 1000, 10)
+	assert_true(runs.result()["criteria_met"], "1 % is allowed")
+	_show(runs.window, 0, 1000, 11)
+	_assert_only_miss(runs, "late_pictures")
+	_assert_row(runs.result(), "Over 1/60 s, % \\(worst\\) .* 1.10 +1.0 +MISSED")
 
 
-func test_slow_frames_of_one_viewpoint_do_not_hide_among_the_frames_of_others() -> void:
-	# 1 frame in 20 of the second viewpoint is slow, but only 1 in 200 of all.
+func test_late_pictures_of_one_viewpoint_do_not_hide_among_those_of_others() -> void:
+	# 1 picture in 20 of the second viewpoint is late, but only 1 in 200 of all.
 	var runs: Runs = _good_runs()
-	runs.window.samples = FrameSamples.new()
-	_add_drawn(runs.window, 900, 0, 5.0)
-	_add_drawn(runs.window, 95, 1, 5.0)
-	_add_drawn(runs.window, 5, 1, 25.0)
+	_show(runs.window, 0, 900, 0)
+	_show(runs.window, 1, 100, 5)
 	var result: Dictionary = runs.result()
-	assert_almost_eq(float(result["frame_time_ms"]["p99"]), 5.0, 0.001, "over all frames")
-	assert_almost_eq(float(result["verdicts"]["frame_time_p99"]["value"]), 25.0, 0.001)
-	assert_eq(result["verdicts"]["frame_time_p99"]["pass"], false)
+	assert_almost_eq(float(result["verdicts"]["late_pictures"]["value"]), 5.0, 0.001)
+	assert_eq(result["verdicts"]["late_pictures"]["pass"], false)
+	assert_string_contains("\n".join(result["warnings"]), "second: late_pictures is 5.00 %, above 1")
+
+
+func test_late_pictures_are_not_judged_without_their_times_or_vertical_sync() -> void:
+	var runs: Runs = _good_runs()
+	runs.window.on_screen_at.erase(1)
+	var result: Dictionary = runs.result()
+	assert_null(result["verdicts"]["late_pictures"]["pass"], "one viewpoint is not known")
+	assert_string_contains(FrameReport.table(result), "NOT MEASURED late_pictures: no times")
+	assert_eq(FrameReport.exit_code(result), FrameLimits.EXIT_ERROR)
+	runs = _good_runs()
+	runs.window.vsync_on = false
+	result = runs.result()
+	assert_null(result["verdicts"]["late_pictures"]["pass"])
+	_assert_does_not_count(result, "vertical sync off")
+
+
+func test_a_long_frame_that_nobody_sees_is_not_judged() -> void:
+	var runs: Runs = _good_runs()
+	runs.window.samples.frame_usec.fill(16700)
+	assert_true(runs.result()["criteria_met"], "the pictures on the screen count")
 
 
 func test_an_expensive_viewpoint_does_not_hide_behind_cheap_ones() -> void:
@@ -471,13 +490,13 @@ func test_a_useless_run_spoils_what_it_judges_and_the_whole_result() -> void:
 	runs.graphics.undrawn_frames = 1
 	var result: Dictionary = runs.result()
 	assert_null(result["verdicts"]["graphics"]["pass"])
-	assert_eq(result["verdicts"]["frame_time_p99"]["pass"], true)
+	assert_eq(result["verdicts"]["late_pictures"]["pass"], true)
 	assert_false(result["valid_for_criteria"])
 	runs = _good_runs()
 	runs.window.undrawn_frames = 1
 	result = runs.result()
 	assert_eq(result["verdicts"]["graphics"]["pass"], true)
-	assert_null(result["verdicts"]["frame_time_p99"]["pass"])
+	assert_null(result["verdicts"]["late_pictures"]["pass"])
 	assert_false(result["valid_for_criteria"])
 
 
@@ -499,7 +518,7 @@ func test_a_run_that_reached_no_screen_is_not_judged() -> void:
 		var runs: Runs = _good_runs()
 		runs.window.on_screen = FrameShown.summary(FrameShown.parse(text), 100.0, 103.0)
 		var result: Dictionary = runs.result()
-		assert_null(result["verdicts"]["frame_time_p99"]["pass"], text)
+		assert_null(result["verdicts"]["late_pictures"]["pass"], text)
 		assert_true(result["verdicts"]["graphics"]["pass"], "it needs no screen")
 		assert_false(result["valid_for_criteria"], text)
 		assert_eq(FrameReport.exit_code(result), FrameLimits.EXIT_ERROR, text)
@@ -517,7 +536,7 @@ func test_pictures_are_counted_for_each_viewpoint() -> void:
 	var runs: Runs = _good_runs()
 	runs.window.on_screen_at[1] = FrameShown.summary(FrameShown.parse("100.0\n100.03\n"), 100.0, 100.04)
 	var result: Dictionary = runs.result()
-	assert_eq(result["viewpoints"][0]["on_screen"], {})
+	assert_eq(result["viewpoints"][0]["on_screen"]["late"], 0)
 	assert_eq(result["viewpoints"][1]["on_screen"]["late"], 1)
 	assert_string_contains(FrameReport.table(result), "50.00 % stayed longer")
 
@@ -528,7 +547,7 @@ func test_a_run_that_differs_from_the_roadmap_does_not_count() -> void:
 		"unknown chip": func(run: FrameReport.Run) -> void: run.machine["chip"] = "Apple M9 Ultra",
 		"short": func(run: FrameReport.Run) -> void: run.options.seconds = 10.0,
 		"cold": func(run: FrameReport.Run) -> void: run.options.warmup_seconds = 1.0,
-		"vsync": func(run: FrameReport.Run) -> void: run.vsync_on = true,
+		"vsync": func(run: FrameReport.Run) -> void: run.vsync_on = not run.vsync_on,
 		"empty": func(run: FrameReport.Run) -> void: run.options.empty = true,
 		"renderer": func(run: FrameReport.Run) -> void: run.engine["renderer"] = "forward_plus",
 		"unknown renderer": func(run: FrameReport.Run) -> void: run.engine["renderer"] = "",
@@ -964,6 +983,9 @@ func _add_frames(samples: FrameSamples, rows: int, values: Dictionary) -> void:
 func _good_runs() -> Runs:
 	var runs: Runs = Runs.new()
 	runs.window = _good_run()
+	runs.window.vsync_on = true
+	for viewpoint: int in 2:
+		_show(runs.window, viewpoint, 1000, 0)
 	runs.graphics = _good_run()
 	runs.graphics.off_screen = true
 	_set_gpu_ms(runs.graphics, 3.0)
@@ -991,6 +1013,16 @@ func _good_run() -> FrameReport.Run:
 	run.peak_resident_mb = 300.0
 	run.peak_footprint_mb = 500.0
 	return run
+
+
+## The pictures of a viewpoint came 120 times per second, but the first ones stayed for 25 ms.
+func _show(run: FrameReport.Run, viewpoint: int, pictures: int, late: int) -> void:
+	var times: PackedFloat64Array = []
+	var time: float = 100.0
+	for index: int in pictures:
+		time += 0.025 if index < late else 1.0 / 120.0
+		times.append(time)
+	run.on_screen_at[viewpoint] = FrameShown.summary(times, 100.0, time)
 
 
 ## Without presenting, a frame takes as long as the GPU needs for it.
@@ -1025,7 +1057,7 @@ func _assert_only_miss(runs: Runs, missed: String) -> void:
 
 func _assert_no_pass_for_times(runs: Runs) -> void:
 	var result: Dictionary = runs.result()
-	for key: String in ["frame_time_p99", "graphics", "crowd", "physics_navigation", "other_logic"]:
+	for key: String in ["late_pictures", "graphics", "crowd", "physics_navigation", "other_logic"]:
 		assert_null(result["verdicts"][key]["pass"], key)
 	assert_false(result["passed"])
 	assert_false(result["valid_for_criteria"])

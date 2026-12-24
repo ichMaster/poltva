@@ -28,7 +28,7 @@ To change a decision, name its number and say what you want instead.
 | D20 | Lamps reach about 20 % less far | Low | Open |
 | D21 | Only people within 4.5 m of the camera cast shadows | Low | Open |
 | D22 | Shaders are compiled into the build | Low | Open |
-| D23 | How the speed is measured, and why criterion 0.2 is not met | Low | Open |
+| D23 | How the speed is measured: vertical sync on, at most 1 % late pictures | Low | Changed |
 | D24 | How the measurements are counted | Low | Open |
 | D25 | Air and dripping water | Medium | Open |
 | D26 | The lamp at the wall of marks hangs higher than the other wall lamps | Low | Open |
@@ -249,12 +249,14 @@ To change a decision, name its number and say what you want instead.
 - **Where:** `export_presets.cfg`, `tools/build.sh`, `tools/measure.sh`
 - **Departs from the documents:** no.
 
-### D23. How the speed is measured, and why criterion 0.2 is not met
+### D23. How the speed is measured: vertical sync on, at most 1 % late pictures
 
-- **Chosen:** `tools/measure.sh` runs the build twice for 60 seconds. The run in the window gives frame time, processor costs, memory and loading. A second run that shows nothing on the screen gives the GPU time, which is compared with the limit of 4.5 ms. The GPU time in the window is reported too, but not judged. Criterion 0.2 stays as it is and counts as not met; a new rule for the frame time is only proposed here.
+- **Changed:** December 24, 2026. The owner accepted the rule that this decision had proposed.
+- **Chosen:** `tools/measure.sh` runs the build twice for 60 seconds. The run in the window has vertical sync on, as in the game. At each viewpoint at most 1 % of its pictures may stay on the screen longer than 1/60 s. The same run gives processor costs, memory and loading. A second run that shows nothing on the screen gives the GPU time, which is compared with the limit of 4.5 ms. The GPU time in the window is reported too, but not judged.
+- **Result:** The finished build keeps the rule in three full runs. The worst viewpoint had 0.59, 0.81 and 0.89 % late pictures, the last after the boat had moved (D28). The margin is small, and other programs used more than half of the GPU before the last run.
 - **Why the GPU is measured without a window:** In the window the GPU is partly idle, macOS lowers its clock, and the same work takes longer: at half the resolution the clock fell from 1296 to 780 MHz and the time only from 5.5 to 4.6 ms. Without a window the clock stays at its maximum and the time follows the work: 4.7 and 2.4 ms.
-- **What is not met:** The Roadmap measures the frame time with vertical sync off and allows 16.6 ms for the 99th percentile. Every run with an unlocked screen gave between 18 and 24 ms for the slowest viewpoint.
-- **Why this says nothing about the scene:** Without vertical sync the app draws about 160 frames per second. macOS takes only half of them for the screen, holds the others back, and the app waits until one of its three picture buffers is free again. 174 of 177 long frames were such waits. An empty picture without the hall has frames just as long. A window or full screen makes no difference; on the external screen the times are twice as long. The comparison, each line 20 seconds through the five viewpoints:
+- **Before:** The Roadmap measured the frame time with vertical sync off and allowed 16.6 ms for the 99th percentile. Criterion 0.2 was not met: every run with an unlocked screen gave between 18 and 24 ms for the slowest viewpoint.
+- **Why the old rule said nothing about the scene:** Without vertical sync the app draws about 160 frames per second. macOS takes only half of them for the screen, holds the others back, and the app waits until one of its three picture buffers is free again. 174 of 177 long frames were such waits. An empty picture without the hall has frames just as long. A window or full screen makes no difference; on the external screen the times are twice as long. The comparison, each line 20 seconds through the five viewpoints:
 
   | What is drawn | Vertical sync | 99th percentile of the frame time, slowest viewpoint | Pictures that stayed on the screen longer than 1/60 s |
   | --- | --- | --- | --- |
@@ -264,12 +266,12 @@ To change a decision, name its number and say what you want instead.
   | The hall | on | 16.3 and 18.1 ms | 0.17 and 0.04 % |
   | The hall with four times the pixels | on | 22.6 ms | 1.93 % |
 
-- **Proposed instead:** Vertical sync on, as in the game, and at each viewpoint at most 1 % of the pictures may stay on the screen longer than 1/60 s. In two full runs of the finished build the worst viewpoint had 0.59 and 0.81 %. This rule would accept the hall and reject the one with four times the pixels. It needs your approval, because it replaces a rule of the Roadmap. `tools/measure.sh --frames --vsync` already shows the number.
-- **Alternatives:** Keep the rule and review the engine, as the gate says. The waiting happens in macOS, so another engine would probably meet it too; this was not tried.
+- **Why the new rule tells good from bad:** It accepts the hall and rejects the one with four times the pixels.
+- **Alternatives:** Keep the old rule and review the engine, as the gate says. The waiting happens in macOS, so another engine would probably meet it too; this was not tried.
 - **Two mistakes on the way:** An early run gave 12 ms and looked like a pass. In two of the last runs all limits were kept, but the screen had been locked, no picture had reached it, and macOS had paced the frames. Such runs no longer count, and the tool does not start while the screen is locked.
 - **Cost to change:** Low.
 - **Where:** `tools/measure.sh`, `tools/probe/frame_*`
-- **Departs from the documents:** yes. "How frame time is measured" in Roadmap.md did not say how the GPU time is taken. It does now, marked *(proposed)*.
+- **Departs from the documents:** no. "How frame time is measured" in Roadmap.md now has this rule and says how the GPU time is taken.
 
 ### D24. How the measurements are counted
 
@@ -403,3 +405,11 @@ Third round: one reviewing agent on the cheaper gloss (D31) and on the last chan
 | Raincoats no longer mirrored the hall | `shaders/surface_cloth.gdshaderinc` | Fixed |
 | Architecture.md said that all cloth and wood have no gloss, but the figures keep theirs | `specification/Architecture.md` | Fixed |
 | A five-minute run behind a locked screen passes, although it shows nothing | `tools/measure.sh` | Left, because the log is still complete; the tool now says it |
+
+### After the commit of the phase
+
+The owner's changes were reviewed at level low: the boat (D28) without findings, the rule for late pictures (D23) with one, about older code.
+
+| Finding | Where | Outcome |
+| --- | --- | --- |
+| The water could come to rest a rounding step below the surge level, and the wheel would then never stop | `autoload/water_system.gd` | Left, because it does not happen: none of 3 million random starts ended off the surge level. In a drought the last digit can differ, which nothing reads today |

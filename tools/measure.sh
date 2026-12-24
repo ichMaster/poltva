@@ -3,9 +3,10 @@
 #   tools/measure.sh [--seconds N] [--viewpoint 1-5|tour] [--water drought|working|surge]
 #                    [--warmup N] [--out file] [--first-start]
 #       Runs the app twice, each time for the full time and through the same viewpoints:
-#       1. In a window: frame time, crowd, physics, other logic, memory and loading. Frames
-#          wait for the display there, the GPU has pauses and macOS lowers its clock. Its
-#          time is in the report, but it is not judged.
+#       1. In a window with vertical sync, as the player sees the game: how long the pictures
+#          stay on the screen, crowd, physics, other logic, memory and loading. At each
+#          viewpoint at most 1 % of the pictures may stay for longer than 1/60 s. The GPU has
+#          pauses there and macOS lowers its clock, so its time is reported but not judged.
 #       2. With GODOT_MTL_OFF_SCREEN=1: graphics only. Godot presents one frame per second,
 #          so the GPU has no pauses and keeps its full clock. If the GPU has pauses all the
 #          same, the graphics count as not measured. The limit applies to the time from the
@@ -27,12 +28,11 @@
 #       With --first-start it removes the shader caches of the app before run 1, so that the
 #       loading time is the one of a Mac that has never run this build. The report says next
 #       to the loading time whether it was measured like this.
-#   tools/measure.sh --frames [--vsync] [--empty] [--seconds N] [--viewpoint ...] [--water ...]
-#       Only run 1, to see what the frame time consists of. It never counts for the criteria,
-#       so the exit code is 1. With --vsync the frames are shown as the player sees them. With
-#       --empty the camera draws nothing. Without vertical sync an app on macOS draws faster
-#       than the screen takes its pictures and then waits for a free one, so an empty picture
-#       has long frames too. The result is in build/frames.json.
+#   tools/measure.sh --frames [--no-vsync] [--empty] [--seconds N] [--viewpoint ...] [--water ...]
+#       Only run 1, for a closer look. It never counts for the criteria, so the exit code is 1.
+#       With --empty the camera draws nothing. With --no-vsync the app does not wait for the
+#       screen. It then draws faster than macOS takes its pictures and waits for a free one, so
+#       an empty picture has long frames too. The result is in build/frames.json.
 #   tools/measure.sh --soak minutes [--debug] [--out file]
 #       One run of that length in a window with vertical sync, through all viewpoints and
 #       water states. It fails if the log holds an error or a warning (criterion C-3). The
@@ -62,7 +62,7 @@ SOAK=
 DEBUG=
 FIRST_START=
 FRAMES=
-VSYNC=
+NO_VSYNC=
 EMPTY=
 while [ $# -gt 0 ]; do
 	if [ "$1" = --debug ]; then
@@ -77,11 +77,11 @@ while [ $# -gt 0 ]; do
 	fi
 	case $1 in
 		--frames) FRAMES=1 ;;
-		--vsync) VSYNC=1 ;;
+		--no-vsync) NO_VSYNC=1 ;;
 		--empty) EMPTY=1 ;;
 	esac
 	case $1 in
-		--frames | --vsync | --empty)
+		--frames | --no-vsync | --empty)
 			shift
 			continue
 			;;
@@ -103,7 +103,7 @@ if [ -n "$SOAK" ]; then
 	WATER=all
 	[ "$VIEWPOINT" = tour ] || fail "a soak run goes through all viewpoints"
 fi
-[ -n "$FRAMES" ] || [ -z "$VSYNC$EMPTY" ] || fail "--vsync and --empty need --frames"
+[ -n "$FRAMES" ] || [ -z "$NO_VSYNC$EMPTY" ] || fail "--no-vsync and --empty need --frames"
 [ -z "$FRAMES" ] || [ -z "$SOAK$DEBUG" ] || fail "--frames cannot be a soak run"
 if [ -z "$OUT" ]; then
 	OUT=build/measure.json
@@ -270,8 +270,10 @@ check_log() {
 }
 
 if [ -n "$FRAMES" ]; then
+	VSYNC=1
+	[ -z "$NO_VSYNC" ] || VSYNC=0
 	run_app "$FILES" "$OUT" 0 ${FIRST_START:+--measure-first-start=1} \
-		${VSYNC:+--measure-vsync=1} ${EMPTY:+--measure-empty=1} \
+		"--measure-vsync=$VSYNC" ${EMPTY:+--measure-empty=1} \
 		"--measure-invalid=only the run in a window was made"
 	tail -n 80 "$LOG"
 	check_log
@@ -279,7 +281,8 @@ if [ -n "$FRAMES" ]; then
 fi
 
 echo "Run 1 of 2, in a window: everything but the graphics"
-run_app "$FILES.window" "$FILES.window.json" 0 ${FIRST_START:+--measure-first-start=1}
+run_app "$FILES.window" "$FILES.window.json" 0 --measure-vsync=1 \
+	${FIRST_START:+--measure-first-start=1}
 check_log
 # Lets the use of the GPU by run 1 fade before the use by other programs is measured.
 sleep 3

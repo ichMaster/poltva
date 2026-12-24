@@ -5,8 +5,8 @@ extends RefCounted
 ## app that draws faster than the screen, and none while the screen is locked or a screen
 ## saver runs. The times of such a run say nothing about what a player sees.
 
-## A picture that stays longer missed the pace of 60 per second. The third of a millisecond
-## above 1/60 s is for the rounding of the times.
+## A picture that stays longer missed the pace of 60 per second (criterion 0.2). The third of a
+## millisecond above 1/60 s is for the rounding of the times.
 const LATE_MS: float = 17.0
 
 

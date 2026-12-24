@@ -46,10 +46,10 @@ godot --path .                         # run the game
 tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders
 tools/build_models.sh                  # rebuild models/*.glb from tools/blender/
 tools/capture.sh <folder> working,drought,surge   # pictures from the five viewpoints
-tools/measure.sh                       # frame time, GPU, memory and loading of the build: two runs of 60 s
+tools/measure.sh                       # late pictures, GPU, memory and loading of the build: two runs of 60 s
 tools/measure.sh --first-start         # the same with empty shader caches
 tools/measure.sh --soak 5 [--debug]    # criterion C-3: no errors or warnings in the log
-tools/measure.sh --frames --vsync      # how long pictures stay on the screen, as the player sees them
+tools/measure.sh --frames --seconds 20 # only the run in a window, for a quick look; does not count
 ```
 
 Tests use GUT 9.7.1 in `addons/gut`. Measure with the screen unlocked and no other work running on the machine: other programs on the GPU make the result worse. Godot has no GPU times on Metal, so `tools/measure.sh` takes them from a small library that it compiles and loads into the app.

@@ -4,7 +4,9 @@ extends RefCounted
 ## The numbers come from "How frame time is measured", criteria 0.2, 0.3 and 0.5 in
 ## specification/Roadmap.md and "Performance budget" in specification/Architecture.md.
 
-const FRAME_TIME_P99_MS: float = 16.6
+## How many of the pictures of a viewpoint may stay on the screen for longer than 1/60 s, as
+## FrameShown counts them, with vertical sync on.
+const LATE_PICTURES_PERCENT: float = 1.0
 ## GPU time by chip, from the start of a frame's first command buffer to the end of its last,
 ## as the average over the viewpoints. A run on a chip that is not listed does not count, and is
 ## compared with the limit of the target.

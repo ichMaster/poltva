@@ -6,7 +6,9 @@ extends RefCounted
 ## Two runs of the app make one measurement. In a window, frames wait for the display, the
 ## GPU has pauses and macOS lowers its clock, so the time of the graphics says little about
 ## their cost. A second run without presenting keeps the GPU busy and judges only the
-## graphics; the run in the window judges everything else.
+## graphics; the run in the window judges everything else. It has vertical sync, as the game,
+## because without it an app on macOS draws faster than the screen takes its pictures and waits
+## for a free one: an empty picture has long frames then, too.
 ##
 ## Without presenting, two frames overlap on the GPU. FrameGpuTimes gives two times for that,
 ## and the cost of a frame lies between them. The larger one, from start to end, is judged.
@@ -35,7 +37,8 @@ const GRAPHICS_PARTS: Array[String] = ["graphics", "graphics_added"]
 const EQUAL_WEIGHT: String = "the average over the viewpoints, each with equal weight"
 ## Which number of the result each limit applies to.
 const APPLIES_TO: Dictionary[String, String] = {
-	"frame_time_p99": "the highest of the viewpoints' 99th percentiles",
+	"late_pictures": "the highest share of a viewpoint's pictures that stayed on the screen for"
+		+ " longer than 1/60 s",
 	"graphics": EQUAL_WEIGHT + ", of the GPU time from the start of a frame's first command"
 		+ " buffer to the end of its last",
 	"crowd": EQUAL_WEIGHT,
@@ -51,6 +54,8 @@ const JUDGED_IN_WINDOW: String = "judged in the run with a window"
 const JUDGED_OFF_SCREEN: String = (
 	"the clock of the GPU varies in a window; tools/measure.sh adds a run without presenting"
 )
+const VSYNC_WAS_ON: String = "vertical sync was on"
+const VSYNC_WAS_OFF: String = "vertical sync was off"
 const NOTES: Array[String] = [
 	"All times are milliseconds.",
 	"The average of crowd, physics_navigation and other_logic is the cost in a frame at 60 fps:"
@@ -65,9 +70,9 @@ const NOTES: Array[String] = [
 	+ " more frames. A single viewpoint above a limit is named in the warnings and does not miss"
 	+ " it. The median of a tour in budget_ms is the average of the medians of the viewpoints."
 	+ " p99, max and frame_time_ms are taken over all frames.",
-	"The limit of the frame time applies to every viewpoint: its value is the highest of their"
-	+ " 99th percentiles, because slow frames of one viewpoint would disappear among the many"
-	+ " frames of the others.",
+	"late_pictures applies to every viewpoint: its value is the highest of their shares, because"
+	+ " the late pictures of one viewpoint would disappear among those of the others. It comes from"
+	+ " the times at which macOS showed the pictures. frame_time_ms is not judged.",
 	"graphics is the GPU time from the start of a frame's first command buffer to the end of its"
 	+ " last, in a run with GODOT_MTL_OFF_SCREEN=1. That run is in graphics_run; it presents only"
 	+ " one frame per second, so the GPU has no pauses and keeps its full clock. Its frames"
@@ -133,7 +138,7 @@ static func build(run: Run) -> Dictionary:
 	var budget: Dictionary = _budget(run, FrameSamples.SETTLING)
 	_weigh_viewpoints_equally(budget, viewpoints)
 	var frame_time: Dictionary = FrameStats.summary(samples.frame_ms())
-	var verdicts: Dictionary = _verdicts(run, _slowest_p99(viewpoints), budget)
+	var verdicts: Dictionary = _verdicts(run, _worst_late_percent(viewpoints), budget)
 	var invalid: PackedStringArray = _invalid_reasons(run, viewpoints)
 	var warnings: PackedStringArray = _warnings(run, verdicts, viewpoints)
 	var passed: bool = FrameLimits.all_pass(verdicts)
@@ -196,7 +201,7 @@ static func mismatch(window: Dictionary, graphics: Dictionary) -> String:
 	if window.get("run", "") != RUN_WINDOW or graphics.get("run", "") != RUN_GRAPHICS:
 		return "a run in a window and a run without presenting are needed"
 	for key: String in ["revision", "engine", "settings"]:
-		if window[key] != graphics[key]:
+		if _without_vsync(window[key]) != _without_vsync(graphics[key]):
 			return "the two runs differ in %s: %s and %s" % [key, window[key], graphics[key]]
 	if window["machine"].get("chip", "") != graphics["machine"].get("chip", ""):
 		return "the two runs are from different machines"
@@ -237,6 +242,15 @@ static func exit_code(result: Dictionary) -> int:
 	return FrameLimits.exit_code(result["verdicts"])
 
 
+## Only the run in a window has vertical sync.
+static func _without_vsync(value: Variant) -> Variant:
+	if value is not Dictionary:
+		return value
+	var rest: Dictionary = (value as Dictionary).duplicate()
+	rest.erase("vsync")
+	return rest
+
+
 static func _names(result: Dictionary) -> Array[String]:
 	var names: Array[String] = []
 	for viewpoint: Dictionary in result["viewpoints"]:
@@ -262,7 +276,7 @@ static func table(result: Dictionary) -> String:
 	lines.append("%d frames in %s s at %d x %d, %s, %s build%s" % [
 		result["frames"], result["settings"]["seconds"], size[0], size[1],
 		result["machine"].get("chip", "?"), result["engine"].get("build", "?"),
-		(", vertical sync on" if result["settings"]["vsync"] else "")
+		", vertical sync " + ("on" if result["settings"]["vsync"] else "off")
 				+ (", empty picture" if result["settings"]["empty"] else ""),
 	])
 	if result.has("graphics_run"):
@@ -274,7 +288,7 @@ static func table(result: Dictionary) -> String:
 	var verdicts: Dictionary = result["verdicts"]
 	lines.append(_part_row("Frame time, ms", result["frame_time_ms"], {}))
 	lines.append(_part_row(
-		"  slowest viewpoint", {"p99": _slowest_p99(result["viewpoints"])}, verdicts["frame_time_p99"]
+		"Over 1/60 s, % (worst)", {"max": verdicts["late_pictures"]["value"]}, verdicts["late_pictures"]
 	))
 	for part: String in PART_TITLES:
 		lines.append(_part_row(
@@ -359,19 +373,25 @@ static func _left_out(result: Dictionary) -> String:
 	]
 
 
-static func _slowest_p99(viewpoints: Array) -> float:
-	var slowest: float = NAN
+## Not a number if it is not known for one of the viewpoints.
+static func _worst_late_percent(viewpoints: Array[Dictionary]) -> float:
+	var worst: float = NAN
 	for viewpoint: Dictionary in viewpoints:
-		slowest = _larger(slowest, viewpoint["frame_time_ms"]["p99"])
-	return slowest
+		var percent: float = viewpoint["on_screen"].get("late_percent", NAN)
+		if is_nan(percent):
+			return NAN
+		worst = _larger(worst, percent)
+	return worst
 
 
-static func _verdicts(run: Run, slowest_p99: float, budget: Dictionary) -> Dictionary:
+static func _verdicts(run: Run, worst_late_percent: float, budget: Dictionary) -> Dictionary:
 	var unusable: String = _why_unusable(run)
-	var time_reason: String = unusable
-	if run.vsync_on and time_reason.is_empty():
-		time_reason = "vertical sync was on"
-	var graphics_reason: String = time_reason
+	var late_reason: String = unusable
+	if late_reason.is_empty() and not run.vsync_on:
+		late_reason = VSYNC_WAS_OFF
+	var graphics_reason: String = unusable
+	if graphics_reason.is_empty() and run.vsync_on and run.off_screen:
+		graphics_reason = VSYNC_WAS_ON
 	if graphics_reason.is_empty():
 		graphics_reason = _why_graphics_not_judged(run, budget)
 	var memory: float = _larger(run.peak_footprint_mb, run.peak_resident_mb)
@@ -380,16 +400,17 @@ static func _verdicts(run: Run, slowest_p99: float, budget: Dictionary) -> Dicti
 	var load_reason: String = "the time of launch is not known; start the app with tools/measure.sh"
 	if run.off_screen:
 		unusable = JUDGED_IN_WINDOW
-		time_reason = JUDGED_IN_WINDOW
+		late_reason = JUDGED_IN_WINDOW
 		memory = NAN
 		memory_reason = JUDGED_IN_WINDOW
 		load_s = NAN
 		load_reason = JUDGED_IN_WINDOW
 	var chip: String = run.machine.get("chip", "")
 	var verdicts: Dictionary = {
-		"frame_time_p99": FrameLimits.verdict(
-			"0.2", FrameLimits.FRAME_TIME_P99_MS, "ms",
-			slowest_p99 if time_reason.is_empty() else NAN, time_reason
+		"late_pictures": FrameLimits.verdict(
+			"0.2", FrameLimits.LATE_PICTURES_PERCENT, "%",
+			worst_late_percent if late_reason.is_empty() else NAN,
+			late_reason if not late_reason.is_empty() else "no times of the pictures on the screen"
 		),
 		"graphics": FrameLimits.verdict(
 			"0.2", FrameLimits.graphics_ms(chip), "ms",
@@ -470,8 +491,8 @@ static func _invalid_reasons(run: Run, viewpoints: Array[Dictionary]) -> PackedS
 	var reasons: PackedStringArray = run.options.invalid_reasons.duplicate()
 	if run.engine.get("build", "") != "release":
 		reasons.append("this is not a release build")
-	if run.vsync_on:
-		reasons.append("vertical sync was on")
+	if run.vsync_on == run.off_screen:
+		reasons.append(VSYNC_WAS_ON if run.vsync_on else VSYNC_WAS_OFF)
 	if run.options.empty:
 		reasons.append("nothing was drawn")
 	if run.options.seconds < FrameLimits.FULL_SECONDS:
@@ -532,13 +553,13 @@ static func _warnings(
 			)
 	# The average of a tour can hide a viewpoint that is over the limit.
 	for viewpoint: Dictionary in viewpoints:
-		var values: Dictionary = {"frame_time_p99": viewpoint["frame_time_ms"]["p99"]}
+		var values: Dictionary = {"late_pictures": viewpoint["on_screen"].get("late_percent", NAN)}
 		for part: String in LIMITED_PARTS:
 			values[part] = viewpoint["budget_ms"][part]["average"]
 		for key: String in values:
 			if verdicts[key]["pass"] != null and values[key] > verdicts[key]["limit"]:
-				warnings.append("%s: %s is %.2f ms, above %s" % [
-					viewpoint["name"], key, values[key], verdicts[key]["limit"]
+				warnings.append("%s: %s is %.2f %s, above %s" % [
+					viewpoint["name"], key, values[key], verdicts[key]["unit"], verdicts[key]["limit"]
 				])
 	return warnings
 

@@ -7,7 +7,7 @@ extends RefCounted
 ##   --measure-viewpoint=<1-5 | tour>
 ##   --measure-water=<drought | working | surge | all>   "all" goes through every change;
 ##                                      in "surge" the lamps are kept from failing
-##   --measure-vsync=1                  as the player sees the game; also for a soak run
+##   --measure-vsync=1                  as the player sees the game; for every run in a window
 ##   --measure-empty=1                  the camera draws nothing, to see what the display adds
 ## tools/measure.sh adds what the app cannot know by itself:
 ##   --measure-launched=<Unix time>     when the process was started
