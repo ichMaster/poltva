@@ -10,14 +10,16 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 ## Status
 
-| Phase | Status |
-| --- | --- |
-| 0. Technical probe | Awaiting validation. Criterion 0.2 is not met, see D23 in its [decisions](../phases/phase-0/decisions.md) |
-| 1. Grey box | Not started |
-| 2. Danger | Not started |
-| 3. Station life | Not started |
-| 4. Story | Not started |
-| 5. Atmosphere | Not started |
+| Phase | Status | Started | Finished | Claude's working time |
+| --- | --- | --- | --- | --- |
+| 0. Technical probe | Validated | Dec 24, 2026, 15:29 | Dec 24, 2026, 22:34 | 5 h 36 min |
+| 1. Grey box | Not started | – | – | – |
+| 2. Danger | Not started | – | – | – |
+| 3. Station life | Not started | – | – | – |
+| 4. Story | Not started | – | – | – |
+| 5. Atmosphere | Not started | – | – | – |
+
+Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
 A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated.
 
@@ -49,7 +51,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 | --- | --- | --- | --- |
 | C-1 | The `.app` exports without errors, launches and shows everything in the phase's scope | Export, launch, go through the scope | Agent |
 | C-2 | All tests pass, including those of earlier phases | Full headless run with exit code 0 | Test |
-| C-3 | A 5-minute run writes no errors to the log, and scripts have no untyped declarations | Log of the run, in the release build and in a debug build, which checks more *(proposed)*; project warnings set to Error | Agent |
+| C-3 | A 5-minute run writes no errors to the log, and scripts have no untyped declarations | Log of the run, in the release build and in a debug build, which checks more; project warnings set to Error | Agent |
 | C-4 | Code review is done, and no confirmed correctness finding is left unfixed | Review report in the phase's decisions file | Agent |
 | C-5 | Code holds no gameplay numbers; they come from `balance.tres` | Code review | Agent |
 | C-6 | The documents describe what was built | Compare the changed behaviour with `specification/` | Agent |
@@ -58,7 +60,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 
 **Goal.** Prove that Godot gives the speed and the mood the level needs.
 
-**Scope.** One hall with water, six shadow-casting lamps and 30 moving figures. It includes the project setup: `project.godot` with strict typing, the test framework and the macOS export preset *(proposed)*.
+**Scope.** One hall with water, six shadow-casting lamps and 30 moving figures. It includes the project setup: `project.godot` with strict typing, the test framework and the macOS export preset.
 
 **What gets built.**
 
@@ -287,6 +289,7 @@ The level is done when every condition is met. The criteria that prove each one 
 | --- | --- | --- |
 | Phase 0 misses 60 fps or the mood | The engine choice is reviewed | Run the probe before building content |
 | No MacBook M1 is at hand, only an M1 Pro | The target speed stays unproven until late | Use the stricter graphics limit on the M1 Pro and measure on an M1 as early as possible |
+| The first start of a build takes 7.3 to 10.0 s on the M1 Pro, and the limit is 10 s on an M1 | An M1 probably misses the loading limit of Architecture.md | Shorten loading before Phase 5, starting with the compiling of shaders |
 | Recording five character voices and four resident voices takes longer than planned | Final voice-over arrives late | Draft voice-over in Phase 3 and the text-only fallback in VoicePlayer |
 | Level geometry changes often | Three navigation meshes must be rebaked each time, and exits can break | Rebake as part of the build and run the exits test on every change |
 | Distribution outside one's own Mac | Notarization needs an Apple Developer account | Local signing until the game is distributed |

@@ -6,37 +6,49 @@ To change a decision, name its number and say what you want instead.
 
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
-| D1 | GUT 9.7.1 instead of 9.6.1 | Low | Open |
-| D2 | Heights inside the hall | Medium now, High later | Open |
-| D3 | Water moves at a steady speed, and a new request restarts the 40 seconds | Low | Open |
-| D4 | The build is made for Apple Silicon only by cutting the official template | Low | Open |
-| D5 | Surge pictures are taken from above the water, in the bright phase | Low | Open |
-| D6 | The free-flying camera of the probe | Low | Open |
-| D7 | How the tiers hang | Low | Open |
-| D8 | How the water is lit | Medium | Open |
-| D9 | Murky water | Low | Open |
-| D10 | Haze without volumetric fog | Medium | Open |
-| D11 | The drought stays readable | Low | Open |
-| D12 | The surge light | Low | Open |
-| D13 | Cheaper lamp shadows | Low | Open |
-| D14 | People are animated on the graphics card | High | Open |
-| D15 | Details of life in the hall | Low | Open |
-| D16 | The masonry of the hall | Low or Medium | Open |
-| D17 | Surfaces | Low | Open |
-| D18 | The Mobile renderer instead of Forward+ | Low now, High later | Open |
-| D19 | Meshes are divided so that every part gets the lamps that reach it | Low | Open |
-| D20 | Lamps reach about 20 % less far | Low | Open |
-| D21 | Only people within 4.5 m of the camera cast shadows | Low | Open |
-| D22 | Shaders are compiled into the build | Low | Open |
+| D1 | GUT 9.7.1 instead of 9.6.1 | Low | Confirmed |
+| D2 | Heights inside the hall | Medium now, High later | Confirmed |
+| D3 | Water moves at a steady speed, and a new request restarts the 40 seconds | Low | Confirmed |
+| D4 | The build is made for Apple Silicon only by cutting the official template | Low | Confirmed |
+| D5 | Surge pictures are taken from above the water, in the bright phase | Low | Confirmed |
+| D6 | The free-flying camera of the probe | Low | Confirmed |
+| D7 | How the tiers hang | Low | Confirmed |
+| D8 | How the water is lit | Medium | Confirmed |
+| D9 | Murky water | Low | Confirmed |
+| D10 | Haze without volumetric fog | Medium | Confirmed |
+| D11 | The drought stays readable | Low | Confirmed |
+| D12 | The surge light | Low | Confirmed |
+| D13 | Cheaper lamp shadows | Low | Confirmed |
+| D14 | People are animated on the graphics card | High | Confirmed |
+| D15 | Details of life in the hall | Low | Confirmed |
+| D16 | The masonry of the hall | Low or Medium | Confirmed |
+| D17 | Surfaces | Low | Confirmed |
+| D18 | The Mobile renderer instead of Forward+ | Low now, High later | Confirmed |
+| D19 | Meshes are divided so that every part gets the lamps that reach it | Low | Confirmed |
+| D20 | Lamps reach about 20 % less far | Low | Confirmed |
+| D21 | Only people within 4.5 m of the camera cast shadows | Low | Confirmed |
+| D22 | Shaders are compiled into the build | Low | Confirmed |
 | D23 | How the speed is measured: vertical sync on, at most 1 % late pictures | Low | Changed |
-| D24 | How the measurements are counted | Low | Open |
-| D25 | Air and dripping water | Medium | Open |
-| D26 | The lamp at the wall of marks hangs higher than the other wall lamps | Low | Open |
-| D27 | Lamps dim through the colour of their light | Low | Open |
+| D24 | How the measurements are counted | Low | Confirmed |
+| D25 | Air and dripping water | Medium | Confirmed |
+| D26 | The lamp at the wall of marks hangs higher than the other wall lamps | Low | Confirmed |
+| D27 | Lamps dim through the colour of their light | Low | Confirmed |
 | D28 | The boat is moored to posts between the tiers and floats at every water level | Low now, Medium later | Changed |
-| D29 | The water wheel turns with the height of the water | Low | Open |
-| D30 | How fast the crank recharges the lamp stays open | Low | Open |
-| D31 | Cheaper gloss | Low | Open |
+| D29 | The water wheel turns with the height of the water | Low | Confirmed |
+| D30 | How fast the crank recharges the lamp stays open | Low | Confirmed |
+| D31 | Cheaper gloss | Low | Confirmed |
+
+## Working time
+
+By the clock, from the owner's message until everything stopped. The times come from the log of the conversation.
+
+| Start | End | Time | What |
+| --- | --- | --- | --- |
+| Dec 24, 15:29 | 20:27 | 4 h 58 min | The phase, up to its commit |
+| Dec 24, 21:18 | 21:47 | 29 min | Measurements of the finished build, and the boat (D28) |
+| Dec 24, 22:25 | 22:34 | 9 min | The rule for late pictures (D23), validation and push |
+
+Together 5 h 36 min.
 
 ## Answers before the start
 
@@ -210,7 +222,7 @@ To change a decision, name its number and say what you want instead.
 - **What it costs:** At most 8 lamps light one mesh (see D19). Screen-space reflections, ambient occlusion, volumetric fog and other effects of Forward+ are not available, so later phases cannot use them. Colours are stored with less precision.
 - **Cost to change:** Low now: one line. High after later phases have been tuned to it.
 - **Where:** `project.godot`
-- **Departs from the documents:** yes. Architecture.md, Roadmap.md and CLAUDE.md named Forward+. They are changed; the mark *(proposed)* stands in Architecture.md.
+- **Departs from the documents:** yes. Architecture.md, Roadmap.md and CLAUDE.md named Forward+. They are changed.
 
 ### D19. Meshes are divided so that every part gets the lamps that reach it
 
@@ -318,7 +330,7 @@ To change a decision, name its number and say what you want instead.
 - **Left for Phase 1:** How the player boards the boat in a surge, because the rope rail of the lowest tier is closed there, and where the boat can go. No other decision depends on this one.
 - **Cost to change:** Low now, Medium after Phase 1.
 - **Where:** `tools/blender/props/canal.py`, `level/hall.gd`
-- **Departs from the documents:** no. Design.md now says it; the jetty is marked *(proposed)*.
+- **Departs from the documents:** no. Design.md now says it.
 
 ### D29. The water wheel turns with the height of the water
 

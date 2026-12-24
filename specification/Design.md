@@ -18,7 +18,7 @@ Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two h
 
 **Economy.** People farm fish in cages, grow watercress under lamps and boil soap. They pay with dry matches in sealed tubes.
 
-**Light.** A water wheel powers the lamps. They burn bright at high water and barely glow in a drought, when the settlement sinks into darkness. The wheel turns faster the higher the water stands, and it stops with the lamps once a surge has covered it *(proposed)*.
+**Light.** A water wheel powers the lamps. They burn bright at high water and barely glow in a drought, when the settlement sinks into darkness. The wheel turns faster the higher the water stands, and it stops with the lamps once a surge has covered it.
 
 **Two communities.** The Counters record the surges and believe the water has a language of its own. The Masons want to wall up the canal for good.
 
@@ -65,7 +65,7 @@ The water has three states, and each one changes the available routes. The state
 | Working | 0 m | Market, boat, all tiers | Canal bed | Normal |
 | Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5 | Bright, then fails |
 
-The boat is moored to two posts in the canal, in the open strip between the tiers, and floats at every water level. In a drought it lies on the canal bed, and in a surge it floats beside the edge of the lowest tier. At the working level a jetty leads to it from the left quay *(proposed)*.
+The boat is moored to two posts in the canal, in the open strip between the tiers, and floats at every water level. In a drought it lies on the canal bed, and in a surge it floats beside the edge of the lowest tier. At the working level a jetty leads to it from the left quay.
 
 ## Characters
 
@@ -182,8 +182,8 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `water_transition_s` | 40 | Duration of a transition between states |
 | `lamp_charge_s` | 240 | Full lamp charge |
 | `crank_recharge_rate` | TBD | Seconds of light gained per second of cranking |
-| `surge_bright_s` | 8 *(proposed)* | How long the station lamps burn bright once the water stands at the surge level |
-| `surge_failing_s` | 7 *(proposed)* | The time over which they then go out, one after another |
+| `surge_bright_s` | 8 | How long the station lamps burn bright once the water stands at the surge level |
+| `surge_failing_s` | 7 | The time over which they then go out, one after another |
 | `crank_noise_radius_m` | 8 | How far cranking is heard |
 | `step_noise_radius_m` | 4 | How far a footstep is heard |
 | `run_noise_radius_m` | 10 | How far running is heard |
