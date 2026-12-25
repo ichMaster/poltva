@@ -13,15 +13,22 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | Phase | Status | Started | Finished | Claude's working time |
 | --- | --- | --- | --- | --- |
 | 0. Technical probe | Validated | Dec 24, 2026, 15:29 | Dec 24, 2026, 22:34 | 5 h 36 min |
-| 1. Grey box | Awaiting validation | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
-| 2. Danger | Awaiting validation | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
-| 3. Station life | Awaiting validation | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
-| 4. Story | Awaiting validation | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:09 | 7 h 54 min |
+| 1. Grey box | Validated, with [exceptions](#accepted-without-a-check) | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
+| 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
+| 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
+| 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
 | 5. Atmosphere | Not started | – | – | – |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
-A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated. The owner made an exception on Dec 25, 2026: Phases 2, 3 and 4 follow at once, before the phases before them are validated.
+A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated. The owner made an exception on Dec 25, 2026: Phases 2, 3 and 4 followed at once, before the phases before them were validated.
+
+### Accepted without a check
+
+The owner closed Phases 1 to 4 on Dec 25, 2026 and decided to skip the checks that were still open. All their Test and Agent criteria had passed. Not checked are:
+
+- **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 asks the same questions (5.8).
+- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 begins with this measurement.
 
 ## How a phase is described
 
@@ -141,7 +148,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 - **Weapons.** The harpoon gun with reload, pickups, damp and misfire, and the wrench for close combat, from [Weapons](Design.md#weapons). Two stoves dry the gun.
 - **Feelers and guards.** Four feelers in the pools of zone 5 and in zone 6, and three Mason guards, with the senses, states and hit counts from [Enemies](Design.md#enemies) and [Enemy AI](Architecture.md#enemy-ai).
 - **Failure.** Three hits or 20 seconds under water, the return to the checkpoint and the restored hits, from [Failure](Design.md#failure) and [Failure and checkpoints](UX.md#failure-and-checkpoints).
-- **Feedback without a HUD.** Lamp flicker, the visible harpoon, dripping water, darkened screen edge, muffled sound and footsteps by surface, from [Information without a HUD](UX.md#information-without-a-hud-proposed).
+- **Feedback without a HUD.** Lamp flicker, the visible harpoon, dripping water, darkened screen edge, muffled sound and footsteps by surface, from [Information without a HUD](UX.md#information-without-a-hud).
 - **Weapon rule in the station.** Weapons do not fire in zones 2, 3 and 4, from [Combat rules](Design.md#combat-rules).
 
 **Not in this phase.** Residents' reactions to weapons, saving to a file and final enemy models. Enemies use simple shapes.
@@ -175,7 +182,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 - **30 residents** with homes on the three tiers and the 8-minute schedule from [Residents](Design.md#residents). They replace the moving figures of Phase 0.
 - **CrowdDirector.** The schedule, the reactions to a drawn weapon, the bell and an alarm, the climb to the upper tiers and help for those who fall behind, as in [How the station reacts](UX.md#how-the-station-reacts) and [Crowd](Architecture.md#crowd).
 - **Named characters in place.** Teofila, Hnat, Yurchyk, Ostap and the footbridge guard, from [Characters](Design.md#characters).
-- **Conversations.** They play in the world without pausing the game, with short answers where one is needed, as in [Interaction and conversation](UX.md#interaction-and-conversation-proposed).
+- **Conversations.** They play in the world without pausing the game, with short answers where one is needed, as in [Interaction and conversation](UX.md#interaction-and-conversation).
 - **The guard's question** and the water marks on the tunnel wall, from [Arrival as the tutorial](UX.md#arrival-as-the-tutorial).
 - **Text of the lines in Ukrainian.** `data/lines.json` in the format from [lines.json](Architecture.md#linesjson): first versions of the conversations and all 20 rumours with their conditions, from [Voice-over content](Design.md#voice-over-content).
 - **VoicePlayer** with draft recordings, subtitles, pauses for the bell and the text-only fallback, as in [VoicePlayer](Architecture.md#voiceplayer) and [Voice and subtitles](UX.md#voice-and-subtitles).
@@ -250,6 +257,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 - **Final sound.** Water, dripping, boards, the crowd, the bell, weapons and enemies, and the reverb of each zone.
 - **Final voice-over.** Recordings of five character voices and four resident voices replace the drafts, from [Voice-over content](Design.md#voice-over-content).
 - **Sound captions** for important sounds, from [Voice and subtitles](UX.md#voice-and-subtitles).
+- **A measurement at the start**, on an idle machine, because performance was not measured since Phase 3.
 - **Optimisation** until every zone fits the [Performance budget](Architecture.md#performance-budget) on a MacBook M1.
 - **Release build.** The signed `.app`, from [Build](Architecture.md#build).
 - **Trial with new players** and the fixes that follow from it.
@@ -276,11 +284,11 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 The level is done when every condition is met. The criteria that prove each one are in brackets.
 
 - [ ] A new player finishes the level in 15–20 minutes without outside help (5.8).
-- [ ] Both endings are reachable, and their consequences are visible in the hall (4.2, 4.3).
-- [ ] The level can be completed without a single kill (4.4).
-- [ ] A water change never traps the player without an exit (1.3, 1.4).
+- [x] Both endings are reachable, and their consequences are visible in the hall (4.2, 4.3).
+- [x] The level can be completed without a single kill (4.4).
+- [x] A water change never traps the player without an exit (1.3, 1.4).
 - [ ] The frame rate stays at 60 or above with 30 residents in the hall (5.4).
-- [ ] An automated test passes through every stage without errors (4.1).
+- [x] An automated test passes through every stage without errors (4.1).
 - [ ] Every line has a recording and a subtitle that match (5.2, 5.3).
 
 ## Risks *(proposed)*

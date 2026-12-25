@@ -1,6 +1,6 @@
 # Phase 2 plan: danger
 
-Read this together with the Phase 2 section of [Roadmap.md](../../specification/Roadmap.md), [Design.md](../../specification/Design.md#mechanics), [UX.md](../../specification/UX.md#information-without-a-hud-proposed) and [Architecture.md](../../specification/Architecture.md). The coordinates of the level are in the [plan of Phase 1](../phase-1/plan.md#coordinates-of-the-level).
+Read this together with the Phase 2 section of [Roadmap.md](../../specification/Roadmap.md), [Design.md](../../specification/Design.md#mechanics), [UX.md](../../specification/UX.md#information-without-a-hud) and [Architecture.md](../../specification/Architecture.md). The coordinates of the level are in the [plan of Phase 1](../phase-1/plan.md#coordinates-of-the-level).
 
 ## Contracts
 

@@ -6,38 +6,38 @@ To change a decision, name its number and say what you want instead.
 
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
-| D1 | The seven zones lie in one line along the canal: tunnel, footbridge, hall, passage, sluice, with the walkway above the passage | High | Open |
-| D2 | Zone 5 begins at the far arch of the hall, behind the fish cages, and is the bricked-up continuation of the canal | High | Open |
-| D3 | The gap in the brickwork is 0.9 × 1.1 m: she crawls through it crouched, and it is under water at the working level | Low | Open |
-| D4 | The bell room and the door of the upper walkway are at the middle tier, 5.6 m | High | Open |
-| D5 | The way out of zone 5 at the hall end is a shaft and a corridor to a hole in the end wall, from which one can only drop into the hall | Medium | Open |
-| D6 | The entrance tunnel falls from 3.1 m to 0.3 m, so its upper end stays dry in a surge | Medium | Open |
-| D7 | A wall with a low gate closes the footbridge in a surge | Low | Open |
-| D8 | Two long ladders lead from the quay straight to the middle tier | Medium | Open |
-| D9 | Lids close the stairs from the middle tier down to the lowest tier in a surge; from below one still gets out | Medium | Open |
-| D10 | The platform of the sluice hall is 3.0 m high; the hideout on the far bank is flooded in a surge | Medium | Open |
-| D11 | Each of the three gates requests one water state | Low | Open |
-| D12 | Speeds and sizes of the heroine | Low | Open |
-| D13 | Until Phase 2 the heroine carries a plain light that is always on | Low | Open |
-| D14 | The zones except the hall are Godot scenes of simple blocks, not Blender models | Medium | Open |
-| D15 | The app starts the game; the free camera and the measurements stay as a separate scene that holds the whole level | Low | Open |
-| D16 | Debug keys work in the release build | Low | Open |
-| D17 | The ferry crosses only with somebody on board, and can be called from the other jetty | Low | Open |
-| D18 | The lowest tier rises in 15 s and comes down once the water has left its beams | Low | Open |
-| D19 | The homes on the lowest tier are low huts with sewn roofs | Medium | Open |
-| D20 | A short press of C keeps her crouched, a long one only while the key is held | Low | Open |
-| D21 | The mouse belongs to the game from the start; Esc frees it | Low | Open |
-| D22 | How she behaves at the edges of water and on rungs | Low | Open |
-| D23 | Unseen walls stand where the hall has no rail, and the homes are closed | Low | Open |
-| D24 | The one-way door slides aside, and from the hall it says why it stays shut | Low | Open |
-| D25 | The entrance tunnel: marks in a shaft in the right wall, today's mark in orange, grey-blue light | Low | Open |
-| D26 | In a drought the pools of zone 5 are 1.1 m deep, so she wades through them | Medium | Open |
-| D27 | The canal was cleared for the route: the wheel moved and its struts raised, a fish cage moved | Low | Open |
-| D28 | Paths for characters: into the water one way, no path in the pools of a drought | Low | Open |
-| D29 | Outside the hall the hall's mist, lamp shadows and most glints are switched off | Low | Open |
-| D30 | Prompts are short Ukrainian texts after the key E | Low | Open |
-| D31 | The numbers of movement, the gates and the door are in the balance file too | Low | Open |
-| D32 | Whoever leaves the sluice hall through zone 5 without a drought cannot get back to the gates | Medium | Open |
+| D1 | The seven zones lie in one line along the canal: tunnel, footbridge, hall, passage, sluice, with the walkway above the passage | High | Confirmed |
+| D2 | Zone 5 begins at the far arch of the hall, behind the fish cages, and is the bricked-up continuation of the canal | High | Confirmed |
+| D3 | The gap in the brickwork is 0.9 × 1.1 m: she crawls through it crouched, and it is under water at the working level | Low | Confirmed |
+| D4 | The bell room and the door of the upper walkway are at the middle tier, 5.6 m | High | Confirmed |
+| D5 | The way out of zone 5 at the hall end is a shaft and a corridor to a hole in the end wall, from which one can only drop into the hall | Medium | Confirmed |
+| D6 | The entrance tunnel falls from 3.1 m to 0.3 m, so its upper end stays dry in a surge | Medium | Confirmed |
+| D7 | A wall with a low gate closes the footbridge in a surge | Low | Confirmed |
+| D8 | Two long ladders lead from the quay straight to the middle tier | Medium | Confirmed |
+| D9 | Lids close the stairs from the middle tier down to the lowest tier in a surge; from below one still gets out | Medium | Confirmed |
+| D10 | The platform of the sluice hall is 3.0 m high; the hideout on the far bank is flooded in a surge | Medium | Confirmed |
+| D11 | Each of the three gates requests one water state | Low | Confirmed |
+| D12 | Speeds and sizes of the heroine | Low | Confirmed |
+| D13 | Until Phase 2 the heroine carries a plain light that is always on | Low | Confirmed |
+| D14 | The zones except the hall are Godot scenes of simple blocks, not Blender models | Medium | Confirmed |
+| D15 | The app starts the game; the free camera and the measurements stay as a separate scene that holds the whole level | Low | Confirmed |
+| D16 | Debug keys work in the release build | Low | Confirmed |
+| D17 | The ferry crosses only with somebody on board, and can be called from the other jetty | Low | Confirmed |
+| D18 | The lowest tier rises in 15 s and comes down once the water has left its beams | Low | Confirmed |
+| D19 | The homes on the lowest tier are low huts with sewn roofs | Medium | Confirmed |
+| D20 | A short press of C keeps her crouched, a long one only while the key is held | Low | Confirmed |
+| D21 | The mouse belongs to the game from the start; Esc frees it | Low | Confirmed |
+| D22 | How she behaves at the edges of water and on rungs | Low | Confirmed |
+| D23 | Unseen walls stand where the hall has no rail, and the homes are closed | Low | Confirmed |
+| D24 | The one-way door slides aside, and from the hall it says why it stays shut | Low | Confirmed |
+| D25 | The entrance tunnel: marks in a shaft in the right wall, today's mark in orange, grey-blue light | Low | Confirmed |
+| D26 | In a drought the pools of zone 5 are 1.1 m deep, so she wades through them | Medium | Confirmed |
+| D27 | The canal was cleared for the route: the wheel moved and its struts raised, a fish cage moved | Low | Confirmed |
+| D28 | Paths for characters: into the water one way, no path in the pools of a drought | Low | Confirmed |
+| D29 | Outside the hall the hall's mist, lamp shadows and most glints are switched off | Low | Confirmed |
+| D30 | Prompts are short Ukrainian texts after the key E | Low | Confirmed |
+| D31 | The numbers of movement, the gates and the door are in the balance file too | Low | Confirmed |
+| D32 | Whoever leaves the sluice hall through zone 5 without a drought cannot get back to the gates | Medium | Confirmed |
 
 ## Working time
 

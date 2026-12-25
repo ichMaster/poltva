@@ -6,34 +6,34 @@ To change a decision, name its number and say what you want instead.
 
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
-| D1 | The crank gives 8 seconds of light per second | Low | Open |
-| D2 | Ostap rings every 45 seconds while the drought lasts | Low | Open |
-| D3 | Only feelers hear; guards see | Low | Open |
-| D4 | The heroine has the wrench and the gun with one harpoon from the start | Low | Open |
-| D5 | The lit lamp takes one of the six shadows of the station through a node group | Low | Open |
-| D6 | After a failure only hits, air and water go back: used harpoons stay used, dead enemies dead | Medium | Open |
-| D7 | A checkpoint counts once, and only forwards | Low | Open |
-| D8 | An enemy that notices her attacks a second later at the earliest | Low | Open |
-| D9 | Steps while crouched are heard at 1.5 metres | Low | Open |
-| D10 | The edge of the picture stays a little darker after each hit until the next checkpoint | Low | Open |
-| D11 | Where the 8 harpoons lie | Low | Open |
-| D12 | A flooded stove goes out and is lit again 20 seconds after the water has gone | Low | Open |
-| D13 | Only her own movement makes noise, climbing and falling too; blows with the wrench do not | Low | Open |
-| D14 | Checkpoints: behind the gate of the footbridge, behind the brickwork, on the platform of the sluice hall | Low | Open |
-| D15 | Feelers stay in zones 5 and 6, in a surge too | Medium | Open |
-| D16 | Debug keys: B rings the bell; Shift with 1 to 7 also sets the place to return to | Low | Open |
-| D17 | The lamp is off at first, stays on while climbing and swimming, and dims below 40 seconds of charge | Low | Open |
-| D18 | Two key hints: the lamp and the crank | Low | Open |
-| D19 | All 36 sounds are computed by scripts; the bell gives four blows per pull and ends when it no longer drowns out steps | Low | Open |
-| D20 | A feeler: the first harpoon drives it away for 5 seconds, the second kills it; whoever stands 0.4 metres above the water is safe | Low | Open |
-| D21 | The time of the enemies counts with the crowd | Low | Open |
-| D22 | No crosshair; the harpoon flies straight and cannot be collected again; the gun reloads by itself | Low | Open |
-| D23 | The water shows the light of the player's lamp | Low | Open |
-| D24 | A guard follows on foot only, looks only ahead on his route, and leaves for good after one hit | Low | Open |
-| D25 | Running past an attacking enemy costs a hit, because it aims at where she will be | Low | Open |
-| D26 | Nobody walks through an enemy | Low | Open |
-| D27 | A stove shows the key only for a damp gun | Low | Open |
-| D28 | Where the four feelers and three guards are, and what they do when the water rises | Low | Open |
+| D1 | The crank gives 8 seconds of light per second | Low | Confirmed |
+| D2 | Ostap rings every 45 seconds while the drought lasts | Low | Confirmed |
+| D3 | Only feelers hear; guards see | Low | Confirmed |
+| D4 | The heroine has the wrench and the gun with one harpoon from the start | Low | Confirmed |
+| D5 | The lit lamp takes one of the six shadows of the station through a node group | Low | Confirmed |
+| D6 | After a failure only hits, air and water go back: used harpoons stay used, dead enemies dead | Medium | Confirmed |
+| D7 | A checkpoint counts once, and only forwards | Low | Confirmed |
+| D8 | An enemy that notices her attacks a second later at the earliest | Low | Confirmed |
+| D9 | Steps while crouched are heard at 1.5 metres | Low | Confirmed |
+| D10 | The edge of the picture stays a little darker after each hit until the next checkpoint | Low | Confirmed |
+| D11 | Where the 8 harpoons lie | Low | Confirmed |
+| D12 | A flooded stove goes out and is lit again 20 seconds after the water has gone | Low | Confirmed |
+| D13 | Only her own movement makes noise, climbing and falling too; blows with the wrench do not | Low | Confirmed |
+| D14 | Checkpoints: behind the gate of the footbridge, behind the brickwork, on the platform of the sluice hall | Low | Confirmed |
+| D15 | Feelers stay in zones 5 and 6, in a surge too | Medium | Confirmed |
+| D16 | Debug keys: B rings the bell; Shift with 1 to 7 also sets the place to return to | Low | Confirmed |
+| D17 | The lamp is off at first, stays on while climbing and swimming, and dims below 40 seconds of charge | Low | Confirmed |
+| D18 | Two key hints: the lamp and the crank | Low | Confirmed |
+| D19 | All 36 sounds are computed by scripts; the bell gives four blows per pull and ends when it no longer drowns out steps | Low | Confirmed |
+| D20 | A feeler: the first harpoon drives it away for 5 seconds, the second kills it; whoever stands 0.4 metres above the water is safe | Low | Confirmed |
+| D21 | The time of the enemies counts with the crowd | Low | Confirmed |
+| D22 | No crosshair; the harpoon flies straight and cannot be collected again; the gun reloads by itself | Low | Confirmed |
+| D23 | The water shows the light of the player's lamp | Low | Confirmed |
+| D24 | A guard follows on foot only, looks only ahead on his route, and leaves for good after one hit | Low | Confirmed |
+| D25 | Running past an attacking enemy costs a hit, because it aims at where she will be | Low | Confirmed |
+| D26 | Nobody walks through an enemy | Low | Confirmed |
+| D27 | A stove shows the key only for a damp gun | Low | Confirmed |
+| D28 | Where the four feelers and three guards are, and what they do when the water rises | Low | Confirmed |
 
 ## Working time
 

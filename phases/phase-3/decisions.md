@@ -6,24 +6,24 @@ To change a decision, name its number and say what you want instead.
 
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
-| D1 | The draft voices are computed by a script of the project | Low | Open |
-| D2 | The level holds 10 matches; a map costs 3, a rag 4 | Low | Open |
-| D3 | The guard on the footbridge is a Mason | Low | Open |
-| D4 | Subtitles are in Ukrainian only | Low | Open |
-| D5 | Voices have two kinds of echo, and a subtitle shows only within earshot | Low | Open |
-| D6 | No rumour is told twice before all others that fit have been told | Low | Open |
-| D7 | In an alarm the residents may wade up to the waist on their way up, and at most 14 are below at a time | Low | Open |
-| D8 | Orange is the right mark in every water state, and the guard asks again only after a look at the marks | Low | Open |
-| D9 | A rag is used with E, when the wet gun is in her hands and nothing else is within reach | Low | Open |
-| D10 | A map shows the ways of the water state in which it was bought, and also the passage behind the brickwork | Low | Open |
-| D11 | How the named characters look | Medium | Open |
-| D12 | The day of the 30 residents, and in a surge everybody lives on the two upper tiers | Low | Open |
-| D13 | Where the named characters stand, and a dry loft for Ostap | Low | Open |
-| D14 | How the residents react: who steps back, who helps, who ignores the player | Low | Open |
-| D15 | With a weapon in her hands nobody talks: a text asks her to put it away, and the guard says so | Low | Open |
-| D16 | She walks round the residents and not through them, except in an alarm | Low | Open |
-| D17 | What the characters say follows what she knows, and Ostap is a stranger until he gives his name | Low | Open |
-| D18 | Hnat offers five tubes of matches for the name | Low | Open |
+| D1 | The draft voices are computed by a script of the project | Low | Confirmed |
+| D2 | The level holds 10 matches; a map costs 3, a rag 4 | Low | Confirmed |
+| D3 | The guard on the footbridge is a Mason | Low | Confirmed |
+| D4 | Subtitles are in Ukrainian only | Low | Confirmed |
+| D5 | Voices have two kinds of echo, and a subtitle shows only within earshot | Low | Confirmed |
+| D6 | No rumour is told twice before all others that fit have been told | Low | Confirmed |
+| D7 | In an alarm the residents may wade up to the waist on their way up, and at most 14 are below at a time | Low | Confirmed |
+| D8 | Orange is the right mark in every water state, and the guard asks again only after a look at the marks | Low | Confirmed |
+| D9 | A rag is used with E, when the wet gun is in her hands and nothing else is within reach | Low | Confirmed |
+| D10 | A map shows the ways of the water state in which it was bought, and also the passage behind the brickwork | Low | Confirmed |
+| D11 | How the named characters look | Medium | Confirmed |
+| D12 | The day of the 30 residents, and in a surge everybody lives on the two upper tiers | Low | Confirmed |
+| D13 | Where the named characters stand, and a dry loft for Ostap | Low | Confirmed |
+| D14 | How the residents react: who steps back, who helps, who ignores the player | Low | Confirmed |
+| D15 | With a weapon in her hands nobody talks: a text asks her to put it away, and the guard says so | Low | Confirmed |
+| D16 | She walks round the residents and not through them, except in an alarm | Low | Confirmed |
+| D17 | What the characters say follows what she knows, and Ostap is a stranger until he gives his name | Low | Confirmed |
+| D18 | Hnat offers five tubes of matches for the name | Low | Confirmed |
 
 ## Working time
 

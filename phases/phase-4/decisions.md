@@ -6,61 +6,61 @@ To change a decision, name its number and say what you want instead.
 
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
-| D1 | The bell is heard on arrival, 4 s after the start and then every 20 s until she has passed the guard. Before, it rang only in a drought, and she had nothing to follow | A number in `balance.tres` | Open |
+| D1 | The bell is heard on arrival, 4 s after the start and then every 20 s until she has passed the guard. Before, it rang only in a drought, and she had nothing to follow | A number in `balance.tres` | Confirmed |
 | D2 | The bell rings by itself in stage 2 when she has stood in the bell room for 2 s. The drought begins 45 s after she has seen that and has heard Teofila's request and Hnat's offer, and at the latest 7 minutes after she has passed the guard, so that nobody can get stuck. With 15 s a quick player lost the station two minutes after entering it, before the trade and the rumours | Two numbers | Confirmed |
-| D3 | The dam cracks 3 s after Ostap has told everything, not at a fixed time. Whoever does not talk to him stays in stage 4 | Low | Open |
-| D4 | During the 40 seconds Ostap reminds her twice, after 15 and 28 s, instead of a clock on the screen | Low | Open |
+| D3 | The dam cracks 3 s after Ostap has told everything, not at a fixed time. Whoever does not talk to him stays in stage 4 | Low | Confirmed |
+| D4 | During the 40 seconds Ostap reminds her twice, after 15 and 28 s, instead of a clock on the screen | Low | Confirmed |
 | D5 | Both choices are made with one press of E, without a question whether she is sure. The handle of the cable is at the stairs, and each of the three wheels closes all gates | Low | Confirmed |
-| D6 | Who tells the truth rings the bell three times, one ring after another | A number | Open |
-| D7 | The surge also comes after the gates are closed, as in the table of the stages: it takes the same course through the hall as any surge, and the lowest tier comes down again unharmed. After the truth the tier breaks away 2 s after the surge has reached its height | Low | Open |
-| D8 | The guards of the Masons do not attack any more once the dam has cracked: they run away up the stairs. The feelers stay as they are | Low | Open |
-| D9 | The final shot begins 15 s after the last talk in the hall about how it has ended (after the truth see D53), so that she can ask another person, and at the latest 90 s after she has come into the hall | Two numbers | Open |
+| D6 | Who tells the truth rings the bell three times, one ring after another | A number | Confirmed |
+| D7 | The surge also comes after the gates are closed, as in the table of the stages: it takes the same course through the hall as any surge, and the lowest tier comes down again unharmed. After the truth the tier breaks away 2 s after the surge has reached its height | Low | Confirmed |
+| D8 | The guards of the Masons do not attack any more once the dam has cracked: they run away up the stairs. The feelers stay as they are | Low | Confirmed |
+| D9 | The final shot begins 15 s after the last talk in the hall about how it has ended (after the truth see D53), so that she can ask another person, and at the latest 90 s after she has come into the hall | Two numbers | Confirmed |
 | D10 | The game is also saved after the choice, so that a loaded game cannot take it back. After the final shot the saved game is deleted | Low | Confirmed |
-| D11 | A failure within a session leaves what she has used and found as it is. Only a loaded game takes the equipment from the file | Low | Open |
-| D12 | The `stage` of a line in `lines.json` stays a note. What decides is the water and what she knows, because a stage number could contradict them. A test checks that they agree | Low | Open |
-| D13 | The game starts in a window, not in fullscreen. The settings change it | Low | Open |
-| D14 | The low-pass filter for ears under water moves to a sound bus of its own, `Ears`, so that the volumes of voices and effects can be set apart | Low | Open |
-| D15 | After the gates are closed the gangway breaks within a few seconds, while she still stands on the platform, and not when the surge has reached its height. So she sees what she has done | A number in the scene | Open |
-| D16 | Between the three rings of the truth it is quiet for 5 s, so that Ostap can be understood | A number | Open |
-| D17 | 84 new lines, 250 in all, and 18 new talks. All voices are drafts from the speech synthesiser, and nobody has listened to them. The full text is in `data/lines.json` | Medium: each changed line needs its voice again | Open |
-| D18 | Everybody can be asked how it ended, and each of them tells it from their own side. Ostap behind the water can still be spoken to, but that does not start the final shot | Low | Open |
+| D11 | A failure within a session leaves what she has used and found as it is. Only a loaded game takes the equipment from the file | Low | Confirmed |
+| D12 | The `stage` of a line in `lines.json` stays a note. What decides is the water and what she knows, because a stage number could contradict them. A test checks that they agree | Low | Confirmed |
+| D13 | The game starts in a window, not in fullscreen. The settings change it | Low | Confirmed |
+| D14 | The low-pass filter for ears under water moves to a sound bus of its own, `Ears`, so that the volumes of voices and effects can be set apart | Low | Confirmed |
+| D15 | After the gates are closed the gangway breaks within a few seconds, while she still stands on the platform, and not when the surge has reached its height. So she sees what she has done | A number in the scene | Confirmed |
+| D16 | Between the three rings of the truth it is quiet for 5 s, so that Ostap can be understood | A number | Confirmed |
+| D17 | 84 new lines, 250 in all, and 18 new talks. All voices are drafts from the speech synthesiser, and nobody has listened to them. The full text is in `data/lines.json` | Medium: each changed line needs its voice again | Confirmed |
+| D18 | Everybody can be asked how it ended, and each of them tells it from their own side. Ostap behind the water can still be spoken to, but that does not start the final shot | Low | Confirmed |
 | D19 | «Мулярі» stays as in the original concept. The usual plural is «муляри́»; the owner keeps «мулярі» | Low: the voices of the lines with this word again | Confirmed |
-| D20 | The new sounds lie mostly in the low range, so that Ostap stays understandable while the dam breaks. Water and wood sound duller for it | Low | Open |
-| D21 | Walking moves the picture up and down a little: 2.4 cm for a step, more when she runs. There was no such movement before. It never changes where she aims, and the settings turn it off, together with the sway of the gun and the tilt after a blow | Numbers in `player/` | Open |
-| D22 | After loading a game the lamp is off and the gun is put away. The hits are not saved: she begins unhurt | Low | Open |
-| D23 | Run as a toggle: a press starts it, and it ends when she stops, crouches, swims or climbs | Low | Open |
-| D24 | The view shakes for 1.5 s when the dam cracks, stronger near the dam | Numbers in `player/` | Open |
-| D25 | Each action has one key or mouse button. A key that is taken already swaps places with the new one. Esc, F1 to F4 and the mouse wheel cannot be chosen | Low | Open |
-| D26 | The volume sliders are squared: half the way is 12 dB quieter, because a plain scale is hardly heard at half | Low | Open |
-| D27 | Larger subtitles stay as wide as before, and a line that no longer fits in two rows comes in parts. At the largest size this happens to 56 of the 250 lines | Low | Open |
-| D28 | The settings menu hides the game behind it. For the brightness it shows three dark squares | Low | Open |
-| D29 | With the lowest tier its three ladders from the quay are lost too, because they would lean on nothing. The lids over its stairs stay shut for good. The chains and winch ropes hang empty and swing for 18 s | Low | Open |
-| D30 | The deck creaks and sags for about 2 s before it falls, so that nobody is surprised on it. The fall hurts nobody and is no noise for enemies | Low | Open |
-| D31 | After the truth the residents stay on the two upper tiers for good, at their places of a surge: 11 to 16 people on the middle tier instead of 3 to 7. It is busier, but not packed | Medium: more places in `crowd.json` for a denser crowd | Open |
-| D32 | Once she comes back to the hall, residents speak only about the outcome until she has heard both lines about it | Low | Open |
-| D33 | A saved game whose water contradicts its stage is corrected and not refused: stages 3 to 5 begin in the drought, and after the choice there is the surge | Low | Open |
-| D34 | A failure within the first 22 s after the truth cuts off the rings that are still to come. The choice stays | Low | Open |
-| D35 | The final shot takes about 32 s: dark, 10.5 s of the hall, then the wall with the marks, where the new line is drawn. E or Esc held for a second goes on to the credits | Low | Open |
+| D20 | The new sounds lie mostly in the low range, so that Ostap stays understandable while the dam breaks. Water and wood sound duller for it | Low | Confirmed |
+| D21 | Walking moves the picture up and down a little: 2.4 cm for a step, more when she runs. There was no such movement before. It never changes where she aims, and the settings turn it off, together with the sway of the gun and the tilt after a blow | Numbers in `player/` | Confirmed |
+| D22 | After loading a game the lamp is off and the gun is put away. The hits are not saved: she begins unhurt | Low | Confirmed |
+| D23 | Run as a toggle: a press starts it, and it ends when she stops, crouches, swims or climbs | Low | Confirmed |
+| D24 | The view shakes for 1.5 s when the dam cracks, stronger near the dam | Numbers in `player/` | Confirmed |
+| D25 | Each action has one key or mouse button. A key that is taken already swaps places with the new one. Esc, F1 to F4 and the mouse wheel cannot be chosen | Low | Confirmed |
+| D26 | The volume sliders are squared: half the way is 12 dB quieter, because a plain scale is hardly heard at half | Low | Confirmed |
+| D27 | Larger subtitles stay as wide as before, and a line that no longer fits in two rows comes in parts. At the largest size this happens to 56 of the 250 lines | Low | Confirmed |
+| D28 | The settings menu hides the game behind it. For the brightness it shows three dark squares | Low | Confirmed |
+| D29 | With the lowest tier its three ladders from the quay are lost too, because they would lean on nothing. The lids over its stairs stay shut for good. The chains and winch ropes hang empty and swing for 18 s | Low | Confirmed |
+| D30 | The deck creaks and sags for about 2 s before it falls, so that nobody is surprised on it. The fall hurts nobody and is no noise for enemies | Low | Confirmed |
+| D31 | After the truth the residents stay on the two upper tiers for good, at their places of a surge: 11 to 16 people on the middle tier instead of 3 to 7. It is busier, but not packed | Medium: more places in `crowd.json` for a denser crowd | Confirmed |
+| D32 | Once she comes back to the hall, residents speak only about the outcome until she has heard both lines about it | Low | Confirmed |
+| D33 | A saved game whose water contradicts its stage is corrected and not refused: stages 3 to 5 begin in the drought, and after the choice there is the surge | Low | Confirmed |
+| D34 | A failure within the first 22 s after the truth cuts off the rings that are still to come. The choice stays | Low | Confirmed |
+| D35 | The final shot takes about 32 s: dark, 10.5 s of the hall, then the wall with the marks, where the new line is drawn. E or Esc held for a second goes on to the credits | Low | Confirmed |
 | D36 | The new line has the date 29.X, because no document names the day. After the truth it lies 0.5 m above the highest old mark, after the silence exactly on it, with the new date beside the old one | `DAY` and `MONTH` in `level/ending/new_water_line.gd` | Confirmed |
-| D37 | The channel behind the gates got rungs of its own, because nobody could get out of the water there: the platform lies 0.5 m above the surge. The gangway has rails on both sides over the channel and covers the rungs until it breaks | Low | Open |
-| D38 | From the two wheels farther from the gangway the wall of the gates hides its fall. She hears it, sees the handle of the cable drop, and sees the gap as soon as she takes a step | Medium: a window in the wall | Open |
-| D39 | The main menu also has «Титри». «Продовжити» tells the stage and the minutes played. With a broken file it stays there and leads to the offer to begin the level anew; the file is kept until then | Low | Open |
-| D40 | «Нова гра» asks only from stage 2 on, because in stage 1 there is nothing to lose. All questions begin on «Назад» | Low | Open |
-| D41 | The pause menu also opens when the window loses the focus | Low | Open |
+| D37 | The channel behind the gates got rungs of its own, because nobody could get out of the water there: the platform lies 0.5 m above the surge. The gangway has rails on both sides over the channel and covers the rungs until it breaks | Low | Confirmed |
+| D38 | From the two wheels farther from the gangway the wall of the gates hides its fall. She hears it, sees the handle of the cable drop, and sees the gap as soon as she takes a step | Medium: a window in the wall | Confirmed |
+| D39 | The main menu also has «Титри». «Продовжити» tells the stage and the minutes played. With a broken file it stays there and leads to the offer to begin the level anew; the file is kept until then | Low | Confirmed |
+| D40 | «Нова гра» asks only from stage 2 on, because in stage 1 there is nothing to lose. All questions begin on «Назад» | Low | Confirmed |
+| D41 | The pause menu also opens when the window loses the focus | Low | Confirmed |
 | D42 | The credits name no author, because no name was given. The owner leaves it so | Low | Confirmed |
-| D43 | The fleeing guards run slower than she does, so she can meet them on the stairs and pass them. Each is gone when she has not seen him for a moment, or at the hall end of the walkway. After a failure in stage 5 those out of her sight are gone at once | Numbers in `actors/mason_guard.gd` | Open |
-| D44 | After the truth Ostap walks a little more slowly than she does, needs about a minute to the hall, lets her pass, and can be spoken to only when he has arrived | A number | Open |
-| D45 | Hnat stands alone without his lantern after the truth. He does not sit, because his cape shows a fault in that pose | Low; the figure is due in Phase 5 | Open |
-| D46 | After the silence Teofila stands with the basket on the landing before the door of the upper walkway. A smaller basket stays on her table in the bell room | Low | Open |
-| D47 | The final shot waits until the surge stands still, so that she sees the tier break away, and it never comes in the middle of a word | Low | Open |
-| D48 | The place of the checkpoint of stage 5 is on the platform at (7.0, 3.0, −78.8), from where she sees the handle, the wheels and the dam: 1.3 s of running to the handle, 3 s to the wheels | Low | Open |
-| D49 | Stage 4 also begins in the sluice hall, if she has run through the brickwork before the water stood still. The crack comes only while she is in the sluice hall | Low | Open |
-| D50 | The debug keys still work in every build until Phase 5. New: F4 for the crack of the dam. A key that the player has given to an action is no debug key any more | Low | Open |
-| D51 | While Ostap talks to her, or she stands within 5 metres of him, the bell is silent, and his rhythm begins anew when she leaves | Low: one condition in `level/story/story.gd` | Open |
-| D52 | Hnat, Yurchyk and the two rumours about the outcome of the truth wait until the lowest tier has broken away. Before that both men hurry people up as in every surge | Low: the condition `tier_is_lost` in `data/talks.json` and `data/lines.json` | Open |
+| D43 | The fleeing guards run slower than she does, so she can meet them on the stairs and pass them. Each is gone when she has not seen him for a moment, or at the hall end of the walkway. After a failure in stage 5 those out of her sight are gone at once | Numbers in `actors/mason_guard.gd` | Confirmed |
+| D44 | After the truth Ostap walks a little more slowly than she does, needs about a minute to the hall, lets her pass, and can be spoken to only when he has arrived | A number | Confirmed |
+| D45 | Hnat stands alone without his lantern after the truth. He does not sit, because his cape shows a fault in that pose | Low; the figure is due in Phase 5 | Confirmed |
+| D46 | After the silence Teofila stands with the basket on the landing before the door of the upper walkway. A smaller basket stays on her table in the bell room | Low | Confirmed |
+| D47 | The final shot waits until the surge stands still, so that she sees the tier break away, and it never comes in the middle of a word | Low | Confirmed |
+| D48 | The place of the checkpoint of stage 5 is on the platform at (7.0, 3.0, −78.8), from where she sees the handle, the wheels and the dam: 1.3 s of running to the handle, 3 s to the wheels | Low | Confirmed |
+| D49 | Stage 4 also begins in the sluice hall, if she has run through the brickwork before the water stood still. The crack comes only while she is in the sluice hall | Low | Confirmed |
+| D50 | The debug keys still work in every build until Phase 5. New: F4 for the crack of the dam. A key that the player has given to an action is no debug key any more | Low | Confirmed |
+| D51 | While Ostap talks to her, or she stands within 5 metres of him, the bell is silent, and his rhythm begins anew when she leaves | Low: one condition in `level/story/story.gd` | Confirmed |
+| D52 | Hnat, Yurchyk and the two rumours about the outcome of the truth wait until the lowest tier has broken away. Before that both men hurry people up as in every surge | Low: the condition `tier_is_lost` in `data/talks.json` and `data/lines.json` | Confirmed |
 | D53 | After the truth the end waits for Ostap: he calls to her when he has come to the hall (a new line, «Дійшов, дівчино… Сам не вірю.»), and she has 20 seconds to go to him. The limit of 90 seconds stays | Low: `ending_waits_for_ostap_s` in `data/balance.tres`, one line | Confirmed |
-| D54 | At every new try of the choice Ostap says again what it is about | Low: one condition | Open |
-| D55 | If she has raised the water at the gates before she hears Ostap out, it begins to fall when he has finished, and the surge takes its full 40 seconds in any case | Low: one line in `level/story/story.gd` | Open |
+| D54 | At every new try of the choice Ostap says again what it is about | Low: one condition | Confirmed |
+| D55 | If she has raised the water at the gates before she hears Ostap out, it begins to fall when he has finished, and the surge takes its full 40 seconds in any case | Low: one line in `level/story/story.gd` | Confirmed |
 
 ## Working time
 
@@ -70,6 +70,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | --- | --- | --- | --- |
 | Dec 25, 2026, 11:01 | Dec 25, 2026, 18:43 | 7 h 42 min | The phase, up to its commit |
 | Dec 25, 2026, 21:57 | Dec 25, 2026, 22:09 | 12 min | The owner confirms D2, D5, D10, D19, D36, D42 and D53 |
+| Dec 25, 2026, 22:10 | Dec 25, 2026, 22:13 | 3 min | The owner closes Phases 1 to 4 and skips the checks that are still open. The tests before the push ran on into the time of Phase 5 |
 
 ## Answers before the start
 

@@ -1,6 +1,6 @@
 # Phase 3 plan: station life
 
-Read this together with the Phase 3 section of [Roadmap.md](../../specification/Roadmap.md), [Design.md](../../specification/Design.md#characters), [UX.md](../../specification/UX.md#interaction-and-conversation-proposed) and [Architecture.md](../../specification/Architecture.md). The coordinates of the level are in the [plan of Phase 1](../phase-1/plan.md#coordinates-of-the-level), the places of the hall in `level/hall_layout.json`.
+Read this together with the Phase 3 section of [Roadmap.md](../../specification/Roadmap.md), [Design.md](../../specification/Design.md#characters), [UX.md](../../specification/UX.md#interaction-and-conversation) and [Architecture.md](../../specification/Architecture.md). The coordinates of the level are in the [plan of Phase 1](../phase-1/plan.md#coordinates-of-the-level), the places of the hall in `level/hall_layout.json`.
 
 ## Contracts
 

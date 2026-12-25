@@ -10,9 +10,9 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two hundred people live above a canal.
 
-**Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears *(proposed)*. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall.
+**Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall.
 
-**The hall.** A 14-metre vault rests on brick dark with damp. The canal runs down the middle, and three tiers of wooden decking hang above it on chains. When a surge starts, residents winch the lowest tier up by 0.7 metres, so it stays dry. The ladders from the quay no longer reach it then, and lids close its stairs *(proposed)*.
+**The hall.** A 14-metre vault rests on brick dark with damp. The canal runs down the middle, and three tiers of wooden decking hang above it on chains. When a surge starts, residents winch the lowest tier up by 0.7 metres, so it stays dry. The ladders from the quay no longer reach it then, and lids close its stairs.
 
 **Close quarters.** Homes are divided by curtains of sailcloth and old raincoats, so silhouettes show through and every quarrel is heard. Debtors live at the bottom and those with power at the top. Laundry dries on ropes, boards creak underfoot, and the vault never stops dripping.
 
@@ -35,7 +35,7 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
 | 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools | Stealth and the first fight |
-| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the gangway to the keeper's loft, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates *(proposed)* | Water control, main fight |
+| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the gangway to the keeper's loft, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates | Water control, main fight |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
 The route through the zones:
@@ -51,17 +51,17 @@ The route through the zones:
 - **The brickwork in zone 5** is thin and fresh. Hnat's Masons put it up to hide the passage to the sluice. It holds no water, and the player gets through a gap in it.
 - **The Masons' dam** stands in the channel at the far end of the sluice hall, behind the gates, and holds back the water. It causes the drought: the canal below it runs shallow while the pressure behind it grows. This is what breaks in stage 5.
 - **The stairs from zone 6 to zone 7** are open in every water state, so the sluice hall always has an exit.
-- **The door from zone 7 to the hall** opens only from the walkway side. The player cannot use it to skip zone 5, and once opened it stays open. From the hall it only says that it opens from the other side *(proposed)*.
-- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level: at the hall end through a shaft and a corridor to a hole in the end wall, from which one can only drop into the hall, and at the other end to the platform of the sluice hall *(proposed)*.
-- **The gap in the brickwork** is 0.9 metres wide and 1.1 metres high, so the player crawls through it crouched. At the working level it is under water *(proposed)*.
-- **Doors at the middle tier.** The bell room and the upper walkway open onto the right gallery of the middle tier, 5.6 metres up, the lowest floor of the hall that is open in every water state *(proposed)*.
-- **The entrance tunnel** falls from 3.1 metres at its upper end to the footbridge, so its upper end stays dry in a surge. Whoever is in zones 1 or 2 then waits there until the water falls, because the grate at the end is closed *(proposed)*.
-- **The water marks** are painted in a shaft at the side of the entrance tunnel, just before the footbridge: white at the height of the surge («9.IV»), orange at the working level («СЬОГОДНІ»), blue at the level of the drought («2.VIII»), which is under water when she arrives. The orange paint is fresh *(proposed)*.
-- **The footbridge** passes a wall with an opening 2 metres high and a leaf of iron bars. The leaf slides open when the guard has heard the right mark, and stays open. A wrong answer sends her back to the marks: the guard asks again only when she has been there. In a surge the opening is under water, and this closes the footbridge *(proposed)*.
-- **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one *(proposed)*.
-- **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them *(proposed)*.
-- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it. Behind the stove a loft at 3.0 metres with a ladder stays dry *(proposed)*. The gangway at the same height joins it to the platform, over the channel behind the gates, with a rail on both sides there. Under it the channel has rungs of its own, which are free once the gangway has broken *(proposed)*.
-- **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock *(proposed)*.
+- **The door from zone 7 to the hall** opens only from the walkway side. The player cannot use it to skip zone 5, and once opened it stays open. From the hall it only says that it opens from the other side.
+- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level: at the hall end through a shaft and a corridor to a hole in the end wall, from which one can only drop into the hall, and at the other end to the platform of the sluice hall.
+- **The gap in the brickwork** is 0.9 metres wide and 1.1 metres high, so the player crawls through it crouched. At the working level it is under water.
+- **Doors at the middle tier.** The bell room and the upper walkway open onto the right gallery of the middle tier, 5.6 metres up, the lowest floor of the hall that is open in every water state.
+- **The entrance tunnel** falls from 3.1 metres at its upper end to the footbridge, so its upper end stays dry in a surge. Whoever is in zones 1 or 2 then waits there until the water falls, because the grate at the end is closed.
+- **The water marks** are painted in a shaft at the side of the entrance tunnel, just before the footbridge: white at the height of the surge («9.IV»), orange at the working level («СЬОГОДНІ»), blue at the level of the drought («2.VIII»), which is under water when she arrives. The orange paint is fresh.
+- **The footbridge** passes a wall with an opening 2 metres high and a leaf of iron bars. The leaf slides open when the guard has heard the right mark, and stays open. A wrong answer sends her back to the marks: the guard asks again only when she has been there. In a surge the opening is under water, and this closes the footbridge.
+- **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one.
+- **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them.
+- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it. Behind the stove a loft at 3.0 metres with a ladder stays dry. The gangway at the same height joins it to the platform, over the channel behind the gates, with a rail on both sides there. Under it the channel has rungs of its own, which are free once the gangway has broken.
+- **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock.
 
 ## Water states
 
@@ -71,9 +71,9 @@ The water has three states, and each one changes the available routes. The state
 | --- | --- | --- | --- | --- |
 | Drought | −1.5 m | Canal bed, entrance to zone 5 | Boat | Barely glowing |
 | Working | 0 m | Market, boat, all tiers | Canal bed | Normal |
-| Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5, boat, market *(proposed)* | Bright, then fails |
+| Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5, boat, market | Bright, then fails |
 
-The boat is moored to two posts in the canal, in the open strip between the tiers. At the working level it is a ferry: the player boards from a jetty, and it crosses to the jetty of the other quay in a few seconds. From the jetty where it is not, the player can call it *(proposed)*. In a drought it lies on the canal bed and cannot be used. In a surge it carries nobody, but a swimmer can climb into it.
+The boat is moored to two posts in the canal, in the open strip between the tiers. At the working level it is a ferry: the player boards from a jetty, and it crosses to the jetty of the other quay in a few seconds. From the jetty where it is not, the player can call it. In a drought it lies on the canal bed and cannot be used. In a surge it carries nobody, but a swimmer can climb into it.
 
 Myroslava swims only on the surface and never dives, because she fears deep water. She is under water only when the water floods a passage up to its ceiling. The entrance of zone 5 is therefore closed as soon as the water covers it.
 
@@ -84,12 +84,12 @@ Myroslava swims only on the surface and never dives, because she fears deep wate
 | Myroslava | The heroine, a storm-drain walker | To find the source of the strange surges | She fears deep water |
 | Teofila | Old bell-ringer, a Counter | To preserve the surge ledger | She is going deaf and carries food to Ostap |
 | Hnat Tseholka | Head of the Masons | To wall up the canal | He knows the dam will not hold |
-| Yurchyk | A boy who sells maps | To earn a place higher up | His maps are out of date as soon as the water changes *(proposed)* |
+| Yurchyk | A boy who sells maps | To earn a place higher up | His maps are out of date as soon as the water changes |
 | Ostap | The sluice keeper | To warn people | He is alive, though recorded as "taken by the water" |
 
-The guard of the footbridge has no name. He is a Mason, like the three guards behind the brickwork, but attacks nobody *(proposed)*.
+The guard of the footbridge has no name. He is a Mason, like the three guards behind the brickwork, but attacks nobody.
 
-Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier, Ostap sits by the stove of his hideout. When the water rises, Hnat climbs to the middle tier, Ostap to his loft, and the guard walks up the entrance tunnel *(proposed)*.
+Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier, Ostap sits by the stove of his hideout. When the water rises, Hnat climbs to the middle tier, Ostap to his loft, and the guard walks up the entrance tunnel.
 
 ## Residents
 
@@ -97,7 +97,7 @@ Besides the five named characters, the level has 30 residents.
 
 - **Schedule.** Residents work, eat, trade and sleep, and a full cycle lasts 8 minutes.
 - **Reactions.** When the player draws a weapon, people fall silent and back away. When the bell rings, everyone looks at the water. During an alarm they climb to the upper tiers and help those who fall behind.
-- **Rumours.** There are 20 short lines that depend on the water level and on what the player has already learned, and two more for each choice, which come first when she returns to the hall *(proposed)*.
+- **Rumours.** There are 20 short lines that depend on the water level and on what the player has already learned, and two more for each choice, which come first when she returns to the hall.
 
 ## Story and walkthrough
 
@@ -108,12 +108,12 @@ The player finds out who rings the bell at night and decides whether the communi
 | 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard. |
 | 2. Station | 5 | Working | She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim and the canal bed is exposed. Behind the fish cages the player finds fresh brickwork and a passage. |
-| 4. Sluice | 4 | Drought *(proposed)* | Ostap lives in the sluice hall, beyond the brickwork. He pulls the bell cable because the pressure is growing and the Masons' dam will soon fall. Hnat walled up the passage to hide this. |
+| 4. Sluice | 4 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He pulls the bell cable because the pressure is growing and the Masons' dam will soon fall. Hnat walled up the passage to hide this. |
 | 5. Great surge | 3 | Surge | The dam cracks. The player rings the bell or closes the gates, then returns to the hall by the upper walkway. |
 
 The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five stages.
 
-How one stage leads to the next *(proposed)*:
+How one stage leads to the next:
 
 - **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. The checkpoint behind the gate begins stage 2.
 - **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.
@@ -131,31 +131,31 @@ When the dam cracks, the player can ring the bell and tell the truth, or silentl
 
 The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. A narrow gangway beside the gates leads from his loft to the platform, 3 metres up, and the bell cable runs along it. If the gates stay open, the water passes below the gangway and Ostap leaves by it. If they are closed, the water turns against the gangway and tears it away within a few seconds, and the cable with it. The player can therefore always leave, while Ostap can leave only if the gates stay open.
 
-The handle of the cable hangs at the foot of the stairs, and each of the three wheels closes all gates. The player has about 40 seconds, while the water rises, and Ostap reminds her twice *(proposed)*. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
+The handle of the cable hangs at the foot of the stairs, and each of the three wheels closes all gates. The player has about 40 seconds, while the water rises, and Ostap reminds her twice. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
 
-| Ending | What happens | What the hall shows afterwards *(proposed)* |
+| Ending | What happens | What the hall shows afterwards |
 | --- | --- | --- |
 | Truth | People manage to climb up, but the lowest tier is lost and the community removes Hnat. | The lowest tier's chains hang empty, and its residents crowd the middle tier. |
 | Silence | The tier survives, but Ostap is left behind the water and Hnat keeps his power. | The hall looks as before. Teofila no longer carries food to the sluice. |
 
-After the truth the bell rings three times. Ostap crosses the gangway and goes up to the hall, where he stands among the people; Hnat stands apart, without his lantern, the sign of his office; that he has given up his keys is said, but not seen. The lowest tier breaks away 2 seconds after the surge has reached its height, and nobody speaks of it before. The new line on the wall is half a metre above the others: it marks how high the water came after she had left the hall. After the silence the surge takes the same course as any other, and Teofila stands at the door of the upper walkway with a full basket *(proposed)*.
+After the truth the bell rings three times. Ostap crosses the gangway and goes up to the hall, where he stands among the people; Hnat stands apart, without his lantern, the sign of his office; that he has given up his keys is said, but not seen. The lowest tier breaks away 2 seconds after the surge has reached its height, and nobody speaks of it before. The new line on the wall is half a metre above the others: it marks how high the water came after she had left the hall. After the silence the surge takes the same course as any other, and Teofila stands at the door of the upper walkway with a full basket.
 
-The final shot shows the hall and then the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it *(proposed)*.
+The final shot shows the hall and then the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it.
 
 ## Mechanics
 
 Every mechanic rests on water: it controls routes, light, sound and combat.
 
-- **Water.** The state changes with the story and through the gates in zone 6. Each of the three gates asks for one state, and a plate with water marks beside its hand wheel shows which *(proposed)*. The Masons' dam holds the water back, so in stages 3 and 4 the gates raise it only for a while: as soon as the player is in the hall it falls again, and zone 5 opens. A transition takes 40 seconds.
-- **Movement.** Myroslava walks, runs, crouches, wades, swims on the surface and climbs rungs. She climbs out of the water by swimming against a low edge *(proposed)*.
+- **Water.** The state changes with the story and through the gates in zone 6. Each of the three gates asks for one state, and a plate with water marks beside its hand wheel shows which. The Masons' dam holds the water back, so in stages 3 and 4 the gates raise it only for a while: as soon as the player is in the hall it falls again, and zone 5 opens. A transition takes 40 seconds.
+- **Movement.** Myroslava walks, runs, crouches, wades, swims on the surface and climbs rungs. She climbs out of the water by swimming against a low edge.
 - **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state.
 - **Sound.** A footstep is heard at 4 metres, running at 10 and moving through water at 14. The bell drowns out everything for 6 seconds.
-- **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound. While she is beside him the bell is silent, because it is he who pulls the cable *(proposed)*.
+- **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound. While she is beside him the bell is silent, because it is he who pulls the cable.
 - **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove. There are two stoves: one in the main hall and one in Ostap's hideout.
 
 ### Weapons
 
-- **Pneumatic harpoon gun.** Holds one shot and takes 3 seconds to reload. 8 harpoons can be found on the level. Myroslava has the gun with one harpoon from the start, and a harpoon that has been shot is gone *(proposed)*.
+- **Pneumatic harpoon gun.** Holds one shot and takes 3 seconds to reload. 8 harpoons can be found on the level. Myroslava has the gun with one harpoon from the start, and a harpoon that has been shot is gone.
 - **Adjustable wrench.** Serves for close combat and opens the gates.
 
 ### Enemies
@@ -165,11 +165,11 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 | Feeler, a blind creature with long whiskers | 4 | By sound and ripples | Loses the trail when the bell rings |
 | Mason guard | 3 | By light and movement | Retreats once wounded |
 
-Feelers never leave the water. In the drought they keep to the deep pools left in zones 5 and 6, so the dry stretches between the pools are safe. The pools are 1.1 metres deep in the drought, and the player wades through them *(proposed)*.
+Feelers never leave the water. In the drought they keep to the deep pools left in zones 5 and 6, so the dry stretches between the pools are safe. The pools are 1.1 metres deep in the drought, and the player wades through them.
 
 A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
-One feeler lives in each of the two pools of zone 5 and two in the pool of zone 6. One guard walks between the sluice end of zone 5 and the bed of zone 6, one along the dry way to the gates, one on the platform. When the water rises, the two from the bed climb to the platform. Guards hunt the player in zones 5 and 6 only and do not follow over rungs *(proposed)*.
+One feeler lives in each of the two pools of zone 5 and two in the pool of zone 6. One guard walks between the sluice end of zone 5 and the bed of zone 6, one along the dry way to the gates, one on the platform. When the water rises, the two from the bed climb to the platform. Guards hunt the player in zones 5 and 6 only and do not follow over rungs.
 
 Each enemy moves through four behaviour states:
 
@@ -178,7 +178,7 @@ Each enemy moves through four behaviour states:
 3. **Attack.** Pursues the player until it loses them for 5 seconds.
 4. **Retreat.** A guard falls back once wounded, and a feeler swims away from the bell.
 
-Between the first notice and an attack at least one second passes, and a raised arm or raised whiskers announce each blow. A blow also begins when the player will be within reach by the time it falls, so running past an attacking enemy costs a hit, and stopping or stepping back in time does not *(proposed)*. The player cannot walk through an enemy, but can squeeze past it along a wall *(proposed)*. Whoever stands more than 0.4 metres above the water is out of reach of a feeler *(proposed)*. A wounded feeler stays away for 5 seconds *(proposed)*. Guards see but do not hear *(proposed)*.
+Between the first notice and an attack at least one second passes, and a raised arm or raised whiskers announce each blow. A blow also begins when the player will be within reach by the time it falls, so running past an attacking enemy costs a hit, and stopping or stepping back in time does not. The player cannot walk through an enemy, but can squeeze past it along a wall. Whoever stands more than 0.4 metres above the water is out of reach of a feeler. A wounded feeler stays away for 5 seconds. Guards see but do not hear.
 
 ### Combat rules
 
@@ -191,20 +191,20 @@ The player survives three hits or 20 seconds under water, then returns to the la
 
 ### Trade
 
-The currency is dry matches in sealed tubes, which the player finds on the level *(proposed)*. Five tubes with two matches each lie in zones 1 to 4, away from the straight way; the one under the footbridge is dry only in a drought *(proposed)*. A failure takes nothing away. Trade in this version is limited to two goods:
+The currency is dry matches in sealed tubes, which the player finds on the level. Five tubes with two matches each lie in zones 1 to 4, away from the straight way; the one under the footbridge is dry only in a drought. A failure takes nothing away. Trade in this version is limited to two goods:
 
-- **Yurchyk's maps** lie on a board beside him. A map shows the ways that are open in the water state in which it is bought, and does not change with the water, so an out-of-date map shows a route that the current water state has closed *(proposed)*.
-- **An oiled rag** from the resident behind one of the market stalls, which dries the harpoon gun once without a stove. This resident sells whenever they are awake and at their place, also during a meal, and in a surge on the middle tier *(proposed)*.
+- **Yurchyk's maps** lie on a board beside him. A map shows the ways that are open in the water state in which it is bought, and does not change with the water, so an out-of-date map shows a route that the current water state has closed.
+- **An oiled rag** from the resident behind one of the market stalls, which dries the harpoon gun once without a stove. This resident sells whenever they are awake and at their place, also during a meal, and in a surge on the middle tier.
 
 The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of the five named characters and of the guard at the footbridge, 24 resident rumours, four of them about the outcome, and what the seller of the rags says. Each of the five characters, Myroslava included, has their own voice, and so has the guard; the rumours are shared among four resident voices. That makes ten voices *(proposed)*.
+Every line on the level is voiced in Ukrainian: the conversations of the five named characters and of the guard at the footbridge, 24 resident rumours, four of them about the outcome, and what the seller of the rags says. Each of the five characters, Myroslava included, has their own voice, and so has the guard; the rumours are shared among four resident voices. That makes ten voices.
 
 ## Balance values
 
-Every number in this document's mechanics lives in `data/balance.tres`, so balance can change without touching code. This table is the list of that file's fields. The field names are *(proposed)*.
+Every number in this document's mechanics lives in `data/balance.tres`, so balance can change without touching code. This table is the list of that file's fields.
 
 | Field | Value | Meaning |
 | --- | --- | --- |
@@ -212,159 +212,158 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `water_level_working_m` | 0.0 | Water height in the working state |
 | `water_level_surge_m` | 2.5 | Water height in the surge |
 | `water_transition_s` | 40 | Duration of a transition between states |
-| `lowest_tier_lift_m` | 0.7 *(proposed)* | How far the lowest tier rises in a surge |
-| `lowest_tier_lift_s` | 15 *(proposed)* | How long that takes |
-| `lowest_tier_clearance_m` | 0.3 *(proposed)* | How far the falling water must be below the beams of the resting tier before the tier comes down |
-| `ferry_crossing_s` | 7 *(proposed)* | How long the boat takes from one jetty to the other |
-| `gate_move_s` | 8 *(proposed)* | How long a gate leaf in the sluice hall moves |
-| `door_open_s` | 1.5 *(proposed)* | How long the door of the upper walkway and the gate of the footbridge take to open |
-| `walk_speed_m_s` | 2.2 *(proposed)* | Walking, metres per second |
-| `run_speed_m_s` | 4.4 *(proposed)* | Running |
-| `crouch_speed_m_s` | 1.2 *(proposed)* | Walking crouched |
-| `wade_speed_m_s` | 1.4 *(proposed)* | Wading in deep water |
-| `swim_speed_m_s` | 1.5 *(proposed)* | Swimming |
-| `climb_speed_m_s` | 1.5 *(proposed)* | Climbing rungs |
-| `stand_height_m` | 1.7 *(proposed)* | Height of the heroine |
-| `crouch_height_m` | 1.0 *(proposed)* | Her height when crouched |
-| `body_radius_m` | 0.3 *(proposed)* | Half her width |
-| `steepest_slope_deg` | 45 *(proposed)* | The steepest ground she walks on, degrees |
-| `step_height_m` | 0.35 *(proposed)* | The highest step she walks over |
-| `climb_out_m` | 0.45 *(proposed)* | The highest edge above the water she climbs out over |
-| `wade_from_m` | 0.25 *(proposed)* | Depth from which she wades |
-| `swim_from_m` | 1.2 *(proposed)* | Depth from which she swims |
-| `walk_acceleration_m_s2` | 18 *(proposed)* | How fast she comes to her speed on the ground, metres per second in a second |
-| `swim_acceleration_m_s2` | 6 *(proposed)* | The same in the water |
-| `fall_acceleration_m_s2` | 4 *(proposed)* | The same in the air, where she can hardly change her way |
-| `swim_eyes_m` | 0.15 *(proposed)* | How far a swimmer's eyes are above the water |
-| `float_speed_m_s` | 1.5 *(proposed)* | How fast she floats up to the surface |
-| `water_drag` | 10 *(proposed)* | How strongly water slows a fall |
-| `climb_out_s` | 0.6 *(proposed)* | How long climbing out of the water takes |
-| `step_off_rungs_s` | 0.4 *(proposed)* | How long stepping off the top of the rungs takes |
-| `crouch_tap_s` | 0.3 *(proposed)* | The longest press of the crouch key that keeps her crouched |
-| `reach_m` | 2 *(proposed)* | How far away a thing can be used |
+| `lowest_tier_lift_m` | 0.7 | How far the lowest tier rises in a surge |
+| `lowest_tier_lift_s` | 15 | How long that takes |
+| `lowest_tier_clearance_m` | 0.3 | How far the falling water must be below the beams of the resting tier before the tier comes down |
+| `ferry_crossing_s` | 7 | How long the boat takes from one jetty to the other |
+| `gate_move_s` | 8 | How long a gate leaf in the sluice hall moves |
+| `door_open_s` | 1.5 | How long the door of the upper walkway and the gate of the footbridge take to open |
+| `walk_speed_m_s` | 2.2 | Walking, metres per second |
+| `run_speed_m_s` | 4.4 | Running |
+| `crouch_speed_m_s` | 1.2 | Walking crouched |
+| `wade_speed_m_s` | 1.4 | Wading in deep water |
+| `swim_speed_m_s` | 1.5 | Swimming |
+| `climb_speed_m_s` | 1.5 | Climbing rungs |
+| `stand_height_m` | 1.7 | Height of the heroine |
+| `crouch_height_m` | 1.0 | Her height when crouched |
+| `body_radius_m` | 0.3 | Half her width |
+| `steepest_slope_deg` | 45 | The steepest ground she walks on, degrees |
+| `step_height_m` | 0.35 | The highest step she walks over |
+| `climb_out_m` | 0.45 | The highest edge above the water she climbs out over |
+| `wade_from_m` | 0.25 | Depth from which she wades |
+| `swim_from_m` | 1.2 | Depth from which she swims |
+| `walk_acceleration_m_s2` | 18 | How fast she comes to her speed on the ground, metres per second in a second |
+| `swim_acceleration_m_s2` | 6 | The same in the water |
+| `fall_acceleration_m_s2` | 4 | The same in the air, where she can hardly change her way |
+| `swim_eyes_m` | 0.15 | How far a swimmer's eyes are above the water |
+| `float_speed_m_s` | 1.5 | How fast she floats up to the surface |
+| `water_drag` | 10 | How strongly water slows a fall |
+| `climb_out_s` | 0.6 | How long climbing out of the water takes |
+| `step_off_rungs_s` | 0.4 | How long stepping off the top of the rungs takes |
+| `crouch_tap_s` | 0.3 | The longest press of the crouch key that keeps her crouched |
+| `reach_m` | 2 | How far away a thing can be used |
 | `lamp_charge_s` | 240 | Full lamp charge |
-| `crank_recharge_rate` | 8 *(proposed)* | Seconds of light gained per second of cranking |
-| `crank_noises_per_s` | 2 *(proposed)* | How often cranking can be heard, times per second |
-| `lamp_start_charge_s` | 45 *(proposed)* | Charge at the start of the level, so that it runs low in the tunnel |
-| `lamp_dims_below_s` | 40 *(proposed)* | Charge below which the light gets weaker and flickers |
+| `crank_recharge_rate` | 8 | Seconds of light gained per second of cranking |
+| `crank_noises_per_s` | 2 | How often cranking can be heard, times per second |
+| `lamp_start_charge_s` | 45 | Charge at the start of the level, so that it runs low in the tunnel |
+| `lamp_dims_below_s` | 40 | Charge below which the light gets weaker and flickers |
 | `surge_bright_s` | 8 | How long the station lamps burn bright once the water stands at the surge level |
 | `surge_failing_s` | 7 | The time over which they then go out, one after another |
 | `crank_noise_radius_m` | 8 | How far cranking is heard |
 | `step_noise_radius_m` | 4 | How far a footstep is heard |
 | `run_noise_radius_m` | 10 | How far running is heard |
 | `wade_noise_radius_m` | 14 | How far moving through water is heard |
-| `crouch_noise_radius_m` | 1.5 *(proposed)* | How far a footstep is heard when she walks crouched |
-| `shot_noise_radius_m` | 10 *(proposed)* | How far a shot is heard |
-| `step_length_m` | 0.75 *(proposed)* | Way between two footsteps, walking |
-| `run_step_length_m` | 1.2 *(proposed)* | The same, running |
-| `rung_step_length_m` | 0.5 *(proposed)* | The same on rungs |
-| `loud_drop_m` | 0.5 *(proposed)* | A fall from this height on is as loud as running |
+| `crouch_noise_radius_m` | 1.5 | How far a footstep is heard when she walks crouched |
+| `shot_noise_radius_m` | 10 | How far a shot is heard |
+| `step_length_m` | 0.75 | Way between two footsteps, walking |
+| `run_step_length_m` | 1.2 | The same, running |
+| `rung_step_length_m` | 0.5 | The same on rungs |
+| `loud_drop_m` | 0.5 | A fall from this height on is as loud as running |
 | `bell_mask_s` | 6 | How long the bell drowns out all other sound |
-| `bell_interval_s` | 45 *(proposed)* | Time between Ostap's rings in stages 3 and 4 |
+| `bell_interval_s` | 45 | Time between Ostap's rings in stages 3 and 4 |
 | `damp_misfire_chance` | 0.25 | Misfire chance of a wet harpoon gun |
 | `harpoon_capacity` | 1 | Shots per load |
 | `harpoon_reload_s` | 3 | Reload time |
-| `stove_relight_s` | 20 *(proposed)* | How long after a flood a stove is lit again |
-| `harpoon_start_count` | 1 *(proposed)* | Harpoons she has at the start, one of them in the gun |
-| `harpoon_speed_m_s` | 40 *(proposed)* | Speed of a harpoon |
-| `harpoon_range_m` | 25 *(proposed)* | How far a harpoon flies |
-| `harpoon_water_drag` | 10 *(proposed)* | How strongly water slows a harpoon; with 10 it flies about 4 metres in it |
-| `harpoon_stops_at_m_s` | 2 *(proposed)* | Speed at which water has stopped it |
-| `misfire_pause_s` | 0.5 *(proposed)* | Time after a misfire before the next try |
-| `gun_draw_s` | 0.35 *(proposed)* | Time to take out the gun |
-| `gun_return_s` | 0.3 *(proposed)* | Time after swimming or climbing before the gun is back in her hands |
-| `wrench_reach_m` | 1.7 *(proposed)* | How far a blow with the wrench reaches |
-| `wrench_side_m` | 0.25 *(proposed)* | How far beside the middle of the view it still strikes somebody |
-| `wrench_swing_s` | 0.8 *(proposed)* | How long a blow with the wrench takes |
-| `wrench_windup_s` | 0.27 *(proposed)* | Time from the beginning of the blow until it falls |
+| `stove_relight_s` | 20 | How long after a flood a stove is lit again |
+| `harpoon_start_count` | 1 | Harpoons she has at the start, one of them in the gun |
+| `harpoon_speed_m_s` | 40 | Speed of a harpoon |
+| `harpoon_range_m` | 25 | How far a harpoon flies |
+| `harpoon_water_drag` | 10 | How strongly water slows a harpoon; with 10 it flies about 4 metres in it |
+| `harpoon_stops_at_m_s` | 2 | Speed at which water has stopped it |
+| `misfire_pause_s` | 0.5 | Time after a misfire before the next try |
+| `gun_draw_s` | 0.35 | Time to take out the gun |
+| `gun_return_s` | 0.3 | Time after swimming or climbing before the gun is back in her hands |
+| `wrench_reach_m` | 1.7 | How far a blow with the wrench reaches |
+| `wrench_side_m` | 0.25 | How far beside the middle of the view it still strikes somebody |
+| `wrench_swing_s` | 0.8 | How long a blow with the wrench takes |
+| `wrench_windup_s` | 0.27 | Time from the beginning of the blow until it falls |
 | `player_max_hits` | 3 | The hit that sends the player back to the checkpoint |
 | `guard_hits_to_retreat` | 1 | Hits after which a guard retreats |
 | `feeler_hits_to_die` | 2 | Hits that kill a feeler |
 | `air_s` | 20 | Time the player survives under water |
-| `hit_pause_s` | 1 *(proposed)* | Time after a hit in which another one does not count |
-| `air_recovery_s` | 3 *(proposed)* | Time above water after which her air is full again |
+| `hit_pause_s` | 1 | Time after a hit in which another one does not count |
+| `air_recovery_s` | 3 | Time above water after which her air is full again |
 | `enemy_sense_hz` | 10 | Sense checks per second |
 | `enemy_search_s` | 12 | Search duration |
 | `enemy_lose_s` | 5 | Time out of contact before an attack ends |
-| `enemy_search_around_m` | 2 *(proposed)* | How far around the last known place an enemy searches |
-| `enemy_look_min_s` | 0.5 *(proposed)* | Shortest stop at a place while searching |
-| `enemy_look_max_s` | 1.5 *(proposed)* | Longest stop at a place while searching |
-| `enemy_notice_s` | 1 *(proposed)* | Time after the first notice before an enemy can attack |
-| `enemy_windup_s` | 0.7 *(proposed)* | Time from the raised arm to the blow |
-| `enemy_recover_s` | 1.5 *(proposed)* | Time an enemy stands after a blow |
-| `guard_walk_m_s` | 1.2 *(proposed)* | Speed of a guard on the route |
-| `guard_search_m_s` | 1.8 *(proposed)* | The same, searching |
-| `guard_run_m_s` | 3.4 *(proposed)* | The same, attacking and retreating |
-| `guard_reach_m` | 1.4 *(proposed)* | How far the blow of a guard reaches |
-| `guard_reach_up_m` | 1.2 *(proposed)* | How far above or below him it still reaches |
-| `guard_spare_reach_m` | 0.1 *(proposed)* | How much nearer than that he begins the blow |
-| `guard_view_deg` | 120 *(proposed)* | Width of the view of a guard, degrees |
-| `guard_view_up_down_deg` | 60 *(proposed)* | How far up and down he sees, degrees |
-| `guard_sees_lamp_m` | 18 *(proposed)* | How far a guard sees the player with her lamp on |
-| `guard_sees_walking_m` | 9 *(proposed)* | The same without the lamp, while she walks or runs |
-| `guard_sees_crouching_m` | 5 *(proposed)* | The same, while she moves crouched |
-| `guard_sees_still_m` | 2.5 *(proposed)* | The same, while she keeps still |
-| `guard_still_m_s` | 0.2 *(proposed)* | Below this speed the player keeps still |
-| `guard_look_deg` | 100 *(proposed)* | How far he turns his head to both sides while searching and attacking, degrees |
-| `guard_look_s` | 2.8 *(proposed)* | Time for one turn of the head to and fro |
-| `guard_turn_deg_s` | 70 *(proposed)* | How fast he turns round where he can go no farther, degrees per second |
-| `guard_apart_m` | 0.65 *(proposed)* | Distance that a guard keeps from her and from another hunting guard |
-| `feeler_swim_m_s` | 0.7 *(proposed)* | Speed of a feeler on its route |
-| `feeler_search_m_s` | 1.6 *(proposed)* | The same, searching |
-| `feeler_chase_m_s` | 2.8 *(proposed)* | The same, attacking and retreating |
-| `feeler_reach_m` | 1.4 *(proposed)* | How far a feeler strikes out of the water |
-| `feeler_reach_up_m` | 0.4 *(proposed)* | Whoever stands higher above the water is out of its reach |
-| `feeler_depth_m` | 0.6 *(proposed)* | The least depth of water in which a feeler swims |
-| `feeler_flee_s` | 5 *(proposed)* | Time a wounded feeler stays away |
-| `feeler_apart_m` | 1.2 *(proposed)* | Distance that two hunting feelers keep |
+| `enemy_search_around_m` | 2 | How far around the last known place an enemy searches |
+| `enemy_look_min_s` | 0.5 | Shortest stop at a place while searching |
+| `enemy_look_max_s` | 1.5 | Longest stop at a place while searching |
+| `enemy_notice_s` | 1 | Time after the first notice before an enemy can attack |
+| `enemy_windup_s` | 0.7 | Time from the raised arm to the blow |
+| `enemy_recover_s` | 1.5 | Time an enemy stands after a blow |
+| `guard_walk_m_s` | 1.2 | Speed of a guard on the route |
+| `guard_search_m_s` | 1.8 | The same, searching |
+| `guard_run_m_s` | 3.4 | The same, attacking and retreating |
+| `guard_reach_m` | 1.4 | How far the blow of a guard reaches |
+| `guard_reach_up_m` | 1.2 | How far above or below him it still reaches |
+| `guard_spare_reach_m` | 0.1 | How much nearer than that he begins the blow |
+| `guard_view_deg` | 120 | Width of the view of a guard, degrees |
+| `guard_view_up_down_deg` | 60 | How far up and down he sees, degrees |
+| `guard_sees_lamp_m` | 18 | How far a guard sees the player with her lamp on |
+| `guard_sees_walking_m` | 9 | The same without the lamp, while she walks or runs |
+| `guard_sees_crouching_m` | 5 | The same, while she moves crouched |
+| `guard_sees_still_m` | 2.5 | The same, while she keeps still |
+| `guard_still_m_s` | 0.2 | Below this speed the player keeps still |
+| `guard_look_deg` | 100 | How far he turns his head to both sides while searching and attacking, degrees |
+| `guard_look_s` | 2.8 | Time for one turn of the head to and fro |
+| `guard_turn_deg_s` | 70 | How fast he turns round where he can go no farther, degrees per second |
+| `guard_apart_m` | 0.65 | Distance that a guard keeps from her and from another hunting guard |
+| `feeler_swim_m_s` | 0.7 | Speed of a feeler on its route |
+| `feeler_search_m_s` | 1.6 | The same, searching |
+| `feeler_chase_m_s` | 2.8 | The same, attacking and retreating |
+| `feeler_reach_m` | 1.4 | How far a feeler strikes out of the water |
+| `feeler_reach_up_m` | 0.4 | Whoever stands higher above the water is out of its reach |
+| `feeler_depth_m` | 0.6 | The least depth of water in which a feeler swims |
+| `feeler_flee_s` | 5 | Time a wounded feeler stays away |
+| `feeler_apart_m` | 1.2 | Distance that two hunting feelers keep |
 | `crowd_cycle_s` | 480 | Length of the residents' daily cycle |
-| `resident_slowest_m_s` | 0.7 *(proposed)* | Speed of the slowest resident |
-| `resident_fastest_m_s` | 1.4 *(proposed)* | Speed of the fastest resident |
-| `resident_hurry_m_s` | 2.2 *(proposed)* | Speed of the residents in an alarm |
-| `resident_climb_m_s` | 0.6 *(proposed)* | How fast people climb a ladder |
-| `resident_hurry_climb_m_s` | 1.2 *(proposed)* | How fast they climb it in an alarm |
-| `resident_stair_share` | 0.75 *(proposed)* | Speed on steep stairs, as a share of the walking speed |
-| `resident_fastest_stair_m_s` | 1.4 *(proposed)* | Nobody goes faster than this on stairs |
-| `resident_climb_apart_m` | 1.75 *(proposed)* | How far two people who climb one behind the other keep apart |
-| `resident_hurry_climb_apart_m` | 1.3 *(proposed)* | The same in an alarm |
-| `crowd_notices_within_s` | 0.25 *(proposed)* | Residents turn to a weapon or to the bell within this time |
-| `hush_radius_m` | 8 *(proposed)* | How near a drawn weapon residents fall silent and back away |
-| `hush_keeps_m` | 4 *(proposed)* | How far from the weapon they stop |
-| `hush_steps_back_m` | 0.5 *(proposed)* | Everybody who can backs away at least this far |
-| `hush_lasts_s` | 4 *(proposed)* | Time after the weapon is gone until they go back to their routine |
-| `alarm_helpers` | 3 *(proposed)* | How many residents help somebody who falls behind in an alarm |
-| `rumour_radius_m` | 5 *(proposed)* | How near to the player a resident tells a rumour |
-| `rumour_shortest_pause_s` | 12 *(proposed)* | Shortest pause between two rumours |
-| `rumour_longest_pause_s` | 25 *(proposed)* | Longest pause between two rumours |
-| `talk_ends_at_m` | 5 *(proposed)* | Distance at which a conversation ends because the player has gone away |
-| `voice_heard_m` | 25 *(proposed)* | How far a conversation is heard and has subtitles |
-| `rumour_heard_m` | 14 *(proposed)* | The same for a rumour |
-| `guard_greets_at_m` | 3 *(proposed)* | Distance at which the guard of the footbridge speaks first |
-| `water_marks_seen_at_m` | 3 *(proposed)* | After a wrong answer the guard asks again when she has been this near to the water marks |
-| `matches_in_tube` | 2 *(proposed)* | Matches in one tube |
-| `map_price_matches` | 3 *(proposed)* | Price of a map, in matches |
-| `rag_price_matches` | 4 *(proposed)* | Price of an oiled rag, in matches |
-| `arrival_bell_first_s` | 4 *(proposed)* | Time from the start of the level to the first ring of the bell |
-| `arrival_bell_every_s` | 20 *(proposed)* | Time between the rings until she has passed the guard |
+| `resident_slowest_m_s` | 0.7 | Speed of the slowest resident |
+| `resident_fastest_m_s` | 1.4 | Speed of the fastest resident |
+| `resident_hurry_m_s` | 2.2 | Speed of the residents in an alarm |
+| `resident_climb_m_s` | 0.6 | How fast people climb a ladder |
+| `resident_hurry_climb_m_s` | 1.2 | How fast they climb it in an alarm |
+| `resident_stair_share` | 0.75 | Speed on steep stairs, as a share of the walking speed |
+| `resident_fastest_stair_m_s` | 1.4 | Nobody goes faster than this on stairs |
+| `resident_climb_apart_m` | 1.75 | How far two people who climb one behind the other keep apart |
+| `resident_hurry_climb_apart_m` | 1.3 | The same in an alarm |
+| `crowd_notices_within_s` | 0.25 | Residents turn to a weapon or to the bell within this time |
+| `hush_radius_m` | 8 | How near a drawn weapon residents fall silent and back away |
+| `hush_keeps_m` | 4 | How far from the weapon they stop |
+| `hush_steps_back_m` | 0.5 | Everybody who can backs away at least this far |
+| `hush_lasts_s` | 4 | Time after the weapon is gone until they go back to their routine |
+| `alarm_helpers` | 3 | How many residents help somebody who falls behind in an alarm |
+| `rumour_radius_m` | 5 | How near to the player a resident tells a rumour |
+| `rumour_shortest_pause_s` | 12 | Shortest pause between two rumours |
+| `rumour_longest_pause_s` | 25 | Longest pause between two rumours |
+| `talk_ends_at_m` | 5 | Distance at which a conversation ends because the player has gone away |
+| `voice_heard_m` | 25 | How far a conversation is heard and has subtitles |
+| `rumour_heard_m` | 14 | The same for a rumour |
+| `guard_greets_at_m` | 3 | Distance at which the guard of the footbridge speaks first |
+| `water_marks_seen_at_m` | 3 | After a wrong answer the guard asks again when she has been this near to the water marks |
+| `matches_in_tube` | 2 | Matches in one tube |
+| `map_price_matches` | 3 | Price of a map, in matches |
+| `rag_price_matches` | 4 | Price of an oiled rag, in matches |
+| `arrival_bell_first_s` | 4 | Time from the start of the level to the first ring of the bell |
+| `arrival_bell_every_s` | 20 | Time between the rings until she has passed the guard |
 | `bell_alone_after_s` | 2 | In stage 2 the bell rings by itself when she has been in its room for so long |
 | `drought_after_s` | 45 | The drought begins so long after she has seen that and has heard Teofila and Hnat |
 | `drought_latest_s` | 420 | The drought begins at the latest so long after the beginning of stage 2 |
-| `dam_cracks_after_s` | 3 *(proposed)* | The dam cracks so long after Ostap's warning |
+| `dam_cracks_after_s` | 3 | The dam cracks so long after Ostap's warning |
 | `choice_time_s` | 40 | Time for the choice, from the crack on |
-| `hurry_first_s` | 15 *(proposed)* | When Ostap reminds her for the first time, counted from the crack |
-| `hurry_second_s` | 28 *(proposed)* | When he does so for the second time |
-| `truth_rings` | 3 *(proposed)* | How often the bell rings, one ring after another, when she has pulled the cable |
-| `truth_ring_pause_s` | 5 *(proposed)* | Quiet after each of these rings before the next one, so that people can be understood |
-| `ostap_leaves_after_s` | 9 *(proposed)* | So long after the truth Ostap leaves his loft if he has not said anything before |
-| `ostap_leaves_m_s` | 1.9 *(proposed)* | How fast he walks then |
-| `tier_breaks_after_s` | 2 *(proposed)* | The lowest tier breaks away so long after the surge has reached its height |
-| `ending_after_talk_s` | 15 *(proposed)* | The final shot begins so long after somebody in the hall has told her how it has ended |
+| `hurry_first_s` | 15 | When Ostap reminds her for the first time, counted from the crack |
+| `hurry_second_s` | 28 | When he does so for the second time |
+| `truth_rings` | 3 | How often the bell rings, one ring after another, when she has pulled the cable |
+| `truth_ring_pause_s` | 5 | Quiet after each of these rings before the next one, so that people can be understood |
+| `ostap_leaves_after_s` | 9 | So long after the truth Ostap leaves his loft if he has not said anything before |
+| `ostap_leaves_m_s` | 1.9 | How fast he walks then |
+| `tier_breaks_after_s` | 2 | The lowest tier breaks away so long after the surge has reached its height |
+| `ending_after_talk_s` | 15 | The final shot begins so long after somebody in the hall has told her how it has ended |
 | `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
-| `ending_latest_s` | 90 *(proposed)* | The final shot begins at the latest so long after she has come back into the hall |
+| `ending_latest_s` | 90 | The final shot begins at the latest so long after she has come back into the hall |
 
-The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres` *(proposed)*.
+The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres`.
 
 ## Open questions
 
-1. How many matches the level holds, and what the two goods cost. Phase 3 chose ten matches, 3 for a map and 4 for a rag *(proposed)*.
-2. Whether the guard on the footbridge belongs to the Masons. Phase 3 made him one *(proposed)*.
+None at the moment.
