@@ -113,6 +113,28 @@ func test_speed_does_not_depend_on_the_frame_rate() -> void:
 	assert_almost_eq(ends[2], ends[0], Vector3.ONE * 0.001)
 
 
+func test_shift_and_a_number_go_to_a_zone_and_the_number_alone_returns_to_the_hall() -> void:
+	var zone: Zone = _add_zone(5, Vector3(0.0, -1.45, -27.8), Vector3(0.0, -1.55, -51.5))
+	_send_key(KEY_5, true, true)
+	var eyes: Vector3 = zone.get_entry(WaterSystem.State.WORKING) + Vector3.UP * _camera.eye_height_m
+	assert_almost_eq(_camera.global_position, eyes, Vector3.ONE * 0.001)
+	assert_almost_eq(-_camera.global_basis.z, Vector3.FORWARD, Vector3.ONE * 0.001, "along the zone")
+	_hold([KEY_W], 5.0, 0.1)
+	assert_almost_eq(_camera.position.z, eyes.z - 5.0 * _camera.speed_m_s, 0.01, "the hall does not hold it")
+	_send_key(KEY_2)
+	_assert_at_viewpoint(1)
+	_hold([KEY_W, KEY_SHIFT], 10.0, 0.05)
+	_assert_inside(_camera.position)
+
+
+func test_the_camera_does_not_leave_the_level() -> void:
+	_add_zone(6, Vector3(0.0, -1.45, -78.0), Vector3(0.0, -1.55, -89.0))
+	for key: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E]:
+		_send_key(KEY_6, true, true)
+		_hold([key, KEY_SHIFT], 30.0, 0.05)
+		assert_true(_camera.level_bounds.grow(0.01).has_point(_camera.position), str(_camera.position))
+
+
 func test_two_keys_are_not_faster_than_one_and_shift_is() -> void:
 	var start: Vector3 = _camera.position
 	_hold([KEY_W, KEY_E], 0.5, 0.1)
@@ -332,6 +354,25 @@ func _assert_inside(point: Vector3) -> void:
 	var over_canal: bool = absf(point.x) < float(hall["canal_half_width"])
 	var floor_y: float = hall["canal_bed_y"] if over_canal else hall["quay_y"]
 	assert_gt(point.y, floor_y, "above the floor %s" % point)
+
+
+func _add_zone(number: int, entry: Vector3, floor_middle: Vector3) -> Zone:
+	var zone: Zone = Zone.new()
+	zone.number = number
+	var ground: Block = Block.new()
+	ground.size = Vector3(3.0, 0.2, 20.0)
+	ground.position = floor_middle
+	var marker: Marker3D = Marker3D.new()
+	marker.name = "Entry"
+	marker.position = entry
+	var parts: Dictionary[String, Node3D] = {"Floor": ground, "Markers": marker}
+	for part: String in parts:
+		var parent: Node3D = Node3D.new()
+		parent.name = part
+		parent.add_child(parts[part])
+		zone.add_child(parent)
+	add_child_autofree(zone)
+	return zone
 
 
 func _interface() -> CanvasLayer:

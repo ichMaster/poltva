@@ -6,10 +6,15 @@
 // to reach the water, so their glints and their light in the water are computed here from
 // the lamp list. The shader is unshaded because the engine's own light loop would double
 // the cost of the water.
+//
+// The station lamps light only the water of the hall. The water of the other zones takes the
+// few lamps near the camera instead, because the shader does not see the walls between them.
 shader_type spatial;
 render_mode unshaded, depth_draw_always, cull_disabled;
 
+/** The same numbers as in water_surface.gd. */
 const int MAX_LAMPS = 32;
+const int MAX_ZONE_LAMPS = 8;
 const float WATER_F0 = 0.02;
 
 group_uniforms driven_by_the_script;
@@ -17,10 +22,15 @@ group_uniforms driven_by_the_script;
 uniform float flow_distance = 0.0;
 /** 0 = calm, 1 = the level is moving. */
 uniform float agitation : hint_range(0.0, 1.0) = 0.0;
-/** Position of each lamp in the world, and its energy. */
-uniform vec4 lamps[MAX_LAMPS];
+/** Position of each lamp in the world, and its energy. The station lamps come first, and the
+	lamps of the other zones start at MAX_LAMPS. */
+uniform vec4 lamps[MAX_LAMPS + MAX_ZONE_LAMPS];
 uniform int lamp_count = 0;
 uniform vec3 lamp_color : source_color = vec3(1.0, 0.72, 0.38);
+uniform int zone_lamp_count = 0;
+uniform vec3 zone_lamp_color : source_color = vec3(1.0, 0.72, 0.38);
+/** The hall's water lies between these two places along z. */
+uniform vec2 hall_ends = vec2(-26.5, 29.0);
 
 group_uniforms water;
 uniform vec3 murk_color : source_color = vec3(0.095, 0.185, 0.135);
@@ -31,6 +41,8 @@ uniform float refraction : hint_range(0.0, 0.5) = 0.12;
 uniform float lamp_haze : hint_range(0.0, 4.0) = 0.8;
 /** Light of the hall that is there without any lamp. */
 uniform vec3 base_light : source_color = vec3(0.12, 0.13, 0.13);
+/** The same in the other zones, where few lamps show the water. */
+uniform vec3 zone_base_light : source_color = vec3(0.42, 0.45, 0.42);
 
 group_uniforms ripples;
 uniform sampler2D ripple_texture : filter_linear_mipmap, repeat_enable, hint_default_black;
@@ -203,9 +215,13 @@ void fragment() {
 	}
 
 	// Lamps.
+	bool in_hall = world_position.z > hall_ends.x && world_position.z < hall_ends.y;
+	int first = in_hall ? 0 : MAX_LAMPS;
+	int last = in_hall ? lamp_count : MAX_LAMPS + zone_lamp_count;
+	vec3 color = in_hall ? lamp_color : zone_lamp_color;
 	float glints = 0.0;
 	float haze = 0.0;
-	for (int i = 0; i < lamp_count; i++) {
+	for (int i = first; i < last; i++) {
 		vec3 way = lamps[i].xyz - world_position;
 		float square = dot(way, way);
 		float near = inversesqrt(square);
@@ -215,10 +231,10 @@ void fragment() {
 		open = way.y > 0.1 ? open : 0.0;
 		glints += glint(way * near, to_eye, slope, variance) * lamps[i].w * near * near * open;
 	}
-	vec3 light = base_light + lamp_color * haze * lamp_haze;
+	vec3 light = (in_hall ? base_light : zone_base_light) + color * haze * lamp_haze;
 	vec3 mirror = mix(vault_color * light * (1.0 - mirrored.y), traced.rgb, traced.a)
 			* reflection_strength
-			+ lamp_color * (glints * lamp_glint * PI / (4.0 * max(facing, 0.12)));
+			+ color * (glints * lamp_glint * PI / (4.0 * max(facing, 0.12)));
 
 	// Scum: threads of film that drift with the current, and foam where the water touches
 	// something.

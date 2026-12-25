@@ -64,6 +64,38 @@ func test_the_level_never_jumps_when_redirected() -> void:
 	assert_almost_eq(_water.get_height(), -1.5, 0.01)
 
 
+## Other modules compare the height with the levels, so the last digit counts. A plain
+## lerpf misses it after about every sixth surge that turns into a drought.
+func test_a_redirected_transition_ends_exactly_at_the_level() -> void:
+	for target: WaterSystem.State in [WaterSystem.State.DROUGHT, WaterSystem.State.SURGE]:
+		var away: WaterSystem.State = (
+			WaterSystem.State.SURGE if target == WaterSystem.State.DROUGHT else WaterSystem.State.DROUGHT
+		)
+		var missed: PackedFloat64Array = []
+		for ticks: int in range(1, 2400, 37):
+			_water.set_state_immediately(WaterSystem.State.WORKING)
+			_water.request_state(away)
+			_water.advance(ticks * TICK_S)
+			_water.request_state(target)
+			_water.advance(20.0)
+			_water.advance(20.0)
+			if _water.is_moving() or _water.get_height() != _water.level_of(target):
+				missed.append(_water.get_height() - _water.level_of(target))
+		assert_eq(missed, PackedFloat64Array(), "on the way to state %d" % target)
+
+
+func test_the_time_left_counts_down_to_the_end_of_the_transition() -> void:
+	assert_eq(_water.get_time_left(), 0.0, "at rest")
+	_water.request_state(WaterSystem.State.SURGE)
+	assert_almost_eq(_water.get_time_left(), 40.0, 0.001)
+	_water.advance(12.5)
+	assert_almost_eq(_water.get_time_left(), 27.5, 0.001)
+	_water.request_state(WaterSystem.State.WORKING)
+	assert_almost_eq(_water.get_time_left(), 40.0, 0.001, "a new request takes the full time")
+	assert_almost_eq(_run_until_still(), 40.0, 0.05)
+	assert_eq(_water.get_time_left(), 0.0)
+
+
 func test_requesting_the_current_state_does_nothing() -> void:
 	watch_signals(_water)
 	_water.request_state(WaterSystem.State.WORKING)

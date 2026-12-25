@@ -1,20 +1,11 @@
 class_name ProbeCamera
 extends Camera3D
-## Free flight through the hall and its five viewpoints, for judging the hall by eye.
+## Free flight through the level and the five viewpoints of the hall, for judging them by eye.
+## From a viewpoint the camera stays inside the hall. From the start of another zone it flies
+## through walls, up to the ends of the level.
 ## Keys are read by their place on the keyboard, so a Ukrainian layout works as well.
 
 signal quit_requested
-
-const WATER_KEYS: Dictionary[Key, WaterSystem.State] = {
-	KEY_F1: WaterSystem.State.DROUGHT,
-	KEY_F2: WaterSystem.State.WORKING,
-	KEY_F3: WaterSystem.State.SURGE,
-}
-const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
-	WaterSystem.State.DROUGHT: "посуха",
-	WaterSystem.State.WORKING: "робочий рівень",
-	WaterSystem.State.SURGE: "приплив",
-}
 
 @export var speed_m_s: float = 4.0
 @export var fast_speed_m_s: float = 12.0
@@ -22,9 +13,14 @@ const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
 @export var steepest_look_degrees: float = 89.0
 ## Keeps the near plane out of the walls.
 @export var wall_margin_m: float = 0.25
+## The space that all zones take.
+@export var level_bounds: AABB = AABB(Vector3(-10.25, -1.2, -101.25), Vector3(20.5, 15.2, 197.5))
+## How far above the floor the camera stands at the start of a zone.
+@export var eye_height_m: float = 1.6
 @export var status_interval_s: float = 0.25
 
 var _controls_enabled: bool = true
+var _in_hall: bool = true
 var _looking: bool = false
 var _status_age_s: float = 0.0
 
@@ -60,10 +56,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func go_to_viewpoint(index: int) -> void:
+	_in_hall = true
 	var viewpoint: Dictionary = HallLayout.viewpoints()[index]
 	look_at_from_position(
 		HallLayout.vector(viewpoint["position"]), HallLayout.vector(viewpoint["target"])
 	)
+
+
+func go_to_zone(zone: Zone) -> void:
+	_in_hall = zone.number == 3
+	global_transform = DebugKeys.start_of(zone).translated(Vector3.UP * eye_height_m)
 
 
 ## Tools that move the camera themselves call this through the group "probe_camera".
@@ -115,7 +117,8 @@ func _fly(delta: float) -> void:
 	if direction.is_zero_approx():
 		return
 	var speed: float = fast_speed_m_s if Input.is_physical_key_pressed(KEY_SHIFT) else speed_m_s
-	position = clamp_to_hall(position + direction.normalized() * speed * delta)
+	var place: Vector3 = position + direction.normalized() * speed * delta
+	position = clamp_to_hall(place) if _in_hall else place.clamp(level_bounds.position, level_bounds.end)
 
 
 func _axis(negative: Key, positive: Key) -> float:
@@ -133,14 +136,13 @@ func _look(pixels: Vector2) -> void:
 
 func _press(event: InputEventKey) -> void:
 	var key: Key = event.physical_keycode
+	var zone: Zone = DebugKeys.find_zone(get_tree(), event)
 	var viewpoint: int = key - KEY_1
-	if viewpoint >= 0 and viewpoint < HallLayout.viewpoints().size():
+	if zone != null:
+		go_to_zone(zone)
+	elif viewpoint >= 0 and viewpoint < HallLayout.viewpoints().size():
 		go_to_viewpoint(viewpoint)
-	elif WATER_KEYS.has(key):
-		if event.shift_pressed:
-			WaterSystem.set_state_immediately(WATER_KEYS[key])
-		else:
-			WaterSystem.request_state(WATER_KEYS[key])
+	elif DebugKeys.change_water(event):
 		_show_status()
 	elif key == KEY_H:
 		_interface.visible = not _interface.visible
@@ -159,10 +161,6 @@ func _set_looking(looking: bool) -> void:
 
 func _show_status() -> void:
 	_status_age_s = 0.0
-	var water: String = WATER_NAMES[WaterSystem.get_state()]
-	if WaterSystem.is_moving():
-		water = "перехід до стану «%s»" % water
-	var height: String = ("%+.2f" % WaterSystem.get_height()).replace("-", "−").replace(".", ",")
-	_status.text = "%d кадрів/с\nВода: %s м, %s" % [
-		roundi(Engine.get_frames_per_second()), height, water
+	_status.text = "%d кадрів/с\n%s" % [
+		roundi(Engine.get_frames_per_second()), DebugKeys.describe_water()
 	]

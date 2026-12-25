@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="player"]
+[ext_resource type="Script" path="res://player/player_view.gd" id="view"]
+[ext_resource type="Script" path="res://player/player_reach.gd" id="reach"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
+radius = 0.3
+height = 1.7
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("player")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("body")
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+current = true
+fov = 72.0
+near = 0.05
+far = 220.0
+script = ExtResource("view")
+
+[node name="Light" type="SpotLight3D" parent="Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.25, 0)
+light_color = Color(1, 0.84, 0.6, 1)
+light_energy = 5.0
+light_specular = 0.3
+spot_range = 12.0
+spot_attenuation = 0.8
+spot_angle = 65.0
+spot_angle_attenuation = 1.0
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="UnderWater" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.16, 0.13, 0.55)
+
+[node name="Reach" type="Label" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 48.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("reach")

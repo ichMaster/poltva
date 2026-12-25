@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/ferry.gd" id="1"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="2"]
+
+[node name="Ferry" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Hull" type="AnimatableBody3D" parent="." groups=["not_in_navigation"]]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="OnBoard" type="Area3D" parent="Hull"]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Cross" type="Area3D" parent="Hull"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("2")
+size = Vector3(1.2, 2, 4.3)
+prompt = "Переправитися"
+enabled = false
+
+[node name="CallToFirstBerth" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+script = ExtResource("2")
+size = Vector3(1.5, 2, 1.4)
+prompt = "Покликати човен"
+enabled = false
+
+[node name="CallToSecondBerth" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+script = ExtResource("2")
+size = Vector3(1.5, 2, 1.4)
+prompt = "Покликати човен"
+enabled = false

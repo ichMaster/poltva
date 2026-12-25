@@ -6,6 +6,7 @@ const CROWD: PackedScene = preload("res://actors/walking_crowd.tscn")
 const STEP_S: float = 1.0 / 30.0
 ## Shoulders of two people touch at about this distance between their centres.
 const TOUCHING_M: float = 0.45
+const LIFT_M: float = preload("res://data/balance.tres").lowest_tier_lift_m
 
 var _crowd: WalkingCrowd
 var _figures: Array[Figure] = []
@@ -111,6 +112,59 @@ func test_people_stay_on_their_decks_and_apart_for_minutes() -> void:
 	assert_gt(stood.size(), 5, "people who paused")
 	assert_gt(float(walking) / (steps * _figures.size()), 0.85, "share of time spent walking")
 	assert_lt(longest_wait_s, _crowd.pause_s.y + 5.0, "nobody is stuck")
+
+
+func test_only_the_people_of_the_lowest_tier_rise_with_it() -> void:
+	var decks: Array = HallLayout.section("tiers")["deck_y"]
+	var body: Node3D = add_child_autofree(Node3D.new())
+	body.add_to_group(LowestTier.BODY_GROUP)
+	for lift: float in [0.0, 0.35, 0.7, 0.0]:
+		body.position.y = lift
+		_crowd.advance(STEP_S)
+		var on_deck: Array[int] = [0, 0, 0]
+		for place: Vector3 in _places():
+			for tier: int in decks.size():
+				if is_equal_approx(place.y, float(decks[tier]) + (lift if tier == 0 else 0.0)):
+					on_deck[tier] += 1
+		assert_eq(on_deck, [10, 10, 10] as Array[int], "people per deck at a lift of %.2f m" % lift)
+
+
+## Measured on the real meshes: how low a lamp hangs over the lifted deck, how wide it is there,
+## and how far a head reaches from the middle of its figure at that height.
+func test_no_head_touches_a_lamp_on_the_lifted_tier() -> void:
+	var deck_y: float = float(HallLayout.section("tiers")["deck_y"][0]) + LIFT_M
+	var grid: Node3D = add_child_autofree((load("res://level/light_grid.tscn") as PackedScene).instantiate())
+	var axes: Array[Vector2] = []
+	for place: Array in HallLayout.section("lamps")["under_tier_2"]:
+		axes.append(Vector2(float(place[0]), float(place[2])))
+	var lowest: float = INF
+	var lamp_reach: float = 0.0
+	for mesh: MeshInstance3D in grid.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.is_visible_in_tree():
+			continue
+		for corner: Vector3 in mesh.global_transform * mesh.mesh.get_faces():
+			var from_axis: float = Vector2(corner.x, corner.z).distance_to(axes[0])
+			if from_axis < 0.5 and corner.y > deck_y and corner.y < deck_y + 1.9:
+				lowest = minf(lowest, corner.y - deck_y)
+				lamp_reach = maxf(lamp_reach, from_axis)
+	var head_reach: float = 0.0
+	for figure: Figure in _figures:
+		for corner: Vector3 in (figure.get_child(0) as MeshInstance3D).mesh.get_faces():
+			if corner.y * figure.scale.y > lowest:
+				head_reach = maxf(head_reach, Vector2(corner.x, corner.z).length() * figure.scale.y)
+	assert_gt(head_reach, 0.0, "somebody is taller than the lamps are high")
+	var nearest: float = INF
+	for random_seed: int in [1893, 1895]:
+		_add_crowd(random_seed)
+		for step: int in roundi(300.0 / STEP_S):
+			for index: int in 10:
+				var place: Vector3 = _figures[index].global_position
+				for axis: Vector2 in axes:
+					nearest = minf(nearest, axis.distance_to(Vector2(place.x, place.z)))
+			(_figures[0].get_parent() as WalkingCrowd).advance(STEP_S)
+	gut.p("lamp %.2f m over the deck, reach of lamp %.3f and head %.3f, nearest %.3f m" % [
+			lowest, lamp_reach, head_reach, nearest])
+	assert_gt(nearest, lamp_reach + head_reach)
 
 
 func test_everybody_walks_in_the_first_second_with_any_seed() -> void:

@@ -4,7 +4,7 @@ extends Node
 
 ## Fires when a transition starts and carries the state the water is moving to.
 signal water_state_changed(state: State)
-## Fires on every physics tick while the water moves. Metres relative to the footbridge.
+## Fires on every physics tick while the water moves. Metres above the working level.
 signal water_level_changed(height: float)
 
 enum State { DROUGHT, WORKING, SURGE }
@@ -34,6 +34,11 @@ func get_height() -> float:
 
 func is_moving() -> bool:
 	return _moving
+
+
+## Seconds until the water stands still, or 0 if it does.
+func get_time_left() -> float:
+	return maxf(BALANCE.water_transition_s - _elapsed_s, 0.0) if _moving else 0.0
 
 
 ## Starts a transition from the current height. A request during a transition redirects
@@ -78,5 +83,7 @@ func advance(delta: float) -> void:
 	var progress: float = clampf(_elapsed_s / BALANCE.water_transition_s, 0.0, 1.0)
 	_height = lerpf(_from_height, level_of(_state), progress)
 	if progress >= 1.0:
+		# lerpf can end beside its target in the last digit.
+		_height = level_of(_state)
 		_moving = false
 	water_level_changed.emit(_height)

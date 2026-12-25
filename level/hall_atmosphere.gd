@@ -23,12 +23,18 @@ const SHEEN_PARAMETER: StringName = &"hall_sheen"
 ## How much of the lamps' average light the haze takes on.
 @export_range(0.0, 0.1, 0.0005) var haze_lamp_share: float = 0.013
 
+@export_group("Mist")
+## Over this distance the mist fades for a camera that leaves the hall through a tunnel stub.
+@export_range(0.1, 10.0, 0.1, "suffix:m") var mist_leaving_m: float = 3.0
+
 @export_group("Drips and dust")
 ## Wet places in the vault and under the tiers. Each lets a drop go once in four seconds.
 @export_range(1, 1000) var drip_count: int = 160
 @export_range(0, 2000, 10) var mote_count: int = 500
 
 var _air: HallAir
+## Half the width of the hall, and half its length with the tunnel stubs.
+var _hall_half: Vector2
 ## Drops and rings.
 var _drip_materials: Array[ShaderMaterial] = []
 ## Drops, rings and dust. The renderer lights none of them: their shaders do it themselves,
@@ -63,6 +69,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_update_lamps()
+	_update_mist()
 
 
 ## Gives every effect the size of the hall.
@@ -79,6 +86,7 @@ func _place_in_hall() -> void:
 	var deck_thickness: float = tiers["deck_thickness"]
 	var deck_x: Vector2 = Vector2(float(tiers["inner_x"]), float(tiers["outer_x"]))
 
+	_hall_half = Vector2(width, length + 2.0 * tunnels) * 0.5
 	_mist.scale = Vector3(width, 1.0, length + 2.0 * tunnels)
 
 	var halos: MultiMesh = MultiMesh.new()
@@ -151,7 +159,7 @@ func _apply_air() -> void:
 	environment.fog_density = _air.haze_density
 	environment.adjustment_saturation = _air.saturation
 	_mist_material.set_shader_parameter("thickness", _air.mist_thickness)
-	_mist_material.set_shader_parameter("density", _air.mist_density)
+	_update_mist()
 	_halo_material.set_shader_parameter("strength", _air.halo_strength)
 	var fogged: Array[ShaderMaterial] = [_mist_material, _halo_material, _steam_material]
 	for material: ShaderMaterial in fogged + _drip_materials:
@@ -160,6 +168,19 @@ func _apply_air() -> void:
 	var ambient: Color = _air.ambient_color.srgb_to_linear() * _air.ambient_energy * (1.0 - environment.ambient_light_sky_contribution)
 	for material: ShaderMaterial in _drip_materials:
 		material.set_shader_parameter("ambient", Vector3(ambient.r, ambient.g, ambient.b))
+
+
+## Around an eye that is low enough the shader draws the mist over the whole screen, without a
+## border at the ends of the hall. So the mist must be gone when the camera is in another zone.
+func _update_mist() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var share: float = 1.0
+	if camera != null:
+		var place: Vector3 = camera.global_position
+		var outside: Vector2 = Vector2(absf(place.x), absf(place.z)) - _hall_half
+		share = 1.0 - smoothstep(0.0, mist_leaving_m, maxf(outside.x, outside.y))
+	_mist.visible = share > 0.0
+	_mist_material.set_shader_parameter("density", _air.mist_density * share)
 
 
 ## Halos take the light of their lamps every frame, so dimming and flicker need no signal.

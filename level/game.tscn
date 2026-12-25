@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://level/dry_ford.tscn" id="level"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://level/debug_keys.tscn" id="keys"]
+
+[node name="Game" type="Node3D"]
+
+[node name="DryFord" parent="." instance=ExtResource("level")]
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 95)
+
+[node name="DebugKeys" parent="." instance=ExtResource("keys")]

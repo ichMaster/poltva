@@ -3,11 +3,37 @@
   "hall": { "width": 18.0, "length": 45.0, "quay_y": 0.3, "vault_apex_y": 14.3, "vault_spring_y": 6.3, "canal_half_width": 3.0, "canal_bed_y": -1.45, "tunnel_radius": 2.6, "tunnel_depth": 4.0 },
   "tiers": {
     "deck_y": [2.4, 5.6, 8.8], "deck_thickness": 0.15, "inner_x": 1.5, "outer_x": 6.5, "end_z": 21.0,
-    "walkway_x": [1.6, 3.8], "homes_x": [3.9, 6.4], "bridge_z": [-11.0, 11.0], "bridge_width": 1.5
+    "walkway_x": [1.6, 3.8], "homes_x": [3.9, 6.4], "bridge_z": [-11.0, 11.0], "bridge_width": 1.5,
+    "lowest_homes_top_y": 4.35
   },
+  "_openings": "Holes in the end walls for the doors of phase 1. end is the sign of z; x is the middle, y the threshold.",
+  "openings": {
+    "bell_room": { "end": 1, "x": 2.7, "y": 5.6, "width": 1.2, "height": 2.1 },
+    "upper_walkway": { "end": -1, "x": 2.7, "y": 5.6, "width": 1.2, "height": 2.1 },
+    "way_out_of_zone_5": { "end": -1, "x": -7.4, "y": 3.1, "width": 1.2, "height": 2.0 }
+  },
+  "_landings": "Boards from the end of the middle tier to the two doors, through a gap in the end rail.",
+  "landings": { "y": 5.6, "x": [1.9, 3.5], "z": [21.0, 22.5] },
+  "_stairs": "Steep stairs from a tier to the next one: z of the foot and of the head, x is the middle.",
+  "stairs": [
+    { "from_tier": 1, "x": 4.875, "foot_z": 19.40, "head_z": 20.42 },
+    { "from_tier": 1, "x": -4.875, "foot_z": -19.40, "head_z": -20.42 },
+    { "from_tier": 1, "x": -4.875, "foot_z": 1.22, "head_z": 0.28 },
+    { "from_tier": 2, "x": 4.875, "foot_z": -19.40, "head_z": -20.42 },
+    { "from_tier": 2, "x": -4.875, "foot_z": 19.40, "head_z": 20.42 },
+    { "from_tier": 2, "x": -4.875, "foot_z": -1.22, "head_z": -0.28 }
+  ],
+  "_quay_ladders": "Ladders from the quay to the outer edge of the lowest tier.",
+  "quay_ladders": { "foot_x": 7.42, "edge_x": 6.60, "places": [[1, 19.6], [1, -19.6], [-1, -0.8]] },
+  "_long_ladders": "Upright ladders from the quay to a gap in the end rail of the middle tier: x and the z of their rungs. The climber stands on the side of the end wall.",
+  "long_ladders": { "bottom_y": 0.3, "top_y": 5.6, "width": 0.5, "places": [[-3.4, 21.12], [-3.4, -21.12]] },
+  "_canal_stairs": "Stairs to the canal bed: side, z of the top, direction of the descent along z.",
+  "canal_stairs": { "width": 0.85, "landing": 0.9, "tread": 0.28, "steps": 9, "places": [[1, 4.2, -1], [-1, 17.6, -1]] },
+  "_ferry": "The boat crosses between its berths, given as x and z of its middle. Each jetty reaches from its quay to end_x.",
+  "ferry": { "berths": [[-0.7, -2.0], [0.7, 5.6]], "jetty_end_x": 1.42, "jetty_width": 1.0, "boat_length": 4.3, "boat_half_width": 0.6, "floor_above_water": 0.075, "gunwale_above_water": 0.3 },
   "end_bridge": { "z": 21.4, "y": 0.3, "width": 1.8 },
   "marks_wall": { "x": 9.0, "z": -14.5, "width": 4.0, "highest_water_mark_y": 2.5 },
-  "water_wheel": { "position": [0.0, 0.3, -20.8], "radius": 1.7 },
+  "water_wheel": { "position": [0.0, 0.3, -20.1], "radius": 1.7 },
   "lamp_range_m": { "wall": 6.5, "under_tier_2": 5.6, "under_tier_3": 5.6, "vault": 7.0 },
   "lamp_strength": { "wall": 1.0, "under_tier_2": 1.0, "under_tier_3": 1.0, "vault": 1.3 },
   "lamps": {

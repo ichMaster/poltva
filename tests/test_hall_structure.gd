@@ -1,6 +1,6 @@
 extends GutTest
-## The brick shell of the main hall: its size, a surface without holes, and the space it
-## leaves free for the tiers, the quays, the painted marks and the water.
+## The brick shell of the main hall: its size, a surface without holes, the ways to the other
+## zones, and the space it leaves free for the tiers, the quays, the painted marks and the water.
 
 const MODEL: PackedScene = preload("res://models/hall_structure.glb")
 const MATERIALS: Array[String] = [
@@ -8,6 +8,10 @@ const MATERIALS: Array[String] = [
 	"laundry", "rope", "paint", "cress", "lamp_glass", "lamp_metal", "coat", "skin", "darkness",
 ]
 const MAX_TRIANGLES: int = 150_000
+## The doorways go at least this far out from the middle of the hall, through the whole wall.
+const WALL_BACK_Z: float = 23.2
+## So much may the stones around a mouth or doorway reach out of the brickwork behind them.
+const STONE_EDGE_M: float = 0.03
 
 ## Every three points are one triangle, in the space of the hall.
 static var _faces: Dictionary[String, PackedVector3Array] = {}
@@ -15,6 +19,7 @@ static var _solids: Dictionary[String, TriangleMesh] = {}
 
 var _model: Node3D
 var _hall: Dictionary = HallLayout.section("hall")
+var _doorways: Dictionary = HallLayout.section("openings")
 
 
 func before_each() -> void:
@@ -66,24 +71,114 @@ func test_shell_faces_the_interior() -> void:
 	assert_eq(wrong_faces, 0, "triangles with their front outside")
 
 
-## A ray that leaves through a gap, or meets a surface from behind, would show as a hole.
+## A ray that leaves through a gap, or meets a surface from behind, would show as a hole. The
+## only ways out are the two tunnels and the three doorways.
 func test_no_holes_seen_from_inside() -> void:
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = 1
 	var eyes: Array[Vector3] = [Vector3(0.0, 0.0, 0.0), Vector3(0.0, 12.0, 5.0), Vector3(0.0, 2.0, -14.0)]
 	for viewpoint: Dictionary in HallLayout.viewpoints():
 		var position: Array = viewpoint["position"]
 		eyes.append(HallLayout.vector(position))
+	_check_all_around(eyes)
+
+
+func test_no_holes_seen_from_the_tunnels_and_doorways() -> void:
+	var eyes: Array[Vector3] = []
+	for end: int in [-1, 1]:
+		eyes.append(Vector3(0.5, 1.5, end * 25.8))
+		eyes.append(Vector3(-1.8, -0.4, end * 23.6))
+	for doorway: Dictionary in _doorways.values():
+		eyes.append(Vector3(float(doorway["x"]) + 0.2, float(doorway["y"]) + 1.5, int(doorway["end"]) * 23.1))
+	_check_all_around(eyes)
+
+
+## The stones around a tunnel mouth stand out from the tunnel wall by a few centimetres. Whoever
+## comes out of the tunnel sees that edge from behind, and must not see light in the joints.
+func test_stones_around_the_mouths_are_closed_behind() -> void:
+	var end_z: float = float(_hall["length"]) / 2.0
 	var holes: Array[String] = []
-	for eye: Vector3 in eyes:
-		for ray: int in 1000:
-			var direction: Vector3 = Vector3(random.randfn(), random.randfn(), random.randfn()).normalized()
-			var hit: Dictionary = _first_hit(eye, direction)
-			if hit.is_empty():
-				holes.append("%s towards %s: nothing" % [eye, direction])
-			elif not (hit["plane"] as Plane).is_point_over(eye):
-				holes.append("%s towards %s: back of %s at %s" % [eye, direction, hit["mesh"], hit["position"]])
+	var bright_joints: Array[String] = []
+	for end: int in [-1, 1]:
+		# The rays start at the outer end, where the wall is even, so all of them start inside.
+		for inset: float in [0.008, 0.02, 0.04, 0.07]:
+			for place: Vector2 in _tunnel_outline(inset):
+				_look(Vector3(place.x, place.y, end * (_tunnel_end_z() - 0.001)), Vector3(0.0, 0.0, -end), holes)
+		var eye: Vector3 = Vector3(0.0, 0.8, end * (end_z + 2.0))
+		for place: Vector2 in _tunnel_outline(0.001):
+			var aim: Vector3 = Vector3(place.x, place.y, end * (end_z - 0.02))
+			var hit: Dictionary = _first_hit(eye, (aim - eye).normalized())
+			if hit.is_empty() or eye.distance_to(hit["position"] as Vector3) > eye.distance_to(aim) + 0.15:
+				bright_joints.append(str(aim))
 	assert_eq(holes.size(), 0, "\n".join(holes.slice(0, 5)))
+	assert_eq(bright_joints.size(), 0, "joints at " + ", ".join(bright_joints.slice(0, 5)))
+
+
+## The openings of the next zones are up to 5 cm wider than the doorways. From there one sees
+## the ends of the brick sides, the lintel and the sill.
+func test_doorways_are_closed_around_their_outer_ends() -> void:
+	var outer_z: float = 23.25
+	for key: String in _doorways:
+		var doorway: Dictionary = _doorways[key]
+		var end: int = doorway["end"]
+		var half: Vector2 = Vector2(float(doorway["width"]), float(doorway["height"])) / 2.0
+		var middle: Vector2 = Vector2(float(doorway["x"]), float(doorway["y"]) + half.y)
+		for away: float in [0.025, 0.05, 0.1]:
+			for step: int in 41:
+				var across: float = lerpf(-1.0, 1.0, step / 40.0)
+				for side: int in [-1, 1]:
+					for offset: Vector2 in [Vector2(side * (half.x + away), across * half.y), Vector2(across * half.x, side * (half.y + away))]:
+						var from: Vector3 = Vector3(middle.x + offset.x, middle.y + offset.y, end * 24.0)
+						var hit: Dictionary = _first_hit(from, Vector3(0.0, 0.0, -end))
+						var at: Vector3 = hit.get("position", Vector3.INF)
+						assert_almost_eq(absf(at.z), outer_z, 0.001, "end of %s at %s" % [key, from])
+						assert_true((hit["plane"] as Plane).is_point_over(from), "front of %s at %s" % [key, from])
+
+
+func test_doorways_are_free_through_the_whole_wall() -> void:
+	for key: String in _doorways:
+		var doorway: Dictionary = _doorways[key]
+		var end: int = doorway["end"]
+		var width: float = doorway["width"]
+		var height: float = doorway["height"]
+		for column: int in 13:
+			for row: int in 22:
+				var x: float = float(doorway["x"]) + (width - 0.002) * (column / 12.0 - 0.5)
+				var y: float = float(doorway["y"]) + 0.001 + (height - 0.002) * row / 21.0
+				var hit: Dictionary = _first_hit(Vector3(x, y, end * 20.5), Vector3(0.0, 0.0, end))
+				var at: Vector3 = hit.get("position", Vector3(x, y, end * INF))
+				assert_gt(absf(at.z), WALL_BACK_Z, "%s is free at x %.2f, y %.2f" % [key, x, y])
+
+
+func test_doorways_have_a_sill_at_their_height() -> void:
+	var end_z: float = float(_hall["length"]) / 2.0
+	for key: String in _doorways:
+		var doorway: Dictionary = _doorways[key]
+		for column: int in 7:
+			for row: int in 8:
+				var x: float = float(doorway["x"]) + (float(doorway["width"]) - 0.01) * (column / 6.0 - 0.5)
+				var z: float = int(doorway["end"]) * lerpf(end_z, WALL_BACK_Z, row / 7.0)
+				var sill: float = _height_below(Vector3(x, float(doorway["y"]) + 1.0, z), "")
+				assert_almost_eq(sill, float(doorway["y"]), 0.01, "sill of %s at x %.2f, z %.2f" % [key, x, z])
+
+
+func test_wall_around_the_doorways_is_closed() -> void:
+	var end_z: float = float(_hall["length"]) / 2.0
+	for key: String in _doorways:
+		var doorway: Dictionary = _doorways[key]
+		var end: int = doorway["end"]
+		var half: Vector2 = Vector2(float(doorway["width"]), float(doorway["height"])) / 2.0
+		var middle: Vector2 = Vector2(float(doorway["x"]), float(doorway["y"]) + half.y)
+		for away: float in [STONE_EDGE_M, 0.15, 0.3, 0.45, 0.6]:
+			for step: int in 21:
+				var across: float = lerpf(-1.0, 1.0, step / 20.0)
+				for side: int in [-1, 1]:
+					for offset: Vector2 in [
+						Vector2(side * (half.x + away), across * (half.y + away)),
+						Vector2(across * (half.x + away), side * (half.y + away)),
+					]:
+						var from: Vector3 = Vector3(middle.x + offset.x, middle.y + offset.y, end * 20.5)
+						var hit: Dictionary = _first_hit(from, Vector3(0.0, 0.0, end))
+						var at: Vector3 = hit.get("position", Vector3.INF)
+						assert_almost_eq(absf(at.z), end_z, 0.3, "wall beside %s at %s" % [key, from])
 
 
 func test_bed_is_bare_in_a_drought_and_covered_at_the_working_level() -> void:
@@ -146,14 +241,73 @@ func test_wall_of_marks_is_flat_and_clear() -> void:
 			assert_almost_eq(at.x, wall_x, 0.01, "flat wall at y %.2f, z %.2f" % [y, z])
 
 
-func test_canal_enters_and_leaves_through_tunnels() -> void:
-	var length: float = _hall["length"]
-	var depth: float = _hall["tunnel_depth"]
-	for direction: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
-		var hit: Dictionary = _first_hit(Vector3(0.0, 1.0, 0.0), direction)
-		var at: Vector3 = hit.get("position", Vector3.ZERO)
-		assert_almost_eq(absf(at.z), length / 2.0 + depth, 0.2, "end of the tunnel")
-		assert_eq(_material_of(hit), "darkness", "the tunnel ends in darkness")
+func test_canal_enters_and_leaves_through_open_tunnels() -> void:
+	var tunnel_end_z: float = _tunnel_end_z()
+	for end: int in [-1, 1]:
+		var free: int = 0
+		for column: int in 21:
+			for row: int in 19:
+				# Clear of the stones at the mouth, and of the bed.
+				var place: Vector2 = Vector2(lerpf(-2.5, 2.5, column / 20.0), lerpf(-1.2, 2.8, row / 18.0))
+				if not _in_tunnel(place, -0.1):
+					continue
+				free += 1
+				var hit: Dictionary = _first_hit(Vector3(place.x, place.y, end * 21.0), Vector3(0.0, 0.0, end))
+				assert_true(hit.is_empty(), "the tunnel is open at %s, end %d" % [place, end])
+		assert_gt(free, 200, "rays through the tunnel")
+		var tunnel: String = "TunnelPlusZ" if end > 0 else "TunnelMinusZ"
+		var bounds: AABB = HallParts.bounds(_model)[tunnel]
+		assert_almost_eq(bounds.end.z if end > 0 else -bounds.position.z, tunnel_end_z, 0.001, "end of the tunnel")
+	for instance: MeshInstance3D in _model.find_children("Tunnel*", "MeshInstance3D", true, false):
+		for surface: int in instance.mesh.get_surface_count():
+			assert_ne(instance.mesh.surface_get_material(surface).resource_name, "darkness", "nothing closes the tunnel")
+
+
+func test_bed_of_the_tunnels_meets_the_floor_of_the_next_zones() -> void:
+	var bed_y: float = _hall["canal_bed_y"]
+	for end: int in [-1, 1]:
+		for step: int in 21:
+			var x: float = lerpf(-2.55, 2.55, step / 20.0)
+			var last: float = _height_below(Vector3(x, 0.0, end * (_tunnel_end_z() - 0.001)), "Tunnel")
+			assert_almost_eq(last, bed_y, 0.005, "bed at the end of the tunnel, x %.2f, end %d" % [x, end])
+			for z: float in [22.6, 23.5, 24.5, 25.5]:
+				var height: float = _height_below(Vector3(x, 0.0, end * z), "Tunnel")
+				assert_between(height, bed_y - 0.45, bed_y + 0.2, "bed at x %.2f, z %.1f" % [x, end * z])
+
+
+## With a light in the hand one sees the tunnel up to its end: only a little darker than its mouth.
+func test_tunnels_are_only_a_little_darker_than_the_hall() -> void:
+	for instance: MeshInstance3D in _model.find_children("Tunnel*", "MeshInstance3D", true, false):
+		for surface: int in instance.mesh.get_surface_count():
+			var arrays: Array = instance.mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			var mouth: Vector2 = Vector2.ZERO
+			var last: Vector2 = Vector2.ZERO
+			for index: int in points.size():
+				var away: float = absf((instance.global_transform * points[index]).z)
+				var shade: Vector2 = Vector2(colors[index].get_luminance(), 1.0)
+				if away < 22.6:
+					mouth += shade
+				elif away > 26.4:
+					last += shade
+			var share: float = (last.x / last.y) / (mouth.x / mouth.y)
+			assert_between(share, 0.5, 0.9, "%s, surface %d" % [instance.name, surface])
+
+
+## The next zones are built of boxes. The brickwork around the round mouth closes the corners.
+func test_outer_ends_of_the_tunnels_have_a_face() -> void:
+	for end: int in [-1, 1]:
+		for column: int in 25:
+			for row: int in 23:
+				var place: Vector2 = Vector2(lerpf(-3.05, 3.05, column / 24.0), lerpf(-1.4, 4.05, row / 22.0))
+				if _in_tunnel(place, 0.05):
+					continue
+				var from: Vector3 = Vector3(place.x, place.y, end * 28.0)
+				var hit: Dictionary = _first_hit(from, Vector3(0.0, 0.0, -end))
+				var at: Vector3 = hit.get("position", Vector3.INF)
+				assert_almost_eq(absf(at.z), _tunnel_end_z(), 0.001, "face at %s, end %d" % [place, end])
+				assert_true((hit["plane"] as Plane).is_point_over(from), "front at %s, end %d" % [place, end])
 
 
 func test_budget_and_materials() -> void:
@@ -166,6 +320,75 @@ func test_budget_and_materials() -> void:
 			var material: Material = instance.mesh.surface_get_material(surface)
 			assert_not_null(material, "%s, surface %d" % [instance.name, surface])
 			assert_has(MATERIALS, material.resource_name, instance.name)
+
+
+func _tunnel_end_z() -> float:
+	return float(_hall["length"]) / 2.0 + float(_hall["tunnel_depth"])
+
+
+## Whether a place (x, y) lies in the cross-section of the tunnels, made wider by `margin`.
+func _in_tunnel(place: Vector2, margin: float) -> bool:
+	var radius: float = float(_hall["tunnel_radius"]) + margin
+	var above: float = maxf(place.y - float(_hall["quay_y"]), 0.0)
+	return Vector2(place.x, above).length() < radius and place.y > float(_hall["canal_bed_y"]) - margin
+
+
+## Places (x, y) close together along the walls and the arch of the tunnels, `inset` metres
+## inside of them.
+func _tunnel_outline(inset: float) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var radius: float = float(_hall["tunnel_radius"]) - inset
+	var quay_y: float = _hall["quay_y"]
+	for step: int in 700:
+		result.append(Vector2(0.0, quay_y) + Vector2.from_angle(PI * step / 699.0) * radius)
+	for step: int in 150:
+		for side: int in [-1, 1]:
+			result.append(Vector2(side * radius, lerpf(-1.3, quay_y, step / 149.0)))
+	return result
+
+
+## Looks from every place in 1000 directions.
+func _check_all_around(eyes: Array[Vector3]) -> void:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 1
+	var holes: Array[String] = []
+	for eye: Vector3 in eyes:
+		for ray: int in 1000:
+			_look(eye, Vector3(random.randfn(), random.randfn(), random.randfn()), holes)
+	assert_eq(holes.size(), 0, "\n".join(holes.slice(0, 5)))
+
+
+## Adds a line to `holes` if a ray meets nothing or the back of a surface before it has left
+## the hall through a tunnel or a doorway.
+func _look(eye: Vector3, towards: Vector3, holes: Array[String]) -> void:
+	var direction: Vector3 = towards.normalized()
+	var hit: Dictionary = _first_hit(eye, direction)
+	if not hit.is_empty() and (hit["plane"] as Plane).is_point_over(eye):
+		return
+	var reach: float = eye.distance_to(hit["position"] as Vector3) if not hit.is_empty() else INF
+	if _leaves_through_an_opening(eye, direction, reach):
+		return
+	if hit.is_empty():
+		holes.append("%s towards %s: nothing" % [eye, direction])
+	else:
+		holes.append("%s towards %s: back of %s at %s" % [eye, direction, hit["mesh"], hit["position"]])
+
+
+## Whether a ray crosses the outer end of a tunnel or a doorway within its first `reach` metres.
+func _leaves_through_an_opening(eye: Vector3, direction: Vector3, reach: float) -> bool:
+	var end: float = signf(direction.z)
+	var way: float = (end * _tunnel_end_z() - eye.z) / direction.z
+	var at: Vector3 = eye + direction * way
+	if way < reach and _in_tunnel(Vector2(at.x, at.y), 0.001):
+		return true
+	way = (end * WALL_BACK_Z - eye.z) / direction.z
+	at = eye + direction * way
+	for doorway: Dictionary in _doorways.values():
+		var half: Vector2 = Vector2(float(doorway["width"]), float(doorway["height"])) / 2.0
+		var off: Vector2 = Vector2(at.x - float(doorway["x"]), at.y - float(doorway["y"]) - half.y).abs() - half
+		if way > 0.0 and way < reach and end == signf(float(doorway["end"])) and maxf(off.x, off.y) < STONE_EDGE_M:
+			return true
+	return false
 
 
 func _meshes() -> Array[MeshInstance3D]:

@@ -2,7 +2,10 @@
 
 Every board, link and rope is a separate piece with its own tone, kept in the vertex colour.
 Pieces are gathered into one mesh per tier, side and stretch of the hall, so that the engine
-can skip what it does not see."""
+can skip what it does not see.
+
+In a surge the lowest tier rises between chains that stay. Everything that rises with it lies
+below the empty node LowestTier; the ropes of its winches are meshes that Godot shortens."""
 
 import math
 import pathlib
@@ -18,6 +21,9 @@ import common  # noqa: E402
 HALL = common.LAYOUT["hall"]
 TIERS = common.LAYOUT["tiers"]
 FOOTBRIDGE = common.LAYOUT["end_bridge"]
+LANDINGS = common.LAYOUT["landings"]
+LONG_LADDERS = common.LAYOUT["long_ladders"]
+QUAY_LADDERS = common.LAYOUT["quay_ladders"]
 
 DECK_Y = TIERS["deck_y"]
 INNER_X = TIERS["inner_x"]
@@ -34,6 +40,10 @@ CHUNK_EDGES = (-10.0, 0.0, 10.0)
 PLANK_BED = 0.045
 PLANK_THICKNESS = (0.034, 0.050)
 RAIL_X = 1.545
+# The rail across the end of a gallery stands this far outside of the deck.
+END_RAIL_GAP = 0.06
+# The free way between the posts beside a long ladder.
+LADDER_GAP = 0.75
 INNER_CHAIN_X = 1.47
 OUTER_CHAIN_X = 6.6
 # Cross beams hang here. The values keep clear of every lamp and of the openings.
@@ -44,15 +54,15 @@ STATIONS = {
 JOISTS_X = (1.62, 2.55, 3.45, 4.35, 5.40, 6.38)
 # Openings lie between two joists, so no joist is cut.
 OPENING_X = (4.42, 5.33)
-# (tier, side): z from the foot of the stair to its head. The opening is in the tier above.
-STAIRS = {
-    (1, 1): ((19.40, 20.42),),
-    (1, -1): ((-19.40, -20.42), (1.22, 0.28)),
-    (2, 1): ((-19.40, -20.42),),
-    (2, -1): ((19.40, 20.42), (-1.22, -0.28)),
-}
-QUAY_LADDERS = ((1, 19.6), (1, -19.6), (-1, -0.8))
+# (tier, side): z from the foot of each stair to its head. The opening is in the tier above.
+STAIRS = {}
+for entry in common.LAYOUT["stairs"]:
+    if abs(abs(entry["x"]) - sum(OPENING_X) / 2) > 0.001:
+        raise ValueError(f"the stair at x {entry['x']} does not lead through its opening")
+    STAIRS.setdefault((entry["from_tier"], 1 if entry["x"] > 0 else -1), []).append(
+        (entry["foot_z"], entry["head_z"]))
 WINCH_X = 4.9
+WINCH_Z = 20.62
 # Links are rounded up to here and plain frames above, where nobody comes close.
 CHAIN_DETAIL_TOP = DECK_Y[2] + 2.9
 
@@ -89,7 +99,19 @@ def deck_name(tier, side, z):
 
 
 def frame_name(tier, side, z):
-    return f"Frame{tier}_{region(side, z)}"
+    """Tier 0 is the end bridge, which is one mesh."""
+    return f"Frame{tier}_{region(side, z)}" if tier else "EndBridge"
+
+
+def part_name(kind, side, z, tier=0):
+    """Iron and ropes of all tiers share a mesh in each stretch of the hall. Only those of the
+    lowest tier have meshes of their own, because they rise with it."""
+    return f"{kind}{1 if tier == 1 else ''}_{region(side, z)}"
+
+
+def rises(name):
+    """Whether a mesh belongs to the lowest tier and rises with it in a surge."""
+    return name == "Tier1" or name.startswith(("Tier1_", "Frame1_", "Iron1_", "Ropes1_"))
 
 
 class Pieces:
@@ -97,6 +119,8 @@ class Pieces:
 
     def __init__(self):
         self.objects = {}
+        # Where the origin of an object lies, if not at the origin of the hall.
+        self.origins = {}
 
     def loft(self, name, material, rings, tints, closed=False, caps=(True, True), smooth=False):
         """A skin over rings of points. A ring runs counter-clockwise around the direction
@@ -130,7 +154,8 @@ class Pieces:
     def build(self):
         for name, data in sorted(self.objects.items()):
             mesh = bpy.data.meshes.new(name)
-            mesh.from_pydata([common.to_blender(*v) for v in data["verts"]], [], data["faces"])
+            origin = Vector(self.origins.get(name, (0, 0, 0)))
+            mesh.from_pydata([common.to_blender(*(Vector(v) - origin)) for v in data["verts"]], [], data["faces"])
             for material in data["materials"]:
                 mesh.materials.append(common.material(material))
             mesh.polygons.foreach_set("material_index", data["slots"])
@@ -142,7 +167,9 @@ class Pieces:
             if mesh.validate():
                 raise ValueError(f"{name} has broken faces")
             mesh.update()
-            bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, mesh))
+            obj = bpy.data.objects.new(name, mesh)
+            obj.location = common.to_blender(*origin)
+            bpy.context.scene.collection.objects.link(obj)
         return self.count()
 
     def count(self):
@@ -370,15 +397,15 @@ def lay_board(pieces, tier, side, bed, across, z_range, gap, rng):
     if x0 < 3.0 and rng.random() < (1.0, 0.0, 0.5)[tier - 1]:
         for x in (left + 0.05, right - 0.05):
             for offset in (-0.3, 0.3):
-                nail(pieces, side, x, bed + thickness, z + offset * width, rng)
+                nail(pieces, tier, side, x, bed + thickness, z + offset * width, rng)
 
 
-def nail(pieces, side, x, y, z, rng):
+def nail(pieces, tier, side, x, y, z, rng):
     """A nail head, only its upper face."""
     r, y = rng.uniform(0.006, 0.009), y + 0.002
     ring = [Vector((side * x + a * r, y, z - b * r)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     tone = tint((0.5, 0.42, 0.38), rng.uniform(0.7, 1.0))
-    pieces.add(f"Iron_{region(side, z)}", "iron", ring, [tone] * 4, [(0, 1, 2, 3)])
+    pieces.add(part_name("Iron", side, z, tier), "iron", ring, [tone] * 4, [(0, 1, 2, 3)])
 
 
 def patches(pieces, tier, side, holes, rng):
@@ -399,7 +426,7 @@ def patches(pieces, tier, side, holes, rng):
             w, d, turn = rng.uniform(0.35, 0.7), rng.uniform(0.3, 0.6), rng.uniform(-0.15, 0.15)
             along = Vector((math.cos(turn), 0, math.sin(turn))) * w / 2
             center = Vector((side * x, top, z))
-            bar(pieces, f"Iron_{region(side, z)}", "iron", center - along, center + along, d, 0.008,
+            bar(pieces, part_name("Iron", side, z, tier), "iron", center - along, center + along, d, 0.008,
                 tint(rng.choice(RUST_TONES), rng.uniform(0.7, 1.0)))
 
 
@@ -422,7 +449,7 @@ def frame(pieces, tier, side):
             x = side * rng.uniform(2.9, 5.2)
             if all(abs(x - lamp[0]) > 0.35 or abs(z - lamp[2]) > 0.35 for lamp in lamps_under(tier)):
                 for dx in (-0.16, 0.16):
-                    strap(pieces, x + dx, y, z, w, h, side, rng)
+                    strap(pieces, tier, x + dx, y, z, w, h, side, rng)
     ends = (-END_Z + 0.06, *stations, END_Z - 0.06)
     for z0, z1 in zip(ends, ends[1:]):
         for index, x in enumerate(JOISTS_X):
@@ -490,7 +517,7 @@ def lamp_hooks(pieces):
     tone = tint(RUST_TONES[2], 0.7)
     for tier in (2, 3):
         for x, y, z in lamps_under(tier):
-            name = f"Iron_{region(math.copysign(1, x), z)}"
+            name = part_name("Iron", x, z)
             tube(pieces, name, "iron", [(x, DECK_Y[tier - 1] - PLANK_BED + 0.01, z), (x, y + 0.03, z)],
                  0.006, 5, tone, up=X)
             bar(pieces, name, "iron", (x - 0.04, DECK_Y[tier - 1] - PLANK_BED - 0.003, z),
@@ -502,7 +529,7 @@ def lamp_hooks(pieces):
 # --- Chains -------------------------------------------------------------------------------
 
 
-def strap(pieces, x, y, z, w, h, side, rng, peak=None):
+def strap(pieces, tier, x, y, z, w, h, side, rng, peak=None):
     """An iron band around a beam. With a peak it rises to an eye that carries the beam."""
     t = 0.007
     a = w / 2 + t
@@ -511,27 +538,28 @@ def strap(pieces, x, y, z, w, h, side, rng, peak=None):
         corners = [(0, peak), (a, 0.03), (a, -h - t), (-a, -h - t), (-a, 0.03)]
     # Listed clockwise in (z, y), which is counter-clockwise around the x axis.
     points = [Vector((x, y + v, z + u)) for u, v in corners]
-    name = f"Iron_{region(side, z)}"
+    name = part_name("Iron", side, z, tier)
     hoop(pieces, name, "iron", points, rectangle(2 * t, 0.06),
          tint(rng.choice(RUST_TONES), rng.uniform(0.6, 0.95)), X)
 
 
 def hanger(pieces, tier, side, z, w, h, y, rng):
     """What carries one beam: the inner end hangs on a chain, the outer end on a chain or,
-    at two beams of three, on an iron rod."""
+    at two beams of three, on an iron rod. The straps belong to the beam. Chains and rods stay
+    when the lowest tier rises, and their lower ends then hang below its beams."""
     index = STATIONS[side].index(z)
-    name = f"Chains_{region(side, z)}"
+    name = part_name("Chains", side, z)
     peak = 0.16
     low = y + peak - 0.05
     for x, inner in ((INNER_CHAIN_X, True), (OUTER_CHAIN_X, False)):
-        strap(pieces, side * x, y, z, w, h, side, rng, peak)
+        strap(pieces, tier, side * x, y, z, w, h, side, rng, peak)
         # From below, the chain ends in a staple under the next beam.
         high = DECK_Y[tier] - 0.29 if tier < 3 else vault_y(x) - 0.05
         if not inner and index % 3:
             rod(pieces, side, x, z, low, high, rng)
         elif tier == 3:
             chain(pieces, name, side * x, z, low, CHAIN_DETAIL_TOP if inner else high,
-                  8 if inner else 4, 3, rng)
+                  6 if inner else 4, 3, rng)
             if inner:
                 chain(pieces, name, side * x, z, CHAIN_DETAIL_TOP - 0.07, high, 4, 3, rng)
         elif inner:
@@ -544,7 +572,7 @@ def hanger(pieces, tier, side, z, w, h, y, rng):
 
 def rod(pieces, side, x, z, low, high, rng):
     tone = tint(rng.choice(RUST_TONES), rng.uniform(0.6, 0.9))
-    name = f"Iron_{region(side, z)}"
+    name = part_name("Iron", side, z)
     tube(pieces, name, "iron", [(side * x, low + 0.03, z), (side * x, high + 0.12, z)], 0.014, 6, tone, up=X)
     middle = low + (high - low) * rng.uniform(0.35, 0.6)
     tube(pieces, name, "iron", [(side * x, middle, z), (side * x, middle + 0.24, z)], 0.030, 6,
@@ -559,10 +587,10 @@ def anchor(pieces, side, x, z, rng):
     center = Vector((side * x, y, z))
     tone = tint(rng.choice(RUST_TONES), 0.7)
     side_axis, top = axes(normal, Z)
-    pieces.loft(f"Iron_{region(side, z)}", "iron",
+    pieces.loft(part_name("Iron", side, z), "iron",
                 [ring_at(center + normal * d, side_axis, top, chamfered(0.30, 0.30, 0.07))
                  for d in (-0.025, 0.05)], [tone] * 2)
-    link(pieces, f"Iron_{region(side, z)}", center - Y * 0.06, Y, Z, tone, 4, 3,
+    link(pieces, part_name("Iron", side, z), center - Y * 0.06, Y, Z, tone, 4, 3,
          {"length": 0.24, "width": 0.16, "wire": 0.018}, "iron")
 
 
@@ -590,6 +618,7 @@ def post(pieces, name, x, z, low, high, rng, size=0.075):
 def rope(pieces, name, a, b, rng, radius=0.011, sag=None, segments=3):
     sag = rng.uniform(0.02, 0.07) if sag is None else sag
     a, b = Vector(a), Vector(b)
+    sag *= min(1.0, (b - a).length)
     points = [a.lerp(b, i / segments) - Y * sag * 4 * (i / segments) * (1 - i / segments)
               for i in range(segments + 1)]
     tube(pieces, name, "rope", points, radius, 3, tint((1.0, 0.94, 0.84), rng.uniform(0.6, 1.0)))
@@ -610,17 +639,17 @@ def rail(pieces, places, floor, base, tier, side, rng, posts=None):
             r, slope = width_at(y) * 0.53 + 0.009, rng.uniform(-0.25, 0.25)
             turns = [[p + Y * (p.x - x) * slope for p in ring_at(Vector((x, y + d, z)), X, -Z, circle(r, 6))]
                      for d in (-0.021, 0.021)]
-            pieces.loft(f"Ropes_{region(side, z)}", "rope", turns,
+            pieces.loft(part_name("Ropes", side, z, tier), "rope", turns,
                         [tint((0.8, 0.74, 0.65), rng.uniform(0.6, 1.0))] * 2, caps=(False, False), smooth=True)
         tops.append((x, z, levels))
     for (x0, z0, l0), (x1, z1, l1) in zip(tops, tops[1:]):
-        name = region(side, (z0 + z1) / 2)
-        rope(pieces, f"Ropes_{name}", (x0, floor + l0[0], z0), (x1, floor + l1[0], z1), rng)
+        ropes = part_name("Ropes", side, (z0 + z1) / 2, tier)
+        rope(pieces, ropes, (x0, floor + l0[0], z0), (x1, floor + l1[0], z1), rng)
         if rng.random() < 0.3:
-            tube(pieces, f"Iron_{name}", "iron", [(x0, floor + l0[1], z0), (x1, floor + l1[1], z1)],
-                 0.009, 5, tint(rng.choice(RUST_TONES), 0.8))
+            tube(pieces, part_name("Iron", side, (z0 + z1) / 2, tier), "iron",
+                 [(x0, floor + l0[1], z0), (x1, floor + l1[1], z1)], 0.009, 5, tint(rng.choice(RUST_TONES), 0.8))
         else:
-            rope(pieces, f"Ropes_{name}", (x0, floor + l0[1], z0), (x1, floor + l1[1], z1), rng)
+            rope(pieces, ropes, (x0, floor + l0[1], z0), (x1, floor + l1[1], z1), rng)
 
 
 def rails(pieces, tier, side):
@@ -643,13 +672,37 @@ def rails(pieces, tier, side):
             places.append((side * RAIL_X, z))
         rail(pieces, places, floor, base, tier, side, rng)
         if rng.random() < 0.8:
-            coil(pieces, side, places[rng.randrange(1, count)], floor, rng)
+            coil(pieces, tier, side, places[rng.randrange(1, count)], floor, rng)
     for end in (-1, 1):
-        z = end * (END_Z + 0.06)
-        rail(pieces, [(side * x, z) for x in (1.58, 3.2, 4.85, 6.42)], floor, base, tier, side, rng)
+        for places in end_rail(tier, side, end):
+            rail(pieces, places, floor, base, tier, side, rng)
 
 
-def coil(pieces, side, place, floor, rng):
+def end_rail(tier, side, end):
+    """The posts across the end of a gallery, as one list of places (x, z) for each unbroken
+    piece of the rail. Where a landing begins, the rail turns and goes on beside it to the wall."""
+    z = end * (END_Z + END_RAIL_GAP)
+
+    def across(*xs):
+        return [(side * x, z) for x in xs]
+
+    ladder = next((abs(x) for x, at in LONG_LADDERS["places"] if x * side > 0 and at * end > 0), None)
+    if tier == 2 and side > 0:
+        low, high = LANDINGS["x"][0] + 0.03, LANDINGS["x"][1] - 0.03
+        # The last posts keep clear of the string course on the wall.
+        middle, last = end * (LANDINGS["z"][0] + 0.66), end * (LANDINGS["z"][1] - 0.26)
+        return [across(1.58, low) + [(low, middle), (low, last)],
+                [(high, last), (high, middle)] + across(high, 4.95, 6.42)]
+    if tier == 2 and ladder:
+        reach = LADDER_GAP / 2 + 0.05
+        return [across(1.58, ladder - reach), across(ladder + reach, 5.1, 6.42)]
+    if tier == 1 and ladder:
+        # The long ladder passes close outside of this rail, so no post stands behind it.
+        return [across(1.58, ladder - 0.45, 4.65, 6.42)]
+    return [across(1.58, 3.2, 4.85, 6.42)]
+
+
+def coil(pieces, tier, side, place, floor, rng):
     """A spare rope hung on a post, on the side of the canal."""
     x, z = place
     for turn in range(3):
@@ -658,7 +711,7 @@ def coil(pieces, side, place, floor, rng):
         # Its own weight pulls the coil long and wide at the bottom.
         points = [center + Vector((0, 1.3 * r * math.sin(t), -r * math.cos(t) * (0.8 - 0.25 * math.sin(t))))
                   for t in (math.tau * i / 12 for i in range(12))]
-        hoop(pieces, f"Ropes_{region(side, z)}", "rope", points, circle(0.012, 3),
+        hoop(pieces, part_name("Ropes", side, z, tier), "rope", points, circle(0.012, 3),
              tint((1.0, 0.92, 0.8), rng.uniform(0.7, 1.0)), X, smooth=True)
 
 
@@ -681,7 +734,7 @@ def bridge(pieces, tier, z):
         plank(pieces, deck_name(tier, -1, z), (x, bed, z - reach[0]), (x, bed, z + reach[1]),
               width, thickness, board_tone(rng, tier), rng)
         for dz in (-0.6, 0.6):
-            nail(pieces, -1, -x, bed + thickness, z + dz, rng)
+            nail(pieces, tier, -1, -x, bed + thickness, z + dz, rng)
     for end in (-1, 1):
         edge = z + end * (BRIDGE_HALF + 0.05)
         # The posts at both ends are the last posts of the gallery rails.
@@ -708,10 +761,39 @@ def footbridge(pieces):
               0.24, 0.024, tint(FRESH_WOOD, 0.8), rng, roll=0.0)
     xs = (-2.85, -1.45, 0.0, 1.45, 2.85)
     low = floor - 0.22
-    rail(pieces, [(x, z - half + 0.05) for x in xs], floor, low, 1, 1, rng)
+    rail(pieces, [(x, z - half + 0.05) for x in xs], floor, low, 0, 1, rng)
     # Boats land in the middle of the outer side, so its rail is open there.
     for part in (xs[:2], xs[3:]):
-        rail(pieces, [(x, z + half - 0.05) for x in part], floor, low, 1, 1, rng)
+        rail(pieces, [(x, z + half - 0.05) for x in part], floor, low, 0, 1, rng)
+
+
+def landing(pieces, end):
+    """Boards from the end of the middle tier to the door in the end wall. Their beams hang in
+    iron stirrups at the tier and are let into the wall above a ledger on brackets. The rail is
+    part of the end rail of the tier."""
+    rng = random.Random(f"landing {end}")
+    (x0, x1), (z0, z1) = LANDINGS["x"], LANDINGS["z"]
+    bed = LANDINGS["y"] - PLANK_BED
+    boards, wood, iron = deck_name(2, 1, end * z1), frame_name(2, 1, end * z1), part_name("Iron", 1, end * z1)
+    for a, b in split(z0, z1, 0.17, 0.34, rng):
+        z, width = end * (a + b) / 2, b - a - rng.uniform(0.005, 0.014)
+        plank(pieces, boards, (x0 - rng.uniform(0.0, 0.03), bed, z), (x1 + rng.uniform(0.0, 0.03), bed, z), width,
+              rng.uniform(*PLANK_THICKNESS), board_tone(rng, 2), rng)
+    top, w, h = bed - 0.002, 0.11, 0.18
+    rust = tint(RUST_TONES[2], 0.8)
+    for x in (x0 + 0.15, (x0 + x1) / 2, x1 - 0.15):
+        timber(pieces, wood, (x, top - h / 2, end * (z0 - 0.005)), (x, top - h / 2, end * (z1 + 0.05)), w, h,
+               tint(rng.choice(WOOD_TONES), 0.8), rng, cuts=1)
+        z = end * (z0 + 0.03)
+        for side in (-1, 1):
+            across = x + side * (w / 2 + 0.004)
+            bar(pieces, iron, "iron", (across, top - h - 0.008, z), (across, top - 0.02, z), 0.05, 0.007, rust, up=X)
+        bar(pieces, iron, "iron", (x - w / 2, top - h - 0.004, z), (x + w / 2, top - h - 0.004, z), 0.05, 0.007, rust)
+    ledger = Vector(((x0 + x1) / 2, top - h - 0.06, end * (z1 - 0.10)))
+    timber(pieces, wood, ledger - X * 0.80, ledger + X * 0.80, 0.12, 0.12, tint(WOOD_TONES[1], 0.8), rng, cuts=1)
+    for x in (-0.62, 0.62):
+        foot = ledger + Vector((x, -0.42, end * 0.12))
+        bar(pieces, iron, "iron", foot, ledger + Vector((x, -0.066, -end * 0.05)), 0.05, 0.016, rust, up=X)
 
 
 # --- Ways up ------------------------------------------------------------------------------
@@ -721,7 +803,9 @@ def stair(pieces, tier, side, foot, head):
     """A steep stair along z through the opening in the next deck."""
     rng = random.Random(f"stair {tier} {side} {foot}")
     low, high = DECK_Y[tier - 1], DECK_Y[tier]
-    name = frame_name(tier, side, (foot + head) / 2)
+    # It hangs from the upper tier, so the stairs from the lowest tier do not rise with it.
+    middle_z = (foot + head) / 2
+    name = part_name("Stairs1", side, middle_z) if tier == 1 else frame_name(tier, side, middle_z)
     middle = side * sum(OPENING_X) / 2
     a, b = Vector((middle, low, foot)), Vector((middle, high - 0.03, head))
     along = (b - a).normalized()
@@ -745,11 +829,11 @@ def stair(pieces, tier, side, foot, head):
 
 def quay_ladder(pieces, side, z):
     """A ladder from the quay to the outer edge of the lowest tier. Its poles rise above the
-    deck as handholds."""
+    deck as handholds. It stands on the quay and stays there when the tier rises."""
     rng = random.Random(f"ladder {side} {z}")
-    name = frame_name(1, side, z)
-    foot = Vector((side * 7.42, QUAY_Y, z))
-    edge = Vector((side * 6.60, DECK_Y[0], z))
+    name = part_name("Ladders", side, z)
+    foot = Vector((side * QUAY_LADDERS["foot_x"], QUAY_Y, z))
+    edge = Vector((side * QUAY_LADDERS["edge_x"], DECK_Y[0], z))
     along = (edge - foot).normalized()
     top = edge + along * 0.95
     for dz in (-0.27, 0.27):
@@ -765,8 +849,42 @@ def quay_ladder(pieces, side, z):
         for lift in (-0.03, 0.0, 0.03):
             center = edge + Z * dz * 0.94 + along * lift
             ring = [center + Vector((a, 0, -b)) for a, b in circle(0.046, 6)]
-            hoop(pieces, f"Ropes_{region(side, z)}", "rope", ring, circle(0.011, 3),
+            hoop(pieces, part_name("Ropes", side, z), "rope", ring, circle(0.011, 3),
                  tint((0.95, 0.88, 0.76), 0.8), Y, smooth=True)
+
+
+def long_ladder(pieces, x, z):
+    """An upright iron ladder from the quay past the lowest tier to a gap in the end rail of
+    the middle tier. One climbs it on the side of the end wall. Above the deck its poles
+    stand further apart and are handholds."""
+    rng = random.Random(f"long ladder {x} {z}")
+    name, end = part_name("Ladders", x, z), math.copysign(1, z)
+    bottom, top, half = LONG_LADDERS["bottom_y"], LONG_LADDERS["top_y"], LONG_LADDERS["width"] / 2
+    tone = tint(RUST_TONES[2], 0.9)
+    wide, low, high = half + 0.08, top - 0.30, top - 0.02
+
+    def reach(y):
+        return half + (wide - half) * max(0.0, y - low) / (high - low)
+
+    for side in (-1, 1):
+        points = [(x + side * out, y, z) for out, y in (
+            (half, bottom), (half, low), (wide, high), (wide, top + 0.98))]
+        tube(pieces, name, "iron", points, 0.02, 7, tone, up=X, caps=True)
+        foot = Vector((x + side * half, bottom + 0.005, z))
+        bar(pieces, name, "iron", foot - X * 0.05, foot + X * 0.05, 0.1, 0.01, tint(tone, 0.8))
+        # A flat iron ties the pole to the end of the frame.
+        tie = Vector((x + side * reach(top - 0.16), top - 0.16, z))
+        bar(pieces, name, "iron", tie, tie - Z * end * (abs(z) - END_Z + 0.02), 0.045, 0.008, tint(tone, 0.8), up=X)
+    count, radius = 19, 0.012
+    for i in range(1, count + 1):
+        y = bottom + (top - radius - bottom) * i / count
+        tube(pieces, name, "iron", [(x - reach(y), y, z), (x + reach(y), y, z)], radius, 6,
+             tint(RUST_TONES[0], rng.uniform(0.7, 0.95)))
+    # A narrow board closes the slit between the deck and the ladder.
+    gap = abs(z) - 0.022 - END_Z
+    middle, bed = z - end * (0.022 + gap / 2), DECK_Y[1] - PLANK_BED
+    plank(pieces, deck_name(2, x, z), (x - half - 0.08, bed, middle), (x + half + 0.08, bed, middle), gap - 0.008,
+          0.04, tint(WOOD_TONES[0], 0.8), rng, roll=0.0)
 
 
 # --- Winches ------------------------------------------------------------------------------
@@ -783,14 +901,13 @@ def disc(pieces, name, material, center, radius, thickness, sides, tone, teeth=0
 
 
 def winch(pieces, side, end):
-    """A hand winch on the end beam of the lowest tier. Its rope runs over a sheave under the
-    second tier and back down to the beam."""
+    """A hand winch on the end beam of the lowest tier, with which it rises. Its rope runs over
+    a sheave under the second tier and back down to the beam."""
     rng = random.Random(f"winch {side} {end}")
     floor = DECK_Y[0]
-    iron = f"Iron_{region(side, end)}"
-    wood = frame_name(1, side, end)
-    ropes = f"Ropes_{region(side, end)}"
-    axle = Vector((side * WINCH_X, floor + 0.72, end * 20.62))
+    axle = Vector((side * WINCH_X, floor + 0.72, end * WINCH_Z))
+    iron, ropes = part_name("Iron", side, axle.z, 1), part_name("Ropes", side, axle.z, 1)
+    wood = frame_name(1, side, axle.z)
     dark, rust = tint(RUST_TONES[2], 0.7), tint(RUST_TONES[0], 0.85)
     for dz in (-0.19, 0.19):
         timber(pieces, wood, axle + Vector((-0.72, -0.67, dz)), axle + Vector((0.72, -0.67, dz)),
@@ -826,8 +943,11 @@ def winch(pieces, side, end):
 
 
 def falls(pieces, side, end, axle, drum, rng):
-    """The rope from the drum over the sheave to an eye in the deck."""
-    iron, ropes = f"Iron_{region(side, end)}", f"Ropes_{region(side, end)}"
+    """The rope from the drum over the sheave down to a rod on the deck. The sheave stays when
+    the tier rises, so both hanging parts of the rope are a mesh of their own. They are equally
+    long and its origin lies between them on the axle of the sheave, so one scale along y
+    shortens both by what the tier has risen."""
+    iron, rising = part_name("Iron", side, axle.z), part_name("Iron", side, axle.z, 1)
     dark = tint(RUST_TONES[2], 0.7)
     beam = DECK_Y[1] - PLANK_BED - 0.26
     radius = 0.13
@@ -838,11 +958,20 @@ def falls(pieces, side, end, axle, drum, rng):
         bar(pieces, iron, "iron", wheel + X * x - Y * 0.05, wheel + X * x + Y * 0.30, 0.012, 0.07, dark, up=Z)
     arc = [wheel + Vector((0, radius * math.sin(t), -end * radius * math.cos(t)))
            for t in (math.pi * i / 6 for i in range(7))]
-    eye = Vector((wheel.x, DECK_Y[0] + 0.16, arc[-1].z))
-    points = [Vector((wheel.x, axle.y, near)), *arc, eye]
     tone = tint((1.0, 0.92, 0.78), 0.85)
-    tube(pieces, ropes, "rope", points, 0.017, 6, tone, up=X)
-    link(pieces, iron, eye + Y * 0.01, Y, X, dark, 6, 4, {"length": 0.16, "width": 0.1, "wire": 0.012}, "iron")
+    tube(pieces, part_name("Ropes", side, axle.z), "rope", [arc[0] - Y * 0.02, *arc, arc[-1] - Y * 0.02],
+         0.017, 6, tone, up=X)
+    hanging = f"WinchRope_{region(side, axle.z)}"
+    pieces.origins[hanging] = wheel
+    for top in (arc[0], arc[-1]):
+        tube(pieces, hanging, "rope", [top, Vector((top.x, axle.y, top.z))], 0.017, 6, tone, up=X, caps=True)
+    # The rod reaches up from the eye in the deck to the height of the drum.
+    eye = Vector((wheel.x, DECK_Y[0] + 0.17, arc[-1].z))
+    ring = Vector((wheel.x, axle.y - 0.045, arc[-1].z))
+    size = {"length": 0.16, "width": 0.1, "wire": 0.012}
+    link(pieces, rising, eye, Y, X, dark, 6, 4, size, "iron")
+    link(pieces, rising, ring, Y, X, dark, 6, 4, size, "iron")
+    tube(pieces, rising, "iron", [eye + Y * 0.07, ring - Y * 0.07], 0.011, 6, dark, up=X)
 
 
 # ------------------------------------------------------------------------------------------
@@ -858,18 +987,23 @@ def build():
         for z in BRIDGE_Z:
             bridge(pieces, tier, z)
     footbridge(pieces)
+    for end in (-1, 1):
+        landing(pieces, end)
     lamp_hooks(pieces)
     for (tier, side), flights in STAIRS.items():
         for foot, head in flights:
             stair(pieces, tier, side, foot, head)
-    for side, z in QUAY_LADDERS:
+    for side, z in QUAY_LADDERS["places"]:
         quay_ladder(pieces, side, z)
+    for x, z in LONG_LADDERS["places"]:
+        long_ladder(pieces, x, z)
     for side in (-1, 1):
         for end in (-1, 1):
             winch(pieces, side, end)
     totals = pieces.build()
     print(f"[poltva] tiers: {sum(totals.values())} triangles, {len(pieces.objects)} objects, {totals}")
     common.split_for_lamps()
+    common.gather_under("LowestTier", rises)
     common.export("hall_tiers.glb")
 
 

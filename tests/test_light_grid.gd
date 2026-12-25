@@ -256,6 +256,55 @@ func test_a_camera_between_two_lamps_does_not_flip_the_shadows() -> void:
 	assert_eq(_shadow_lamps(), before)
 
 
+## The player walks through zones without station lamps. Their walls hide the hall, so the
+## shadows of its lamps would only cost time there.
+func test_no_lamp_casts_a_shadow_for_a_camera_away_from_the_hall() -> void:
+	_add_grid()
+	var camera: Camera3D = _add_camera(Vector3(0.0, 1.9, 21.0))
+	for place: Vector3 in [
+		Vector3(0.0, 4.7, 95.0), Vector3(0.0, 2.2, 45.0), Vector3(0.0, 0.1, -50.0), Vector3(5.0, 4.6, -90.0),
+	]:
+		camera.position = place
+		_grid.advance(TICK_S)
+		assert_eq(_shadow_lamps().size(), 0, "at once after a jump to %s" % place)
+		camera.position = Vector3(0.0, 1.9, 21.0)
+		_grid.advance(TICK_S)
+		assert_eq(_shadow_lamps().size(), 6, "and all are back in the hall")
+		_assert_nearest_have_shadows(camera.position, 0.0)
+
+
+func test_shadows_fade_on_the_walk_through_the_entrance_tunnel() -> void:
+	_add_grid()
+	var camera: Camera3D = _add_camera(Vector3(0.0, 1.9, 60.0))
+	_grid.advance(TICK_S)
+	assert_eq(_shadow_lamps().size(), 0)
+	var opacity: Dictionary[OmniLight3D, float] = {}
+	var largest_step: float = 0.0
+	while camera.position.z > 21.0:
+		camera.position.z -= BALANCE.run_speed_m_s * TICK_S
+		_grid.advance(TICK_S)
+		assert_lte(_shadow_lamps().size(), 6)
+		for light: OmniLight3D in _shadow_lamps():
+			largest_step = maxf(largest_step, light.shadow_opacity - float(opacity.get(light, 0.0)))
+			opacity[light] = light.shadow_opacity
+		if camera.position.z < 36.0:
+			assert_eq(_shadow_lamps().size(), 6, "on the footbridge at z %.1f" % camera.position.z)
+	assert_lt(largest_step, 0.2, "no shadow jumps in")
+
+
+func test_every_place_in_the_hall_is_near_enough_for_shadows() -> void:
+	_add_grid()
+	var furthest: float = 0.0
+	for x: float in range(-8, 9, 2):
+		for y: float in range(-1, 14, 3):
+			for z: float in range(-22, 23, 4):
+				var nearest: float = INF
+				for light: OmniLight3D in _lights():
+					nearest = minf(nearest, light.global_position.distance_to(Vector3(x, y, z)))
+				furthest = maxf(furthest, nearest)
+	assert_lt(furthest, _grid.shadow_reach_m * 0.75)
+
+
 func test_another_light_can_take_a_shadow_place() -> void:
 	_add_grid()
 	var camera: Camera3D = _add_camera(Vector3(2.0, 7.0, 3.0))

@@ -33,6 +33,16 @@ grep -q '\.metal\.cache' build/Poltva.app/Contents/Resources/Poltva.pck || {
 	echo "build.sh: the build holds no compiled shaders" >&2
 	exit 1
 }
+# The game reads these files by their path, so the export does not notice if one is missing.
+for FILE in level/*.json data/*.json level/navigation/*; do
+	case $FILE in
+		*'*'* | *.uid | *.import) continue ;;
+	esac
+	LC_ALL=C grep -q -a -F "$FILE" build/Poltva.app/Contents/Resources/Poltva.pck || {
+		echo "build.sh: the build does not hold $FILE; see the filters in export_presets.cfg" >&2
+		exit 1
+	}
+done
 # The official template holds both architectures. Only Apple Silicon is a target.
 BINARY=$(ls build/Poltva.app/Contents/MacOS/*)
 lipo "$BINARY" -thin arm64 -output build/arm64.tmp

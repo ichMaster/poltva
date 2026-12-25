@@ -108,6 +108,52 @@ func test_turning_the_water_around_brings_the_air_back() -> void:
 	assert_almost_eq(_environment().fog_density, before, 0.0001)
 
 
+## The mist fills the screen around a low eye, so the camera decides whether it is drawn.
+func test_the_mist_stays_in_the_hall() -> void:
+	var mist: MeshInstance3D = _atmosphere.find_child("Mist", true, false)
+	var full: float = _mist_density()
+	assert_gt(full, 0.0)
+	var camera: Camera3D = _add_camera()
+	for place: Vector3 in [Vector3(0, 1.9, 0), Vector3(-8, 1.9, 22), Vector3(0, 0.4, 26), Vector3(1, 0.4, -26)]:
+		camera.position = place
+		await wait_process_frames(2)
+		assert_true(mist.visible, "in the hall at %s" % place)
+		assert_eq(_mist_density(), full, "as before at %s" % place)
+	for place: Vector3 in [
+		Vector3(0, 4.7, 95), Vector3(0, 1.9, 38), Vector3(0, 1.9, 31),
+		Vector3(0, 0.1, -30), Vector3(0, 0.1, -60), Vector3(5, 4.6, -90), Vector3(2.7, 7.2, -50),
+	]:
+		camera.position = place
+		await wait_process_frames(2)
+		assert_false(mist.visible, "in another zone at %s" % place)
+
+
+func test_the_mist_does_not_jump_at_the_ends_of_the_hall() -> void:
+	var camera: Camera3D = _add_camera()
+	var previous: float = _mist_density()
+	var full: float = previous
+	for step: int in 41:
+		camera.position = Vector3(0.0, 0.4, 26.0 + 0.1 * step)
+		await wait_process_frames(2)
+		assert_lte(_mist_density(), previous)
+		assert_lt(previous - _mist_density(), full * 0.06, "a tenth of a metre at %.1f" % camera.position.z)
+		previous = _mist_density()
+	assert_eq(previous, 0.0)
+
+
+func test_drips_dust_and_halos_stay_in_the_hall() -> void:
+	var hall: Dictionary = HallLayout.section("hall")
+	var room: AABB = AABB(
+		Vector3(-float(hall["width"]) * 0.5, hall["canal_bed_y"], -float(hall["length"]) * 0.5),
+		Vector3(hall["width"], float(hall["vault_apex_y"]) - float(hall["canal_bed_y"]), hall["length"])
+	)
+	var particles: GPUParticles3D = _drips()
+	assert_true(room.grow(0.01).encloses(particles.global_transform * particles.visibility_aabb), "drips")
+	for part: String in ["Motes", "LampHalos"]:
+		var node: MultiMeshInstance3D = _atmosphere.find_child(part, true, false)
+		assert_true(room.grow(0.01).encloses(node.global_transform * node.custom_aabb), part)
+
+
 func test_flooded_hearth_gives_no_steam() -> void:
 	var steam: GPUParticles3D = _atmosphere.find_child("CauldronSteam", true, false)
 	assert_true(steam.emitting)
@@ -268,6 +314,13 @@ func _assert_on_water(height: float) -> void:
 	assert_almost_eq(bounds.position.y, height, 0.01, "mist lies on the water")
 	var process: ShaderMaterial = _drips().process_material
 	assert_almost_eq(float(process.get_shader_parameter("water_height")), height, 0.001, "drops land on the water")
+
+
+func _add_camera() -> Camera3D:
+	var camera: Camera3D = Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	return camera
 
 
 func _add_lamp(at: Vector3, energy: float) -> OmniLight3D:

@@ -103,11 +103,12 @@ def chair(kit, frame, rng):
     return h
 
 
-def bunk(kit, frame, rng, length, decks=(0.34,), bedding=True, depth=0.72):
+def bunk(kit, frame, rng, length, decks=(0.34,), bedding=True, depth=0.72, above=0.62):
     """A bed or a bunk along x; the frame lies at the middle of its back edge, z points out of it.
-    Without bedding it is only the frame that shows under a closed curtain."""
+    Without bedding it is only the frame that shows under a closed curtain. The posts of a bunk
+    reach this much above its upper bed."""
     part, c = kit("wood"), wood(rng)
-    top = decks[-1] + (0.62 if len(decks) > 1 else 0.28)
+    top = decks[-1] + (above if len(decks) > 1 else 0.28)
     for x in (-1, 1):
         for z in (0.03, depth - 0.03):
             box(part, frame, (x * (length / 2 - 0.03), top / 2, z), (0.055, top, 0.055), shade(c, 0.85), hide=("-y",))

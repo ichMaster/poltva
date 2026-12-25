@@ -1,0 +1,162 @@
+class_name LevelWalkTest
+extends GutTest
+## What the tests of the whole level share: the level as the game loads it, the real player in
+## it with the ScriptedWalker at her keys, and the ways through the level in the coordinates of
+## phases/phase-1/plan.md. Every way begins where the one before it ends.
+
+const LEVEL: PackedScene = preload("res://level/dry_ford.tscn")
+const PLAYER: PackedScene = preload("res://player/player.tscn")
+const BALANCE: Balance = preload("res://data/balance.tres")
+const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
+const WORKING: WaterSystem.State = WaterSystem.State.WORKING
+const SURGE: WaterSystem.State = WaterSystem.State.SURGE
+
+const START: Vector3 = Vector3(0.0, 3.1, 95.0)
+const QUAY_Y: float = 0.3
+const BED_Y: float = -1.45
+const LOWEST_TIER_Y: float = 2.4
+const MIDDLE_TIER_Y: float = 5.6
+const TOP_TIER_Y: float = 8.8
+const PLATFORM_Y: float = 3.0
+## Where the feet of a swimmer are in a surge.
+const AFLOAT_Y: float = 1.3
+const END_BRIDGE: Vector3 = Vector3(0.0, QUAY_Y, 21.4)
+## The canal stair on the side +x.
+const STAIR_TOP: Vector3 = Vector3(3.6, QUAY_Y, 3.75)
+const STAIR_FOOT: Vector3 = Vector3(2.58, BED_Y, 0.4)
+
+## The feet of the rungs.
+const LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, 21.12)
+const FAR_LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, -21.12)
+const PASSAGE_RUNGS: Vector3 = Vector3(-1.5, BED_Y, -28.0)
+const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -77.6)
+
+var level: Node3D
+var player: Player
+var walker: ScriptedWalker
+
+
+func before_each() -> void:
+	level = add_child_autofree(LEVEL.instantiate())
+	player = add_child_autofree(PLAYER.instantiate())
+	walker = add_child_autofree(ScriptedWalker.new(player))
+
+
+func after_each() -> void:
+	WaterSystem.set_state_immediately(WORKING)
+
+
+## Puts the water and the player there at once and walks the route.
+func walk(state: WaterSystem.State, from: Vector3, route: Array[WalkStep]) -> WalkResult:
+	WaterSystem.set_state_immediately(state)
+	player.place_at(from)
+	return await walker.walk(route)
+
+
+## The rungs whose foot is at a place, whatever they are called.
+func rungs(foot: Vector3) -> Rungs:
+	for node: Node in get_tree().get_nodes_in_group(Rungs.GROUP):
+		var found: Rungs = node as Rungs
+		if found.global_position.distance_to(foot) < 0.5:
+			return found
+	fail_test("no rungs at %.2v" % foot)
+	return null
+
+
+func ferry() -> Ferry:
+	return level.find_child("Ferry", true, false) as Ferry
+
+
+func tunnel_to_end_bridge() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(0.0, QUAY_Y, 36.0)),
+		WalkStep.to(Vector3(0.0, QUAY_Y, 23.0)),
+		WalkStep.to(END_BRIDGE)]
+
+
+func end_bridge_to_bell_room() -> Array[WalkStep]:
+	return [
+		WalkStep.climb_up(rungs(LONG_LADDER)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 19.5)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 20.4)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 25.5))]
+
+
+func bell_room_to_end_bridge() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 20.4)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 19.5)),
+		WalkStep.climb_down(rungs(LONG_LADDER)),
+		WalkStep.to(END_BRIDGE)]
+
+
+func end_bridge_to_canal_stair() -> Array[WalkStep]:
+	return [WalkStep.to(Vector3(3.6, QUAY_Y, 21.4)), WalkStep.to(STAIR_TOP)]
+
+
+## From the quay down the stair and along the bed, between the boat and the jetties.
+func canal_stair_to_wheel() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(2.58, 0.125, 3.75)),
+		WalkStep.to(STAIR_FOOT),
+		WalkStep.to(Vector3(0.65, BED_Y, -3.0)),
+		WalkStep.to(Vector3(0.0, BED_Y, -16.5))]
+
+
+func wheel_to_brickwork() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(-1.9, BED_Y, -18.3)),
+		WalkStep.to(Vector3(-1.9, BED_Y, -23.2)),
+		WalkStep.to(Vector3(0.0, BED_Y, -24.7))]
+
+
+func through_the_gap() -> Array[WalkStep]:
+	return [
+		WalkStep.crouch_to(Vector3(0.0, BED_Y, -25.8)),
+		WalkStep.crouch_to(Vector3(0.0, BED_Y, -27.6))]
+
+
+## The places along zone 5 in the order from the hall to the sluice: beside the pools and what
+## stands in the passage.
+const PASSAGE: Array[Vector3] = [
+	Vector3(0.1, BED_Y, -29.0), Vector3(0.1, BED_Y, -33.0), Vector3(1.05, BED_Y, -35.5),
+	Vector3(1.05, BED_Y, -43.5), Vector3(0.0, BED_Y, -52.8), Vector3(-1.05, BED_Y, -55.5),
+	Vector3(-1.05, BED_Y, -63.5), Vector3(0.1, BED_Y, -66.0), Vector3(0.1, BED_Y, -75.5),
+	Vector3(0.8, BED_Y, -77.6)]
+
+
+## From a place in zone 5 to the rungs at the hall end and up, on foot or swimming.
+func passage_to_hall_end(from_z: float) -> Array[WalkStep]:
+	var result: Array[WalkStep] = []
+	for index: int in range(PASSAGE.size() - 1, -1, -1):
+		if PASSAGE[index].z > from_z + 0.5:
+			result.append(WalkStep.to(PASSAGE[index]).at_any_height())
+	result.append(WalkStep.climb_up(rungs(PASSAGE_RUNGS)))
+	return result
+
+
+## The same to the rungs in the sluice hall.
+func passage_to_sluice(from_z: float) -> Array[WalkStep]:
+	var result: Array[WalkStep] = []
+	for place: Vector3 in PASSAGE:
+		if place.z < from_z - 0.5:
+			result.append(WalkStep.to(place).at_any_height())
+	result.append(WalkStep.climb_up(rungs(SLUICE_RUNGS)))
+	return result
+
+
+## The ramp, the upper walkway and the door that opens with E from this side only.
+func platform_to_hall() -> Array[WalkStep]:
+	var door: OneWayDoor = level.find_child("DoorToHall", true, false) as OneWayDoor
+	return [
+		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.6)),
+		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -67.5)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -24.0)),
+		WalkStep.use(door.get_node("Leaf/OpenFromInside") as Interactable),
+		WalkStep.wait_until(door.is_open, 5.0).named("wait until the door is open"),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -20.0))]

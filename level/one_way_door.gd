@@ -1,0 +1,50 @@
+class_name OneWayDoor
+extends Node3D
+## A sliding door that can be opened only from the -z side of this node. Once open, it stays
+## open and lets everybody pass both ways. The origin is the middle of the threshold.
+
+## The leaf is out of the way.
+signal opened
+
+const BALANCE: Balance = preload("res://data/balance.tres")
+
+## How far the leaf slides along +x: its whole width, so that nothing of it stays in the way.
+@export var slide_m: float = 1.4
+
+var slide_s: float = BALANCE.door_open_s
+
+var _sliding: bool = false
+var _open: bool = false
+
+@onready var _leaf: Block = $Leaf
+@onready var _way: RouteLink = $Way
+@onready var _inside: Interactable = $Leaf/OpenFromInside
+@onready var _outside: Interactable = $Leaf/ShutFromOutside
+
+
+func _ready() -> void:
+	_inside.used.connect(func(_user: Node3D) -> void: open())
+
+
+func open() -> void:
+	if _sliding or _open:
+		return
+	_sliding = true
+	_inside.enabled = false
+	_outside.enabled = false
+	var slide: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	slide.set_trans(Tween.TRANS_SINE)
+	slide.tween_property(_leaf, "position:x", _leaf.position.x + slide_m, slide_s)
+	slide.tween_callback(_finish)
+
+
+## True once the leaf is out of the way.
+func is_open() -> bool:
+	return _open
+
+
+func _finish() -> void:
+	_sliding = false
+	_open = true
+	_way.one_way = false
+	opened.emit()

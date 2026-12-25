@@ -1,12 +1,9 @@
 extends Node3D
-## The main hall: models built by the scripts in tools/blender, with Godot materials.
-## The boat rises and falls with the water down to the bed of the canal, and the current turns
-## the water wheel.
+## The main hall: models built by the scripts in tools/blender, with Godot materials. The
+## current turns the water wheel. Ferry moves the boat, and LowestTier the lowest tier.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 
-## How far the boat's water line stays above the canal bed when the boat lies on it.
-@export var boat_draught_m: float = 0.15
 ## How fast the wheel turns at the drought, working and surge levels, radians per second.
 ## A surge that covers all of the wheel stops it while the lamps fail. It turns again as soon
 ## as it stands out of the falling water.
@@ -14,24 +11,25 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 ## How slowly the heavy wheel takes on a new speed.
 @export var wheel_inertia_s: float = 1.5
 
-var _boat: MeshInstance3D
 var _wheel: MeshInstance3D
 var _wheel_speed: float = 0.0
 var _wheel_top_y: float
 var _surge_stands_s: float = 0.0
 
+@onready var _ferry: Ferry = $Ferry
+@onready var _lowest_tier: LowestTier = $LowestTierLift
+
 
 func _ready() -> void:
 	MaterialLibrary.apply(self)
-	_boat = find_child("Boat", true, false) as MeshInstance3D
 	_wheel = find_child("WaterWheel", true, false) as MeshInstance3D
-	MaterialLibrary.let_move(_boat)
 	MaterialLibrary.let_move(_wheel)
 	_wheel_top_y = _wheel.global_position.y + HallLayout.section("water_wheel")["radius"]
 	# A shadow that moves makes the engine draw the shadow map of every lamp around it again.
 	_wheel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
-	_on_water_level_changed(WaterSystem.get_height())
+	_ferry.begin(self)
+	_lowest_tier.begin(self)
 
 
 func _process(delta: float) -> void:
@@ -57,9 +55,7 @@ func turn_wheel(delta: float) -> void:
 	_wheel.rotate_x(-_wheel_speed * delta)
 
 
-func _on_water_level_changed(height: float) -> void:
+func _on_water_level_changed(_height: float) -> void:
 	if not WaterSystem.is_moving():
 		# The water has arrived, or was put there at once. LightGrid starts anew here as well.
 		_surge_stands_s = 0.0
-	var bed_y: float = HallLayout.section("hall")["canal_bed_y"]
-	_boat.position.y = maxf(height, bed_y + boat_draught_m)

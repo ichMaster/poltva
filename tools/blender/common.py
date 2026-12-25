@@ -189,6 +189,15 @@ def split_for_lamps():
         print(f"[poltva] {name}: {len(groups)} parts{note}")
 
 
+def gather_under(parent_name, belongs):
+    """Puts every mesh for whose name belongs(name) is true under one empty node at the origin,
+    so that Godot can move them together. Call it after split_for_lamps()."""
+    parent = bpy.data.objects.new(parent_name, None)
+    bpy.context.scene.collection.objects.link(parent)
+    for obj in [o for o in bpy.context.scene.objects if o.type == "MESH" and belongs(o.name)]:
+        obj.parent = parent
+
+
 def export(filename, animations=False):
     MODELS.mkdir(exist_ok=True)
     bpy.ops.export_scene.gltf(

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/gate_control.gd" id="control"]
+[ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.55, 0.17, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="TorusMesh" id="rim"]
+material = SubResource("paint")
+inner_radius = 0.21
+outer_radius = 0.26
+rings = 24
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="spoke"]
+material = SubResource("paint")
+size = Vector3(0.46, 0.035, 0.03)
+
+[sub_resource type="BoxMesh" id="grip"]
+material = SubResource("paint")
+size = Vector3(0.045, 0.045, 0.14)
+
+[node name="GateControl" type="Node3D"]
+script = ExtResource("control")
+
+[node name="Stand" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+script = ExtResource("block")
+size = Vector3(0.14, 1.5, 0.14)
+kind = 4
+
+[node name="Wheel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.14)
+
+[node name="Rim" type="MeshInstance3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("rim")
+
+[node name="SpokeLevel" type="MeshInstance3D" parent="Wheel"]
+mesh = SubResource("spoke")
+
+[node name="SpokeUpright" type="MeshInstance3D" parent="Wheel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("spoke")
+
+[node name="Grip" type="MeshInstance3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.235, 0.07)
+mesh = SubResource("grip")
+
+[node name="PlatePlace" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.07)
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.05)
+script = ExtResource("interactable")
+size = Vector3(0.7, 1.2, 0.5)

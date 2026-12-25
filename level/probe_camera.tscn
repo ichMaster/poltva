@@ -53,6 +53,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_font_sizes/font_size = 18
 text = "1 – 5
+Shift + 1 – 7
 W A S D
 Q, E
 Shift
@@ -67,7 +68,8 @@ H"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.7)
 theme_override_font_sizes/font_size = 18
-text = "точки огляду
+text = "точки огляду зали
+початок зони
 летіти
 вниз, вгору
 швидше

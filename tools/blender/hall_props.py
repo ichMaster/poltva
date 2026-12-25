@@ -20,6 +20,9 @@ def build():
         print(f"[poltva] {name}: {triangles[name]}")
     print(f"[poltva] props: {sum(triangles.values())} triangles in {len(triangles)} objects")
     common.split_for_lamps()
+    # What stands on the lowest tier rises with it in a surge. The laundry of that tier hangs from
+    # the deck above and stays.
+    common.gather_under("LowestTier", lambda name: name.startswith(("Homes_1_", "Curtains_1_")))
     common.export("hall_props.glb")
 
 

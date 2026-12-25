@@ -10,9 +10,9 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two hundred people live above a canal.
 
-**Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and around the bend the first yellow light appears. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall.
+**Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears *(proposed)*. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall.
 
-**The hall.** A 14-metre vault rests on brick dark with damp. The canal runs down the middle, and three tiers of wooden decking hang above it on chains. When the water rises, residents winch the lowest tier up.
+**The hall.** A 14-metre vault rests on brick dark with damp. The canal runs down the middle, and three tiers of wooden decking hang above it on chains. When a surge starts, residents winch the lowest tier up by 0.7 metres, so it stays dry. The ladders from the quay no longer reach it then, and lids close its stairs *(proposed)*.
 
 **Close quarters.** Homes are divided by curtains of sailcloth and old raincoats, so silhouettes show through and every quarrel is heard. Debtors live at the bottom and those with power at the top. Laundry dries on ropes, boards creak underfoot, and the vault never stops dripping.
 
@@ -35,7 +35,7 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
 | 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools | Stealth and the first fight |
-| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the keeper's hideout, a stove, stairs to zone 7 | Water control, main fight |
+| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates *(proposed)* | Water control, main fight |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
 The route through the zones:
@@ -49,23 +49,32 @@ The route through the zones:
 ### Walls, doors and exits
 
 - **The brickwork in zone 5** is thin and fresh. Hnat's Masons put it up to hide the passage to the sluice. It holds no water, and the player gets through a gap in it.
-- **The Masons' dam** stands in the channel beyond the sluice hall and holds back the water. It causes the drought: the canal below it runs shallow while the pressure behind it grows. This is what breaks in stage 5.
+- **The Masons' dam** stands in the channel at the far end of the sluice hall, behind the gates, and holds back the water. It causes the drought: the canal below it runs shallow while the pressure behind it grows. This is what breaks in stage 5.
 - **The stairs from zone 6 to zone 7** are open in every water state, so the sluice hall always has an exit.
-- **The door from zone 7 to the hall** opens only from the walkway side. The player cannot use it to skip zone 5, and once opened it stays open.
-- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level *(proposed)*.
+- **The door from zone 7 to the hall** opens only from the walkway side. The player cannot use it to skip zone 5, and once opened it stays open. From the hall it only says that it opens from the other side *(proposed)*.
+- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level: at the hall end through a shaft and a corridor to a hole in the end wall, from which one can only drop into the hall, and at the other end to the platform of the sluice hall *(proposed)*.
+- **The gap in the brickwork** is 0.9 metres wide and 1.1 metres high, so the player crawls through it crouched. At the working level it is under water *(proposed)*.
+- **Doors at the middle tier.** The bell room and the upper walkway open onto the right gallery of the middle tier, 5.6 metres up, the lowest floor of the hall that is open in every water state *(proposed)*.
+- **The entrance tunnel** falls from 3.1 metres at its upper end to the footbridge, so its upper end stays dry in a surge. Whoever is in zones 1 or 2 then waits there until the water falls, because the grate at the end is closed *(proposed)*.
+- **The footbridge** passes a wall with a gate 2 metres high. In a surge the gate is under water, and this closes the footbridge *(proposed)*.
+- **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one *(proposed)*.
+- **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them *(proposed)*.
+- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it *(proposed)*.
 - **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock *(proposed)*.
 
 ## Water states
 
-The water has three states, and each one changes the available routes. The state changes with the story and through the gates in zone 6. A transition between states takes 40 seconds, so the player has time to react.
+The water has three states, and each one changes the available routes. The state changes with the story and through the gates in zone 6. A transition between states takes 40 seconds, so the player has time to react. All heights are measured from the working level; the deck of the footbridge and the quays are 0.3 metres above it.
 
-| State | Level relative to the footbridge | Open | Closed | Light |
+| State | Level above the working one | Open | Closed | Light |
 | --- | --- | --- | --- | --- |
 | Drought | −1.5 m | Canal bed, entrance to zone 5 | Boat | Barely glowing |
 | Working | 0 m | Market, boat, all tiers | Canal bed | Normal |
-| Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5 | Bright, then fails |
+| Surge | +2.5 m | Upper walkway, now the only way back from zone 6 | Footbridge, lowest tier, zone 5, boat, market *(proposed)* | Bright, then fails |
 
-The boat is moored to two posts in the canal, in the open strip between the tiers, and floats at every water level. In a drought it lies on the canal bed, and in a surge it floats beside the edge of the lowest tier. At the working level a jetty leads to it from the left quay.
+The boat is moored to two posts in the canal, in the open strip between the tiers. At the working level it is a ferry: the player boards from a jetty, and it crosses to the jetty of the other quay in a few seconds. From the jetty where it is not, the player can call it *(proposed)*. In a drought it lies on the canal bed and cannot be used. In a surge it carries nobody, but a swimmer can climb into it.
+
+Myroslava swims only on the surface and never dives, because she fears deep water. She is under water only when the water floods a passage up to its ceiling. The entrance of zone 5 is therefore closed as soon as the water covers it.
 
 ## Characters
 
@@ -119,7 +128,8 @@ The final shot shows the wall with the children's marks and a new water line on 
 
 Every mechanic rests on water: it controls routes, light, sound and combat.
 
-- **Water.** The state changes with the story and through the gates in zone 6. A transition takes 40 seconds.
+- **Water.** The state changes with the story and through the gates in zone 6. Each of the three gates asks for one state, and a plate with water marks beside its hand wheel shows which *(proposed)*. A transition takes 40 seconds.
+- **Movement.** Myroslava walks, runs, crouches, wades, swims on the surface and climbs rungs. She climbs out of the water by swimming against a low edge *(proposed)*.
 - **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state.
 - **Sound.** A footstep is heard at 4 metres, running at 10 and moving through water at 14. The bell drowns out everything for 6 seconds.
 - **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound.
@@ -137,7 +147,7 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 | Feeler, a blind creature with long whiskers | 4 | By sound and ripples | Loses the trail when the bell rings |
 | Mason guard | 3 | By light and movement | Retreats once wounded |
 
-Feelers never leave the water. In the drought they keep to the deep pools left in zone 5, so the dry stretches between the pools are safe.
+Feelers never leave the water. In the drought they keep to the deep pools left in zones 5 and 6, so the dry stretches between the pools are safe. The pools are 1.1 metres deep in the drought, and the player wades through them *(proposed)*.
 
 A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
@@ -176,10 +186,40 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 
 | Field | Value | Meaning |
 | --- | --- | --- |
-| `water_level_drought_m` | −1.5 | Water height in drought, relative to the footbridge |
+| `water_level_drought_m` | −1.5 | Water height in drought, relative to the working level |
 | `water_level_working_m` | 0.0 | Water height in the working state |
 | `water_level_surge_m` | 2.5 | Water height in the surge |
 | `water_transition_s` | 40 | Duration of a transition between states |
+| `lowest_tier_lift_m` | 0.7 *(proposed)* | How far the lowest tier rises in a surge |
+| `lowest_tier_lift_s` | 15 *(proposed)* | How long that takes |
+| `lowest_tier_clearance_m` | 0.3 *(proposed)* | How far the falling water must be below the beams of the resting tier before the tier comes down |
+| `ferry_crossing_s` | 7 *(proposed)* | How long the boat takes from one jetty to the other |
+| `gate_move_s` | 8 *(proposed)* | How long a gate leaf in the sluice hall moves |
+| `door_open_s` | 1.5 *(proposed)* | How long the door of the upper walkway takes to open |
+| `walk_speed_m_s` | 2.2 *(proposed)* | Walking, metres per second |
+| `run_speed_m_s` | 4.4 *(proposed)* | Running |
+| `crouch_speed_m_s` | 1.2 *(proposed)* | Walking crouched |
+| `wade_speed_m_s` | 1.4 *(proposed)* | Wading in deep water |
+| `swim_speed_m_s` | 1.5 *(proposed)* | Swimming |
+| `climb_speed_m_s` | 1.5 *(proposed)* | Climbing rungs |
+| `stand_height_m` | 1.7 *(proposed)* | Height of the heroine |
+| `crouch_height_m` | 1.0 *(proposed)* | Her height when crouched |
+| `body_radius_m` | 0.3 *(proposed)* | Half her width |
+| `steepest_slope_deg` | 45 *(proposed)* | The steepest ground she walks on, degrees |
+| `step_height_m` | 0.35 *(proposed)* | The highest step she walks over |
+| `climb_out_m` | 0.45 *(proposed)* | The highest edge above the water she climbs out over |
+| `wade_from_m` | 0.25 *(proposed)* | Depth from which she wades |
+| `swim_from_m` | 1.2 *(proposed)* | Depth from which she swims |
+| `walk_acceleration_m_s2` | 18 *(proposed)* | How fast she comes to her speed on the ground, metres per second in a second |
+| `swim_acceleration_m_s2` | 6 *(proposed)* | The same in the water |
+| `fall_acceleration_m_s2` | 4 *(proposed)* | The same in the air, where she can hardly change her way |
+| `swim_eyes_m` | 0.15 *(proposed)* | How far a swimmer's eyes are above the water |
+| `float_speed_m_s` | 1.5 *(proposed)* | How fast she floats up to the surface |
+| `water_drag` | 10 *(proposed)* | How strongly water slows a fall |
+| `climb_out_s` | 0.6 *(proposed)* | How long climbing out of the water takes |
+| `step_off_rungs_s` | 0.4 *(proposed)* | How long stepping off the top of the rungs takes |
+| `crouch_tap_s` | 0.3 *(proposed)* | The longest press of the crouch key that keeps her crouched |
+| `reach_m` | 2 *(proposed)* | How far away a thing can be used |
 | `lamp_charge_s` | 240 | Full lamp charge |
 | `crank_recharge_rate` | TBD | Seconds of light gained per second of cranking |
 | `surge_bright_s` | 8 | How long the station lamps burn bright once the water stands at the surge level |
@@ -209,3 +249,5 @@ The number of harpoons, feelers and guards is set by placing them in the level s
 1. How many matches the level holds, and what the two goods cost.
 2. How fast the crank recharges the lamp.
 3. Whether the guard on the footbridge belongs to the Masons.
+4. How Ostap is cut off. The text of [The choice](#the-choice) says that closing the gates floods the channel, cuts him off and covers the bell cable, and that he can leave if the gates stay open. In the grey box the cable hangs over the dry platform, and an open gate, the full surge, floods his bank by 2.2 metres. To settle before Phase 4: change the text, or give him a dry way across.
+5. How the player gets back to the gates after leaving the sluice hall through zone 5 without a drought. Zone 5 is closed then, and the door of the upper walkway does not open from the hall. Whoever opened that door before can always return. To settle before Phase 4.

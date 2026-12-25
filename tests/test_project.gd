@@ -26,6 +26,43 @@ func test_every_shader_compiles() -> void:
 		assert_gt(shader.get_shader_uniform_list().size(), 0, path)
 
 
+## The export takes every resource and leaves out what the filters name. Files that are no
+## resources, such as json, come along only if a filter names them.
+func test_the_build_holds_what_the_game_reads_and_no_tests_or_generators() -> void:
+	var presets: ConfigFile = ConfigFile.new()
+	assert_eq(presets.load("res://export_presets.cfg"), OK)
+	assert_eq(str(presets.get_value("preset.0", "export_filter")), "all_resources")
+	var included: PackedStringArray = str(presets.get_value("preset.0", "include_filter")).split(",")
+	var left_out: PackedStringArray = str(presets.get_value("preset.0", "exclude_filter")).split(",")
+	var json: PackedStringArray = _files("res://", ".json")
+	assert_has(json, "res://level/hall_layout.json")
+	for path: String in json:
+		assert_true(_matches(path, included), "%s is taken along" % path)
+	var needed: PackedStringArray = PackedStringArray()
+	for ending: String in [".gd", ".tscn", ".tres", ".res", ".gdshader", ".gdshaderinc", ".json", ".glb", ".png"]:
+		for folder: String in ["actors", "autoload", "data", "level", "materials", "models", "player", "shaders", "tools/probe"]:
+			needed.append_array(_files("res://" + folder, ending))
+	assert_gt(needed.size(), 100)
+	for path: String in needed:
+		if path != "res://shaders/water_textures.gd":
+			assert_false(_matches(path, left_out), "%s is not left out" % path)
+	var unneeded: PackedStringArray = _files("res://tests", ".gd")
+	for path: String in _files("res://tools", ".gd"):
+		if not path.begins_with("res://tools/probe/"):
+			unneeded.append(path)
+	unneeded.append("res://shaders/water_textures.gd")
+	unneeded.append("res://addons/gut/gut.gd")
+	for path: String in unneeded:
+		assert_true(_matches(path, left_out), "%s is left out" % path)
+
+
+func _matches(path: String, filters: PackedStringArray) -> bool:
+	for filter: String in filters:
+		if path.trim_prefix("res://").matchn(filter.strip_edges()):
+			return true
+	return false
+
+
 func _declares_uniform(code: String) -> bool:
 	if RegEx.create_from_string("(?m)^uniform ").search(code) != null:
 		return true

@@ -6,7 +6,8 @@
 [ext_resource type="Texture2D" path="res://shaders/water_scum.png" id="4"]
 
 [sub_resource type="PlaneMesh" id="plane"]
-size = Vector2(20, 53)
+size = Vector2(21, 199)
+center_offset = Vector3(0, 0, -2.5)
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = -100

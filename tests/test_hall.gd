@@ -1,6 +1,8 @@
 extends GutTest
-## The hall scene reacts to the water where something floats.
+## The hall scene reacts to the water: the real models move with the boat, the lowest tier and
+## the wheel. The details of boat and tier are in test_ferry.gd and test_lowest_tier.gd.
 
+const ZONE: PackedScene = preload("res://level/zones/zone_3_hall.tscn")
 const HALL: PackedScene = preload("res://level/hall.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 
@@ -29,6 +31,30 @@ func test_boat_floats_at_every_level_and_lies_on_the_bed_in_a_drought() -> void:
 			assert_almost_eq(boat.global_position.y, height, 0.001, "floats at %.2f m" % height)
 	assert_almost_eq(boat.global_position.y, BALANCE.water_level_surge_m, 0.001, "floats in the surge")
 	WaterSystem.set_physics_process(true)
+
+
+## The solid hull is built from the numbers of the layout, the mesh by a Blender script.
+func test_the_solid_hull_fits_the_real_boat() -> void:
+	var hall: Node3D = add_child_autofree(HALL.instantiate())
+	var boat: MeshInstance3D = hall.find_child("Boat", true, false)
+	var corners: PackedVector3Array = boat.global_transform * boat.mesh.get_faces()
+	await wait_physics_frames(2)
+	var space: PhysicsDirectSpaceState3D = hall.get_world_3d().direct_space_state
+	var half_length: float = float(HallLayout.section("ferry")["boat_length"]) * 0.5
+	# The frames of the mesh stand at these shares of its length.
+	for share: float in [-0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8]:
+		var middle: Vector3 = boat.global_position + Vector3(0.0, 0.25, share * half_length)
+		for side: float in [-1.0, 1.0]:
+			var seen: float = 0.0
+			for corner: Vector3 in corners:
+				if absf(corner.z - middle.z) < 0.01:
+					seen = maxf(seen, (corner.x - middle.x) * side)
+			var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+					middle + Vector3(side * 0.9, 0.0, 0.0), middle, 1 << 1)
+			var hit: Dictionary = space.intersect_ray(ray)
+			var solid: float = NAN if hit.is_empty() else ((hit["position"] as Vector3).x - middle.x) * side
+			assert_gt(seen, 0.2, "the mesh has a frame at %.1f" % share)
+			assert_almost_eq(solid, seen, 0.05, "half width at %.1f, side %d" % [share, int(side)])
 
 
 func test_the_current_turns_the_wheel() -> void:
@@ -74,14 +100,57 @@ func _wheel_speed(hall: Node3D) -> float:
 	return before.signed_angle_to(wheel.global_basis.y, Vector3.LEFT)
 
 
-func test_the_pattern_moves_with_boat_and_wheel() -> void:
+func test_the_real_lowest_tier_rises_in_both_models() -> void:
 	var hall: Node3D = add_child_autofree(HALL.instantiate())
-	for part: String in ["Boat", "WaterWheel"]:
-		var mesh: MeshInstance3D = hall.find_child(part, true, false)
+	var parts: Array[Node] = hall.find_children("LowestTier", "Node3D", true, false)
+	assert_eq(parts.size(), 2, "one node in hall_tiers.glb, one in hall_props.glb")
+	var ropes: Array[Node] = hall.find_children("WinchRope_*", "MeshInstance3D", true, false)
+	assert_eq(ropes.size(), 4, "a rope for every winch")
+	var before: Array[AABB] = []
+	for rope: MeshInstance3D in ropes:
+		before.append(rope.global_transform * rope.get_aabb())
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	for part: Node3D in parts:
+		assert_gt(part.find_children("*", "MeshInstance3D", true, false).size(), 0, "holds meshes")
+		assert_almost_eq(part.global_position.y, BALANCE.lowest_tier_lift_m, 0.001)
+	for index: int in ropes.size():
+		var rope: MeshInstance3D = ropes[index]
+		var box: AABB = rope.global_transform * rope.get_aabb()
+		assert_almost_eq(box.position.y, before[index].position.y + BALANCE.lowest_tier_lift_m, 0.001, "lower end")
+		assert_almost_eq(box.end.y, before[index].end.y, 0.001, "upper end")
+
+
+func test_the_solid_ground_of_the_hall_moves_with_the_models() -> void:
+	var zone: Node3D = add_child_autofree(ZONE.instantiate())
+	var bodies: Array[Node] = get_tree().get_nodes_in_group(LowestTier.BODY_GROUP)
+	assert_eq(bodies.size(), 1, "one body carries whoever stands on the lowest tier")
+	# The ladders from the quay are in the group too.
+	var lids: Array[Node] = get_tree().get_nodes_in_group(LowestTier.LIDS_GROUP).filter(func(node: Node) -> bool: return node is StairLid)
+	assert_eq(lids.size(), 3, "a lid over each stair from the lowest tier")
+	for state: WaterSystem.State in [WaterSystem.State.SURGE, WaterSystem.State.WORKING]:
+		WaterSystem.set_state_immediately(state)
+		var is_surge: bool = state == WaterSystem.State.SURGE
+		var lift: float = BALANCE.lowest_tier_lift_m if is_surge else 0.0
+		for body: AnimatableBody3D in bodies:
+			assert_almost_eq(body.position.y, lift, 0.001)
+			assert_true(zone.is_ancestor_of(body))
+		for lid: Node in lids:
+			assert_eq(lid.call(&"is_shut"), is_surge, "lid %s" % lid.name)
+
+
+func test_the_pattern_moves_with_what_moves() -> void:
+	var hall: Node3D = add_child_autofree(HALL.instantiate())
+	var moving: Array[Node] = [hall.find_child("Boat", true, false), hall.find_child("WaterWheel", true, false)]
+	moving.append_array(hall.find_children("MooringRopes_*", "MeshInstance3D", true, false))
+	moving.append_array(hall.find_children("WinchRope_*", "MeshInstance3D", true, false))
+	for part: Node in hall.find_children("LowestTier", "Node3D", true, false):
+		moving.append_array(part.find_children("*", "MeshInstance3D", true, false))
+	assert_gt(moving.size(), 8, "boat, wheel, the ropes of both berths and four winches, the tier")
+	for mesh: MeshInstance3D in moving:
 		for surface: int in mesh.mesh.get_surface_count():
 			var material: ShaderMaterial = mesh.get_surface_override_material(surface)
-			assert_eq(material.get_shader_parameter(&"moves"), true, part)
-			assert_eq(material.resource_path, "", "%s has a material of its own" % part)
+			assert_eq(material.get_shader_parameter(&"moves"), true, mesh.name)
+			assert_eq(material.resource_path, "", "%s has a material of its own" % mesh.name)
 
 
 ## The Mobile renderer lights a mesh with 8 omni lights. Of the lamps whose range overlaps the

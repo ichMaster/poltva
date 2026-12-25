@@ -13,7 +13,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | Phase | Status | Started | Finished | Claude's working time |
 | --- | --- | --- | --- | --- |
 | 0. Technical probe | Validated | Dec 24, 2026, 15:29 | Dec 24, 2026, 22:34 | 5 h 36 min |
-| 1. Grey box | Not started | – | – | – |
+| 1. Grey box | Awaiting validation | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
 | 2. Danger | Not started | – | – | – |
 | 3. Station life | Not started | – | – | – |
 | 4. Story | Not started | – | – | – |
@@ -111,7 +111,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 
 **Not in this phase.** Enemies, residents, weapons, conversations and final materials.
 
-**Settle before starting.** When characters switch to the next navigation mesh during a transition.
+**Settled before the start.** When characters switch to the next navigation mesh, what the boat is for, how the lowest tier rises, and that the heroine does not dive: see the [decisions of Phase 1](../phases/phase-1/decisions.md#answers-before-the-start).
 
 **Acceptance criteria.**
 

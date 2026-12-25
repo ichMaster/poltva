@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://level/zones/zone_1_tunnel.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://level/zones/zone_2_footbridge.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://level/zones/zone_3_hall.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://level/zones/zone_4_bell_room.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://level/zones/zone_5_passage.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://level/zones/zone_6_sluice.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://level/zones/zone_7_walkway.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://level/water_surface.tscn" id="water"]
+[ext_resource type="PackedScene" path="res://level/light_grid.tscn" id="grid"]
+[ext_resource type="PackedScene" path="res://actors/walking_crowd.tscn" id="crowd"]
+[ext_resource type="PackedScene" path="res://level/hall_atmosphere.tscn" id="air"]
+[ext_resource type="PackedScene" path="res://level/level_navigation.tscn" id="nav"]
+
+[node name="DryFord" type="Node3D"]
+
+[node name="EntranceTunnel" parent="." instance=ExtResource("1")]
+
+[node name="GuardFootbridge" parent="." instance=ExtResource("2")]
+
+[node name="MainHall" parent="." instance=ExtResource("3")]
+
+[node name="BellRoom" parent="." instance=ExtResource("4")]
+
+[node name="WalledUpPassage" parent="." instance=ExtResource("5")]
+
+[node name="SluiceHall" parent="." instance=ExtResource("6")]
+
+[node name="UpperWalkway" parent="." instance=ExtResource("7")]
+
+[node name="WaterSurface" parent="." instance=ExtResource("water")]
+
+[node name="LightGrid" parent="." instance=ExtResource("grid")]
+
+[node name="WalkingCrowd" parent="." instance=ExtResource("crowd")]
+
+[node name="HallAtmosphere" parent="." instance=ExtResource("air")]
+
+[node name="LevelNavigation" parent="." instance=ExtResource("nav")]

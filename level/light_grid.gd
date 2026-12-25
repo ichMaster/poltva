@@ -46,6 +46,9 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 		if is_node_ready():
 			_drop_shadows_over_limit()
 @export var shadow_choice_interval_s: float = 0.25
+## No lamp casts a shadow while even the nearest one is further from the camera than this,
+## which happens only in the zones away from the hall.
+@export var shadow_reach_m: float = 20.0
 ## A lamp takes over a shadow only if it is nearer to the camera by this much.
 @export var shadow_switch_margin_m: float = 0.6
 @export var shadow_fade_s: float = 0.35
@@ -297,15 +300,19 @@ func _update_shadows(delta: float) -> void:
 ## Marks the lamps nearest to the camera. A lamp that has gone out needs no shadow.
 func _choose_shadow_lamps(camera_position: Vector3, margin: float) -> void:
 	var ranking: Array[Vector2] = []
+	var nearest: float = INF
 	for index: int in _records.size():
 		var record: LampRecord = _records[index]
 		var distance: float = record.lamp.light.global_position.distance_to(camera_position)
+		nearest = minf(nearest, distance)
 		if record.lamp.casts_shadow() and record.wants_shadow:
 			distance -= margin
 		if _is_out(record):
 			distance += 1000.0
 		record.wants_shadow = false
 		ranking.append(Vector2(distance, index))
+	if nearest > shadow_reach_m:
+		return
 	ranking.sort()
 	for place: int in mini(shadow_lamp_limit, ranking.size()):
 		_records[int(ranking[place].y)].wants_shadow = true

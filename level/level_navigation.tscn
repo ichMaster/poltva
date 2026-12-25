@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/level_navigation.gd" id="1"]
+[ext_resource type="Script" path="res://level/navigation/navigation_data.gd" id="data_script"]
+[ext_resource type="Resource" path="res://level/navigation/drought.res" id="drought"]
+[ext_resource type="Resource" path="res://level/navigation/working.res" id="working"]
+[ext_resource type="Resource" path="res://level/navigation/surge.res" id="surge"]
+
+[node name="LevelNavigation" type="Node3D"]
+script = ExtResource("1")
+data = Array[ExtResource("data_script")]([ExtResource("drought"), ExtResource("working"), ExtResource("surge")])

@@ -4,6 +4,15 @@ extends GutTest
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const DESIGN_PATH: String = "res://specification/Design.md"
+const CODE: PackedStringArray = ["res://player", "res://level", "res://actors", "res://autoload"]
+## Fields for things that later phases build. Take them out of this list along with the feature.
+const FOR_LATER: PackedStringArray = [
+	"lamp_charge_s", "crank_recharge_rate", "crank_noise_radius_m", "step_noise_radius_m",
+	"run_noise_radius_m", "wade_noise_radius_m", "bell_mask_s", "bell_interval_s",
+	"damp_misfire_chance", "harpoon_capacity", "harpoon_reload_s", "player_max_hits",
+	"guard_hits_to_retreat", "feeler_hits_to_die", "air_s", "enemy_sense_hz", "enemy_search_s",
+	"enemy_lose_s", "crowd_cycle_s",
+]
 
 
 func test_every_documented_value_matches() -> void:
@@ -23,6 +32,27 @@ func test_every_field_is_documented() -> void:
 		if usage & PROPERTY_USAGE_EDITOR and usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			var field: String = property["name"]
 			assert_true(documented.has(field), field + " is in the Design.md table")
+
+
+## A number that is copied into the code leaves its field without a reader.
+func test_every_field_is_read_by_the_code() -> void:
+	var code: String = ""
+	for folder: String in CODE:
+		code += _read_scripts(folder)
+	assert_gt(code.length(), 10000, "the scripts were found")
+	for field: String in _documented_values():
+		var is_read: bool = RegEx.create_from_string("\\bBALANCE\\.%s\\b" % field).search(code) != null
+		assert_eq(is_read, field not in FOR_LATER, field + " is read as BALANCE.%s" % field)
+
+
+func _read_scripts(folder: String) -> String:
+	var result: String = ""
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			result += FileAccess.get_file_as_string(folder.path_join(file))
+	for inner: String in DirAccess.get_directories_at(folder):
+		result += _read_scripts(folder.path_join(inner))
+	return result
 
 
 func _documented_values() -> Dictionary[String, String]:

@@ -1,4 +1,4 @@
-"""Vault, walls, quays, canal and tunnel mouths of the main hall.
+"""Vault, walls, quays, canal, tunnel mouths and doorways of the main hall.
 
 Everything that touches a wall is placed through a frame: a function (along, up, out) that
 returns a point `out` metres in front of the settled surface. Pilasters, mouldings and arches
@@ -29,6 +29,7 @@ CANAL_X = HALL["canal_half_width"]
 BED_Y = HALL["canal_bed_y"]
 TUNNEL_R = HALL["tunnel_radius"]
 TUNNEL_END_Z = END_Z + HALL["tunnel_depth"]
+TUNNEL_FACE_X, TUNNEL_FACE_Y = 3.1, 4.1  # brickwork around the outer end of a tunnel
 
 WALL_FOOT_Y = QUAY_Y - 0.1   # walls start below the paving
 CANAL_FOOT_Y = -2.0          # canal walls start below the silt
@@ -51,6 +52,13 @@ SIDE_PIPES = [(1, -8.6, 4.3, 0.24), (1, 5.4, 4.7, 0.17), (1, 18.0, 3.9, 0.2),
 # Outfall pipes in both end walls: x, y, radius.
 END_PIPES = [(-5.1, 4.0, 0.28), (4.7, 4.7, 0.2)]
 OCULUS_Y, OCULUS_R = 9.9, 1.0
+# Doorways in the end walls. Stone and brick stay this far away from the clear opening.
+DOORWAYS = list(common.LAYOUT["openings"].values())
+DOOR_GAP = 0.01
+DOOR_DEPTH = 0.75      # from z = END_Z to the back of the wall, where the next zone joins
+DOOR_LINTEL = 0.26
+DOOR_SILL = 0.2
+DOOR_JAMBS = (0.24, 0.38)  # widths of the short and the long stones
 # Drains under the quays, seen in a drought: side, z.
 CULVERT_Y, CULVERT_R = -0.72, 0.36
 CULVERTS = [(1, -10.0), (1, 9.0), (-1, -4.0), (-1, 11.0)]
@@ -193,8 +201,9 @@ def polygon(part, points, material, facing, tint=1.0, normals=None):
     part.add(p, [normal] * len(p) if normals is None else normals, tinted(p, tint), [order], material)
 
 
-def block(part, place, a, b, c, material, chamfer=0.0, tint=1.0):
-    """A stone or brick given by ranges along, up and out. The side in the wall stays open."""
+def block(part, place, a, b, c, material, chamfer=0.0, tint=1.0, closed=False):
+    """A stone or brick given by ranges along, up and out. The side in the wall stays open,
+    unless the block is `closed` because people also see it from behind."""
     (a0, a1), (b0, b1), (c0, c1), h = a, b, c, chamfer
 
     def ring(inset, out):
@@ -216,6 +225,8 @@ def block(part, place, a, b, c, material, chamfer=0.0, tint=1.0):
 
     ahead = normal_of(front)
     face(front, [1.0] * 4)
+    if closed:
+        face(back, [0.55] * 4)
     for i in range(4):
         j = (i + 1) % 4
         side = [back[i], back[j], shoulder[j], shoulder[i]]
@@ -343,13 +354,15 @@ def canal_wall(side):
 
 
 def bed_height(x, z):
-    """Silt with a winding channel that keeps a little water in a drought."""
+    """Silt with a winding channel that keeps a little water in a drought. In the tunnels it
+    evens out to BED_Y, the floor of the next zones."""
     centre = 1.15 * math.sin(z * 0.23 + 0.7) + 0.35 * perlin(0, 3, z, 0.3)
     deep = 0.34 + 0.05 * perlin(1, 9, z, 0.35)
     channel = smoothstep(0.95 + 0.25 * perlin(4, 0, z, 0.5), 0.1, abs(x - centre))
     bank = 0.1 * smoothstep(1.9, 3.0, abs(x))
     waves = 0.028 * perlin(x, 0, z, 0.55) + 0.02 * perlin(x, 0, z, 1.6)
-    return BED_Y + 0.025 + bank + waves - deep * channel
+    height = BED_Y + 0.025 + bank + waves - deep * channel
+    return height + (BED_Y - height) * smoothstep(END_Z, TUNNEL_END_Z - 0.3, abs(z))
 
 
 # --- Tints -------------------------------------------------------------------------------
@@ -446,6 +459,21 @@ def below_pipe(pipes, along, y):
     return any(abs(along - a) < 0.6 and y < top for a, top in pipes)
 
 
+def doorways(end):
+    return [door for door in DOORWAYS if door["end"] == end]
+
+
+def doorway_side(door):
+    """One side of the hole for a doorway in the brickwork, from below the sill to behind the
+    lintel: its distance from the middle, and heights."""
+    return door["width"] / 2 + 2 * DOOR_GAP, [float(y) for y in spread(door["y"] - 0.1, door["y"] + door["height"] + 0.1, 0.25)]
+
+
+def doorway_hole(door):
+    half, heights = doorway_side(door)
+    return [(door["x"] + half, y) for y in heights] + [(door["x"] - half, y) for y in heights[::-1]]
+
+
 def build_shell(bays):
     """Walls, vault and end walls in one mesh, with openings for the arches."""
     part = Part("HallShell")
@@ -481,9 +509,9 @@ def build_shell(bays):
     points += [(float(x), float(y)) for x in spread(-HALF_WIDTH, HALF_WIDTH, step)
                for y in spread(WALL_FOOT_Y, HALL["vault_apex_y"], step) if inside(inner, x, y) and not below_pipe(pipes, x, y)]
     holes = [arch_outline(0, WALL_FOOT_Y - 0.5, QUAY_Y, TUNNEL_R), circle_outline(0, OCULUS_Y, OCULUS_R)]
-    flat, triangles = triangulate(outline, holes, points)
     for end in (-1, 1):
         frame = end_wall(end)
+        flat, triangles = triangulate(outline, holes + [doorway_hole(door) for door in doorways(end)], points)
         sheet(lambda z: part, [frame(x, y, 0) for x, y in flat], triangles, "brick",
               lambda p, e=end: np.array([0, 0, -e]), shell_tint)
     return part
@@ -570,8 +598,23 @@ def around(z, half, depth):
             (z + half, depth, (1, 1)), (z + half, 0.0, (1, 1))]
 
 
-def moulding(part_of, frame, plan, section, material, rng, level=0.95, shortest=0.8, longest=1.5):
-    """A course of stones along a plan with mitred corners. `section` lists (out, up) from below."""
+def outside_gaps(start, stop, gaps):
+    """What is left of a length between the gaps. Slivers beside a gap are dropped."""
+    result = [(start, stop)]
+    for low, high in gaps:
+        left = []
+        for a, b in result:
+            if b <= low or a >= high:
+                left.append((a, b))
+            else:
+                left += [(c, d) for c, d in ((a, low), (high, b)) if d - c > 0.05]
+        result = left
+    return result
+
+
+def moulding(part_of, frame, plan, section, material, rng, level=0.95, shortest=0.8, longest=1.5, gaps=()):
+    """A course of stones along a plan with mitred corners. `section` lists (out, up) from below.
+    `gaps` are ranges along the plan that stay free."""
     groove, sunk = 0.007, 0.014
     for (a0, c0, d0), (a1, c1, d1) in zip(plan, plan[1:]):
         length = math.hypot(a1 - a0, c1 - c0)
@@ -582,28 +625,29 @@ def moulding(part_of, frame, plan, section, material, rng, level=0.95, shortest=
         for k, (s0, s1) in enumerate(zip(cuts, cuts[1:])):
             jitter = rng.uniform(-0.005, 0.005)
             tint = mottled(level, rng)
-            first, last = k == 0, k == len(cuts) - 2
-            stations = [(s0, sunk, d0 if first else straight), (s0 + groove, 0.0, d0 if first else straight),
-                        (s1 - groove, 0.0, d1 if last else straight), (s1, sunk, d1 if last else straight)]
-            if first:
-                stations = [(s0, 0.0, d0)] + stations[2:]
-            if last:
-                stations = stations[:-2] + [(s1, 0.0, d1)]
-            rows = []
-            for s, inset, (da, dc) in stations:
-                t = s / length
-                a, c = a0 + (a1 - a0) * t, c0 + (c1 - c0) * t
-                rows.append([frame(a + da * (p - inset), b + jitter, c + dc * (p - inset) + (jitter if dc and p > 0 else 0))
-                             for p, b in section])
-            rows = np.array(rows)
-            part = part_of(float(rows[:, :, 2].mean()))
-            ahead = np.array(frame(a0, section[0][1], 1.0)) - np.array(frame(a0, section[0][1], 0.0))
-            sideways = np.array(frame(a0 + 1, section[0][1], 0.0)) - np.array(frame(a0, section[0][1], 0.0))
-            outward = ahead * straight[1] + sideways * straight[0]
-            for j in range(len(section) - 1):
-                (p0, b0), (p1, b1) = section[j], section[j + 1]
-                facing = outward * (b1 - b0) + np.array([0, 1, 0]) * -(p1 - p0)
-                strip(part, rows[:, j:j + 2], material, lambda p, f=facing: f, tint)
+            for low, high in outside_gaps(s0, s1, [(g - a0, h - a0) for g, h in gaps]):
+                first, last = k == 0 and low == s0, k == len(cuts) - 2 and high == s1
+                stations = [(low, sunk, d0 if first else straight), (low + groove, 0.0, d0 if first else straight),
+                            (high - groove, 0.0, d1 if last else straight), (high, sunk, d1 if last else straight)]
+                if first:
+                    stations = [(low, 0.0, d0)] + stations[2:]
+                if last:
+                    stations = stations[:-2] + [(high, 0.0, d1)]
+                rows = []
+                for s, inset, (da, dc) in stations:
+                    t = s / length
+                    a, c = a0 + (a1 - a0) * t, c0 + (c1 - c0) * t
+                    rows.append([frame(a + da * (p - inset), b + jitter, c + dc * (p - inset) + (jitter if dc and p > 0 else 0))
+                                 for p, b in section])
+                rows = np.array(rows)
+                part = part_of(float(rows[:, :, 2].mean()))
+                ahead = np.array(frame(a0, section[0][1], 1.0)) - np.array(frame(a0, section[0][1], 0.0))
+                sideways = np.array(frame(a0 + 1, section[0][1], 0.0)) - np.array(frame(a0, section[0][1], 0.0))
+                outward = ahead * straight[1] + sideways * straight[0]
+                for j in range(len(section) - 1):
+                    (p0, b0), (p1, b1) = section[j], section[j + 1]
+                    facing = outward * (b1 - b0) + np.array([0, 1, 0]) * -(p1 - p0)
+                    strip(part, rows[:, j:j + 2], material, lambda p, f=facing: f, tint)
 
 
 def build_string_course(bays):
@@ -637,19 +681,26 @@ def build_string_course(bays):
                       tint=mottled(0.85, rng))
     for end in (-1, 1):
         frame = end_wall(end)
-        moulding(bays, frame, [(-HALF_WIDTH, 0.0, (0, 1)), (HALF_WIDTH, 0.0, (0, 1))], course, "stone", rng)
+        # The course ends in the jambs of the doorways that reach up through it.
+        cut = [(door["x"], door["width"] / 2) for door in doorways(end)
+               if door["y"] < y and door["y"] + door["height"] + DOOR_LINTEL > y - 0.33]
+        moulding(bays, frame, [(-HALF_WIDTH, 0.0, (0, 1)), (HALF_WIDTH, 0.0, (0, 1))], course, "stone", rng,
+                 gaps=[(x - half - 0.1, x + half + 0.1) for x, half in cut])
         for x in spread(-HALF_WIDTH + 0.4, HALF_WIDTH - 0.4, 0.25):
-            block(bays(end * END_Z), frame, (x - 0.055, x + 0.055), (y - 0.33, y - 0.16), (-0.02, 0.07), "brick",
-                  tint=mottled(0.85, rng))
+            tint = mottled(0.85, rng)
+            if all(abs(x - middle) > half + DOOR_JAMBS[1] for middle, half in cut):
+                block(bays(end * END_Z), frame, (x - 0.055, x + 0.055), (y - 0.33, y - 0.16), (-0.02, 0.07), "brick",
+                      tint=tint)
 
 
-def voussoirs(part, frame, a, b, radius, height, proud, rng, full=False, depth=0.24, pitch=COURSE):
-    """A ring of bricks on edge around a round opening."""
-    sweep = 2 * math.pi if full else math.pi
+def voussoirs(part, frame, a, b, radius, height, proud, rng, full=False, depth=0.24, pitch=COURSE, arc=None,
+              closed=False):
+    """A ring of bricks on edge around a round opening. `arc` is (start, sweep) of a part of it."""
+    start, sweep = arc or (0.0, 2 * math.pi if full else math.pi)
     count = int(round(sweep * radius / pitch))
     joint = 0.004 / radius
     for i in range(count):
-        t0, t1 = sweep * i / count + joint, sweep * (i + 1) / count - joint
+        t0, t1 = start + sweep * i / count + joint, start + sweep * (i + 1) / count - joint
         shift = rng.uniform(-0.007, 0.007)
 
         def place(t, r, out):
@@ -659,12 +710,12 @@ def voussoirs(part, frame, a, b, radius, height, proud, rng, full=False, depth=0
         scale = radius + height / 2
         block(part, lambda s, r, out: place(s / scale, r, out), (t0 * scale, t1 * scale),
               (radius - 0.012 + shift, radius + height + shift), (-depth, proud + rng.uniform(-0.008, 0.008)),
-              "brick", 0.008, mottled(0.85, rng, 0.17))
+              "brick", 0.008, mottled(0.85, rng, 0.17), closed)
 
 
-def reveal(part, frame, path, inner, facing_to, tint=0.8):
-    """The sides of an opening, from the wall surface back to `inner` (negative)."""
-    rows = [[frame(a, b, out) for a, b in path] for out in (0.0, inner * 0.5, inner)]
+def reveal(part, frame, path, inner, facing_to, tint=0.8, front=0.0):
+    """The sides of an opening, from `front`, normally the wall surface, back to `inner` (negative)."""
+    rows = [[frame(a, b, out) for a, b in path] for out in (front, inner * 0.5, inner)]
     target = np.array(frame(*facing_to, inner * 0.5))
     fade = {tuple(np.round(p, 5)): f for row, f in zip(rows, (1.0, 0.75, 0.5)) for p in row}
     strip(part, rows, "brick", lambda p: target - p,
@@ -879,8 +930,8 @@ def build_canal(bays, beds, tunnels):
 
 
 def depth_shade(z):
-    """Light lost inside the tunnels, so that they end in black without an edge."""
-    return 1 - 0.96 * smoothstep(END_Z - 0.2, TUNNEL_END_Z - 0.4, abs(z))
+    """The tunnels are a little darker than the hall."""
+    return 1 - 0.35 * smoothstep(END_Z - 0.2, TUNNEL_END_Z - 0.4, abs(z))
 
 
 def loose_brick(part, x, y, z, rng):
@@ -956,7 +1007,8 @@ def stairs(part, side, top, direction, rng):
 
 
 def build_ends(bays, tunnels):
-    """Tunnel mouths, the tunnels behind them and a barred round vent above each."""
+    """Tunnel mouths, the open tunnels behind them and a barred round vent above each. People
+    come out of the tunnels, so the stones that stand out from the tunnel wall are closed."""
     rng = random.Random(77)
     for end in (-1, 1):
         part, frame, tunnel = bays(end * END_Z), end_wall(end), tunnels[end]
@@ -964,38 +1016,50 @@ def build_ends(bays, tunnels):
 
         path = [(q[0], q[1]) for q in arch_outline(0, QUAY_Y, QUAY_Y, TUNNEL_R)][1:-1]
         path = [(TUNNEL_R, y) for y in (CANAL_FOOT_Y, -1.2, -0.5)] + path + [(-TUNNEL_R, y) for y in (-0.5, -1.2, CANAL_FOOT_Y)]
-        rows = []
+        # The first row stands behind the bricks and stones around the mouth, so that no light
+        # comes through their joints.
+        rows = [[frame(x, y, 0.1) if y >= QUAY_Y else (x, y, end * (END_Z - 0.04)) for x, y in path]]
         for depth in spread(0, HALL["tunnel_depth"], 0.5):
             row = []
             for x, y in path:
-                bump = 0.035 * perlin(x, y, end * (END_Z + depth), 0.7) * smoothstep(0, 0.5, depth)
+                # Both ends have the exact outline, so that nothing gapes where the next zone joins.
+                even = smoothstep(0, 0.5, depth) * smoothstep(0, 0.5, HALL["tunnel_depth"] - depth)
+                bump = 0.035 * perlin(x, y, end * (END_Z + depth), 0.7) * even
                 spoke = unit(np.array([x, max(y - QUAY_Y, 0)]))
                 start = frame(x, y, 0)[2] if y >= WALL_FOOT_Y else end * END_Z
                 z = start if depth == 0 else end * (END_Z + depth)
                 row.append((x - spoke[0] * bump, y - spoke[1] * bump, z))
             rows.append(row)
-        strip(tunnel, rows, "brick", lambda p: np.array([-p[0], QUAY_Y - p[1], 0]),
-              lambda p: np.asarray(weather((p[0], p[1], end * 15.0))) * depth_shade(p[2]))
-        polygon(tunnel, [(x * 1.02, y + 0.05, end * (TUNNEL_END_Z - 0.03)) for x, y in path], "darkness", toward, 1.0)
+
+        def tunnel_tint(p, e=end):
+            return np.asarray(weather((p[0], p[1], e * 15.0))) * depth_shade(p[2])
+
+        strip(tunnel, rows, "brick", lambda p: np.array([-p[0], QUAY_Y - p[1], 0]), tunnel_tint)
+        # The face of the wall around the arch, seen from the next zone: its blocks have no round edge.
+        x, y = TUNNEL_FACE_X, TUNNEL_FACE_Y
+        flat, triangles = triangulate(path + [(-x, CANAL_FOOT_Y), (-x, y), (x, y), (x, CANAL_FOOT_Y)], [], [])
+        sheet(lambda z, t=tunnel: t, [(a, b, end * TUNNEL_END_Z) for a, b in flat], triangles, "brick",
+              lambda p, t=toward: -t, tunnel_tint)
 
         # Every ring has as many bricks as the inner one, so that the joints run through.
         courses = math.pi * TUNNEL_R / COURSE
-        voussoirs(part, frame, 0, QUAY_Y, TUNNEL_R, BRICK - 0.01, 0.12, rng, depth=0.35)
+        voussoirs(part, frame, 0, QUAY_Y, TUNNEL_R, BRICK - 0.01, 0.12, rng, depth=0.35, closed=True)
         voussoirs(part, frame, 0, QUAY_Y, TUNNEL_R + BRICK, BRICK - 0.01, 0.07, rng,
                   pitch=math.pi * (TUNNEL_R + BRICK) / courses)
         block(part, lambda a, r, c: frame(a * (0.75 + 0.35 * (r - TUNNEL_R)), QUAY_Y + r, c), (-0.17, 0.17),
-              (TUNNEL_R - 0.05, TUNNEL_R + 0.62), (-0.35, 0.19), "stone", 0.02, mottled(0.8, rng))
+              (TUNNEL_R - 0.05, TUNNEL_R + 0.62), (-0.35, 0.19), "stone", 0.02, mottled(0.8, rng), closed=True)
         for side in (-1, 1):
             # Dressed stones of the jambs, long and short by turns.
             cuts = pieces(CANAL_FOOT_Y, QUAY_Y - 0.2, 0.3, 0.4, rng)
             for i, (y0, y1) in enumerate(zip(cuts, cuts[1:])):
                 block(part, lambda a, b, c, s=side: (s * a, b, end * (END_Z - c)), (TUNNEL_R - 0.03, CANAL_X + 0.05),
-                      (y0 + 0.004, y1 - 0.004), (-0.3 - 0.2 * (i % 2), 0.05), "stone", 0.012, mottled(0.8, rng))
+                      (y0 + 0.004, y1 - 0.004), (-0.3 - 0.2 * (i % 2), 0.05), "stone", 0.012, mottled(0.8, rng),
+                      closed=True)
             polygon(part, [(side * x, y, end * END_Z) for x, y in (
                 (TUNNEL_R, CANAL_FOOT_Y), (CANAL_X + 0.1, CANAL_FOOT_Y), (CANAL_X + 0.1, QUAY_Y), (TUNNEL_R, QUAY_Y))],
                 "brick", toward, 0.4)
             block(part, lambda a, b, c, s=side: (s * a, b, end * (END_Z - c)), (TUNNEL_R - 0.08, TUNNEL_R + 0.72),
-                  (QUAY_Y - 0.2, QUAY_Y + 0.06), (-0.5, 0.17), "stone", 0.018, mottled(0.8, rng))
+                  (QUAY_Y - 0.2, QUAY_Y + 0.06), (-0.5, 0.17), "stone", 0.018, mottled(0.8, rng), closed=True)
 
         ring = circle_outline(0, OCULUS_Y, OCULUS_R)
         reveal(part, frame, ring + ring[:1], -0.8, (0, OCULUS_Y))
@@ -1009,6 +1073,44 @@ def build_ends(bays, tunnels):
         for b in (-0.4, 0.4):
             reach = math.sqrt(OCULUS_R ** 2 - b ** 2)
             bar(part, frame, ((-reach, OCULUS_Y + b, -0.09), (reach, OCULUS_Y + b, -0.08)), 0.06)
+
+
+def build_doorways(bays):
+    """Doorways right through the end walls: stone sill, jambs and lintel, brick sides behind."""
+    rng = random.Random(91)
+    for door in DOORWAYS:
+        end, middle, half = door["end"], door["x"], door["width"] / 2 + DOOR_GAP
+        part, frame = bays(end * END_Z), end_wall(end)
+        foot, top = door["y"], door["y"] + door["height"] + DOOR_GAP
+
+        def through(a, b, out, face=frame, e=end):
+            """Follows the face of the wall and is even at the back, where the next zone joins."""
+            return face(a, b, out) if out > -DOOR_DEPTH else (a, b, e * (END_Z + DOOR_DEPTH))
+
+        # Boards of a landing lie on the front edge of the sill, so its top is a little lower.
+        block(part, lambda a, b, c, e=end: (a, b, e * (END_Z - c)), (middle - half - 0.05, middle + half + 0.05),
+              (foot - DOOR_SILL, foot - 0.005), (-DOOR_DEPTH, 0.08), "stone", 0.01, mottled(0.8, rng), closed=True)
+        for side in (-1, 1):
+            edge, heights = doorway_side(door)
+            reveal(part, through, [(middle + side * edge, y) for y in heights], -DOOR_DEPTH,
+                   (middle, foot + door["height"] / 2), 1.0, front=0.15)
+            # The end of the brick side, seen from the next zone where its opening is wider.
+            strip(part, [[through(middle + side * a, y, -DOOR_DEPTH) for y in heights] for a in (edge, edge + 0.15)],
+                  "brick", lambda p, e=end: np.array([0, 0, e]), 0.5)
+            cuts = pieces(foot - DOOR_SILL, top, 0.24, 0.42, rng)
+            for i, (y0, y1) in enumerate(zip(cuts, cuts[1:])):
+                block(part, lambda a, b, c, s=side: frame(middle + s * a, b, c), (half, half + DOOR_JAMBS[i % 2]),
+                      (y0 + 0.004, y1 - 0.004), (-0.32 + 0.12 * (i % 2), 0.17), "stone", 0.012, mottled(0.85, rng),
+                      closed=True)
+        reach = half + 0.32
+        block(part, through, (middle - reach, middle + reach), (top, top + DOOR_LINTEL),
+              (-DOOR_DEPTH, 0.19), "stone", 0.015, mottled(0.85, rng), closed=True)
+        # A flat arch of bricks takes the load off the lintel.
+        rise = 0.2
+        radius = (half ** 2 + rise ** 2) / (2 * rise)
+        spread_angle = math.asin(half / radius)
+        voussoirs(part, frame, middle, top + DOOR_LINTEL + rise - radius, radius, 0.24, 0.03, rng,
+                  arc=(math.pi / 2 - spread_angle, 2 * spread_angle))
 
 
 def build():
@@ -1030,6 +1132,7 @@ def build():
     build_quays(bays)
     build_canal(bays, lambda z: bed_parts[index(z)], tunnels)
     build_ends(bays, tunnels)
+    build_doorways(bays)
 
     total = 0
     for part in [shell_part, *bay_parts, *bed_parts, *tunnels.values()]:

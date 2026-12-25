@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of Phase 0, a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. There is no player, sound or enemy yet. The status of each phase is in `specification/Roadmap.md`.
+Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of two phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. There is no sound, enemy or conversation yet. The status of each phase is in `specification/Roadmap.md`.
 
 ## Documents
 
@@ -42,9 +42,11 @@ Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill
 tools/test.sh                          # all tests, without a window
 tools/test.sh water_system             # one file, tests/test_water_system.gd
 tools/test.sh water_system redirect    # the tests of that file with "redirect" in the name
-godot --path .                         # run the game
+godot --path .                         # run the game; F1-F3 switch the water, Shift+1...7 go to a zone
+godot --path . -- --probe              # the level with a free camera and no player
 tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders
 tools/build_models.sh                  # rebuild models/*.glb from tools/blender/
+tools/bake_navigation.sh               # bake level/navigation/ again; --check only tells whether it is old
 tools/capture.sh <folder> working,drought,surge   # pictures from the five viewpoints
 tools/measure.sh                       # late pictures, GPU, memory and loading of the build: two runs of 60 s
 tools/measure.sh --first-start         # the same with empty shader caches
@@ -62,5 +64,6 @@ Details are in `specification/Architecture.md` and `specification/Design.md`.
 - Modules talk through signals and never call each other directly. The signal contract in Architecture.md is the interface between them.
 - Gameplay numbers come from `data/balance.tres` and lines from `data/lines.json`; code holds no tuning literals.
 - Models are rebuilt from their Blender scripts; exported glTF is never edited by hand.
+- After a change of colliders, rungs, links or markers the navigation is baked again; a test fails if it is older than the level.
 - Every fight can be avoided, and a water change never traps the player without an exit.
 - Code stays within the frame budget in Architecture.md. Phase 0 of the Roadmap must pass before later phases start.

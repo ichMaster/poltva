@@ -29,7 +29,8 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 Zone 1 teaches movement, light and listening, and the guard footbridge tests attention.
 
 - Myroslava follows the sound of the bell, which grows louder as she approaches, so the player learns to move toward sound.
-- The water marks on the tunnel wall hold the answer to the guard's question, so a player who looked around passes.
+- The water marks on the tunnel wall hold the answer to the guard's question, so a player who looked around passes. They are in a shaft at the side of the tunnel, and today's mark is orange *(proposed)*.
+- The light in the tunnel is weak and grey-blue, so the guard's lantern is the first yellow light *(proposed)*.
 - A wrong answer does not end the game: the guard sends Myroslava back to look at the wall *(proposed)*.
 - The tunnel is dark enough that the lamp is needed. The key hint for the lamp appears once, after a few seconds in darkness *(proposed)*.
 - The lamp starts with a partial charge, so it runs low in the tunnel and the player learns to crank it before the first danger *(proposed)*.
@@ -63,10 +64,15 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 
 All keys can be remapped in the settings.
 
+- A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held *(proposed)*.
+- She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs *(proposed)*.
+- The game takes the mouse when it starts. Until there is a pause menu, Esc gives it back and a click takes it again *(proposed)*.
+- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, H for the text about them *(proposed)*.
+
 ## Interaction and conversation *(proposed)*
 
 - E talks, trades, picks up and works the gates; at a gate it uses the wrench without a separate step.
-- A short prompt appears next to an object within reach.
+- A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears *(proposed)*.
 - Conversations play in the world without pausing the game, and the player can walk away.
 - Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or closing the gates.
 
