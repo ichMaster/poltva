@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://level/bell.tscn" id="bell"]
 [ext_resource type="PackedScene" path="res://actors/enemies.tscn" id="enemies"]
 [ext_resource type="PackedScene" path="res://actors/characters/characters.tscn" id="characters"]
+[ext_resource type="PackedScene" path="res://level/story/story.tscn" id="story"]
+[ext_resource type="PackedScene" path="res://level/ending/ending.tscn" id="ending"]
 
 [node name="DryFord" type="Node3D"]
 
@@ -59,3 +61,7 @@
 [node name="Enemies" parent="." instance=ExtResource("enemies")]
 
 [node name="Characters" parent="." instance=ExtResource("characters")]
+
+[node name="Story" parent="." instance=ExtResource("story")]
+
+[node name="Ending" parent="." instance=ExtResource("ending")]

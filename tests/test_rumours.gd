@@ -1,6 +1,8 @@
 extends GutTest
-## Proves criterion 3.6: there are 20 rumours, each can be heard, and none is told when its
-## conditions are not met. Also who tells one, when, in which order, and what ends it early.
+## Proves criterion 3.6: there are 20 rumours and two more for each choice, each can be heard, and
+## none is told when its conditions are not met. Also who tells one, when, in which order, and what
+## ends it early, and that how her choice has ended goes before everything else (part of criterion
+## 4.3).
 ##
 ## The rumours, the water, the facts and the VoicePlayer are real. A director with a few people
 ## who stand still takes the place of the crowd.
@@ -94,20 +96,28 @@ func after_each() -> void:
 # The rumours and their conditions
 
 
-func test_there_are_exactly_20_and_each_voice_has_some() -> void:
-	assert_eq(Lines.get_rumours().size(), 20)
+## The two of each choice come on top, from different people.
+func test_there_are_exactly_24_and_each_voice_has_some() -> void:
+	assert_eq(Lines.get_rumours().size(), 24)
 	for voice: StringName in VOICES:
-		var own: Array[Lines.Line] = Lines.get_rumours().filter(func(line: Lines.Line) -> bool: return line.speaker == voice)
-		assert_gt(own.size(), 0, "%s has rumours" % voice)
+		var own: Array[Lines.Line] = Lines.get_rumours().filter(func(line: Lines.Line) -> bool:
+				return line.speaker == voice and not _is_about_outcome(line))
+		assert_eq(own.size(), 5, "%s has rumours" % voice)
+	for choice: StringName in QuestState.CHOICE_FACTS:
+		var news: Array[StringName] = _news_of(choice)
+		assert_eq(news.size(), 2, "about the %s" % choice)
+		assert_ne(Lines.find(news[0]).speaker, Lines.find(news[1]).speaker)
 
 
 ## The facts are those that the characters teach her when she talks to everybody in every water
-## state, under the conditions of data/talks.json.
+## state, under the conditions of data/talks.json, and what she does in the end.
 func test_each_can_be_heard_in_the_game() -> void:
 	_add_one_of_each_voice()
 	var heard: Array[StringName] = []
-	for has_talked: bool in [false, true]:
-		if has_talked:
+	for step: StringName in [&"", &"talks", QuestState.SILENCE, QuestState.TRUTH]:
+		if step in QuestState.CHOICE_FACTS:
+			_choose(step)
+		if step != &"":
 			_talk_to_everybody()
 		for water: WaterSystem.State in WATERS:
 			WaterSystem.set_state_immediately(water)
@@ -117,23 +127,28 @@ func test_each_can_be_heard_in_the_game() -> void:
 					heard.append(id)
 	for line: Lines.Line in Lines.get_rumours():
 		assert_true(line.id in heard, "%s was told" % line.id)
-		for fact: StringName in line.requires:
-			assert_true(QuestState.knows(fact), "%s: somebody teaches %s" % [line.id, fact])
 
 
 ## Somebody with this voice alone, so it must be this person who tells all of them.
 func test_each_voice_tells_all_of_its_rumours(voice: StringName = use_parameters(VOICES)) -> void:
 	_add_person(voice, Vector3(0.0, 0.0, -2.0))
-	_talk_to_everybody()
 	var heard: Array[StringName] = []
-	for water: WaterSystem.State in WATERS:
-		WaterSystem.set_state_immediately(water)
-		for index: int in 20:
-			var id: StringName = _hear_next()
-			if id == &"":
-				break
-			assert_false(id in heard, "%s is told once, because those of the others are left" % id)
-			heard.append(id)
+	for choice: StringName in [&"", QuestState.TRUTH, QuestState.SILENCE]:
+		if choice != &"":
+			_choose(choice)
+			# News of somebody else would keep this person waiting.
+			for line: Lines.Line in Lines.get_rumours():
+				if line.speaker != voice:
+					QuestState.hear(line.id)
+		_talk_to_everybody()
+		for water: WaterSystem.State in WATERS:
+			WaterSystem.set_state_immediately(water)
+			for index: int in 20:
+				var id: StringName = _hear_next()
+				if id == &"":
+					break
+				assert_false(id in heard, "%s is told once, because those of the others are left" % id)
+				heard.append(id)
 	heard.sort()
 	var own: Array[StringName] = []
 	for line: Lines.Line in Lines.get_rumours():
@@ -143,29 +158,34 @@ func test_each_voice_tells_all_of_its_rumours(voice: StringName = use_parameters
 	assert_eq(heard, own)
 
 
-## Three water states with all sets of the facts that count. In each of them two rounds are
-## told: all that fit, and no other.
+## Three water states with all sets of the facts that count, before the choice and after each of the
+## two. In each case two rounds are told: all that fit, and no other.
 func test_none_is_told_whose_conditions_are_not_met() -> void:
 	var facts: Array[StringName] = _facts_of_rumours()
-	assert_eq(facts.size(), 7, "facts that count")
+	assert_eq(facts.size(), 7, "facts that count, besides those of the choice")
 	var wrong: Array[String] = []
 	var combinations: int = 0
-	for water: WaterSystem.State in WATERS:
-		for bits: int in 1 << facts.size():
-			var known: Array[StringName] = []
-			for index: int in facts.size():
-				if bits & (1 << index):
-					known.append(facts[index])
-			var fitting: Array[StringName] = _fitting(water, known)
-			var heard: Array[StringName] = _hear_two_rounds(water, known, fitting.size())
-			var first: Array[StringName] = heard.slice(0, fitting.size())
-			var second: Array[StringName] = heard.slice(fitting.size())
-			first.sort()
-			second.sort()
-			if first != fitting or second != fitting:
-				wrong.append("%s %s: %s" % [Lines.name_of(water), known, heard])
-			combinations += 1
-	assert_eq(combinations, 384)
+	for choice: StringName in [&"", QuestState.TRUTH, QuestState.SILENCE]:
+		for water: WaterSystem.State in WATERS:
+			for bits: int in 1 << facts.size():
+				var known: Array[StringName] = []
+				for index: int in facts.size():
+					if bits & (1 << index):
+						known.append(facts[index])
+				if choice != &"":
+					known.append(QuestState.CHOICE_FACTS[choice])
+				if choice == QuestState.TRUTH:
+					known.append(LowestTier.LOST_FACT)
+				var fitting: Array[StringName] = _fitting(water, known)
+				var heard: Array[StringName] = _hear_two_rounds(water, known, fitting.size(), choice)
+				var first: Array[StringName] = heard.slice(0, fitting.size())
+				var second: Array[StringName] = heard.slice(fitting.size())
+				first.sort()
+				second.sort()
+				if first != fitting or second != fitting:
+					wrong.append("%s %s %s: %s" % [choice, Lines.name_of(water), known, heard])
+				combinations += 1
+	assert_eq(combinations, 1152)
 	assert_eq(wrong, [] as Array[String], "told in the first and the second round")
 
 
@@ -253,6 +273,80 @@ func test_the_seed_makes_a_run_repeatable() -> void:
 		runs.append(run)
 	assert_eq(runs[0], runs[1])
 	assert_ne(runs[0], runs[2])
+
+
+# How it has ended
+
+
+## Before anything else that fits, though nothing at all was told yet, and one after another. The
+## outcome of the other choice is never told.
+func test_news_of_the_outcome_goes_first(choice: StringName = use_parameters([QuestState.TRUTH, QuestState.SILENCE])) -> void:
+	_add_one_of_each_voice()
+	assert_false(_is_about_outcome(Lines.find(_hear_next())), "nothing has happened yet")
+	_choose(choice)
+	_talk_to_everybody()
+	var news: Array[StringName] = _news_of(choice)
+	var first: Array[StringName] = [_hear_next(), _hear_next()]
+	assert_ne(first[0], first[1])
+	for id: StringName in first:
+		assert_true(id in news, "%s is about the outcome" % id)
+	var later: Array[StringName] = []
+	for index: int in 40:
+		later.append(_hear_next())
+	assert_false(later[0] in news, "then the others have their turn")
+	assert_gt(later.count(news[0]), 0, "it comes again in the next round")
+	for id: StringName in later:
+		assert_true(id in news or not _is_about_outcome(Lines.find(id)), "%s has not happened" % id)
+
+
+## She can be back before the surge has taken the tier. Until then people speak of other things.
+func test_there_is_no_news_of_the_truth_before_the_tier_is_lost() -> void:
+	_add_one_of_each_voice()
+	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
+	QuestState.begin_stage(5)
+	assert_true(QuestState.choose(QuestState.TRUTH))
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	for index: int in 20:
+		var id: StringName = _hear_next()
+		assert_ne(id, &"")
+		assert_false(_is_about_outcome(Lines.find(id)), "%s has not happened" % id)
+	QuestState.learn(LowestTier.LOST_FACT)
+	assert_true(_hear_next() in _news_of(QuestState.TRUTH))
+
+
+## Somebody who has no news keeps silent as long as she has not heard all of it, so that it is not
+## put off by a pause. Whoever has news and comes near speaks at once.
+func test_nobody_tells_anything_else_before_the_news() -> void:
+	_choose(QuestState.TRUTH)
+	_add_person(&"resident_4", Vector3(1.0, 0.0, 0.0))
+	assert_eq(_hear_next(LONG_S), &"")
+	for voice: StringName in [&"resident_1", &"resident_3"] as Array[StringName]:
+		var with_news: Resident = _add_person(voice, Vector3(-3.0, 0.0, 0.0))
+		var id: StringName = _hear_next()
+		assert_true(id in _news_of(QuestState.TRUTH), "%s" % id)
+		assert_eq(Lines.find(id).speaker, voice)
+		with_news.is_hidden = true
+	assert_eq(Lines.find(_hear_next()).speaker, &"resident_4", "she has heard all of it")
+
+
+## The rules for every rumour hold for the news too: not while the bell rings, and a pause after it.
+func test_news_keeps_the_pauses() -> void:
+	_choose(QuestState.TRUTH)
+	_add_one_of_each_voice()
+	_clock.speed_up()
+	await _wait(LONG_S)
+	assert_eq(_begun.size(), 1)
+	assert_true(await _until(func() -> bool: return _begun.size() == 2, LONG_S))
+	assert_between((_begun_at[1] - _ended_at[0]) * TICK_S, BALANCE.rumour_shortest_pause_s - 2.0 * TICK_S,
+			BALANCE.rumour_longest_pause_s + SOON_S)
+
+
+## A saved game remembers what she has heard. The people who tell it are new ones.
+func test_news_that_was_heard_before_the_game_was_loaded_waits_like_the_others() -> void:
+	_choose(QuestState.SILENCE)
+	_news_of(QuestState.SILENCE).map(QuestState.hear)
+	_add_person(&"resident_1", Vector3(1.0, 0.0, 0.0))
+	assert_eq(Lines.find(_hear_next()).speaker, &"resident_1")
 
 
 # Who speaks
@@ -628,9 +722,11 @@ func _who_speaks_first() -> Resident:
 	return _find_speaker()
 
 
-func _hear_two_rounds(water: WaterSystem.State, known: Array[StringName], size: int) -> Array[StringName]:
-	WaterSystem.set_state_immediately(water)
+func _hear_two_rounds(water: WaterSystem.State, known: Array[StringName], size: int, choice: StringName = &"") -> Array[StringName]:
 	QuestState.start_level(Transform3D.IDENTITY)
+	if choice != &"":
+		_choose(choice)
+	WaterSystem.set_state_immediately(water)
 	known.map(QuestState.learn)
 	_add_rumours()
 	_add_one_of_each_voice()
@@ -645,20 +741,44 @@ func _fitting(water: WaterSystem.State, known: Array[StringName]) -> Array[Strin
 	var found: Array[StringName] = []
 	for entry: Dictionary in _entries:
 		var requires: Array = entry["requires"]
+		var unless: Array = entry.get("unless", [])
 		if entry["water"] in ["any", ["drought", "working", "surge"][water]] \
-				and requires.all(func(fact: String) -> bool: return StringName(fact) in known):
+				and requires.all(func(fact: String) -> bool: return StringName(fact) in known) \
+				and not unless.any(func(fact: String) -> bool: return StringName(fact) in known):
 			found.append(StringName(entry["id"] as String))
 	found.sort()
 	return found
 
 
+## Without those of the choice, which she learns only by choosing, and what follows from it.
 func _facts_of_rumours() -> Array[StringName]:
 	var facts: Array[StringName] = []
 	for line: Lines.Line in Lines.get_rumours():
-		for fact: StringName in line.requires:
-			if not fact in facts:
+		for fact: StringName in line.requires + line.unless:
+			if not fact in facts and not fact in QuestState.CHOICE_FACTS.values() and fact != LowestTier.LOST_FACT:
 				facts.append(fact)
 	return facts
+
+
+func _is_about_outcome(line: Lines.Line) -> bool:
+	return line.requires.any(func(fact: StringName) -> bool: return fact in QuestState.CHOICE_FACTS.values())
+
+
+## The dam has cracked, she has made her choice, and the surge stands. After the truth it has taken
+## the lowest tier.
+func _choose(choice: StringName) -> void:
+	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
+	QuestState.start_level(Transform3D.IDENTITY)
+	QuestState.begin_stage(5)
+	assert_true(QuestState.choose(choice))
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	if choice == QuestState.TRUTH:
+		QuestState.learn(LowestTier.LOST_FACT)
+
+
+## The rumours about the outcome of a choice.
+func _news_of(choice: StringName) -> Array[StringName]:
+	return _ids(Lines.get_rumours().filter(func(line: Lines.Line) -> bool: return QuestState.CHOICE_FACTS[choice] in line.requires))
 
 
 func _has_conditions(id: StringName) -> bool:

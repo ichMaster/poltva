@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://level/blocks/rungs.gd" id="rungs"]
 [ext_resource type="PackedScene" path="res://level/gate_control.tscn" id="control"]
+[ext_resource type="PackedScene" path="res://level/dam.tscn" id="dam"]
+[ext_resource type="PackedScene" path="res://level/bell_pull.tscn" id="pull"]
+[ext_resource type="PackedScene" path="res://level/gangway.tscn" id="gangway"]
 
 [node name="SluiceHall" type="Node3D"]
 script = ExtResource("zone")
@@ -125,10 +128,22 @@ script = ExtResource("block")
 size = Vector3(20, 0.5, 12.49)
 kind = 1
 
-[node name="WallBehindGates" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.15, -97)
+[node name="WallBehindGatesNear" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.15, -93.42)
 script = ExtResource("block")
-size = Vector3(0.4, 3.7, 9)
+size = Vector3(0.4, 3.7, 1.84)
+kind = 1
+
+[node name="WallBehindGates" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.15, -98.43)
+script = ExtResource("block")
+size = Vector3(0.4, 3.7, 6.14)
+kind = 1
+
+[node name="WallBelowGangway" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1.55, -94.85)
+script = ExtResource("block")
+size = Vector3(0.4, 2.5, 1.02)
 kind = 1
 
 [node name="Props" type="Node3D" parent="."]
@@ -228,23 +243,37 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 3, -91.5)
 state = 1
 prompt = "Встановити робочий рівень"
 leaf = NodePath("../../Gates/LeafWorking")
+shuts_at_s = 1.27
 
 [node name="ControlSurge" parent="Props/Controls" node_paths=PackedStringArray("leaf") instance=ExtResource("control")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 3, -93)
 state = 2
 prompt = "Підняти воду"
 leaf = NodePath("../../Gates/LeafSurge")
+shuts_at_s = 1.88
+
+[node name="RailTopNear" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 4.04, -91.67)
+script = ExtResource("block")
+size = Vector3(0.08, 0.08, 5.34)
+kind = 4
 
 [node name="RailTop" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 4.04, -95.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 4.04, -98.43)
 script = ExtResource("block")
-size = Vector3(0.08, 0.08, 12.5)
+size = Vector3(0.08, 0.08, 6.14)
+kind = 4
+
+[node name="RailMiddleNear" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 3.54, -91.67)
+script = ExtResource("block")
+size = Vector3(0.08, 0.08, 5.34)
 kind = 4
 
 [node name="RailMiddle" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 3.54, -95.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 3.54, -98.43)
 script = ExtResource("block")
-size = Vector3(0.08, 0.08, 12.5)
+size = Vector3(0.08, 0.08, 6.14)
 kind = 4
 
 [node name="RailPost" type="StaticBody3D" parent="Props"]
@@ -253,42 +282,19 @@ script = ExtResource("block")
 size = Vector3(0.08, 1, 0.08)
 kind = 4
 
-[node name="Dam" type="Node3D" parent="Props"]
-
-[node name="Stone1" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, -1.25, -100.6)
+[node name="RailPostGapNear" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 3.5, -94.3)
 script = ExtResource("block")
-size = Vector3(2.3, 2.7, 1.8)
+size = Vector3(0.08, 1, 0.08)
+kind = 4
 
-[node name="Stone2" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.45, -100.8)
+[node name="RailPostGapFar" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.04, 3.5, -95.4)
 script = ExtResource("block")
-size = Vector3(1.8, 2.3, 1.4)
+size = Vector3(0.08, 1, 0.08)
+kind = 4
 
-[node name="Stone3" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, -1.2, -100.65)
-script = ExtResource("block")
-size = Vector3(1.9, 2.8, 1.7)
-
-[node name="Stone4" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.2, -100.85)
-script = ExtResource("block")
-size = Vector3(3.2, 2.2, 1.3)
-
-[node name="Stone5" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.85, -100.75)
-script = ExtResource("block")
-size = Vector3(2.8, 2.3, 1.5)
-
-[node name="Stone6" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 3.3, -100.95)
-script = ExtResource("block")
-size = Vector3(1.9, 2, 1.1)
-
-[node name="Stone7" type="StaticBody3D" parent="Props/Dam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 3.3, -100.9)
-script = ExtResource("block")
-size = Vector3(4.1, 2.6, 1.2)
+[node name="Dam" parent="Props" instance=ExtResource("dam")]
 
 [node name="Hideout" type="Node3D" parent="Props"]
 
@@ -358,19 +364,12 @@ script = ExtResource("block")
 size = Vector3(0.2, 2.5, 0.2)
 kind = 3
 
-[node name="BellCable" type="Node3D" parent="Props"]
-
-[node name="Cable" type="StaticBody3D" parent="Props/BellCable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 6.225, -84)
-script = ExtResource("block")
-size = Vector3(0.06, 3.55, 0.06)
-kind = 5
-
-[node name="PullHandle" type="StaticBody3D" parent="Props/BellCable"]
+[node name="BellPull" parent="Props" instance=ExtResource("pull")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 4.4, -84)
-script = ExtResource("block")
-size = Vector3(0.1, 0.1, 0.4)
-kind = 3
+
+[node name="Gangway" parent="Props" node_paths=PackedStringArray("rungs") instance=ExtResource("gangway")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -94.85)
+rungs = NodePath("../../Connections/RungsBehindGates")
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -426,6 +425,12 @@ height = 4.45
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, -1.45, -80)
 script = ExtResource("rungs")
 height = 1.75
+
+[node name="RungsBehindGates" type="Area3D" parent="Connections"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, -2.6, -94.85)
+script = ExtResource("rungs")
+height = 5.6
+closed_in = 3
 
 [node name="RungsLoft" type="Area3D" parent="Connections"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.3, 0.3, -93.7)
@@ -495,3 +500,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.45, -75.5)
 
 [node name="ExitTo7" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.6, -65.5)
+
+[connection signal="cable_torn" from="Props/Gangway" to="Props/BellPull" method="tear"]

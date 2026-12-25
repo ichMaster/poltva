@@ -68,14 +68,14 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Unfold the map | M |
 | Choose an answer | 1, 2, 3 |
 
-All keys can be remapped in the settings.
+All keys can be remapped in the settings. A key that is taken already swaps places with the new one. Esc, F1 to F4 and the mouse wheel cannot be chosen *(proposed)*.
 
 - A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held *(proposed)*.
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs *(proposed)*.
 - With a wet harpoon gun in her hands and nothing within reach that E would use, it wipes it dry with an oiled rag, if she has one *(proposed)*.
 - The map covers the lower two thirds of the view while the game goes on. M or drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded *(proposed)*.
-- The game takes the mouse when it starts. Until there is a pause menu, Esc gives it back and a click takes it again *(proposed)*.
-- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, H for the text about all this *(proposed)*.
+- Esc opens the pause menu. It also opens when the window loses the focus *(proposed)*. The game holds the mouse while it is played and gives it back in every menu.
+- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, F4 for the crack of the dam, H for the text about all this *(proposed)*.
 
 ## Interaction and conversation *(proposed)*
 
@@ -121,25 +121,25 @@ All keys can be remapped in the settings.
 
 - The player rings the bell to tell the truth, or silently closes the gates. There is time for only one.
 - Before the dam cracks, Ostap says plainly that one excludes the other and what each will cost, so the player chooses knowingly *(proposed)*.
+- No clock counts the 40 seconds. Ostap shouts twice how little time is left and where the handle and the wheels are, and at every new try he says first what it is about *(proposed)*.
 - Both are physical actions with no confirmation dialog *(proposed)*.
-- The consequences of the choice are visible in the hall.
+- The consequences of the choice are visible in the hall. Every named character there can be asked how it ended *(proposed)*.
 - The final shot shows the wall with the children's marks and a new water line on it.
+- The final shot takes about half a minute. E or Esc held for a second goes on to the credits *(proposed)*.
 - Credits follow the final shot, then the main menu *(proposed)*.
 
 ## Menus and settings
 
-The specification fixes two settings: every key can be remapped, and subtitles can be turned off. The rest is *(proposed)*:
-
-- **Main menu:** Continue, New game, Settings, Quit.
+- **Main menu:** Continue, New game, Settings, Credits *(proposed)*, Quit. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost *(proposed)*.
 - **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu.
 - **Controls:** key remapping, mouse sensitivity, invert Y, hold or toggle for run and crouch.
 - **Audio:** master, voice and effects volume.
-- **Subtitles:** on or off, sound captions, text size.
+- **Subtitles:** on or off, text size 100, 125 or 150 %. A line that no longer fits in two rows comes in parts *(proposed)*. Sound captions follow in Phase 5.
 - **Display:** fullscreen or windowed, brightness, head bob on or off.
+
+This version is played with keyboard and mouse only, without a gamepad. Myroslava keeps no journal: whoever has forgotten something can ask people again.
 
 ## Open questions
 
 1. Language of the interface and subtitles: Ukrainian only, or Ukrainian voice with English subtitles as well. Phase 3 has Ukrainian only *(proposed)*.
-2. Gamepad support.
-3. Whether Myroslava keeps a journal of what she has learned, and which key opens it.
-4. Music: the specification names none. Is the soundtrack only ambient sound and voices?
+2. Music: the specification names none. Is the soundtrack only ambient sound and voices?

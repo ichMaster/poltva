@@ -5,7 +5,10 @@ extends Node
 ## goes too far away, draws a weapon or fails. Then she knows only what came with the lines that
 ## were over.
 ##
-## Counts no time of its own: VoicePlayer says when a line is over.
+## A talk can lead to another one. Then that one goes on by itself after a short breath, if it is
+## true by then, under the same rules.
+##
+## Counts no time of its own but that breath: VoicePlayer says when a line is over.
 
 ## She has chosen an answer. Its line and the talk that follows go on right away.
 signal answer_given(answer: Talks.Answer)
@@ -14,6 +17,9 @@ signal ended
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const MYROSLAVA: StringName = &"myroslava"
+## Between the end of a talk and the one to which it leads. Shorter than the pause after which a
+## resident could begin a rumour.
+const BREATH_S: float = 0.8
 
 var _talk: Talks.Talk
 var _her: Node3D
@@ -21,6 +27,9 @@ var _her: Node3D
 var _left: Array[StringName] = []
 var _sounds: StringName = &""
 var _is_asking: bool = false
+## The talk that goes on after the breath, and how much of the breath is left.
+var _next: Talks.Talk
+var _breath_left_s: float = 0.0
 ## What is said now is meant for somebody with a weapon in the hands.
 var _bears_weapon: bool = false
 
@@ -35,13 +44,13 @@ func _ready() -> void:
 		func(_stage: int, _place: Transform3D) -> void: break_off())
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var started: int = Time.get_ticks_usec()
-	_go_on()
+	_go_on(delta)
 	Character.add_used_usec(started)
 
 
-func _go_on() -> void:
+func _go_on(delta: float) -> void:
 	if _talk == null:
 		return
 	var target: Target = Target.find_player(get_tree())
@@ -50,6 +59,8 @@ func _go_on() -> void:
 	elif _is_asking:
 		if not VoicePlayer.is_asking():
 			break_off()
+	elif _next != null:
+		_breathe(delta)
 	elif _left.is_empty():
 		_come_to_the_end()
 	elif not VoicePlayer.is_talking():
@@ -81,8 +92,11 @@ func say(line: StringName, her: Node3D, bears_weapon: bool = false) -> void:
 func break_off() -> void:
 	if _talk == null:
 		return
+	# In the breath between two talks it is somebody else who speaks, if anybody does.
+	var is_own_line: bool = _next == null
 	_forget()
-	VoicePlayer.break_off()
+	if is_own_line:
+		VoicePlayer.break_off()
 	ended.emit()
 
 
@@ -116,15 +130,41 @@ func _come_to_the_end() -> void:
 	_learn_with(talk.lines[-1])
 	for fact: StringName in talk.teaches:
 		QuestState.learn(fact)
+	if _talk != talk:
+		# What she has learned has ended it.
+		return
 	if talk.answers.is_empty():
-		_forget()
-		ended.emit()
+		_next = Talks.find(talk.leads_to)
+		_breath_left_s = BREATH_S
+		if _next == null or not Talks.is_true_now(_next):
+			_end()
 		return
 	_is_asking = true
 	var options: PackedStringArray = []
 	for answer: Talks.Answer in talk.answers:
 		options.append(answer.text)
 	VoicePlayer.ask(options)
+
+
+## Goes on with the talk to which the last one leads. If somebody else speaks, that comes first.
+func _breathe(delta: float) -> void:
+	if VoicePlayer.is_talking() or VoicePlayer.is_asking():
+		return
+	_breath_left_s -= delta
+	if _breath_left_s > 0.0:
+		return
+	var next: Talks.Talk = _next
+	_next = null
+	if Talks.is_true_now(next):
+		_talk = next
+		_play(next.lines)
+	else:
+		_end()
+
+
+func _end() -> void:
+	_forget()
+	ended.emit()
 
 
 func _learn_with(line: StringName) -> void:
@@ -134,6 +174,7 @@ func _learn_with(line: StringName) -> void:
 
 func _forget() -> void:
 	_talk = null
+	_next = null
 	_bears_weapon = false
 	_left.clear()
 	_sounds = &""

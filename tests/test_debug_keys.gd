@@ -23,8 +23,11 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_clock.restore()
+	VoicePlayer.break_off()
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 	WaterSystem.set_physics_process(true)
+	Settings.reset()
+	QuestState.start_level(Transform3D.IDENTITY)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -64,6 +67,16 @@ func test_the_text_shows_state_height_and_the_time_left() -> void:
 	assert_eq(_text(), "Вода: +1,25 м, перехід до стану «приплив», ще 20 с")
 	_press(KEY_F1, true)
 	assert_eq(_text(), "Вода: −1,50 м, посуха")
+
+
+func test_the_text_shows_the_stage_and_the_time_in_the_level() -> void:
+	QuestState._played_s = 0.0
+	_keys._process(_keys.status_interval_s)
+	assert_eq(_progress(), "Етап 1, у рівні 0:00")
+	QuestState._played_s = 754.9
+	QuestState.begin_stage(3)
+	_keys._process(_keys.status_interval_s)
+	assert_eq(_progress(), "Етап 3, у рівні 12:34")
 
 
 func test_h_hides_the_text_and_the_keys_go_on_working() -> void:
@@ -173,7 +186,7 @@ func test_a_failure_after_every_zone_key_leaves_her_above_the_water() -> void:
 
 ## The keys must not set a stage so late that a checkpoint on the way ahead does not count.
 func test_after_every_zone_key_the_next_checkpoint_counts() -> void:
-	const NEXT: Dictionary[int, int] = {1: 2, 2: 2, 3: 4, 4: 4, 5: 5, 6: 5}
+	const NEXT: Dictionary[int, int] = {1: 2, 2: 2, 3: 4, 4: 4}
 	var player: Player = _open_game()
 	_press(KEY_F1, true)
 	for number: int in NEXT:
@@ -185,6 +198,68 @@ func test_after_every_zone_key_the_next_checkpoint_counts() -> void:
 				player.place_at((node as Checkpoint).get_place().origin)
 		await _ticks(3)
 		assert_eq(QuestState.get_stage(), NEXT[number], "zone %d" % number)
+
+
+## Nobody has to go back and talk to Teofila, Hnat or the guard before the story goes on.
+func test_the_story_goes_on_after_every_zone_key() -> void:
+	const FROM_THE_STATION: Array[StringName] = [
+		&"bell_was_seen_ringing", &"bell_rings_by_itself", &"hnat_pays_for_the_answer"]
+	const STAGE_OF: Dictionary[int, int] = {1: 1, 2: 1, 3: 2, 4: 2, 5: 4, 6: 4, 7: 4}
+	_open_game()
+	_press(KEY_F1, true)
+	for number: int in STAGE_OF:
+		QuestState.start_level(Transform3D.IDENTITY)
+		_press((KEY_0 + number) as Key, true)
+		var title: String = "zone %d" % number
+		assert_eq(QuestState.get_stage(), STAGE_OF[number], title)
+		assert_eq(QuestState.knows(&"water_mark_answered"), number > 2, title)
+		assert_eq(FROM_THE_STATION.all(QuestState.knows), number > 4, title)
+		assert_false(QuestState.knows(&"dam_will_break"), title + ": Ostap still has to tell her")
+	# In the sluice hall the rest of the story needs only his word.
+	WaterSystem.set_physics_process(true)
+	_press(KEY_6, true)
+	QuestState.learn(&"dam_will_break")
+	_clock.speed_up()
+	await _ticks(roundi((WaterSystem.BALANCE.dam_cracks_after_s + 1.0) * 60.0))
+	_clock.restore()
+	assert_eq(QuestState.get_stage(), 5)
+
+
+## Whoever looks at what the choice has changed goes from zone to zone in the last stage.
+func test_after_the_choice_the_zone_keys_keep_the_last_stage() -> void:
+	_open_game()
+	_press(KEY_F4)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	for number: int in range(1, 8):
+		_press((KEY_0 + number) as Key, true)
+		assert_eq(QuestState.get_stage(), 5, "zone %d" % number)
+		assert_eq(QuestState.get_choice(), QuestState.SILENCE)
+
+
+func test_f4_begins_the_great_surge_from_every_stage_and_again() -> void:
+	var player: Player = _open_game()
+	watch_signals(QuestState)
+	for zone: Key in [KEY_1, KEY_4, KEY_6]:
+		_press(zone, true)
+		_press(KEY_F4)
+		_assert_stage_5_begins(player, "from zone %s" % OS.get_keycode_string(zone))
+	WaterSystem.advance(10.0)
+	player.place_at(Vector3(5.0, 5.6, 0.0))
+	_press(KEY_F4)
+	_assert_stage_5_begins(player, "in the middle of it")
+	assert_true(QuestState.knows(&"dam_will_break"))
+	assert_true(QuestState.knows(&"ostap_is_known"), "his name is in the subtitles")
+
+
+func test_f4_does_not_take_the_choice_back() -> void:
+	var player: Player = _open_game()
+	_press(KEY_F4)
+	assert_true(QuestState.choose(QuestState.TRUTH))
+	player.place_at(Vector3(5.0, 5.6, 0.0))
+	_press(KEY_F4)
+	assert_eq(QuestState.get_choice(), QuestState.TRUTH)
+	assert_false(QuestState.can_choose())
+	assert_eq(Zone.number_at(get_tree(), player.global_position), 6)
 
 
 func test_b_rings_the_bell_in_every_state_and_while_she_runs() -> void:
@@ -201,7 +276,7 @@ func test_b_rings_the_bell_in_every_state_and_while_she_runs() -> void:
 
 func test_the_text_names_every_key() -> void:
 	var help: String = (_keys.get_node("Panel/Rows/Help") as Label).text
-	for key: String in ["F1", "F2", "F3", "Shift + 1 … 7", "B –", "H –"]:
+	for key: String in ["F1", "F2", "F3", "F4 –", "Shift + 1 … 7", "B –", "H –"]:
 		assert_string_contains(help, key)
 
 
@@ -213,7 +288,7 @@ func test_other_keys_do_nothing() -> void:
 	_press(KEY_5)
 	_press(KEY_9, true)
 	_press(KEY_7, true)
-	_press(KEY_F4)
+	_press(KEY_F5)
 	_press(KEY_V)
 	var echo: InputEventKey = _event(KEY_F3, false)
 	echo.echo = true
@@ -228,8 +303,78 @@ func test_other_keys_do_nothing() -> void:
 	assert_true(_keys.visible)
 
 
+## Otherwise she would ring the bell whenever she switches her lamp on.
+func test_a_key_that_the_player_has_given_to_an_action_is_no_debug_key() -> void:
+	var player: Player = _add_player()
+	var entries: Dictionary[int, Vector3] = {1: Vector3(0.0, 3.1, 95.0), 2: Vector3(0.0, 0.3, 38.0), 5: Vector3(0.0, -1.45, -27.8)}
+	for number: int in entries:
+		_add_zone(number, entries[number] + Vector3(0.0, -0.1, -10.0), {"Entry": entries[number]})
+	watch_signals(QuestState)
+	Settings.set_key(&"lamp", _event(KEY_B, false))
+	Settings.set_key(&"map", _event(KEY_H, false))
+	Settings.set_key(&"crouch", _event(KEY_5, false))
+	Settings.set_key(&"interact", _event(KEY_2, false))
+	# The settings menu does not offer these.
+	for key: Key in [KEY_F1, KEY_F4]:
+		InputMap.action_add_event(&"strike", _event(key, false))
+	var before: Vector3 = player.global_position
+	for key: Key in [KEY_B, KEY_H, KEY_F1, KEY_F4]:
+		_press(key)
+	for key: Key in [KEY_5, KEY_2, KEY_F1]:
+		_press(key, true)
+	assert_signal_not_emitted(QuestState, "bell_rang")
+	assert_signal_not_emitted(QuestState, "checkpoint_restored")
+	assert_true(_keys.visible)
+	assert_eq(player.global_position, before)
+	assert_eq(WaterSystem.get_state(), WaterSystem.State.WORKING)
+	_press(KEY_1, true)
+	assert_almost_eq(player.global_position, entries[1], Vector3.ONE * 0.01, "1 is still the answer of the project")
+	_press(KEY_F3)
+	assert_eq(WaterSystem.get_state(), WaterSystem.State.SURGE, "the other keys work")
+	Settings.reset()
+	_press(KEY_2, true)
+	assert_almost_eq(player.global_position, entries[2], Vector3.ONE * 0.01, "with the usual keys again")
+	_press(KEY_B)
+	assert_signal_emit_count(QuestState, "bell_rang", 1)
+
+
+func test_after_the_end_of_the_level_the_text_is_gone_and_no_key_works() -> void:
+	var player: Player = _add_player()
+	_add_zone(4, Vector3(2.7, 5.5, 26.5), {"Entry": Vector3(2.7, 5.6, 24.2)})
+	QuestState.begin_stage(5)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	assert_true(_keys.visible, "not before the end")
+	var state: WaterSystem.State = WaterSystem.get_state()
+	var before: Vector3 = player.global_position
+	QuestState.end_level()
+	assert_false(_keys.visible)
+	watch_signals(QuestState)
+	for key: Key in [KEY_H, KEY_F1, KEY_F4, KEY_B]:
+		_press(key)
+		assert_false(_keys.visible)
+	_press(KEY_4, true)
+	assert_eq(WaterSystem.get_state(), state)
+	assert_eq(player.global_position, before)
+	assert_signal_not_emitted(QuestState, "bell_rang")
+	assert_signal_not_emitted(QuestState, "checkpoint_restored")
+
+
 func _text() -> String:
 	return (_keys.get_node("%Status") as Label).text
+
+
+func _progress() -> String:
+	return (_keys.get_node("%Progress") as Label).text
+
+
+func _assert_stage_5_begins(player: Player, title: String) -> void:
+	assert_eq(QuestState.get_stage(), 5, title)
+	assert_true(QuestState.can_choose(), title)
+	assert_almost_eq(QuestState.get_choice_left_s(), WaterSystem.BALANCE.choice_time_s, 0.1, title)
+	assert_eq(WaterSystem.get_height(), WaterSystem.level_of(WaterSystem.State.DROUGHT), title)
+	assert_eq(WaterSystem.get_state(), WaterSystem.State.SURGE, title)
+	assert_eq(Zone.number_at(get_tree(), player.global_position), 6, title)
+	assert_gt(player.global_position.y, 2.9, title + ": on the platform")
 
 
 ## The scene that the app starts, with the keys that belong to it. Its player moves.

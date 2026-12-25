@@ -3,6 +3,9 @@ extends Area3D
 ## The beginning of a stage. Once the player comes in, a failure sends her back to here: to the
 ## child marker Place, where she looks along its -z. Reaching it restores her hits.
 ##
+## A stage that begins with an event of the story, 3 or 5, has a checkpoint too, but only for
+## its place: "begins_by_story". Coming in changes nothing there.
+##
 ## QuestState keeps the state of the water together with the place and puts the water back to it
 ## after a failure. So a checkpoint counts only while the water stands still. If she is inside
 ## while the water moves, it counts when the water stops.
@@ -10,6 +13,7 @@ extends Area3D
 const PLAYER_LAYER: int = 1 << 2
 
 @export_range(2, 5) var stage: int = 2
+@export var begins_by_story: bool = false
 ## Water states in which it does not count, because nobody can stay alive at the place or gets
 ## there. If it counted in a flooded state, she would drown at the place again and again.
 @export_flags("Drought:1", "Working:2", "Surge:4") var closed_in: int = 0
@@ -23,6 +27,10 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = PLAYER_LAYER
 	monitorable = false
+	QuestState.set_place(stage, get_place())
+	if begins_by_story:
+		monitoring = false
+		return
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)

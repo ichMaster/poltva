@@ -1,14 +1,66 @@
 extends GutTest
 ## Proves criterion 3.8, that every line in lines.json has all fields and a draft recording, and
-## the half of 3.6 that lies in the data: 20 rumours, of which each can be heard. Also that every
+## the half of 3.6 that lies in the data: the rumours, of which each can be heard. Also that every
 ## character always has something to say and that nothing in the files leads nowhere.
+##
+## For the story (criterion 4.8): the lines of all events are there, Ostap tells everything before
+## the choice whatever the water does, and after it everybody first says how it has ended.
 
 const TALKS: String = "res://data/talks.json"
 const FIELDS: Array[String] = [
 	"id", "speaker", "kind", "text_uk", "spoken_uk", "audio", "stage", "water", "requires"]
+const KINDS: Array[String] = ["talk", "rumour", "event"]
 const CHARACTERS: Array[StringName] = [&"guard", &"teofila", &"hnat", &"yurchyk", &"ostap"]
 const RESIDENTS: Array[StringName] = [&"resident_1", &"resident_2", &"resident_3", &"resident_4"]
 const WATERS: Array[StringName] = [&"drought", &"working", &"surge"]
+const TRUTH: StringName = &"bell_was_rung"
+const SILENCE: StringName = &"gates_were_closed"
+## Learned from what happens and not from somebody. The choice gives its facts in QuestState.
+const SEEN: Array[StringName] = [&"bell_was_seen_ringing"]
+## The same after the truth, when the lowest tier has broken away. Until then nobody knows it.
+const TIER_IS_LOST: StringName = LowestTier.LOST_FACT
+## The lines that Story and Ending play, with the stage to which their event belongs, from the
+## plan of Phase 4.
+const EVENTS: Dictionary[StringName, int] = {
+	&"myroslava_arrival_01": 1,
+	&"myroslava_alone_01": 2, &"teofila_alone_01": 2,
+	&"myroslava_drought_01": 3, &"myroslava_bricks_01": 3,
+	&"ostap_wait_01": 4,
+	&"ostap_crack_01": 5, &"myroslava_crack_01": 5, &"ostap_hurry_01": 5, &"ostap_hurry_02": 5,
+	&"ostap_truth_01": 5, &"myroslava_truth_01": 5, &"ostap_came_01": 5,
+	&"ostap_silence_01": 5, &"myroslava_silence_01": 5,
+	&"myroslava_end_truth_01": 5, &"myroslava_end_truth_02": 5,
+	&"myroslava_end_silence_01": 5, &"myroslava_end_silence_02": 5,
+}
+## The stage in which she meets somebody for the first time, and in which each water begins:
+## the drought with stage 3, a surge at the gates of the sluice hall, which she reaches in stage 4.
+const MET_IN: Dictionary[StringName, int] = {
+	&"guard": 1, &"teofila": 2, &"hnat": 2, &"yurchyk": 2, &"ostap": 4,
+	&"resident_1": 2, &"resident_2": 2, &"resident_3": 2, &"resident_4": 2,
+}
+const WATER_FROM: Dictionary[StringName, int] = {&"any": 1, &"working": 1, &"drought": 3, &"surge": 4}
+const LAST_STAGE: int = 5
+## Ostap says this when the dam has cracked, which no fact tells: before that the water stands at
+## the drought while he speaks.
+const AFTER_THE_CRACK: Array[StringName] = [&"ostap_now_01", &"ostap_now_02"]
+## What everybody says after each choice: first how it has ended, and then in turns whenever she
+## asks again. After the truth it has ended for Hnat and Yurchyk when the tier is lost.
+const OUTCOMES: Dictionary[StringName, Dictionary] = {
+	&"teofila": {TRUTH: [&"teofila_truth", &"teofila_truth_again"], SILENCE: [&"teofila_silence", &"teofila_silence_again"]},
+	&"hnat": {TRUTH: [&"hnat_truth", &"hnat_truth_again"], SILENCE: [&"hnat_silence", &"hnat_silence_again"]},
+	&"yurchyk": {TRUTH: [&"yurchyk_truth", &"yurchyk_truth_again"], SILENCE: [&"yurchyk_silence", &"yurchyk_silence_again"]},
+	&"ostap": {TRUTH: [&"ostap_truth", &"ostap_truth_again"], SILENCE: [&"ostap_silence", &"ostap_surge_1", &"ostap_surge_2"]},
+}
+## A talk is short, so that she can listen standing. The one before the choice may be longer: it
+## has to hold the dam, who is guilty, and the price of both ways.
+const MOST_LINES: int = 6
+const MOST_LINES_OF: Dictionary[StringName, int] = {&"ostap_dam": 10}
+## Letters a second, the pauses included, in recordings that are neither cut off nor stretched. A
+## few words are said slowly and have the silence at both ends.
+const SLOWEST: float = 6.0
+const SLOWEST_SHORT: float = 3.0
+const SHORT_LETTERS: int = 25
+const FASTEST: float = 18.0
 ## Said by those who sell something, and by the guard to a drawn weapon, not in a talk.
 const OUTSIDE_TALKS: String = "^((yurchyk|resident_2)_(sold|poor)|guard_weapon)_"
 ## What each draft recording was made from: its text and the checksum of the file.
@@ -42,6 +94,23 @@ const TOLD_IN: Dictionary[StringName, Dictionary] = {
 	&"ostap_is_known": {&"ostap_guessed": &"myroslava_ostap_01", &"ostap_first": &"ostap_first_02"},
 	&"ostap_is_alive": {&"ostap_guessed": AT_THE_END, &"ostap_first": AT_THE_END},
 	&"ostap_rings_the_bell": {&"ostap_bell": AT_THE_END},
+	# Nobody else tells it, and the dam cracks after it.
+	&"dam_will_break": {&"ostap_dam": AT_THE_END},
+	# Only those in the hall: the final shot follows, and she must have been there. Ostap behind
+	# the water is therefore not among them.
+	&"told_how_it_ended": {
+		&"teofila_truth": AT_THE_END, &"teofila_silence": AT_THE_END, &"hnat_truth": AT_THE_END,
+		&"hnat_silence": AT_THE_END, &"hnat_silence_stranger": AT_THE_END,
+		&"yurchyk_truth": AT_THE_END, &"yurchyk_silence": AT_THE_END,
+		&"ostap_truth": AT_THE_END,
+	},
+	# Each of them tells it once.
+	&"teofila_told_the_end": {&"teofila_truth": AT_THE_END, &"teofila_silence": AT_THE_END},
+	&"hnat_told_the_end": {
+		&"hnat_truth": AT_THE_END, &"hnat_silence": AT_THE_END, &"hnat_silence_stranger": AT_THE_END,
+	},
+	&"yurchyk_told_the_end": {&"yurchyk_truth": AT_THE_END, &"yurchyk_silence": AT_THE_END},
+	&"ostap_told_the_end": {&"ostap_truth": AT_THE_END, &"ostap_silence": AT_THE_END},
 }
 ## When each rumour is true, and what she has to know before it means something to her or no
 ## longer gives anything away. Written by hand from what is said.
@@ -82,10 +151,38 @@ const TRUE_WHEN: Dictionary[StringName, Array] = {
 	&"resident_4_lamps_01": [&"surge"],
 	&"resident_4_name_01": [&"any", &"hnat_pays_for_the_answer"],
 	&"resident_4_maps_01": [&"any", &"maps_get_old"],
+	# The tier breaks away when the surge has reached its height, and people move closer together.
+	&"resident_1_neighbours_01": [&"surge", &"bell_was_rung", TIER_IS_LOST],
+	&"resident_3_keeper_01": [&"any", &"bell_was_rung", TIER_IS_LOST],
+	# The tier has held when the water stands.
+	&"resident_2_walled_01": [&"surge", &"gates_were_closed"],
+	&"resident_4_quiet_01": [&"any", &"gates_were_closed"],
+}
+## What each choice makes untrue among the rumours that can be heard in a surge.
+const UNTRUE_AFTER: Dictionary[StringName, Array] = {
+	# There is no lowest tier any more.
+	&"resident_1_ladders_01": [&"bell_was_rung"],
+	# This was the seventh.
+	&"resident_1_surges_01": [&"bell_was_rung", &"gates_were_closed"],
+	# Everybody knows for whom Teofila bought the fish, and that Ostap lives.
+	&"resident_1_fish_01": [&"bell_was_rung"],
+	&"resident_3_gates_01": [&"bell_was_rung"],
+	# She has come through that door, and it stays open.
+	&"resident_2_door_01": [&"bell_was_rung", &"gates_were_closed"],
+	# Who rang is known, or the bell is silent for good.
+	&"resident_3_bell_01": [&"bell_was_rung", &"gates_were_closed"],
+	&"resident_4_bell_01": [&"bell_was_rung", &"gates_were_closed"],
+	# Hnat has nothing to give any more, or needs no name.
+	&"resident_4_name_01": [&"bell_was_rung", &"gates_were_closed"],
 }
 ## Kept free of the borders between the two rows of a subtitle.
 const LONGEST_TEXT: int = 90
 const STRESS: String = "\u0301"
+
+
+func after_each() -> void:
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	QuestState.start_level(Transform3D.IDENTITY)
 
 
 ## One set of facts with everything that decides about a talk or a line.
@@ -115,6 +212,35 @@ func _are_alike(one: Talks.Talk, other: Talks.Talk) -> bool:
 			and one.unless == other.unless
 
 
+## The waters that she can still see: after the choice the surge stays until the end.
+func _waters(facts: Array[StringName]) -> Array[StringName]:
+	return [&"surge"] as Array[StringName] if TRUTH in facts or SILENCE in facts else WATERS
+
+
+func _ids(talks: Array[Talks.Talk]) -> Array:
+	return talks.map(func(talk: Talks.Talk) -> StringName: return talk.id)
+
+
+## The first stage in which a talk can be held.
+func _stage_of_talk(talk: Talks.Talk) -> int:
+	var stage: int = maxi(MET_IN[talk.who], WATER_FROM[talk.water])
+	for fact: StringName in talk.requires:
+		stage = maxi(stage, _stage_of_fact(fact))
+	return stage
+
+
+## The first stage in which she can know something: that of the first talk in which she hears it.
+func _stage_of_fact(fact: StringName) -> int:
+	if fact in QuestState.CHOICE_FACTS.values() or fact == TIER_IS_LOST:
+		return LAST_STAGE
+	if fact in SEEN:
+		return 2
+	var stage: int = LAST_STAGE + 1
+	for id: StringName in TOLD_IN.get(fact, {}):
+		stage = mini(stage, _stage_of_talk(Talks.find(id)))
+	return stage
+
+
 func _entries(file: String) -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string(file))
 
@@ -123,13 +249,15 @@ func test_every_line_has_all_fields() -> void:
 	var ids: Array[String] = []
 	for entry: Dictionary in _entries(Lines.FILE):
 		var id: String = entry["id"]
-		assert_eq(entry.keys().size(), FIELDS.size(), "%s: number of fields" % id)
+		assert_eq(entry.keys().size(), FIELDS.size() + int(entry.has("unless")), "%s: number of fields" % id)
 		assert_true(entry.has_all(FIELDS), "%s: all fields" % id)
+		# A talk has its conditions in talks.json, and an event happens once.
+		assert_true(entry["kind"] == "rumour" or not entry.has("unless"), "%s: only a rumour asks for it" % id)
 		assert_false(id in ids, "%s is there twice" % id)
 		ids.append(id)
 		assert_true(StringName(entry["speaker"] as String) in Lines.NAMES, "%s: speaker" % id)
 		assert_true(id.begins_with(entry["speaker"] as String), "%s: the id names the speaker" % id)
-		assert_true(entry["kind"] in ["talk", "rumour"], "%s: kind" % id)
+		assert_true(entry["kind"] in KINDS, "%s: kind" % id)
 		assert_between(entry["stage"] as float, 1.0, 5.0, "%s: stage" % id)
 		assert_true(entry["water"] == "any" or StringName(entry["water"] as String) in WATERS,
 				"%s: water" % id)
@@ -142,6 +270,8 @@ func test_a_subtitle_is_short_and_the_voice_says_the_same() -> void:
 		var text: String = entry["text_uk"]
 		var spoken: String = entry["spoken_uk"]
 		assert_between(text.length(), 1, LONGEST_TEXT, "%s: length" % entry["id"])
+		for sign: String in [STRESS, "*", "'", "\"", "...", "  "]:
+			assert_false(text.contains(sign), "%s: no \"%s\" on the screen" % [entry["id"], sign])
 		assert_eq(spoken.replace(STRESS, "").replace("*", ""), text, "%s: spoken text" % entry["id"])
 
 
@@ -155,6 +285,15 @@ func test_every_line_has_a_recording() -> void:
 		assert_eq(head.slice(29, 35).get_string_from_ascii(), "vorbis", "%s is Vorbis" % path)
 		assert_eq(head[39], 1, "%s is mono" % path)
 		assert_eq(head.decode_u32(40), 48000, "%s has 48 kHz" % path)
+
+
+func test_no_recording_is_cut_off_or_stretched() -> void:
+	for id: StringName in Lines.get_ids():
+		var line: Lines.Line = Lines.find(id)
+		var length_s: float = (load(line.audio) as AudioStream).get_length()
+		var letters: int = line.text.length()
+		assert_between(letters / length_s, SLOWEST if letters > SHORT_LETTERS else SLOWEST_SHORT, FASTEST,
+				"%s: %d letters in %.2f s" % [id, letters, length_s])
 
 
 ## The draft of a line whose text has changed since would say something else than the subtitle.
@@ -193,14 +332,37 @@ func test_every_line_is_used_exactly_once_as_a_kind() -> void:
 	var outside: RegEx = RegEx.create_from_string(OUTSIDE_TALKS)
 	for id: StringName in Lines.get_ids():
 		var places: int = int(id in in_talks) + int(Lines.find(id).is_rumour) \
-				+ int(outside.search(id) != null)
-		assert_eq(places, 1, "%s belongs to talks, rumours or neither" % id)
+				+ int(outside.search(id) != null) + int(id in EVENTS)
+		assert_eq(places, 1, "%s belongs to talks, rumours, events or none of them" % id)
+
+
+func test_every_event_of_the_story_has_its_line() -> void:
+	var kinds: Dictionary[StringName, String] = {}
+	for entry: Dictionary in _entries(Lines.FILE):
+		kinds[StringName(entry["id"] as String)] = entry["kind"]
+	for id: StringName in EVENTS:
+		var line: Lines.Line = Lines.find(id)
+		assert_not_null(line, "%s is there" % id)
+		if line == null:
+			continue
+		assert_eq(kinds[id], "event", "%s: kind" % id)
+		assert_eq(line.stage, EVENTS[id], "%s: stage" % id)
+		assert_eq(line.water, Lines.ANY, "%s: the water moves while it is said" % id)
+		var choices: Array = line.requires.filter(
+				func(fact: StringName) -> bool: return fact in QuestState.CHOICE_FACTS.values())
+		var wanted: Array = []
+		for choice: StringName in QuestState.CHOICE_FACTS:
+			if String(id).contains("_%s_" % choice) or (id == &"ostap_came_01" and choice == QuestState.TRUTH):
+				wanted.append(QuestState.CHOICE_FACTS[choice])
+		assert_eq(choices, wanted, "%s: after which choice" % id)
+	for id: StringName in kinds:
+		assert_true(kinds[id] != "event" or id in EVENTS, "%s: which event is it?" % id)
 
 
 func test_a_talk_holds_only_lines_that_fit_it() -> void:
 	for talk: Talks.Talk in Talks.get_all():
 		assert_true(talk.who in CHARACTERS, "%s: with whom" % talk.id)
-		assert_between(talk.lines.size(), 1, 6, "%s: number of lines" % talk.id)
+		assert_between(talk.lines.size(), 1, MOST_LINES_OF.get(talk.id, MOST_LINES) as int, "%s: number of lines" % talk.id)
 		for id: StringName in talk.lines:
 			var line: Lines.Line = Lines.find(id)
 			assert_not_null(line, "%s: %s" % [talk.id, id])
@@ -239,6 +401,65 @@ func test_each_fact_is_learned_where_it_is_told() -> void:
 		assert_eq(taught.get(fact, {}), TOLD_IN[fact], "%s: the talks, and the line" % fact)
 
 
+## What decides is the water and what she knows. The stage beside them is a note, and must not say
+## something else.
+func test_the_stage_of_a_line_agrees_with_its_water_and_its_facts() -> void:
+	var stages: Dictionary[StringName, int] = {}
+	for talk: Talks.Talk in Talks.get_all():
+		var ids: Array[StringName] = talk.lines.duplicate()
+		for answer: Talks.Answer in talk.answers:
+			ids.append(answer.line)
+		for id: StringName in ids:
+			stages[id] = mini(stages.get(id, LAST_STAGE), _stage_of_talk(talk))
+	for id: StringName in Lines.get_ids():
+		var line: Lines.Line = Lines.find(id)
+		var earliest: int = WATER_FROM[line.water]
+		for fact: StringName in line.requires:
+			earliest = maxi(earliest, _stage_of_fact(fact))
+		assert_gte(line.stage, earliest, "%s: not before its water and its facts" % id)
+		if id in AFTER_THE_CRACK:
+			assert_eq(line.stage, LAST_STAGE, "%s: after the crack" % id)
+		elif not id in EVENTS:
+			assert_eq(line.stage, stages.get(id, maxi(earliest, MET_IN.get(line.speaker, 1) as int)) as int,
+					"%s: the first stage in which it can be heard" % id)
+
+
+## A condition that nothing fulfils would hide a line for good.
+func test_every_fact_that_is_asked_for_can_be_learned() -> void:
+	var learned: Array[StringName] = SEEN.duplicate()
+	learned.append_array(QuestState.CHOICE_FACTS.values())
+	learned.append(TIER_IS_LOST)
+	for talk: Talks.Talk in Talks.get_all():
+		learned.append_array(talk.get_facts())
+	for talk: Talks.Talk in Talks.get_all():
+		for fact: StringName in talk.requires + talk.unless:
+			assert_true(fact in learned, "%s asks for %s" % [talk.id, fact])
+	for id: StringName in Lines.get_ids():
+		for fact: StringName in Lines.find(id).requires + Lines.find(id).unless:
+			assert_true(fact in learned, "%s asks for %s" % [id, fact])
+
+
+## The next talk goes on by itself. If she has broken it off, she can begin it herself.
+func test_a_talk_leads_to_another_of_the_same_character() -> void:
+	var found: int = 0
+	for talk: Talks.Talk in Talks.get_all():
+		if talk.leads_to == &"":
+			continue
+		found += 1
+		var next: Talks.Talk = Talks.find(talk.leads_to)
+		assert_not_null(next, "%s: %s" % [talk.id, talk.leads_to])
+		if next == null:
+			continue
+		assert_ne(next.id, talk.id)
+		assert_eq(next.who, talk.who, "%s: with the same character" % talk.id)
+		assert_true(talk.answers.is_empty(), "%s: an answer would lead somewhere else" % talk.id)
+		assert_true(next.water in [Lines.ANY, talk.water], "%s: %s fits its water" % [talk.id, next.id])
+		assert_false(next.only_after, "%s can be begun again" % next.id)
+		for fact: StringName in talk.get_facts():
+			assert_false(fact in next.unless, "%s: %s would forbid %s" % [talk.id, fact, next.id])
+	assert_gt(found, 0, "the field was read")
+
+
 func test_an_answer_leads_to_a_talk() -> void:
 	for talk: Talks.Talk in Talks.get_all():
 		assert_true(talk.answers.size() in [0, 2, 3], "%s: number of answers" % talk.id)
@@ -271,9 +492,105 @@ func test_everybody_always_has_something_to_say() -> void:
 		assert_eq(silent, [] as Array[String], "%s has nothing to say" % who)
 
 
+## She can turn the gates before she speaks to him, and he must not say something else then: the
+## story goes on only when he has told everything.
+func test_ostap_tells_all_whatever_the_water_does() -> void:
+	for first: StringName in [&"ostap_first", &"ostap_guessed"] as Array[StringName]:
+		for water: StringName in WATERS:
+			var facts: Array[StringName] = Talks.find(first).requires.duplicate()
+			for id: StringName in [first, &"ostap_bell", &"ostap_dam"] as Array[StringName]:
+				assert_eq(_ids(_next(&"ostap", water, facts)), [id], "%s, knowing %s" % [water, facts])
+				facts.append_array(Talks.find(id).get_facts())
+			assert_true(&"dam_will_break" in facts)
+			assert_eq(Talks.find(&"ostap_bell").leads_to, &"ostap_dam", "without E")
+			if water == &"surge":
+				assert_eq(_ids(_next(&"ostap", water, facts)), [&"ostap_now_1", &"ostap_now_2"], "then he hurries her")
+
+
+## Whatever she knows, and even if the water were another: nobody goes on about the bell or the
+## surge before having said how it has ended.
+func test_after_the_choice_everybody_first_says_how_it_has_ended() -> void:
+	var all: Array[StringName] = []
+	for talk: Talks.Talk in Talks.get_all():
+		if _stage_of_talk(talk) < LAST_STAGE:
+			all.append_array(talk.get_facts())
+	assert_true(&"dam_will_break" in all)
+	for who: StringName in OUTCOMES:
+		for choice: StringName in [TRUTH, SILENCE] as Array[StringName]:
+			var ids: Array = OUTCOMES[who][choice]
+			for before: Array[StringName] in [[] as Array[StringName], all] as Array[Array]:
+				var facts: Array[StringName] = before.duplicate()
+				facts.append(choice)
+				if choice == TRUTH:
+					facts.append(TIER_IS_LOST)
+				var first: StringName = ids[0]
+				if first == &"hnat_silence" and not &"hnat_pays_for_the_answer" in facts:
+					first = &"hnat_silence_stranger"
+				for water: StringName in WATERS:
+					assert_eq(_ids(_next(who, water, facts)), [first], "%s after %s, %s" % [who, choice, water])
+				facts.append_array(Talks.find(first).get_facts())
+				assert_eq(_ids(_next(who, &"surge", facts)), ids.slice(1), "%s after %s, asked again" % [who, choice])
+				# The others have not told her yet.
+				for other: StringName in OUTCOMES:
+					if other != who:
+						assert_string_starts_with(_ids(_next(other, &"surge", facts))[0] as String,
+								OUTCOMES[other][choice][0] as String, "%s after %s" % [other, who])
+
+
+## She can be back in the hall long before the tier breaks away, while the bell still rings.
+## Nobody tells her then what has not happened yet.
+func test_nobody_speaks_of_the_lost_tier_before_it_is_lost() -> void:
+	var tells: Array[StringName] = [&"hnat_truth", &"hnat_truth_again", &"yurchyk_truth", &"yurchyk_truth_again"]
+	for id: StringName in tells:
+		assert_has(Talks.find(id).requires, TIER_IS_LOST, id)
+	for who: StringName in [&"hnat", &"yurchyk"] as Array[StringName]:
+		var now: Array = _ids(_next(who, &"surge", [TRUTH] as Array[StringName]))
+		assert_gt(now.size(), 0, "%s has something to say" % who)
+		for id: StringName in now:
+			assert_string_contains(String(id), "_surge_", "%s hurries people up" % who)
+
+
+## Hnat reminds her of his offer only if he has made it.
+func test_hnat_does_not_pay_a_stranger() -> void:
+	var stranger: Talks.Talk = Talks.find(&"hnat_silence_stranger")
+	assert_eq(_ids(_next(&"hnat", &"surge", [SILENCE] as Array[StringName])), [stranger.id])
+	assert_does_not_have(stranger.lines, &"hnat_silence_03")
+	assert_has(stranger.teaches, &"told_how_it_ended")
+	var facts: Array[StringName] = [SILENCE, &"hnat_pays_for_the_answer"]
+	assert_eq(_ids(_next(&"hnat", &"surge", facts)), [&"hnat_silence"])
+
+
+## The same in the game itself, from the choice on: the water still rises then.
+func test_the_choice_changes_at_once_what_is_said() -> void:
+	for choice: StringName in QuestState.CHOICE_FACTS:
+		QuestState.start_level(Transform3D.IDENTITY)
+		WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
+		for fact: StringName in TOLD_IN:
+			if _stage_of_fact(fact) < LAST_STAGE:
+				QuestState.learn(fact)
+		QuestState.begin_stage(LAST_STAGE)
+		WaterSystem.request_state(WaterSystem.State.SURGE)
+		assert_eq(_ids(Talks.allowed_with(&"ostap").slice(0, 2)), [&"ostap_now_1", &"ostap_now_2"], "before %s" % choice)
+		assert_true(QuestState.choose(choice))
+		assert_true(WaterSystem.is_moving())
+		var fact: StringName = QuestState.CHOICE_FACTS[choice]
+		for who: StringName in OUTCOMES:
+			var is_late: bool = choice == QuestState.TRUTH and who in [&"hnat", &"yurchyk"]
+			assert_eq(Talks.allowed_with(who)[0].id != OUTCOMES[who][fact][0], is_late, "%s after %s" % [who, choice])
+		WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+		if choice == QuestState.TRUTH:
+			QuestState.learn(TIER_IS_LOST)
+		for who: StringName in OUTCOMES:
+			assert_eq(Talks.allowed_with(who)[0].id, OUTCOMES[who][fact][0], "%s after %s" % [who, choice])
+		for id: StringName in TRUE_WHEN:
+			var is_true: bool = TRUE_WHEN[id][0] in [&"any", &"surge"] and not fact in UNTRUE_AFTER.get(id, []) \
+					and TRUE_WHEN[id].slice(1).all(QuestState.knows)
+			assert_eq(Lines.is_allowed(Lines.find(id)), is_true, "%s after %s" % [id, choice])
+
+
 ## Goes through everything that can be learned in the game, one talk after the other. Whatever
 ## she hears first, no rumour is lost to her: when nobody has anything new to teach, she knows
-## what each of them asks for.
+## what each of them asks for. The choice comes when Ostap has told her of the dam.
 func test_every_talk_and_every_rumour_can_be_heard() -> void:
 	var lost: Array[String] = []
 	var heard: Dictionary[StringName, bool] = {}
@@ -281,14 +598,22 @@ func test_every_talk_and_every_rumour_can_be_heard() -> void:
 	var waiting: Array[Array] = [[] as Array[StringName]]
 	while not waiting.is_empty():
 		var facts: Array[StringName] = waiting.pop_back()
+		var waters: Array[StringName] = _waters(facts)
+		var has_chosen: bool = waters != WATERS
 		var learns_more: bool = false
+		if &"dam_will_break" in facts and not has_chosen:
+			for choice: StringName in [TRUTH, SILENCE] as Array[StringName]:
+				_wait_for(facts + ([choice] as Array[StringName]), seen, waiting)
+		if TRUTH in facts and not TIER_IS_LOST in facts:
+			learns_more = true
+			_wait_for(facts + ([TIER_IS_LOST] as Array[StringName]), seen, waiting)
 		for id: StringName in Lines.get_ids():
 			var line: Lines.Line = Lines.find(id)
-			if line.is_rumour and WATERS.any(func(water: StringName) -> bool:
-					return _allows(line.water, line.requires, [], water, facts)):
+			if line.is_rumour and waters.any(func(water: StringName) -> bool:
+					return _allows(line.water, line.requires, line.unless, water, facts)):
 				heard[id] = true
 		for who: StringName in CHARACTERS:
-			for water: StringName in WATERS:
+			for water: StringName in waters:
 				for talk: Talks.Talk in _next(who, water, facts):
 					heard[talk.id] = true
 					var ends: Array[Talks.Talk] = [talk]
@@ -302,20 +627,30 @@ func test_every_talk_and_every_rumour_can_be_heard() -> void:
 							if not fact in now:
 								now.append(fact)
 								learns_more = true
-						now.sort_custom(func(one: StringName, other: StringName) -> bool:
-								return String(one) < String(other))
-						var key: String = ",".join(now)
-						if not key in seen:
-							seen[key] = true
-							waiting.append(now)
+						_wait_for(now, seen, waiting)
+		if learns_more:
+			continue
 		for line: Lines.Line in Lines.get_rumours():
-			if not learns_more and not line.requires.all(func(fact: StringName) -> bool: return fact in facts):
+			# Who has chosen has left the hall long ago. What she has not heard before is gone, and
+			# only the rumours about her choice are still to come.
+			var choice: StringName = TRUTH if TRUTH in line.requires else SILENCE if SILENCE in line.requires else &""
+			var is_due: bool = not has_chosen if choice == &"" else choice in facts
+			if is_due and not line.requires.all(func(fact: StringName) -> bool: return fact in facts):
 				lost.append("%s, knowing %s" % [line.id, facts])
 	assert_eq(lost, [] as Array[String], "rumours that can no longer be heard")
 	for talk: Talks.Talk in Talks.get_all():
 		assert_true(talk.id in heard, "%s can be heard" % talk.id)
 	for line: Lines.Line in Lines.get_rumours():
 		assert_true(line.id in heard, "%s can be heard" % line.id)
+
+
+## Puts a set of facts among those to go on from, unless it has been there already.
+func _wait_for(facts: Array[StringName], seen: Dictionary[String, bool], waiting: Array[Array]) -> void:
+	facts.sort_custom(func(one: StringName, other: StringName) -> bool: return String(one) < String(other))
+	var key: String = ",".join(facts)
+	if not key in seen:
+		seen[key] = true
+		waiting.append(facts)
 
 
 ## Hnat tells her of the fresh brickwork too.
@@ -345,9 +680,17 @@ func test_nobody_is_asked_about_the_bell_by_whoever_knows_the_answer() -> void:
 	assert_eq(offer.get_facts(), Talks.find(&"hnat_offer").get_facts(), "and she learns the same")
 
 
-func test_there_are_20_rumours_and_enough_of_them_from_the_start() -> void:
+## The 20 that Design.md asks for in the station, and two for each choice, which nobody hears in
+## the same game.
+func test_there_are_20_rumours_and_two_for_each_choice() -> void:
 	var rumours: Array[Lines.Line] = Lines.get_rumours()
-	assert_eq(rumours.size(), 20)
+	var about: Dictionary[StringName, Array] = {&"": [], TRUTH: [], SILENCE: []}
+	for line: Lines.Line in rumours:
+		about[TRUTH if TRUTH in line.requires else SILENCE if SILENCE in line.requires else &""].append(line.speaker)
+	assert_eq(about[&""].size(), 20)
+	for choice: StringName in [TRUTH, SILENCE] as Array[StringName]:
+		assert_eq(about[choice].size(), 2, "after %s" % choice)
+		assert_ne(about[choice][0], about[choice][-1], "after %s: by two different people" % choice)
 	var speakers: Array[StringName] = []
 	for line: Lines.Line in rumours:
 		assert_true(line.speaker in RESIDENTS, "%s is told by a resident" % line.id)
@@ -357,7 +700,7 @@ func test_there_are_20_rumours_and_enough_of_them_from_the_start() -> void:
 	for water: StringName in WATERS:
 		var from_the_start: int = 0
 		for line: Lines.Line in rumours:
-			from_the_start += int(_allows(line.water, line.requires, [], water, []))
+			from_the_start += int(_allows(line.water, line.requires, line.unless, water, []))
 		assert_gte(from_the_start, 5, "rumours at %s without any fact" % water)
 
 
@@ -365,4 +708,6 @@ func test_each_rumour_is_told_when_it_is_true() -> void:
 	for line: Lines.Line in Lines.get_rumours():
 		assert_true(TRUE_WHEN.has(line.id), "%s is new: when is it true?" % line.id)
 		assert_eq([line.water] + line.requires, TRUE_WHEN.get(line.id, []), "%s: %s" % [line.id, line.text])
+		assert_eq(line.unless, Array(UNTRUE_AFTER.get(line.id, []), TYPE_STRING_NAME, &"", null),
+				"%s: untrue after %s" % [line.id, line.text])
 	assert_eq(TRUE_WHEN.size(), Lines.get_rumours().size())

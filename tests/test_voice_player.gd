@@ -9,6 +9,8 @@ const LEVEL: PackedScene = preload("res://level/dry_ford.tscn")
 const PLAYER: PackedScene = preload("res://player/player.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 const TICK_S: float = 1.0 / 60.0
+## The screen for which the texts are set.
+const SCREEN: Vector2i = Vector2i(1920, 1080)
 const MOUTH_M: float = 1.55
 ## The longest rumour, 6.4 s, and three lines of a conversation.
 const RUMOUR: StringName = &"resident_1_ladders_01"
@@ -73,7 +75,7 @@ func after_each() -> void:
 	_clock.restore()
 	VoicePlayer.break_off()
 	VoicePlayer.break_off_rumour()
-	VoicePlayer.subtitles_on = true
+	Settings.reset()
 	# The end of a bell that still rings.
 	VoicePlayer._physics_process(60.0)
 
@@ -368,7 +370,7 @@ func test_a_subtitle_goes_when_nobody_can_hear_the_voice() -> void:
 
 
 func test_the_buses_of_the_voices() -> void:
-	assert_eq(_send_of(&"Voice"), &"World", "muffled under water like everything")
+	assert_eq(_send_of(&"Voice"), &"Ears", "muffled under water like everything")
 	for bus: StringName in [&"EchoHall", &"EchoSmall"]:
 		assert_eq(_send_of(bus), &"Voice")
 		assert_true(AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(bus), 0))
@@ -378,7 +380,7 @@ func test_the_buses_of_the_voices() -> void:
 	assert_gt(hall.wet, small.wet, "and louder")
 	assert_eq(hall.dry, 1.0)
 	assert_eq(small.dry, 1.0)
-	assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(&"World")), 1, "other sounds have no echo")
+	assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(&"World")), 0, "other sounds have no echo")
 
 
 ## The place of the speaker decides, also that of a resident on a tier.
@@ -466,69 +468,171 @@ func test_every_speaker_is_called_by_name() -> void:
 
 
 func test_every_line_fits_two_rows() -> void:
-	for id: StringName in Lines.get_ids():
-		var line: Lines.Line = Lines.find(id)
-		var name: String = Lines.NAMES[line.speaker]
-		if Lines.KNOWN_BY.has(line.speaker) and Lines.STRANGER.length() > name.length():
-			name = Lines.STRANGER
-		var before: int = name.length() + 2
-		var rows: PackedStringArray = VoicePlayer.rows_of(line.text, before)
-		assert_between(rows.size(), 1, 2, id)
-		assert_eq(" ".join(rows), line.text, id)
-		assert_lte(before + rows[0].length(), 50, "first row of %s" % id)
-		if rows.size() == 2:
-			assert_gt(before + line.text.length(), 45, "%s needs two rows" % id)
-			assert_lte(rows[1].length(), 50, "second row of %s" % id)
-			assert_false(rows[1].begins_with("—"), id)
+	for text_scale: float in Settings.TEXT_SCALES:
+		var in_parts: int = 0
+		for id: StringName in Lines.get_ids():
+			var line: Lines.Line = Lines.find(id)
+			var before: int = _longest_name(line).length() + 2
+			var parts: PackedStringArray = VoicePlayer.parts_of(line.text, before, text_scale)
+			assert_eq(" ".join(parts), line.text, "%s says everything" % id)
+			in_parts += int(parts.size() > 1)
+			for part: String in parts:
+				assert_false(part.begins_with("—"), id)
+				var rows: PackedStringArray = VoicePlayer.rows_of(part, before, text_scale)
+				assert_between(rows.size(), 1, 2, id)
+				assert_eq(" ".join(rows), part, id)
+				assert_lte(before + rows[0].length(), int(50 / text_scale), "first row of %s at %s" % [id, text_scale])
+				if rows.size() == 2:
+					assert_gt(before + part.length(), int(45 / text_scale), "%s needs two rows" % id)
+					assert_lte(rows[1].length(), int(50 / text_scale), "second row of %s at %s" % [id, text_scale])
+					assert_false(rows[1].begins_with("—"), id)
+		if text_scale == 1.0:
+			assert_eq(in_parts, 0, "at the usual size every line stands there whole")
 
 
-## At the size of the screen for which the texts are set, with the longest line and three
-## answers, and all other texts of the player there at the same time.
+func test_a_text_is_divided_after_a_sentence_and_only_if_it_must_be() -> void:
+	var text: String = "Посуха — добра пора мурувати. Прошу не заважати моїм людям."
+	assert_eq(VoicePlayer.parts_of(text, 14), PackedStringArray([text]))
+	assert_eq(VoicePlayer.parts_of(text, 14, 1.5),
+			PackedStringArray(["Посуха — добра пора мурувати.", "Прошу не заважати моїм людям."]))
+	var endless: String = "Слово".repeat(40)
+	assert_eq(VoicePlayer.parts_of(endless, 14), PackedStringArray([endless]), "there is nowhere to divide it")
+
+
+## At the size of the screen for which the texts are set, with the widest line and three answers,
+## and all other texts of the player there at the same time.
 func test_no_text_covers_another() -> void:
 	var player: Player = add_child_autofree(PLAYER.instantiate())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.process_mode = Node.PROCESS_MODE_DISABLED
+	var window: Window = get_window()
+	var usual_size: Vector2i = window.size
+	window.size = SCREEN
 	var others: Dictionary[String, String] = {
 		"Camera/Lamp/Hints/Hint": "R – крутити ручку (тримати)",
 		"Camera/Weapons/Screen/Count": "12",
 		"Screen/Reach": "E – Поговорити",
+		"Purse/Screen/Note": "E – протерти гарпунник",
 	}
 	for path: String in others:
 		(player.get_node(path) as Label).text = others[path]
 		(player.get_node(path) as Label).visible = true
-	var longest: Lines.Line = Lines.find(RUMOUR)
-	for id: StringName in Lines.get_ids():
-		if Lines.find(id).text.length() > longest.text.length():
-			longest = Lines.find(id)
-	VoicePlayer.play(longest.id, player)
-	VoicePlayer.ask(COLOURS)
-	await wait_process_frames(3)
-	var screen: Rect2 = get_viewport().get_visible_rect()
-	var subtitle: Rect2 = _subtitle().get_global_rect()
-	var answers: Rect2 = (_part("Answers") as Control).get_global_rect()
-	assert_true(_subtitle().visible and (_part("Answers") as Control).visible)
-	assert_true(screen.encloses(subtitle) and screen.encloses(answers), "%s and %s on %s" % [subtitle, answers, screen])
-	assert_almost_eq(subtitle.get_center().x, screen.get_center().x, 1.0)
-	assert_gt(subtitle.position.y, screen.size.y * 0.75, "at the bottom")
-	assert_lt(answers.end.y, subtitle.position.y, "the answers are above the subtitle")
-	for path: String in others:
-		var other: Rect2 = (player.get_node(path) as Label).get_global_rect()
-		assert_false(other.intersects(subtitle), "%s %s and the subtitle %s" % [path, other, subtitle])
-		assert_false(other.intersects(answers), "%s %s and the answers %s" % [path, other, answers])
+	for text_scale: float in Settings.TEXT_SCALES:
+		Settings.text_scale = text_scale
+		Settings.save()
+		VoicePlayer.play(_widest_line(text_scale), player)
+		VoicePlayer.ask(COLOURS)
+		await wait_process_frames(3)
+		var screen: Rect2 = get_viewport().get_visible_rect()
+		var subtitle: Rect2 = _subtitle().get_global_rect()
+		var answers: Rect2 = (_part("Answers") as Control).get_global_rect()
+		assert_true(_subtitle().visible and (_part("Answers") as Control).visible)
+		assert_true((_part("Subtitle/Rows/Second") as Label).visible, "two rows")
+		assert_true(screen.encloses(subtitle) and screen.encloses(answers), "%s and %s on %s" % [subtitle, answers, screen])
+		assert_almost_eq(subtitle.get_center().x, screen.get_center().x, 1.0)
+		assert_eq(screen.size, Vector2(SCREEN))
+		# Larger letters may take a little more of the picture.
+		var highest: float = 0.75 if text_scale == 1.0 else 0.7
+		assert_gt(subtitle.position.y, screen.size.y * highest, "at the bottom at %s" % text_scale)
+		assert_lt(answers.end.y, subtitle.position.y, "the answers are above the subtitle")
+		for path: String in others:
+			var other: Rect2 = _written_rect(player.get_node(path) as Label)
+			assert_false(other.intersects(subtitle), "%s %s and the subtitle %s at %s" % [path, other, subtitle, text_scale])
+			assert_false(other.intersects(answers), "%s %s and the answers %s at %s" % [path, other, answers, text_scale])
+		VoicePlayer.break_off()
+	window.size = usual_size
 
 
 func test_subtitles_can_be_switched_off() -> void:
 	VoicePlayer.play(TALK[0], _speaker)
 	await _ticks(2)
-	VoicePlayer.subtitles_on = false
+	Settings.subtitles_on = false
+	Settings.save()
 	assert_false(_subtitle().visible, "at once")
 	VoicePlayer.ask(COLOURS)
 	await _ticks(2)
 	assert_false(_subtitle().visible)
 	assert_true(_story_sound().playing)
 	assert_true((_part("Answers") as Control).visible, "without them she could not answer")
-	VoicePlayer.subtitles_on = true
+	Settings.subtitles_on = true
+	Settings.save()
 	assert_true(_subtitle().visible)
+
+
+func test_rumours_have_no_subtitles_either_when_they_are_off() -> void:
+	assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
+	await _ticks(2)
+	assert_true(_subtitle().visible)
+	Settings.subtitles_on = false
+	Settings.save()
+	assert_false(_subtitle().visible, "at once")
+	VoicePlayer.break_off_rumour()
+	assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
+	await _ticks(2)
+	assert_false(_subtitle().visible, "nor does the next one")
+	assert_true(_rumour_sound().playing, "it can still be heard")
+	Settings.subtitles_on = true
+	Settings.save()
+	assert_true(_subtitle().visible)
+
+
+func test_the_text_size_changes_all_texts_at_once() -> void:
+	var labels: Array[String] = ["Subtitle/Rows/First/Name", "Subtitle/Rows/First/Text", "Subtitle/Rows/Second"]
+	VoicePlayer.play(TALK[0], _speaker)
+	VoicePlayer.ask(COLOURS)
+	await _ticks(2)
+	var usual: int = _letter_size(labels[0])
+	var usual_answer: int = _letter_size("Answers/Rows/First")
+	var previous_answer: int = usual_answer
+	for text_scale: float in [1.25, 1.5]:
+		Settings.text_scale = text_scale
+		Settings.save()
+		for path: String in labels:
+			assert_eq(_letter_size(path), roundi(usual * text_scale), "%s at %s" % [path, text_scale])
+		for path: String in ["Answers/Rows/First", "Answers/Rows/Second", "Answers/Rows/Third"]:
+			assert_gt(_letter_size(path), previous_answer, "%s at %s" % [path, text_scale])
+		previous_answer = _letter_size("Answers/Rows/First")
+	VoicePlayer.break_off()
+	VoicePlayer.play_rumour(RUMOUR, _speaker)
+	await _ticks(2)
+	assert_gt(_letter_size(labels[0]), usual, "a rumour in the largest size")
+	assert_lt(_letter_size(labels[0]), roundi(usual * 1.5), "is still smaller than a conversation")
+	Settings.reset()
+	assert_lt(_letter_size(labels[0]), usual)
+	assert_eq(_letter_size("Answers/Rows/First"), usual_answer)
+
+
+## Each part stands as long as it takes to say its letters, and the line takes as long as ever.
+func test_a_line_that_does_not_fit_is_shown_in_parts() -> void:
+	Settings.text_scale = 1.5
+	Settings.save()
+	var line: Lines.Line = Lines.find(RUMOUR)
+	var parts: PackedStringArray = VoicePlayer.parts_of(line.text, Lines.NAMES[line.speaker].length() + 2, 1.5)
+	assert_gt(parts.size(), 1)
+	assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
+	var ticks: Dictionary[String, int] = {}
+	while VoicePlayer.is_busy():
+		if _subtitle().visible:
+			ticks[_shown()] = ticks.get(_shown(), 0) + 1
+		await get_tree().physics_frame
+	var expected: Array = Array(parts).map(func(part: String) -> String: return "Мешканка: " + part)
+	assert_eq(ticks.keys(), expected, "one after the other, each with the name")
+	var length_s: float = (load(line.audio) as AudioStream).get_length()
+	for part: String in parts:
+		assert_almost_eq(ticks["Мешканка: " + part] * TICK_S, length_s * part.length() / line.text.length(), 0.3, part)
+
+
+func test_a_line_that_is_being_said_is_divided_anew() -> void:
+	VoicePlayer.play_rumour(RUMOUR, _speaker)
+	await _ticks(300)
+	var text: String = Lines.find(RUMOUR).text
+	assert_eq(_shown(), "Мешканка: " + text)
+	Settings.text_scale = 1.5
+	Settings.save()
+	assert_ne(_shown(), "Мешканка: " + text)
+	assert_true(text.ends_with(_shown().trim_prefix("Мешканка: ")), "the part that is being said: %s" % _shown())
+	Settings.reset()
+	assert_eq(_shown(), "Мешканка: " + text)
 
 
 # Answers
@@ -559,6 +663,39 @@ func test_the_answers_are_written_with_their_keys() -> void:
 	VoicePlayer.ask(["Так", "Ні", "Може", "Не знаю"])
 	VoicePlayer.choose(3)
 	assert_true(VoicePlayer.is_asking(), "there is no key for a fourth answer")
+
+
+func test_answers_have_the_keys_that_the_player_has_set() -> void:
+	watch_signals(VoicePlayer)
+	VoicePlayer.ask(COLOURS)
+	var other: InputEventKey = InputEventKey.new()
+	other.physical_keycode = KEY_UP
+	Settings.set_key(&"answer_1", other)
+	other.physical_keycode = KEY_SHIFT
+	Settings.set_key(&"answer_2", other)
+	var button: InputEventMouseButton = InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_LEFT
+	Settings.set_key(&"answer_3", button)
+	var rows: Array[Node] = _part("Answers/Rows").get_children()
+	assert_eq(rows.map(func(row: Label) -> String: return row.text),
+			["↑ – Біла", "Shift – Помаранчева", "ліва кнопка миші – Синя"], "at once")
+	_press(KEY_1)
+	assert_true(VoicePlayer.is_asking(), "the old key is no answer")
+	_press(KEY_UP)
+	assert_signal_emitted_with_parameters(VoicePlayer, "answered", [0])
+	VoicePlayer.ask(COLOURS)
+	# The engine reports Shift as held with Shift itself.
+	_press(KEY_SHIFT, true)
+	assert_signal_emitted_with_parameters(VoicePlayer, "answered", [1])
+	VoicePlayer.ask(COLOURS)
+	button.pressed = true
+	Input.parse_input_event(button)
+	Input.flush_buffered_events()
+	assert_signal_emitted_with_parameters(VoicePlayer, "answered", [2])
+	button = button.duplicate()
+	button.pressed = false
+	Input.parse_input_event(button)
+	Input.flush_buffered_events()
 
 
 func test_a_debug_key_is_no_answer() -> void:
@@ -625,6 +762,41 @@ func _shown() -> String:
 	var second: Label = _part("Subtitle/Rows/Second")
 	var text: String = "%s %s" % [(_part("Subtitle/Rows/First/Name") as Label).text, (_part("Subtitle/Rows/First/Text") as Label).text]
 	return text + " " + second.text if second.visible else text
+
+
+func _letter_size(path: String) -> int:
+	return (_part(path) as Label).get_theme_font_size(&"font_size")
+
+
+func _longest_name(line: Lines.Line) -> String:
+	var name: String = Lines.NAMES[line.speaker]
+	return Lines.STRANGER if Lines.KNOWN_BY.has(line.speaker) and Lines.STRANGER.length() > name.length() else name
+
+
+## The line whose first part, which is shown first, has the longest row.
+func _widest_line(text_scale: float) -> StringName:
+	var widest: StringName = &""
+	var width: float = 0.0
+	var font: Font = (_part("Subtitle/Rows/Second") as Label).get_theme_font(&"font")
+	for id: StringName in Lines.get_ids():
+		var before: int = Lines.name_for(Lines.find(id).speaker).length() + 2
+		var rows: PackedStringArray = VoicePlayer.rows_of(
+				VoicePlayer.parts_of(Lines.find(id).text, before, text_scale)[0], before, text_scale)
+		if rows.size() == 2 and font.get_string_size(rows[1]).x > width:
+			width = font.get_string_size(rows[1]).x
+			widest = id
+	return widest
+
+
+## Where the letters are. The label itself may be larger.
+func _written_rect(label: Label) -> Rect2:
+	var rect: Rect2 = label.get_global_rect()
+	var width: float = label.get_minimum_size().x
+	var shares: Dictionary[HorizontalAlignment, float] = {HORIZONTAL_ALIGNMENT_CENTER: 0.5, HORIZONTAL_ALIGNMENT_RIGHT: 1.0}
+	assert_has(shares, label.horizontal_alignment)
+	rect.position.x += (rect.size.x - width) * shares.get(label.horizontal_alignment, 0.0)
+	rect.size.x = width
+	return rect
 
 
 func _loudness(sound: AudioStreamPlayer3D, distance_m: float) -> float:

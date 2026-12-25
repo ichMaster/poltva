@@ -13,7 +13,8 @@ extends CharacterBody3D
 
 ## She holds a weapon in her hands, or has put it away.
 signal weapon_drawn(is_drawn: bool)
-## She can go no further: &"hits" or &"drowned". QuestState sends her back to the checkpoint.
+## She can go no further: &"hits", &"drowned" or &"too_late". QuestState sends her back to the
+## checkpoint.
 signal player_failed(cause: StringName)
 ## She has used a thing. What it gives is in thing.gives.
 signal used(thing: Interactable)
@@ -52,8 +53,12 @@ const TOWARD: float = 0.5
 const HOLD_SIDE_M: float = 0.15
 const HOLD_AHEAD_M: float = 0.2
 const HOLD_FALLING_M: float = 0.45
+## The middle of the dam, at the end of the sluice hall.
+const DAM: Vector3 = Vector3(0.0, 1.0, -100.7)
+## When it cracks, the view shakes half as strongly at this distance as right beside it.
+const SHAKES_HALF_AT_M: float = 30.0
 
-## Belongs to the player's settings and not to the balance.
+## How far the mouse turns her view with the usual sensitivity of the settings.
 @export var mouse_degrees_per_pixel: float = 0.08
 
 var _motion: Motion = Motion.WALK
@@ -80,13 +85,15 @@ var _edge_step: EdgeStep
 
 var _crouch_stays: bool = false
 var _crouch_held_s: float = 0.0
+## The key has been pressed once to run, and she has not stopped yet.
+var _run_stays: bool = false
+var _run_was_down: bool = false
 var _interact_was_down: bool = false
 var _needless: Array[StringName] = []
-var _looking: bool = false
 ## Her keys do nothing, for example while the picture is dark after a failure.
 var _is_held: bool = false
-## The click that took the mouse again is not a blow.
-var _click_is_spent: bool = false
+## The final shot has begun. She is not needed any more.
+var _has_ended: bool = false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _probe: BodyProbe
@@ -108,15 +115,28 @@ func _ready() -> void:
 	_water_height = WaterSystem.get_height()
 	_feet = global_position
 	_camera.jump_to(_feet, _eye_height())
-	_set_looking(true)
+	# From here until the level is over only the pause menu frees it.
+	MousePointer.set_caught(true)
 	player_failed.connect(QuestState.report_failure)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
+	QuestState.stage_changed.connect(_on_stage_changed)
+	QuestState.level_ended.connect(_on_level_ended)
 	QuestState.start_level(global_transform)
 	_show_to_others()
 
 
 func _exit_tree() -> void:
-	_set_looking(false)
+	MousePointer.set_caught(false)
+
+
+## What was pressed or released during a pause was meant for the menu. Only what is still held
+## goes on, but not as a new press.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and is_node_ready():
+		_interact_was_down = _is_down(&"interact")
+		_run_was_down = _is_down(&"run")
+		# Longer than any short press.
+		_crouch_held_s = INF if _is_down(&"crouch") else 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -140,11 +160,12 @@ func _physics_process(delta: float) -> void:
 	if not is_equal_approx(body.height, _top):
 		body.height = _top
 		_shape.position.y = _top * 0.5
-	_camera.follow(_feet, _eye_height(), delta)
+	var walked_m: float = _level_velocity.length() * delta if is_on_ground() else 0.0
+	_camera.follow(_feet, _eye_height(), walked_m, delta)
 	_tint.visible = is_under_water()
 	_show_to_others()
 	# Neither a ladder nor an unfolded map leaves her a free hand.
-	if _motion == Motion.CLIMB or _edge_step != null or _map.is_unfolded():
+	if _motion == Motion.CLIMB or _edge_step != null or _map.is_unfolded() or _has_ended:
 		_reach.look_away()
 		return
 	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless, _purse.get_matches())
@@ -158,17 +179,12 @@ func _physics_process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
-	if motion != null and _looking:
-		var turn: Vector2 = motion.screen_relative * deg_to_rad(mouse_degrees_per_pixel)
-		turn_to(rotation.y - turn.x, _camera.rotation.x - turn.y)
-	elif event is InputEventMouseButton and event.is_pressed() and not _looking:
-		_set_looking(true)
-		_click_is_spent = true
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.is_pressed() and _looking:
-		if (event as InputEventKey).physical_keycode == KEY_ESCAPE:
-			_set_looking(false)
-			get_viewport().set_input_as_handled()
+	if motion == null or _has_ended:
+		return
+	var turn: Vector2 = motion.screen_relative * deg_to_rad(mouse_degrees_per_pixel * Settings.mouse_sensitivity)
+	if Settings.invert_y:
+		turn.y = -turn.y
+	turn_to(rotation.y - turn.x, _camera.rotation.x - turn.y)
 
 
 ## Turns the view: yaw as rotation around y, zero looks along -z; pitch is positive upwards.
@@ -237,14 +253,9 @@ func set_held(is_held: bool) -> void:
 	_is_held = is_held
 
 
-## Whether the keys for the lamp count now.
+## Whether her keys and mouse buttons do anything now.
 func takes_keys() -> bool:
-	return not _is_held
-
-
-## Whether the mouse buttons count as blows and shots now.
-func takes_clicks() -> bool:
-	return not _is_held and _looking and not _click_is_spent
+	return not _is_held and not _has_ended
 
 
 ## Puts her somewhere at once, standing, for tools, tests and checkpoints.
@@ -262,6 +273,7 @@ func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	_left_rungs = null
 	_edge_step = null
 	_crouch_stays = false
+	_run_stays = false
 	_floats_at_once = true
 	turn_to(yaw)
 	_camera.jump_to(_feet, _eye_height())
@@ -283,7 +295,32 @@ func _use(thing: Interactable) -> void:
 
 
 func _on_checkpoint_restored(_stage: int, place: Transform3D) -> void:
-	place_at(place.origin, place.basis.get_euler().y)
+	if is_inside_tree():
+		place_at(place.origin, place.basis.get_euler().y)
+
+
+## The dam cracks. It does so again when she comes back after a failure before the choice.
+func _on_stage_changed(stage: int) -> void:
+	if is_inside_tree() and stage == QuestState.LAST_STAGE and QuestState.get_choice().is_empty():
+		_camera.shake(1.0 / (1.0 + global_position.distance_to(DAM) / SHAKES_HALF_AT_M))
+
+
+## The final shot has its own camera. She stays where she is, but nobody sees, hears or hurts her
+## any more, and nothing of hers lies over the picture. Her parts have put away what they hold
+## before this: they listen to the same signal and are connected first.
+func _on_level_ended(_choice: StringName) -> void:
+	_has_ended = true
+	_target.is_active = false
+	_map.fold()
+	_reach.look_away()
+	for layer: Node in find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).hide()
+	for sound: Node in find_children("*", "AudioStreamPlayer", true, false):
+		(sound as AudioStreamPlayer).stop()
+	for sound: Node in find_children("*", "AudioStreamPlayer3D", true, false):
+		(sound as AudioStreamPlayer3D).stop()
+	for part: Node in [$Camera/Lamp, $Camera/Weapons, $Steps, $Condition, _purse, _map]:
+		part.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _show_to_others() -> void:
@@ -304,35 +341,46 @@ func _on_water_level_changed(height: float) -> void:
 
 ## True in the tick in which E goes down.
 func _read_keys(delta: float) -> bool:
-	if _click_is_spent and not (Input.is_action_pressed(&"shoot") or Input.is_action_pressed(&"strike")):
-		_click_is_spent = false
 	if _is_down(&"crouch"):
 		_crouch_held_s += delta
 	elif _crouch_held_s > 0.0:
 		_crouch_stays = _motion == Motion.WALK and not _crouch_stays and _crouch_held_s <= BALANCE.crouch_tap_s
 		_crouch_held_s = 0.0
+	if Settings.crouch_press == Settings.Press.HOLD:
+		_crouch_stays = false
+	var run_is_down: bool = _is_down(&"run")
+	if Settings.run_press == Settings.Press.HOLD or (not run_is_down and not _can_go_on_running()):
+		_run_stays = false
+	elif run_is_down and not _run_was_down:
+		_run_stays = not _run_stays
+	_run_was_down = run_is_down
 	var interact_is_down: bool = _is_down(&"interact")
 	var interacts: bool = interact_is_down and not _interact_was_down
 	_interact_was_down = interact_is_down
 	return interacts
 
 
+## One press of the key lasts until she stands still, crouches, swims or climbs.
+func _can_go_on_running() -> bool:
+	var stands: bool = _wish().is_zero_approx() and _level_velocity.is_zero_approx()
+	return _motion == Motion.WALK and not is_crouching() and not stands
+
+
+func _wants_to_run() -> bool:
+	return _run_stays if Settings.run_press == Settings.Press.TOGGLE else _is_down(&"run")
+
+
 ## Also true for a key that went down and up since the last tick.
 func _is_down(action: StringName) -> bool:
-	return not _is_held and (Input.is_action_pressed(action) or Input.is_action_just_pressed(action))
+	return takes_keys() and (Input.is_action_pressed(action) or Input.is_action_just_pressed(action))
 
 
 ## The direction that the keys ask for, global and level, no longer than 1.
 func _wish() -> Vector3:
-	if _is_held:
+	if not takes_keys():
 		return Vector3.ZERO
 	var keys: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	return global_basis * Vector3(keys.x, 0.0, keys.y)
-
-
-func _set_looking(looking: bool) -> void:
-	_looking = looking
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if looking else Input.MOUSE_MODE_VISIBLE
 
 
 # Walking
@@ -433,7 +481,7 @@ func _walking_speed() -> float:
 	var speed: float = BALANCE.walk_speed_m_s
 	if is_crouching():
 		speed = BALANCE.crouch_speed_m_s
-	elif _is_down(&"run"):
+	elif _wants_to_run():
 		speed = BALANCE.run_speed_m_s
 	var share: float = clampf(inverse_lerp(BALANCE.wade_from_m, BALANCE.swim_from_m, _depth()), 0.0, 1.0)
 	return lerpf(speed, minf(speed, BALANCE.wade_speed_m_s), share)
@@ -657,7 +705,7 @@ func _climb(delta: float, lets_go: bool) -> void:
 	if lets_go or not is_instance_valid(_rungs):
 		_leave_rungs()
 		return
-	var way: float = 0.0 if _is_held else Input.get_axis(&"move_back", &"move_forward")
+	var way: float = Input.get_axis(&"move_back", &"move_forward") if takes_keys() else 0.0
 	if _down_until_release:
 		_down_until_release = MOVE_ACTIONS.any(_is_down)
 		way = -1.0 if _down_until_release else 0.0

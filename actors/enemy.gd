@@ -84,6 +84,7 @@ func _ready() -> void:
 	_start = global_transform
 	_target.was_hit.connect(_on_was_hit)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
+	QuestState.level_ended.connect(_on_level_ended)
 
 
 func _physics_process(delta: float) -> void:
@@ -146,7 +147,7 @@ func get_last_known() -> Vector3:
 
 ## Something of the player was noticed at this place. The senses of a kind call this.
 func notice(place: Vector3) -> void:
-	if _state == State.RETREAT or _is_dead:
+	if _state == State.RETREAT or _is_dead or not _is_hostile():
 		return
 	_last_known = place
 	_since_contact_s = 0.0
@@ -158,6 +159,11 @@ func notice(place: Vector3) -> void:
 
 
 # What a kind decides
+
+
+## Whether it is after the player at all. If not, it notices nothing of her.
+func _is_hostile() -> bool:
+	return true
 
 
 ## Looks, listens or feels, and calls notice() if there is something.
@@ -367,6 +373,11 @@ func _hunts() -> bool:
 	return not _is_dead and (_state == State.SEARCH or _state == State.ATTACK)
 
 
+## Whether it has to mind the others of its kind that go to the same place.
+func _keeps_apart() -> bool:
+	return _hunts()
+
+
 ## Whether a step to this place on the way to the goal brings it too near to another one of its
 ## kind that hunts too. The same contact calls several, and they must not stand in each other.
 ## Nobody goes at another one. Side by side the one that is nearer to the goal goes on, so that
@@ -374,7 +385,7 @@ func _hunts() -> bool:
 func _crowds_another(place: Vector3, goal: Vector3, apart_m: float) -> bool:
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other: Enemy = node as Enemy
-		if other == null or other == self or not other._hunts() or other.get_script() != get_script():
+		if other == null or other == self or not other._keeps_apart() or other.get_script() != get_script():
 			continue
 		var distance: float = other.global_position.distance_to(place)
 		if distance >= apart_m or distance >= other.global_position.distance_to(global_position):
@@ -435,3 +446,12 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 	_last_known = NOWHERE
 	_since_contact_s = INF
 	_enter(State.IDLE)
+
+
+## The final shot begins: nobody attacks, can be hit or makes a sound any more. Nothing leads
+## back from here.
+func _on_level_ended(_choice: StringName) -> void:
+	set_physics_process(false)
+	_target.is_active = false
+	for node: Node in find_children("*", "AudioStreamPlayer3D"):
+		(node as AudioStreamPlayer3D).stop()

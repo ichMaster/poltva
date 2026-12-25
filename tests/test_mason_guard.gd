@@ -1,6 +1,6 @@
 extends PlayerTest
 ## The guard of the Masons: criteria 2.4 and 2.5 of phase 2 for him, what he sees, his blow,
-## and how he keeps out of the water. In small places made of blocks with the real player, and
+## how he keeps out of the water, and what he does when the dam cracks. In small places made of blocks with the real player, and
 ## in the passage and the sluice hall of the real level.
 
 const GUARD: PackedScene = preload("res://actors/mason_guard.tscn")
@@ -13,8 +13,8 @@ const GROUND: StringName = &"test_ground"
 const GLANCE_TICKS: int = 12
 const BED_Y: float = -1.45
 const PLATFORM: Vector3 = Vector3(6.0, 3.0, -80.0)
-## Up to here the water reaches the chest of a guard.
-const CHEST_M: float = 1.25
+## Up to here the water reaches the chest of a guard. From 1.2 m on he swims and is never deeper.
+const CHEST_M: float = 1.15
 
 var guard: MasonGuard
 var _region: NavigationRegion3D
@@ -30,6 +30,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_clock.restore()
+	QuestState.start_level(Transform3D.IDENTITY)
 	super()
 
 
@@ -464,6 +465,155 @@ func test_she_outruns_him() -> void:
 	assert_eq(_hits_on_her, 0)
 	assert_gt(guard.global_position.distance_to(player.global_position), before + 3.0, "5 s later she is farther away")
 	assert_true(await until(_is_in(Enemy.State.SEARCH), 12.0), "and in the end he has lost her")
+
+
+# When the dam cracks
+
+
+func test_his_blow_does_not_land_when_the_dam_cracks() -> void:
+	_add_floor()
+	await _bake()
+	await _add_guard([Vector3.ZERO])
+	await _start_her(Vector3(0.0, 0.0, -4.0))
+	_switch_lamp()
+	watch_signals(guard)
+	assert_true(await until(func() -> bool: return get_signal_emit_count(guard, "strike_began") == 1, 5.0))
+	await ticks(roundi(BALANCE.enemy_windup_s / TICK_S) - 3)
+	assert_eq(_hits_on_her, 0)
+	QuestState.begin_stage(5)
+	var hammer: Node3D = guard.get_node("Body/Trunk/HammerArm/Hammer")
+	for times: int in 60:
+		# He would see her, and somebody calls him as well.
+		guard.notice(player.global_position)
+		await ticks(6)
+	assert_eq(_hits_on_her, 0)
+	assert_signal_emit_count(guard, "strike_began", 1)
+	assert_signal_not_emitted(guard, "strike_fell")
+	assert_eq(guard.get_state(), Enemy.State.IDLE)
+	assert_lt(hammer.global_position.y, 1.5, "his arm is down")
+
+
+## He runs past a wall that hides him. She looks on from the other side of it.
+func test_is_gone_when_she_has_not_seen_him_for_a_while() -> void:
+	_add_floor()
+	_add_ground(Vector3(0.0, 3.0, 0.0), Vector3(30.0, 3.0, 0.3))
+	await _bake()
+	guard = _make_guard([Vector3(-17.0, 0.0, 3.0)])
+	guard.way_out = _add_marker(Vector3(60.0, 0.0, 3.0))
+	add_child_autofree(guard)
+	await _start_her(Vector3(-17.5, 0.0, -3.0), PI)
+	QuestState.begin_stage(5)
+	var body: Target = guard.get_node("Target")
+	var steps: AudioStreamPlayer3D = guard.get_node("Steps")
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
+	var is_hidden: Callable = func() -> bool:
+		ray.from = player.get_eyes()
+		ray.to = guard.get_eyes()
+		return not get_tree().root.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	assert_between(await _time_until(is_hidden, 5.0), 0.5, 3.0, "he runs behind the wall")
+	assert_false(guard.is_gone(), "not while she sees him")
+	var hidden_s: float = await _time_until(guard.is_gone, 10.0)
+	assert_almost_eq(hidden_s, MasonGuard.GONE_FROM_STAIRS_S, 0.15)
+	assert_false(guard.is_visible_in_tree())
+	assert_false(body.is_active)
+	assert_false(steps.playing)
+	body.hit(player.global_position)
+	assert_ne(guard.get_state(), Enemy.State.RETREAT, "no harpoon hits him")
+	var place: Vector3 = guard.global_position
+	guard.notice(player.global_position)
+	await ticks(60)
+	assert_eq(guard.global_position, place, "he does nothing any more")
+
+
+func test_stays_as_long_as_she_sees_him() -> void:
+	_add_floor()
+	await _bake()
+	guard = _make_guard([Vector3(-15.0, 0.0, 0.0)])
+	guard.way_out = _add_marker(Vector3(15.0, 0.0, 0.0))
+	add_child_autofree(guard)
+	await _start_her(Vector3(0.0, 0.0, 10.0))
+	QuestState.begin_stage(5)
+	var seconds: float = await _time_until(guard.is_gone, 15.0)
+	assert_almost_eq(seconds, (30.0 - MasonGuard.GONE_M) / BALANCE.guard_run_m_s, 0.3, "he runs all the way")
+	assert_lt(_level_distance(guard.global_position, guard.way_out.global_position), MasonGuard.GONE_M)
+
+
+## A walkway as wide as the one of zone 7, with walls. She walks in its middle.
+func test_she_and_those_who_flee_pass_each_other_on_a_walkway() -> void:
+	_add_ground(Vector3.ZERO, Vector3(2.0, 0.5, 60.0))
+	add_block(Vector3(-1.15, 3.0, 0.0), Vector3(0.3, 3.0, 60.0))
+	add_block(Vector3(1.0, 1.0, 0.0), Vector3(0.1, 1.0, 60.0))
+	await _bake()
+	for runs_after_them: bool in [true, false]:
+		var fleeing: Array[MasonGuard] = []
+		for number: int in 3:
+			var made: MasonGuard = _make_guard([Vector3(0.0, 0.0, 10.0 - number * 1.5)])
+			made.name = "Guard%d" % number
+			made.way_out = _add_marker(Vector3(0.5, 0.0, -29.0))
+			add_child_autofree(made)
+			fleeing.append(made)
+		await _start_her(Vector3(0.0, 0.0, 12.0 if runs_after_them else -10.0), 0.0 if runs_after_them else PI)
+		QuestState.begin_stage(5)
+		press(KEY_W)
+		press(KEY_SHIFT)
+		var start: float = player.global_position.z
+		await ticks(roundi(8.0 / TICK_S))
+		release(KEY_W)
+		release(KEY_SHIFT)
+		var way_m: float = absf(player.global_position.z - start)
+		var title: String = "running after them" if runs_after_them else "running against them"
+		assert_gt(way_m, BALANCE.run_speed_m_s * 8.0 - 3.0, title + ": they do not hold her up")
+		for each: MasonGuard in fleeing:
+			if runs_after_them:
+				assert_gt(each.global_position.z, player.global_position.z, title + ": she is past %s" % each.name)
+			else:
+				assert_lt(each.global_position.z, player.global_position.z, title + ": %s is past her" % each.name)
+			each.free()
+		player.free()
+		QuestState.start_level(Transform3D.IDENTITY)
+	assert_eq(_hits_on_her, 0)
+
+
+func test_the_dead_stay_dead_when_the_dam_cracks() -> void:
+	_add_floor()
+	await _bake()
+	guard = _make_guard([Vector3.ZERO])
+	guard.way_out = _add_marker(Vector3(0.0, 0.0, -15.0))
+	add_child_autofree(guard)
+	await _start_her(Vector3(0.0, 0.0, 10.0))
+	guard.die()
+	QuestState.begin_stage(5)
+	await ticks(120)
+	QuestState.report_failure(&"too_late")
+	await ticks(120)
+	assert_true(guard.is_dead())
+	assert_false(guard.is_gone(), "his body lies there")
+	assert_true(guard.visible)
+	assert_almost_eq(guard.global_position, Vector3.ZERO, Vector3.ONE * 0.05, "and does not run")
+
+
+## The wound does not keep him, and she can still wound one who runs.
+func test_the_wounded_flee_as_well() -> void:
+	_add_floor()
+	await _bake()
+	for was_wounded_before: bool in [true, false]:
+		guard = _make_guard([Vector3.ZERO], Vector3(10.0, 0.0, 0.0))
+		guard.way_out = _add_marker(Vector3(0.0, 0.0, -20.0))
+		add_child_autofree(guard)
+		await _start_her(Vector3(0.0, 0.0, 10.0))
+		if was_wounded_before:
+			guard.get_node("Target").call(&"hit", player.global_position)
+			await ticks(30)
+		QuestState.begin_stage(5)
+		await ticks(30)
+		if not was_wounded_before:
+			guard.get_node("Target").call(&"hit", player.global_position)
+		assert_eq(guard.get_state(), Enemy.State.RETREAT)
+		assert_true(await until(guard.is_gone, 9.0), "he is at %.1v" % guard.global_position)
+		assert_lt(guard.global_position.z, -18.0, "at the way out")
+		guard.free()
+		player.free()
+		QuestState.start_level(Transform3D.IDENTITY)
 
 
 # What is heard

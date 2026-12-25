@@ -6,7 +6,7 @@ extends GutTest
 const BALANCE: Balance = preload("res://data/balance.tres")
 const RATE: int = 44100
 const STEPS: Array[StringName] = [&"step_stone", &"step_wood", &"step_metal", &"step_soft", &"step_water"]
-const LOOPS: Array[StringName] = [&"crank", &"breath_strained", &"feeler_idle", &"stove"]
+const LOOPS: Array[StringName] = [&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood"]
 ## All names of the plan, with the least number of variants.
 const LEAST: Dictionary[StringName, int] = {
 	&"step_stone": 4, &"step_wood": 4, &"step_metal": 4, &"step_soft": 4, &"step_water": 4,
@@ -16,6 +16,27 @@ const LEAST: Dictionary[StringName, int] = {
 	&"wrench_body": 1, &"pickup": 1, &"hurt": 1, &"breath_strained": 1, &"breath_gasp": 1,
 	&"bell": 1, &"feeler_idle": 1, &"feeler_alert": 1, &"feeler_strike": 1, &"feeler_hurt": 1,
 	&"feeler_die": 1, &"guard_alert": 1, &"guard_strike": 1, &"guard_hurt": 1, &"stove": 1,
+	&"dam_crack": 1, &"dam_flood": 1, &"gates_jam": 1, &"gates_shut": 1, &"gangway_break": 1,
+	&"tier_break": 1, &"cable_pull": 1, &"chalk_line": 1, &"menu_move": 1, &"menu_choose": 1,
+}
+## The least and the greatest length in seconds, for sounds that belong to a movement.
+const LENGTHS: Dictionary[StringName, Vector2] = {
+	&"dam_crack": Vector2(3.5, 4.5), &"dam_flood": Vector2(5.5, 6.1), &"gates_jam": Vector2(0.8, 1.2),
+	&"gates_shut": Vector2(2.5, 3.5), &"gangway_break": Vector2(2.5, 3.5), &"tier_break": Vector2(4.5, 5.5),
+	&"cable_pull": Vector2(0.8, 1.2), &"chalk_line": Vector2(1.8, 2.2), &"menu_move": Vector2(0.05, 0.12),
+	&"menu_choose": Vector2(0.05, 0.12),
+}
+## What can be heard while somebody speaks, with the least share of the speech that must come
+## through, on average and in the worst third of a second.
+const UNDER_VOICES: Dictionary[StringName, Vector2] = {
+	&"dam_crack": Vector2(0.85, 0.6), &"dam_flood": Vector2(0.85, 0.85), &"gates_jam": Vector2(0.75, 0.6),
+	&"gates_shut": Vector2(0.75, 0.6), &"gangway_break": Vector2(0.7, 0.4), &"tier_break": Vector2(0.8, 0.5),
+	&"cable_pull": Vector2(0.85, 0.75), &"chalk_line": Vector2(0.75, 0.7),
+}
+const OSTAP: Array[String] = ["ostap_bell_01", "ostap_bell_02", "ostap_drought_01"]
+## How much each octave from 250 Hz to 8 kHz counts for understanding speech (ANSI S3.5).
+const SPEECH_OCTAVES: Dictionary[int, float] = {
+	250: 0.0617, 500: 0.1671, 1000: 0.2373, 2000: 0.2648, 4000: 0.2142, 8000: 0.0549,
 }
 const FFT_SIZE: int = 16384
 
@@ -65,9 +86,11 @@ func test_format_and_length() -> void:
 				assert_lt(length, BALANCE.harpoon_reload_s, name)
 			elif name == &"bell":
 				assert_between(length, BALANCE.bell_mask_s + 3.0, 0.5 * BALANCE.bell_interval_s, name)
+			elif LENGTHS.has(name):
+				assert_between(length, LENGTHS[name].x, LENGTHS[name].y, name)
 			else:
 				assert_between(length, 0.05, 6.1, name)
-	assert_lt(bytes / 1048576.0, 6.5, "megabytes of all sounds")
+	assert_lt(bytes / 1048576.0, 9.0, "megabytes of all sounds")
 
 
 func test_levels() -> void:
@@ -127,6 +150,87 @@ func test_loops_go_on_without_a_click() -> void:
 			else:
 				around = maxf(around, _bend(heard, at))
 		assert_lte(at_seam, 1.2 * around, "%s: where the end meets the start" % name)
+
+
+## The same water is heard for minutes: nothing in six seconds may stand out, and where the end
+## meets the start the sound changes no more than elsewhere.
+func test_the_flood_is_even() -> void:
+	var flood: PackedFloat32Array = _samples(_files(&"dam_flood")[0])
+	var size: int = flood.size() - 1
+	var twice: PackedFloat32Array = flood.slice(0, size)
+	twice.append_array(flood.slice(0, size))
+	var mean: float = _level(flood, 0, size)
+	for from: int in range(0, size, RATE / 20):
+		assert_almost_eq(_level(twice, from, from + RATE / 10), mean, 4.0, "at %.2f s" % (from / float(RATE)))
+	var most: float = 0.0
+	for from: int in range(0, size - 2 * FFT_SIZE, FFT_SIZE):
+		most = maxf(most, _change(twice, from + FFT_SIZE))
+	assert_lt(_change(twice, size), 1.2 * most, "the spectrum before and after the joint")
+
+
+## The movements in the level are timed to these moments, tools/sounds/README.md names them.
+func test_the_moments_inside_the_sounds() -> void:
+	var gates: PackedFloat32Array = _samples(_files(&"gates_shut")[0])
+	var hits: Array[float] = _hits(gates, 9.0)
+	assert_eq(hits.size(), 3, "three leaves: %s" % str(hits))
+	if hits.size() == 3:
+		assert_almost_eq(hits[0], 0.72, 0.03)
+		assert_almost_eq(hits[1], 1.27, 0.03)
+		assert_almost_eq(hits[2], 1.88, 0.03)
+	assert_almost_eq(_loudest_at(_samples(_files(&"dam_crack")[0])), 0.0, 0.06, "the crack comes first")
+	assert_almost_eq(_loudest_at(_samples(_files(&"tier_break")[0])), 2.05, 0.08, "the floor hits the water")
+	var wheel: PackedFloat32Array = _samples(_files(&"gates_jam")[0])
+	assert_almost_eq(_loudest_at(wheel), 0.49, 0.06, "the wheel stops")
+	var stop: int = int(0.49 * RATE)
+	assert_lt(_level(wheel, stop + RATE / 5, stop + 3 * RATE / 10),
+			_level(wheel, stop, stop + RATE / 10) - 12.0, "a hard stop")
+
+
+## Ostap speaks while the dam breaks, the water runs and the gates shut.
+func test_voices_can_be_understood_over_the_story() -> void:
+	var voice: PackedFloat32Array = PackedFloat32Array()
+	for octave: int in SPEECH_OCTAVES:
+		voice.append(0.0)
+	var pieces: int = 0
+	for line: String in OSTAP:
+		var spoken: PackedFloat32Array = _spoken("res://audio/voice/%s.ogg" % line)
+		assert_gt(spoken.size(), RATE, line)
+		for from: int in range(0, spoken.size() - FFT_SIZE, FFT_SIZE):
+			pieces += 1
+			var octaves: PackedFloat32Array = _speech_octaves(spoken, from)
+			for at: int in voice.size():
+				voice[at] += octaves[at]
+	for at: int in voice.size():
+		voice[at] /= pieces
+	var bell: PackedFloat32Array = _speech_octaves(_samples(_files(&"bell")[0]), 0)
+	assert_lt(_understood(voice, bell), 0.5, "for comparison: the bell drowns out a voice")
+	for name: StringName in UNDER_VOICES:
+		var sound: PackedFloat32Array = _samples(_files(name)[0])
+		var worst: float = 1.0
+		var sum: float = 0.0
+		var count: int = 0
+		for from: int in range(0, sound.size() - FFT_SIZE / 2, FFT_SIZE):
+			var share: float = _understood(voice, _speech_octaves(sound, from))
+			worst = minf(worst, share)
+			sum += share
+			count += 1
+		assert_gt(sum / count, UNDER_VOICES[name].x, "%s, on average" % name)
+		assert_gt(worst, UNDER_VOICES[name].y, "%s, at its loudest" % name)
+
+
+func test_nothing_in_the_story_is_louder_than_the_bell() -> void:
+	var bell: float = _loudest_moment(_samples(_files(&"bell")[0]))
+	for name: StringName in UNDER_VOICES:
+		assert_lt(_loudest_moment(_samples(_files(name)[0])), bell + 0.5, name)
+
+
+func test_the_menu_is_quiet_and_choosing_is_deeper() -> void:
+	var move: PackedFloat32Array = _samples(_files(&"menu_move")[0])
+	var choose: PackedFloat32Array = _samples(_files(&"menu_choose")[0])
+	assert_lt(_centre(choose), 0.75 * _centre(move))
+	var step: float = _loudest_moment(_samples(_files(&"step_stone")[0]))
+	assert_lt(_loudest_moment(move), step)
+	assert_lt(_loudest_moment(choose), step + 1.0)
 
 
 ## The bell covers all other sounds for as long as no noise reaches the feelers, then it fades.
@@ -200,14 +304,16 @@ func test_a_misfire_is_no_empty_gun() -> void:
 
 
 func test_the_buses() -> void:
+	var ears: int = AudioServer.get_bus_index(&"Ears")
 	var world: int = AudioServer.get_bus_index(&"World")
 	var own: int = AudioServer.get_bus_index(&"Own")
 	assert_gt(world, 0)
 	assert_gt(own, 0)
-	assert_eq(AudioServer.get_bus_send(world), &"Master")
+	assert_eq(AudioServer.get_bus_send(world), &"Ears")
+	assert_eq(AudioServer.get_bus_send(ears), &"Master")
 	assert_eq(AudioServer.get_bus_send(own), &"Master")
-	assert_true(AudioServer.get_bus_effect(world, 0) is AudioEffectLowPassFilter)
-	assert_false(AudioServer.is_bus_effect_enabled(world, 0), "off above the water")
+	assert_true(AudioServer.get_bus_effect(ears, 0) is AudioEffectLowPassFilter)
+	assert_false(AudioServer.is_bus_effect_enabled(ears, 0), "off above the water")
 	assert_eq(AudioServer.get_bus_effect_count(own), 0, "her own breath is never muffled")
 	assert_true(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
 	assert_true(AudioServer.is_bus_effect_enabled(0, 0), "a shot under the bell does not crackle")
@@ -267,6 +373,94 @@ func _loudest_moment(sound: PackedFloat32Array) -> float:
 	for from: int in range(0, sound.size() - wide + 1, wide / 4):
 		loudest = maxf(loudest, _level(sound, from, from + wide))
 	return loudest
+
+
+## When the loudest tenth of a second begins, in seconds.
+func _loudest_at(sound: PackedFloat32Array) -> float:
+	var wide: int = RATE / 10
+	var loudest: float = -100.0
+	var found: int = 0
+	for from: int in range(0, sound.size() - wide + 1, RATE / 50):
+		var level: float = _level(sound, from, from + wide)
+		if level > loudest:
+			loudest = level
+			found = from
+	return found / float(RATE)
+
+
+## The moments, in seconds, at which the sound becomes this much louder at once.
+func _hits(sound: PackedFloat32Array, louder_db: float) -> Array[float]:
+	var hits: Array[float] = []
+	var wide: int = RATE / 25
+	var step: int = RATE / 100
+	var most: float = louder_db
+	var quietest: float = _loudest_moment(sound) - 30.0
+	for at: int in range(wide, sound.size() - wide, step):
+		var before: float = maxf(_level(sound, at - wide, at), quietest)
+		var rise: float = _level(sound, at, at + wide) - before
+		if rise < louder_db:
+			most = louder_db
+		elif most == louder_db:
+			hits.append(at / float(RATE))
+			most = rise
+		elif rise > most:
+			hits[-1] = at / float(RATE)
+			most = rise
+	return hits
+
+
+## The samples of a recording without its pauses, as the engine plays it.
+func _spoken(path: String) -> PackedFloat32Array:
+	var recording: AudioStream = load(path)
+	var playback: AudioStreamPlayback = recording.instantiate_playback()
+	playback.start()
+	var heard: PackedVector2Array = playback.mix_audio(
+			RATE / AudioServer.get_mix_rate(), int(recording.get_length() * RATE))
+	var sound: PackedFloat32Array = PackedFloat32Array()
+	sound.resize(heard.size())
+	for at: int in heard.size():
+		sound[at] = heard[at].x
+	var wide: int = RATE / 50
+	var loudest: float = _loudest_moment(sound)
+	var spoken: PackedFloat32Array = PackedFloat32Array()
+	for from: int in range(0, sound.size() - wide, wide):
+		if _level(sound, from, from + wide) > loudest - 25.0:
+			spoken.append_array(sound.slice(from, from + wide))
+	return spoken
+
+
+## The power in each octave of SPEECH_OCTAVES.
+func _speech_octaves(sound: PackedFloat32Array, from: int) -> PackedFloat32Array:
+	var power: PackedFloat32Array = _spectrum(sound, from)
+	var octaves: PackedFloat32Array = PackedFloat32Array()
+	for middle: int in SPEECH_OCTAVES:
+		var sum: float = 0.0
+		for at: int in range(int(middle / sqrt(2.0) * FFT_SIZE / RATE), int(middle * sqrt(2.0) * FFT_SIZE / RATE)):
+			sum += power[at]
+		octaves.append(sum)
+	return octaves
+
+
+## The share of the speech that comes through a noise, from 0 to 1: an octave counts in full
+## where the voice is 15 dB louder than the noise and not at all where it is 15 dB quieter.
+func _understood(voice: PackedFloat32Array, noise: PackedFloat32Array) -> float:
+	var share: float = 0.0
+	var at: int = 0
+	for octave: int in SPEECH_OCTAVES:
+		var louder: float = 10.0 * log((voice[at] + 1e-9) / (noise[at] + 1e-9)) / log(10.0)
+		share += SPEECH_OCTAVES[octave] * clampf((louder + 15.0) / 30.0, 0.0, 1.0)
+		at += 1
+	return share
+
+
+## How much the spectrum changes at this place, in decibels an octave.
+func _change(sound: PackedFloat32Array, at: int) -> float:
+	var before: PackedFloat32Array = _speech_octaves(sound, at - FFT_SIZE)
+	var after: PackedFloat32Array = _speech_octaves(sound, at)
+	var sum: float = 0.0
+	for octave: int in before.size():
+		sum += absf(10.0 * log(after[octave] / before[octave]) / log(10.0))
+	return sum / before.size()
 
 
 func _bend(heard: PackedVector2Array, at: int) -> float:

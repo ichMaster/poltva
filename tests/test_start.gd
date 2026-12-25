@@ -1,18 +1,58 @@
 extends GutTest
-## The app starts the game, and the probe scene only for the tools. Criterion C-1 rests on it:
-## a measurement must not load the game as well.
+## The app starts with the main menu, with the game only when it is asked for, and with the probe
+## scene for the tools. Criterion C-1 rests on it: a measurement must not load the game as well.
 
 const Start: GDScript = preload("res://level/start.gd")
+const MENU: String = "res://menu/main_menu.tscn"
 const GAME: String = "res://level/game.tscn"
 const PROBE: String = "res://level/probe.tscn"
 ## How many of each the game holds. The tests of these scenes load them alone, so only this one
 ## notices that one is not in the game.
 const PEOPLE_AND_GOODS: Dictionary[String, int] = {
 	"Character": 5, "Matches": 5, "MapOffer": 1, "RagOffer": 1, "CrowdDirector": 1, "Rumours": 1,
+	"PauseMenu": 1,
 }
+## What an earlier start has left: L is the key of the lamp, and there are no subtitles.
+const SETTINGS_LEFT: String = "[values]\nsubtitles_on=false\n[keys]\nlamp=\"key 76\"\n"
+## Opens the first scene in another process as the app does, says which files are in use and what
+## was loaded, and saves the settings and the game. It stops at once if the folder is not the one
+## of this test. The menu is waited for; the other scenes would take long to load.
+const LOOK_AT_FILES: String = """extends SceneTree
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	if OS.get_user_data_dir() != "%s":
+		print("WRONG FOLDER ", OS.get_user_data_dir())
+		quit()
+		return
+	var settings: Node = root.get_node("Settings")
+	var quest: Node = root.get_node("QuestState")
+	var start: Node = (load("res://level/start.tscn") as PackedScene).instantiate()
+	root.add_child(start)
+	if OS.get_cmdline_user_args().is_empty():
+		for frame: int in 5:
+			await process_frame
+		print("SCENE ", current_scene.scene_file_path)
+	else:
+		start.free()
+	print("FILES [", quest.save_file, "] [", settings.file, "] ", settings.key_name(&"lamp"), " ", settings.subtitles_on)
+	settings.brightness = 1.2
+	settings.save()
+	quest.save_game()
+	quit()
+"""
+## The folder that the started app takes for the home of the user, so that it finds neither the
+## saved game nor the settings of the player.
+var _home: String
+
+
+func before_each() -> void:
+	_home = OS.get_temp_dir().path_join("poltva_test_start_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(_home)
 
 
 func after_each() -> void:
+	_remove(_home)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -23,11 +63,17 @@ func test_the_app_begins_with_the_small_scene() -> void:
 	assert_eq(state.get_node_count(), 1)
 
 
-func test_without_arguments_the_game_starts() -> void:
+func test_without_arguments_the_menu_comes_first() -> void:
 	for arguments: PackedStringArray in [
-		PackedStringArray(), PackedStringArray(["--unknown", "capture", "probe=1"]),
+		PackedStringArray(), PackedStringArray(["--unknown", "capture", "probe=1", "game"]),
 	]:
-		assert_eq(Start.scene_for(arguments), GAME, str(arguments))
+		assert_eq(Start.scene_for(arguments), MENU, str(arguments))
+
+
+func test_the_game_starts_without_the_menu_if_it_is_asked_for() -> void:
+	assert_eq(Start.scene_for(PackedStringArray(["--game"])), GAME)
+	assert_eq(Start.scene_for(PackedStringArray(["--unknown", "--game"])), GAME)
+	assert_eq(Start.scene_for(PackedStringArray(["--game", "--probe"])), PROBE, "the tools go first")
 
 
 func test_every_argument_of_the_tools_leads_to_the_probe() -> void:
@@ -49,13 +95,40 @@ func test_every_argument_of_the_tools_leads_to_the_probe() -> void:
 
 func test_only_the_chosen_scene_is_loaded() -> void:
 	var loaded: String = _run_app([])
+	assert_string_contains(loaded, "Completed load for: '%s'" % MENU)
+	assert_eq(_level_scenes_in(loaded), ["res://level/start.tscn"] as Array[String], "the menu does without the level")
+	assert_false(loaded.contains("res://models/"), "so that it is there at once")
+	loaded = _run_app(["--game"])
 	assert_string_contains(loaded, "Completed load for: '%s'" % GAME)
-	assert_false(loaded.contains(PROBE), "the game does without the probe")
+	assert_false(loaded.contains(MENU), "the game does without the menu")
+	assert_false(loaded.contains(PROBE), "without the probe")
 	assert_false(loaded.contains("res://tools/"), "and without the tools")
+	assert_true(DirAccess.dir_exists_absolute(_user_folder()), "the app has used the folder of this test")
+	assert_false(FileAccess.file_exists(_user_folder() + "/save.json"), "a game without the menu is not saved")
 	loaded = _run_app(["--probe"])
 	assert_string_contains(loaded, "Completed load for: '%s'" % PROBE)
 	assert_false(loaded.contains(GAME), "the probe does without the game")
 	assert_false(loaded.contains("res://player/player.tscn"), "and without the player")
+
+
+func test_the_app_reads_and_writes_the_files_of_the_player() -> void:
+	_leave_settings()
+	var said: String = _look_at_files([])
+	assert_string_contains(said, "SCENE " + MENU)
+	assert_string_contains(said, "FILES [user://save.json] [user://settings.cfg] L false")
+	var settings: ConfigFile = ConfigFile.new()
+	assert_eq(settings.load(_user_folder() + "/settings.cfg"), OK)
+	assert_eq(settings.get_value("values", "brightness"), 1.2, "written")
+	assert_eq(settings.get_value("keys", "lamp"), "key 76", "with what was there before")
+	assert_not_null(SaveGame.read_from(_user_folder() + "/save.json"), "the game is saved")
+
+
+## That a game without the menu leaves them alone is seen above, where the whole game is loaded.
+func test_a_tool_leaves_the_files_of_the_player_alone() -> void:
+	_leave_settings()
+	assert_string_contains(_look_at_files(["--probe"]), "FILES [] [] F true")
+	assert_eq(FileAccess.get_file_as_string(_user_folder() + "/settings.cfg"), SETTINGS_LEFT)
+	assert_false(FileAccess.file_exists(_user_folder() + "/save.json"))
 
 
 func test_the_game_holds_the_level_the_player_and_the_debug_keys() -> void:
@@ -83,13 +156,54 @@ func test_the_probe_holds_the_whole_level_too() -> void:
 
 ## Starts the app as the user does, without a window, and returns what it writes.
 func _run_app(arguments: PackedStringArray) -> String:
+	return _run_godot(["--verbose", "--quit-after", "5"], arguments)
+
+
+## Starts LOOK_AT_FILES with the arguments of the app and returns what it writes.
+func _look_at_files(arguments: PackedStringArray) -> String:
+	var script: String = _home.path_join("look_at_files.gd")
+	FileAccess.open(script, FileAccess.WRITE).store_string(LOOK_AT_FILES % _user_folder())
+	return _run_godot(["-s", script], arguments)
+
+
+## Another process with the home folder of this test.
+func _run_godot(options: PackedStringArray, arguments: PackedStringArray) -> String:
 	var output: Array[String] = []
-	var code: int = OS.execute(OS.get_executable_path(), PackedStringArray([
-		"--headless", "--path", ProjectSettings.globalize_path("res://"), "--verbose",
-		"--quit-after", "5", "--",
-	]) + arguments, output, true)
+	var code: int = OS.execute("/usr/bin/env", PackedStringArray([
+		"HOME=" + _home, OS.get_executable_path(),
+		"--headless", "--path", ProjectSettings.globalize_path("res://"),
+	]) + options + PackedStringArray(["--"]) + arguments, output, true)
 	assert_eq(code, 0)
+	assert_false(output[0].contains("SCRIPT ERROR"), "no errors with %s" % str(arguments))
 	return output[0]
+
+
+func _leave_settings() -> void:
+	DirAccess.make_dir_recursive_absolute(_user_folder())
+	FileAccess.open(_user_folder() + "/settings.cfg", FileAccess.WRITE).store_string(SETTINGS_LEFT)
+
+
+## The scenes of the level that were loaded, each once.
+func _level_scenes_in(output: String) -> Array[String]:
+	var result: Array[String] = []
+	for found: RegExMatch in RegEx.create_from_string("res://level/[a-z0-9_/]+\\.tscn").search_all(output):
+		if not found.get_string() in result:
+			result.append(found.get_string())
+	return result
+
+
+## Removes the folder of this test with everything in it.
+func _remove(folder: String) -> void:
+	for file: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	for child: String in DirAccess.get_directories_at(folder):
+		_remove(folder.path_join(child))
+	DirAccess.remove_absolute(folder)
+
+
+## Where the started app keeps the files of the player.
+func _user_folder() -> String:
+	return _home + OS.get_user_data_dir().trim_prefix(OS.get_environment("HOME").trim_suffix("/"))
 
 
 func _zone_numbers(scene: Node) -> Array[int]:

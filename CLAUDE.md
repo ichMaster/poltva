@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of four phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. Phase 2 adds danger: the player's lamp, harpoon gun and wrench, noises and generated sounds, hits and checkpoints, four feelers and three guards. Phase 3 gives the station its life: thirty residents with a daily routine who react to the weapon, the bell and the rising water, five named characters, spoken lines with subtitles, rumours, trade for matches, and the guard's question at the footbridge. The voices are drafts from a speech synthesiser. The story, from the first task to the ending, does not exist yet. The status of each phase is in `specification/Roadmap.md`.
+Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of five phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. Phase 2 adds danger: the player's lamp, harpoon gun and wrench, noises and generated sounds, hits and checkpoints, four feelers and three guards. Phase 3 gives the station its life: thirty residents with a daily routine who react to the weapon, the bell and the rising water, five named characters, spoken lines with subtitles, rumours, trade for matches, and the guard's question at the footbridge. Phase 4 tells the story in five stages, from the first task through the choice at the gates to one of two endings, and adds saved games, the main menu, the pause menu, the settings and the credits. The voices are drafts from a speech synthesiser. Until Phase 5 all zones except the hall consist of plain blocks. The status of each phase is in `specification/Roadmap.md`.
 
 ## Documents
 
@@ -42,7 +42,9 @@ Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill
 tools/test.sh                          # all tests, without a window
 tools/test.sh water_system             # one file, tests/test_water_system.gd
 tools/test.sh water_system redirect    # the tests of that file with "redirect" in the name
-godot --path .                         # run the game; F1-F3 switch the water, Shift+1...7 go to a zone
+godot --path .                         # run the app: the main menu, then the game; saves to user://save.json
+godot --path . -- --game               # a new game without the menu, which is not saved
+                                       # keys in the game: F1-F3 water, F4 the dam cracks, Shift+1...7 zones, B bell, H hides the help
 godot --path . -- --probe              # the level with a free camera and no player
 tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders
 tools/build_models.sh                  # rebuild models/*.glb from tools/blender/

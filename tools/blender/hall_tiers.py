@@ -849,7 +849,8 @@ def quay_ladder(pieces, side, z):
         for lift in (-0.03, 0.0, 0.03):
             center = edge + Z * dz * 0.94 + along * lift
             ring = [center + Vector((a, 0, -b)) for a, b in circle(0.046, 6)]
-            hoop(pieces, part_name("Ropes", side, z), "rope", ring, circle(0.011, 3),
+            # Part of the ladder: if the lowest tier is lost, nothing of it may stay in the air.
+            hoop(pieces, name, "rope", ring, circle(0.011, 3),
                  tint((0.95, 0.88, 0.76), 0.8), Y, smooth=True)
 
 

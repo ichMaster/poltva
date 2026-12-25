@@ -5,9 +5,15 @@ extends Label
 const BLOCKED_BY: int = BodyProbe.GROUND_LAYERS
 ## A thing can lie in the face of a block, so the block must be nearer by more than this.
 const FACE_M: float = 0.02
-const KEY: String = "E – "
 
 var _target: Interactable
+## The key before the prompt, as "E – ".
+var _key: String = ""
+
+
+func _ready() -> void:
+	Settings.changed.connect(_note_key)
+	_note_key()
 
 
 ## The thing within reach, or null.
@@ -31,6 +37,10 @@ func look_away() -> void:
 	visible = false
 
 
+func _note_key() -> void:
+	_key = "%s – " % Settings.key_name(&"interact")
+
+
 ## The key is there only if it would do something.
 func _describe(thing: Interactable, needless: Array[StringName], matches: int) -> String:
 	if thing.only_tells:
@@ -38,10 +48,10 @@ func _describe(thing: Interactable, needless: Array[StringName], matches: int) -
 	if thing.is_needless(needless):
 		return thing.prompt_without_need
 	if thing.price <= 0:
-		return KEY + thing.prompt
+		return _key + thing.prompt
 	var offer: String = "%s – %s" % [thing.prompt, PlayerPurse.name_matches(thing.price)]
 	if matches >= thing.price:
-		return KEY + offer
+		return _key + offer
 	return offer + (" (є лише %d)" % matches if matches > 0 else " (немає жодного)")
 
 

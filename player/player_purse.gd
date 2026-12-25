@@ -14,8 +14,9 @@ signal map_changed
 @export var note_shown_s: float = 2.0
 ## The same for a note that tells a key.
 @export var hint_shown_s: float = 6.0
-@export var map_hint: String = "M – мапа"
-@export var rag_hint: String = "E – протерти гарпунник"
+## With the key in front.
+@export var map_hint: String = "%s – мапа"
+@export var rag_hint: String = "%s – протерти рушницю"
 
 var _matches: int = 0
 var _rags: int = 0
@@ -23,6 +24,9 @@ var _has_map: bool = false
 ## The water state for which her map was drawn.
 var _map_state: WaterSystem.State = WaterSystem.State.WORKING
 var _note_left_s: float = 0.0
+## What the note tells, and the action whose key its last line tells, or empty.
+var _note_lines: PackedStringArray = []
+var _note_action: StringName = &""
 
 @onready var _player: Player = get_parent()
 @onready var _weapons: PlayerWeapons = _player.get_node("Camera/Weapons")
@@ -35,6 +39,9 @@ func _ready() -> void:
 	_player.used.connect(_on_used)
 	_player.weapon_drawn.connect(_on_weapon_drawn)
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
+	Settings.changed.connect(_write_note)
+	QuestState.saving.connect(_on_saving)
+	QuestState.loaded.connect(_on_loaded)
 
 
 ## Runs only while a note is seen.
@@ -92,7 +99,7 @@ func wipe_gun() -> bool:
 		return false
 	_weapons.wipe_dry()
 	add_rags(-1)
-	_show_note([_describe_rags()], note_shown_s)
+	_show_note([_describe_rags()])
 	return true
 
 
@@ -124,20 +131,14 @@ func _on_used(thing: Interactable) -> void:
 	match thing.gives:
 		&"matches":
 			add_matches(thing.amount)
-			_show_note([_describe_matches()], note_shown_s)
+			_show_note([_describe_matches()])
 		&"map":
 			var is_first: bool = not _has_map
 			set_map(WaterSystem.get_state())
-			if is_first:
-				_show_note([_describe_matches(), map_hint], hint_shown_s)
-			else:
-				_show_note([_describe_matches()], note_shown_s)
+			_show_note([_describe_matches()], &"map" if is_first else &"")
 		&"rag":
 			add_rags(thing.amount)
-			if _can_wipe():
-				_show_note([_describe_matches(), _describe_rags(), rag_hint], hint_shown_s)
-			else:
-				_show_note([_describe_matches(), _describe_rags()], note_shown_s)
+			_show_note([_describe_matches(), _describe_rags()], &"interact" if _can_wipe() else &"")
 		_:
 			return
 	Sounds.play(_pickup_sound, &"pickup")
@@ -146,7 +147,22 @@ func _on_used(thing: Interactable) -> void:
 ## The key is told each time the wet gun comes out, because she seldom needs it.
 func _on_weapon_drawn(_is_drawn: bool) -> void:
 	if _can_wipe():
-		_show_note([rag_hint], hint_shown_s)
+		_show_note([], &"interact")
+
+
+func _on_saving(save: SaveGame) -> void:
+	save.matches = _matches
+	save.rags = _rags
+	save.has_map = _has_map
+	save.map_water = _map_state
+
+
+## Without a note: nothing here is new to her.
+func _on_loaded(save: SaveGame) -> void:
+	_set_matches(save.matches)
+	_rags = save.rags
+	if save.has_map:
+		set_map(save.map_water)
 
 
 func _on_water_state_changed(_state: WaterSystem.State) -> void:
@@ -166,8 +182,19 @@ func _describe_rags() -> String:
 	return "Ганчірки: %d" % _rags
 
 
-func _show_note(lines: PackedStringArray, seconds: float) -> void:
-	_note.text = "\n".join(lines)
+## "action" is &"map" or &"interact" if the note also tells the key for it.
+func _show_note(lines: PackedStringArray, action: StringName = &"") -> void:
+	_note_lines = lines
+	_note_action = action
+	_write_note()
 	_note.visible = true
-	_note_left_s = seconds
+	_note_left_s = note_shown_s if action.is_empty() else hint_shown_s
 	set_physics_process(true)
+
+
+## The key can get another one while the note is seen.
+func _write_note() -> void:
+	var lines: PackedStringArray = _note_lines.duplicate()
+	if not _note_action.is_empty():
+		lines.append((map_hint if _note_action == &"map" else rag_hint) % Settings.key_name(_note_action))
+	_note.text = "\n".join(lines)

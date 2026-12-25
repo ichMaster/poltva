@@ -1,7 +1,7 @@
 extends PlayerTest
 ## The named characters and the guard in a small place: conversations begun with E, turns,
-## facts, breaking off, the prompt, the drawn weapon, and the guard's question with all its
-## answers. Where they stand in the level is in test_characters_in_level.gd.
+## facts, breaking off, talks that lead on, the prompt, the drawn weapon, Ostap's way out after
+## the choice, and the guard's question with all its answers. Where they stand in the level is in test_characters_in_level.gd.
 
 const FOLDER: String = "res://actors/characters/%s.tscn"
 const SCENES: Dictionary[StringName, String] = {
@@ -33,6 +33,7 @@ func after_each() -> void:
 	VoicePlayer.line_began.disconnect(_on_line_began)
 	VoicePlayer.break_off()
 	super()
+	QuestState.start_level(Transform3D.IDENTITY)
 
 
 func _on_line_began(id: StringName) -> void:
@@ -76,7 +77,7 @@ func _until_asked() -> bool:
 func _learn_all_but(facts: Array[StringName] = []) -> void:
 	for talk: Talks.Talk in Talks.get_all():
 		for fact: StringName in talk.unless + talk.requires:
-			if not fact in facts:
+			if not fact in facts and not fact in QuestState.CHOICE_FACTS.values():
 				QuestState.learn(fact)
 
 
@@ -437,6 +438,304 @@ func test_a_character_outside_the_tree_leaves_the_water_alone() -> void:
 	add_child(hnat)
 	await ticks(3)
 	assert_eq(_prompt(), "E – Поговорити", "back in the level")
+
+
+# Talks that lead on
+
+
+## Ostap, who knows her already. His talk about the bell leads to the one about the dam.
+func _meet_ostap() -> Character:
+	var ostap: Character = await _meet(&"ostap")
+	QuestState.learn(&"ostap_is_alive")
+	return ostap
+
+
+func test_a_talk_goes_on_with_the_one_to_which_it_leads() -> void:
+	var ostap: Character = await _meet_ostap()
+	var first: Talks.Talk = Talks.find(&"ostap_bell")
+	var second: Talks.Talk = Talks.find(first.leads_to)
+	assert_not_null(second)
+	watch_signals(ostap.get_node("Talk"))
+	await tap(KEY_E)
+	assert_true(await _until_heard(first.lines[-1]))
+	assert_true(await _until_silent())
+	await ticks(2)
+	assert_eq(_heard, first.lines)
+	for fact: StringName in first.teaches:
+		assert_true(QuestState.knows(fact), "%s is hers before the next talk" % fact)
+	var breath: int = 0
+	while not second.lines[0] in _heard and breath < 200:
+		assert_true(ostap.is_talking(), "the conversation is not over")
+		assert_eq(_prompt(), "", "so there is no prompt")
+		breath += 1
+		await ticks(1)
+	assert_between(breath * TICK_S, 0.4, 1.2, "a short breath, and no E")
+	assert_true(await _until_heard(second.lines[-1], 120.0))
+	assert_true(await _until_silent())
+	await ticks(3)
+	assert_eq(_heard, first.lines + second.lines, "both talks, each line once")
+	for fact: StringName in second.get_facts():
+		assert_true(QuestState.knows(fact), fact)
+	assert_signal_emit_count(ostap.get_node("Talk") as CharacterTalk, "ended", 1)
+	assert_eq(_prompt(), "E – Поговорити")
+
+
+## Without a fact that the second one asks for, or with one that it must not have.
+func test_a_talk_does_not_lead_to_one_that_is_not_true() -> void:
+	var ostap: Character = await _meet(&"ostap")
+	for fact: StringName in [&"", &"dam_will_break"] as Array[StringName]:
+		QuestState.start_level(Transform3D.IDENTITY)
+		if fact != &"":
+			QuestState.learn(&"ostap_is_alive")
+			QuestState.learn(fact)
+		_begin_short_talk(ostap)
+		assert_true(await _until_silent())
+		await ticks(3)
+		assert_false(ostap.is_talking(), "it is over at once")
+		assert_eq(_prompt(), "E – Поговорити")
+		await ticks(120)
+	assert_eq(_heard, [&"ostap_short_01", &"ostap_short_01"] as Array[StringName])
+
+
+## One line that teaches the name of the bell ringer and leads to the talk about the dam.
+func _begin_short_talk(ostap: Character) -> void:
+	var talk: Talks.Talk = Talks.Talk.new()
+	talk.lines = [&"ostap_short_01"]
+	talk.teaches = [&"ostap_rings_the_bell"]
+	talk.leads_to = &"ostap_dam"
+	(ostap.get_node("Talk") as CharacterTalk).begin(talk, player)
+
+
+## To the pause between the two talks.
+func _come_to_the_breath(ostap: Character) -> void:
+	QuestState.start_level(Transform3D.IDENTITY)
+	QuestState.learn(&"ostap_is_alive")
+	player.place_at(Vector3(0.0, 0.0, 1.4))
+	await ticks(2)
+	_heard.clear()
+	_begin_short_talk(ostap)
+	assert_true(await until(func() -> bool: return QuestState.knows(&"ostap_rings_the_bell"), 20.0))
+	assert_true(ostap.is_talking())
+	assert_false(VoicePlayer.is_talking(), "it is quiet")
+
+
+func test_what_breaks_a_talk_off_does_so_in_the_breath_too() -> void:
+	var ostap: Character = await _meet(&"ostap")
+	for step: String in ["she goes", "she fails", "she learns it elsewhere", "she draws a weapon"]:
+		await _come_to_the_breath(ostap)
+		match step:
+			"she goes":
+				player.place_at(Vector3(0.0, 0.0, 9.0))
+			"she fails":
+				QuestState.report_failure(&"hits")
+			"she learns it elsewhere":
+				QuestState.learn(&"dam_will_break")
+			"she draws a weapon":
+				press(KEY_Q)
+		await ticks(90)
+		release(KEY_Q)
+		assert_false(ostap.is_talking(), step)
+		assert_eq(_heard, [&"ostap_short_01"] as Array[StringName], step)
+		assert_true(QuestState.knows(&"ostap_rings_the_bell"), "%s: what she has heard is hers" % step)
+
+
+## For example Story. Its line comes first and stays whole, also if the talk is broken off.
+func test_whoever_speaks_in_the_breath_comes_first() -> void:
+	var ostap: Character = await _meet(&"ostap")
+	await _come_to_the_breath(ostap)
+	VoicePlayer.play(&"yurchyk_maps_01", player)
+	assert_true(await _until_heard(&"ostap_dam_01", 30.0))
+	assert_eq(_heard.slice(0, 2), [&"ostap_short_01", &"yurchyk_maps_01"] as Array[StringName])
+	VoicePlayer.break_off()
+	await ticks(3)
+	await _come_to_the_breath(ostap)
+	VoicePlayer.play(&"yurchyk_maps_01", player)
+	await ticks(3)
+	player.place_at(Vector3(0.0, 0.0, 9.0))
+	await ticks(3)
+	assert_false(ostap.is_talking())
+	assert_true(VoicePlayer.is_talking(), "the other line goes on")
+
+
+# After the choice
+
+
+func _choose(choice: StringName) -> void:
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	assert_true(QuestState.choose(choice))
+
+
+func test_nobody_talks_once_the_final_shot_has_begun() -> void:
+	var teofila: Character = await _meet(&"teofila")
+	_choose(QuestState.SILENCE)
+	await tap(KEY_E)
+	assert_true(teofila.is_talking())
+	QuestState.end_level()
+	await ticks(3)
+	assert_false(teofila.is_talking())
+	assert_false(VoicePlayer.is_talking())
+	assert_eq(_prompt(), "")
+	assert_false(teofila.can_talk())
+	_heard.clear()
+	await tap(KEY_E)
+	await ticks(10)
+	assert_eq(_heard, [] as Array[StringName])
+
+
+## The way out in a small place, toward +z: a deck as narrow as the gangway with rails on both
+## sides, up to z 12, then a wall with a door at z 15 that opens from his side only.
+const DECK_HALF_M: float = 0.45
+const DECK_END_Z: float = 12.0
+const DOOR_Z: float = 15.0
+
+var _door: OneWayDoor
+
+
+func _marker(place: Vector3) -> Marker3D:
+	var marker: Marker3D = Marker3D.new()
+	marker.position = place
+	add_child_autofree(marker)
+	return marker
+
+
+## Ostap at the beginning of the deck, in every water, and the player somewhere.
+func _add_ostap_on_the_deck(her_feet: Vector3, her_yaw: float) -> Ostap:
+	for side: float in [-1.0, 1.0]:
+		add_block(Vector3(side * (DECK_HALF_M + 0.03), 1.1, DECK_END_Z * 0.5), Vector3(0.06, 1.1, DECK_END_Z))
+		add_block(Vector3(side * 5.7, 2.6, DOOR_Z), Vector3(10.0, 2.6, 0.3))
+	_door = (load("res://level/one_way_door.tscn") as PackedScene).instantiate()
+	_door.position = Vector3(0.0, 0.0, DOOR_Z)
+	add_child_autofree(_door)
+	await start_at(her_feet, her_yaw)
+	var ostap: Ostap = (load(FOLDER % SCENES[&"ostap"]) as PackedScene).instantiate()
+	ostap.up_in = 7
+	ostap.way = [_marker(Vector3.ZERO)]
+	ostap.position = Vector3(-3.0, 0.0, 0.0)
+	var place: PlaceAfterChoice = PlaceAfterChoice.new()
+	place.position = Vector3(1.5, 0.0, 22.0)
+	add_child_autofree(place)
+	ostap.after_truth = place
+	ostap.before_door = _marker(Vector3(0.0, 0.0, DOOR_Z - 0.95))
+	ostap.way_out = [_marker(Vector3(0.0, 0.0, DECK_END_Z)), ostap.before_door, _marker(Vector3(0.0, 0.0, DOOR_Z + 2.0))]
+	ostap.way_out_rooms_m = [0.28, 0.4, 0.15, 0.6]
+	add_child_autofree(ostap)
+	await ticks(2)
+	return ostap
+
+
+## The bell drowns out what he says at first. Story lets him say it when the ring is over.
+func test_ostap_leaves_with_what_he_says_and_opens_the_door() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(1.4, 0.0, 0.0), PI * 0.5)
+	assert_eq(_prompt(), "E – Поговорити")
+	_choose(QuestState.TRUTH)
+	await ticks(360)
+	assert_almost_eq(ostap.global_position, Vector3.ZERO, Vector3.ONE * 0.01, "he waits")
+	assert_eq(_prompt(), "", "but talks to her only when he is there")
+	VoicePlayer.play(&"ostap_truth_01", ostap)
+	await ticks(3)
+	assert_true(ostap.is_on_the_way(), "he goes while he speaks")
+	var talks: int = 0
+	var touches: int = 0
+	var stood: int = 0
+	while ostap.is_on_the_way():
+		talks += int(ostap.can_talk())
+		var z: float = ostap.global_position.z
+		if absf(z - DOOR_Z) < 1.0:
+			touches += int(_is_in_something_solid(ostap.global_position, 0.25))
+		await ticks(1)
+		if ostap.global_position.z == z and z < DOOR_Z:
+			stood += 1
+	assert_eq(talks, 0, "nobody can talk to him on the way")
+	assert_between(stood * TICK_S, 0.5, BALANCE.door_open_s + 0.2, "he waits before the leaf")
+	assert_true(_door.is_open(), "which he has opened")
+	assert_eq(touches, 0, "and goes through nothing solid")
+	assert_true(&"ostap_truth_01" in _heard and not VoicePlayer.is_talking(), "the line has come to its end")
+	assert_almost_eq(ostap.global_position, Vector3(1.5, 0.0, 22.0), Vector3.ONE * 0.01)
+	player.place_at(Vector3(1.5, 0.0, 20.6), PI)
+	await ticks(3)
+	assert_eq(_prompt(), "E – Поговорити")
+	await tap(KEY_E)
+	assert_eq(_heard[-1], Talks.find(&"ostap_truth").lines[0])
+
+
+## She is too far away to hear him, so Story leaves the line out.
+func test_ostap_leaves_also_without_a_word() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, 29.0), 0.0)
+	_door.open()
+	_choose(QuestState.TRUTH)
+	assert_true(await until(ostap.is_on_the_way, 15.0))
+	assert_true(await until(func() -> bool: return not ostap.is_on_the_way(), 30.0))
+	assert_almost_eq(ostap.global_position, Vector3(1.5, 0.0, 22.0), Vector3.ONE * 0.01)
+	assert_eq(_heard, [] as Array[StringName])
+
+
+func _is_in_something_solid(place: Vector3, radius: float) -> bool:
+	var shape: CapsuleShape3D = CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = 1.4
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = BodyProbe.GROUND_LAYERS
+	query.transform.origin = place + Vector3.UP * 1.0
+	return not player.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _set_out(ostap: Ostap) -> void:
+	_choose(QuestState.TRUTH)
+	VoicePlayer.play(&"ostap_truth_01", ostap)
+	assert_true(await until(func() -> bool: return ostap.global_position.z > 1.5, 5.0))
+
+
+## How near they come while both go on along the deck, until the condition holds.
+func _nearest_until(ostap: Ostap, condition: Callable) -> float:
+	var nearest: float = INF
+	for tick: int in 60 * 12:
+		if condition.call():
+			return nearest
+		await ticks(1)
+		nearest = minf(nearest, feet().distance_to(ostap.global_position))
+	fail_test("still at z %.1f, and he at z %.1f" % [feet().z, ostap.global_position.z])
+	return nearest
+
+
+func test_she_can_overtake_ostap_on_the_gangway() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, -3.0), PI)
+	await _set_out(ostap)
+	player.place_at(Vector3(0.0, 0.0, 0.4), PI)
+	press(KEY_W)
+	press(KEY_SHIFT)
+	var nearest: float = await _nearest_until(ostap, func() -> bool: return feet().z > ostap.global_position.z + 1.0)
+	assert_lt(feet().z, DECK_END_Z, "on the deck and not behind it")
+	assert_gt(nearest, 0.3, "not through him")
+
+
+func test_ostap_and_she_can_pass_each_other_on_the_gangway() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, -3.0), 0.0)
+	await _set_out(ostap)
+	player.place_at(Vector3(0.0, 0.0, 9.0), 0.0)
+	press(KEY_W)
+	var nearest: float = await _nearest_until(ostap, func() -> bool: return feet().z < ostap.global_position.z - 1.0)
+	assert_gt(feet().z, 0.0, "on the deck")
+	assert_gt(nearest, 0.3, "not through him")
+
+
+## She stands still in the middle of the deck. He gives her time to make room and squeezes past.
+func test_ostap_gets_past_whoever_stands_on_the_gangway() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, -3.0), 0.0)
+	await _set_out(ostap)
+	player.place_at(Vector3(0.1, 0.0, 6.0), 0.0)
+	var stood: int = 0
+	for tick: int in 60 * 12:
+		var before: float = ostap.global_position.z
+		await ticks(1)
+		if is_equal_approx(before, ostap.global_position.z):
+			stood += 1
+			assert_gt(feet().distance_to(ostap.global_position), 0.6, "he waits at a distance")
+		if ostap.global_position.z > 7.0:
+			break
+	assert_gt(ostap.global_position.z, 7.0, "he has passed")
+	assert_between(stood * TICK_S, 1.0, 4.0, "after he has waited")
+	assert_almost_eq(feet().z, 6.0, 0.3, "and has not pushed her along")
 
 
 # The bell

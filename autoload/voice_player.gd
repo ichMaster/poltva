@@ -29,7 +29,20 @@ class Turn:
 	var speaker: Node3D
 	## The mouth of the speaker, or where it was last.
 	var place: Vector3
+	var length_s: float = 0.0
 	var left_s: float = 0.0
+	## Who speaks, as the subtitle says it, and the text in parts that fit the subtitle.
+	var name: String = ""
+	var parts: PackedStringArray = []
+
+	## The part for this moment. Each stands for its share of the letters.
+	func get_part() -> String:
+		var letters: float = line.text.length() * (1.0 - left_s / length_s)
+		for part: String in parts:
+			letters -= part.length() + 1
+			if letters < 0.0:
+				return part
+		return parts[-1]
 
 
 const PARTS: PackedScene = preload("res://autoload/voice_player.tscn")
@@ -55,23 +68,39 @@ const HIGH_ZONES: Array[int] = [3, 6]
 const HIGH_ECHO: StringName = &"EchoHall"
 const SMALL_ECHO: StringName = &"EchoSmall"
 
-## A subtitle with more letters, the name included, has two rows.
+## A subtitle with more letters, the name included, has two rows. This and all sizes below are
+## for Settings.text_scale 1. Larger letters mean fewer of them in a row, so the subtitle always
+## takes the same width and leaves the corners to other texts.
 const ROW_LETTERS: int = 45
+## If a row had more letters than this, the text is shown in parts, one after the other.
+const MOST_ROW_LETTERS: int = 50
 const TALK_LETTER_SIZE: int = 32
 const RUMOUR_LETTER_SIZE: int = 27
+const ANSWER_LETTER_SIZE: int = 30
+## Larger answers would reach up to the prompt below the middle of the screen.
+const MOST_ANSWER_LETTER_SIZE: int = 40
+## The answers end so far above the lower edge, over a subtitle with two rows.
+const ANSWERS_ABOVE_EDGE: float = 248.0
+## How that changes when the letters are twice as large: the subtitle grows upward, and rows of
+## large letters stand closer together.
+const ANSWERS_RISE: float = 52.0
+const SUBTITLE_ROWS_CLOSER: float = 20.0
+const ANSWER_ROWS_CLOSER: float = 18.0
+const ANSWER_ROWS_GAP: float = 2.0
+## How much worse a part of a text ends after a comma than after a sentence, and in the middle
+## of a clause. In letters by which the parts may differ instead.
+const COMMA_COST: int = 10
+const CLAUSE_COST: int = 30
 const RUMOUR_TINT: Color = Color(1.0, 1.0, 1.0, 0.82)
-
-## Whether lines have subtitles. The answers are shown in any case.
-var subtitles_on: bool = true:
-	set(value):
-		subtitles_on = value
-		_update_subtitle()
 
 var _waiting: Array[Turn] = []
 var _story: Turn
 var _rumour: Turn
 var _bell_left_s: float = 0.0
 var _options: PackedStringArray = []
+## What the subtitle says now.
+var _written: Turn
+var _written_part: String = ""
 
 var _story_sound: AudioStreamPlayer3D
 var _rumour_sound: AudioStreamPlayer3D
@@ -98,6 +127,8 @@ func _ready() -> void:
 	_answers = parts.get_node("Answers")
 	_answer_rows.assign(parts.get_node("Answers/Rows").get_children())
 	QuestState.bell_rang.connect(_on_bell_rang)
+	Settings.changed.connect(_on_settings_changed)
+	_on_settings_changed()
 
 
 func _physics_process(delta: float) -> void:
@@ -126,9 +157,12 @@ func _physics_process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_asking():
 		return
+	var key: InputEventKey = event as InputEventKey
+	# A number with Shift is a debug key and no answer. Shift itself can be one.
+	if key != null and key.shift_pressed and key.physical_keycode != KEY_SHIFT:
+		return
 	for option: int in ANSWER_ACTIONS.size():
-		# An exact match: a number with Shift is a debug key and no answer.
-		if event.is_action_pressed(ANSWER_ACTIONS[option], false, true):
+		if event.is_action_pressed(ANSWER_ACTIONS[option]):
 			get_viewport().set_input_as_handled()
 			choose(option)
 			return
@@ -151,7 +185,8 @@ func play_rumour(id: StringName, speaker: Node3D) -> bool:
 	if turn.line == null:
 		return false
 	_rumour = turn
-	_say(turn, _rumour_sound, RUMOUR_LETTER_SIZE, RUMOUR_TINT)
+	_say(turn, _rumour_sound)
+	QuestState.hear(id)
 	line_began.emit(id)
 	return true
 
@@ -185,7 +220,7 @@ func ask(options: PackedStringArray) -> void:
 	for index: int in _answer_rows.size():
 		_answer_rows[index].visible = index < _options.size()
 		if index < _options.size():
-			_answer_rows[index].text = "%d – %s" % [index + 1, _options[index]]
+			_answer_rows[index].text = "%s – %s" % [Settings.key_name(ANSWER_ACTIONS[index]), _options[index]]
 	_answers.visible = is_asking()
 
 
@@ -201,22 +236,51 @@ func choose(option: int) -> void:
 
 
 ## The text in one or two rows of about the same length. "before" is the number of letters
-## that stand in front of it in the first row. The second row does not begin with a dash, and
-## the first one does not end with a word of one letter, such as "і" or "з".
-static func rows_of(text: String, before: int) -> PackedStringArray:
+## that stand in front of it in the first row.
+static func rows_of(text: String, before: int, text_scale: float = 1.0) -> PackedStringArray:
 	var end: int = text.length()
-	if before + end <= ROW_LETTERS:
+	if before + end <= ROW_LETTERS / text_scale:
 		return PackedStringArray([text])
 	var longest: int = before + end
-	for at: int in range(2, text.length() - 1):
-		if text[at] == " " and text[at + 1] != "—" and text[at - 2] != " ":
-			var longer: int = maxi(before + at, text.length() - at - 1)
-			if longer < longest:
-				longest = longer
-				end = at
+	for at: int in _breaks_of(text):
+		var longer: int = maxi(before + at, text.length() - at - 1)
+		if longer < longest:
+			longest = longer
+			end = at
 	if end == text.length():
 		return PackedStringArray([text])
 	return PackedStringArray([text.left(end), text.substr(end + 1)])
+
+
+## The text in as few parts as it needs so that each of them fits two rows. They are about the
+## same length and end with a sentence or a clause where that is possible.
+static func parts_of(text: String, before: int, text_scale: float = 1.0) -> PackedStringArray:
+	var rows: PackedStringArray = rows_of(text, before, text_scale)
+	var most: float = MOST_ROW_LETTERS / text_scale
+	if before + rows[0].length() <= most and rows[-1].length() <= most:
+		return PackedStringArray([text])
+	var end: int = -1
+	var lowest: int = 0
+	for at: int in _breaks_of(text):
+		var cost: int = absi(at - (text.length() - at - 1))
+		if not text[at - 1] in ".!?…":
+			cost += COMMA_COST if text[at - 1] in ",;:—" else CLAUSE_COST
+		if end < 0 or cost < lowest:
+			lowest = cost
+			end = at
+	if end < 0:
+		return PackedStringArray([text])
+	return parts_of(text.left(end), before, text_scale) + parts_of(text.substr(end + 1), before, text_scale)
+
+
+## The spaces at which a text can go on in another row. No row begins with a dash or ends with
+## a word of one letter, such as "і" or "з". A dash may stand at the end of a row.
+static func _breaks_of(text: String) -> PackedInt32Array:
+	var breaks: PackedInt32Array = []
+	for at: int in range(2, text.length() - 1):
+		if text[at] == " " and text[at + 1] != "—" and (text[at - 2] != " " or text[at - 1] == "—"):
+			breaks.append(at)
+	return breaks
 
 
 func _prepare(id: StringName, speaker: Node3D) -> Turn:
@@ -235,7 +299,8 @@ func _begin_story() -> void:
 	var turn: Turn = _waiting.pop_front()
 	_story = turn
 	if turn.line != null:
-		_say(turn, _story_sound, TALK_LETTER_SIZE, Color.WHITE)
+		_say(turn, _story_sound)
+	QuestState.hear(turn.id)
 	line_began.emit(turn.id)
 	# An answer to the signal may have broken it off.
 	if turn.line == null and _story == turn:
@@ -269,7 +334,7 @@ func _on_bell_rang(duration: float) -> void:
 
 
 ## Lets the line sound, writes its subtitle, and sets how long both take.
-func _say(turn: Turn, sound: AudioStreamPlayer3D, letter_size: int, tint: Color) -> void:
+func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 	var is_there: bool = is_instance_valid(turn.speaker) and turn.speaker.is_inside_tree()
 	# Her own voice is at her ears, where the smallest step would throw it from side to side.
 	var is_own: bool = is_there and turn.speaker.is_in_group(PLAYER_GROUP)
@@ -282,7 +347,9 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D, letter_size: int, tint: Color)
 		sound.play()
 	else:
 		turn.left_s = 1.0 + turn.line.text.length() / LETTERS_PER_S
-	_write_subtitle(turn.line, letter_size, tint)
+	turn.length_s = turn.left_s
+	turn.name = Lines.name_for(turn.line.speaker) + ":"
+	_divide(turn)
 	_update_subtitle()
 
 
@@ -303,15 +370,25 @@ func _ears() -> Vector3:
 	return camera.global_position if camera != null else Vector3.ZERO
 
 
-func _write_subtitle(line: Lines.Line, letter_size: int, tint: Color) -> void:
-	_name.text = Lines.name_for(line.speaker) + ":"
-	var rows: PackedStringArray = rows_of(line.text, _name.text.length() + 1)
+func _divide(turn: Turn) -> void:
+	turn.parts = parts_of(turn.line.text, turn.name.length() + 1, Settings.text_scale)
+
+
+func _write_subtitle(turn: Turn) -> void:
+	var part: String = turn.get_part()
+	if turn == _written and part == _written_part:
+		return
+	_written = turn
+	_written_part = part
+	_name.text = turn.name
+	var rows: PackedStringArray = rows_of(part, turn.name.length() + 1, Settings.text_scale)
 	_first_row.text = rows[0]
 	_second_row.visible = rows.size() > 1
 	_second_row.text = rows[1] if rows.size() > 1 else ""
+	var letter_size: int = TALK_LETTER_SIZE if turn == _story else RUMOUR_LETTER_SIZE
 	for label: Label in [_name, _first_row, _second_row]:
-		label.add_theme_font_size_override(&"font_size", letter_size)
-	_subtitle.modulate = tint
+		label.add_theme_font_size_override(&"font_size", roundi(letter_size * Settings.text_scale))
+	_subtitle.modulate = Color.WHITE if turn == _story else RUMOUR_TINT
 
 
 ## A subtitle shows what can be heard: not a rumour that waits for the bell, and nobody who has
@@ -319,13 +396,34 @@ func _write_subtitle(line: Lines.Line, letter_size: int, tint: Color) -> void:
 func _update_subtitle() -> void:
 	if _subtitle == null:
 		return
-	if _story != null:
-		_subtitle.visible = subtitles_on and _story.line != null and _is_near(_story_sound)
-	else:
-		_subtitle.visible = (subtitles_on and _rumour != null and _bell_left_s <= 0.0
-				and _is_near(_rumour_sound))
+	var turn: Turn = _story if _story != null else _rumour
+	var sound: AudioStreamPlayer3D = _story_sound if _story != null else _rumour_sound
+	var is_waiting: bool = turn == _rumour and _bell_left_s > 0.0
+	_subtitle.visible = (Settings.subtitles_on and turn != null and turn.line != null
+			and not is_waiting and _is_near(sound))
+	if _subtitle.visible:
+		_write_subtitle(turn)
 
 
 func _is_near(sound: AudioStreamPlayer3D) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	return camera == null or camera.global_position.distance_to(sound.global_position) < sound.max_distance
+
+
+func _on_settings_changed() -> void:
+	var larger: float = Settings.text_scale - 1.0
+	(_first_row.get_parent().get_parent() as Control).add_theme_constant_override(
+			&"separation", roundi(-SUBTITLE_ROWS_CLOSER * larger))
+	(_answer_rows[0].get_parent() as Control).add_theme_constant_override(
+			&"separation", roundi(ANSWER_ROWS_GAP - ANSWER_ROWS_CLOSER * larger))
+	_answers.offset_top = -ANSWERS_ABOVE_EDGE - ANSWERS_RISE * larger
+	_answers.offset_bottom = _answers.offset_top
+	for row: Label in _answer_rows:
+		row.add_theme_font_size_override(&"font_size", mini(
+				roundi(ANSWER_LETTER_SIZE * Settings.text_scale), MOST_ANSWER_LETTER_SIZE))
+	ask(_options)
+	for turn: Turn in [_story, _rumour]:
+		if turn != null and turn.line != null:
+			_divide(turn)
+	_written = null
+	_update_subtitle()

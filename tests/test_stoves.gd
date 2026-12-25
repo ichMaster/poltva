@@ -2,8 +2,8 @@ extends LevelWalkTest
 ## Criterion 2.7 of phase 2, the stoves: there are two, the player gets to each of them and dries
 ## the gun with E while it burns. Water puts the fire out, and later it burns again.
 
-const PROMPT: String = "E – Висушити гарпунник"
-const PROMPT_WHEN_DRY: String = "Тут можна висушити гарпунник"
+const PROMPT: String = "E – Висушити рушницю"
+const PROMPT_WHEN_DRY: String = "Тут можна висушити рушницю"
 const HALL: String = "Stoves/Hall"
 const HIDEOUT: String = "Stoves/Hideout"
 ## Beside the hall's stove, between it and the wall, and in front of the one in the hideout.

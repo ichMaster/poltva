@@ -32,7 +32,9 @@ class Talk:
 	## talk is broken off afterwards.
 	var teaches_with: Dictionary[StringName, Array] = {}
 	var answers: Array[Answer] = []
-	## Can be reached only through an answer.
+	## The talk that goes on by itself when this one has ended, if it is allowed then.
+	var leads_to: StringName = &""
+	## Can be reached only through an answer, or because another talk leads to it.
 	var only_after: bool = false
 	## Those with the same conditions take turns.
 	var takes_turns: bool = false
@@ -61,9 +63,16 @@ static func allowed_with(who: StringName) -> Array[Talk]:
 	return _all().filter(func(talk: Talk) -> bool: return talk.who == who and is_allowed(talk))
 
 
+## Whether a character can begin it.
 static func is_allowed(talk: Talk) -> bool:
-	return not talk.only_after and Lines.fits_water(talk.water) \
-			and talk.requires.all(QuestState.knows) and not talk.unless.any(QuestState.knows)
+	return not talk.only_after and is_true_now(talk)
+
+
+## Whether it fits the water of this moment and what the player knows. Asked for a talk to which
+## another one leads.
+static func is_true_now(talk: Talk) -> bool:
+	return Lines.fits_water(talk.water) and talk.requires.all(QuestState.knows) \
+			and not talk.unless.any(QuestState.knows)
 
 
 static func get_all() -> Array[Talk]:
@@ -90,6 +99,7 @@ static func _read(entry: Dictionary) -> Talk:
 	var with_lines: Dictionary = entry.get("teaches_with", {})
 	for line: String in with_lines:
 		talk.teaches_with[StringName(line)] = _names(with_lines, line)
+	talk.leads_to = StringName(entry.get("leads_to", "") as String)
 	talk.only_after = entry.get("only_after", false)
 	talk.takes_turns = entry.get("turns", false)
 	for each: Dictionary in entry.get("answers", []):

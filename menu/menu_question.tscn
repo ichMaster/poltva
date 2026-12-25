@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu/menu_question.gd" id="script"]
+[ext_resource type="Script" path="res://menu/menu_entries.gd" id="entries"]
+
+[node name="Question" type="VBoxContainer"]
+custom_minimum_size = Vector2(1100, 0)
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 200.0
+offset_right = 1300.0
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+script = ExtResource("script")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
+text = "Запитання?"
+autowrap_mode = 3
+
+[node name="Text" type="Label" parent="."]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Що буде далі."
+autowrap_mode = 3
+
+[node name="Entries" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("entries")
+
+[node name="Yes" type="Button" parent="Entries"]
+layout_mode = 2
+theme_type_variation = &"MenuEntry"
+text = "Так"
+alignment = 0
+
+[node name="No" type="Button" parent="Entries"]
+layout_mode = 2
+theme_type_variation = &"MenuEntry"
+text = "Назад"
+alignment = 0

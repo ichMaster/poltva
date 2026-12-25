@@ -35,7 +35,7 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
 | 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools | Stealth and the first fight |
-| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates *(proposed)* | Water control, main fight |
+| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the gangway to the keeper's loft, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates *(proposed)* | Water control, main fight |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
 The route through the zones:
@@ -60,7 +60,7 @@ The route through the zones:
 - **The footbridge** passes a wall with an opening 2 metres high and a leaf of iron bars. The leaf slides open when the guard has heard the right mark, and stays open. A wrong answer sends her back to the marks: the guard asks again only when she has been there. In a surge the opening is under water, and this closes the footbridge *(proposed)*.
 - **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one *(proposed)*.
 - **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them *(proposed)*.
-- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it. Behind the stove a loft at 3.0 metres with a ladder stays dry *(proposed)*.
+- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it. Behind the stove a loft at 3.0 metres with a ladder stays dry *(proposed)*. The gangway at the same height joins it to the platform, over the channel behind the gates, with a rail on both sides there. Under it the channel has rungs of its own, which are free once the gangway has broken *(proposed)*.
 - **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock *(proposed)*.
 
 ## Water states
@@ -97,7 +97,7 @@ Besides the five named characters, the level has 30 residents.
 
 - **Schedule.** Residents work, eat, trade and sleep, and a full cycle lasts 8 minutes.
 - **Reactions.** When the player draws a weapon, people fall silent and back away. When the bell rings, everyone looks at the water. During an alarm they climb to the upper tiers and help those who fall behind.
-- **Rumours.** There are 20 short lines that depend on the water level and on what the player has already learned.
+- **Rumours.** There are 20 short lines that depend on the water level and on what the player has already learned, and two more for each choice, which come first when she returns to the hall *(proposed)*.
 
 ## Story and walkthrough
 
@@ -113,31 +113,44 @@ The player finds out who rings the bell at night and decides whether the communi
 
 The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five stages.
 
+How one stage leads to the next *(proposed)*:
+
+- **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. The checkpoint behind the gate begins stage 2.
+- **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.
+- **The drought begins** 45 seconds after she has seen that and has heard Teofila's request and Hnat's offer, and at the latest 7 minutes after the beginning of stage 2. The checkpoint behind the brickwork begins stage 4, and so does the sluice hall for whoever gets there while the water still falls.
+- **The drought comes back by itself.** The dam holds the water, so the gates raise it only for a while: as soon as the player is in the hall or the bell room in stages 3 and 4, the water falls again and zone 5 opens.
+- **The dam cracks** 3 seconds after Ostap has told her everything, if she is in the sluice hall. If she has raised the water at the gates before that, it begins to fall when he has finished, so there is always a surge to come. From here on the guards of the Masons do not attack any more: they run away up the stairs.
+- **The end.** Everybody in the hall can be asked how it ended. The final shot begins 15 seconds after the last talk about it, so there is time to go to the next person. After the truth it first waits for Ostap, who comes on foot about 70 seconds after the choice and calls to her: if somebody else has told her and she does not go to him, it begins 20 seconds after his arrival. At the latest it begins 90 seconds after she has come into the hall.
+
 ### The choice
 
 When the dam cracks, the player can ring the bell and tell the truth, or silently close the gates. The bell cable and the gate controls are both in the sluice hall, and there is time for only one of them:
 
 - **Ringing the bell** takes the time in which the gates could still move. The pressure jams them open, and the full surge reaches the hall.
-- **Closing the gates** holds back most of the surge, but the water turned away from the hall floods the gate channel and cuts Ostap off. The bell cable goes under with it.
+- **Closing the gates** spares the lowest tier: the water in the hall rises as in any other surge and does not tear at the chains. But the water turned away from the hall floods the gate channel and cuts Ostap off. The bell cable goes under with it.
 
-The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. The player can therefore always leave, while Ostap can leave only if the gates stay open *(proposed)*.
+The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. A narrow gangway beside the gates leads from his loft to the platform, 3 metres up, and the bell cable runs along it. If the gates stay open, the water passes below the gangway and Ostap leaves by it. If they are closed, the water turns against the gangway and tears it away within a few seconds, and the cable with it. The player can therefore always leave, while Ostap can leave only if the gates stay open.
+
+The handle of the cable hangs at the foot of the stairs, and each of the three wheels closes all gates *(proposed)*. The player has about 40 seconds, while the water rises, and Ostap reminds her twice *(proposed)*. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
 
 | Ending | What happens | What the hall shows afterwards *(proposed)* |
 | --- | --- | --- |
 | Truth | People manage to climb up, but the lowest tier is lost and the community removes Hnat. | The lowest tier's chains hang empty, and its residents crowd the middle tier. |
 | Silence | The tier survives, but Ostap is left behind the water and Hnat keeps his power. | The hall looks as before. Teofila no longer carries food to the sluice. |
 
-The final shot shows the wall with the children's marks and a new water line on it.
+After the truth the bell rings three times. Ostap crosses the gangway and goes up to the hall, where he stands among the people; Hnat stands apart, without his lantern, the sign of his office; that he has given up his keys is said, but not seen. The lowest tier breaks away 2 seconds after the surge has reached its height, and nobody speaks of it before. The new line on the wall is half a metre above the others: it marks how high the water came after she had left the hall. After the silence the surge takes the same course as any other, and Teofila stands at the door of the upper walkway with a full basket *(proposed)*.
+
+The final shot shows the hall and then the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it *(proposed)*.
 
 ## Mechanics
 
 Every mechanic rests on water: it controls routes, light, sound and combat.
 
-- **Water.** The state changes with the story and through the gates in zone 6. Each of the three gates asks for one state, and a plate with water marks beside its hand wheel shows which *(proposed)*. A transition takes 40 seconds.
+- **Water.** The state changes with the story and through the gates in zone 6. Each of the three gates asks for one state, and a plate with water marks beside its hand wheel shows which *(proposed)*. The Masons' dam holds the water back, so in stages 3 and 4 the gates raise it only for a while: as soon as the player is in the hall it falls again, and zone 5 opens. A transition takes 40 seconds.
 - **Movement.** Myroslava walks, runs, crouches, wades, swims on the surface and climbs rungs. She climbs out of the water by swimming against a low edge *(proposed)*.
 - **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state.
 - **Sound.** A footstep is heard at 4 metres, running at 10 and moving through water at 14. The bell drowns out everything for 6 seconds.
-- **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound.
+- **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound. While she is beside him the bell is silent, because it is he who pulls the cable *(proposed)*.
 - **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove. There are two stoves: one in the main hall and one in Ostap's hideout.
 
 ### Weapons
@@ -187,7 +200,7 @@ The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of the five named characters and of the guard at the footbridge, 20 resident rumours and what the seller of the rags says. Each of the five characters, Myroslava included, has their own voice, and so has the guard; the rumours are shared among four resident voices. That makes ten voices *(proposed)*.
+Every line on the level is voiced in Ukrainian: the conversations of the five named characters and of the guard at the footbridge, 24 resident rumours, four of them about the outcome, and what the seller of the rags says. Each of the five characters, Myroslava included, has their own voice, and so has the guard; the rumours are shared among four resident voices. That makes ten voices *(proposed)*.
 
 ## Balance values
 
@@ -331,6 +344,23 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `matches_in_tube` | 2 *(proposed)* | Matches in one tube |
 | `map_price_matches` | 3 *(proposed)* | Price of a map, in matches |
 | `rag_price_matches` | 4 *(proposed)* | Price of an oiled rag, in matches |
+| `arrival_bell_first_s` | 4 *(proposed)* | Time from the start of the level to the first ring of the bell |
+| `arrival_bell_every_s` | 20 *(proposed)* | Time between the rings until she has passed the guard |
+| `bell_alone_after_s` | 2 *(proposed)* | In stage 2 the bell rings by itself when she has been in its room for so long |
+| `drought_after_s` | 45 *(proposed)* | The drought begins so long after she has seen that and has heard Teofila and Hnat |
+| `drought_latest_s` | 420 *(proposed)* | The drought begins at the latest so long after the beginning of stage 2 |
+| `dam_cracks_after_s` | 3 *(proposed)* | The dam cracks so long after Ostap's warning |
+| `choice_time_s` | 40 | Time for the choice, from the crack on |
+| `hurry_first_s` | 15 *(proposed)* | When Ostap reminds her for the first time, counted from the crack |
+| `hurry_second_s` | 28 *(proposed)* | When he does so for the second time |
+| `truth_rings` | 3 *(proposed)* | How often the bell rings, one ring after another, when she has pulled the cable |
+| `truth_ring_pause_s` | 5 *(proposed)* | Quiet after each of these rings before the next one, so that people can be understood |
+| `ostap_leaves_after_s` | 9 *(proposed)* | So long after the truth Ostap leaves his loft if he has not said anything before |
+| `ostap_leaves_m_s` | 1.9 *(proposed)* | How fast he walks then |
+| `tier_breaks_after_s` | 2 *(proposed)* | The lowest tier breaks away so long after the surge has reached its height |
+| `ending_after_talk_s` | 15 *(proposed)* | The final shot begins so long after somebody in the hall has told her how it has ended |
+| `ending_waits_for_ostap_s` | 20 *(proposed)* | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
+| `ending_latest_s` | 90 *(proposed)* | The final shot begins at the latest so long after she has come back into the hall |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres` *(proposed)*.
 
@@ -338,5 +368,3 @@ The number of harpoons, feelers and guards is set by placing them in the level s
 
 1. How many matches the level holds, and what the two goods cost. Phase 3 chose ten matches, 3 for a map and 4 for a rag *(proposed)*.
 2. Whether the guard on the footbridge belongs to the Masons. Phase 3 made him one *(proposed)*.
-3. How Ostap is cut off. The text of [The choice](#the-choice) says that closing the gates floods the channel, cuts him off and covers the bell cable, and that he can leave if the gates stay open. In the grey box the cable hangs over the dry platform, and an open gate, the full surge, floods his bank by 2.2 metres; since Phase 3 he waits on a dry loft there, but cannot leave. To settle before Phase 4: change the text, or give him a dry way across.
-4. How the player gets back to the gates after leaving the sluice hall through zone 5 without a drought. Zone 5 is closed then, and the door of the upper walkway does not open from the hall. Whoever opened that door before can always return. To settle before Phase 4.

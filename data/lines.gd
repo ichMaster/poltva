@@ -32,12 +32,15 @@ class Line:
 	var text: String = ""
 	## Path of the recording.
 	var audio: String = ""
-	## The first stage of the story in which it may be heard. Counts from Phase 4 on.
+	## The first stage of the story in which it may be heard. A note for whoever reads the file:
+	## the water and the facts decide.
 	var stage: int = 1
 	## &"any", &"drought", &"working" or &"surge".
 	var water: StringName = ANY
 	## The facts of QuestState that the player must know.
 	var requires: Array[StringName] = []
+	## The facts that she must not know, because they have made the line untrue.
+	var unless: Array[StringName] = []
 
 
 static var _lines: Dictionary[StringName, Line] = {}
@@ -69,7 +72,8 @@ static func name_for(speaker: StringName) -> String:
 
 ## Whether it fits the water of this moment and what the player knows.
 static func is_allowed(line: Line) -> bool:
-	return fits_water(line.water) and line.requires.all(QuestState.knows)
+	return (fits_water(line.water) and line.requires.all(QuestState.knows)
+			and not line.unless.any(QuestState.knows))
 
 
 ## While the water moves, its state names where it is going. What people say about the drought or
@@ -107,4 +111,6 @@ static func _read(entry: Dictionary) -> Line:
 	line.water = StringName(entry["water"] as String)
 	for fact: String in entry.get("requires", []):
 		line.requires.append(StringName(fact))
+	for fact: String in entry.get("unless", []):
+		line.unless.append(StringName(fact))
 	return line

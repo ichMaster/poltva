@@ -27,7 +27,7 @@ import_project() {
 # itself, except for the settings of the sounds.
 source_sums() {
 	find project.godot default_bus_layout.tres export_presets.cfg tools/build.sh tools/common.sh actors audio autoload \
-		data level materials models player shaders tools/probe -type f \
+		data level materials menu models player shaders tools/probe -type f \
 		! -name '*.m' \( ! -name '*.import' -o -path 'audio/*' \) ! -name '*.uid' -print0 |
 		LC_ALL=C sort -z | xargs -0 shasum
 }

@@ -62,6 +62,10 @@ const FAR_BANK: Vector3 = Vector3(-6.0, 0.0, -83.0)
 ## the way out of the passage above a surge.
 const HALL: Vector3 = Vector3(0.0, 0.0, -25.0)
 const BEHIND_GATES: Vector3 = Vector3(0.0, 0.0, -97.0)
+## On both ends of the gangway behind the gates, which enemies do not use, and in its middle.
+const AT_GANGWAY: Vector3 = Vector3(4.5, 3.0, -94.85)
+const ON_GANGWAY: Vector3 = Vector3(0.0, 3.0, -94.85)
+const ON_LOFT: Vector3 = Vector3(-8.5, 3.0, -94.0)
 const WAY_OUT: Vector3 = Vector3(-3.0, 3.1, -28.0)
 ## How dense the points are that are looked at, and how far from a wall a body of a feeler may
 ## end, whose radius is 0.3 m: the engine straightens the edges by up to one cell.
@@ -549,7 +553,8 @@ func test_a_drought_leaves_feelers_three_pools_without_a_way_between_them() -> v
 func test_feelers_swim_through_both_zones_when_the_water_is_higher() -> void:
 	for state: WaterSystem.State in [WORKING, SURGE]:
 		await _open_real_level(state)
-		assert_eq(_count_pieces(_real_navigation.data[state].deep), 1, "state %d" % state)
+		# In a surge the platform is so near above the water behind the gates that a way leads in.
+		assert_eq(_count_pieces(_real_navigation.data[state].deep), 2 if state == SURGE else 1, "state %d" % state)
 		var places: Array[Vector3] = [HALL_END, BEFORE_GATES]
 		places.append_array(POOLS)
 		if state == SURGE:
@@ -562,6 +567,26 @@ func test_feelers_swim_through_both_zones_when_the_water_is_higher() -> void:
 			assert_false(_can_feeler_reach(place, HALL_END), "state %d, from %s" % [state, place])
 	await _open_real_level(WORKING)
 	assert_false(_can_feeler_reach(FAR_BANK, FAR_BANK), "the far bank is dry")
+
+
+## In a surge one could get into the water behind the gates, so the baked rungs there lead out of
+## it. In the other states nothing leads in, and the rungs are closed.
+func test_a_surge_leads_out_of_the_water_behind_the_gates() -> void:
+	for state: WaterSystem.State in STATES:
+		await _open_real_level(state)
+		var is_out: bool = _real_navigation.can_reach(_on_water(BEHIND_GATES), AT_GANGWAY)
+		assert_eq(is_out, state == SURGE, "state %d" % state)
+
+
+func test_enemies_do_not_walk_over_the_gangway() -> void:
+	for state: WaterSystem.State in STATES:
+		await _open_real_level(state)
+		var map: RID = _real_navigation.get_world_3d().navigation_map
+		var nearest: Vector3 = NavigationServer3D.map_get_closest_point(map, ON_GANGWAY)
+		assert_gt(nearest.distance_to(ON_GANGWAY), 0.45, "state %d: no mesh on it" % state)
+		for point: Vector3 in _real_navigation.find_path(AT_GANGWAY, ON_LOFT, ON_LAND):
+			assert_false(point.y > 2.7 and absf(point.x) < 2.0, "state %d: the way at %.1v" % [state, point])
+	assert_false(_real_navigation.can_reach(AT_GANGWAY, ON_GANGWAY, ON_LAND))
 
 
 ## At the end of the passage the way comes up from below the ceiling to the surface.
@@ -705,13 +730,14 @@ func _open_real_level(state: WaterSystem.State) -> void:
 	await wait_physics_frames(NavigationBaker.SETTLE_FRAMES)
 
 
-## The passage behind the brickwork, and the sluice hall without the water behind the gates.
+## The passage behind the brickwork, and the sluice hall. The water behind its gates belongs to
+## them only in a surge, and no feeler gets there: it is a piece of its own.
 func _is_in_feeler_zones(place: Vector3) -> bool:
 	if place.z > PASSAGE_END_Z:
 		return place.z < BRICKWORK_Z and absf(place.x) < PASSAGE_HALF_WIDTH
 	if place.z < SLUICE_END_Z or absf(place.x) > SLUICE_HALF_WIDTH:
 		return false
-	return place.z > GATES_Z or place.x < BEHIND_GATES_X
+	return place.z > GATES_Z or place.x < BEHIND_GATES_X or WaterSystem.get_state() == SURGE
 
 
 func _at_height(place: Vector3, y: float) -> Vector3:

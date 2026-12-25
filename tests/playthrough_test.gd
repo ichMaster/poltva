@@ -1,0 +1,387 @@
+class_name PlaythroughTest
+extends SneakingTest
+## What the automated playthroughs of phase 4 share: the scene of the game as the app opens it,
+## with a saved game of its own, the StoryWalker at the keys, the ways of the story in their
+## order, and a log of what happened when.
+##
+## Nothing here helps the story along: no debug key, nothing taught, no stage begun, no water set
+## and nobody put anywhere. The tests read the state of the game only to know when to go on.
+
+const GAME: PackedScene = preload("res://level/game.tscn")
+const TRUTH: StringName = QuestState.TRUTH
+const SILENCE: StringName = QuestState.SILENCE
+## The table of the stages in specification/Design.md, "Story and walkthrough".
+const WATERS: Dictionary[int, WaterSystem.State] = {1: WORKING, 2: WORKING, 3: DROUGHT, 4: DROUGHT, 5: SURGE}
+const RIGHT_ANSWER: String = "Помаранчева"
+const BEFORE_GUARD: Vector3 = Vector3(0.0, QUAY_Y, 31.8)
+const AT_MARKS: Vector3 = Vector3(1.0, 0.4, 39.0)
+## In the sluice hall: before the handle, before the wheel in the middle, and the way from the
+## hideout over the gangway.
+const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
+const AT_WHEEL: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
+const LOFT_RUNGS: Vector3 = Vector3(-7.3, QUAY_Y, -93.7)
+const ON_LOFT: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
+const GANGWAY_Z: float = -94.85
+const AT_GANGWAY: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
+const TALK_LIMIT_S: float = 150.0
+
+var game: Node
+var play_log: PlayLog
+var credits: int = 0
+## She could not go on.
+var is_lost: bool = false
+var _play_clock: WalkClock = WalkClock.new()
+
+
+## Writes down in every step of the physics what goes on, until the final shot begins.
+class PlayLog:
+	extends Node
+
+	var player: Player
+	var stages: Array[int] = []
+	## The stages that QuestState has told of.
+	var told_stages: Array[int] = []
+	## The states of the water in each stage, one after another.
+	var waters: Dictionary[int, Array] = {}
+	## Of each stage: how long she moved, how long a conversation went on, and the rest.
+	var way_s: Dictionary[int, float] = {}
+	var talk_s: Dictionary[int, float] = {}
+	var wait_s: Dictionary[int, float] = {}
+	var began_at_s: Dictionary[int, float] = {}
+	## The stages to whose beginning she went back.
+	var failures: Array[int] = []
+	var causes: Array[StringName] = []
+	var choices: Array[StringName] = []
+	## All lines that somebody has begun to say to her or for her.
+	var lines: Array[StringName] = []
+	var rings: int = 0
+	## He pulls the cable himself, so there should be none.
+	var rings_beside_ostap: int = 0
+	var hits: int = 0
+	var ended_with: Array[StringName] = []
+	var ended_at_s: float = 0.0
+	var held_a_weapon: bool = false
+
+	var _ostap: Character
+
+	func _init(of: Player, ostap: Character) -> void:
+		player = of
+		_ostap = ostap
+		# After everybody else.
+		process_physics_priority = 2000
+
+	func _ready() -> void:
+		QuestState.stage_changed.connect(func(stage: int) -> void: told_stages.append(stage))
+		QuestState.checkpoint_restored.connect(func(stage: int, _place: Transform3D) -> void: failures.append(stage))
+		QuestState.choice_made.connect(func(choice: StringName) -> void: choices.append(choice))
+		QuestState.bell_rang.connect(_on_bell_rang)
+		VoicePlayer.line_began.connect(func(line: StringName) -> void: lines.append(line))
+		QuestState.level_ended.connect(_on_level_ended)
+		player.player_failed.connect(func(cause: StringName) -> void: causes.append(cause))
+		player.get_target_body().was_hit.connect(func(_from: Vector3) -> void: hits += 1)
+
+	func _on_bell_rang(_duration: float) -> void:
+		rings += 1
+		if (QuestState.get_choice().is_empty()
+				and _ostap.global_position.distance_to(player.global_position) <= BALANCE.talk_ends_at_m):
+			rings_beside_ostap += 1
+
+	func _on_level_ended(choice: StringName) -> void:
+		ended_with.append(choice)
+		ended_at_s = QuestState.get_played_s()
+
+	func _physics_process(delta: float) -> void:
+		if not ended_with.is_empty() or not is_instance_valid(player):
+			return
+		held_a_weapon = held_a_weapon or player.get_target_body().holds_weapon
+		var stage: int = QuestState.get_stage()
+		if stages.is_empty() or stages[-1] != stage:
+			stages.append(stage)
+			began_at_s[stage] = QuestState.get_played_s()
+			waters[stage] = []
+			way_s[stage] = 0.0
+			talk_s[stage] = 0.0
+			wait_s[stage] = 0.0
+		if waters[stage].is_empty() or waters[stage][-1] != WaterSystem.get_state():
+			waters[stage].append(WaterSystem.get_state())
+		if player.velocity.length() > 0.1:
+			way_s[stage] += delta
+		elif get_tree().get_nodes_in_group(Character.GROUP).any(
+				func(node: Node) -> bool: return (node as Character).is_talking()):
+			talk_s[stage] += delta
+		else:
+			wait_s[stage] += delta
+
+	## How long a stage has lasted.
+	func get_length_s(stage: int) -> float:
+		var next: int = stages.find(stage) + 1
+		return (began_at_s[stages[next]] if next < stages.size() else ended_at_s) - began_at_s[stage]
+
+	func describe() -> String:
+		var text: String = "stage   begins   lasts     way   talks  waiting  water\n"
+		for stage: int in stages:
+			text += "%5d %8.1f %7.1f %7.1f %7.1f %8.1f  %s\n" % [
+				stage, began_at_s[stage], get_length_s(stage), way_s[stage], talk_s[stage], wait_s[stage],
+				waters[stage].map(func(state: WaterSystem.State) -> StringName: return Lines.name_of(state))]
+		return text
+
+
+func before_each() -> void:
+	is_lost = false
+	credits = 0
+	_play_clock.speed_up()
+	QuestState.save_file = "user://test_playthrough_%d.json" % OS.get_process_id()
+	QuestState.delete_save()
+	QuestState.prepare_new_game()
+	open_game()
+
+
+func after_each() -> void:
+	_play_clock.restore()
+	VoicePlayer.break_off()
+	VoicePlayer.break_off_rumour()
+	QuestState.delete_save()
+	QuestState.save_file = ""
+	super()
+	QuestState.start_level(Transform3D.IDENTITY)
+
+
+func has_enemies() -> bool:
+	return false
+
+
+## Loads the level as the app does, after QuestState has been prepared.
+func open_game() -> void:
+	game = GAME.instantiate()
+	level = game.get_node("DryFord")
+	player = game.get_node("Player")
+	if has_enemies():
+		passage_guard = level.get_node("Enemies/GuardPassage")
+		channel_guard = level.get_node("Enemies/GuardChannel")
+		platform_guard = level.get_node("Enemies/GuardPlatform")
+	else:
+		level.get_node("Enemies").free()
+	add_child_autofree(game)
+	(level.find_child("Ending", true, false) as Ending).open_credits = func(_tree: SceneTree) -> void: credits += 1
+	sneaker = StoryWalker.new(player)
+	walker = sneaker
+	add_child_autofree(sneaker)
+	play_log = PlayLog.new(player, level.get_node("Characters/Ostap") as Character)
+	add_child_autofree(play_log)
+
+
+# The story, stage by stage. Every part begins where the one before it ends.
+
+
+func come_to_the_guard_and_answer() -> void:
+	await go([
+		WalkStep.to(AT_MARKS), WalkStep.to(BEFORE_GUARD),
+		WalkStep.wait_until(VoicePlayer.is_asking).named("wait for the question")])
+	assert_true(await (sneaker as StoryWalker).answer(RIGHT_ANSWER), "the right answer can be read")
+	await go([
+		silence(), WalkStep.wait_until(is_gate_open).named("wait for the gate"), WalkStep.to(END_BRIDGE)])
+	assert_eq(QuestState.get_stage(), 2)
+
+
+func talk_to_hnat() -> void:
+	await go([
+		WalkStep.to(Vector3(-4.3, QUAY_Y, 21.7)), WalkStep.to(Vector3(-4.1, QUAY_Y, 20.2)),
+		WalkStep.to(Vector3(-3.7, QUAY_Y, 12.0)),
+		WalkStep.to(Vector3(-3.7, QUAY_Y, -10.0)), WalkStep.to(Vector3(-4.6, QUAY_Y, -17.6)),
+		talk_to("Hnat"), silence()])
+	assert_true(QuestState.knows(&"hnat_pays_for_the_answer"))
+
+
+func see_the_bell_ring_and_talk_to_teofila() -> void:
+	await go([
+		WalkStep.to(Vector3(-4.2, QUAY_Y, -20.6)), WalkStep.climb_up(rungs(FAR_LONG_LADDER)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, -19.5)), WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 11.0)), WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 20.4)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 25.5)),
+		WalkStep.wait_until(QuestState.knows.bind(&"bell_was_seen_ringing"), 10.0).named("wait for the bell"),
+		# What the two say about it can be understood when the ring is over.
+		WalkStep.wait_until(QuestState.has_heard.bind(&"teofila_alone_01"), 20.0).named("wait for Teofila to speak"),
+		silence(), WalkStep.to(Vector3(3.6, MIDDLE_TIER_Y, 26.2)), talk_to("Teofila"), silence()])
+	assert_true(QuestState.knows(&"bell_rings_by_itself"))
+	assert_eq(QuestState.get_stage(), 2)
+
+
+func wait_for_the_drought() -> void:
+	await go([stage_begins(3, BALANCE.drought_after_s + 45.0), silence()])
+
+
+func go_to_the_brickwork() -> void:
+	var route: Array[WalkStep] = bell_room_to_end_bridge()
+	route.append_array(end_bridge_to_canal_stair())
+	route.append(WalkStep.wait_until(stands_still).named("wait until the water has fallen"))
+	route.append_array(canal_stair_to_wheel())
+	route.append_array(wheel_to_brickwork())
+	await go(route)
+
+
+func go_through_the_passage_to_ostap() -> void:
+	var route: Array[WalkStep] = through_the_gap()
+	route.append_array(passage_to_sluice(-27.6).slice(0, -1))
+	route.append_array([
+		WalkStep.to(Vector3(-1.5, BED_Y, -79.5)), WalkStep.climb_up(rungs(FAR_BANK_RUNGS)),
+		WalkStep.to(Vector3(-5.4, QUAY_Y, -88.0)), WalkStep.to(Vector3(-8.2, QUAY_Y, -89.5))])
+	await go(route)
+	assert_eq(QuestState.get_stage(), 4)
+
+
+## Everything from the first second to the crack of the dam, by the shortest way that sees it all.
+func play_until_the_dam_cracks() -> void:
+	await come_to_the_guard_and_answer()
+	await talk_to_hnat()
+	await see_the_bell_ring_and_talk_to_teofila()
+	await wait_for_the_drought()
+	await go_to_the_brickwork()
+	await go_through_the_passage_to_ostap()
+	await hear_everything_from_ostap()
+
+
+func hear_everything_from_ostap() -> void:
+	await go([
+		silence(), talk_to("Ostap"), silence(), talk_to("Ostap"),
+		WalkStep.wait_until(QuestState.knows.bind(&"dam_will_break"), TALK_LIMIT_S).named("listen to the end"),
+		stage_begins(5, 20.0)])
+
+
+## Up to the loft and over the gangway.
+func run_to_the_platform() -> void:
+	await go([
+		WalkStep.run_to(Vector3(-5.4, QUAY_Y, -90.2)), WalkStep.run_to(Vector3(-5.6, QUAY_Y, -92.6)),
+		WalkStep.climb_up(rungs(LOFT_RUNGS)), WalkStep.to(ON_LOFT),
+		WalkStep.to(Vector3(-6.8, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(AT_GANGWAY)])
+
+
+func ring_the_bell() -> void:
+	await go([WalkStep.run_to(AT_HANDLE), WalkStep.use(handle())])
+
+
+func close_the_gates() -> void:
+	await go([WalkStep.run_to(AT_WHEEL), WalkStep.use(wheel())])
+
+
+## By the upper walkway. The door may be open already, if Ostap was there before her.
+func go_back_to_the_hall() -> void:
+	var way: Array[WalkStep] = platform_to_hall()
+	await go([WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0))] as Array[WalkStep] + way.slice(0, 4))
+	if not door().is_open():
+		await go(way.slice(4, 6))
+	await go([WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -21.4))])
+
+
+## After the truth Hnat and Yurchyk speak of it only when it has happened.
+func see_the_tier_break_away() -> void:
+	await go([WalkStep.wait_until(QuestState.knows.bind(LowestTier.LOST_FACT), 60.0).named("wait for the tier to break away")])
+
+
+## After the truth he comes on foot and calls to her.
+func meet_ostap_in_the_hall() -> void:
+	await go([
+		WalkStep.wait_until(QuestState.has_heard.bind(&"ostap_came_01"), BALANCE.ending_latest_s).named("wait for Ostap"),
+		silence()])
+	var ostap: Character = level.get_node("Characters/Ostap")
+	await go(find_way(ostap.global_position - ostap.global_basis.z * 1.1))
+	await go([talk_to("Ostap"), silence()])
+	assert_true(QuestState.knows(&"ostap_told_the_end"))
+
+
+func ask_how_it_ended(character_name: String, from: Vector3) -> void:
+	await go([WalkStep.to(from), silence(), talk_to(character_name), silence()])
+	assert_true(QuestState.knows(&"told_how_it_ended"))
+
+
+func watch_the_end() -> void:
+	await go([
+		WalkStep.wait_until(QuestState.is_ended, 60.0).named("wait for the final shot"),
+		WalkStep.wait_until(func() -> bool: return credits > 0, 60.0).named("watch the final shot")])
+
+
+# What every playthrough has to show
+
+
+## Criterion 4.1, and that the level has ended with this choice.
+func assert_whole_story(choice: StringName) -> void:
+	gut.p(play_log.describe())
+	assert_eq(play_log.stages, [1, 2, 3, 4, 5] as Array[int], "in this order")
+	assert_eq(play_log.told_stages, [2, 3, 4, 5] as Array[int], "and each of them once")
+	for stage: int in play_log.stages:
+		assert_eq(play_log.waters[stage], [WATERS[stage]], "the water in stage %d, from its beginning to its end" % stage)
+	assert_eq(play_log.choices, [choice] as Array[StringName])
+	assert_eq(play_log.ended_with, [choice] as Array[StringName])
+	assert_eq(play_log.rings_beside_ostap, 0)
+	assert_eq(credits, 1, "the credits follow")
+	assert_false(QuestState.has_save(), "a game that is over cannot be gone on with")
+
+
+# The parts of the ways
+
+
+## After the first step that she cannot do she stays where she is, so that only this one is reported.
+func go(route: Array[WalkStep]) -> void:
+	if is_lost:
+		return
+	var result: WalkResult = await sneaker.walk(route)
+	assert_true(result.is_ok(), result.describe())
+	is_lost = not result.is_ok()
+
+
+func talk_to(character_name: String) -> WalkStep:
+	return WalkStep.use(level.get_node("Characters/%s/Interactable" % character_name) as Interactable)
+
+
+func silence() -> WalkStep:
+	return WalkStep.wait_until(func() -> bool: return not VoicePlayer.is_talking(), TALK_LIMIT_S).named("wait for the end of the talk")
+
+
+func stage_begins(stage: int, limit_s: float) -> WalkStep:
+	return WalkStep.wait_until(func() -> bool: return QuestState.get_stage() == stage, limit_s).named("wait for stage %d" % stage)
+
+
+## Goes up to a thing that can do nothing any more, and presses E at it again and again.
+func try_in_vain(from: Vector3, thing: Interactable) -> void:
+	await go([WalkStep.to(from)])
+	if not is_lost:
+		await (sneaker as StoryWalker).press_e_at(thing)
+
+
+## The way to a place on the same floor, as the baked navigation knows it.
+func find_way(to: Vector3) -> Array[WalkStep]:
+	var navigation: LevelNavigation = get_tree().get_first_node_in_group(LevelNavigation.GROUP)
+	var route: Array[WalkStep] = []
+	for point: Vector3 in navigation.find_path(player.global_position, to, LevelNavigation.WALK):
+		route.append(WalkStep.to(point))
+	route.append(WalkStep.to(to))
+	return route
+
+
+## Goes there and presses E at a thing.
+func fetch(thing: Interactable, from: Vector3) -> void:
+	await go(find_way(from) + ([WalkStep.use(thing)] as Array[WalkStep]))
+
+
+func thing_at(path: String) -> Interactable:
+	return level.get_node(path + "/Interactable") as Interactable
+
+
+## The handle of the bell cable, and the wheel in the middle.
+func handle() -> Interactable:
+	return level.get_node("SluiceHall/Props/BellPull/Interactable") as Interactable
+
+
+func wheel() -> Interactable:
+	return level.find_child("ControlWorking", true, false).get_node("Interactable") as Interactable
+
+
+func door() -> OneWayDoor:
+	return level.find_child("DoorToHall", true, false) as OneWayDoor
+
+
+func is_gate_open() -> bool:
+	return (level.find_children("*", "FootbridgeGate", true, false)[0] as FootbridgeGate).is_open()
+
+
+func stands_still() -> bool:
+	return not WaterSystem.is_moving()

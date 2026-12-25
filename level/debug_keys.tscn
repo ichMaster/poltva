@@ -37,10 +37,18 @@ theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
 theme_override_font_sizes/font_size = 20
 text = "Вода: +0,00 м, робочий рівень"
 
+[node name="Progress" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 20
+text = "Етап 1, у рівні 0:00"
+
 [node name="Help" type="Label" parent="Panel/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.7)
 theme_override_font_sizes/font_size = 16
 text = "F1, F2, F3 – посуха, робочий рівень, приплив; із Shift – одразу; на MacBook разом із fn
+F4 – початок великого припливу: дамба тріскає
 Shift + 1 … 7 – на початок зони, туди ж і після невдачі
 B – ударити в дзвін; H – сховати або показати цей текст"

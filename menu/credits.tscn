@@ -1,0 +1,242 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://menu/theme.tres" id="theme"]
+[ext_resource type="Script" path="res://menu/credits.gd" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="bar"]
+content_margin_left = 40.0
+content_margin_top = 14.0
+content_margin_right = 40.0
+content_margin_bottom = 14.0
+bg_color = Color(0.02, 0.02, 0.018, 1)
+
+[node name="Credits" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Dark" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.018, 1)
+
+[node name="Roll" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_top = 1080.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 132
+text = "Полтва"
+horizontal_alignment = 1
+
+[node name="Level" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
+theme_override_font_sizes/font_size = 46
+text = "Рівень «Сухий Брід»"
+horizontal_alignment = 1
+
+[node name="Space1" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ToolsHeading" type="Label" parent="Roll"]
+layout_mode = 2
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 34
+text = "Гру зроблено за допомогою"
+horizontal_alignment = 1
+
+[node name="Space2" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Engine" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Godot Engine – рушій гри"
+horizontal_alignment = 1
+
+[node name="Blender" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Blender – моделі"
+horizontal_alignment = 1
+
+[node name="Gut" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "GUT – автоматичні перевірки"
+horizontal_alignment = 1
+
+[node name="Space3" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SoundHeading" type="Label" parent="Roll"]
+layout_mode = 2
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 34
+text = "Звуки й голоси"
+horizontal_alignment = 1
+
+[node name="Space4" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Sounds" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Усі звуки й голоси створили скрипти цього проєкту."
+horizontal_alignment = 1
+
+[node name="Space5" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PicturesHeading" type="Label" parent="Roll"]
+layout_mode = 2
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 34
+text = "Моделі й текстури"
+horizontal_alignment = 1
+
+[node name="Space6" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Pictures" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Їх теж створили скрипти цього проєкту."
+horizontal_alignment = 1
+
+[node name="Space7" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LicenceHeading" type="Label" parent="Roll"]
+layout_mode = 2
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 34
+text = "Ліцензія Godot Engine"
+horizontal_alignment = 1
+
+[node name="Space8" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Licence" type="Label" parent="Roll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = ""
+horizontal_alignment = 1
+
+[node name="Space9" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="End" type="Label" parent="Roll"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
+theme_override_font_sizes/font_size = 46
+text = "Дякуємо за гру"
+horizontal_alignment = 1
+
+[node name="Space10" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 420)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bar" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("bar")
+
+[node name="Row" type="HBoxContainer" parent="Bar"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Hint" type="Label" parent="Bar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 26
+text = "↓ швидше   ↑ назад   Esc – до головного меню"
+
+[node name="ToLicences" type="Button" parent="Bar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Усі ліцензії"
+
+[node name="ToMenu" type="Button" parent="Bar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "До головного меню"
+
+[node name="Page" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuPage"
+
+[node name="Rows" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Page/Rows"]
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
+text = "Ліцензії складових рушія"
+
+[node name="Hint" type="Label" parent="Page/Rows"]
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 26
+text = "↑ ↓ PageUp PageDown – гортати   Esc – назад"
+
+[node name="PageText" type="RichTextLabel" parent="Page/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_colors/default_color = Color(0.87, 0.84, 0.77, 1)
+theme_override_font_sizes/normal_font_size = 24
+threaded = true
+
+[node name="Close" type="Button" parent="Page/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Назад"

@@ -39,8 +39,9 @@ const LONGEST_FRAME_S: float = 0.1
 @export var lowered_s: float = 0.45
 ## A kick falls to about a third in this time.
 @export var kick_s: float = 0.09
-## How far the gun moves with her steps, and how much it lags behind when she turns.
+## How far the gun moves with her steps. Like the head bob it can be switched off.
 @export var bob_m: float = 0.008
+## How much the gun lags behind when she turns.
 @export var turn_lag: float = 0.12
 @export var most_turn_lag_m: float = 0.04
 @export var turn_lag_s: float = 0.1
@@ -183,7 +184,7 @@ func _add(to: Array[Vector3], part: float) -> void:
 
 func _bob_with_steps(delta: float) -> Vector3:
 	var speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
-	var walks: bool = _player.is_on_ground() and speed > 0.2
+	var walks: bool = _player.is_on_ground() and speed > 0.2 and Settings.head_bob
 	_steps = fposmod(_steps + speed * delta / Player.BALANCE.step_length_m * PI, TAU)
 	_bob = move_toward(_bob, minf(speed / Player.BALANCE.walk_speed_m_s, 1.5) if walks else 0.0, delta * 5.0)
 	return Vector3(sin(_steps), -absf(cos(_steps)), 0.0) * bob_m * _bob

@@ -1,7 +1,8 @@
 class_name OneWayDoor
 extends Node3D
 ## A sliding door that can be opened only from the -z side of this node. Once open, it stays
-## open and lets everybody pass both ways. The origin is the middle of the threshold.
+## open and lets everybody pass both ways, also in a loaded game. The level has one such door.
+## The origin is the middle of the threshold.
 
 ## The leaf is out of the way.
 signal opened
@@ -24,14 +25,14 @@ var _open: bool = false
 
 func _ready() -> void:
 	_inside.used.connect(func(_user: Node3D) -> void: open())
+	QuestState.saving.connect(_on_saving)
+	QuestState.loaded.connect(_on_loaded)
 
 
 func open() -> void:
 	if _sliding or _open:
 		return
-	_sliding = true
-	_inside.enabled = false
-	_outside.enabled = false
+	_begin_to_open()
 	var slide: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	slide.set_trans(Tween.TRANS_SINE)
 	slide.tween_property(_leaf, "position:x", _leaf.position.x + slide_m, slide_s)
@@ -43,8 +44,28 @@ func is_open() -> bool:
 	return _open
 
 
+func _begin_to_open() -> void:
+	_sliding = true
+	_inside.enabled = false
+	_outside.enabled = false
+
+
 func _finish() -> void:
 	_sliding = false
 	_open = true
 	_way.one_way = false
 	opened.emit()
+
+
+## A door that has begun to open cannot be stopped any more.
+func _on_saving(save: SaveGame) -> void:
+	save.door_is_open = _sliding or _open
+
+
+func _on_loaded(save: SaveGame) -> void:
+	if not save.door_is_open or _sliding or _open:
+		return
+	_begin_to_open()
+	_leaf.position.x += slide_m
+	_leaf.reset_physics_interpolation()
+	_finish()

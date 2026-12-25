@@ -1,6 +1,7 @@
 extends GutTest
-## The sluice hall: its size, its ways in every water state, the gates that nobody passes and
-## the three controls that ask for a water state. Everything is measured on the scene itself.
+## The sluice hall: its size, its ways in every water state, the gates that nobody passes, the
+## three controls that ask for a water state, the gangway and the dam that cracks. Everything is
+## measured on the scene itself. What the choice changes is in test_choice.gd.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_6_sluice.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -11,6 +12,15 @@ const CHANNEL_HALF_M: float = 3.0
 const BED_Y: float = -1.45
 const EYES_M: float = 1.58
 const TICK_S: float = 1.0 / 60.0
+const PLATFORM_Y: float = 3.0
+## The gangway, from the loft to the platform.
+const GANGWAY_Z: float = -94.85
+const GANGWAY_HALF_M: float = 0.45
+const GANGWAY_FROM_X: float = -7.3
+const GANGWAY_TO_X: float = 3.0
+## Longer than anything at the dam moves.
+const CRACK_S: float = 2.7
+const TRUTH: StringName = QuestState.TRUTH
 
 var _zone: Zone
 
@@ -23,6 +33,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	QuestState.start_level(Transform3D.IDENTITY)
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 	WaterSystem.set_physics_process(true)
 
@@ -99,7 +110,13 @@ func test_rungs_lead_from_floor_to_floor() -> void:
 	var all: Array[Node] = _zone.find_children("*", "Area3D", true, false).filter(
 		func(node: Node) -> bool: return node is Rungs)
 	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -77.6), Vector3(3.0, BED_Y, -88.0), Vector3(-3.0, BED_Y, -80.0),
-		Vector3(-7.3, 0.3, -93.7)]
+		Vector3(-7.3, 0.3, -93.7), Vector3(3.0, -2.6, GANGWAY_Z)]
+	# The planks of the gangway cover the last ones. How they open is in test_choice.gd.
+	var below_gangway: Rungs = _zone.get_node("Connections/RungsBehindGates")
+	assert_false(below_gangway.is_open())
+	for body: Node in _zone.get_node("Props/Gangway").find_children("Channel*", "StaticBody3D", false, false):
+		(body as StaticBody3D).collision_layer = 0
+	await wait_physics_frames(2)
 	for rungs: Rungs in all:
 		expected = expected.filter(func(place: Vector3) -> bool:
 			return place.distance_to(rungs.global_position) > 0.01)
@@ -116,8 +133,8 @@ func test_rungs_lead_from_floor_to_floor() -> void:
 		assert_false(_hit(into_wall - rungs.get_forward() * 0.1, into_wall + rungs.get_forward() * 0.1).is_empty(),
 			"%s hangs on a wall" % rungs.name)
 		for state: WaterSystem.State in WaterSystem.State.values():
-			assert_true(rungs.is_open_in(state))
-	assert_eq(all.size(), 4)
+			assert_true(rungs == below_gangway or rungs.is_open_in(state))
+	assert_eq(all.size(), 5)
 	assert_eq(expected.size(), 0, "missing: %s" % [expected])
 
 
@@ -171,13 +188,21 @@ func test_nobody_gets_behind_the_gates_from_the_sides() -> void:
 	var platform_y: float = _ground_y(Vector3(5.0, 7.5, -97.0))
 	# A swimmer can climb out this high above the surge.
 	var bank_top: float = BALANCE.water_level_surge_m + BALANCE.climb_out_m
+	var body_heights: Array[float] = _steps(platform_y + 0.32, platform_y + BALANCE.step_height_m + 0.3, 0.05)
 	for z: float in _steps(-101.1, -92.7, 0.1):
-		for y: float in _steps(platform_y + 0.32, platform_y + BALANCE.step_height_m + 0.3, 0.05):
-			if _passes(ball, Vector3(3.5, y, z), Vector3(2.0, y, z)):
+		for y: float in body_heights:
+			var onto_gangway: bool = absf(z - GANGWAY_Z) < GANGWAY_HALF_M
+			if not onto_gangway and _passes(ball, Vector3(3.5, y, z), Vector3(2.0, y, z)):
 				ways.append("platform %.2f %.2f" % [y, z])
 		for y: float in _steps(0.62, bank_top + 0.3, 0.1):
 			if _passes(ball, Vector3(-3.8, y, z), Vector3(-2.0, y, z)):
 				ways.append("far bank %.2f %.2f" % [y, z])
+	# Before a surge there is no way out of the water below the gangway.
+	for x: float in _steps(-CHANNEL_HALF_M - 0.3, CHANNEL_HALF_M, 0.1):
+		for y: float in body_heights:
+			for side: float in [-1.0, 1.0]:
+				if _passes(ball, Vector3(x, y, GANGWAY_Z), Vector3(x, y, GANGWAY_Z + side * 1.5)):
+					ways.append("gangway %.2f %.2f" % [x, y])
 	assert_eq(ways.size(), 0, ", ".join(ways.slice(0, 5)))
 
 
@@ -338,17 +363,205 @@ func test_a_surge_covers_the_hideout_but_not_the_loft() -> void:
 	assert_true(_hit(Vector3(-8.0, 0.6, -88.0), Vector3(0.0, 0.6, -88.0)).is_empty(), "open toward the channel")
 
 
-func test_controls_cable_and_stairs_are_opposite_the_hideout() -> void:
+func test_controls_handle_and_stairs_are_opposite_the_hideout() -> void:
 	for control: GateControl in _controls():
 		assert_gt(control.global_position.x, CHANNEL_HALF_M)
-		assert_almost_eq(_ground_y(control.global_position + Vector3(0.3, 0.5, 0.0)), 3.0, 0.01)
-	for block: Block in _zone.get_node("Props/BellCable").get_children():
-		assert_gt(block.bounds().position.x, CHANNEL_HALF_M)
-	var handle: AABB = (_zone.get_node("Props/BellCable/PullHandle") as Block).bounds()
-	assert_between(handle.get_center().y - 3.0, 1.0, 1.8, "the handle hangs within reach")
+		assert_almost_eq(_ground_y(control.global_position + Vector3(0.3, 0.5, 0.0)), PLATFORM_Y, 0.01)
+	for part: String in ["Cable", "Handle"]:
+		assert_gt((_zone.get_node("Props/BellPull/" + part) as Block).bounds().position.x, CHANNEL_HALF_M)
+	var handle: AABB = (_zone.get_node("Props/BellPull/Handle") as Block).bounds()
+	assert_between(handle.get_center().y - PLATFORM_Y, 1.0, 1.8, "the handle hangs within reach")
 	assert_gt((_zone.get_node("Connections/StairRamp") as Block).bounds().position.x, CHANNEL_HALF_M)
 	for block: Block in _zone.get_node("Props/Hideout").get_children():
 		assert_lt(block.bounds().end.x, -CHANNEL_HALF_M)
+
+
+# The gangway
+
+
+func test_the_gangway_is_level_and_joins_loft_and_platform() -> void:
+	for x: float in _steps(GANGWAY_FROM_X - 0.5, GANGWAY_TO_X + 0.5, 0.05):
+		for side: float in [-0.4, 0.0, 0.4]:
+			# The loft ends a little before the far side of the gangway.
+			var place: Vector3 = Vector3(x, PLATFORM_Y + 0.4, maxf(GANGWAY_Z + side, -95.2))
+			assert_almost_eq(_ground_y(place), PLATFORM_Y, 0.01, "at %.2v" % place)
+		assert_true(_is_free(Vector3(x, PLATFORM_Y, GANGWAY_Z)), "room to stand at x %.2f" % x)
+
+
+## A body that is 0.3 m taller than the player, so that there are 2 m of air everywhere.
+func test_the_gangway_can_be_walked_both_ways() -> void:
+	var loft: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
+	var platform: Vector3 = Vector3(5.2, PLATFORM_Y, GANGWAY_Z)
+	for z: float in [GANGWAY_Z - 0.1, GANGWAY_Z, GANGWAY_Z + 0.1]:
+		var walker: CharacterBody3D = _make_walker(BALANCE.stand_height_m + 0.3)
+		walker.global_position = loft + Vector3.UP * 0.05
+		await _walk(walker, [Vector3(-7.0, PLATFORM_Y, z), Vector3(3.3, PLATFORM_Y, z), platform])
+		assert_lt(walker.global_position.distance_to(platform), 0.3, "to the platform along z %.2f" % z)
+		await _walk(walker, [Vector3(3.3, PLATFORM_Y, z), Vector3(-7.0, PLATFORM_Y, z), loft])
+		assert_lt(walker.global_position.distance_to(loft), 0.3, "to the loft along z %.2f" % z)
+
+
+## Ostap comes over it when he leaves, and she over the rungs of the loft.
+func test_the_gangway_leaves_the_rungs_of_the_loft_free() -> void:
+	var rungs: Rungs = _zone.get_node("Connections/RungsLoft")
+	var body: AABB = AABB(rungs.climber_at(0.0), Vector3.ZERO).expand(rungs.climber_at(rungs.height)).grow(BODY_RADIUS_M)
+	for part: CollisionShape3D in _zone.get_node("Props/Gangway").find_children("*", "CollisionShape3D", true, false):
+		var size: Vector3 = (part.shape as BoxShape3D).size
+		assert_false(body.intersects(part.global_transform * AABB(-size * 0.5, size)), String(part.get_path()))
+
+
+func test_the_gangway_takes_no_part_in_the_navigation() -> void:
+	var bodies: Array[Node] = _zone.get_node("Props/Gangway").find_children("*", "StaticBody3D", true, false)
+	assert_gt(bodies.size(), 2)
+	for body: Node in bodies:
+		assert_true(body.is_in_group(NavigationSource.LEFT_OUT_GROUP), String(body.name))
+
+
+# The dam
+
+
+func test_the_dam_cracks_with_stage_5_and_nothing_falls_near_the_ways() -> void:
+	var dam: Dam = _dam()
+	var before: Dictionary[String, AABB] = _stones()
+	assert_eq(before.size(), 9, "seven stones and two fragments inside them")
+	var whole: AABB = before.values()[0]
+	for box: AABB in before.values():
+		whole = whole.merge(box)
+	assert_true(whole.grow(0.1).has_point(Player.DAM), "her view shakes from there: %s in %s" % [Player.DAM, whole])
+	assert_false(dam.is_broken())
+	assert_false(_sees_jet())
+	QuestState.begin_stage(4)
+	assert_false(dam.is_broken(), "not before stage 5")
+	QuestState.begin_stage(5)
+	assert_true(dam.is_broken())
+	assert_eq(_stones(), before, "and does not jump")
+	var wrong: PackedStringArray = []
+	for tick: int in roundi(2.6 / TICK_S) + 1:
+		dam._physics_process(TICK_S)
+		var now: Dictionary[String, AABB] = _stones()
+		for stone: String in now:
+			var box: AABB = now[stone]
+			if box.position.x < -3.05 or box.end.x > 3.05 or box.end.z > GANGWAY_Z - 1.0:
+				wrong.append("%s at %s" % [stone, box])
+	assert_eq(wrong.size(), 0, "in the channel and away from the gangway: %s" % ", ".join(wrong.slice(0, 3)))
+	var fallen: int = 0
+	for stone: String in _stones():
+		fallen += int(_stones()[stone].end.y < WaterSystem.level_of(WaterSystem.State.SURGE) - 2.0 and before[stone].end.y > 4.0)
+	assert_eq(fallen, 2, "both stones at the top lie on the bed")
+	assert_true(_sees_jet())
+	assert_false(dam.is_physics_processing(), "then nothing moves any more")
+
+
+## The upper part of the jet is above the surge, and the white water is where it meets the surface.
+func test_the_jet_stays_and_meets_the_water_wherever_it_stands() -> void:
+	QuestState.begin_stage(5)
+	var dam: Dam = _dam()
+	_run_dam(CRACK_S)
+	var jet: MeshInstance3D = dam.get_node("Jet")
+	var box: AABB = jet.global_transform * jet.get_aabb()
+	assert_gt(box.end.y, BALANCE.water_level_surge_m + 1.0, "its top is above the surge")
+	assert_lt(box.position.y, BALANCE.water_level_drought_m, "and it reaches down into the drought")
+	assert_true(box.position.x > -CHANNEL_HALF_M and box.end.x < CHANNEL_HALF_M)
+	assert_lt(box.end.z, GANGWAY_Z - GANGWAY_HALF_M, "it does not hit the gangway")
+	for height: float in [BALANCE.water_level_drought_m, BALANCE.water_level_working_m, BALANCE.water_level_surge_m]:
+		while WaterSystem.get_height() < height:
+			WaterSystem.advance(TICK_S)
+		var foam: Vector3 = (dam.get_node("Foam") as Node3D).global_position
+		assert_almost_eq(foam.y, WaterSystem.get_height(), 0.001)
+		assert_true(_jet_is_near(jet, foam), "the jet comes down at %.2v" % foam)
+
+
+func test_after_a_failure_the_dam_cracks_once_more() -> void:
+	var before: Dictionary[String, AABB] = _stones()
+	QuestState.begin_stage(5)
+	_run_dam(CRACK_S)
+	assert_ne(_stones(), before)
+	var whole: Array[bool] = []
+	var look: Callable = func(_stage: int, _place: Transform3D) -> void:
+		whole.append(_stones() == before and not _sees_jet() and not _dam().is_broken())
+	QuestState.checkpoint_restored.connect(look)
+	QuestState.report_failure(&"too_late")
+	QuestState.checkpoint_restored.disconnect(look)
+	assert_eq(whole, [true] as Array[bool], "whole for a moment")
+	assert_true(_dam().is_broken())
+	assert_eq(_stones(), before, "and it cracks from the beginning")
+	_run_dam(CRACK_S)
+	assert_ne(_stones(), before)
+	assert_true(_sees_jet())
+
+
+## Also in a loaded game, whose level begins with the choice made: the water is heard, the stones
+## that broke long ago are not.
+func test_the_dam_is_broken_at_once_after_the_choice() -> void:
+	QuestState.begin_stage(5)
+	_run_dam(CRACK_S)
+	var broken: Dictionary[String, AABB] = _stones()
+	assert_true(QuestState.choose(TRUTH))
+	QuestState.report_failure(&"drowned")
+	assert_eq(_stones(), broken, "it stays")
+	_assert_only_the_flood_sounds()
+	_zone.free()
+	_zone = add_child_autofree(ZONE.instantiate())
+	assert_eq(_stones(), broken, "in a scene that starts then")
+	assert_true(_sees_jet())
+	_assert_only_the_flood_sounds()
+	assert_false(_dam().is_physics_processing(), "without a movement")
+
+
+## The files come from the package of the sounds, and each sound has a player of its own.
+func test_the_sounds_of_the_dam() -> void:
+	var crack: AudioStreamPlayer3D = _dam().get_node("CrackSound")
+	var flood: AudioStreamPlayer3D = _dam().get_node("FloodSound")
+	assert_eq(crack.bus, &"World")
+	assert_eq(flood.bus, &"World")
+	QuestState.begin_stage(5)
+	_run_dam(CRACK_S)
+	assert_eq(crack.stream, Sounds.of(&"dam_crack"))
+	assert_eq(flood.stream, Sounds.of(&"dam_flood"))
+	if flood.stream != null:
+		assert_true(flood.playing, "it goes on")
+	QuestState.choose(TRUTH)
+	QuestState.end_level()
+	assert_false(flood.playing, "until the level ends")
+
+
+func _assert_only_the_flood_sounds() -> void:
+	var flood: AudioStreamPlayer3D = _dam().get_node("FloodSound")
+	assert_not_null(Sounds.of(&"dam_flood"))
+	assert_same(flood.stream, Sounds.of(&"dam_flood"))
+	assert_true(flood.playing, "the water is heard")
+	assert_false((_dam().get_node("CrackSound") as AudioStreamPlayer3D).playing, "but no crack")
+
+
+func _dam() -> Dam:
+	return _zone.get_node("Props/Dam")
+
+
+func _stones() -> Dictionary[String, AABB]:
+	var result: Dictionary[String, AABB] = {}
+	for block: Node in _dam().find_children("Stone*", "StaticBody3D", false, false):
+		result[String(block.name)] = (block as Block).bounds()
+	for fragment: Node in _dam().find_children("Fragment*", "MeshInstance3D", false, false):
+		var view: MeshInstance3D = fragment as MeshInstance3D
+		result[String(view.name)] = view.global_transform * view.get_aabb()
+	return result
+
+
+func _sees_jet() -> bool:
+	return (_dam().get_node("Jet") as Node3D).is_visible_in_tree()
+
+
+func _run_dam(seconds: float) -> void:
+	for tick: int in roundi(seconds / TICK_S):
+		_dam()._physics_process(TICK_S)
+
+
+func _jet_is_near(jet: MeshInstance3D, place: Vector3) -> bool:
+	var nearest: float = INF
+	for corner: Vector3 in jet.mesh.get_faces():
+		var on_jet: Vector3 = jet.global_transform * corner
+		nearest = minf(nearest, Vector2(on_jet.y - place.y, on_jet.z - place.z).length())
+	return nearest < 0.75
 
 
 func test_a_swimmer_can_climb_out_onto_the_far_bank_everywhere() -> void:
@@ -399,13 +612,21 @@ func test_no_block_has_more_lights_than_the_renderer_shows() -> void:
 		assert_false(light.shadow_enabled)
 		assert_lte(light.omni_range, 9.0)
 		assert_lte(light.light_energy, 1.21)
-	for block: Node in _zone.find_children("*", "StaticBody3D", true, false):
-		var box: AABB = (block as Block).bounds()
+	for body: Node in _zone.find_children("*", "StaticBody3D", true, false):
+		var box: AABB = _bounds_of(body as StaticBody3D)
 		var near: int = 0
 		for light: OmniLight3D in lights:
 			var place: Vector3 = light.global_position
 			near += int(place.distance_to(place.clamp(box.position, box.end)) < light.omni_range)
-		assert_lte(near, 6, String(block.name))
+		assert_lte(near, 6, String(body.name))
+
+
+## A part of the gangway is no Block, but a mesh with several shapes.
+func _bounds_of(body: StaticBody3D) -> AABB:
+	if body is Block:
+		return (body as Block).bounds()
+	var mesh: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
+	return mesh.global_transform * mesh.get_aabb()
 
 
 func _steps(from: float, to: float, step: float) -> Array[float]:

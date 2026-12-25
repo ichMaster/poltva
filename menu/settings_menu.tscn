@@ -1,0 +1,248 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu/settings_menu.gd" id="1"]
+[ext_resource type="Theme" path="res://menu/theme.tres" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="black"]
+bg_color = Color(0, 0, 0, 1)
+content_margin_left = 60.0
+content_margin_top = 36.0
+content_margin_right = 60.0
+content_margin_bottom = 36.0
+
+[node name="SettingsMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Back" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.018, 1)
+
+[node name="Frame" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -810.0
+offset_right = 810.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 44
+theme_override_constants/margin_bottom = 44
+
+[node name="Rows" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Frame/Rows"]
+layout_mode = 2
+theme_type_variation = &"MenuTitle"
+text = "Налаштування"
+
+[node name="Tabs" type="HBoxContainer" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Controls" type="Button" parent="Frame/Rows/Tabs"]
+layout_mode = 2
+toggle_mode = true
+text = "Керування"
+
+[node name="Sound" type="Button" parent="Frame/Rows/Tabs"]
+layout_mode = 2
+toggle_mode = true
+text = "Звук"
+
+[node name="Subtitles" type="Button" parent="Frame/Rows/Tabs"]
+layout_mode = 2
+toggle_mode = true
+text = "Субтитри"
+
+[node name="Display" type="Button" parent="Frame/Rows/Tabs"]
+layout_mode = 2
+toggle_mode = true
+text = "Екран"
+
+[node name="Pages" type="PanelContainer" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Controls" type="VBoxContainer" parent="Frame/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 36
+
+[node name="Keys" type="HBoxContainer" parent="Frame/Rows/Pages/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 80
+
+[node name="KeysLeft" type="GridContainer" parent="Frame/Rows/Pages/Controls/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 11
+columns = 2
+
+[node name="KeysRight" type="GridContainer" parent="Frame/Rows/Pages/Controls/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 11
+columns = 2
+
+[node name="ControlRows" type="GridContainer" parent="Frame/Rows/Pages/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 11
+columns = 2
+
+[node name="Sound" type="VBoxContainer" parent="Frame/Rows/Pages"]
+layout_mode = 2
+
+[node name="SoundRows" type="GridContainer" parent="Frame/Rows/Pages/Sound"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 22
+columns = 2
+
+[node name="Subtitles" type="VBoxContainer" parent="Frame/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="SubtitleRows" type="GridContainer" parent="Frame/Rows/Pages/Subtitles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 22
+columns = 2
+
+[node name="SubtitleSample" type="PanelContainer" parent="Frame/Rows/Pages/Subtitles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("black")
+
+[node name="Row" type="HBoxContainer" parent="Frame/Rows/Pages/Subtitles/SubtitleSample"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SubtitleName" type="Label" parent="Frame/Rows/Pages/Subtitles/SubtitleSample/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.74, 0.36, 1)
+
+[node name="SubtitleText" type="Label" parent="Frame/Rows/Pages/Subtitles/SubtitleSample/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.95, 0.9, 1)
+
+[node name="Display" type="VBoxContainer" parent="Frame/Rows/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="DisplayRows" type="GridContainer" parent="Frame/Rows/Pages/Display"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 22
+columns = 2
+
+[node name="Picture" type="PanelContainer" parent="Frame/Rows/Pages/Display"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("black")
+
+[node name="Signs" type="HBoxContainer" parent="Frame/Rows/Pages/Display/Picture"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 180
+alignment = 1
+
+[node name="Dark" type="ColorRect" parent="Frame/Rows/Pages/Display/Picture/Signs"]
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+
+[node name="Middle" type="ColorRect" parent="Frame/Rows/Pages/Display/Picture/Signs"]
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+
+[node name="Light" type="ColorRect" parent="Frame/Rows/Pages/Display/Picture/Signs"]
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+
+[node name="Explained" type="Label" parent="Frame/Rows/Pages/Display"]
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+text = "Яскравість добра, коли лівий квадрат ледь видно, а правий видно добре."
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+
+[node name="Footer" type="HBoxContainer" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Reset" type="Button" parent="Frame/Rows/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Скинути все"
+
+[node name="Space" type="Control" parent="Frame/Rows/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Done" type="Button" parent="Frame/Rows/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Готово (Esc)"
+
+[node name="Question" type="HBoxContainer" parent="Frame/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Text" type="Label" parent="Frame/Rows/Question"]
+layout_mode = 2
+text = "Скинути всі налаштування й клавіші?"
+
+[node name="Yes" type="Button" parent="Frame/Rows/Question"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Так, скинути"
+
+[node name="No" type="Button" parent="Frame/Rows/Question"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ні"
+
+[node name="MenuSound" type="AudioStreamPlayer" parent="."]
+bus = &"Own"
+
+[node name="VoiceSample" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"
+
+[node name="EffectSample" type="AudioStreamPlayer" parent="."]
+bus = &"Own"
+
+[node name="SampleWait" type="Timer" parent="."]
+wait_time = 0.3
+one_shot = true

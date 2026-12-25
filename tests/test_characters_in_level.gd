@@ -1,12 +1,9 @@
-extends LevelWalkTest
+extends CharactersLevelTest
 ## The named characters at their places in the level: dry in every water state, on the ground and
-## beside the way, reached on foot and spoken to with E, and how they get out of the water.
+## beside the way, reached on foot and spoken to with E, and how they get out of the water. What
+## the choice changes is in test_characters_after_choice.gd.
 
 const ANSWERED: StringName = &"water_mark_answered"
-const SOLID: int = BodyProbe.GROUND_LAYERS
-## What has to stay free beside a character, and what a character takes.
-const FREE_M: float = 0.9
-const BODY_M: float = 0.3
 ## The state, the zone that they are in and the middle of the free way beside them.
 const PLACES: Array[Array] = [
 	["Teofila", DROUGHT, 4, Vector3(3.6, MIDDLE_TIER_Y, 27.0)],
@@ -27,64 +24,6 @@ const PLACES: Array[Array] = [
 	["FootbridgeGuard", WORKING, 2, Vector3(-0.4, QUAY_Y, 30.4)],
 	["FootbridgeGuard", SURGE, 1, Vector3(0.0, 2.725, 85.0)],
 ]
-
-var _heard: Array[StringName] = []
-var _clock: WalkClock = WalkClock.new()
-
-
-func before_each() -> void:
-	super()
-	_heard.clear()
-	VoicePlayer.line_began.connect(_on_line_began)
-
-
-func after_each() -> void:
-	_clock.restore()
-	VoicePlayer.line_began.disconnect(_on_line_began)
-	VoicePlayer.break_off()
-	super()
-
-
-## What the residents tell each other meanwhile does not belong to the conversations.
-func _on_line_began(id: StringName) -> void:
-	if not Lines.find(id).is_rumour:
-		_heard.append(id)
-
-
-func _find(character_name: String) -> Character:
-	return level.find_child(character_name, true, false) as Character
-
-
-func _all() -> Array[Character]:
-	var found: Array[Character] = []
-	found.assign(get_tree().get_nodes_in_group(Character.GROUP))
-	return found
-
-
-func _ground_below(place: Vector3) -> float:
-	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		place + Vector3.UP * 0.5, place + Vector3.DOWN * 2.0, SOLID)
-	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
-	return (hit["position"] as Vector3).y if not hit.is_empty() else -INF
-
-
-## What solid things a standing body of this width touches.
-func _touched(place: Vector3, radius: float) -> PackedStringArray:
-	var shape: CapsuleShape3D = CapsuleShape3D.new()
-	shape.radius = radius
-	shape.height = 1.7 - Player.STEP_SPACE_M
-	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	query.collision_mask = SOLID
-	query.transform.origin = place + Vector3.UP * (Player.STEP_SPACE_M + shape.height * 0.5)
-	var names: PackedStringArray = []
-	for hit: Dictionary in player.get_world_3d().direct_space_state.intersect_shape(query):
-		names.append((hit["collider"] as Node).name)
-	return names
-
-
-func _level_distance(from: Vector3, to: Vector3) -> float:
-	return Vector2(to.x - from.x, to.z - from.z).length()
 
 
 # Places
@@ -166,14 +105,6 @@ func _change(from: WaterSystem.State, to: WaterSystem.State, after_s: float) -> 
 				watch.problems.append("%s is in %s at %.2v" % [id, touched, feet])
 	_clock.restore()
 	return watch
-
-
-func _is_beside_rungs(feet: Vector3) -> bool:
-	for node: Node in get_tree().get_nodes_in_group(Rungs.GROUP):
-		var found: Rungs = node as Rungs
-		if found.get_landing().distance_to(feet) < 1.0 or found.climber_at(0.0).distance_to(feet) < 0.6:
-			return true
-	return false
 
 
 ## The clip for climbing has its hands on the rungs only on the line of Rungs.climber_at.
@@ -283,14 +214,6 @@ func test_the_guard_walks_round_whoever_stands_in_his_way() -> void:
 # On foot
 
 
-func _talk_to(character_name: String) -> WalkStep:
-	return WalkStep.use(_find(character_name).get_node("Interactable") as Interactable)
-
-
-func _silence() -> WalkStep:
-	return WalkStep.wait_until(func() -> bool: return not VoicePlayer.is_talking(), 90.0).named("wait for the end of the talk")
-
-
 func _assert_walk(state: WaterSystem.State, from: Vector3, route: Array[WalkStep], heard: Array[StringName]) -> void:
 	WaterSystem.set_state_immediately(state)
 	player.place_at(from)
@@ -363,7 +286,7 @@ func test_ostap_is_reached_in_every_state() -> void:
 	var loft: Array[WalkStep] = [
 		WalkStep.climb_up(rungs(Vector3(-7.3, QUAY_Y, -93.7))), WalkStep.to(Vector3(-9.0, PLATFORM_Y, -94.3)),
 		_talk_to("Ostap"), _silence()]
-	await _assert_walk(SURGE, Vector3(-5.0, AFLOAT_Y, -90.0), loft, _lines_of([&"ostap_surge_1"]))
+	await _assert_walk(SURGE, Vector3(-5.0, AFLOAT_Y, -90.0), loft, _lines_of([&"ostap_dam"]))
 
 
 func test_in_a_surge_the_guard_waits_in_the_tunnel() -> void:
@@ -472,47 +395,9 @@ func test_the_guard_stops_her_and_sends_her_back_to_the_marks() -> void:
 	assert_true(QuestState.knows(ANSWERED))
 
 
-## The renderer lights a mesh with at most 8 omni lights, and one of them can be the lamp of the
-## player. Which ones it takes is described in tests/test_hall.gd. The lanterns of the characters
-## take no place from a lamp that would be missed.
 func test_the_lanterns_take_no_light_from_the_walls() -> void:
-	const AT_ONCE: int = 7
-	var lanterns: Array[OmniLight3D] = []
-	for character: Character in _all():
-		lanterns.append_array(character.find_children("*", "OmniLight3D", true, false))
-	assert_eq(lanterns.size(), 2, "Hnat and the guard")
+	assert_eq(_lanterns().size(), 2, "Hnat and the guard")
 	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE] as Array[WaterSystem.State]:
 		WaterSystem.set_state_immediately(state)
 		await wait_physics_frames(2)
-		var lamps: Array[OmniLight3D] = []
-		for node: Node in level.find_children("*", "OmniLight3D", true, false):
-			if (node as OmniLight3D).is_visible_in_tree() and not player.is_ancestor_of(node):
-				lamps.append(node as OmniLight3D)
-		var problems: PackedStringArray = []
-		var reached: int = 0
-		for node: Node in level.find_children("*", "MeshInstance3D", true, false):
-			var mesh: MeshInstance3D = node as MeshInstance3D
-			var box: AABB = mesh.global_transform * mesh.get_aabb()
-			if not lanterns.any(func(light: OmniLight3D) -> bool: return _reaches(light, box, 1.0)):
-				continue
-			# The water finds its lamps itself.
-			if mesh.is_in_group(&"water_surface"):
-				continue
-			reached += 1
-			var near: Array[OmniLight3D] = lamps.filter(func(light: OmniLight3D) -> bool: return _reaches(light, box, 1.0))
-			near.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool: return _rank(a, box) < _rank(b, box))
-			var before: Array[OmniLight3D] = near.filter(func(light: OmniLight3D) -> bool: return light not in lanterns)
-			for light: OmniLight3D in before.slice(0, AT_ONCE):
-				if near.find(light) >= AT_ONCE and _reaches(light, box, 0.85):
-					problems.append("%s loses the lamp at %.1v" % [level.get_path_to(mesh), light.global_position])
-		assert_gt(reached, 5, "the lanterns light something")
-		assert_eq(problems, PackedStringArray(), Lines.name_of(state))
-
-
-func _reaches(light: OmniLight3D, box: AABB, share: float) -> bool:
-	var place: Vector3 = light.global_position
-	return place.distance_to(place.clamp(box.position, box.end)) < light.omni_range * share
-
-
-func _rank(light: OmniLight3D, box: AABB) -> float:
-	return light.global_position.distance_to(box.get_center()) / (light.omni_range * light.light_energy)
+		assert_eq(_lamps_lost_to_lanterns(), PackedStringArray(), Lines.name_of(state))

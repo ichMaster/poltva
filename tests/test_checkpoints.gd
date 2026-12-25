@@ -1,12 +1,18 @@
 extends LevelWalkTest
-## The checkpoints in the real level: each one is reached on the route, and after a failure she
-## stands there again in the water state of the checkpoint, with her eyes above the water.
+## The checkpoints in the real level: each one is reached on the route or by an event of the
+## story, and after a failure she stands there again in the water state of the checkpoint, with
+## her eyes above the water, nobody beside her and the way on before her.
 
 const STATES: Array[WaterSystem.State] = [DROUGHT, WORKING, SURGE]
 const TICKS_PER_S: int = 60
 ## Far from all checkpoints: the middle of the hall.
 const ELSEWHERE: Vector3 = Vector3(5.0, MIDDLE_TIER_Y, 0.0)
-const FAR_SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -88.0)
+const ENEMIES: PackedScene = preload("res://actors/enemies.tscn")
+## On the route after each checkpoint: what she has to see from its place.
+const NEXT_ON_THE_WAY: Dictionary[int, Vector3] = {
+	2: Vector3(0.0, QUAY_Y + 0.5, 21.4), 3: Vector3(0.65, BED_Y + 0.5, -3.0),
+	4: Vector3(0.1, BED_Y + 0.5, -33.0), 5: Vector3(4.6, PLATFORM_Y + 0.5, -90.0),
+}
 
 ## The stages in the order in which they were reached, and where her feet were then.
 var _reached: Array[int] = []
@@ -30,11 +36,15 @@ func after_each() -> void:
 	super()
 
 
-func test_stages_2_4_and_5_have_a_checkpoint() -> void:
+func test_every_stage_after_the_first_has_a_checkpoint() -> void:
 	var stages: Array[int] = []
+	var of_the_story: Array[int] = []
 	for checkpoint: Checkpoint in _checkpoints():
 		stages.append(checkpoint.stage)
-	assert_eq(stages, [2, 4, 5] as Array[int])
+		if checkpoint.begins_by_story:
+			of_the_story.append(checkpoint.stage)
+	assert_eq(stages, [2, 3, 4, 5] as Array[int])
+	assert_eq(of_the_story, [3, 5] as Array[int])
 
 
 ## The way through the level with a failure after each checkpoint. She goes on from where she
@@ -46,25 +56,38 @@ func test_the_route_leads_through_every_checkpoint_and_a_failure_leads_back() ->
 	assert_between(_reached_at[-1].z, 27.65, 28.85, "right behind the gate")
 	await _fail_and_come_back(2, DROUGHT)
 
+	QuestState.begin_stage(3)
+	assert_eq(_reached, [2, 3] as Array[int])
+	await _fail_and_come_back(3, DROUGHT)
+
 	var to_passage: Array[WalkStep] = [WalkStep.to(END_BRIDGE)]
 	to_passage.append_array(end_bridge_to_canal_stair())
 	to_passage.append_array(canal_stair_to_wheel())
 	to_passage.append_array(wheel_to_brickwork())
 	await _go_on(to_passage)
-	assert_eq(_reached, [2] as Array[int], "not yet before the brickwork")
+	assert_eq(_reached, [2, 3] as Array[int], "not yet before the brickwork")
 	var to_pool: Array[WalkStep] = through_the_gap()
 	to_pool.append_array([WalkStep.to(PASSAGE[1]), WalkStep.to(PASSAGE[3])] as Array[WalkStep])
 	await _go_on(to_pool)
-	assert_eq(_reached, [2, 4] as Array[int])
+	assert_eq(_reached, [2, 3, 4] as Array[int])
 	assert_between(_reached_at[-1].z, -28.0, -26.75, "right behind the gap")
 	await _fail_and_come_back(4, DROUGHT)
 
 	await _go_on(passage_to_sluice(-28.0))
-	assert_eq(_reached, [2, 4, 5] as Array[int])
-	assert_almost_eq(_reached_at[-1].y, PLATFORM_Y, 0.5, "at the head of the rungs")
+	assert_eq(_reached, [2, 3, 4] as Array[int], "the platform alone begins nothing")
+	QuestState.begin_stage(5)
 	await _fail_and_come_back(5, DROUGHT)
 	await _go_on(platform_to_hall())
-	assert_eq(_reached, [2, 4, 5] as Array[int], "each of them once")
+	assert_eq(_reached, [2, 3, 4, 5] as Array[int], "each of them once")
+
+
+func test_the_places_of_the_story_begin_nothing_by_themselves() -> void:
+	for state: WaterSystem.State in STATES:
+		WaterSystem.set_state_immediately(state)
+		for stage: int in [3, 5]:
+			player.place_at(_checkpoint(stage).get_place().origin)
+			await _seconds(0.2)
+	assert_eq(_reached, [] as Array[int])
 
 
 func test_she_comes_back_in_every_state_in_which_a_checkpoint_counts() -> void:
@@ -76,15 +99,19 @@ func test_she_comes_back_in_every_state_in_which_a_checkpoint_counts() -> void:
 			player.place_at(ELSEWHERE)
 			await _seconds(0.1)
 			player.place_at(checkpoint.get_place().origin)
+			if checkpoint.begins_by_story:
+				QuestState.begin_stage(checkpoint.stage)
 			await _seconds(0.1)
 			assert_eq(QuestState.get_stage(), checkpoint.stage if checkpoint.is_open_in(state) else 1, title)
 			if not checkpoint.is_open_in(state):
 				continue
+			# Stages 3 and 5 begin in a drought, whatever the water was.
+			var kept: WaterSystem.State = DROUGHT if checkpoint.begins_by_story else state
 			for later: WaterSystem.State in STATES:
 				player.place_at(ELSEWHERE)
 				WaterSystem.set_state_immediately(later)
 				await _seconds(0.1)
-				await _fail_and_come_back(checkpoint.stage, state, title)
+				await _fail_and_come_back(checkpoint.stage, kept, title)
 
 
 ## This is why a checkpoint can be closed: here she would drown again and again.
@@ -121,16 +148,59 @@ func test_nobody_passes_by_in_the_chamber_and_in_the_passage() -> void:
 				break
 
 
-## The platform as a whole is the checkpoint, so it does not matter which way leads there.
-func test_every_way_onto_the_platform_leads_into_the_checkpoint() -> void:
-	var from_channel: Array[WalkStep] = [WalkStep.climb_up(rungs(SLUICE_RUNGS))]
-	var from_gates: Array[WalkStep] = [WalkStep.climb_up(rungs(FAR_SLUICE_RUNGS))]
-	var from_walkway: Array[WalkStep] = [WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.6))]
-	for state: WaterSystem.State in STATES:
-		var y: float = maxf(BED_Y, WaterSystem.level_of(state) - BALANCE.swim_from_m)
-		await _reach_platform(state, Vector3(1.5, y, -77.6), from_channel)
-		await _reach_platform(state, Vector3(1.5, y, -89.5), from_gates)
-		await _reach_platform(state, Vector3(4.1, MIDDLE_TIER_Y, -71.0), from_walkway)
+# What she finds there
+
+
+## The enemies go back to where they began too. None of them is near her in the first seconds,
+## and nobody strikes her.
+func test_no_enemy_waits_for_her_at_a_place() -> void:
+	add_child_autofree(ENEMIES.instantiate())
+	await wait_physics_frames(2)
+	for checkpoint: Checkpoint in _checkpoints():
+		var stage: int = checkpoint.stage
+		WaterSystem.set_state_immediately(WORKING if stage == 2 else DROUGHT)
+		QuestState.start_level(Transform3D(Basis.IDENTITY, START))
+		QuestState.begin_stage(stage)
+		QuestState.report_failure(&"restart")
+		var nearest: float = INF
+		_clock.speed_up()
+		for tick: int in 4 * TICKS_PER_S:
+			await get_tree().physics_frame
+			for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+				nearest = minf(nearest, (enemy as Node3D).global_position.distance_to(player.global_position))
+		_clock.restore()
+		gut.p("stage %d: no enemy nearer than %.1f m" % [stage, nearest])
+		# When the dam has cracked, the guards run past her to the way out and do nothing to her.
+		assert_gt(nearest, 3.0 if stage < QuestState.LAST_STAGE else BALANCE.guard_apart_m, "stage %d" % stage)
+		assert_eq((player.get_node("Condition") as PlayerCondition).get_hits(), 0, "stage %d" % stage)
+
+
+func test_from_each_place_she_sees_where_the_way_goes_on() -> void:
+	WaterSystem.set_state_immediately(DROUGHT)
+	for stage: int in NEXT_ON_THE_WAY:
+		await _stand_at(stage)
+		_assert_sees(NEXT_ON_THE_WAY[stage], "stage %d" % stage)
+
+
+## She has no time to look for the two things after the dam has cracked.
+func test_from_the_place_of_stage_5_everything_is_near_and_in_view() -> void:
+	const HANDLE: Vector3 = Vector3(4.2, 4.4, -84.0)
+	const TOP_OF_THE_DAM: Vector3 = Vector3(2.6, 4.2, -100.2)
+	# She stands before a wheel when she uses it.
+	const AT_THE_HANDLE: Vector3 = Vector3(4.7, PLATFORM_Y, -83.6)
+	const AT_THE_WHEELS: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
+	WaterSystem.set_state_immediately(DROUGHT)
+	await _stand_at(5)
+	_assert_sees(HANDLE, "the handle")
+	_assert_sees(TOP_OF_THE_DAM, "the dam")
+	for wheel: Node in level.find_child("Controls", true, false).get_children():
+		_assert_sees((wheel as Node3D).global_position + Vector3(0.3, 1.0, 0.0), wheel.name)
+	for target: Vector3 in [AT_THE_HANDLE, AT_THE_WHEELS] as Array[Vector3]:
+		await _stand_at(5)
+		var result: WalkResult = await walker.walk([WalkStep.run_to(target)])
+		assert_true(result.is_ok(), result.describe())
+		gut.p("at %.1v after %.1f s" % [target, result.seconds])
+		assert_lt(result.seconds, 5.0, "at %.1v" % target)
 
 
 # Moving water
@@ -199,11 +269,10 @@ func test_a_failure_inside_a_checkpoint_while_the_water_moves() -> void:
 	WaterSystem.set_state_immediately(DROUGHT)
 	player.place_at(_checkpoint(2).get_place().origin)
 	await _seconds(0.1)
-	for stage: int in [4, 5]:
-		WaterSystem.request_state(SURGE)
-		player.place_at(_checkpoint(stage).get_place().origin)
-		await _seconds(1.0)
-		await _fail_and_come_back(2, DROUGHT, "failed in the one of stage %d" % stage)
+	WaterSystem.request_state(SURGE)
+	player.place_at(_checkpoint(4).get_place().origin)
+	await _seconds(1.0)
+	await _fail_and_come_back(2, DROUGHT, "failed in the one of stage 4")
 	assert_eq(_reached, [2] as Array[int])
 
 
@@ -217,14 +286,16 @@ func _go_on(route: Array[WalkStep]) -> void:
 
 
 ## Fails, and looks at her for a while where she comes back to. The water stands and she keeps
-## still, so what holds after these seconds holds for good.
+## still, so what holds after these seconds holds for good. Only in stage 5 the surge begins
+## right away, and she stands above it.
 func _fail_and_come_back(stage: int, state: WaterSystem.State, title: String = "") -> void:
 	var place: Transform3D = _checkpoint(stage).get_place()
 	var name_of_test: String = "%s, back at stage %d" % [title, stage]
 	QuestState.report_failure(&"hits")
 	assert_eq(QuestState.get_stage(), stage, name_of_test)
-	assert_eq(WaterSystem.get_state(), state, name_of_test)
-	assert_false(WaterSystem.is_moving(), name_of_test)
+	assert_eq(WaterSystem.get_height(), WaterSystem.level_of(state), name_of_test)
+	assert_eq(WaterSystem.get_state(), SURGE if stage == 5 else state, name_of_test)
+	assert_eq(WaterSystem.is_moving(), stage == 5, name_of_test)
 	assert_almost_eq(-player.global_basis.z, -place.basis.z, Vector3.ONE * 0.01, name_of_test + ": the view")
 	var under_water: int = 0
 	_clock.speed_up()
@@ -242,14 +313,23 @@ func _fail_and_come_back(stage: int, state: WaterSystem.State, title: String = "
 		assert_almost_eq(player.global_position.y, place.origin.y, 0.05, name_of_test)
 
 
-func _reach_platform(state: WaterSystem.State, from: Vector3, route: Array[WalkStep]) -> void:
-	player.place_at(ELSEWHERE)
-	await _seconds(0.1)
-	QuestState.start_level(Transform3D(Basis.IDENTITY, START))
-	_reached.clear()
-	var result: WalkResult = await walk(state, from, route)
-	assert_true(result.is_ok(), result.describe())
-	assert_eq(_reached, [5] as Array[int], "%s from %.1v" % [WaterSystem.State.keys()[state], from])
+func _stand_at(stage: int) -> void:
+	var place: Transform3D = _checkpoint(stage).get_place()
+	player.place_at(place.origin, place.basis.get_euler().y)
+	await wait_physics_frames(2)
+
+
+## Whether a point is in the picture and nothing solid is before it.
+func _assert_sees(point: Vector3, title: String) -> void:
+	var camera: Camera3D = player.get_node("Camera") as Camera3D
+	var in_view: Vector2 = camera.unproject_position(point) / camera.get_viewport().get_visible_rect().size
+	assert_true(not camera.is_position_behind(point) and Rect2(0.05, 0.05, 0.9, 0.9).has_point(in_view),
+			"%s is in the picture, at %.2v" % [title, in_view])
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			player.get_eyes(), point, BodyProbe.GROUND_LAYERS)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and (hit["position"] as Vector3).distance_to(point) > 0.4:
+		fail_test("%s is hidden behind %s" % [title, (hit["collider"] as Node).get_path()])
 
 
 ## Every place that she can get to from this one without leaving the section across the way:

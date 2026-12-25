@@ -4,6 +4,9 @@ extends Node3D
 ## them react. What a person does now follows one order: rising water goes before a drawn
 ## weapon, the weapon before the bell, and the bell before the routine.
 ##
+## Once she has told the truth the lowest tier breaks away. From the choice on they live as in a
+## surge, on the two upper tiers, whatever the water does, and nobody goes below the middle one.
+##
 ## CrowdSchedule knows who is where and when, ResidentWalker knows the way, Figure shows the
 ## body. The director keeps the time and decides. It works in physics steps, like the water and
 ## the lowest tier, and reports what it costs in a frame as the monitor MONITOR.
@@ -151,6 +154,8 @@ var _helpers: int = 0
 var _order: Array[Resident] = []
 var _starts_left: int = 0
 var _shelters: PackedVector3Array = []
+## The height of the middle tier, the lowest one that stays when the lowest tier breaks away.
+var _middle_y: float = HallLayout.section("tiers")["deck_y"][1]
 ## Who goes to which shelter, by its number.
 var _taken: Dictionary[int, int] = {}
 var _rag_offer: RagOffer
@@ -187,10 +192,10 @@ func _ready() -> void:
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 	QuestState.bell_rang.connect(_on_bell_rang)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
+	QuestState.choice_made.connect(_on_choice_made)
 	# The lowest tier lifts and is dry as well, but people climb on, away from the water.
-	var upper_y: float = float(HallLayout.section("tiers")["deck_y"][1]) - 0.5
 	for place: Vector3 in find_shelters.call(WaterSystem.State.SURGE):
-		if place.y > upper_y:
+		if place.y > _middle_y - 0.5:
 			_shelters.append(place)
 	set_time_s(begins_at_s)
 
@@ -541,7 +546,7 @@ func _sound_alarm() -> void:
 		if y < float(decks[0]) - 0.5:
 			below.append(resident)
 		else:
-			var group: int = 1 if y < float(decks[1]) - 0.5 else 2
+			var group: int = 1 if y < _middle_y - 0.5 else 2
 			_begin_to_flee(resident, _random.randf_range(FLEES_WITHIN_S[group - 1], FLEES_WITHIN_S[group]))
 	# Whoever has the longest way to a ladder runs at once, the others one after another.
 	below.sort_custom(func(one: Resident, other: Resident) -> bool:
@@ -563,8 +568,9 @@ func _begin_to_flee(resident: Resident, after_s: float) -> void:
 
 
 func _flee(resident: Resident, delta: float) -> void:
-	if not WaterSystem.is_moving():
-		_go_on(resident, _random.randf_range(0.0, LIVES_ON_WITHIN_S))
+	if not WaterSystem.is_moving() and not (_is_tier_lost() and _is_below(resident)):
+		# Whoever is still on the way walks on. Only those who stand wait for a while.
+		_go_on(resident, _random.randf_range(0.0, LIVES_ON_WITHIN_S) if resident.walker.has_arrived() else 0.0)
 	elif resident.wait_s > 0.0:
 		_carry_on(resident, delta)
 	elif resident.behind_curtain > 0.0:
@@ -744,19 +750,43 @@ func _stays_dry(feet: Vector3) -> bool:
 
 ## The water state whose places are dry now and stay so. While the water rises that is the state
 ## to which it goes; while it falls, the last one in which everything is still in use that is
-## dry already.
+## dry already. Without the lowest tier it is the surge for good.
 func _state_to_live_in() -> WaterSystem.State:
+	if _is_tier_lost():
+		return WaterSystem.State.SURGE
 	var state: WaterSystem.State = WaterSystem.get_state()
 	while state != WaterSystem.State.SURGE and WaterSystem.level_of(state) < WaterSystem.get_height():
 		state = (state + 1) as WaterSystem.State
 	return state
 
 
+## Whether the lowest tier has broken away or is about to. Then nobody may be on it.
+func _is_tier_lost() -> bool:
+	return QuestState.get_choice() == QuestState.TRUTH
+
+
+## Not on the middle tier yet, or on the last steps to it.
+func _is_below(resident: Resident) -> bool:
+	return resident.walker.position.y < _middle_y - 0.1
+
+
+## With the truth nobody has any business below. The surge has driven people up already; whoever is
+## still on the way hurries on, also when the water stands.
+func _on_choice_made(_choice: StringName) -> void:
+	if _is_alarm or not _is_tier_lost():
+		return
+	for resident: Resident in _residents:
+		if _is_below(resident):
+			_begin_to_flee(resident, _random.randf_range(0.0, FLEES_WITHIN_S[0]))
+
+
 func _on_water_state_changed(state: WaterSystem.State) -> void:
 	if not WaterSystem.is_moving():
 		_put_everybody_in_place()
-	elif WaterSystem.level_of(state) < WaterSystem.get_height() or _lived == WaterSystem.State.SURGE:
-		# Nobody uses a place yet that falls dry now, and in a surge nobody is below.
+	elif WaterSystem.level_of(state) < WaterSystem.get_height():
+		# Nobody uses a place yet that falls dry now.
+		return
+	elif _lived == WaterSystem.State.SURGE and not _residents.any(_is_below):
 		return
 	elif state == WaterSystem.State.SURGE:
 		_sound_alarm()

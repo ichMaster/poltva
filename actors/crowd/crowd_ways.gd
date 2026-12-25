@@ -327,8 +327,11 @@ func is_dry(level: Floor) -> bool:
 
 ## Whether a stair or ladder can be used now in one direction. Nobody goes down into water. When
 ## the lowest tier rises the ladders from the quay no longer reach it, and the lids over its
-## stairs let people only out; both open again when it is down.
+## stairs let people only out; both open again when it is down. Once she has told the truth that
+## tier is lost, and nobody goes below the middle one any more.
 func is_open(link: Link, up: bool) -> bool:
+	if not up and link.low < Floor.TIER_2 and QuestState.get_choice() == QuestState.TRUTH:
+		return false
 	var shut: bool = WaterSystem.get_state() == WaterSystem.State.SURGE or get_lift() > 0.001
 	if up:
 		return link.high != Floor.TIER_1 or not shut or get_time_to_close() > 0.0

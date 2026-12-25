@@ -8,9 +8,6 @@ size = Vector3(6, 5.45, 1.7)
 [sub_resource type="BoxShape3D" id="passage"]
 size = Vector3(3, 3.05, 8.8)
 
-[sub_resource type="BoxShape3D" id="platform"]
-size = Vector3(6.8, 3, 25)
-
 [node name="Checkpoints" type="Node3D"]
 
 [node name="BehindGate" type="Area3D" parent="."]
@@ -22,6 +19,14 @@ shape = SubResource("chamber")
 
 [node name="Place" type="Marker3D" parent="BehindGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.975, 0)
+
+[node name="Drought" type="Area3D" parent="."]
+script = ExtResource("checkpoint")
+stage = 3
+begins_by_story = true
+
+[node name="Place" type="Marker3D" parent="Drought"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 21.4)
 
 [node name="BehindBrickwork" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -31.5)
@@ -39,9 +44,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.525, 3.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 4.5, -89)
 script = ExtResource("checkpoint")
 stage = 5
-
-[node name="Shape" type="CollisionShape3D" parent="SluicePlatform"]
-shape = SubResource("platform")
+begins_by_story = true
 
 [node name="Place" type="Marker3D" parent="SluicePlatform"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.5, 11.2)
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 0.4, -1.5, 10.2)

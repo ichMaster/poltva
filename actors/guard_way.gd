@@ -126,6 +126,11 @@ func get_end() -> Vector3:
 	return _points[-1]
 
 
+## The corner of the way that he goes to now, or its end once he is there.
+func get_next() -> Vector3:
+	return _points[mini(_next, _points.size() - 1)]
+
+
 ## Between two floors he cannot turn to another goal.
 func is_on_rungs() -> bool:
 	return not is_done() and _legs[_next] != Leg.GROUND

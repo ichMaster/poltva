@@ -1,7 +1,8 @@
 extends Node3D
 ## The air of the main hall: tone mapping, haze, mist on the water, lit air around the
 ## station lamps, dripping water, dust and steam. Follows the water through WaterSystem's signals
-## and the lamps through the node group "station_lamps".
+## and the lamps through the node group "station_lamps". The environment is that of the whole
+## level, so the brightness that the player has set is applied here too.
 
 const LAMP_GROUP: StringName = &"station_lamps"
 ## The size of the lamp list in shaders/atmosphere_lamps.gdshaderinc.
@@ -63,6 +64,8 @@ func _ready() -> void:
 	_lamp_lit.append(_motes.multimesh.mesh.surface_get_material(0) as ShaderMaterial)
 	_place_in_hall()
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
+	Settings.changed.connect(_on_settings_changed)
+	_on_settings_changed()
 	_on_water_level_changed(WaterSystem.get_height())
 	_update_lamps()
 
@@ -140,6 +143,11 @@ func _on_water_level_changed(height: float) -> void:
 	# The surge floods the hearth.
 	_steam.emitting = height < _steam.global_position.y
 	_apply_air()
+
+
+## The picture is graded in any case, so this costs nothing more.
+func _on_settings_changed() -> void:
+	_world.environment.adjustment_brightness = Settings.brightness
 
 
 ## The air belongs to the height of the water, not to a clock: it eases exactly as long as the

@@ -10,12 +10,18 @@ signal water_level_changed(height: float)
 enum State { DROUGHT, WORKING, SURGE }
 
 const BALANCE: Balance = preload("res://data/balance.tres")
+## The stages of the story that move the water. The others go on with the water of the one before.
+const STAGE_STATES: Dictionary[int, State] = {3: State.DROUGHT, 5: State.SURGE}
 
 var _state: State = State.WORKING
 var _height: float = BALANCE.water_level_working_m
 var _from_height: float = _height
 var _elapsed_s: float = 0.0
 var _moving: bool = false
+
+
+func _ready() -> void:
+	QuestState.stage_changed.connect(_on_stage_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -87,3 +93,8 @@ func advance(delta: float) -> void:
 		_height = level_of(_state)
 		_moving = false
 	water_level_changed.emit(_height)
+
+
+func _on_stage_changed(stage: int) -> void:
+	if STAGE_STATES.has(stage):
+		request_state(STAGE_STATES[stage])

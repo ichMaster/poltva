@@ -25,6 +25,8 @@ const NEAREST_LAMP_M: float = 2.0
 @export_range(0.0, 1.0) var ember_brightness: float = 0.15
 ## How fast the filament follows its current.
 @export var filament_s: float = 0.05
+## At the end of the level the light stays for so long, until the picture has gone dark.
+@export var stays_at_end_s: float = 1.6
 
 @export_group("Flicker of a weak lamp")
 ## How often the light can dip in a second.
@@ -34,8 +36,9 @@ const NEAREST_LAMP_M: float = 2.0
 @export_range(0.0, 1.0) var last_dip_depth: float = 0.95
 
 @export_group("Key hints")
-@export var lamp_hint: String = "F – лампа"
-@export var crank_hint: String = "R – крутити ручку (тримати)"
+## With the key in front.
+@export var lamp_hint: String = "%s – лампа"
+@export var crank_hint: String = "%s – крутити ручку (тримати)"
 @export var hint_shown_s: float = 8.0
 ## She stands in darkness for so long before the key of the lamp is shown.
 @export var dark_before_hint_s: float = 4.0
@@ -61,6 +64,8 @@ var _until_noise_s: float = 0.0
 ## She has been told the key or has used it.
 var _knows_lamp: bool = false
 var _knows_crank: bool = false
+## The action whose key the hint tells: &"lamp" or &"crank".
+var _hint_action: StringName = &""
 var _hint_left_s: float = 0.0
 var _dark_s: float = 0.0
 var _until_dark_check_s: float = 0.0
@@ -79,6 +84,16 @@ func _ready() -> void:
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_click.stream = Sounds.of(&"lamp_click")
 	_crank.stream = Sounds.of(&"crank")
+	Settings.changed.connect(_write_hint)
+	QuestState.saving.connect(_on_saving)
+	QuestState.loaded.connect(_on_loaded)
+	QuestState.level_ended.connect(_on_level_ended)
+
+
+## A key that was pressed during a pause was meant for the menu.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and is_node_ready():
+		_lamp_was_down = _is_down(&"lamp")
 
 
 func _physics_process(delta: float) -> void:
@@ -117,6 +132,28 @@ func is_lit() -> bool:
 
 func is_cranking() -> bool:
 	return _is_cranking
+
+
+func _on_saving(save: SaveGame) -> void:
+	save.lamp_charge_s = _charge_s
+
+
+## The lamp is off, as at the beginning. Whoever has come through the dark tunnel knows its keys.
+func _on_loaded(save: SaveGame) -> void:
+	set_charge_s(save.lamp_charge_s)
+	_knows_lamp = save.stage > 1
+	_knows_crank = save.stage > 1
+
+
+## In the final shot her lamp would shine from where she stands.
+func _on_level_ended(_choice: StringName) -> void:
+	_is_on = false
+	_is_cranking = false
+	_player.get_target_body().lamp_is_on = false
+	# This node does not run any more, but the light must not go out before the eyes of the player.
+	var end: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	end.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	end.tween_callback(_light.hide).set_delay(stays_at_end_s)
 
 
 # Keys
@@ -163,7 +200,7 @@ func _turn_crank(delta: float) -> void:
 	_cranked_s += delta
 	if _cranked_s >= crank_known_after_s:
 		_knows_crank = true
-		_take_back(crank_hint)
+		_take_back(&"crank")
 
 
 func _play(sound: AudioStreamPlayer) -> void:
@@ -210,25 +247,33 @@ func _update_hints(delta: float) -> void:
 		_hint.visible = _hint_left_s > 0.0
 	if _is_on:
 		_knows_lamp = true
-		_take_back(lamp_hint)
+		_take_back(&"lamp")
 	if not _player.takes_keys():
 		return
 	if not _knows_crank and _is_on and _charge_s < BALANCE.lamp_dims_below_s and _can_crank():
 		_knows_crank = true
-		_show_hint(crank_hint)
+		_show_hint(&"crank")
 	if not _knows_lamp and _is_long_in_darkness(delta):
 		_knows_lamp = true
-		_show_hint(lamp_hint)
+		_show_hint(&"lamp")
 
 
-func _show_hint(text: String) -> void:
-	_hint.text = text
+func _show_hint(action: StringName) -> void:
+	_hint_action = action
+	_write_hint()
 	_hint.visible = true
 	_hint_left_s = hint_shown_s
 
 
-func _take_back(text: String) -> void:
-	if _hint.text == text:
+## The key can get another one while the hint is seen.
+func _write_hint() -> void:
+	if not _hint_action.is_empty():
+		var text: String = lamp_hint if _hint_action == &"lamp" else crank_hint
+		_hint.text = text % Settings.key_name(_hint_action)
+
+
+func _take_back(action: StringName) -> void:
+	if _hint_action == action:
 		_hint.visible = false
 
 

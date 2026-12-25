@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/bell_pull.gd" id="pull"]
+[ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+
+[sub_resource type="StandardMaterial3D" id="rope"]
+albedo_color = Color(0.5, 0.46, 0.34, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.55, 0.17, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.24, 0.27, 0.29, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="cable"]
+material = SubResource("rope")
+size = Vector3(0.05, 3.9, 0.05)
+
+[sub_resource type="BoxMesh" id="handle"]
+material = SubResource("wood")
+size = Vector3(0.1, 0.1, 0.4)
+
+[sub_resource type="BoxMesh" id="run_level"]
+material = SubResource("rope")
+size = Vector3(0.04, 0.04, 11.44)
+
+[sub_resource type="BoxMesh" id="run_upright"]
+material = SubResource("rope")
+size = Vector3(0.04, 2.54, 0.04)
+
+[sub_resource type="BoxMesh" id="rod"]
+material = SubResource("iron")
+size = Vector3(0.05, 1.6, 0.05)
+
+[sub_resource type="CylinderMesh" id="pulley"]
+material = SubResource("iron")
+top_radius = 0.11
+bottom_radius = 0.11
+height = 0.07
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="end_ceiling"]
+material = SubResource("rope")
+size = Vector3(0.05, 1.5, 0.05)
+
+[sub_resource type="BoxMesh" id="end_pulley"]
+material = SubResource("rope")
+size = Vector3(0.04, 1.1, 0.04)
+
+[sub_resource type="BoxMesh" id="on_floor"]
+material = SubResource("rope")
+size = Vector3(0.05, 0.05, 1.5)
+
+[node name="BellPull" type="Node3D"]
+script = ExtResource("pull")
+
+[node name="Cable" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.825, 0)
+script = ExtResource("block")
+size = Vector3(0.06, 3.55, 0.06)
+kind = 6
+
+[node name="Handle" type="StaticBody3D" parent="."]
+script = ExtResource("block")
+size = Vector3(0.1, 0.1, 0.4)
+kind = 6
+
+[node name="Hanging" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+
+[node name="Cable" type="MeshInstance3D" parent="Hanging"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("cable")
+
+[node name="Handle" type="MeshInstance3D" parent="Hanging"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.6, 0)
+mesh = SubResource("handle")
+
+[node name="Pulley" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2, -11.39)
+
+[node name="Rod" type="MeshInstance3D" parent="Pulley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("rod")
+
+[node name="Wheel" type="MeshInstance3D" parent="Pulley"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("pulley")
+
+[node name="Run" type="Node3D" parent="."]
+
+[node name="Level" type="MeshInstance3D" parent="Run"]
+transform = Transform3D(0.9945, 0, 0.10478, 0, 1, 0, -0.10478, 0, 0.9945, -0.6, 2, -5.695)
+mesh = SubResource("run_level")
+
+[node name="Upright" type="MeshInstance3D" parent="Run"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.73, -11.39)
+mesh = SubResource("run_upright")
+
+[node name="TornEnds" type="Node3D" parent="."]
+visible = false
+
+[node name="AtCeiling" type="MeshInstance3D" parent="TornEnds"]
+transform = Transform3D(0.99619, -0.08716, 0, 0.08716, 0.99619, 0, 0, 0, 1, 0.06, 2.85, 0)
+mesh = SubResource("end_ceiling")
+
+[node name="AtPulley" type="MeshInstance3D" parent="TornEnds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.45, -11.28)
+mesh = SubResource("end_pulley")
+
+[node name="OnFloor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.35, 0)
+visible = false
+
+[node name="Handle" type="MeshInstance3D" parent="OnFloor"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 0, 0, 0)
+mesh = SubResource("handle")
+
+[node name="Cable" type="MeshInstance3D" parent="OnFloor"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 0.66, -0.02, -0.3)
+mesh = SubResource("on_floor")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("interactable")
+size = Vector3(0.5, 0.7, 0.7)
+prompt = "Трос дзвона"
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 10.0
+max_distance = 60.0
+bus = &"World"

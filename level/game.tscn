@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://level/dry_ford.tscn" id="level"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://level/debug_keys.tscn" id="keys"]
+[ext_resource type="PackedScene" path="res://menu/pause_menu.tscn" id="pause"]
 
 [node name="Game" type="Node3D"]
 
@@ -12,3 +13,5 @@
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 95)
 
 [node name="DebugKeys" parent="." instance=ExtResource("keys")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]

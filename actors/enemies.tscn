@@ -9,6 +9,9 @@ script = ExtResource("enemies")
 
 [node name="Places" type="Node3D" parent="."]
 
+[node name="WayOut" type="Marker3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 5.6, -25.4)
+
 [node name="FeelerPoolA" type="Node3D" parent="Places"]
 
 [node name="Route1" type="Marker3D" parent="Places/FeelerPoolA"]
@@ -155,26 +158,29 @@ route = [NodePath("../Places/FeelerSluiceUnderPlatform/Route1"), NodePath("../Pl
 pause_s = 1.0
 refuge = NodePath("../Places/FeelerSluiceUnderPlatform/Refuge")
 
-[node name="GuardPassage" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground") instance=ExtResource("guard")]
+[node name="GuardPassage" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground", "way_out") instance=ExtResource("guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -1.45, -68.5)
 route = [NodePath("../Places/GuardPassage/Route1"), NodePath("../Places/GuardPassage/Route2")]
 pause_s = 5.0
 refuge = NodePath("../Places/GuardPassage/Refuge")
 hunts_in = Array[int]([5, 6])
 high_ground = NodePath("../Places/GuardPassage/HighGround")
+way_out = NodePath("../Places/WayOut")
 
-[node name="GuardChannel" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground") instance=ExtResource("guard")]
+[node name="GuardChannel" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground", "way_out") instance=ExtResource("guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.45, -85.05)
 route = [NodePath("../Places/GuardChannel/Route1"), NodePath("../Places/GuardChannel/Route2"), NodePath("../Places/GuardChannel/Route3"), NodePath("../Places/GuardChannel/Route4"), NodePath("../Places/GuardChannel/Route5")]
 pause_s = 1.5
 refuge = NodePath("../Places/GuardChannel/Refuge")
 hunts_in = Array[int]([5, 6])
 high_ground = NodePath("../Places/GuardChannel/HighGround")
+way_out = NodePath("../Places/WayOut")
 
-[node name="GuardPlatform" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground") instance=ExtResource("guard")]
+[node name="GuardPlatform" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground", "way_out") instance=ExtResource("guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 3, -88.9)
 route = [NodePath("../Places/GuardPlatform/Route1"), NodePath("../Places/GuardPlatform/Route2"), NodePath("../Places/GuardPlatform/Route3")]
 pause_s = 4.0
 refuge = NodePath("../Places/GuardPlatform/Refuge")
 hunts_in = Array[int]([5, 6])
 high_ground = NodePath("../Places/GuardPlatform/HighGround")
+way_out = NodePath("../Places/WayOut")

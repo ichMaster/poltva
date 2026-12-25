@@ -367,3 +367,24 @@ func test_those_who_wait_leave_the_way_free() -> void:
 				var gate: Vector2i = Vector2i((_ways.links[end >> 1].gate(end & 1 == 0) / STRIDE_M).round())
 				if usual.has(gate):
 					assert_true(reached.has(gate), "from %s to link %d past those who wait" % [title, end >> 1])
+
+
+## Once she has told the truth the lowest tier is lost. Whoever is still below can come up in every
+## state of the water, but nobody can go down any more. The silence shuts nothing. This is the last
+## test of the file, because the tier does not come back in the hall that all of them share.
+func test_after_the_truth_no_way_leads_below_the_middle_tier() -> void:
+	for choice: StringName in [QuestState.SILENCE, QuestState.TRUTH]:
+		QuestState.start_level(Transform3D.IDENTITY)
+		QuestState.begin_stage(5)
+		assert_true(QuestState.choose(choice))
+		for state: WaterSystem.State in STATES:
+			WaterSystem.set_state_immediately(state)
+			await wait_physics_frames(2)
+			var leads_down: bool = choice == QuestState.SILENCE and state != WaterSystem.State.SURGE
+			for level: CrowdWays.Floor in [CrowdWays.Floor.QUAY, CrowdWays.Floor.TIER_1] as Array[CrowdWays.Floor]:
+				var title: String = "after the %s, state %d, floor %d" % [choice, state, level]
+				assert_true(_ways.can_come(level, CrowdWays.Floor.TIER_2), title + ": up")
+				assert_eq(_ways.can_come(CrowdWays.Floor.TIER_3, level), leads_down, title + ": down")
+			assert_true(_ways.can_come(CrowdWays.Floor.TIER_3, CrowdWays.Floor.TIER_2))
+			assert_true(_ways.can_come(CrowdWays.Floor.TIER_2, CrowdWays.Floor.TIER_3))
+	QuestState.start_level(Transform3D.IDENTITY)

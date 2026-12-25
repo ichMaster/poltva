@@ -151,13 +151,17 @@ func test_does_nothing_while_she_is_held() -> void:
 	assert_true(weapons.is_loaded())
 
 
-## Also a click that is over before the next tick.
-func test_the_click_that_takes_the_mouse_again_is_no_shot() -> void:
+## The player chooses something in the menu with it.
+func test_a_click_during_a_pause_is_no_shot() -> void:
 	await begin_on_floor()
 	await take_gun_out()
-	await tap(KEY_ESCAPE)
+	get_tree().paused = true
 	await push(LEFT)
+	await ticks(3)
+	mouse(LEFT, true)
+	get_tree().paused = false
 	await ticks(5)
+	mouse(LEFT, false)
 	assert_true(weapons.is_loaded())
 	await push(LEFT)
 	assert_false(weapons.is_loaded())

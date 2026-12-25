@@ -233,3 +233,39 @@ extends Resource
 @export var matches_in_tube: int
 @export var map_price_matches: int
 @export var rag_price_matches: int
+
+@export_group("Story")
+## On arrival the bell is heard first after this time, and then in this rhythm, until she has
+## passed the guard.
+@export var arrival_bell_first_s: float
+@export var arrival_bell_every_s: float
+## In stage 2 the bell rings by itself when she has been in its room for so long.
+@export var bell_alone_after_s: float
+## The drought begins so long after she has seen that and has heard Teofila and Hnat, and in any
+## case so long after the beginning of stage 2.
+@export var drought_after_s: float
+@export var drought_latest_s: float
+## The dam cracks so long after Ostap has said what it is about.
+@export var dam_cracks_after_s: float
+## From the crack on she has so long to ring the bell or to close the gates.
+@export var choice_time_s: float
+## When Ostap reminds her for the first and for the second time, counted from the crack.
+@export var hurry_first_s: float
+@export var hurry_second_s: float
+## How often the bell rings, one ring after another, when she has pulled the cable.
+@export var truth_rings: int
+## Between them it is quiet for so long, so that people can be understood.
+@export var truth_ring_pause_s: float
+## So long after the truth Ostap leaves his loft if he has not said anything, and how fast he
+## walks: more slowly than she does, so that she can pass him.
+@export var ostap_leaves_after_s: float
+@export var ostap_leaves_m_s: float
+## The lowest tier breaks away so long after the surge has reached its height.
+@export var tier_breaks_after_s: float
+## The final shot begins so long after somebody in the hall has told her how it has ended, and in
+## any case so long after she has come into the hall.
+@export var ending_after_talk_s: float
+## After the truth it waits so long instead once Ostap has come to the hall, until she has talked
+## to him.
+@export var ending_waits_for_ostap_s: float
+@export var ending_latest_s: float

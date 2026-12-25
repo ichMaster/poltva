@@ -134,15 +134,33 @@ func test_looks_with_the_mouse_up_to_a_limit() -> void:
 	assert_between(rad_to_deg(camera.rotation.x), 80.0, 89.9, "turn_to keeps the limit")
 
 
-func test_escape_frees_the_mouse_and_a_click_takes_it_again() -> void:
+## Notes the keys that nobody before it has kept to itself, as the pause menu gets them.
+class Listener:
+	extends Node
+
+	var keys: Array[Key] = []
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event is InputEventKey and event.is_pressed():
+			keys.append((event as InputEventKey).physical_keycode)
+
+
+## It belongs to the pause menu, which comes after her in the tree and before her with its keys, or
+## the other way round.
+func test_escape_is_not_hers() -> void:
 	add_block(Vector3.ZERO, Vector3(10.0, 0.5, 10.0))
+	var before: Listener = add_child_autofree(Listener.new())
 	await start_at(Vector3.ZERO)
-	press(KEY_ESCAPE)
-	move_mouse(Vector2(100.0, 50.0))
-	assert_almost_eq(player.rotation.y, 0.0, 0.001, "free")
+	var after: Listener = add_child_autofree(Listener.new())
+	await tap(KEY_ESCAPE)
+	assert_eq([before.keys, after.keys], [[KEY_ESCAPE] as Array[Key], [KEY_ESCAPE] as Array[Key]])
+	move_mouse(Vector2(100.0, 0.0))
+	assert_lt(player.rotation.y, -0.05, "she still looks round")
+	var turned: float = player.rotation.y
 	click()
-	move_mouse(Vector2(100.0, 50.0))
-	assert_lt(player.rotation.y, -0.05, "taken")
+	await ticks(2)
+	assert_almost_eq(player.rotation.y, turned, 0.0001)
+	assert_true((player.get_node("Camera/Weapons") as PlayerWeapons).is_drawn(), "and a click is hers at once")
 
 
 func test_walks_up_and_down_steps_and_the_view_stays_smooth() -> void:

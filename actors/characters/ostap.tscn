@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
+[ext_resource type="Script" path="res://actors/characters/ostap.gd" id="script"]
 
 [node name="Ostap" instance=ExtResource("character")]
+script = ExtResource("script")
 who = &"ostap"
 build = "Ostap"
 rest_clips = Array[StringName]([&"sit", &"idle"])

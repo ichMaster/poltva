@@ -37,6 +37,7 @@ var _harpoons: int = 0
 ## Those of them that are in the gun.
 var _loaded: int = 0
 var _is_damp: bool = false
+var _has_wrench: bool = true
 
 ## She has taken the gun out. It can still be away while her hands are busy.
 var _wants_gun: bool = false
@@ -75,18 +76,17 @@ func _ready() -> void:
 	random.randomize()
 	_view.follow(_player)
 	_player.used.connect(_on_used)
+	QuestState.saving.connect(_on_saving)
+	QuestState.loaded.connect(_on_loaded)
+	QuestState.level_ended.connect(_on_level_ended)
 	set_harpoons(BALANCE.harpoon_start_count)
 	set_damp(false)
 
 
-## The click that takes the mouse again comes here before the player sees it, so it does not
-## count yet.
 func _unhandled_input(event: InputEvent) -> void:
-	for action: StringName in [&"shoot", &"strike"]:
-		if event.is_action_pressed(action) and _player.takes_clicks():
+	for action: StringName in [&"shoot", &"strike", &"holster"]:
+		if event.is_action_pressed(action) and _player.takes_keys():
 			_pressed.append(action)
-	if event.is_action_pressed(&"holster") and _player.takes_keys():
-		_pressed.append(&"holster")
 
 
 func _physics_process(delta: float) -> void:
@@ -113,10 +113,7 @@ func _physics_process(delta: float) -> void:
 	_pressed.clear()
 	_hold_gun(_wants_gun and _hands_free_for_s >= BALANCE.gun_return_s)
 	_begin_to_reload()
-	if is_drawn() != _was_drawn:
-		_was_drawn = is_drawn()
-		_player.weapon_drawn.emit(_was_drawn)
-		_player.get_target_body().holds_weapon = _was_drawn
+	_tell_if_drawn()
 	_drip(delta)
 	_count_left_s -= delta
 	_count.visible = _count_left_s > 0.0
@@ -148,6 +145,11 @@ func set_damp(value: bool) -> void:
 	_player.set_need(&"dry_gun", value)
 
 
+## Nothing takes the wrench from her so far, but the saved game says whether she has it.
+func has_wrench() -> bool:
+	return _has_wrench
+
+
 ## Whether she has a weapon in her hands: the gun, or the wrench for a blow.
 func is_drawn() -> bool:
 	return _gun_is_out or _blow != Blow.NONE
@@ -168,6 +170,35 @@ func wipe_dry() -> void:
 	set_damp(false)
 	_view.lower_for_a_moment()
 	_play(_pickup_sound, &"gun_dry")
+
+
+func _tell_if_drawn() -> void:
+	if is_drawn() != _was_drawn:
+		_was_drawn = is_drawn()
+		_player.weapon_drawn.emit(_was_drawn)
+		_player.get_target_body().holds_weapon = _was_drawn
+
+
+func _on_saving(save: SaveGame) -> void:
+	save.harpoons = _harpoons
+	save.has_wrench = _has_wrench
+	save.gun_is_damp = _is_damp
+
+
+## The gun is away and loaded, as at the beginning.
+func _on_loaded(save: SaveGame) -> void:
+	set_harpoons(save.harpoons)
+	set_damp(save.gun_is_damp)
+	_has_wrench = save.has_wrench
+
+
+## Her hands are gone from the picture, and nobody is afraid of a weapon any more.
+func _on_level_ended(_choice: StringName) -> void:
+	_end_blow()
+	_wants_gun = false
+	_gun_is_out = false
+	_view.visible = false
+	_tell_if_drawn()
 
 
 # The gun
@@ -256,7 +287,7 @@ func _take_harpoon() -> Harpoon:
 
 
 func _strike() -> void:
-	if _blow != Blow.NONE:
+	if _blow != Blow.NONE or not _has_wrench:
 		return
 	if not _is_in_station():
 		_begin_blow(Blow.STRIKE)

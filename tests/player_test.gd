@@ -7,9 +7,13 @@ const PLAYER: PackedScene = preload("res://player/player.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 const TICK_S: float = 1.0 / 60.0
 const SPEED_UP: int = 30
+## Between two pictures of a test that looks at them.
+const TICKS_PER_PICTURE: int = 8
 
 var player: Player
 var _held: Array[Key] = []
+## What pictures_often() has changed, or 0.
+var _usual_ticks_per_picture: int = 0
 
 
 func before_all() -> void:
@@ -27,6 +31,9 @@ func after_all() -> void:
 func after_each() -> void:
 	for key: Key in _held.duplicate():
 		release(key)
+	if _usual_ticks_per_picture > 0:
+		Engine.max_physics_steps_per_frame = _usual_ticks_per_picture
+		_usual_ticks_per_picture = 0
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 
 
@@ -56,6 +63,13 @@ func start_at(feet: Vector3, yaw: float = 0.0) -> void:
 	add_child_autofree(player)
 	player.place_at(feet, yaw)
 	await ticks(3)
+
+
+## For a test that looks at what changes from picture to picture. Otherwise seconds of the game can
+## pass between two of them on a busy computer.
+func pictures_often() -> void:
+	_usual_ticks_per_picture = Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = TICKS_PER_PICTURE
 
 
 func ticks(count: int) -> void:

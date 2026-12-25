@@ -20,6 +20,13 @@ static func of(name: StringName) -> AudioStream:
 	return _streams[name]
 
 
+## Reads the files of these sounds now, so that the picture does not wait for the disk when one is
+## played for the first time.
+static func load_early(names: Array[StringName]) -> void:
+	for name: StringName in names:
+		of(name)
+
+
 ## Plays a sound with this player, or nothing if there is no such file.
 static func play(player: AudioStreamPlayer, name: StringName) -> void:
 	player.stream = of(name)

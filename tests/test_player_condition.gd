@@ -88,7 +88,7 @@ func _shown(parameter: StringName) -> Variant:
 
 
 func _is_muffled() -> bool:
-	return AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"World"), 0)
+	return AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"Ears"), 0)
 
 
 func _sound(name: StringName) -> AudioStreamPlayer:

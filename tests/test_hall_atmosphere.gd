@@ -17,6 +17,10 @@ func before_each() -> void:
 	await wait_process_frames(2)
 
 
+func after_each() -> void:
+	Settings.reset()
+
+
 func after_all() -> void:
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 
@@ -286,6 +290,21 @@ func test_more_lamps_than_the_list_holds() -> void:
 	for material: ShaderMaterial in _lamp_lit_materials():
 		assert_eq(int(material.get_shader_parameter("lamp_count")), limit)
 		assert_eq((material.get_shader_parameter("lamp_places") as PackedVector4Array).size(), limit)
+
+
+func test_the_brightness_of_the_settings_changes_the_picture_at_once() -> void:
+	assert_true(_environment().adjustment_enabled)
+	assert_eq(_environment().adjustment_brightness, 1.0, "as the pictures are made")
+	for brightness: float in [1.5, 0.7]:
+		Settings.brightness = brightness
+		Settings.save()
+		assert_almost_eq(_environment().adjustment_brightness, brightness, 0.001)
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	assert_almost_eq(_environment().adjustment_brightness, 0.7, 0.001, "the water leaves it alone")
+	_atmosphere = ATMOSPHERE.instantiate()
+	add_child_autofree(_atmosphere)
+	assert_almost_eq(_environment().adjustment_brightness, 0.7, 0.001, "in a level that begins later")
+	assert_eq((load("res://level/environments/hall_environment.tres") as Environment).adjustment_brightness, 1.0)
 
 
 func test_shared_files_stay_untouched() -> void:

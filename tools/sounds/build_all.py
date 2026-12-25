@@ -15,6 +15,7 @@ import body  # noqa: E402
 import creatures  # noqa: E402
 import equipment  # noqa: E402
 import places  # noqa: E402
+import story  # noqa: E402
 import synth  # noqa: E402
 
 EFFECTS = FOLDER.parents[1] / "audio" / "effects"
@@ -70,6 +71,16 @@ SOUNDS = {
     "guard_strike": Sound(creatures.guard_strike, 3, -23.0),
     "guard_hurt": Sound(body.guard_hurt, 3, -22.0),
     "stove": Sound(places.stove, LOOP, -34.0),
+    "dam_crack": Sound(story.dam_crack, 1, -14.5),
+    "dam_flood": Sound(story.dam_flood, LOOP, -30.0),
+    "gates_jam": Sound(story.gates_jam, 1, -21.0),
+    "gates_shut": Sound(story.gates_shut, 1, -16.0),
+    "gangway_break": Sound(story.gangway_break, 1, -18.0),
+    "tier_break": Sound(story.tier_break, 1, -16.0),
+    "cable_pull": Sound(story.cable_pull, 1, -25.0),
+    "menu_move": Sound(story.menu_move, 1, -37.0),
+    "menu_choose": Sound(story.menu_choose, 1, -34.0),
+    "chalk_line": Sound(story.chalk_line, 1, -27.0),
 }
 
 

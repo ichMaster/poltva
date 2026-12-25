@@ -1,6 +1,7 @@
 extends LevelWalkTest
 ## Criterion 2.6 of phase 2, the harpoons of the level: there are 8, and the player finds each of
-## them on foot, sees it and takes it with E, once.
+## them on foot, sees it and takes it with E, once. And criterion 4.5 for what the level keeps: in
+## a loaded game the harpoons and matches that she has taken are gone, and the door is open.
 
 const COUNT: int = 8
 const PROMPT: String = "E – Узяти гарпун"
@@ -11,6 +12,7 @@ const FIRST_DANGER_Z: float = -36.0
 ## From and to along z, and the zone.
 const POOLS: Array[Vector2] = [Vector2(-43.0, -36.0), Vector2(-63.0, -56.0), Vector2(-87.6, -82.0)]
 
+var _file: String = "user://test_pickups_%d.json" % OS.get_process_id()
 ## What the player got, in order.
 var _got: Array[StringName] = []
 ## The prompt on the screen at the moment of each use.
@@ -24,6 +26,14 @@ func before_each() -> void:
 	player.used.connect(func(thing: Interactable) -> void: _got.append(thing.gives))
 	for pickup: HarpoonPickup in _pickups():
 		_thing_of(pickup).used.connect(func(_user: Node3D) -> void: _prompts.append(_prompt()))
+
+
+func after_each() -> void:
+	super()
+	SaveGame.delete(_file)
+	QuestState.save_file = ""
+	QuestState.prepare_new_game()
+	QuestState.start_level(Transform3D.IDENTITY)
 
 
 func _pickups() -> Array[HarpoonPickup]:
@@ -185,3 +195,129 @@ func test_a_harpoon_is_gone_after_the_first_use() -> void:
 	QuestState.checkpoint_restored.emit(1, player.global_transform)
 	await wait_physics_frames(2)
 	assert_eq(_left(), COUNT - 1)
+
+
+# In a loaded game
+
+
+## The names stand in the file of the player, so they may not depend on where the level hangs in
+## the tree, and no two things may share one.
+func test_every_thing_to_take_has_a_name_of_its_own() -> void:
+	var names: Array[StringName] = []
+	for thing: Node3D in _things_to_take():
+		names.append(SaveGame.name_of(thing))
+	gut.p("names: %s" % [names])
+	assert_eq(names.size(), COUNT + level.get_node("Matches").get_child_count())
+	for index: int in names.size():
+		assert_eq(names.find(names[index]), index, "%s is there once" % names[index])
+	assert_has(names, &"Pickups/Tunnel")
+	assert_has(names, &"Matches/TopTier")
+	# One step deeper, below another scene, as in level/game.tscn.
+	var game: Node3D = autofree(Node3D.new())
+	var in_game: Node3D = LEVEL.instantiate()
+	game.add_child(in_game)
+	assert_eq(SaveGame.name_of(in_game.get_node("Pickups/Tunnel")), &"Pickups/Tunnel")
+
+
+## She takes some of the things, one of them on foot, and opens the door. Then the app is closed
+## and the game goes on. In the new level everything is right before the first physics tick.
+func test_a_loaded_game_finds_the_level_as_she_left_it() -> void:
+	QuestState.save_file = _file
+	var on_foot: WalkResult = await walk(WORKING, Vector3(-0.8, 0.4, 38.4), [_take("Tunnel")])
+	assert_true(on_foot.is_ok(), on_foot.describe())
+	var taken: Array[StringName] = [&"Pickups/Tunnel", &"Pickups/Walkway", &"Matches/TopTier", &"Matches/BellRoom"]
+	for path: StringName in taken.slice(1):
+		(level.get_node("%s/Interactable" % path) as Interactable).use(player)
+	assert_eq(_names_of_taken(), taken)
+	QuestState.begin_stage(3)
+	assert_false(SaveGame.read_from(_file).door_is_open, "nobody has touched the door so far")
+	_door().open()
+	assert_false(_door().is_open(), "it is still sliding")
+	QuestState.begin_stage(4)
+	# After the checkpoint, so it is not in the file.
+	(level.get_node("Pickups/Platform/Interactable") as Interactable).use(player)
+	assert_eq(SaveGame.read_from(_file).things_taken, taken)
+
+	_load_the_level_again()
+	assert_eq(QuestState.get_stage(), 4)
+	assert_eq(_names_of_taken(), taken)
+	assert_eq(_left(), COUNT - 2)
+	for thing: Node3D in _things_to_take():
+		var is_gone: bool = SaveGame.name_of(thing) in taken
+		assert_eq(thing.is_visible_in_tree(), not is_gone, "%s is seen" % SaveGame.name_of(thing))
+	assert_true(_door().is_open())
+	assert_almost_eq((_door().get_node("Leaf") as Node3D).position.x, _door().slide_m, 0.001, "the leaf is out of the way")
+
+	# And the next checkpoint writes the same again.
+	QuestState.save_game()
+	assert_eq(SaveGame.read_from(_file).things_taken, taken)
+	assert_true(SaveGame.read_from(_file).door_is_open)
+
+	var through: WalkResult = await walk(WORKING, Vector3(2.7, MIDDLE_TIER_Y, -20.0), [
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -26.0)), WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -20.0))])
+	assert_true(through.is_ok(), "the open door lets her through both ways: %s" % through.describe())
+	player.place_at(Vector3(-0.8, 0.4, 38.4))
+	player.turn_to(PI * 0.5)
+	await wait_physics_frames(3)
+	assert_null(player.get_target(), "nothing lies in the tunnel any more")
+
+
+## A door that nobody has opened stays shut in a loaded game, and opens as always.
+func test_a_shut_door_stays_shut_in_a_loaded_game() -> void:
+	QuestState.save_file = _file
+	QuestState.begin_stage(2)
+	_load_the_level_again()
+	assert_false(_door().is_open())
+	assert_eq((_door().get_node("Leaf") as Node3D).position.x, 0.0)
+	assert_eq(_names_of_taken(), [] as Array[StringName])
+	(_door().get_node("Leaf/OpenFromInside") as Interactable).use(player)
+	assert_true(await wait_until(_door().is_open, 5.0))
+
+
+## A new game after this one finds everything there.
+func test_a_new_game_finds_everything_there() -> void:
+	QuestState.save_file = _file
+	for thing: Node3D in _things_to_take():
+		(thing.get_node("Interactable") as Interactable).use(player)
+	_door().open()
+	QuestState.begin_stage(2)
+	assert_eq(SaveGame.read_from(_file).things_taken.size(), _things_to_take().size())
+	_load_the_level_again(true)
+	assert_eq(_names_of_taken(), [] as Array[StringName])
+	assert_eq(_left(), COUNT)
+	assert_false(_door().is_open())
+
+
+func _things_to_take() -> Array[Node3D]:
+	var things: Array[Node3D] = []
+	for type: String in ["HarpoonPickup", "Matches"]:
+		things.append_array(level.find_children("*", type, true, false) as Array[Node])
+	return things.filter(func(thing: Node3D) -> bool: return thing.has_method(&"is_taken"))
+
+
+func _names_of_taken() -> Array[StringName]:
+	var names: Array[StringName] = []
+	for thing: Node3D in _things_to_take():
+		if thing.call(&"is_taken"):
+			names.append(SaveGame.name_of(thing))
+	return names
+
+
+func _door() -> OneWayDoor:
+	return level.find_child("DoorToHall", true, false) as OneWayDoor
+
+
+## What the app does when the player leaves the game and goes on, or begins a new one.
+func _load_the_level_again(as_new: bool = false) -> void:
+	walker.free()
+	player.free()
+	level.free()
+	if as_new:
+		QuestState.prepare_new_game()
+	else:
+		assert_true(QuestState.prepare_saved_game())
+	level = add_child_autofree(LEVEL.instantiate())
+	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+		enemy.free()
+	player = add_child_autofree(PLAYER.instantiate())
+	walker = add_child_autofree(ScriptedWalker.new(player))

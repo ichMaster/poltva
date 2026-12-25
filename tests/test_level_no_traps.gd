@@ -9,6 +9,14 @@ const STUB_RUNGS_X: float = 1.2
 const STUB_RUNGS_Z: float = 28.4
 
 
+## Story would call the drought back at the latest `drought_latest_s` after she has come into the
+## hall. Some of these tests take longer than that in one go. With Story: see
+## test_level_no_traps_story.gd.
+func before_each() -> void:
+	super()
+	level.get_node("Story").free()
+
+
 ## Between the gate and the arch before the hall. The crown of the arch is only 0.25 m above
 ## the surge, and the gate is under water.
 func test_between_the_gate_and_the_arch_of_the_footbridge() -> void:

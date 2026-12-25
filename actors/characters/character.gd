@@ -7,8 +7,11 @@ extends Node3D
 ## A character whose place of every day is flooded has a second, higher one: "way" leads there.
 ## It is walked when the water changes, and nobody can be spoken to on the way.
 ##
+## After the choice some of them are at another place for good, whatever the water does. The
+## player is in the sluice hall then and sees neither of the two places, so they are there at once.
+##
 ## With a weapon in her hands she cannot talk to them, and the prompt tells her so. While the
-## bell rings they look at the water.
+## bell rings they look at the water. Once the final shot has begun nobody talks.
 ##
 ## The player walks round the Target, as she does round the enemies. It hears of no blow.
 
@@ -55,6 +58,10 @@ const STILL_BEYOND_M: float = 60.0
 @export_flags("Drought:1", "Working:2", "Surge:4") var up_in: int = 4
 ## How far beside the way they can walk to pass the player.
 @export var room_beside_m: float = 0.5
+@export_group("After the choice")
+## Empty: the choice changes nothing about where they are.
+@export var after_truth: PlaceAfterChoice
+@export var after_silence: PlaceAfterChoice
 
 static var _used_usec: int = 0
 
@@ -65,6 +72,8 @@ var _headings: Array[float] = []
 var _heading: float = 0.0
 var _turn_speed: float = 0.0
 var _is_up: bool = false
+## Where they are after the choice. Null before it, and if it changes nothing for them.
+var _last_place: PlaceAfterChoice
 
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _rest: int = 0
@@ -98,6 +107,9 @@ func _ready() -> void:
 	_talk.ended.connect(func() -> void: _attention_s = LOOKS_AFTER_S)
 	_set_places()
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
+	QuestState.choice_made.connect(_on_choice_made)
+	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
+	QuestState.level_ended.connect(func(_choice: StringName) -> void: _talk.break_off())
 	if minds_bell:
 		QuestState.bell_rang.connect(_on_bell_rang)
 	_go_at_once()
@@ -176,7 +188,7 @@ func get_figure() -> Figure:
 ## The clip that is shown now, by the names of FigureModel.
 func get_clip() -> StringName:
 	if is_on_the_way():
-		return &"climb" if _way.is_climbing else &"hurry" if _is_up else &"walk"
+		return &"climb" if _way.is_climbing else &"hurry" if _hurries() else &"walk"
 	if absf(_turn_speed) > 0.0:
 		return &"stroll"
 	if _talk.is_speaking():
@@ -224,7 +236,7 @@ func _on_used(user: Node3D) -> void:
 
 ## Whether nothing but a weapon in her hands would keep them from talking to her.
 func _is_free() -> bool:
-	return not is_on_the_way() and not _talk.is_going_on() \
+	return not is_on_the_way() and not _talk.is_going_on() and not QuestState.is_ended() \
 			and not VoicePlayer.is_talking() and not VoicePlayer.is_asking()
 
 
@@ -278,9 +290,9 @@ func _on_bell_rang(duration: float) -> void:
 
 
 ## Whether the bell rings and they have nothing to say. A drawn weapon goes before it, as for the
-## residents.
+## residents. At a place after the choice there is no rail to look over.
 func _hears_bell() -> bool:
-	return _bell_left_s > 0.0 and not _talk.is_going_on() \
+	return _bell_left_s > 0.0 and _last_place == null and not _talk.is_going_on() \
 			and not _is_hushed(Target.find_player(get_tree()))
 
 
@@ -317,16 +329,29 @@ func _set_places() -> void:
 
 func _go_on(delta: float, her: Target) -> void:
 	# They go up as soon as the water rises, and down once it stands still again.
-	var is_wanted_up: bool = up_in & (1 << WaterSystem.get_state()) != 0
+	var is_wanted_up: bool = _is_wanted_up()
 	if is_wanted_up != _is_up and (is_wanted_up or not WaterSystem.is_moving()):
 		_is_up = is_wanted_up
 	if not is_on_the_way():
 		return
 	_talk.break_off()
 	var others: PackedVector3Array = [her.global_position] if her != null else []
-	_way.advance(delta, _is_up, BALANCE.resident_hurry_m_s if _is_up else BALANCE.resident_fastest_m_s,
+	_way.advance(delta, _is_up, _walks_m_s(),
 			BALANCE.resident_hurry_climb_m_s if _is_up else BALANCE.resident_climb_m_s, others)
 	global_position = _way.position
+
+
+func _is_wanted_up() -> bool:
+	return up_in & (1 << WaterSystem.get_state()) != 0
+
+
+## Whether they run on the way.
+func _hurries() -> bool:
+	return _is_up
+
+
+func _walks_m_s() -> float:
+	return BALANCE.resident_hurry_m_s if _hurries() else BALANCE.resident_fastest_m_s
 
 
 ## The water was put there at once, for example after a failure: so are they.
@@ -339,11 +364,55 @@ func _on_water_state_changed(_state: WaterSystem.State) -> void:
 
 
 func _go_at_once() -> void:
-	if _way != null:
-		_is_up = up_in & (1 << WaterSystem.get_state()) != 0
+	if _last_place != null:
+		_stay_at(_last_place)
+	elif _way != null:
+		_is_up = _is_wanted_up()
 		if is_on_the_way():
 			_talk.break_off()
 		_way.put_at(_is_up)
 		global_position = _way.position
 	_heading = _headings[1 if _is_up else 0]
 	_turn_to(_heading, 0.0)
+
+
+# The choice
+
+
+func _on_choice_made(choice: StringName) -> void:
+	_last_place = _place_after(choice)
+	if _last_place != null and is_inside_tree():
+		_go_at_once()
+
+
+## In a loaded game the choice has been made before this level began.
+func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
+	_last_place = _place_after(QuestState.get_choice())
+	if _last_place != null and is_inside_tree():
+		_go_at_once()
+
+
+func _place_after(choice: StringName) -> PlaceAfterChoice:
+	match choice:
+		QuestState.TRUTH:
+			return after_truth
+		QuestState.SILENCE:
+			return after_silence
+		_:
+			return null
+
+
+## They stay there for good: nothing leads back from the choice in this level.
+func _stay_at(place: PlaceAfterChoice) -> void:
+	if _way != null or not global_position.is_equal_approx(place.global_position):
+		_talk.break_off()
+	_way = null
+	_is_up = false
+	global_position = place.global_position
+	_headings = [place.global_rotation.y, place.global_rotation.y]
+	rest_clips = place.clips
+	rest_turns_deg = place.turns_deg
+	place.show()
+	var lantern: Node3D = _figure.get_node_or_null(^"Lantern")
+	if lantern != null and place.without_lantern:
+		lantern.hide()

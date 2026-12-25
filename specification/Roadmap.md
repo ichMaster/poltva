@@ -16,7 +16,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 1. Grey box | Awaiting validation | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
 | 2. Danger | Awaiting validation | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Awaiting validation | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
-| 4. Story | Not started | – | – | – |
+| 4. Story | Awaiting validation | Dec 25, 2026, 11:01 | Dec 25, 2026, 18:43 | 7 h 42 min |
 | 5. Atmosphere | Not started | – | – | – |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
@@ -206,7 +206,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 
 **Goal.** Make the level playable from the first minute to either ending.
 
-**Scope.** Five stages, the choice and two endings. It also includes saving, menus and settings *(proposed)*.
+**Scope.** Five stages, the choice and two endings. It also includes saving, menus and settings.
 
 **What gets built.**
 
@@ -222,7 +222,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 
 **Not in this phase.** Final materials, light, sound and voices.
 
-**Settle before starting.** The set of menus and settings; whether there is a journal; gamepad support.
+**Settled before the start.** The set of menus and settings is the one in UX.md, without sound captions, which come in Phase 5. There is no journal and no gamepad support.
 
 **Acceptance criteria.**
 
