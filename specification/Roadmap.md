@@ -15,13 +15,13 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 0. Technical probe | Validated | Dec 24, 2026, 15:29 | Dec 24, 2026, 22:34 | 5 h 36 min |
 | 1. Grey box | Awaiting validation | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
 | 2. Danger | Awaiting validation | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
-| 3. Station life | Awaiting validation | Dec 25, 2026, 05:20 | Dec 25, 2026, 09:42 | 4 h 22 min |
+| 3. Station life | Awaiting validation | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Not started | – | – | – |
 | 5. Atmosphere | Not started | – | – | – |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
-A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated. The owner made one exception on Dec 25, 2026: Phases 2 and 3 follow Phase 1 at once, before it is validated.
+A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated. The owner made an exception on Dec 25, 2026: Phases 2, 3 and 4 follow at once, before the phases before them are validated.
 
 ## How a phase is described
 

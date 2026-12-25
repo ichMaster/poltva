@@ -1,4 +1,22 @@
-# Processor times, not yet a measurement for the criteria
+# Measurements
+
+## After the phase, with an unlocked screen
+
+Dec 25, 2026, 10:04 to 10:08, Apple M1 Pro, 1920 × 1080, `tools/measure.sh --first-start`: release build of the commit of this phase, working level, two runs of 60 s, first start with empty shader caches. Other programs used 61 % of the GPU, and the processor was busy as well, so the times are too high.
+
+| Part | Result | Limit | |
+| --- | --- | --- | --- |
+| Crowd and enemies | 0.42 ms | 2.5 ms | Kept (criterion 3.4) |
+| Physics and navigation | 0.05 ms | 1.5 ms | Kept |
+| Other logic | 0.46 ms | 0.6 ms | Kept |
+| Memory | 528 MB | 2048 MB | Kept |
+| Loading, first start | 9.66 s | 10 s | Kept |
+| Graphics | 4.55 ms | 4.5 ms | Missed, on a busy GPU |
+| Late pictures, worst viewpoint | 1.50 % | 1 % | Missed at two viewpoints of five, on a busy GPU |
+
+The load only makes times longer, so what kept its limit keeps it. Whether graphics and late pictures keep theirs has to be measured again on an idle machine. The owner postponed that on Dec 25, 2026. The player's lamp (`--lamp`) has not been measured yet.
+
+## During the phase, with a locked screen
 
 Dec 25, 2026, Apple M1 Pro, 1920 × 1080. The screen was locked during the whole phase. macOS shows no pictures then, so neither the length of the frames nor the graphics could be measured, and `tools/measure.sh` does not count such a run. Other programs were busy as well, so the times are rather too high. Milliseconds per frame on average.
 

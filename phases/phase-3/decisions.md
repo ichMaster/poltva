@@ -32,6 +32,7 @@ By the clock, from the owner's message until everything stopped.
 | Start | End | Time | What |
 | --- | --- | --- | --- |
 | Dec 25, 2026, 05:20 | Dec 25, 2026, 09:42 | 4 h 22 min | The phase, up to its commit |
+| Dec 25, 2026, 10:04 | Dec 25, 2026, 10:08 | 4 min | The measurement with an unlocked screen |
 
 ## Answers before the start
 
