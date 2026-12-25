@@ -131,7 +131,7 @@ When the dam cracks, the player can ring the bell and tell the truth, or silentl
 
 The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. A narrow gangway beside the gates leads from his loft to the platform, 3 metres up, and the bell cable runs along it. If the gates stay open, the water passes below the gangway and Ostap leaves by it. If they are closed, the water turns against the gangway and tears it away within a few seconds, and the cable with it. The player can therefore always leave, while Ostap can leave only if the gates stay open.
 
-The handle of the cable hangs at the foot of the stairs, and each of the three wheels closes all gates *(proposed)*. The player has about 40 seconds, while the water rises, and Ostap reminds her twice *(proposed)*. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
+The handle of the cable hangs at the foot of the stairs, and each of the three wheels closes all gates. The player has about 40 seconds, while the water rises, and Ostap reminds her twice *(proposed)*. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
 
 | Ending | What happens | What the hall shows afterwards *(proposed)* |
 | --- | --- | --- |
@@ -346,9 +346,9 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `rag_price_matches` | 4 *(proposed)* | Price of an oiled rag, in matches |
 | `arrival_bell_first_s` | 4 *(proposed)* | Time from the start of the level to the first ring of the bell |
 | `arrival_bell_every_s` | 20 *(proposed)* | Time between the rings until she has passed the guard |
-| `bell_alone_after_s` | 2 *(proposed)* | In stage 2 the bell rings by itself when she has been in its room for so long |
-| `drought_after_s` | 45 *(proposed)* | The drought begins so long after she has seen that and has heard Teofila and Hnat |
-| `drought_latest_s` | 420 *(proposed)* | The drought begins at the latest so long after the beginning of stage 2 |
+| `bell_alone_after_s` | 2 | In stage 2 the bell rings by itself when she has been in its room for so long |
+| `drought_after_s` | 45 | The drought begins so long after she has seen that and has heard Teofila and Hnat |
+| `drought_latest_s` | 420 | The drought begins at the latest so long after the beginning of stage 2 |
 | `dam_cracks_after_s` | 3 *(proposed)* | The dam cracks so long after Ostap's warning |
 | `choice_time_s` | 40 | Time for the choice, from the crack on |
 | `hurry_first_s` | 15 *(proposed)* | When Ostap reminds her for the first time, counted from the crack |
@@ -359,7 +359,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `ostap_leaves_m_s` | 1.9 *(proposed)* | How fast he walks then |
 | `tier_breaks_after_s` | 2 *(proposed)* | The lowest tier breaks away so long after the surge has reached its height |
 | `ending_after_talk_s` | 15 *(proposed)* | The final shot begins so long after somebody in the hall has told her how it has ended |
-| `ending_waits_for_ostap_s` | 20 *(proposed)* | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
+| `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
 | `ending_latest_s` | 90 *(proposed)* | The final shot begins at the latest so long after she has come back into the hall |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres` *(proposed)*.

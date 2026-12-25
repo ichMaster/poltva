@@ -294,7 +294,7 @@ The places of the hall and the day of the 30 residents. `CrowdSchedule` reads it
 
 ### Save file
 
-The game writes JSON to `user://save.json` at every checkpoint and after the choice, and deletes it after the final shot *(proposed)*. The file holds the format version, stage, water state, equipment, whether the harpoon gun is damp, lines heard, facts known, the player's choice, what she has taken in the level, whether the door of the upper walkway is open, and the time played. A corrupted file does not stop the game: it offers to restart the level.
+The game writes JSON to `user://save.json` at every checkpoint and after the choice, and deletes it after the final shot. The file holds the format version, stage, water state, equipment, whether the harpoon gun is damp, lines heard, facts known, the player's choice, what she has taken in the level, whether the door of the upper walkway is open, and the time played. A corrupted file does not stop the game: it offers to restart the level.
 
 QuestState writes and reads the file. It sends `saving` with an empty `SaveGame`, and every module enters what it keeps; after loading it sends `loaded` with the filled one, right before `checkpoint_restored`. Only the app itself sets the names of the files of the player: tests, tools and `--game` run without saving *(proposed)*.
 
