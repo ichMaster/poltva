@@ -46,6 +46,8 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Whether the harpoon gun is loaded | The harpoon is visible on the gun |
 | Harpoons left | A small count appears for two seconds when it changes and when the gun comes out |
 | A wet harpoon gun | Water drips from the gun, and a misfire makes a wet click |
+| Matches and rags | A short line at the edge of the screen for two seconds when the number changes. After the first map and the first rag it also names the key, M or E, for six seconds *(proposed)* |
+| Which ways are open | Yurchyk's map, for the water state in which it was bought *(proposed)* |
 | Damage taken | The screen edge darkens after a hit and clears slowly |
 | Air under water | Sound becomes muffled, the view narrows, Myroslava's breathing becomes strained |
 | Where the harpoon will fly | Straight along the middle of the view; there is no crosshair *(proposed)* |
@@ -63,23 +65,29 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Lamp, crank | F, hold R |
 | Shoot, wrench strike | Left button, right button |
 | Holster weapon | Q |
+| Unfold the map | M |
+| Choose an answer | 1, 2, 3 |
 
 All keys can be remapped in the settings.
 
 - A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held *(proposed)*.
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs *(proposed)*.
+- With a wet harpoon gun in her hands and nothing within reach that E would use, it wipes it dry with an oiled rag, if she has one *(proposed)*.
+- The map covers the lower two thirds of the view while the game goes on. M or drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded *(proposed)*.
 - The game takes the mouse when it starts. Until there is a pause menu, Esc gives it back and a click takes it again *(proposed)*.
-- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure, B for the bell, H for the text about all this *(proposed)*.
+- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, H for the text about all this *(proposed)*.
 
 ## Interaction and conversation *(proposed)*
 
 - E talks, trades, picks up and works the gates; at a gate it uses the wrench without a separate step.
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears *(proposed)*.
 - Conversations play in the world without pausing the game, and the player can walk away.
+- Nobody talks or trades while she holds a weapon. Beside a named character and the board with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself *(proposed)*.
 - Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or closing the gates.
 
 ## How the station reacts
 
+- The player walks round people and not through them. In an alarm they pass through her, so that nobody can be kept in the water *(proposed)*.
 - When the player draws a weapon, people fall silent and back away. Holstering it with Q lets them return to their routine *(proposed)*.
 - In the station weapons do not fire. Myroslava keeps the weapon lowered when the player presses fire there, so the rule reads as her choice *(proposed)*.
 - When the bell rings, everyone looks at the water.
@@ -92,7 +100,7 @@ All keys can be remapped in the settings.
 - While the bell rings, residents fall silent and resume their line afterwards.
 - Two story lines never play at once.
 - Subtitles are on by default and can be turned off in the settings. If a recording does not exist yet, the subtitle appears on its own.
-- A subtitle starts with the speaker's name *(proposed)*.
+- A subtitle starts with the speaker's name. Ostap is a stranger there until he has said who he is *(proposed)*.
 - Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement *(proposed)*.
 
 ## Moving past feelers
@@ -131,7 +139,7 @@ The specification fixes two settings: every key can be remapped, and subtitles c
 
 ## Open questions
 
-1. Language of the interface and subtitles: Ukrainian only, or Ukrainian voice with English subtitles as well.
+1. Language of the interface and subtitles: Ukrainian only, or Ukrainian voice with English subtitles as well. Phase 3 has Ukrainian only *(proposed)*.
 2. Gamepad support.
 3. Whether Myroslava keeps a journal of what she has learned, and which key opens it.
 4. Music: the specification names none. Is the soundtrack only ambient sound and voices?

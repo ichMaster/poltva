@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://level/zones/zone.gd" id="zone"]
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://level/footbridge_gate/water_marks.tscn" id="marks"]
 
 [node name="EntranceTunnel" type="Node3D"]
 script = ExtResource("zone")
@@ -90,30 +91,36 @@ size = Vector3(0.06, 0.1, 1.2)
 kind = 4
 
 [node name="MarkSurge" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.5, 39)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 2.5, 39)
 script = ExtResource("block")
-size = Vector3(0.06, 0.08, 1)
+size = Vector3(0.02, 0.08, 1)
+kind = 6
 
 [node name="MarkWorking" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, 39)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 0, 39)
 script = ExtResource("block")
-size = Vector3(0.06, 0.08, 1)
+size = Vector3(0.02, 0.08, 1)
+kind = 6
 
 [node name="MarkDrought" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, -1.5, 39)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, -1.5, 39)
 script = ExtResource("block")
-size = Vector3(0.06, 0.08, 1)
+size = Vector3(0.02, 0.08, 1)
+kind = 6
 
 [node name="TodayPlate" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53, 0.19, 39)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.555, 0.19, 39)
 script = ExtResource("block")
-size = Vector3(0.1, 0.3, 0.4)
-kind = 2
+size = Vector3(0.04, 0.3, 0.96)
+kind = 4
 
 [node name="SurgeLine" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.985, 2.5, 58.5)
 script = ExtResource("block")
 size = Vector3(0.03, 0.08, 44)
+kind = 6
+
+[node name="WaterMarks" parent="Props" instance=ExtResource("marks")]
 
 [node name="EndRailLeft" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 1.125, 36.54)
@@ -146,7 +153,7 @@ omni_range = 9
 [node name="GaugeLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.6, 39)
 light_color = Color(0.72, 0.8, 0.86, 1)
-light_energy = 0.8
+light_energy = 0.1
 light_specular = 0.0
 omni_range = 4
 

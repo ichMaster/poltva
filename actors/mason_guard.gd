@@ -403,7 +403,10 @@ func _get_shelter() -> Marker3D:
 	return refuge if get_state() == State.RETREAT else high_ground
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_state_changed(state: WaterSystem.State) -> void:
+	if not is_inside_tree():
+		return
 	_water_falls = WaterSystem.level_of(state) < WaterSystem.get_height()
 	if not WaterSystem.is_moving():
 		_take_place_at_once()
@@ -414,6 +417,8 @@ func _on_water_state_changed(state: WaterSystem.State) -> void:
 
 ## The mesh of the lower water is there only when it has come to rest.
 func _on_water_level_changed(_height: float) -> void:
+	if not is_inside_tree():
+		return
 	_settled_at = NOWHERE
 	if _water_falls and not WaterSystem.is_moving():
 		_water_falls = false

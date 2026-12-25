@@ -6,9 +6,10 @@ extends CharacterBody3D
 ## She moves in physics ticks only, so equal input gives an equal way. The body is moved by
 ## this script and not by move_and_slide(), so is_on_floor() says nothing: ask is_on_ground().
 ##
-## The lamp, the weapons, the noise of her steps and what happens to her are in the scenes
-## below her: Lamp, Weapons, Steps, Condition. They belong to this module and may use what is
-## public here. Others see her only as the Target.
+## The lamp, the weapons, the noise of her steps, what happens to her, what she has bought or
+## found and her map are in the scenes below her: Lamp, Weapons, Steps, Condition, Purse, Map.
+## They belong to this module and may use what is public here. Others see her only as the
+## Target.
 
 ## She holds a weapon in her hands, or has put it away.
 signal weapon_drawn(is_drawn: bool)
@@ -95,6 +96,8 @@ var _probe: BodyProbe
 @onready var _reach: PlayerReach = %Reach
 @onready var _tint: ColorRect = %UnderWater
 @onready var _target: Target = $Target
+@onready var _purse: PlayerPurse = $Purse
+@onready var _map: PlayerMap = $Map
 
 
 func _ready() -> void:
@@ -140,15 +143,17 @@ func _physics_process(delta: float) -> void:
 	_camera.follow(_feet, _eye_height(), delta)
 	_tint.visible = is_under_water()
 	_show_to_others()
-	if _motion == Motion.CLIMB or _edge_step != null:
+	# Neither a ladder nor an unfolded map leaves her a free hand.
+	if _motion == Motion.CLIMB or _edge_step != null or _map.is_unfolded():
 		_reach.look_away()
 		return
-	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless)
-	if interacts and not climbed and _reach.get_target() != null:
+	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless, _purse.get_matches())
+	if interacts and not climbed:
 		var thing: Interactable = _reach.get_target()
-		thing.use(self)
-		if not thing.only_tells:
-			used.emit(thing)
+		if thing != null and not thing.only_tells:
+			_use(thing)
+		else:
+			_purse.wipe_gun()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -262,6 +267,19 @@ func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	_camera.jump_to(_feet, _eye_height())
 	_tint.visible = is_under_water()
 	reset_physics_interpolation()
+
+
+## She pays before she gets something. What she cannot pay, or has no need for, she does not buy.
+func _use(thing: Interactable) -> void:
+	if thing.price > 0 and not thing.only_tells:
+		if thing.is_needless(_needless):
+			return
+		if not _purse.pay(thing.price):
+			thing.refuse(self)
+			return
+	thing.use(self)
+	if not thing.only_tells:
+		used.emit(thing)
 
 
 func _on_checkpoint_restored(_stage: int, place: Transform3D) -> void:

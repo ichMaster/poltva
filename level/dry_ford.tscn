@@ -9,14 +9,16 @@
 [ext_resource type="PackedScene" path="res://level/zones/zone_7_walkway.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://level/water_surface.tscn" id="water"]
 [ext_resource type="PackedScene" path="res://level/light_grid.tscn" id="grid"]
-[ext_resource type="PackedScene" path="res://actors/walking_crowd.tscn" id="crowd"]
+[ext_resource type="PackedScene" path="res://actors/crowd/crowd_director.tscn" id="crowd"]
 [ext_resource type="PackedScene" path="res://level/hall_atmosphere.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://level/level_navigation.tscn" id="nav"]
 [ext_resource type="PackedScene" path="res://level/checkpoints.tscn" id="checkpoints"]
 [ext_resource type="PackedScene" path="res://level/pickups.tscn" id="pickups"]
+[ext_resource type="PackedScene" path="res://level/matches_in_level.tscn" id="matches"]
 [ext_resource type="PackedScene" path="res://level/stoves.tscn" id="stoves"]
 [ext_resource type="PackedScene" path="res://level/bell.tscn" id="bell"]
 [ext_resource type="PackedScene" path="res://actors/enemies.tscn" id="enemies"]
+[ext_resource type="PackedScene" path="res://actors/characters/characters.tscn" id="characters"]
 
 [node name="DryFord" type="Node3D"]
 
@@ -38,7 +40,7 @@
 
 [node name="LightGrid" parent="." instance=ExtResource("grid")]
 
-[node name="WalkingCrowd" parent="." instance=ExtResource("crowd")]
+[node name="CrowdDirector" parent="." instance=ExtResource("crowd")]
 
 [node name="HallAtmosphere" parent="." instance=ExtResource("air")]
 
@@ -48,8 +50,12 @@
 
 [node name="Pickups" parent="." instance=ExtResource("pickups")]
 
+[node name="Matches" parent="." instance=ExtResource("matches")]
+
 [node name="Stoves" parent="." instance=ExtResource("stoves")]
 
 [node name="Bell" parent="." instance=ExtResource("bell")]
 
 [node name="Enemies" parent="." instance=ExtResource("enemies")]
+
+[node name="Characters" parent="." instance=ExtResource("characters")]

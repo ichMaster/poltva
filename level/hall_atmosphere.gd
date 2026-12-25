@@ -127,7 +127,10 @@ func _place_in_hall() -> void:
 		_drip_process.set_shader_parameter(parameter, shape[parameter])
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_level_changed(height: float) -> void:
+	if not is_inside_tree():
+		return
 	_air = _air_at(height)
 	_mist.position.y = height + _air.mist_thickness * 0.5
 	_mist.scale.y = _air.mist_thickness

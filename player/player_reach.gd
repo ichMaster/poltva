@@ -5,6 +5,7 @@ extends Label
 const BLOCKED_BY: int = BodyProbe.GROUND_LAYERS
 ## A thing can lie in the face of a block, so the block must be nearer by more than this.
 const FACE_M: float = 0.02
+const KEY: String = "E – "
 
 var _target: Interactable
 
@@ -14,22 +15,34 @@ func get_target() -> Interactable:
 	return _target if is_instance_valid(_target) else null
 
 
-## "needless" is what the player has no use for now, as in Interactable.gives.
-func look(eyes: Vector3, direction: Vector3, reach_m: float, needless: Array[StringName] = []) -> void:
+## "needless" is what the player has no use for now, as in Interactable.gives, and "matches" is
+## how many she can pay with.
+func look(
+	eyes: Vector3, direction: Vector3, reach_m: float, needless: Array[StringName] = [], matches: int = 0
+) -> void:
 	_target = _find(eyes, direction, reach_m)
 	visible = _target != null and _target.prompt != ""
 	if visible:
-		if _target.only_tells:
-			text = _target.prompt
-		elif _target.gives in needless and _target.prompt_without_need != "":
-			text = _target.prompt_without_need
-		else:
-			text = "E – " + _target.prompt
+		text = _describe(_target, needless, matches)
 
 
 func look_away() -> void:
 	_target = null
 	visible = false
+
+
+## The key is there only if it would do something.
+func _describe(thing: Interactable, needless: Array[StringName], matches: int) -> String:
+	if thing.only_tells:
+		return thing.prompt
+	if thing.is_needless(needless):
+		return thing.prompt_without_need
+	if thing.price <= 0:
+		return KEY + thing.prompt
+	var offer: String = "%s – %s" % [thing.prompt, PlayerPurse.name_matches(thing.price)]
+	if matches >= thing.price:
+		return KEY + offer
+	return offer + (" (є лише %d)" % matches if matches > 0 else " (немає жодного)")
 
 
 func _find(eyes: Vector3, direction: Vector3, reach_m: float) -> Interactable:

@@ -25,7 +25,7 @@ Strict typing is enforced by setting `debug/gdscript/warnings/untyped_declaratio
 
 1. **One owner for the water.** WaterSystem alone holds the water level. Every other module learns about it from WaterSystem's signals.
 2. **Signals between modules.** Modules talk through signals and never call each other directly.
-3. **Numbers and lines in data.** Every gameplay number lives in `data/balance.tres`, every line in `data/lines.json`.
+3. **Numbers and lines in data.** Every gameplay number lives in `data/balance.tres`, every line in `data/lines.json`, and how lines form conversations in `data/talks.json`.
 4. **Everything can be rebuilt.** Every model is produced by a Blender Python script kept in the repository.
 
 How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState and VoicePlayer are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Two exceptions *(proposed)*: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier, and the debug keys may call the player's `place_at()`.
@@ -36,16 +36,20 @@ How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, Quest
 poltva/
   project.godot
   autoload/       WaterSystem, NoiseBus, QuestState, VoicePlayer
-  player/         movement, lamp, weapons, damp
-  actors/         residents, enemies, CrowdDirector
+  player/         movement, lamp, weapons, damp, matches and rags, the map
+  actors/         figures, enemies
+  actors/crowd/   the 30 residents: schedule, ways, reactions, rumours
+  actors/characters/  the named characters and the guard of the footbridge
   level/          the level and its parts: water surface, LightGrid, HallAtmosphere, ferry, gates
+  level/trade/    the two offers: rag and map
+  level/footbridge_gate/  materials of the gate, the water marks on the tunnel wall
   level/zones/    seven zones as separate scenes
   level/blocks/   what zones are built of: blocks, rungs, links, things to use
   level/navigation/  baked navigation meshes, one per water state
-  data/           balance.tres, lines.json
+  data/           balance.tres, lines.json, talks.json, crowd.json
   audio/          the script that finds sounds by name
   audio/effects/  generated sounds
-  audio/voice/    recorded lines
+  audio/voice/    recorded lines, so far computed drafts
   shaders/        water, surfaces, atmosphere, figures, the edge of the player's view
   materials/      one material per surface name, with generated textures
   tests/          automated checks
@@ -53,6 +57,7 @@ poltva/
   tools/          build, test, capture and measurement scripts, the baker of the navigation
   tools/blender/  Blender Python scripts, with a .gdignore file (proposed)
   tools/sounds/   Python scripts that compute the sounds
+  tools/voices/   Python scripts that compute the draft voices
   phases/         plan, decisions and validation of each phase
   addons/gut/     test framework
 ```
@@ -63,8 +68,8 @@ poltva/
 | --- | --- | --- | --- | --- |
 | WaterSystem | autoload, `autoload/` | Single source of truth for the water level and state | `water_state_changed`, `water_level_changed` | `stage_changed` |
 | NoiseBus | autoload, `autoload/` | Sound events with a radius; masks them while the bell rings | `noise_emitted` | `bell_rang` |
-| QuestState | autoload, `autoload/` | Stages, the choice, checkpoints, known facts, the bell's timing, saving *(proposed)*. Phase 2 has built the last checkpoint, kept in memory, and the bell's timing | `stage_changed`, `bell_rang`, `fact_learned`, `checkpoint_reached`, `checkpoint_restored` | `water_state_changed`, `player_failed` |
-| VoicePlayer | autoload, `autoload/` | Plays lines with subtitles. Planned for Phase 3 | none | `bell_rang` |
+| QuestState | autoload, `autoload/` | Stages, the choice, checkpoints, known facts, the bell's timing, saving *(proposed)*. Built so far: the last checkpoint and the known facts, kept in memory, and the bell's timing | `stage_changed`, `bell_rang`, `fact_learned`, `checkpoint_reached`, `checkpoint_restored` | `water_state_changed`, `player_failed` |
+| VoicePlayer | autoload, `autoload/` | Plays lines with subtitles, one at a time, and asks for answers | `line_began`, `line_ended`, `answered` | `bell_rang` |
 | LightGrid | `level/` | Lamp brightness driven by the water, choice of the lamps that cast shadows | none | `water_state_changed`, `water_level_changed` |
 | Hall | `level/` | Materials of the hall's models and the wheel that turns | none | `water_level_changed` |
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
@@ -74,30 +79,37 @@ poltva/
 | LevelNavigation | `level/` | Holds the three baked navigation meshes and puts the right one on the map; lets paths through a door once it is open | none | `water_state_changed`, `water_level_changed`, `opened` |
 | Bell | `level/` | The sound of the bell in zone 4 | none | `bell_rang` |
 | Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still | none | `water_level_changed` |
+| FootbridgeGate | `level/` | The gate behind the guard of the footbridge. It asks QuestState whether the guard has been answered | none | `checkpoint_restored` |
+| Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored` |
 | Stove, HarpoonPickup | `level/` | Things that dry the harpoon gun and that hold a harpoon | none | Stove: `water_state_changed`, `water_level_changed` |
 | WaterSurface | `level/` | The plane of the water, its shader and its glints | none | `water_level_changed` |
 | HallAtmosphere | `level/` | Haze, mist, dust, dripping and the grading of the picture, by the height of the water | none | `water_level_changed` |
-| CrowdDirector | `actors/` | Schedule and reactions of 30 residents. Planned for Phase 3 | none | `water_state_changed`, `noise_emitted`, `bell_rang`, `stage_changed`, `weapon_drawn`, `fact_learned` |
+| CrowdDirector | `actors/crowd/` | Schedule, ways, reactions and rumours of 30 residents | none | `water_state_changed`, `bell_rang`, `checkpoint_restored`, `line_began`, `line_ended` |
+| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place | none | `water_state_changed`, `bell_rang`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
 | EnemyAI | `actors/` | States idle, search, attack, retreat; navigation. `Enemy` is the base of `Feeler` and `MasonGuard` | none | `water_state_changed`, `water_level_changed`, `noise_emitted`, `bell_rang`, `checkpoint_restored` |
-| Player | `player/` | Movement, lamp, weapons, damp, steps, hits and air | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_level_changed`, `checkpoint_reached`, `checkpoint_restored` |
+| Player | `player/` | Movement, lamp, weapons, damp, steps, hits and air, matches, rags and the map | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_state_changed`, `water_level_changed`, `checkpoint_reached`, `checkpoint_restored` |
 
 ## Signal contract
 
 | Signal | Sender | Listeners |
 | --- | --- | --- |
-| `water_state_changed(state)` | WaterSystem | LightGrid, Ferry, LowestTier, GateControl, LevelNavigation, Stove, EnemyAI, CrowdDirector, QuestState |
+| `water_state_changed(state)` | WaterSystem | LightGrid, Ferry, LowestTier, GateControl, LevelNavigation, Stove, EnemyAI, CrowdDirector, Character, QuestState, Player |
 | `water_level_changed(height)` | WaterSystem | WaterSurface, LightGrid, Hall, HallAtmosphere, Ferry, LowestTier, LevelNavigation, Stove, Checkpoint, Player, EnemyAI |
 | `opened` | a door around a `RouteLink` | LevelNavigation |
-| `noise_emitted(position, radius, source)` | NoiseBus | EnemyAI, CrowdDirector |
-| `bell_rang(duration)` | QuestState | NoiseBus, Bell, EnemyAI, CrowdDirector, VoicePlayer |
-| `stage_changed(stage)` | QuestState | WaterSystem, CrowdDirector |
-| `fact_learned(fact)` | QuestState | CrowdDirector |
+| `noise_emitted(position, radius, source)` | NoiseBus | EnemyAI |
+| `bell_rang(duration)` | QuestState | NoiseBus, Bell, EnemyAI, CrowdDirector, Character, VoicePlayer |
+| `stage_changed(stage)` | QuestState | WaterSystem |
+| `fact_learned(fact)` | QuestState | none so far: who needs a fact asks `QuestState.knows()` |
 | `checkpoint_reached(stage)` | QuestState | Player |
-| `checkpoint_restored(stage, place)` *(proposed)* | QuestState | Player, EnemyAI |
-| `weapon_drawn(is_drawn)` | Player | CrowdDirector |
+| `checkpoint_restored(stage, place)` *(proposed)* | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer |
+| `weapon_drawn(is_drawn)` | Player | parts of the player; others read `Target.holds_weapon` |
 | `player_failed(cause)` | Player | QuestState |
+| `line_began(id)`, `line_ended(id)` *(proposed)* | VoicePlayer | Character, CrowdDirector, RagOffer |
+| `answered(option)` *(proposed)* | VoicePlayer | Character |
 
-Not built yet: `stage_changed`, `fact_learned`, CrowdDirector and VoicePlayer. Until Phase 3 nobody listens to `weapon_drawn`.
+Not built yet: `stage_changed`.
+
+The autoloads outlive the level. While it is being replaced its nodes have left the tree but are still connected, so a handler of an autoload's signal that uses places, the camera or sounds first asks `is_inside_tree()` *(proposed)*.
 
 While the bell rings, NoiseBus drops every sound event for the duration given in `bell_rang`. No other module implements the masking.
 
@@ -125,18 +137,19 @@ Signal likely needed later *(proposed)*: `choice_made(choice)` from QuestState.
 - Five things connect or serve modules without a reference between them:
   - `Rungs` are rungs or a ladder that the player climbs.
   - `RouteLink` is a way that a navigation mesh cannot show: a hole, a door, a drop. The baker reads it, and LevelNavigation finds a door again by its path in the tree. A door sets `one_way` of its link to false and emits `opened`; a door with another signal would not change the paths.
-  - `Interactable` is something to use with E. The player calls only its `use()`; the owner of the node listens to its signal `used`. With `only_tells` it only shows a text, without the key. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key *(proposed)*.
-  - `Target`, in `actors/`, is somebody who can be noticed and hit. The player and every enemy carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()` *(proposed)*.
+  - `Interactable` is something to use with E. The player calls its `use()`, or `refuse()` if she cannot pay; the owner of the node listens to its signals `used` and `refused`. `price` is what it costs in matches, `amount` how much of a thing she gets. With `only_tells` it only shows a text, without the key. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key *(proposed)*.
+  - `Target`, in `actors/`, is somebody who can be noticed and hit. The player, every enemy, the named characters and the residents carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()` *(proposed)*.
   - Ground that moves is an `AnimatableBody3D` moved in `_physics_process`, so that it carries the player.
 - Node groups are part of the contracts between scripts:
   - `player`, `zones`, `station_lamps`, `interactables`, `rungs` and `route_links` hold what their names say.
   - `lowest_tier_body` is the body of the lowest tier. LowestTier moves it, and its height is the lift of the tier for everybody who stands or walks there.
   - `surge_lids` are the lids and the quay ladders. LowestTier calls `set_shut()` on them.
   - `not_in_navigation` are bodies that the baker leaves out.
-  - `player_target` and `enemy_targets` hold the `Target` of the player and those of the enemies, and `enemies` the enemies themselves.
+  - `player_target` holds the `Target` of the player, `enemy_targets` those of everybody else, also of the characters and residents, who hear of no blow. `enemies` holds the enemies themselves.
+  - `characters` are the named characters, and `water_marks` the marks on the tunnel wall that the guard of the footbridge asks for.
   - `shadow_lights` are lights outside LightGrid that cast a shadow, so far the player's lamp. LightGrid gives up one of its places for each that is lit.
 - Physics layers: 1 ground, 2 moving ground, 3 player, 4 things to use, 5 rungs, 6 targets.
-- Enemies have no body in the physics. The player does not walk through the living ones, because her script stops at their `Target`. She is never pushed, and between an enemy and a wall she can squeeze past *(proposed)*.
+- Enemies, characters and residents have no body in the physics. The player does not walk through them, because her script stops at an active `Target`. That of a dead enemy is not active, nor that of a resident on a ladder or stair or behind a curtain, nor any resident's while the water rises. She is never pushed, and between an enemy and a wall she can squeeze past *(proposed)*.
 
 ## Player
 
@@ -167,9 +180,13 @@ Signal likely needed later *(proposed)*: `choice_made(choice)` from QuestState.
 
 ## Crowd
 
-- CrowdDirector runs 30 residents on an 8-minute schedule and their reactions to the weapon, the bell and alarms.
+- CrowdDirector runs 30 residents on an 8-minute schedule and their reactions to the weapon, the bell and alarms. An alarm goes before the weapon, the weapon before the bell, the bell before the schedule *(proposed)*.
 - Beyond 20 metres residents become silhouettes with simplified animation.
 - One script updates all residents. Their movement is baked from Blender clips into a texture, and a shader poses the bodies, so that equal bodies are drawn together and no work per bone falls on the processor.
+- The parts of the module, all in `actors/crowd/` *(proposed)*: `CrowdSchedule` answers who does what where at a moment of the cycle; `CrowdWays` is a graph of the hall, built once from `level/hall_layout.json`, the constants of `hall_ground.gd` and every `Block` and `Rungs` of `zone_3_hall.tscn`, so that a moved block changes the ways, and `ResidentWalker` leads one person over it without the physics or the NavigationServer; `Resident` is what one person does now; `Rumours` lets somebody near the player speak.
+- In an alarm everybody goes to the two upper tiers. The ladder or stair is chosen by the time the whole way takes, with the queue before it.
+- `Figure.act()` shows a clip on the spot, `Figure.animate_as()` one whose steps follow the speed. The names of the clips are the keys of `FigureModel.clips`; `FigureModel.shared()` bakes them once for everybody. The scripts of the bodies and clips are in `tools/blender/figures/` *(proposed)*.
+- The named characters in `actors/characters/` use the same figures, but each moves by itself on a way of a few markers. They are in the node group `characters`, and the residents walk round them.
 
 ## Enemy AI
 
@@ -200,10 +217,13 @@ A custom `Resource` class, `data/balance.gd`, declares one typed `@export` field
 {
   "id": "teofila_bell_01",
   "speaker": "teofila",
+  "kind": "talk",
   "text_uk": "Дзвін старий. Старі речі розмовляють самі.",
+  "spoken_uk": "Дзвін стари́й. Старі́ ре́чі розмовля́ють самі́.",
   "audio": "audio/voice/teofila_bell_01.ogg",
   "stage": 2,
-  "water": "any"
+  "water": "any",
+  "requires": []
 }
 ```
 
@@ -212,14 +232,40 @@ The sample line means "The bell is old. Old things talk by themselves."
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique line id, in the form `<speaker>_<topic>_<nn>` *(proposed)* |
-| `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, or `resident_1` to `resident_4` for the shared resident voices *(proposed ids)* |
+| `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, `guard` for the guard of the footbridge, or `resident_1` to `resident_4` for the shared resident voices *(proposed ids)* |
+| `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player *(proposed)* |
 | `text_uk` | Ukrainian text, also shown as the subtitle |
+| `spoken_uk` | Optional: the same text with stress marks, for the draft voices and for whoever records the line *(proposed)* |
 | `audio` | Path of the recording |
-| `stage` | Story stage in which the line is available |
+| `stage` | Story stage in which the line is available. Until Phase 4 the game does not look at it: the water and the facts decide |
 | `water` | `any` or a water state name |
-| `requires` | List of facts the player must already know, for rumours *(proposed)* |
+| `requires` | List of facts the player must already know, for rumours *(proposed)*. For a conversation the conditions are in `talks.json` |
 
-Recordings are OGG Vorbis, mono, 48 kHz.
+Recordings are OGG Vorbis, mono, 48 kHz. Until the final recordings exist, `tools/make_voices.sh` computes a draft for every line. It never overwrites a file that it has not made itself, so a real recording simply replaces the draft *(proposed)*.
+
+### talks.json *(proposed)*
+
+How lines form conversations. For each character the first talk in the file that is allowed now is the one to play.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique id of the talk |
+| `with` | The character, as `speaker` in `lines.json` |
+| `water` | `any` or a water state name. A talk for the drought or the working level waits until the water stands still, one for the surge is allowed from the start of the rise |
+| `requires`, `unless` | Facts the player must know, and facts she must not know yet |
+| `lines` | Ids of the lines in order, also those of Myroslava |
+| `teaches` | Facts the player knows once the talk has ended. One that was broken off teaches only what came with the lines that were over |
+| `teaches_with` | Optional: facts she knows as soon as a certain line is over, also if the talk is broken off afterwards. An object of line ids, each with a list of facts |
+| `answers` | Optional: up to three answers of the player, each with `text_uk` for the option, the `line` she says then, and the talk that follows, `then` |
+| `only_after` | The talk can be reached only through an answer |
+| `turns` | Talks with the same conditions take turns |
+
+### crowd.json *(proposed)*
+
+The places of the hall and the day of the 30 residents. `CrowdSchedule` reads it and names every entry that does not fit; the comments in the file explain each field.
+
+- A place has an activity (`do`), the clip shown there, where the feet stand (`on`, `at`), what the person looks at, and the water states in which it can be used.
+- A resident has a home and a list of moments of the cycle with a place for each, `at`, and others for the surge and the drought where they differ, `in_surge` and `in_drought`. `voice` and `sells` tie a person to rumours and goods.
 
 ### Save file
 
@@ -246,8 +292,12 @@ A file with an unknown `version` is treated as corrupted *(proposed)*.
 - Plays a line by its id and shows the subtitle.
 - Never lets two story lines sound at once; a new story line waits until the current one ends *(proposed)*.
 - If a recording does not exist yet, shows the text only.
-- Plays each voice from the speaker's position through `AudioStreamPlayer3D`. Each zone has an `Area3D` that sends voices to a reverb bus, with more reverb in the hall than in the passages *(proposed)*.
+- Plays each voice from the speaker's position through `AudioStreamPlayer3D`. The zone in which the speaker stands when a line begins chooses the reverb bus: `EchoHall` in zones 3 and 6, `EchoSmall` elsewhere *(proposed)*. Lines of Myroslava have no direction.
+- How far a voice is heard and has subtitles are `voice_heard_m` and `rumour_heard_m` in the balance. A speaker in `Lines.KNOWN_BY` is «Незнайомець» in the subtitle until its fact is known *(proposed)*.
 - On `bell_rang` residents' lines pause and resume after the bell.
+- Two kinds of lines: `play()` for a conversation, in which each line waits for the one before it, and `play_rumour()` for a resident, which is refused while anybody speaks, while an answer is awaited and while the bell rings. A conversation breaks off a rumour *(proposed)*.
+- `ask()` shows up to three short answers, chosen with the keys 1 to 3 *(proposed)*.
+- The subtitle shows only as long as the speaker can be heard: 25 metres for a conversation, 14 metres for a rumour *(proposed)*.
 
 ## Asset pipeline
 
@@ -256,7 +306,7 @@ A file with an unknown `version` is treated as corrupted *(proposed)*.
 - A model is rebuilt with `blender --background --python tools/blender/<model>.py` *(proposed)*.
 - All models are rebuilt with `tools/build_models.sh`. Two builds in a row give identical files.
 - Positions that models and scenes share, such as tiers, lamps and viewpoints, are in `level/hall_layout.json`. Both the Blender scripts and Godot read it.
-- A Blender script names each material slot, and `MaterialLibrary` gives it the material of the same name from `materials/`. The figures of the crowd have materials of their own in `actors/materials/`. Materials are drawn from world position, or from the position in the model for things that move, and need no texture coordinates. Vertex colour is a tint; its alpha belongs to `MaterialLibrary` and stays 1 in the scripts.
+- A Blender script names each material slot, and `MaterialLibrary` gives it the material of the same name from `materials/`. The figures of the crowd have materials of their own in `actors/materials/`. Materials are drawn from world position, or from the position in the model for things that move, and need no texture coordinates. Vertex colour is a tint; its alpha belongs to `MaterialLibrary` and stays 1 in the scripts. The figures are the exception: alpha below 1 makes a surface of theirs glow, such as the glass of the guard's lantern.
 - Textures are generated by `tools/textures/make_textures.gd` and `shaders/water_textures.gd`.
 - The curtains, the laundry and the timber of the hall have no gloss from lamps, because it costs GPU time for every lamp. What wet surfaces mirror of the dim hall comes from `mirrored_hall()` in `shaders/surface_common.gdshaderinc`, not from the engine's sky reflection. HallAtmosphere sets its strength through the global shader parameter `hall_sheen`.
 - The palette is dark brick, rust, greenish water and yellow light.
@@ -272,7 +322,7 @@ A frame has 16.6 ms, and these limits leave about 3 ms spare.
 | Physics and navigation | 1.5 ms |
 | Other logic | 0.6 ms |
 
-The crowd reports its time as the monitor `poltva/crowd_usec`, all enemies together as `poltva/enemies_usec`, and `tools/measure.sh` adds them up. With `--lamp` it measures with the player's lamp on, for a closer look.
+The crowd, with its rumours, reports its time as the monitor `poltva/crowd_usec`, all enemies together as `poltva/enemies_usec`, the named characters as `poltva/characters_usec`, and `tools/measure.sh` adds them up as "Crowd and enemies". With `--lamp` it measures with the player's lamp on, for a closer look.
 
 ## Tests
 
@@ -293,7 +343,7 @@ The crowd reports its time as the monitor `poltva/crowd_usec`, all enemies toget
 ## Sound
 
 - Sounds are generated by a script in `tools/sounds/` and lie in `audio/effects/`. `Sounds.of()` finds one by its name and picks among its variants *(proposed)*.
-- Two buses: `World` for everything around the player, with a low-pass filter that is on while her eyes are under water, and `Own` for her breath and pain *(proposed)*.
+- Six buses with Master: `World` for everything around the player, with a low-pass filter that is on while her eyes are under water, `Own` for her breath and pain, and `Voice` for all speech, below `World`, with the reverbs `EchoHall` and `EchoSmall` below it *(proposed)*.
 - What a player hears from the loudspeakers and what an enemy hears are separate things: only `NoiseBus.emit_noise()` reaches enemies.
 
 ## Open questions

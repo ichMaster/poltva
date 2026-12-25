@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/trade/map_offer.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="painted"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="stand"]
+size = Vector3(0.7, 1, 0.42)
+
+[node name="MapOffer" type="Area3D"]
+script = ExtResource("script")
+size = Vector3(0.8, 1.2, 0.56)
+middle = Vector3(0, 0.6, 0)
+prompt = "Мапа"
+prompt_without_need = "Мапа на цю воду вже є"
+gives = &"map"
+
+[node name="View" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+material_override = SubResource("painted")
+cast_shadow = 0
+visibility_range_end = 25.0
+
+[node name="Stand" type="StaticBody3D" parent="." groups=["surface_wood"]]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Stand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("stand")

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of three phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. Phase 2 adds danger: the player's lamp, harpoon gun and wrench, noises and generated sounds, hits and checkpoints, four feelers and three guards. The residents only walk; there are no conversations yet. The status of each phase is in `specification/Roadmap.md`.
+Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of four phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. Phase 2 adds danger: the player's lamp, harpoon gun and wrench, noises and generated sounds, hits and checkpoints, four feelers and three guards. Phase 3 gives the station its life: thirty residents with a daily routine who react to the weapon, the bell and the rising water, five named characters, spoken lines with subtitles, rumours, trade for matches, and the guard's question at the footbridge. The voices are drafts from a speech synthesiser. The story, from the first task to the ending, does not exist yet. The status of each phase is in `specification/Roadmap.md`.
 
 ## Documents
 
@@ -47,6 +47,7 @@ godot --path . -- --probe              # the level with a free camera and no pla
 tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders
 tools/build_models.sh                  # rebuild models/*.glb from tools/blender/
 tools/make_sounds.sh [name]            # generate audio/effects/*.wav again from tools/sounds/
+tools/make_voices.sh [id]              # generate the draft voices in audio/voice/ again from data/lines.json
 tools/bake_navigation.sh               # bake level/navigation/ again; --check only tells whether it is old
 tools/capture.sh <folder> working,drought,surge   # pictures from the five viewpoints
 tools/measure.sh                       # late pictures, GPU, memory and loading of the build: two runs of 60 s
@@ -63,7 +64,7 @@ Details are in `specification/Architecture.md` and `specification/Design.md`.
 
 - WaterSystem is the only owner of the water level; nothing else stores or computes the water height.
 - Modules talk through signals and never call each other directly. The signal contract in Architecture.md is the interface between them.
-- Gameplay numbers come from `data/balance.tres` and lines from `data/lines.json`; code holds no tuning literals.
+- Gameplay numbers come from `data/balance.tres` lines from `data/lines.json` and conversations from `data/talks.json`; code holds no tuning literals.
 - Models are rebuilt from their Blender scripts; exported glTF is never edited by hand.
 - After a change of colliders, rungs, links or markers the navigation is baked again; a test fails if it is older than the level.
 - Every fight can be avoided, and a water change never traps the player without an exit.

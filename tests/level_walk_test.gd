@@ -42,12 +42,19 @@ func before_each() -> void:
 		for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
 			enemy.free()
 	player = add_child_autofree(PLAYER.instantiate())
+	if has_passed_the_guard():
+		QuestState.learn(&"water_mark_answered")
 	walker = add_child_autofree(ScriptedWalker.new(player))
 
 
 ## Tests about the ways through the level run without enemies, whose blows would end a walk.
 func has_enemies() -> bool:
 	return false
+
+
+## The gate of the footbridge opens to whoever has answered the guard's question.
+func has_passed_the_guard() -> bool:
+	return true
 
 
 func after_each() -> void:

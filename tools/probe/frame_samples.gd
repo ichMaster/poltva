@@ -34,6 +34,8 @@ var crowd_after_ticks_usec: PackedInt32Array = []
 ## What the enemies used in the ticks of the row. Their bodies are drawn in the frame, but are
 ## counted here as well. Zero if there is no monitor of the enemies.
 var enemies_usec: PackedInt32Array = []
+## The same for the characters.
+var characters_usec: PackedInt32Array = []
 var draw_calls: PackedInt32Array = []
 var primitives: PackedInt32Array = []
 var render_cpu_ms: PackedFloat32Array = []
@@ -161,7 +163,7 @@ func has_crowd() -> bool:
 	return false
 
 
-## Everything the scripts cost except the crowd, the enemies and the recorder.
+## Everything the scripts cost except the crowd, the enemies, the characters and the recorder.
 func other_logic(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
 	var crowd_in_ticks: bool = crowd_runs_in_ticks()
 	var in_frame: Callable = func(row: int) -> float:
@@ -169,23 +171,23 @@ func other_logic(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
 		return maxi(process_usec[row] - crowd, 0) / 1000.0
 	var in_ticks: Callable = func(row: int) -> float:
 		var crowd: int = maxi(crowd_after_ticks_usec[row], 0) * ticks[row] if crowd_in_ticks else 0
-		return maxi(tick_scripts_usec[row] - crowd - enemies_usec[row], 0) / 1000.0
+		return maxi(tick_scripts_usec[row] - crowd - _others_usec(row), 0) / 1000.0
 	return _part(in_frame, in_ticks, ticks_per_second, only)
 
 
-## The crowd and the enemies.
+## The crowd, the enemies and the characters.
 func crowd(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
 	if not has_crowd():
 		return _missing_part()
 	var none: Callable = func(_row: int) -> float: return 0.0
-	var enemies: Callable = func(row: int) -> float: return enemies_usec[row] / 1000.0
+	var others: Callable = func(row: int) -> float: return _others_usec(row) / 1000.0
 	if crowd_runs_in_ticks():
 		var in_ticks: Callable = func(row: int) -> float:
-			return (crowd_after_ticks_usec[row] * ticks[row] + enemies_usec[row]) / 1000.0
+			return (crowd_after_ticks_usec[row] * ticks[row] + _others_usec(row)) / 1000.0
 		return _part(none, in_ticks, ticks_per_second, only)
 	var in_frame: Callable = func(row: int) -> float:
 		return crowd_after_process_usec[row] / 1000.0
-	return _part(in_frame, enemies, ticks_per_second, only)
+	return _part(in_frame, others, ticks_per_second, only)
 
 
 func physics_navigation(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
@@ -202,6 +204,11 @@ func rest_ms(only: int = SETTLING) -> PackedFloat64Array:
 			- navigation_usec[row] - draw_usec[row] - recorder_usec[row]
 		) / 1000.0
 	)
+
+
+## What the enemies and the characters used in the ticks of a row.
+func _others_usec(row: int) -> int:
+	return enemies_usec[row] + characters_usec[row]
 
 
 ## `in_frame` and `in_ticks` give the milliseconds of a row that occur once per frame and
@@ -261,6 +268,6 @@ static func _column_names() -> Array[StringName]:
 	return [
 		&"frame_usec", &"start_unix_s", &"viewpoint", &"ticks", &"process_usec", &"tick_scripts_usec",
 		&"tick_servers_usec", &"navigation_usec", &"draw_usec", &"recorder_usec",
-		&"crowd_after_ticks_usec", &"crowd_after_process_usec", &"enemies_usec", &"draw_calls", &"primitives",
-		&"render_cpu_ms", &"gpu_span_ms", &"gpu_added_ms",
+		&"crowd_after_ticks_usec", &"crowd_after_process_usec", &"enemies_usec", &"characters_usec",
+		&"draw_calls", &"primitives", &"render_cpu_ms", &"gpu_span_ms", &"gpu_added_ms",
 	]

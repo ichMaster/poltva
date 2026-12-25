@@ -217,7 +217,10 @@ func _cast(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(_ray)
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_state_changed(state: WaterSystem.State) -> void:
+	if not is_inside_tree():
+		return
 	if _is_dead:
 		return
 	if WaterSystem.is_moving():

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/footbridge_gate/water_marks.gd" id="marks"]
+
+[node name="WaterMarks" type="Node3D"]
+script = ExtResource("marks")
+
+[node name="Before" type="Marker3D" parent="." groups=["water_marks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.9, 39)

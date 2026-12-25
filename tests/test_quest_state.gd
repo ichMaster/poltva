@@ -182,6 +182,23 @@ func test_no_checkpoint_is_reached_in_the_middle_of_a_failure() -> void:
 	assert_eq(QuestState.get_stage(), 5, "afterwards it counts")
 
 
+# What she knows
+
+
+func test_a_fact_is_told_once_and_stays_until_the_level_begins() -> void:
+	watch_signals(QuestState)
+	assert_false(QuestState.knows(&"bell_rings_by_itself"))
+	QuestState.learn(&"bell_rings_by_itself")
+	assert_signal_emitted_with_parameters(QuestState, "fact_learned", [&"bell_rings_by_itself"])
+	QuestState.learn(&"bell_rings_by_itself")
+	assert_signal_emit_count(QuestState, "fact_learned", 1, "she knows it already")
+	assert_eq(QuestState.get_facts(), [&"bell_rings_by_itself"] as Array[StringName])
+	QuestState.report_failure(&"hits")
+	assert_true(QuestState.knows(&"bell_rings_by_itself"))
+	QuestState.start_level(START)
+	assert_false(QuestState.knows(&"bell_rings_by_itself"))
+
+
 ## Fails, and returns the stage and the place that everybody is sent back to.
 func _failure() -> Array:
 	var restored: Array = []

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
+
+[node name="Teofila" instance=ExtResource("character")]
+who = &"teofila"
+build = "Teofila"
+bell_clip = &"idle"
+rest_clips = Array[StringName]([&"work_table", &"idle"])
+rest_turns_deg = Array[float]([0.0, 164.5])

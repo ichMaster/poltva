@@ -62,13 +62,18 @@ func is_burning() -> bool:
 	return _burns
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_state_changed(_state: WaterSystem.State) -> void:
+	if not is_inside_tree():
+		return
 	# The water was put there at once, so the fire burns or is out at once too.
 	if not WaterSystem.is_moving():
 		_settle()
 
 
 func _on_water_level_changed(height: float) -> void:
+	if not is_inside_tree():
+		return
 	if _reaches_fire(height):
 		_set_burning(false)
 	elif not _burns and not is_physics_processing():

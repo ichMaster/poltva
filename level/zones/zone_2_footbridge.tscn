@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://level/zones/zone.gd" id="zone"]
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://level/blocks/rungs.gd" id="rungs"]
+[ext_resource type="PackedScene" path="res://level/footbridge_gate.tscn" id="gate"]
 
 [sub_resource type="BoxMesh" id="glass"]
 size = Vector3(0.3, 0.4, 0.3)
@@ -128,11 +129,8 @@ kind = 1
 
 [node name="Props" type="Node3D" parent="."]
 
-[node name="GateLeaf" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.325, 29.18)
-script = ExtResource("block")
-size = Vector3(1.4, 1.95, 0.06)
-kind = 4
+[node name="Gate" parent="Props" instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 29)
 
 [node name="GrateBar1" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, -0.675, 29)
@@ -348,3 +346,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 37.1)
 
 [node name="ExitTo3" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 21.4)
+
+[node name="GuardPlace" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5, 0.3, 30.55)
+
+[node name="GuardPlaceSurge" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.725, 85)

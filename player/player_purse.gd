@@ -1,0 +1,173 @@
+class_name PlayerPurse
+extends Node
+## What the player pays with and what she has bought: dry matches, a map, oiled rags. She gets
+## them from things that she uses, by Interactable.gives. A failure takes nothing away.
+##
+## No number stays on the screen. A short note at the edge shows what has changed, as the number
+## of harpoons does.
+
+signal matches_changed(count: int)
+## She has bought a map, the first one or a new one.
+signal map_changed
+
+## How long a note about a number is seen.
+@export var note_shown_s: float = 2.0
+## The same for a note that tells a key.
+@export var hint_shown_s: float = 6.0
+@export var map_hint: String = "M – мапа"
+@export var rag_hint: String = "E – протерти гарпунник"
+
+var _matches: int = 0
+var _rags: int = 0
+var _has_map: bool = false
+## The water state for which her map was drawn.
+var _map_state: WaterSystem.State = WaterSystem.State.WORKING
+var _note_left_s: float = 0.0
+
+@onready var _player: Player = get_parent()
+@onready var _weapons: PlayerWeapons = _player.get_node("Camera/Weapons")
+@onready var _note: Label = $Screen/Note
+@onready var _pickup_sound: AudioStreamPlayer = $PickupSound
+
+
+func _ready() -> void:
+	set_physics_process(false)
+	_player.used.connect(_on_used)
+	_player.weapon_drawn.connect(_on_weapon_drawn)
+	WaterSystem.water_state_changed.connect(_on_water_state_changed)
+
+
+## Runs only while a note is seen.
+func _physics_process(delta: float) -> void:
+	_note_left_s -= delta
+	if _note_left_s <= 0.0:
+		_note.visible = false
+		set_physics_process(false)
+
+
+func get_matches() -> int:
+	return _matches
+
+
+func add_matches(count: int) -> void:
+	_set_matches(_matches + count)
+
+
+## Takes the matches if she has enough. Otherwise nothing happens.
+func pay(count: int) -> bool:
+	if count > _matches:
+		return false
+	_set_matches(_matches - count)
+	return true
+
+
+func has_map() -> bool:
+	return _has_map
+
+
+## The water state for which her map was drawn. Ask has_map() first.
+func get_map_state() -> WaterSystem.State:
+	return _map_state
+
+
+## Gives her a map for a water state, instead of the one she has.
+func set_map(state: WaterSystem.State) -> void:
+	_has_map = true
+	_map_state = state
+	_note_need_for_map()
+	map_changed.emit()
+
+
+func get_rags() -> int:
+	return _rags
+
+
+func add_rags(count: int) -> void:
+	_rags = maxi(_rags + count, 0)
+
+
+## Uses up a rag if she holds a wet gun. True if it is dry now.
+func wipe_gun() -> bool:
+	if not _can_wipe():
+		return false
+	_weapons.wipe_dry()
+	add_rags(-1)
+	_show_note([_describe_rags()], note_shown_s)
+	return true
+
+
+## "1 сірник", "3 сірники", "5 сірників".
+static func name_matches(count: int) -> String:
+	var last: int = count % 10
+	if count % 100 in [11, 12, 13, 14]:
+		last = 0
+	match last:
+		1:
+			return "%d сірник" % count
+		2, 3, 4:
+			return "%d сірники" % count
+		_:
+			return "%d сірників" % count
+
+
+func _can_wipe() -> bool:
+	return _rags > 0 and _weapons.is_gun_out() and _weapons.is_damp()
+
+
+func _set_matches(count: int) -> void:
+	if count != _matches:
+		_matches = maxi(count, 0)
+		matches_changed.emit(_matches)
+
+
+func _on_used(thing: Interactable) -> void:
+	match thing.gives:
+		&"matches":
+			add_matches(thing.amount)
+			_show_note([_describe_matches()], note_shown_s)
+		&"map":
+			var is_first: bool = not _has_map
+			set_map(WaterSystem.get_state())
+			if is_first:
+				_show_note([_describe_matches(), map_hint], hint_shown_s)
+			else:
+				_show_note([_describe_matches()], note_shown_s)
+		&"rag":
+			add_rags(thing.amount)
+			if _can_wipe():
+				_show_note([_describe_matches(), _describe_rags(), rag_hint], hint_shown_s)
+			else:
+				_show_note([_describe_matches(), _describe_rags()], note_shown_s)
+		_:
+			return
+	Sounds.play(_pickup_sound, &"pickup")
+
+
+## The key is told each time the wet gun comes out, because she seldom needs it.
+func _on_weapon_drawn(_is_drawn: bool) -> void:
+	if _can_wipe():
+		_show_note([rag_hint], hint_shown_s)
+
+
+func _on_water_state_changed(_state: WaterSystem.State) -> void:
+	_note_need_for_map()
+
+
+## She needs no second map for the same water. While the water moves, the new state counts.
+func _note_need_for_map() -> void:
+	_player.set_need(&"map", not _has_map or _map_state != WaterSystem.get_state())
+
+
+func _describe_matches() -> String:
+	return "Сірники: %d" % _matches
+
+
+func _describe_rags() -> String:
+	return "Ганчірки: %d" % _rags
+
+
+func _show_note(lines: PackedStringArray, seconds: float) -> void:
+	_note.text = "\n".join(lines)
+	_note.visible = true
+	_note_left_s = seconds
+	set_physics_process(true)

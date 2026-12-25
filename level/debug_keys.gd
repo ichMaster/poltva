@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Keys for whoever checks the level. They work in the release build too:
 ##   F1, F2, F3     ask WaterSystem for the drought, the working level and the surge; with
 ##                  Shift the water is there at once
-##   Shift + 1 … 7  put the player at the start of that zone, and a failure sends her back there
+##   Shift + 1 … 7  put the player at the start of that zone, and a failure sends her back there;
+##                  from zone 3 on the guard of the footbridge counts as answered
 ##   B              the bell rings now, in any water state
 ##   H              hides and shows the text
 ## Keys are read by their place on the keyboard, so a Ukrainian layout works as well. The probe
@@ -50,6 +51,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		var start: Transform3D = start_of(zone)
 		get_tree().call_group(PLAYER_GROUP, &"place_at", start.origin, start.basis.get_euler().y)
 		QuestState.set_checkpoint(STAGES[zone.number], start)
+		if zone.number > 2:
+			# She must be able to come back over the footbridge.
+			QuestState.learn(&"water_mark_answered")
 	elif key.physical_keycode == KEY_B:
 		QuestState.ring_bell()
 	elif key.physical_keycode == KEY_H:

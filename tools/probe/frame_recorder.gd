@@ -27,6 +27,7 @@ extends Node
 const RENDER_SIZE: Vector2i = Vector2i(1920, 1080)
 const CROWD_MONITOR: StringName = &"poltva/crowd_usec"
 const ENEMIES_MONITOR: StringName = &"poltva/enemies_usec"
+const CHARACTERS_MONITOR: StringName = &"poltva/characters_usec"
 const PLAYER_LAMP: PackedScene = preload("res://player/player_lamp.tscn")
 const LIGHT_GRID_GROUP: StringName = &"light_grid"
 const HOLD_BRIGHT: StringName = &"hold_bright_phase"
@@ -80,6 +81,7 @@ var _measuring: bool = false
 var _recording: bool = false
 var _has_crowd_monitor: bool = false
 var _has_enemies_monitor: bool = false
+var _has_characters_monitor: bool = false
 var _grew: bool = false
 
 # The frame that is being recorded.
@@ -102,6 +104,7 @@ var _draw_usec: int = 0
 var _recorder_usec: int = 0
 var _crowd_after_process_usec: int = -1
 var _enemies_usec: int = 0
+var _characters_usec: int = 0
 var _draw_calls: int = 0
 var _primitives: int = 0
 var _render_cpu_ms: float = 0.0
@@ -284,8 +287,7 @@ func _begin() -> void:
 	_run.load_before = FrameMachine.load_now()
 	_viewport_rid = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_viewport_rid, true)
-	_has_crowd_monitor = Performance.has_custom_monitor(CROWD_MONITOR)
-	_has_enemies_monitor = Performance.has_custom_monitor(ENEMIES_MONITOR)
+	_find_monitors()
 	_samples = _run.samples
 	var recorded_s: float = 0.0
 	for phase: Phase in _phases:
@@ -299,6 +301,12 @@ func _begin() -> void:
 	RenderingServer.frame_post_draw.connect(_on_post_draw)
 	_add_tween(Tween.TWEEN_PROCESS_PHYSICS, _on_tick_scripts_done)
 	_add_tween(Tween.TWEEN_PROCESS_IDLE, _on_process_tween)
+
+
+func _find_monitors() -> void:
+	_has_crowd_monitor = Performance.has_custom_monitor(CROWD_MONITOR)
+	_has_enemies_monitor = Performance.has_custom_monitor(ENEMIES_MONITOR)
+	_has_characters_monitor = Performance.has_custom_monitor(CHARACTERS_MONITOR)
 
 
 ## Tweens run after all scripts and timers. This one is older than most, and what runs
@@ -324,6 +332,8 @@ func _on_tick_scripts_done(_progress: float) -> void:
 	_tick_scripts_usec += _tick_scripts_end_usec - _tick_start_usec
 	if _has_enemies_monitor:
 		_enemies_usec += int(Performance.get_custom_monitor(ENEMIES_MONITOR))
+	if _has_characters_monitor:
+		_characters_usec += int(Performance.get_custom_monitor(CHARACTERS_MONITOR))
 
 
 func _close_tick(now: int) -> void:
@@ -341,6 +351,7 @@ func _on_process_frame() -> void:
 	_frame_start_unix_s = Time.get_unix_time_from_system()
 	_ticks = 0
 	_enemies_usec = 0
+	_characters_usec = 0
 	_tick_scripts_usec = 0
 	_tick_servers_usec = 0
 	_drawn = false
@@ -408,6 +419,7 @@ func _store_frame(now: int) -> void:
 	_samples.crowd_after_process_usec[row] = _crowd_after_process_usec
 	_samples.crowd_after_ticks_usec[row] = _read_crowd()
 	_samples.enemies_usec[row] = _enemies_usec
+	_samples.characters_usec[row] = _characters_usec
 	_samples.draw_calls[row] = _draw_calls
 	_samples.primitives[row] = _primitives
 	_samples.render_cpu_ms[row] = _render_cpu_ms

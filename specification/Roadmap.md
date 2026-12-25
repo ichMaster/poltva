@@ -15,7 +15,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 0. Technical probe | Validated | Dec 24, 2026, 15:29 | Dec 24, 2026, 22:34 | 5 h 36 min |
 | 1. Grey box | Awaiting validation | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
 | 2. Danger | Awaiting validation | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
-| 3. Station life | Not started | – | – | – |
+| 3. Station life | Awaiting validation | Dec 25, 2026, 05:20 | Dec 25, 2026, 09:42 | 4 h 22 min |
 | 4. Story | Not started | – | – | – |
 | 5. Atmosphere | Not started | – | – | – |
 
@@ -179,7 +179,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 - **The guard's question** and the water marks on the tunnel wall, from [Arrival as the tutorial](UX.md#arrival-as-the-tutorial).
 - **Text of the lines in Ukrainian.** `data/lines.json` in the format from [lines.json](Architecture.md#linesjson): first versions of the conversations and all 20 rumours with their conditions, from [Voice-over content](Design.md#voice-over-content).
 - **VoicePlayer** with draft recordings, subtitles, pauses for the bell and the text-only fallback, as in [VoicePlayer](Architecture.md#voiceplayer) and [Voice and subtitles](UX.md#voice-and-subtitles).
-- **Known facts.** QuestState remembers what the player has learned and tells the crowd through `fact_learned`.
+- **Known facts.** QuestState remembers what the player has learned. Rumours, talks and the gate ask it with `knows()`.
 - **Trade.** Matches, Yurchyk's maps and the oiled rag, from [Trade](Design.md#trade).
 
 **Not in this phase.** The order of story stages, the choice, the endings and final recordings.

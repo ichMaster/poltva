@@ -94,6 +94,18 @@ func test_it_rests_until_a_surge_starts() -> void:
 	assert_eq(_lid.calls, [] as Array[bool], "the lids stay open")
 
 
+## The residents ask how long they still have until the tier is too high.
+func test_the_time_for_a_lift_is_the_time_it_takes() -> void:
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	var from_s: float = 0.0
+	for share: float in [0.1, 0.3, 0.5, 0.8]:
+		await run_for(BALANCE.lowest_tier_lift_s * share - from_s)
+		from_s = BALANCE.lowest_tier_lift_s * share
+		assert_almost_eq(LowestTier.time_for_lift(_tier.get_lift()), from_s, 0.05, "after %.1f of the time" % share)
+	assert_almost_eq(LowestTier.time_for_lift(0.0), 0.0, 0.001)
+	assert_almost_eq(LowestTier.time_for_lift(BALANCE.lowest_tier_lift_m), BALANCE.lowest_tier_lift_s, 0.001)
+
+
 func test_it_rises_within_its_time_and_stays_up() -> void:
 	for from: WaterSystem.State in [WaterSystem.State.WORKING, WaterSystem.State.DROUGHT]:
 		WaterSystem.set_state_immediately(from)

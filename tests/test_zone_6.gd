@@ -98,7 +98,8 @@ func test_the_stairs_are_closed_in_and_open_only_toward_zone_7() -> void:
 func test_rungs_lead_from_floor_to_floor() -> void:
 	var all: Array[Node] = _zone.find_children("*", "Area3D", true, false).filter(
 		func(node: Node) -> bool: return node is Rungs)
-	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -77.6), Vector3(3.0, BED_Y, -88.0), Vector3(-3.0, BED_Y, -80.0)]
+	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -77.6), Vector3(3.0, BED_Y, -88.0), Vector3(-3.0, BED_Y, -80.0),
+		Vector3(-7.3, 0.3, -93.7)]
 	for rungs: Rungs in all:
 		expected = expected.filter(func(place: Vector3) -> bool:
 			return place.distance_to(rungs.global_position) > 0.01)
@@ -116,7 +117,7 @@ func test_rungs_lead_from_floor_to_floor() -> void:
 			"%s hangs on a wall" % rungs.name)
 		for state: WaterSystem.State in WaterSystem.State.values():
 			assert_true(rungs.is_open_in(state))
-	assert_eq(all.size(), 3)
+	assert_eq(all.size(), 4)
 	assert_eq(expected.size(), 0, "missing: %s" % [expected])
 
 
@@ -317,7 +318,8 @@ func test_the_plates_show_the_levels() -> void:
 	assert_gt(heights[2], heights[1] + 0.1)
 
 
-func test_a_surge_covers_the_hideout_and_nothing_else_does() -> void:
+## Ostap waits for the end of a surge on the loft. All else of the hideout is flooded.
+func test_a_surge_covers_the_hideout_but_not_the_loft() -> void:
 	for x: float in _steps(-9.8, -3.2, 0.4):
 		for z: float in _steps(-92.0, -77.0, 0.5):
 			var ground: float = _ground_y(Vector3(x, 0.8, z))
@@ -326,7 +328,10 @@ func test_a_surge_covers_the_hideout_and_nothing_else_does() -> void:
 			assert_gt(ground, BALANCE.water_level_working_m + 0.2)
 			assert_lt(ground, BALANCE.water_level_surge_m - BALANCE.swim_from_m)
 	for block: Block in _zone.get_node("Props/Hideout").get_children():
-		if block.name != "StovePipe":
+		if block.name == "Loft":
+			assert_gt(block.bounds().end.y, BALANCE.water_level_surge_m + 0.4, "no feeler reaches the loft")
+			assert_gt(block.bounds().position.y, BALANCE.water_level_surge_m + 0.2, "she can breathe below it")
+		elif block.name != "StovePipe" and not block.name.begins_with("Loft"):
 			assert_lt(block.bounds().end.y, BALANCE.water_level_surge_m - BALANCE.swim_from_m + 0.01,
 				"%s: she swims over it" % block.name)
 	# From the middle of the hideout to the channel nothing is in the way.

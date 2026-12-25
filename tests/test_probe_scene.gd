@@ -59,19 +59,28 @@ func test_exactly_six_lamps_cast_shadows() -> void:
 	assert_eq(with_shadow, 6)
 
 
-func test_thirty_figures_move() -> void:
+## Whoever sleeps behind a curtain is not seen, everybody else is, and life goes on.
+func test_thirty_figures_live_in_the_hall() -> void:
 	var figures: Array[Node] = get_tree().get_nodes_in_group("figures")
 	assert_eq(figures.size(), 30)
 	var before: Array[Vector3] = []
-	for figure: Node in figures:
-		before.append((figure as Node3D).global_position)
-		var bodies: Array[Node] = figure.find_children("*", "MeshInstance3D", true, false)
+	var awake: int = 0
+	for figure: Node3D in figures:
+		before.append(figure.global_position)
+		if not figure.visible:
+			continue
+		awake += 1
 		var seen: int = 0
-		for body: MeshInstance3D in bodies:
+		for body: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 			seen += int(body.is_visible_in_tree()
 					and body.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 		assert_eq(seen, 1, "%s can be seen" % figure.name)
-	await wait_physics_frames(60)
+	assert_gt(awake, 15, "most people are awake")
+	var clock: WalkClock = WalkClock.new()
+	clock.speed_up()
+	await wait_physics_frames(60 * 60)
+	clock.restore()
+	var moved: int = 0
 	for index: int in figures.size():
-		var moved: float = before[index].distance_to((figures[index] as Node3D).global_position)
-		assert_gt(moved, 0.1, "figure %d moved within a second" % index)
+		moved += int(before[index].distance_to((figures[index] as Node3D).global_position) > 1.0)
+	assert_gt(moved, 5, "people who went somewhere within a minute")

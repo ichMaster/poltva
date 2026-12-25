@@ -1,0 +1,135 @@
+class_name PlayerMap
+extends Node
+## The map that she has bought. M unfolds it in the lower part of the view, and the game goes on
+## behind it. M again puts it away, and so does a weapon in her hands. She needs both hands to
+## swim and to climb, so then it is folded as well.
+##
+## The map shows the water state in which it was bought and does not follow the water. It is
+## drawn once, into a texture, whenever she gets a new one.
+
+## The map takes this share of the height of the screen, or less if it is too narrow.
+@export_range(0.0, 1.0) var share_of_height: float = 0.66
+@export_range(0.0, 1.0) var most_of_width: float = 0.9
+## How long it takes to unfold.
+@export var unfold_s: float = 0.25
+## How bright the paper is where no lamp shines on it. She can still read it there.
+@export_range(0.0, 1.0) var least_brightness: float = 0.5
+## What her own lamp adds.
+@export_range(0.0, 1.0) var lamp_brightness: float = 0.35
+## The light of the station with which the paper is as bright as it gets, in the measure of
+## PlayerLamp.get_light_at().
+@export var full_light: float = 0.6
+@export var light_check_s: float = 0.25
+## The colour of the paper in the light of the lamps.
+@export var light_color: Color = Color(1.0, 0.95, 0.84)
+
+var _is_unfolded: bool = false
+## From 0, below the edge of the screen, to 1.
+var _shown: float = 0.0
+var _brightness: float = 0.0
+var _wanted_brightness: float = 0.0
+var _until_light_check_s: float = 0.0
+
+@onready var _player: Player = get_parent()
+@onready var _purse: PlayerPurse = _player.get_node("Purse")
+@onready var _weapons: PlayerWeapons = _player.get_node("Camera/Weapons")
+@onready var _lamp: PlayerLamp = _player.get_node("Camera/Lamp")
+@onready var _paper: SubViewport = $Paper
+@onready var _sheet: MapSheet = $Paper/Sheet
+@onready var _picture: TextureRect = $Screen/Picture
+
+
+func _ready() -> void:
+	_picture.texture = _paper.get_texture()
+	_picture.visible = false
+	set_process(false)
+	set_physics_process(false)
+	_player.weapon_drawn.connect(_on_weapon_drawn)
+	_purse.map_changed.connect(_on_map_changed)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"map") and _player.takes_keys():
+		if _is_unfolded:
+			fold()
+		else:
+			unfold()
+
+
+## Runs only while the map is unfolded.
+func _physics_process(delta: float) -> void:
+	if not _has_free_hands():
+		fold()
+		return
+	_until_light_check_s -= delta
+	if _until_light_check_s <= 0.0:
+		_until_light_check_s = light_check_s
+		_wanted_brightness = _find_brightness()
+
+
+## Runs only while the map is seen.
+func _process(delta: float) -> void:
+	_shown = move_toward(_shown, 1.0 if _is_unfolded else 0.0, delta / unfold_s)
+	_brightness = lerpf(_brightness, _wanted_brightness, 1.0 - exp(-delta / light_check_s))
+	_show()
+	if _shown <= 0.0 and not _is_unfolded:
+		_picture.visible = false
+		set_process(false)
+
+
+func is_unfolded() -> bool:
+	return _is_unfolded
+
+
+## Without a map nothing happens.
+func unfold() -> void:
+	if _is_unfolded or not _purse.has_map() or not _has_free_hands():
+		return
+	_weapons.put_away()
+	_is_unfolded = true
+	_until_light_check_s = light_check_s
+	_wanted_brightness = _find_brightness()
+	if not _picture.visible:
+		_brightness = _wanted_brightness
+		_picture.visible = true
+		_show()
+	set_process(true)
+	set_physics_process(true)
+
+
+func fold() -> void:
+	_is_unfolded = false
+	set_physics_process(false)
+
+
+func _has_free_hands() -> bool:
+	return (
+		_player.takes_keys() and _player.get_motion() == Player.Motion.WALK
+		and not _player.is_stepping_over_edge()
+	)
+
+
+func _show() -> void:
+	var screen: Vector2 = _picture.get_viewport_rect().size
+	var sheet: Vector2 = _paper.size
+	var enlarged: float = minf(screen.y * share_of_height / sheet.y, screen.x * most_of_width / sheet.x)
+	_picture.size = sheet * enlarged
+	_picture.position.x = (screen.x - _picture.size.x) * 0.5
+	_picture.position.y = screen.y - _picture.size.y * smoothstep(0.0, 1.0, _shown)
+	_picture.self_modulate = Color(light_color * _brightness, 1.0)
+
+
+func _find_brightness() -> float:
+	var station: float = minf(_lamp.get_light_at(_player.get_eyes()) / full_light, 1.0)
+	var own: float = lamp_brightness if _lamp.is_lit() else 0.0
+	return minf(least_brightness + own + (1.0 - least_brightness) * sqrt(station), 1.0)
+
+
+func _on_weapon_drawn(is_drawn: bool) -> void:
+	if is_drawn:
+		fold()
+
+
+func _on_map_changed() -> void:
+	_sheet.show_state(_purse.get_map_state())
+	_paper.render_target_update_mode = SubViewport.UPDATE_ONCE

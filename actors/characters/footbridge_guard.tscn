@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
+[ext_resource type="Script" path="res://actors/characters/footbridge_guard.gd" id="script"]
+
+[node name="FootbridgeGuard" instance=ExtResource("character")]
+script = ExtResource("script")
+who = &"guard"
+build = "Guard"
+rest_clips = Array[StringName]([&"idle"])
+rest_turns_deg = Array[float]([0.0, 30.0])
+room_beside_m = 0.8
+
+[node name="Lantern" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.75, -0.25)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.8
+light_specular = 0.0
+omni_range = 5.0

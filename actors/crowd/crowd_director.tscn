@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/crowd/crowd_director.gd" id="1"]
+[ext_resource type="Script" path="res://actors/crowd/rumours.gd" id="2"]
+
+[node name="CrowdDirector" type="Node3D"]
+script = ExtResource("1")
+begins_at_s = 30.0
+
+[node name="Rumours" type="Node" parent="."]
+script = ExtResource("2")

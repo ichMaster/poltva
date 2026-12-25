@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.5, 0.5, 0.52, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+albedo_color = Color(1, 0.78, 0.42, 1)
+emission_enabled = true
+emission = Color(1, 0.66, 0.3, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="plate"]
+material = SubResource("iron")
+size = Vector3(0.11, 0.02, 0.11)
+
+[sub_resource type="CylinderMesh" id="glass"]
+material = SubResource("flame")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.13
+radial_segments = 12
+rings = 1
+
+[node name="BeltLantern" type="Node3D"]
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+cast_shadow = 0
+mesh = SubResource("plate")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("glass")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0)
+cast_shadow = 0
+mesh = SubResource("plate")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 1.2
+light_specular = 0.0
+omni_range = 3.0

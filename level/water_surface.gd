@@ -51,7 +51,10 @@ func _process(delta: float) -> void:
 	_update_spot()
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_level_changed(height: float) -> void:
+	if not is_inside_tree():
+		return
 	global_position.y = height
 	_level_moves = WaterSystem.is_moving()
 

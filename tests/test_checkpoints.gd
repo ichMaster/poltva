@@ -19,6 +19,7 @@ func before_each() -> void:
 	super()
 	player.place_at(START)
 	QuestState.start_level(player.global_transform)
+	QuestState.learn(&"water_mark_answered")
 	_reached.clear()
 	_reached_at.clear()
 	QuestState.checkpoint_reached.connect(_on_checkpoint_reached)

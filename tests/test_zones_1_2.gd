@@ -155,8 +155,8 @@ func test_the_grate_at_the_upper_end_lets_nobody_out() -> void:
 			assert_lt(_travel_of_a_ball(from, Vector3(0.0, 0.0, 1.5)), 0.3, "out at %s" % from)
 
 
-## The gate stands open, and a surge closes the footbridge: all that is open in the wall lies
-## under water then.
+## A surge closes the footbridge: all that is open in the wall lies under water then. This
+## looks at the wall without the leaf of the gate, which is on layer 2.
 func test_the_gate_wall_is_open_only_below_the_surge_level() -> void:
 	var surge: float = WaterSystem.level_of(WaterSystem.State.SURGE)
 	var wrong: PackedStringArray = PackedStringArray()

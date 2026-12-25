@@ -62,7 +62,9 @@ const NOTES: Array[String] = [
 	+ " the cost per frame plus the cost per physics tick. average_of_recorded_frames is lower"
 	+ " when more than 60 frames per second are drawn, because most of them hold no tick.",
 	"other_logic is everything between the start of processing and the drawing, with node"
-	+ " processing of the engine, deferred calls, timers and tweens, but without the crowd.",
+	+ " processing of the engine, deferred calls, timers and tweens, but without the crowd, the"
+	+ " enemies and the characters.",
+	"crowd is the crowd, the enemies and the characters together.",
 	"rest_of_frame is what no part explains: sound, system events, waiting between frames,"
 	+ " and the callbacks of physics bodies.",
 	"The limits of graphics, crowd, physics_navigation and other_logic apply to the average over"

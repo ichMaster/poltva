@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
+
+[node name="Ostap" instance=ExtResource("character")]
+who = &"ostap"
+build = "Ostap"
+rest_clips = Array[StringName]([&"sit", &"idle"])
+rest_turns_deg = Array[float]([0.0, 127.7])
+minds_bell = false
+up_in = 4

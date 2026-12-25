@@ -5,8 +5,6 @@ extends GutTest
 const BALANCE: Balance = preload("res://data/balance.tres")
 const DESIGN_PATH: String = "res://specification/Design.md"
 const CODE: PackedStringArray = ["res://player", "res://level", "res://actors", "res://autoload"]
-## Fields for things that later phases build. Take them out of this list along with the feature.
-const FOR_LATER: PackedStringArray = ["crowd_cycle_s"]
 
 
 func test_every_documented_value_matches() -> void:
@@ -28,7 +26,7 @@ func test_every_field_is_documented() -> void:
 			assert_true(documented.has(field), field + " is in the Design.md table")
 
 
-## The acceptance criteria of phase 2 name these numbers, and its tests take them from the file.
+## The acceptance criteria of phases 2 and 3 name these numbers, and its tests take them from the file.
 func test_the_numbers_of_the_criteria() -> void:
 	assert_eq(BALANCE.lamp_charge_s, 240.0)
 	assert_eq(BALANCE.bell_mask_s, 6.0)
@@ -40,6 +38,8 @@ func test_the_numbers_of_the_criteria() -> void:
 	assert_eq(BALANCE.damp_misfire_chance, 0.25)
 	assert_eq(BALANCE.player_max_hits, 3)
 	assert_eq(BALANCE.air_s, 20.0)
+	assert_eq(BALANCE.crowd_cycle_s, 480.0)
+	assert_eq(BALANCE.water_transition_s, 40.0)
 
 
 ## A number that is copied into the code leaves its field without a reader.
@@ -50,7 +50,7 @@ func test_every_field_is_read_by_the_code() -> void:
 	assert_gt(code.length(), 10000, "the scripts were found")
 	for field: String in _documented_values():
 		var is_read: bool = RegEx.create_from_string("\\bBALANCE\\.%s\\b" % field).search(code) != null
-		assert_eq(is_read, field not in FOR_LATER, field + " is read as BALANCE.%s" % field)
+		assert_true(is_read, field + " is read as BALANCE.%s" % field)
 
 
 func _read_scripts(folder: String) -> String:

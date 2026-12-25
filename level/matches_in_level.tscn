@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://level/matches.tscn" id="matches"]
+
+[node name="Matches" type="Node3D"]
+
+[node name="Tunnel" parent="." instance=ExtResource("matches")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 1.7, 3.1, 96.12)
+
+[node name="Footbridge" parent="." instance=ExtResource("matches")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 2.5, -1.45, 27.25)
+
+[node name="QuayEnd" parent="." instance=ExtResource("matches")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 8.6, 0.3, -20.6)
+
+[node name="TopTier" parent="." instance=ExtResource("matches")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 6.05, 8.8, 20.55)
+
+[node name="BellRoom" parent="." instance=ExtResource("matches")]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, -0.02, 5.6, 29.2)

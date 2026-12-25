@@ -116,6 +116,7 @@ func _physics_process(delta: float) -> void:
 	if is_drawn() != _was_drawn:
 		_was_drawn = is_drawn()
 		_player.weapon_drawn.emit(_was_drawn)
+		_player.get_target_body().holds_weapon = _was_drawn
 	_drip(delta)
 	_count_left_s -= delta
 	_count.visible = _count_left_s > 0.0
@@ -150,6 +151,23 @@ func set_damp(value: bool) -> void:
 ## Whether she has a weapon in her hands: the gun, or the wrench for a blow.
 func is_drawn() -> bool:
 	return _gun_is_out or _blow != Blow.NONE
+
+
+## Whether the gun itself is in her hands, and not only the wrench.
+func is_gun_out() -> bool:
+	return _gun_is_out
+
+
+## Puts the gun away if it is out, as Q does.
+func put_away() -> void:
+	_wants_gun = false
+
+
+## She wipes the gun dry with a rag. It sinks for a moment while she does.
+func wipe_dry() -> void:
+	set_damp(false)
+	_view.lower_for_a_moment()
+	_play(_pickup_sound, &"gun_dry")
 
 
 # The gun

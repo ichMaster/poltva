@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/characters/characters.gd" id="script"]
+[ext_resource type="PackedScene" path="res://actors/characters/teofila.tscn" id="teofila"]
+[ext_resource type="PackedScene" path="res://actors/characters/hnat.tscn" id="hnat"]
+[ext_resource type="PackedScene" path="res://actors/characters/yurchyk.tscn" id="yurchyk"]
+[ext_resource type="PackedScene" path="res://actors/characters/ostap.tscn" id="ostap"]
+[ext_resource type="PackedScene" path="res://actors/characters/footbridge_guard.tscn" id="footbridge_guard"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.3, 0.2, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="stool"]
+material = SubResource("wood")
+size = Vector3(0.36, 0.42, 0.34)
+
+[node name="Characters" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="WayOfHnat" type="Node3D" parent="Ways"]
+
+[node name="AtLadder" type="Marker3D" parent="Ways/WayOfHnat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0.3, -21.3)
+
+[node name="LadderFoot" type="Marker3D" parent="Ways/WayOfHnat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.3, -21.54)
+
+[node name="LadderHead" type="Marker3D" parent="Ways/WayOfHnat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 5.6, -21.54)
+
+[node name="Landing" type="Marker3D" parent="Ways/WayOfHnat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 5.6, -20.67)
+
+[node name="Place" type="Marker3D" parent="Ways/WayOfHnat"]
+transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, -1.87, 5.6, -20.2)
+
+[node name="WayOfOstap" type="Node3D" parent="Ways"]
+
+[node name="BesideWall" type="Marker3D" parent="Ways/WayOfOstap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.3, -90.2)
+
+[node name="BeforeLoft" type="Marker3D" parent="Ways/WayOfOstap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.3, -93.7)
+
+[node name="LoftRungsFoot" type="Marker3D" parent="Ways/WayOfOstap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.88, 0.3, -93.7)
+
+[node name="LoftRungsHead" type="Marker3D" parent="Ways/WayOfOstap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.88, 3.0, -93.7)
+
+[node name="Loft" type="Marker3D" parent="Ways/WayOfOstap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 3.0, -93.7)
+
+[node name="Place" type="Marker3D" parent="Ways/WayOfOstap"]
+transform = Transform3D(-0.55470, 0, -0.83205, 0, 1, 0, 0.83205, 0, -0.55470, -8.0, 3.0, -93.1)
+
+[node name="WayOfFootbridgeGuard" type="Node3D" parent="Ways"]
+
+[node name="Deck" type="Marker3D" parent="Ways/WayOfFootbridgeGuard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 31.4)
+
+[node name="TunnelFoot" type="Marker3D" parent="Ways/WayOfFootbridgeGuard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 36.5)
+
+[node name="Place" type="Marker3D" parent="Ways/WayOfFootbridgeGuard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.725, 85)
+
+[node name="Teofila" parent="." instance=ExtResource("teofila")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 5.6, 27.0)
+
+[node name="Hnat" parent="." node_paths=PackedStringArray("way") instance=ExtResource("hnat")]
+transform = Transform3D(0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, 0.89443, -3.75, 0.3, -19.0)
+way = [NodePath("../Ways/WayOfHnat/AtLadder"), NodePath("../Ways/WayOfHnat/LadderFoot"), NodePath("../Ways/WayOfHnat/LadderHead"), NodePath("../Ways/WayOfHnat/Landing"), NodePath("../Ways/WayOfHnat/Place")]
+
+[node name="Yurchyk" parent="." instance=ExtResource("yurchyk")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.87, 5.6, 16.6)
+
+[node name="Ostap" parent="." node_paths=PackedStringArray("way") instance=ExtResource("ostap")]
+transform = Transform3D(-0.40364, 0, 0.91492, 0, 1, 0, -0.91492, 0, -0.40364, -7.75, 0.3, -90.5)
+way = [NodePath("../Ways/WayOfOstap/BesideWall"), NodePath("../Ways/WayOfOstap/BeforeLoft"), NodePath("../Ways/WayOfOstap/LoftRungsFoot"), NodePath("../Ways/WayOfOstap/LoftRungsHead"), NodePath("../Ways/WayOfOstap/Loft"), NodePath("../Ways/WayOfOstap/Place")]
+
+[node name="FootbridgeGuard" parent="." node_paths=PackedStringArray("way") instance=ExtResource("footbridge_guard")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5, 0.3, 30.55)
+way = [NodePath("../Ways/WayOfFootbridgeGuard/Deck"), NodePath("../Ways/WayOfFootbridgeGuard/TunnelFoot"), NodePath("../Ways/WayOfFootbridgeGuard/Place")]
+
+[node name="StoolOfOstap" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.40364, 0, 0.91492, 0, 1, 0, -0.91492, 0, -0.40364, -7.366, 0.51, -90.67)
+mesh = SubResource("stool")

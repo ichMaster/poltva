@@ -1,0 +1,349 @@
+class_name Character
+extends Node3D
+## One of the named characters, or the guard of the footbridge: stands at a place of the level
+## that is dry in the water state of the moment, does something there, and talks to the player
+## when she presses E. What they say is in data/talks.json, CharacterTalk plays it.
+##
+## A character whose place of every day is flooded has a second, higher one: "way" leads there.
+## It is walked when the water changes, and nobody can be spoken to on the way.
+##
+## With a weapon in her hands she cannot talk to them, and the prompt tells her so. While the
+## bell rings they look at the water.
+##
+## The player walks round the Target, as she does round the enemies. It hears of no blow.
+
+const GROUP: StringName = &"characters"
+const BALANCE: Balance = preload("res://data/balance.tres")
+## Instead of the prompt of the Interactable while she holds a weapon.
+const PROMPT_WITH_WEAPON: String = "Сховайте зброю, щоб поговорити"
+## Where the mouth is, as a share of the height.
+const MOUTH_SHARE: float = 0.9
+## Her eyes are above the head of a child, and looking straight ahead is enough all the same.
+const REACHED_UP_TO_M: float = 1.8
+## How fast they turn, in radians per second, and how softly the turn ends.
+const TURNS: float = 3.0
+const TURN_EASE: float = 4.5
+## Turned away less than this they do what they do here. In between they step on the spot.
+const FACES_RAD: float = 0.06
+## After a conversation they look at her for so long.
+const LOOKS_AFTER_S: float = 1.5
+## A silhouette changes its pose once in this many frames, and beyond this distance never.
+const SILHOUETTE_EVERY_FRAMES: int = 3
+const STILL_BEYOND_M: float = 60.0
+
+## The name in data/talks.json.
+@export var who: StringName
+## The body, one of FigureModel.named.
+@export var build: String
+@export_group("Rest")
+## What they do here by turns, and how far they turn aside for each, in degrees to the left.
+@export var rest_clips: Array[StringName] = [&"idle"]
+@export var rest_turns_deg: Array[float] = [0.0]
+## The same at the higher place, without turning aside.
+@export var up_clips: Array[StringName] = [&"idle"]
+## For how long, at least and at most.
+@export var rest_s: Vector2 = Vector2(9.0, 22.0)
+## Everybody looks at the water when the bell rings, except the one who rings it.
+@export var minds_bell: bool = true
+## What they do meanwhile. Without water in view nobody leans over a rail.
+@export var bell_clip: StringName = &"look"
+@export_group("Water")
+## From here to the higher place, which is the last one and says where they look there. Empty:
+## it is dry here in every state.
+@export var way: Array[Marker3D] = []
+## In these states they are at the higher place.
+@export_flags("Drought:1", "Working:2", "Surge:4") var up_in: int = 4
+## How far beside the way they can walk to pass the player.
+@export var room_beside_m: float = 0.5
+
+static var _used_usec: int = 0
+
+var _figure: Figure
+var _way: CharacterWay
+## Where they look when nothing else is going on, here and at the higher place.
+var _headings: Array[float] = []
+var _heading: float = 0.0
+var _turn_speed: float = 0.0
+var _is_up: bool = false
+
+var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+var _rest: int = 0
+var _rest_left_s: float = 0.0
+var _attention_s: float = 0.0
+var _bell_left_s: float = 0.0
+var _frame: int = 0
+## When each talk was begun last, counted in talks.
+var _told: Dictionary[StringName, int] = {}
+var _told_count: int = 0
+
+@onready var _interactable: Interactable = $Interactable
+@onready var _talk: CharacterTalk = $Talk
+@onready var _prompt: String = _interactable.prompt
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
+
+
+func _ready() -> void:
+	_random.seed = hash(who)
+	_rest_left_s = _random.randf_range(rest_s.x, rest_s.y)
+	_dress()
+	var height_m: float = FigureModel.HEIGHTS_M[build]
+	($Target as Target).height_m = height_m
+	($Mouth as Node3D).position.y = height_m * MOUTH_SHARE
+	_interactable.size.y = maxf(height_m, REACHED_UP_TO_M)
+	_interactable.position.y = _interactable.size.y * 0.5
+	_interactable.used.connect(_on_used)
+	_talk.ended.connect(func() -> void: _attention_s = LOOKS_AFTER_S)
+	_set_places()
+	WaterSystem.water_state_changed.connect(_on_water_state_changed)
+	if minds_bell:
+		QuestState.bell_rang.connect(_on_bell_rang)
+	_go_at_once()
+
+
+func _physics_process(delta: float) -> void:
+	var started: int = Time.get_ticks_usec()
+	_live(delta)
+	add_used_usec(started)
+
+
+func _process(delta: float) -> void:
+	var started: int = Time.get_ticks_usec()
+	_animate(delta)
+	add_used_usec(started)
+
+
+## For the monitor of Characters: adds the time since `started`, from Time.get_ticks_usec().
+static func add_used_usec(started: int) -> void:
+	_used_usec += Time.get_ticks_usec() - started
+
+
+## The time that all characters used since the last call.
+static func take_used_usec() -> int:
+	var used: int = _used_usec
+	_used_usec = 0
+	return used
+
+
+## One tick of their life.
+func _live(delta: float) -> void:
+	var her: Target = Target.find_player(get_tree())
+	if _way != null:
+		_go_on(delta, her)
+	_attention_s = maxf(_attention_s - delta, 0.0)
+	_bell_left_s = maxf(_bell_left_s - delta, 0.0)
+	_rest_left_s -= delta
+	if _rest_left_s <= 0.0:
+		_rest += 1
+		_rest_left_s = _random.randf_range(rest_s.x, rest_s.y)
+	_turn_to(_wanted_heading(her), delta)
+	_offer_talk(her)
+
+
+func _animate(delta: float) -> void:
+	_frame += 1
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	_figure.look_from(camera.global_position)
+	if _figure.detail == Figure.Detail.NEAR:
+		_show(delta)
+	elif _frame % SILHOUETTE_EVERY_FRAMES == 0 \
+			and camera.global_position.distance_to(global_position) < STILL_BEYOND_M:
+		_show(delta * SILHOUETTE_EVERY_FRAMES)
+
+
+## Whether E would begin a conversation now.
+func can_talk() -> bool:
+	var her: Target = Target.find_player(get_tree())
+	return her != null and not her.holds_weapon and _is_free()
+
+
+func is_talking() -> bool:
+	return _talk.is_going_on()
+
+
+func is_on_the_way() -> bool:
+	return _way != null and not _way.is_at(_is_up)
+
+
+func get_figure() -> Figure:
+	return _figure
+
+
+## The clip that is shown now, by the names of FigureModel.
+func get_clip() -> StringName:
+	if is_on_the_way():
+		return &"climb" if _way.is_climbing else &"hurry" if _is_up else &"walk"
+	if absf(_turn_speed) > 0.0:
+		return &"stroll"
+	if _talk.is_speaking():
+		return &"talk"
+	if _hears_bell():
+		return bell_clip
+	if _talk.is_going_on() or _attention_s > 0.0 or _is_hushed(Target.find_player(get_tree())):
+		return &"idle"
+	return up_clips[_rest % up_clips.size()] if _is_up else rest_clips[_rest % rest_clips.size()]
+
+
+## Which talk begins with E now. Null if there is none.
+func choose_talk() -> Talks.Talk:
+	return _whose_turn(Talks.allowed_with(who))
+
+
+## The first one, or of those that take turns with it the one that was not told for the longest.
+func _whose_turn(allowed: Array[Talks.Talk]) -> Talks.Talk:
+	if allowed.is_empty():
+		return null
+	var first: Talks.Talk = allowed[0]
+	if not first.takes_turns:
+		return first
+	for talk: Talks.Talk in allowed:
+		if talk.takes_turns and talk.water == first.water and talk.requires == first.requires \
+				and talk.unless == first.unless and _told.get(talk.id, 0) < _told.get(first.id, 0):
+			first = talk
+	return first
+
+
+## "her" is the player.
+func begin_talk(her: Node3D) -> void:
+	var talk: Talks.Talk = choose_talk()
+	if talk == null:
+		return
+	_told_count += 1
+	_told[talk.id] = _told_count
+	_talk.begin(talk, her)
+
+
+func _on_used(user: Node3D) -> void:
+	if can_talk():
+		begin_talk(user)
+
+
+## Whether nothing but a weapon in her hands would keep them from talking to her.
+func _is_free() -> bool:
+	return not is_on_the_way() and not _talk.is_going_on() \
+			and not VoicePlayer.is_talking() and not VoicePlayer.is_asking()
+
+
+## With a weapon in her hands the prompt only tells her to put it away.
+func _offer_talk(her: Target) -> void:
+	_interactable.enabled = her != null and _is_free()
+	_interactable.only_tells = her != null and her.holds_weapon
+	_interactable.prompt = PROMPT_WITH_WEAPON if _interactable.only_tells else _prompt
+
+
+# The body
+
+
+func _dress() -> void:
+	_figure = Figure.new()
+	_figure.name = "Figure"
+	# It is placed in the level and not in the character: the steps tell it how a ladder leans.
+	_figure.top_level = true
+	add_child(_figure)
+	_figure.dress_as(FigureModel.shared(), build, _random.randf())
+	# A lantern, or only the light of one that the body holds, turns with it.
+	var lantern: Node = get_node_or_null(^"Lantern")
+	if lantern != null:
+		lantern.reparent(_figure, false)
+
+
+func _show(delta: float) -> void:
+	var clip: StringName = get_clip()
+	if not is_on_the_way() and clip != &"stroll":
+		_figure.act(clip, delta)
+	elif clip == &"hurry" or clip == &"climb":
+		_figure.animate_as(clip, _way.speed, delta)
+	else:
+		_figure.animate(_way.speed if is_on_the_way() else absf(_turn_speed) * 0.2, delta)
+
+
+func _wanted_heading(her: Target) -> float:
+	if is_on_the_way():
+		return _way.heading
+	if _hears_bell():
+		# The canal lies along x = 0.
+		return signf(global_position.x) * PI * 0.5
+	if her != null and (_talk.is_going_on() or _attention_s > 0.0 or _is_hushed(her)):
+		var to_her: Vector3 = her.global_position - global_position
+		return atan2(-to_her.x, -to_her.z)
+	return _headings[1] if _is_up else _headings[0] + deg_to_rad(rest_turns_deg[_rest % rest_turns_deg.size()])
+
+
+func _on_bell_rang(duration: float) -> void:
+	_bell_left_s = maxf(_bell_left_s, duration)
+
+
+## Whether the bell rings and they have nothing to say. A drawn weapon goes before it, as for the
+## residents.
+func _hears_bell() -> bool:
+	return _bell_left_s > 0.0 and not _talk.is_going_on() \
+			and not _is_hushed(Target.find_player(get_tree()))
+
+
+## Whoever sees a drawn weapon is silent and looks at her.
+func _is_hushed(her: Target) -> bool:
+	return her != null and her.holds_weapon \
+			and her.global_position.distance_to(global_position) < BALANCE.hush_radius_m
+
+
+func _turn_to(heading: float, delta: float) -> void:
+	var rest: float = angle_difference(_heading, heading)
+	_turn_speed = 0.0
+	if absf(rest) > FACES_RAD:
+		_turn_speed = clampf(rest * TURN_EASE, -TURNS, TURNS)
+		rest = _turn_speed * delta
+	_heading += rest
+	_figure.place(global_position, _heading)
+
+
+# Water
+
+
+func _set_places() -> void:
+	_heading = global_rotation.y
+	_headings = [_heading, _heading]
+	if way.is_empty():
+		return
+	_headings[1] = way[-1].global_rotation.y
+	var points: PackedVector3Array = [global_position]
+	for marker: Marker3D in way:
+		points.append(marker.global_position)
+	_way = CharacterWay.new(points, room_beside_m)
+
+
+func _go_on(delta: float, her: Target) -> void:
+	# They go up as soon as the water rises, and down once it stands still again.
+	var is_wanted_up: bool = up_in & (1 << WaterSystem.get_state()) != 0
+	if is_wanted_up != _is_up and (is_wanted_up or not WaterSystem.is_moving()):
+		_is_up = is_wanted_up
+	if not is_on_the_way():
+		return
+	_talk.break_off()
+	var others: PackedVector3Array = [her.global_position] if her != null else []
+	_way.advance(delta, _is_up, BALANCE.resident_hurry_m_s if _is_up else BALANCE.resident_fastest_m_s,
+			BALANCE.resident_hurry_climb_m_s if _is_up else BALANCE.resident_climb_m_s, others)
+	global_position = _way.position
+
+
+## The water was put there at once, for example after a failure: so are they.
+func _on_water_state_changed(_state: WaterSystem.State) -> void:
+	# The level has been taken out of the tree, but not freed.
+	if not is_inside_tree():
+		return
+	if not WaterSystem.is_moving():
+		_go_at_once()
+
+
+func _go_at_once() -> void:
+	if _way != null:
+		_is_up = up_in & (1 << WaterSystem.get_state()) != 0
+		if is_on_the_way():
+			_talk.break_off()
+		_way.put_at(_is_up)
+		global_position = _way.position
+	_heading = _headings[1 if _is_up else 0]
+	_turn_to(_heading, 0.0)

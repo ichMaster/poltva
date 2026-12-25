@@ -57,12 +57,20 @@ func get_lift() -> float:
 	return smoothstep(0.0, 1.0, _progress) * BALANCE.lowest_tier_lift_m
 
 
+## How many seconds after the winches start the tier has come so far. The inverse of get_lift().
+static func time_for_lift(lift_m: float) -> float:
+	var share: float = clampf(lift_m / BALANCE.lowest_tier_lift_m, 0.0, 1.0)
+	return (0.5 - sin(asin(1.0 - 2.0 * share) / 3.0)) * BALANCE.lowest_tier_lift_s
+
+
 func _physics_process(delta: float) -> void:
 	_progress = move_toward(_progress, 1.0 if _goes_up else 0.0, delta / BALANCE.lowest_tier_lift_s)
 	_take_place()
 
 
 func _on_water_state_changed(state: WaterSystem.State) -> void:
+	if not is_inside_tree():
+		return
 	if state == WaterSystem.State.SURGE:
 		_move_to(true, not WaterSystem.is_moving())
 	else:
@@ -70,6 +78,8 @@ func _on_water_state_changed(state: WaterSystem.State) -> void:
 
 
 func _on_water_level_changed(_height: float) -> void:
+	if not is_inside_tree():
+		return
 	if _goes_up and WaterSystem.get_state() != WaterSystem.State.SURGE:
 		_follow_falling_water()
 

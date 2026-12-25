@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
+[ext_resource type="PackedScene" path="res://actors/characters/belt_lantern.tscn" id="lantern"]
+
+[node name="Hnat" instance=ExtResource("character")]
+who = &"hnat"
+build = "Hnat"
+rest_clips = Array[StringName]([&"idle", &"look", &"idle"])
+rest_turns_deg = Array[float]([0.0, 0.0, -130.0])
+up_clips = Array[StringName]([&"look", &"idle"])
+room_beside_m = 0.4
+
+[node name="Lantern" parent="." instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.86, -0.23)

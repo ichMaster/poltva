@@ -36,6 +36,8 @@ func _physics_process(delta: float) -> void:
 
 ## A ring before the last one has died away does not cut it off: the player has two voices.
 func _on_bell_rang(duration: float) -> void:
+	if not is_inside_tree():
+		return
 	_left_s = maxf(_left_s, duration)
 	_sound.volume_db = _volume_db
 	set_physics_process(true)

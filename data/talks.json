@@ -1,0 +1,878 @@
+[
+  {
+    "id": "guard_surge_1",
+    "with": "guard",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_surge_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "guard_surge_2",
+    "with": "guard",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_surge_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "guard_question",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "water_mark_answered",
+      "guard_sent_back"
+    ],
+    "lines": [
+      "guard_mark_01",
+      "myroslava_mark_01",
+      "guard_mark_02"
+    ],
+    "teaches": [],
+    "answers": [
+      {
+        "text_uk": "Біла",
+        "line": "myroslava_mark_03",
+        "then": "guard_wrong"
+      },
+      {
+        "text_uk": "Помаранчева",
+        "line": "myroslava_mark_02",
+        "then": "guard_right"
+      },
+      {
+        "text_uk": "Синя",
+        "line": "myroslava_mark_04",
+        "then": "guard_wrong"
+      }
+    ]
+  },
+  {
+    "id": "guard_question_again",
+    "with": "guard",
+    "water": "any",
+    "requires": [
+      "guard_sent_back"
+    ],
+    "unless": [
+      "water_mark_answered"
+    ],
+    "lines": [
+      "guard_mark_03"
+    ],
+    "teaches": [],
+    "answers": [
+      {
+        "text_uk": "Синя",
+        "line": "myroslava_mark_04",
+        "then": "guard_wrong_again"
+      },
+      {
+        "text_uk": "Біла",
+        "line": "myroslava_mark_03",
+        "then": "guard_wrong_again"
+      },
+      {
+        "text_uk": "Помаранчева",
+        "line": "myroslava_mark_02",
+        "then": "guard_right"
+      }
+    ]
+  },
+  {
+    "id": "guard_right",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_right_01",
+      "myroslava_bridge_01",
+      "guard_right_02"
+    ],
+    "teaches": [],
+    "teaches_with": {
+      "guard_right_01": [
+        "water_mark_answered"
+      ]
+    },
+    "only_after": true
+  },
+  {
+    "id": "guard_wrong",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_wrong_01",
+      "myroslava_mark_05"
+    ],
+    "teaches": [
+      "guard_sent_back"
+    ],
+    "only_after": true
+  },
+  {
+    "id": "guard_wrong_again",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_wrong_02",
+      "myroslava_mark_05"
+    ],
+    "teaches": [
+      "guard_sent_back"
+    ],
+    "only_after": true
+  },
+  {
+    "id": "guard_drought_1",
+    "with": "guard",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_drought_01",
+      "myroslava_canal_01",
+      "guard_drought_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "guard_drought_2",
+    "with": "guard",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_drought_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "guard_short_1",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_short_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "guard_short_2",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_short_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "guard_short_3",
+    "with": "guard",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "guard_short_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_surge_1",
+    "with": "teofila",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_surge_01",
+      "myroslava_quiet_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_surge_2",
+    "with": "teofila",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_surge_02",
+      "myroslava_quiet_02",
+      "teofila_surge_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_bell",
+    "with": "teofila",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "bell_rings_by_itself",
+      "ostap_rings_the_bell"
+    ],
+    "lines": [
+      "myroslava_bell_01",
+      "teofila_bell_02",
+      "myroslava_bell_02",
+      "teofila_bell_01",
+      "teofila_bell_03"
+    ],
+    "teaches": [
+      "bell_rings_by_itself"
+    ]
+  },
+  {
+    "id": "teofila_ledger",
+    "with": "teofila",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "water_is_counted"
+    ],
+    "lines": [
+      "teofila_ledger_01",
+      "teofila_ledger_02",
+      "myroslava_ledger_01",
+      "teofila_ledger_03",
+      "myroslava_ledger_02",
+      "teofila_ledger_04"
+    ],
+    "teaches": [
+      "water_is_counted",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "teofila_food",
+    "with": "teofila",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "someone_eats_behind_the_wall"
+    ],
+    "lines": [
+      "teofila_food_01",
+      "myroslava_food_01",
+      "teofila_food_02",
+      "myroslava_food_02",
+      "teofila_food_03"
+    ],
+    "teaches": [
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "teofila_secret",
+    "with": "teofila",
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "someone_eats_behind_the_wall"
+    ],
+    "unless": [
+      "teofila_shares_the_secret"
+    ],
+    "lines": [
+      "myroslava_secret_01",
+      "teofila_secret_01",
+      "myroslava_secret_02",
+      "teofila_secret_02",
+      "myroslava_secret_03"
+    ],
+    "teaches": [
+      "teofila_shares_the_secret"
+    ]
+  },
+  {
+    "id": "teofila_drought_1",
+    "with": "teofila",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_drought_01",
+      "myroslava_light_01",
+      "teofila_drought_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_drought_2",
+    "with": "teofila",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_drought_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_short_1",
+    "with": "teofila",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_short_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_short_2",
+    "with": "teofila",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_short_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "teofila_short_3",
+    "with": "teofila",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "teofila_short_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_surge_1",
+    "with": "hnat",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_surge_01",
+      "myroslava_market_01",
+      "hnat_surge_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_surge_2",
+    "with": "hnat",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_surge_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_offer",
+    "with": "hnat",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ],
+    "lines": [
+      "hnat_offer_01",
+      "hnat_offer_02",
+      "myroslava_offer_01",
+      "hnat_offer_03",
+      "myroslava_offer_02",
+      "hnat_offer_04"
+    ],
+    "teaches": [
+      "hnat_pays_for_the_answer"
+    ]
+  },
+  {
+    "id": "hnat_offer_no_doubt",
+    "with": "hnat",
+    "water": "any",
+    "requires": [
+      "ostap_rings_the_bell"
+    ],
+    "unless": [
+      "hnat_pays_for_the_answer"
+    ],
+    "lines": [
+      "hnat_offer_01",
+      "hnat_offer_02",
+      "myroslava_offer_01",
+      "hnat_offer_03"
+    ],
+    "teaches": [
+      "hnat_pays_for_the_answer"
+    ]
+  },
+  {
+    "id": "hnat_wall",
+    "with": "hnat",
+    "water": "drought",
+    "requires": [],
+    "unless": [
+      "hnat_guards_the_wall"
+    ],
+    "lines": [
+      "hnat_wall_01",
+      "myroslava_wall_01",
+      "hnat_wall_02",
+      "myroslava_wall_02",
+      "hnat_wall_03"
+    ],
+    "teaches": [
+      "brickwork_is_fresh",
+      "hnat_guards_the_wall"
+    ]
+  },
+  {
+    "id": "hnat_canal",
+    "with": "hnat",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "masons_will_close_the_canal"
+    ],
+    "lines": [
+      "hnat_canal_01",
+      "myroslava_masons_01",
+      "hnat_canal_02",
+      "myroslava_masons_02",
+      "hnat_canal_03"
+    ],
+    "teaches": [
+      "masons_will_close_the_canal"
+    ]
+  },
+  {
+    "id": "hnat_known_1",
+    "with": "hnat",
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ],
+    "unless": [],
+    "lines": [
+      "hnat_known_01",
+      "myroslava_known_01",
+      "hnat_known_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_known_2",
+    "with": "hnat",
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ],
+    "unless": [],
+    "lines": [
+      "hnat_known_03",
+      "myroslava_known_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_drought_1",
+    "with": "hnat",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_drought_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_drought_2",
+    "with": "hnat",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_drought_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_short_1",
+    "with": "hnat",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_short_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_short_2",
+    "with": "hnat",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_short_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "hnat_short_3",
+    "with": "hnat",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "hnat_short_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_surge_1",
+    "with": "yurchyk",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_surge_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_surge_2",
+    "with": "yurchyk",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_surge_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_maps",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "maps_get_old"
+    ],
+    "lines": [
+      "yurchyk_maps_01",
+      "myroslava_maps_01",
+      "yurchyk_maps_02",
+      "yurchyk_maps_03",
+      "myroslava_maps_02",
+      "yurchyk_maps_04"
+    ],
+    "teaches": [
+      "maps_get_old"
+    ]
+  },
+  {
+    "id": "yurchyk_wall",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "yurchyk_told_of_the_passage"
+    ],
+    "lines": [
+      "yurchyk_wall_01",
+      "myroslava_passage_01",
+      "yurchyk_wall_02",
+      "myroslava_passage_02",
+      "yurchyk_wall_03",
+      "yurchyk_wall_04"
+    ],
+    "teaches": [
+      "brickwork_is_fresh",
+      "yurchyk_told_of_the_passage"
+    ]
+  },
+  {
+    "id": "yurchyk_top",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "yurchyk_wants_higher"
+    ],
+    "lines": [
+      "yurchyk_top_01",
+      "myroslava_top_01",
+      "yurchyk_top_02",
+      "yurchyk_top_03",
+      "myroslava_top_02",
+      "yurchyk_top_04"
+    ],
+    "teaches": [
+      "yurchyk_wants_higher"
+    ]
+  },
+  {
+    "id": "yurchyk_drought_1",
+    "with": "yurchyk",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_drought_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_drought_2",
+    "with": "yurchyk",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_drought_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_short_1",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_short_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_short_2",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_short_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "yurchyk_short_3",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "yurchyk_short_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_surge_1",
+    "with": "ostap",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_surge_01",
+      "myroslava_stairs_01",
+      "ostap_surge_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_surge_2",
+    "with": "ostap",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_surge_03",
+      "myroslava_stairs_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_guessed",
+    "with": "ostap",
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ],
+    "unless": [
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "myroslava_ostap_01",
+      "ostap_guessed_01",
+      "myroslava_ostap_02",
+      "ostap_guessed_02",
+      "myroslava_ostap_03",
+      "ostap_alive_01"
+    ],
+    "teaches": [
+      "ostap_is_alive"
+    ],
+    "teaches_with": {
+      "myroslava_ostap_01": [
+        "ostap_is_known"
+      ]
+    }
+  },
+  {
+    "id": "ostap_first",
+    "with": "ostap",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "ostap_first_01",
+      "myroslava_ostap_04",
+      "ostap_first_02",
+      "myroslava_ostap_05",
+      "ostap_first_03"
+    ],
+    "teaches": [
+      "ostap_is_alive",
+      "keeper_taken_by_water"
+    ],
+    "teaches_with": {
+      "ostap_first_02": [
+        "ostap_is_known"
+      ]
+    }
+  },
+  {
+    "id": "ostap_bell",
+    "with": "ostap",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "ostap_rings_the_bell"
+    ],
+    "lines": [
+      "myroslava_cable_01",
+      "ostap_bell_01",
+      "myroslava_cable_02",
+      "ostap_bell_02",
+      "myroslava_cable_03",
+      "ostap_bell_03"
+    ],
+    "teaches": [
+      "ostap_rings_the_bell",
+      "bell_rings_by_itself"
+    ]
+  },
+  {
+    "id": "ostap_drought_1",
+    "with": "ostap",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_drought_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_drought_2",
+    "with": "ostap",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_drought_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_short_1",
+    "with": "ostap",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_short_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_short_2",
+    "with": "ostap",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_short_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_short_3",
+    "with": "ostap",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "ostap_short_03"
+    ],
+    "teaches": [],
+    "turns": true
+  }
+]

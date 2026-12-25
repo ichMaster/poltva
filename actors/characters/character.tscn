@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/characters/character.gd" id="character"]
+[ext_resource type="Script" path="res://actors/characters/character_talk.gd" id="talk"]
+[ext_resource type="Script" path="res://actors/target.gd" id="target"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+
+[node name="Character" type="Node3D"]
+script = ExtResource("character")
+
+[node name="Target" type="Area3D" parent="."]
+script = ExtResource("target")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+script = ExtResource("interactable")
+size = Vector3(0.6, 1.7, 0.6)
+prompt = "Поговорити"
+
+[node name="Mouth" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Talk" type="Node" parent="."]
+script = ExtResource("talk")

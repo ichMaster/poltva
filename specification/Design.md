@@ -56,10 +56,11 @@ The route through the zones:
 - **The gap in the brickwork** is 0.9 metres wide and 1.1 metres high, so the player crawls through it crouched. At the working level it is under water *(proposed)*.
 - **Doors at the middle tier.** The bell room and the upper walkway open onto the right gallery of the middle tier, 5.6 metres up, the lowest floor of the hall that is open in every water state *(proposed)*.
 - **The entrance tunnel** falls from 3.1 metres at its upper end to the footbridge, so its upper end stays dry in a surge. Whoever is in zones 1 or 2 then waits there until the water falls, because the grate at the end is closed *(proposed)*.
-- **The footbridge** passes a wall with a gate 2 metres high. In a surge the gate is under water, and this closes the footbridge *(proposed)*.
+- **The water marks** are painted in a shaft at the side of the entrance tunnel, just before the footbridge: white at the height of the surge («9.IV»), orange at the working level («СЬОГОДНІ»), blue at the level of the drought («2.VIII»), which is under water when she arrives. The orange paint is fresh *(proposed)*.
+- **The footbridge** passes a wall with an opening 2 metres high and a leaf of iron bars. The leaf slides open when the guard has heard the right mark, and stays open. A wrong answer sends her back to the marks: the guard asks again only when she has been there. In a surge the opening is under water, and this closes the footbridge *(proposed)*.
 - **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one *(proposed)*.
 - **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them *(proposed)*.
-- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it *(proposed)*.
+- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it. Behind the stove a loft at 3.0 metres with a ladder stays dry *(proposed)*.
 - **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock *(proposed)*.
 
 ## Water states
@@ -83,8 +84,12 @@ Myroslava swims only on the surface and never dives, because she fears deep wate
 | Myroslava | The heroine, a storm-drain walker | To find the source of the strange surges | She fears deep water |
 | Teofila | Old bell-ringer, a Counter | To preserve the surge ledger | She is going deaf and carries food to Ostap |
 | Hnat Tseholka | Head of the Masons | To wall up the canal | He knows the dam will not hold |
-| Yurchyk | A boy who sells maps | To earn a place higher up | Half his maps are out of date |
+| Yurchyk | A boy who sells maps | To earn a place higher up | His maps are out of date as soon as the water changes *(proposed)* |
 | Ostap | The sluice keeper | To warn people | He is alive, though recorded as "taken by the water" |
+
+The guard of the footbridge has no name. He is a Mason, like the three guards behind the brickwork, but attacks nobody *(proposed)*.
+
+Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier, Ostap sits by the stove of his hideout. When the water rises, Hnat climbs to the middle tier, Ostap to his loft, and the guard walks up the entrance tunnel *(proposed)*.
 
 ## Residents
 
@@ -173,16 +178,16 @@ The player survives three hits or 20 seconds under water, then returns to the la
 
 ### Trade
 
-The currency is dry matches in sealed tubes, which the player finds on the level *(proposed)*. Trade in this version is limited to two goods:
+The currency is dry matches in sealed tubes, which the player finds on the level *(proposed)*. Five tubes with two matches each lie in zones 1 to 4, away from the straight way; the one under the footbridge is dry only in a drought *(proposed)*. A failure takes nothing away. Trade in this version is limited to two goods:
 
-- **Yurchyk's maps.** An out-of-date map shows a route that the current water state has closed *(proposed)*.
-- **An oiled rag** from a market stall, which dries the harpoon gun once without a stove *(proposed)*.
+- **Yurchyk's maps** lie on a board beside him. A map shows the ways that are open in the water state in which it is bought, and does not change with the water, so an out-of-date map shows a route that the current water state has closed *(proposed)*.
+- **An oiled rag** from the resident behind one of the market stalls, which dries the harpoon gun once without a stove. This resident sells whenever they are awake and at their place, also during a meal, and in a surge on the middle tier *(proposed)*.
 
 The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of the five named characters and 20 resident rumours. Each of the five characters, Myroslava included, has their own voice, and the rumours are shared among four resident voices.
+Every line on the level is voiced in Ukrainian: the conversations of the five named characters and of the guard at the footbridge, 20 resident rumours and what the seller of the rags says. Each of the five characters, Myroslava included, has their own voice, and so has the guard; the rumours are shared among four resident voices. That makes ten voices *(proposed)*.
 
 ## Balance values
 
@@ -199,7 +204,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `lowest_tier_clearance_m` | 0.3 *(proposed)* | How far the falling water must be below the beams of the resting tier before the tier comes down |
 | `ferry_crossing_s` | 7 *(proposed)* | How long the boat takes from one jetty to the other |
 | `gate_move_s` | 8 *(proposed)* | How long a gate leaf in the sluice hall moves |
-| `door_open_s` | 1.5 *(proposed)* | How long the door of the upper walkway takes to open |
+| `door_open_s` | 1.5 *(proposed)* | How long the door of the upper walkway and the gate of the footbridge take to open |
 | `walk_speed_m_s` | 2.2 *(proposed)* | Walking, metres per second |
 | `run_speed_m_s` | 4.4 *(proposed)* | Running |
 | `crouch_speed_m_s` | 1.2 *(proposed)* | Walking crouched |
@@ -300,12 +305,38 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `feeler_flee_s` | 5 *(proposed)* | Time a wounded feeler stays away |
 | `feeler_apart_m` | 1.2 *(proposed)* | Distance that two hunting feelers keep |
 | `crowd_cycle_s` | 480 | Length of the residents' daily cycle |
+| `resident_slowest_m_s` | 0.7 *(proposed)* | Speed of the slowest resident |
+| `resident_fastest_m_s` | 1.4 *(proposed)* | Speed of the fastest resident |
+| `resident_hurry_m_s` | 2.2 *(proposed)* | Speed of the residents in an alarm |
+| `resident_climb_m_s` | 0.6 *(proposed)* | How fast people climb a ladder |
+| `resident_hurry_climb_m_s` | 1.2 *(proposed)* | How fast they climb it in an alarm |
+| `resident_stair_share` | 0.75 *(proposed)* | Speed on steep stairs, as a share of the walking speed |
+| `resident_fastest_stair_m_s` | 1.4 *(proposed)* | Nobody goes faster than this on stairs |
+| `resident_climb_apart_m` | 1.75 *(proposed)* | How far two people who climb one behind the other keep apart |
+| `resident_hurry_climb_apart_m` | 1.3 *(proposed)* | The same in an alarm |
+| `crowd_notices_within_s` | 0.25 *(proposed)* | Residents turn to a weapon or to the bell within this time |
+| `hush_radius_m` | 8 *(proposed)* | How near a drawn weapon residents fall silent and back away |
+| `hush_keeps_m` | 4 *(proposed)* | How far from the weapon they stop |
+| `hush_steps_back_m` | 0.5 *(proposed)* | Everybody who can backs away at least this far |
+| `hush_lasts_s` | 4 *(proposed)* | Time after the weapon is gone until they go back to their routine |
+| `alarm_helpers` | 3 *(proposed)* | How many residents help somebody who falls behind in an alarm |
+| `rumour_radius_m` | 5 *(proposed)* | How near to the player a resident tells a rumour |
+| `rumour_shortest_pause_s` | 12 *(proposed)* | Shortest pause between two rumours |
+| `rumour_longest_pause_s` | 25 *(proposed)* | Longest pause between two rumours |
+| `talk_ends_at_m` | 5 *(proposed)* | Distance at which a conversation ends because the player has gone away |
+| `voice_heard_m` | 25 *(proposed)* | How far a conversation is heard and has subtitles |
+| `rumour_heard_m` | 14 *(proposed)* | The same for a rumour |
+| `guard_greets_at_m` | 3 *(proposed)* | Distance at which the guard of the footbridge speaks first |
+| `water_marks_seen_at_m` | 3 *(proposed)* | After a wrong answer the guard asks again when she has been this near to the water marks |
+| `matches_in_tube` | 2 *(proposed)* | Matches in one tube |
+| `map_price_matches` | 3 *(proposed)* | Price of a map, in matches |
+| `rag_price_matches` | 4 *(proposed)* | Price of an oiled rag, in matches |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres` *(proposed)*.
 
 ## Open questions
 
-1. How many matches the level holds, and what the two goods cost.
-2. Whether the guard on the footbridge belongs to the Masons.
-3. How Ostap is cut off. The text of [The choice](#the-choice) says that closing the gates floods the channel, cuts him off and covers the bell cable, and that he can leave if the gates stay open. In the grey box the cable hangs over the dry platform, and an open gate, the full surge, floods his bank by 2.2 metres. To settle before Phase 4: change the text, or give him a dry way across.
+1. How many matches the level holds, and what the two goods cost. Phase 3 chose ten matches, 3 for a map and 4 for a rag *(proposed)*.
+2. Whether the guard on the footbridge belongs to the Masons. Phase 3 made him one *(proposed)*.
+3. How Ostap is cut off. The text of [The choice](#the-choice) says that closing the gates floods the channel, cuts him off and covers the bell cable, and that he can leave if the gates stay open. In the grey box the cable hangs over the dry platform, and an open gate, the full surge, floods his bank by 2.2 metres; since Phase 3 he waits on a dry loft there, but cannot leave. To settle before Phase 4: change the text, or give him a dry way across.
 4. How the player gets back to the gates after leaving the sluice hall through zone 5 without a drought. Zone 5 is closed then, and the door of the upper walkway does not open from the hall. Whoever opened that door before can always return. To settle before Phase 4.

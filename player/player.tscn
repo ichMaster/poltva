@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://player/player_weapons.tscn" id="weapons"]
 [ext_resource type="PackedScene" path="res://player/player_steps.tscn" id="steps"]
 [ext_resource type="PackedScene" path="res://player/player_condition.tscn" id="condition"]
+[ext_resource type="PackedScene" path="res://player/player_purse.tscn" id="purse"]
+[ext_resource type="PackedScene" path="res://player/player_map.tscn" id="map"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 resource_local_to_scene = true
@@ -40,6 +42,10 @@ script = ExtResource("view")
 [node name="Steps" parent="." instance=ExtResource("steps")]
 
 [node name="Condition" parent="." instance=ExtResource("condition")]
+
+[node name="Purse" parent="." instance=ExtResource("purse")]
+
+[node name="Map" parent="." instance=ExtResource("map")]
 
 [node name="Target" type="Area3D" parent="."]
 script = ExtResource("target")

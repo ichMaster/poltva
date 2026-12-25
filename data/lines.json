@@ -1,0 +1,1892 @@
+[
+  {
+    "id": "guard_surge_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Місток під водою. Ходу немає.",
+    "spoken_uk": "Місто́к під водо́ю. Хо́ду нема́є.",
+    "audio": "audio/voice/guard_surge_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "guard_surge_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Стій вище. Спаде вода — тоді й підемо.",
+    "spoken_uk": "Стій ви́ще. Спаде́ вода́ — тоді́ й пі́демо.",
+    "audio": "audio/voice/guard_surge_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "guard_mark_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Стій! Якого кольору сьогодні позначка води?",
+    "spoken_uk": "Стій! Яко́го ко́льору сього́дні по́значка води́?",
+    "audio": "audio/voice/guard_mark_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_mark_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Байдуже. На стіни дивилася? Кажи колір.",
+    "spoken_uk": "Байду́же. На сті́ни диви́лася? Кажи́ ко́лір.",
+    "audio": "audio/voice/guard_mark_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_mark_03",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Вернулася. То якого кольору?",
+    "spoken_uk": "Верну́лася. То яко́го ко́льору?",
+    "audio": "audio/voice/guard_mark_03.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": [
+      "guard_sent_back"
+    ]
+  },
+  {
+    "id": "guard_weapon_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Сховай зброю, тоді поговоримо.",
+    "spoken_uk": "Схова́й збро́ю, тоді́ поговори́мо.",
+    "audio": "audio/voice/guard_weapon_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_right_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Так. Проходь. Зброю сховай: у залі люди.",
+    "spoken_uk": "Так. Прохо́дь. Збро́ю схова́й: у за́лі лю́ди.",
+    "audio": "audio/voice/guard_right_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_right_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Тобі вистачить. Тримайся поруччя.",
+    "spoken_uk": "Тобі́ ви́стачить. Трима́йся пору́ччя.",
+    "audio": "audio/voice/guard_right_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_wrong_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Ні. Колодязь збоку, кілька кроків назад. Там, на стіні.",
+    "spoken_uk": "Ні. Коло́дязь збо́ку, кі́лька кро́ків наза́д. Там, на стіні́.",
+    "audio": "audio/voice/guard_wrong_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_wrong_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Знову ні. Там темно, посвіти лампою.",
+    "spoken_uk": "Зно́ву ні. Там те́мно, посвіти́ ла́мпою.",
+    "audio": "audio/voice/guard_wrong_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_drought_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "У канал не лізь. Старшина не велів.",
+    "spoken_uk": "У кана́л не лізь. Старшина́ не велі́в.",
+    "audio": "audio/voice/guard_drought_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "guard_drought_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Дно.",
+    "spoken_uk": "Дно.",
+    "audio": "audio/voice/guard_drought_02.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "guard_drought_03",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Лампи ледь жевріють. Свою бережи.",
+    "spoken_uk": "Ла́мпи ледь же́вріють. Свою́ бережи́.",
+    "audio": "audio/voice/guard_drought_03.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "guard_short_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Проходь. Тебе вже знаю.",
+    "spoken_uk": "Прохо́дь. Тебе́ вже зна́ю.",
+    "audio": "audio/voice/guard_short_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_short_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Ноги мокрі зранку. Така служба.",
+    "spoken_uk": "Но́ги мо́крі зра́нку. Така́ слу́жба.",
+    "audio": "audio/voice/guard_short_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_short_03",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Дзвін чув. Хто бив — не бачив.",
+    "spoken_uk": "Дзвін чув. Хто бив — не ба́чив.",
+    "audio": "audio/voice/guard_short_03.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_surge_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Чуєш, як шумить? То вона говорить. Не перебивай.",
+    "spoken_uk": "Чу́єш, як шуми́ть? То вона́ гово́рить. Не перебива́й.",
+    "audio": "audio/voice/teofila_surge_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "teofila_surge_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Сиди тут, дитино. Сюди вода не дістає.",
+    "spoken_uk": "Сиди́ тут, дити́но. Сюди́ вода́ не дістає́.",
+    "audio": "audio/voice/teofila_surge_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "teofila_surge_03",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Тісно, зате сухо.",
+    "spoken_uk": "Ті́сно, зате́ су́хо.",
+    "audio": "audio/voice/teofila_surge_03.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "teofila_bell_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Дзвін старий. Старі речі розмовляють самі.",
+    "spoken_uk": "Дзвін стари́й. Старі́ ре́чі розмовля́ють самі́.",
+    "audio": "audio/voice/teofila_bell_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_bell_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Заходить? То заходь, дитино, на порозі зимно.",
+    "spoken_uk": "Захо́дить? То захо́дь, дити́но, на поро́зі зи́мно.",
+    "audio": "audio/voice/teofila_bell_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_bell_03",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Тільки не шукай причини. Мені, старій, так спокійніше.",
+    "spoken_uk": "Ті́льки не шука́й причи́ни. Мені́, старі́й, так спокійні́ше.",
+    "audio": "audio/voice/teofila_bell_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_ledger_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Це книга припливів. Шістдесят років, день у день.",
+    "spoken_uk": "Це кни́га припли́вів. Шістдеся́т ро́ків, день у де́нь.",
+    "audio": "audio/voice/teofila_ledger_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_ledger_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Велика вода бувала раз на рік. Цьогоріч — шість разів.",
+    "spoken_uk": "Вели́ка вода́ бува́ла раз на рік. Цьогорі́ч — шість разі́в.",
+    "audio": "audio/voice/teofila_ledger_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_ledger_03",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Тих, кого вода забрала. Останній — Остап, доглядач шлюзу.",
+    "spoken_uk": "Тих, кого́ вода́ забра́ла. Оста́нній — Оста́п, догляда́ч шлю́зу.",
+    "audio": "audio/voice/teofila_ledger_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_ledger_04",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Голки? Голок не маю, дитино.",
+    "spoken_uk": "Голки́? Голо́к не ма́ю, дити́но.",
+    "audio": "audio/voice/teofila_ledger_04.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_food_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Вечерю складаю. Мені та двом сусідкам, на трьох.",
+    "spoken_uk": "Вече́рю склада́ю. Мені́ та двом сусі́дкам, на трьох.",
+    "audio": "audio/voice/teofila_food_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_food_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Стіни? Нічого я за ті стіни не ношу! Хто таке каже?",
+    "spoken_uk": "Сті́ни? Нічо́го я за ті сті́ни не ношу́! Хто таке́ ка́же?",
+    "audio": "audio/voice/teofila_food_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_food_03",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Ну то хай стигне… Іди собі, дитино.",
+    "spoken_uk": "Ну то хай сти́гне… Іди́ собі́, дити́но.",
+    "audio": "audio/voice/teofila_food_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_secret_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Цить, дитино! Тут і стіни слухають.",
+    "spoken_uk": "Цить, дити́но! Тут і сті́ни слу́хають.",
+    "audio": "audio/voice/teofila_secret_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "teofila_secret_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Що треба, те чую. Ти ж нікому не скажеш?",
+    "spoken_uk": "Що тре́ба, те чу́ю. Ти ж ніко́му не ска́жеш?",
+    "audio": "audio/voice/teofila_secret_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "teofila_drought_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Присвіти, дитино: літери розбігаються.",
+    "spoken_uk": "Присвіти́, дити́но: лі́тери розбіга́ються.",
+    "audio": "audio/voice/teofila_drought_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "teofila_drought_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "От і добре. Мала вода — теж рядок.",
+    "spoken_uk": "От і до́бре. Мала́ вода́ — теж рядо́к.",
+    "audio": "audio/voice/teofila_drought_02.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "teofila_drought_03",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Як вода мовчить, я найгірше сплю.",
+    "spoken_uk": "Як вода́ мовчи́ть, я найгі́рше сплю.",
+    "audio": "audio/voice/teofila_drought_03.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "teofila_short_01",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Не бурмочи, дитино. Усі тепер бурмочуть.",
+    "spoken_uk": "Не бурмочи́, дити́но. Усі́ тепе́р бурмо́чуть.",
+    "audio": "audio/voice/teofila_short_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_short_02",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Як ударить дзвін, глянь на воду. Я завжди дивлюся.",
+    "spoken_uk": "Як уда́рить дзвін, глянь на во́ду. Я за́вжди дивлю́ся.",
+    "audio": "audio/voice/teofila_short_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "teofila_short_03",
+    "speaker": "teofila",
+    "kind": "talk",
+    "text_uk": "Рядок на день. Воді більше й не треба.",
+    "spoken_uk": "Рядо́к на де́нь. Воді́ бі́льше й не тре́ба.",
+    "audio": "audio/voice/teofila_short_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_surge_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Прошу зберігати спокій. Це звичайна висока вода.",
+    "spoken_uk": "Прошу́ зберіга́ти спо́кій. Це звича́йна висо́ка вода́.",
+    "audio": "audio/voice/hnat_surge_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "hnat_surge_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Збудуємо новий. Прошу вище, пані.",
+    "spoken_uk": "Збуду́ємо нови́й. Про́шу ви́ще, па́ні.",
+    "audio": "audio/voice/hnat_surge_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "hnat_surge_03",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Усі розмови потім, пані. Зараз — нагору.",
+    "spoken_uk": "Усі́ розмо́ви по́тім, па́ні. За́раз — наго́ру.",
+    "audio": "audio/voice/hnat_surge_03.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "hnat_offer_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Пані обхідниця? Гнат Цеголка, старшина мулярів.",
+    "spoken_uk": "Па́ні обхі́дниця? Гнат Цего́лка, старшина́ му́лярів.",
+    "audio": "audio/voice/hnat_offer_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_offer_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Уночі хтось б’є у дзвін і лякає людей. Назвіть ім’я — я заплачу.",
+    "spoken_uk": "Уночі́ хтось б’є у дзвін і ляка́є люде́й. Назві́ть ім’я́ — я заплачу́.",
+    "audio": "audio/voice/hnat_offer_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_offer_03",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Сухими сірниками. П’ять трубок, запаяних.",
+    "spoken_uk": "Сухи́ми сірника́ми. П’ять тру́бок, запа́яних.",
+    "audio": "audio/voice/hnat_offer_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_offer_04",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Само по собі, пані, ніщо не дзвонить.",
+    "spoken_uk": "Само́ по собі́, па́ні, ніщо́ не дзво́нить.",
+    "audio": "audio/voice/hnat_offer_04.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_canal_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Канал ми замуруємо. Буде суха, тиха, тепла зала.",
+    "spoken_uk": "Кана́л ми замуру́ємо. Бу́де суха́, ти́ха, те́пла за́ла.",
+    "audio": "audio/voice/hnat_canal_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_canal_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Куди ми їй укажемо.",
+    "spoken_uk": "Куди́ ми їй ука́жемо.",
+    "audio": "audio/voice/hnat_canal_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_canal_03",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Лічильники лічать, мулярі мурують.",
+    "spoken_uk": "Лічи́льники лі́чать, му́лярі муру́ють.",
+    "audio": "audio/voice/hnat_canal_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_wall_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "До стіни в каналі прошу не підходити. Вона свіжа, може впасти.",
+    "spoken_uk": "До стіни́ в кана́лі прошу́ не підхо́дити. Вона́ сві́жа, мо́же впа́сти.",
+    "audio": "audio/voice/hnat_wall_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "hnat_wall_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Вода, пані. Тут за кожною стіною вода.",
+    "spoken_uk": "Вода́, па́ні. Тут за ко́жною стіно́ю вода́.",
+    "audio": "audio/voice/hnat_wall_02.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "hnat_wall_03",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Перепрошую, пані. На мене чекають.",
+    "spoken_uk": "Перепро́шую, па́ні. На ме́не чека́ють.",
+    "audio": "audio/voice/hnat_wall_03.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "hnat_known_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Ви вже знаєте, хто дзвонить. Бачу з обличчя.",
+    "spoken_uk": "Ви вже зна́єте, хто дзво́нить. Ба́чу з обли́ччя.",
+    "audio": "audio/voice/hnat_known_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ]
+  },
+  {
+    "id": "hnat_known_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "То станьте ближче до лампи.",
+    "spoken_uk": "То ста́ньте бли́жче до ла́мпи.",
+    "audio": "audio/voice/hnat_known_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ]
+  },
+  {
+    "id": "hnat_known_03",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Трубки чекають, пані. Мені потрібне одне ім’я.",
+    "spoken_uk": "Тру́бки чека́ють, па́ні. Мені́ потрі́бне одне́ ім’я́.",
+    "audio": "audio/voice/hnat_known_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ]
+  },
+  {
+    "id": "hnat_drought_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Посуха — добра пора мурувати. Прошу не заважати моїм людям.",
+    "spoken_uk": "Посу́ха — до́бра пора́ мурува́ти. Прошу́ не заважа́ти мої́м лю́дям.",
+    "audio": "audio/voice/hnat_drought_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "hnat_drought_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Дзвін б’є і в посуху. Отже, вода тут ні до чого.",
+    "spoken_uk": "Дзвін б’є і в посу́ху. О́тже, вода́ тут ні до чо́го.",
+    "audio": "audio/voice/hnat_drought_02.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "hnat_short_01",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Добра стіна тим і добра, що про неї забувають.",
+    "spoken_uk": "До́бра стіна́ тим і до́бра, що про не́ї забува́ють.",
+    "audio": "audio/voice/hnat_short_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_short_02",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Обережно на сходах, пані: мокро, а лікаря в нас немає.",
+    "spoken_uk": "Обере́жно на схо́дах, па́ні: мо́кро, а лі́каря в нас нема́є.",
+    "audio": "audio/voice/hnat_short_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "hnat_short_03",
+    "speaker": "hnat",
+    "kind": "talk",
+    "text_uk": "Скарги приймаю до вечері. Ви нині дев’ята.",
+    "spoken_uk": "Ска́рги прийма́ю до вече́рі. Ви ни́ні дев’я́та.",
+    "audio": "audio/voice/hnat_short_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_surge_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Мапи сухі! Сам намокну, а їх вбережу!",
+    "spoken_uk": "Ма́пи сухі́! Сам намо́кну, а їх вбережу́!",
+    "audio": "audio/voice/yurchyk_surge_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_surge_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Велика вода! Беріть нову мапу, стара вже бреше!",
+    "spoken_uk": "Вели́ка вода́! Бері́ть нову́ ма́пу, стара́ вже бре́ше!",
+    "audio": "audio/voice/yurchyk_surge_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_maps_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Мапи! Свіжі мапи! Цю вчора малював, бігме!",
+    "spoken_uk": "Ма́пи! Сві́жі ма́пи! Цю вчо́ра малюва́в, бігме́!",
+    "audio": "audio/voice/yurchyk_maps_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_maps_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Ну то й що? Мапа як риба: довго не лежить.",
+    "spoken_uk": "Ну то й що? Ма́па як ри́ба: до́вго не лежи́ть.",
+    "audio": "audio/voice/yurchyk_maps_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_maps_03",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Інша вода — інші ходи. Дивіться, на яку воду мальовано!",
+    "spoken_uk": "І́нша вода́ — і́нші ходи́. Диві́ться, на яку́ во́ду мальо́вано!",
+    "audio": "audio/voice/yurchyk_maps_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_maps_04",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Я завжди чесний! Як спитають.",
+    "spoken_uk": "Я за́вжди че́сний! Як спита́ють.",
+    "audio": "audio/voice/yurchyk_maps_04.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_wall_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Тільки нікому! За рибними садками був хід, я ним лазив.",
+    "spoken_uk": "Ті́льки ніко́му! За ри́бними садка́ми був хід, я ним ла́зив.",
+    "audio": "audio/voice/yurchyk_wall_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_wall_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "А тепер цегла. Свіжа, розчин до пальців липне!",
+    "spoken_uk": "А тепе́р це́гла. Сві́жа, ро́зчин до па́льців ли́пне!",
+    "audio": "audio/voice/yurchyk_wall_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_wall_03",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "А хто в нас мурує? Тільки я того не казав.",
+    "spoken_uk": "А хто в нас муру́є? Ті́льки я того́ не каза́в.",
+    "audio": "audio/voice/yurchyk_wall_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_wall_04",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Дев’ять мап через них перемалював. Дев’ять!",
+    "spoken_uk": "Де́в’ять мап че́рез них перемалюва́в. Де́в’ять!",
+    "audio": "audio/voice/yurchyk_wall_04.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_top_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Ще пів сотні мап — і переберуся на верхній ярус!",
+    "spoken_uk": "Ще пів со́тні мап — і переберу́ся на ве́рхній я́рус!",
+    "audio": "audio/voice/yurchyk_top_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_top_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Сухо! І ніхто помиїв на голову не ллє.",
+    "spoken_uk": "Су́хо! І ніхто́ поми́їв на го́лову не ллє.",
+    "audio": "audio/voice/yurchyk_top_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_top_03",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "А правда, що над нами ще й сонце є?",
+    "spoken_uk": "А пра́вда, що над на́ми ще й *со́нце є?",
+    "audio": "audio/voice/yurchyk_top_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_top_04",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "То й там капає? Тоді мені вистачить і ярусу.",
+    "spoken_uk": "То й *там ка́пає? Тоді́ мені́ ви́стачить і я́русу.",
+    "audio": "audio/voice/yurchyk_top_04.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_drought_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Вода втекла, мапи лишилися! Знову все перемальовувати…",
+    "spoken_uk": "Вода́ втекла́, ма́пи лиши́лися! Зно́ву все перемальо́вувати…",
+    "audio": "audio/voice/yurchyk_drought_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_drought_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Дном можна йти! Тільки ями обходьте, там вусаті.",
+    "spoken_uk": "Дном мо́жна йти! Ті́льки я́ми обхо́дьте, там вуса́ті.",
+    "audio": "audio/voice/yurchyk_drought_02.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_short_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Мапи! Дешевше, ніж блукати!",
+    "spoken_uk": "Ма́пи! Деше́вше, ніж блука́ти!",
+    "audio": "audio/voice/yurchyk_short_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_short_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Беріть, доки правильна!",
+    "spoken_uk": "Бері́ть, до́ки пра́вильна!",
+    "audio": "audio/voice/yurchyk_short_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_short_03",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Тут і човен є! Я навіть весла домалював.",
+    "spoken_uk": "Тут і чо́вен є! Я на́віть ве́сла домалюва́в.",
+    "audio": "audio/voice/yurchyk_short_03.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_sold_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Тримайте! Тільки не мочіть, бо розпливеться.",
+    "spoken_uk": "Трима́йте! Ті́льки не мочі́ть, бо розпливе́ться.",
+    "audio": "audio/voice/yurchyk_sold_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_sold_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Є! Ще на сходинку ближче до верхнього ярусу.",
+    "spoken_uk": "Є! Ще на схо́динку бли́жче до ве́рхнього я́русу.",
+    "audio": "audio/voice/yurchyk_sold_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_poor_01",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "Е, ні. На мапу ще замало.",
+    "spoken_uk": "Е, ні. На ма́пу ще зама́ло.",
+    "audio": "audio/voice/yurchyk_poor_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "yurchyk_poor_02",
+    "speaker": "yurchyk",
+    "kind": "talk",
+    "text_uk": "У борг не малюю! Унизу вже й так самі боржники.",
+    "spoken_uk": "У борг не малю́ю! Унизу́ вже й так самі́ боржники́.",
+    "audio": "audio/voice/yurchyk_poor_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_surge_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Сходами вгору, дівчино. Вони завжди вільні.",
+    "spoken_uk": "Схо́дами вго́ру, ді́вчино. Вони́ за́вжди ві́льні.",
+    "audio": "audio/voice/ostap_surge_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "ostap_surge_02",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "А я тут удома.",
+    "spoken_uk": "А я тут удо́ма.",
+    "audio": "audio/voice/ostap_surge_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "ostap_surge_03",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Не дивися на воду. Дивися на сходинки.",
+    "spoken_uk": "Не диви́ся на во́ду. Диви́ся на схо́динки.",
+    "audio": "audio/voice/ostap_surge_03.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "ostap_guessed_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Ти… знаєш мене? Я ж забраний водою.",
+    "spoken_uk": "Ти… зна́єш мене́? Я ж за́браний водо́ю.",
+    "audio": "audio/voice/ostap_guessed_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "ostap_guessed_02",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Ох, Теофіло… Казав же: бери менший кошик.",
+    "spoken_uk": "Ох, Теофі́ло… Каза́в же: бери́ ме́нший ко́шик.",
+    "audio": "audio/voice/ostap_guessed_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "ostap_alive_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Живий я, живий… Аж дивно казати вголос.",
+    "spoken_uk": "Живи́й я, живи́й… Аж ди́вно каза́ти вго́лос.",
+    "audio": "audio/voice/ostap_alive_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "ostap_first_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Тихо… Ти від Гната? Ні, мулярі так не ходять.",
+    "spoken_uk": "Ти́хо… Ти від *Гна́та? Ні, му́лярі так не хо́дять.",
+    "audio": "audio/voice/ostap_first_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_first_02",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Остап, доглядач шлюзу. У книзі припливів я забраний водою.",
+    "spoken_uk": "Оста́п, догляда́ч шлю́зу. У кни́зі припли́вів я за́браний водо́ю.",
+    "audio": "audio/voice/ostap_first_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_first_03",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Хтось поспішив. А я живий… як бачиш.",
+    "spoken_uk": "Хтось поспіши́в. А я живи́й… як ба́чиш.",
+    "audio": "audio/voice/ostap_first_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_bell_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Я… Трос звідси йде. Як вода тисне дужче, смикаю.",
+    "spoken_uk": "Я… Трос зві́дси йде. Як вода́ ти́сне ду́жче, сми́каю.",
+    "audio": "audio/voice/ostap_bell_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_bell_02",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Мертвому не повірять. А живому Гнат не дасть договорити.",
+    "spoken_uk": "Ме́ртвому не пові́рять. А живо́му Гнат не дасть договори́ти.",
+    "audio": "audio/voice/ostap_bell_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_bell_03",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Щоночі дужче. Приклади долоню до стіни… Чуєш?",
+    "spoken_uk": "Щоно́чі ду́жче. Приклади́ доло́ню до стіни́… Чу́єш?",
+    "audio": "audio/voice/ostap_bell_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_drought_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Дзвоню рівно, можна лічити. Під дзвін вусаті глухнуть.",
+    "spoken_uk": "Дзвоню́ рі́вно, мо́жна лічи́ти. Під дзвін вуса́ті глу́хнуть.",
+    "audio": "audio/voice/ostap_drought_01.ogg",
+    "stage": 4,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "ostap_drought_02",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Піч тепла, сушися. Мокрий гарпунник — то просто палиця.",
+    "spoken_uk": "Піч те́пла, суши́ся. Мо́крий гарпу́нник — то про́сто па́лиця.",
+    "audio": "audio/voice/ostap_drought_02.ogg",
+    "stage": 4,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "ostap_short_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Вода не зла, дівчино. Їй просто нема куди.",
+    "spoken_uk": "Вода́ не зла, ді́вчино. Їй про́сто нема́ куди́.",
+    "audio": "audio/voice/ostap_short_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_short_02",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Відвик я говорити… Ти не зважай.",
+    "spoken_uk": "Відви́к я говори́ти… Ти не зважа́й.",
+    "audio": "audio/voice/ostap_short_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "ostap_short_03",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Три засуви — три сусіди. З ними й балакаю.",
+    "spoken_uk": "Три за́суви — три сусі́ди. З ни́ми й бала́каю.",
+    "audio": "audio/voice/ostap_short_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_mark_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Я тут уперше.",
+    "spoken_uk": "Я тут упе́рше.",
+    "audio": "audio/voice/myroslava_mark_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_mark_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Помаранчева. Фарба ще свіжа.",
+    "spoken_uk": "Помара́нчева. Фа́рба ще сві́жа.",
+    "audio": "audio/voice/myroslava_mark_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_mark_03",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Біла.",
+    "spoken_uk": "Бі́ла.",
+    "audio": "audio/voice/myroslava_mark_03.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_mark_04",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Синя… здається.",
+    "spoken_uk": "Си́ня… здає́ться.",
+    "audio": "audio/voice/myroslava_mark_04.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_mark_05",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Гляну.",
+    "spoken_uk": "Гля́ну.",
+    "audio": "audio/voice/myroslava_mark_05.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_bridge_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Під містком глибоко?",
+    "spoken_uk": "Під містко́м глибо́ко?",
+    "audio": "audio/voice/myroslava_bridge_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_canal_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "А що там?",
+    "spoken_uk": "А що там?",
+    "audio": "audio/voice/myroslava_canal_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "myroslava_quiet_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Мовчу.",
+    "spoken_uk": "Мовчу́.",
+    "audio": "audio/voice/myroslava_quiet_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "myroslava_quiet_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Точно?",
+    "spoken_uk": "То́чно?",
+    "audio": "audio/voice/myroslava_quiet_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "myroslava_bell_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Хто у вас дзвонить?",
+    "spoken_uk": "Хто у вас дзво́нить?",
+    "audio": "audio/voice/myroslava_bell_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_bell_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Дзвін. Хто в нього б’є?",
+    "spoken_uk": "Дзвін. Хто в ньо́го б’є?",
+    "audio": "audio/voice/myroslava_bell_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_ledger_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "А це чиї імена?",
+    "spoken_uk": "А це *чиї́ імена́?",
+    "audio": "audio/voice/myroslava_ledger_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_ledger_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Коли?",
+    "spoken_uk": "Коли́?",
+    "audio": "audio/voice/myroslava_ledger_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_food_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Чотири миски. І юшка стигне.",
+    "spoken_uk": "Чоти́ри ми́ски. І ю́шка сти́гне.",
+    "audio": "audio/voice/myroslava_food_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_food_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Ніхто. Юшка, кажу, стигне.",
+    "spoken_uk": "Ніхто́. Ю́шка, кажу́, сти́гне.",
+    "audio": "audio/voice/myroslava_food_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_secret_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Юшка дійшла. Ще тепла.",
+    "spoken_uk": "Ю́шка дійшла́. Ще те́пла.",
+    "audio": "audio/voice/myroslava_secret_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "myroslava_secret_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Оце ви почули добре.",
+    "spoken_uk": "Оце́ ви почу́ли до́бре.",
+    "audio": "audio/voice/myroslava_secret_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "myroslava_secret_03",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Поки що — ні.",
+    "spoken_uk": "*По́ки що — ні.",
+    "audio": "audio/voice/myroslava_secret_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "myroslava_light_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Свічу.",
+    "spoken_uk": "Свічу́.",
+    "audio": "audio/voice/myroslava_light_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "myroslava_market_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Ринок уже поплив.",
+    "spoken_uk": "Ри́нок уже́ попли́в.",
+    "audio": "audio/voice/myroslava_market_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "myroslava_offer_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Чим?",
+    "spoken_uk": "Чим?",
+    "audio": "audio/voice/myroslava_offer_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_offer_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "А якщо він б’є сам?",
+    "spoken_uk": "А якщо́ він б’є сам?",
+    "audio": "audio/voice/myroslava_offer_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_masons_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "А воду куди?",
+    "spoken_uk": "А во́ду *куди́?",
+    "audio": "audio/voice/myroslava_masons_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_masons_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Лічильники згодні?",
+    "spoken_uk": "Лічи́льники зго́дні?",
+    "audio": "audio/voice/myroslava_masons_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_wall_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Що за нею?",
+    "spoken_uk": "Що за не́ю?",
+    "audio": "audio/voice/myroslava_wall_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "myroslava_wall_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "У посуху?",
+    "spoken_uk": "У посу́ху?",
+    "audio": "audio/voice/myroslava_wall_02.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "myroslava_known_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Тут темно.",
+    "spoken_uk": "Тут те́мно.",
+    "audio": "audio/voice/myroslava_known_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ]
+  },
+  {
+    "id": "myroslava_known_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Я пам’ятаю.",
+    "spoken_uk": "Я пам’ята́ю.",
+    "audio": "audio/voice/myroslava_known_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer",
+      "ostap_rings_the_bell"
+    ]
+  },
+  {
+    "id": "myroslava_maps_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Учора вода була інша.",
+    "spoken_uk": "Учо́ра вода́ була́ і́нша.",
+    "audio": "audio/voice/myroslava_maps_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_maps_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Чесно.",
+    "spoken_uk": "Че́сно.",
+    "audio": "audio/voice/myroslava_maps_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_passage_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Був?",
+    "spoken_uk": "Був?",
+    "audio": "audio/voice/myroslava_passage_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_passage_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Хто мурував?",
+    "spoken_uk": "Хто мурува́в?",
+    "audio": "audio/voice/myroslava_passage_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_top_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Що там кращого?",
+    "spoken_uk": "Що там кра́щого?",
+    "audio": "audio/voice/myroslava_top_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_top_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Це Львів. Там дощ.",
+    "spoken_uk": "Це Львів. Там дощ.",
+    "audio": "audio/voice/myroslava_top_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_stairs_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "А ви?",
+    "spoken_uk": "А ви?",
+    "audio": "audio/voice/myroslava_stairs_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "myroslava_stairs_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Я й не дивлюся.",
+    "spoken_uk": "Я й не дивлю́ся.",
+    "audio": "audio/voice/myroslava_stairs_02.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "myroslava_ostap_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Добрий вечір, Остапе.",
+    "spoken_uk": "До́брий ве́чір, Оста́пе.",
+    "audio": "audio/voice/myroslava_ostap_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "myroslava_ostap_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Вода не їсть юшки.",
+    "spoken_uk": "Вода́ не їсть ю́шки.",
+    "audio": "audio/voice/myroslava_ostap_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "myroslava_ostap_03",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Вона мовчала. Я рахувала миски.",
+    "spoken_uk": "Вона́ мовча́ла. Я рахува́ла миски́.",
+    "audio": "audio/voice/myroslava_ostap_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall",
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "myroslava_ostap_04",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Я сама. А ви хто?",
+    "spoken_uk": "Я сама́. А ви *хто?",
+    "audio": "audio/voice/myroslava_ostap_04.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_ostap_05",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Хтось помилився.",
+    "spoken_uk": "Хтось помили́вся.",
+    "audio": "audio/voice/myroslava_ostap_05.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_cable_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "То це ви дзвоните.",
+    "spoken_uk": "То це ви дзво́ните.",
+    "audio": "audio/voice/myroslava_cable_01.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_cable_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Могли б вийти й сказати.",
+    "spoken_uk": "Могли́ б ви́йти й сказа́ти.",
+    "audio": "audio/voice/myroslava_cable_02.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_cable_03",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "І дуже тисне?",
+    "spoken_uk": "І ду́же *ти́сне?",
+    "audio": "audio/voice/myroslava_cable_03.ogg",
+    "stage": 4,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_2_sold_01",
+    "speaker": "resident_2",
+    "kind": "talk",
+    "text_uk": "Прошу. Протріть гарпунник — висохне й без печі.",
+    "spoken_uk": "Про́шу. Протрі́ть гарпу́нник — ви́сохне й без пе́чі.",
+    "audio": "audio/voice/resident_2_sold_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_2_sold_02",
+    "speaker": "resident_2",
+    "kind": "talk",
+    "text_uk": "Олії не шкодував. На один раз вистачить, на два — ні.",
+    "spoken_uk": "Олі́ї не шкодува́в. На оди́н раз ви́стачить, на два — ні.",
+    "audio": "audio/voice/resident_2_sold_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_2_poor_01",
+    "speaker": "resident_2",
+    "kind": "talk",
+    "text_uk": "Перепрошую, сірників замало. Олія нині дорога.",
+    "spoken_uk": "Перепро́шую, сірникі́в зама́ло. Олі́я ни́ні дорога́.",
+    "audio": "audio/voice/resident_2_poor_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_2_poor_02",
+    "speaker": "resident_2",
+    "kind": "talk",
+    "text_uk": "За стільки дам хіба понюхати.",
+    "spoken_uk": "За сті́льки дам хіба́ поню́хати.",
+    "audio": "audio/voice/resident_2_poor_02.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_1_boat_01",
+    "speaker": "resident_1",
+    "kind": "rumour",
+    "text_uk": "Човен ходить, тільки коли вода звичайна. А риба чекати не вміє.",
+    "spoken_uk": "Чо́вен хо́дить, ті́льки коли́ вода́ звича́йна. А ри́ба чека́ти не вмі́є.",
+    "audio": "audio/voice/resident_1_boat_01.ogg",
+    "stage": 2,
+    "water": "working",
+    "requires": []
+  },
+  {
+    "id": "resident_1_bricks_01",
+    "speaker": "resident_1",
+    "kind": "rumour",
+    "text_uk": "За моїми рибними садками — свіжа кладка. А мене й не спитали!",
+    "spoken_uk": "За мої́ми ри́бними садка́ми — сві́жа кла́дка. А мене́ й не спита́ли!",
+    "audio": "audio/voice/resident_1_bricks_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "resident_1_ladders_01",
+    "speaker": "resident_1",
+    "kind": "rumour",
+    "text_uk": "Нижній ярус підняли, з берега не дістанеш. Хіба довгими драбинами, на середній.",
+    "spoken_uk": "Ни́жній я́рус підняли́, з бе́рега не діста́неш. Хіба́ до́вгими драби́нами, на сере́дній.",
+    "audio": "audio/voice/resident_1_ladders_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "resident_1_surges_01",
+    "speaker": "resident_1",
+    "kind": "rumour",
+    "text_uk": "Шоста велика вода за рік! А мати казала: навесні раз, та й годі.",
+    "spoken_uk": "Шо́ста вели́ка вода́ за рік! А ма́ти каза́ла: навесні́ раз, та й го́ді.",
+    "audio": "audio/voice/resident_1_surges_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "water_is_counted"
+    ]
+  },
+  {
+    "id": "resident_1_fish_01",
+    "speaker": "resident_1",
+    "kind": "rumour",
+    "text_uk": "Теофіла знову купила чотири рибини. А їсть, як горобчик!",
+    "spoken_uk": "Теофі́ла зно́ву купи́ла чоти́ри риби́ни. А їсть, як горо́бчик!",
+    "audio": "audio/voice/resident_1_fish_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "someone_eats_behind_the_wall"
+    ]
+  },
+  {
+    "id": "resident_2_wet_gun_01",
+    "speaker": "resident_2",
+    "kind": "rumour",
+    "text_uk": "Мокрий гарпунник лиш клацає. Олійник на правому березі продав кумові промаслену ганчірку.",
+    "spoken_uk": "Мо́крий гарпу́нник лиш кла́цає. Олі́йник на пра́вому бе́резі прода́в ку́мові прома́слену ганчі́рку.",
+    "audio": "audio/voice/resident_2_wet_gun_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_2_door_01",
+    "speaker": "resident_2",
+    "kind": "rumour",
+    "text_uk": "Двері на верхній обхід відчиняють лише з того боку. Скільки я туди стукав!",
+    "spoken_uk": "Две́рі на ве́рхній обхі́д відчиня́ють лише́ з то́го бо́ку. Скі́льки я туди́ сту́кав!",
+    "audio": "audio/voice/resident_2_door_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_2_bed_01",
+    "speaker": "resident_2",
+    "kind": "rumour",
+    "text_uk": "Човен на дні лежить. Зате каналом пішки можна, аби не в ями.",
+    "spoken_uk": "Чо́вен на дні лежи́ть. Зате́ кана́лом пі́шки мо́жна, аби́ не в я́ми.",
+    "audio": "audio/voice/resident_2_bed_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "resident_2_gate_01",
+    "speaker": "resident_2",
+    "kind": "rumour",
+    "text_uk": "Місток закрило. Хто лишився в тунелі, там і чекатиме, доки спаде.",
+    "spoken_uk": "Місто́к закри́ло. Хто лиши́вся в туне́лі, там і чека́тиме, до́ки спаде́.",
+    "audio": "audio/voice/resident_2_gate_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "resident_2_bricks_01",
+    "speaker": "resident_2",
+    "kind": "rumour",
+    "text_uk": "Цеглу носили вночі, без ліхтарів. Добре діло вдень роблять.",
+    "spoken_uk": "Це́глу носи́ли вночі́, без ліхтарі́в. До́бре ді́ло вдень ро́блять.",
+    "audio": "audio/voice/resident_2_bricks_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "brickwork_is_fresh"
+    ]
+  },
+  {
+    "id": "resident_3_whiskers_01",
+    "speaker": "resident_3",
+    "kind": "rumour",
+    "text_uk": "Мацаки сліпі, та у воді кожен крок чують. Лиш під дзвін глухнуть.",
+    "spoken_uk": "Мацаки́ сліпі́, та у воді́ ко́жен крок чу́ють. Лиш під дзвін глу́хнуть.",
+    "audio": "audio/voice/resident_3_whiskers_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_3_knees_01",
+    "speaker": "resident_3",
+    "kind": "rumour",
+    "text_uk": "Коліна крутить… То на велику воду, кажу вам.",
+    "spoken_uk": "Колі́на кру́тить… То на вели́ку во́ду, кажу́ вам.",
+    "audio": "audio/voice/resident_3_knees_01.ogg",
+    "stage": 2,
+    "water": "working",
+    "requires": []
+  },
+  {
+    "id": "resident_3_pits_01",
+    "speaker": "resident_3",
+    "kind": "rumour",
+    "text_uk": "Вода пішла, а ями повні. Отам вони й сидять, вусаті.",
+    "spoken_uk": "Вода́ пішла́, а я́ми по́вні. Ота́м вони́ й сидя́ть, вуса́ті.",
+    "audio": "audio/voice/resident_3_pits_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "resident_3_bell_01",
+    "speaker": "resident_3",
+    "kind": "rumour",
+    "text_uk": "Кажуть, дзвін сам б’є. Сорок років тут живу — сам він ніколи не бив.",
+    "spoken_uk": "Ка́жуть, дзвін сам б’є. Со́рок ро́ків тут живу́ — сам він ніко́ли не бив.",
+    "audio": "audio/voice/resident_3_bell_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "bell_rings_by_itself"
+    ]
+  },
+  {
+    "id": "resident_3_gates_01",
+    "speaker": "resident_3",
+    "kind": "rumour",
+    "text_uk": "Остапа нема, а засуви в шлюзі часом скриплять. Іржа, мабуть…",
+    "spoken_uk": "Оста́па нема́, а за́суви в шлю́зі ча́сом скрипля́ть. Іржа́, ма́буть…",
+    "audio": "audio/voice/resident_3_gates_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "keeper_taken_by_water"
+    ]
+  },
+  {
+    "id": "resident_4_bell_01",
+    "speaker": "resident_4",
+    "kind": "rumour",
+    "text_uk": "Чули? Уночі дзвін бив тричі, а біля нього — ні душі!",
+    "spoken_uk": "Чу́ли? Уночі́ дзвін бив три́чі, а бі́ля ньо́го — ні душі́!",
+    "audio": "audio/voice/resident_4_bell_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "resident_4_wheel_01",
+    "speaker": "resident_4",
+    "kind": "rumour",
+    "text_uk": "Темно, хоч око виколи… Колесо ледь крутиться, от і лампи сліпнуть.",
+    "spoken_uk": "Те́мно, хоч о́ко ви́коли… Ко́лесо ледь кру́титься, от і ла́мпи слі́пнуть.",
+    "audio": "audio/voice/resident_4_wheel_01.ogg",
+    "stage": 3,
+    "water": "drought",
+    "requires": []
+  },
+  {
+    "id": "resident_4_lamps_01",
+    "speaker": "resident_4",
+    "kind": "rumour",
+    "text_uk": "Спершу лампи горять, як на свято. А за мить — темно. Щоразу так!",
+    "spoken_uk": "Спе́ршу ла́мпи горя́ть, як на свя́то. А за мить — те́мно. Щора́зу так!",
+    "audio": "audio/voice/resident_4_lamps_01.ogg",
+    "stage": 4,
+    "water": "surge",
+    "requires": []
+  },
+  {
+    "id": "resident_4_name_01",
+    "speaker": "resident_4",
+    "kind": "rumour",
+    "text_uk": "Гнат дає сірники за одне ім’я. Щедрий… Аж страшно.",
+    "spoken_uk": "Гнат дає́ сірники́ за одне́ ім’я́. Ще́дрий… Аж стра́шно.",
+    "audio": "audio/voice/resident_4_name_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "hnat_pays_for_the_answer"
+    ]
+  },
+  {
+    "id": "resident_4_maps_01",
+    "speaker": "resident_4",
+    "kind": "rumour",
+    "text_uk": "Юрчикова мапа свіжа, аякже! Доки вода не зміниться.",
+    "spoken_uk": "Ю́рчикова ма́па сві́жа, ая́кже! До́ки вода́ не змі́ниться.",
+    "audio": "audio/voice/resident_4_maps_01.ogg",
+    "stage": 2,
+    "water": "any",
+    "requires": [
+      "maps_get_old"
+    ]
+  }
+]

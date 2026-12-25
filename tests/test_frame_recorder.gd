@@ -322,18 +322,18 @@ func test_a_crowd_that_runs_every_frame_is_not_other_logic() -> void:
 	assert_almost_eq(samples.other_logic(TICKS_PER_SECOND)["average"], 0.3, 0.0001)
 
 
-## The crowd runs in every frame and the enemies in the ticks, here in every second frame.
-func test_the_enemies_count_with_the_crowd() -> void:
+## The crowd runs in every frame and the others in the ticks, here in every second frame.
+func test_the_enemies_and_the_characters_count_with_the_crowd() -> void:
 	var samples: FrameSamples = FrameSamples.new()
 	for index: int in 40:
 		var crowd: int = 1000 + index % 2 * 10
 		var ticks: int = index % 2
 		_add_frames(samples, 1, {
-			"ticks": ticks, "process_usec": crowd + 200, "tick_scripts_usec": ticks * 500,
+			"ticks": ticks, "process_usec": crowd + 200, "tick_scripts_usec": ticks * 750,
 			"crowd_after_process_usec": crowd, "crowd_after_ticks_usec": crowd,
-			"enemies_usec": ticks * 400,
+			"enemies_usec": ticks * 400, "characters_usec": ticks * 250,
 		})
-	assert_almost_eq(samples.crowd(TICKS_PER_SECOND)["average"], 1.405, 0.0001)
+	assert_almost_eq(samples.crowd(TICKS_PER_SECOND)["average"], 1.655, 0.0001)
 	assert_almost_eq(samples.other_logic(TICKS_PER_SECOND)["average"], 0.3, 0.0001)
 
 
@@ -346,11 +346,12 @@ func test_a_crowd_that_runs_in_physics_ticks_is_not_other_logic() -> void:
 		if ticks > 0:
 			crowd = 2000 + index
 		_add_frames(samples, 1, {
-			"ticks": ticks, "process_usec": 200, "tick_scripts_usec": (crowd + 100) * ticks,
+			"ticks": ticks, "process_usec": 200, "tick_scripts_usec": (crowd + 300 + 100) * ticks,
 			"crowd_after_process_usec": before, "crowd_after_ticks_usec": crowd,
+			"characters_usec": 300 * ticks,
 		})
 	assert_true(samples.crowd_runs_in_ticks())
-	assert_almost_eq(samples.crowd(TICKS_PER_SECOND)["average"], 2.018, 0.0001)
+	assert_almost_eq(samples.crowd(TICKS_PER_SECOND)["average"], 2.318, 0.0001)
 	assert_almost_eq(samples.other_logic(TICKS_PER_SECOND)["average"], 0.3, 0.0001)
 
 
@@ -430,6 +431,11 @@ func test_each_limit_is_applied_to_its_own_part() -> void:
 	runs.window.samples.process_usec.fill(2501 + 100)
 	runs.window.samples.crowd_after_process_usec.fill(2501)
 	runs.window.samples.crowd_after_ticks_usec.fill(2501)
+	_assert_only_miss(runs, "crowd")
+	# The crowd takes 1 ms, and there is one tick per frame.
+	runs = _good_runs()
+	runs.window.samples.tick_scripts_usec.fill(1501 + 100)
+	runs.window.samples.characters_usec.fill(1501)
 	_assert_only_miss(runs, "crowd")
 	runs = _good_runs()
 	runs.window.peak_resident_mb = 2049.0
@@ -923,6 +929,31 @@ func test_does_nothing_without_arguments() -> void:
 	assert_false(recorder.is_processing() or recorder.is_physics_processing())
 	assert_eq(get_window().content_scale_size, size)
 	assert_signal_not_emitted(WaterSystem, "water_state_changed")
+
+
+## The monitors hold the time of the last tick, and a frame can have several ticks or none.
+func test_the_times_of_enemies_and_characters_are_added_up_over_the_ticks_of_a_frame() -> void:
+	var times: Dictionary[StringName, int] = {&"poltva/enemies_usec": 400, &"poltva/characters_usec": 250}
+	for monitor: StringName in times:
+		Performance.add_custom_monitor(monitor, func() -> int: return times[monitor])
+	var both: PackedInt32Array = _record_two_ticks()
+	Performance.remove_custom_monitor(&"poltva/characters_usec")
+	var enemies_alone: PackedInt32Array = _record_two_ticks()
+	Performance.remove_custom_monitor(&"poltva/enemies_usec")
+	assert_eq(both, PackedInt32Array([800, 500]))
+	assert_eq(enemies_alone, PackedInt32Array([800, 0]), "a level without characters")
+	assert_eq(_record_two_ticks(), PackedInt32Array([0, 0]))
+
+
+## What a frame with two ticks costs the enemies and the characters, with the monitors as they are.
+func _record_two_ticks() -> PackedInt32Array:
+	var recorder: FrameRecorder = autofree(RECORDER.instantiate())
+	recorder._samples = FrameSamples.new()
+	recorder._find_monitors()
+	for tick: int in 2:
+		recorder._on_tick_scripts_done(0.0)
+	recorder._store_frame(Time.get_ticks_usec())
+	return [recorder._samples.enemies_usec[0], recorder._samples.characters_usec[0]]
 
 
 func test_the_lamps_do_not_fail_while_a_surge_is_measured() -> void:

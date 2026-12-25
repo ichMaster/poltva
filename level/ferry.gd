@@ -119,7 +119,10 @@ func _place_boat() -> void:
 		_ropes[index].global_position.y = place.y
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_state_changed(_state: WaterSystem.State) -> void:
+	if not is_inside_tree():
+		return
 	if not WaterSystem.is_moving() and is_crossing():
 		# The water was put there at once, so the boat takes its last place at once too.
 		_progress = float(_berth)
@@ -128,6 +131,8 @@ func _on_water_state_changed(_state: WaterSystem.State) -> void:
 
 
 func _on_water_level_changed(_height: float) -> void:
+	if not is_inside_tree():
+		return
 	_place_boat()
 	if not WaterSystem.is_moving():
 		_update_offers()

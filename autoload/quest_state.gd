@@ -9,6 +9,8 @@ signal checkpoint_reached(stage: int)
 ## After a failure everything goes back to the last checkpoint. The water already stands there
 ## as it did then. The player goes to the place, the enemies go back to where they began.
 signal checkpoint_restored(stage: int, place: Transform3D)
+## The player has learned something. The names of the facts are in data/talks.json.
+signal fact_learned(fact: StringName)
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 
@@ -16,6 +18,8 @@ var _stage: int = 1
 var _place: Transform3D = Transform3D.IDENTITY
 var _water: WaterSystem.State = WaterSystem.State.WORKING
 var _until_ring_s: float = BALANCE.bell_interval_s
+## What the player knows. A failure does not take it away.
+var _facts: Array[StringName] = []
 ## The water is being put back after a failure, and the player is still where she failed.
 var _is_restoring: bool = false
 
@@ -36,12 +40,28 @@ func _physics_process(delta: float) -> void:
 ## The level begins: everything from before is forgotten. The player calls this.
 func start_level(place: Transform3D) -> void:
 	_until_ring_s = BALANCE.bell_interval_s
+	_facts.clear()
 	set_checkpoint(1, place)
 
 
 ## The bell rings now, in any water state. The rhythm of the drought goes on as if it had not.
 func ring_bell() -> void:
 	bell_rang.emit(BALANCE.bell_mask_s)
+
+
+## The player knows this from now on. Learning it again changes nothing.
+func learn(fact: StringName) -> void:
+	if not knows(fact):
+		_facts.append(fact)
+		fact_learned.emit(fact)
+
+
+func knows(fact: StringName) -> bool:
+	return fact in _facts
+
+
+func get_facts() -> Array[StringName]:
+	return _facts.duplicate()
 
 
 ## The stage of the last checkpoint.

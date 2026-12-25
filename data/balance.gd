@@ -17,7 +17,8 @@ extends Resource
 ## How long the boat takes from one jetty to the other.
 @export var ferry_crossing_s: float
 
-## How long a leaf in the sluice hall moves, and how long the door of the upper walkway opens.
+## How long a leaf in the sluice hall moves, and how long the door of the upper walkway
+## and the gate of the footbridge open.
 @export var gate_move_s: float
 @export var door_open_s: float
 
@@ -188,3 +189,47 @@ extends Resource
 
 @export_group("Crowd")
 @export var crowd_cycle_s: float
+## Residents walk at a speed between these two, and in an alarm at the third.
+@export var resident_slowest_m_s: float
+@export var resident_fastest_m_s: float
+@export var resident_hurry_m_s: float
+## On a ladder, and on one in an alarm.
+@export var resident_climb_m_s: float
+@export var resident_hurry_climb_m_s: float
+## On steep stairs as a share of the walking speed, and never faster than the second.
+@export var resident_stair_share: float
+@export var resident_fastest_stair_m_s: float
+## Two people who climb one behind the other keep this far apart, and in an alarm this far.
+@export var resident_climb_apart_m: float
+@export var resident_hurry_climb_apart_m: float
+## Whoever sees a weapon or hears the bell turns to it within this time.
+@export var crowd_notices_within_s: float
+## Whoever is this near to a drawn weapon falls silent, and backs away until it is this far.
+@export var hush_radius_m: float
+@export var hush_keeps_m: float
+## Everybody who can makes at least this way back.
+@export var hush_steps_back_m: float
+## So long after the weapon is gone people go back to what they did.
+@export var hush_lasts_s: float
+## So many people help somebody who falls behind in an alarm.
+@export var alarm_helpers: int
+
+@export_group("Talk")
+## A rumour is told by somebody this near to the player, and the next one comes after a pause.
+@export var rumour_radius_m: float
+@export var rumour_shortest_pause_s: float
+@export var rumour_longest_pause_s: float
+## A conversation ends when the player is farther away than this.
+@export var talk_ends_at_m: float
+## How far a conversation can be heard, and how far a rumour. The subtitles reach as far.
+@export var voice_heard_m: float
+@export var rumour_heard_m: float
+## The guard of the footbridge speaks first when she is this near. After a wrong answer he asks
+## again when her eyes have been this near to the water marks.
+@export var guard_greets_at_m: float
+@export var water_marks_seen_at_m: float
+
+@export_group("Trade")
+@export var matches_in_tube: int
+@export var map_price_matches: int
+@export var rag_price_matches: int

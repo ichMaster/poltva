@@ -5,6 +5,11 @@ extends GutTest
 const Start: GDScript = preload("res://level/start.gd")
 const GAME: String = "res://level/game.tscn"
 const PROBE: String = "res://level/probe.tscn"
+## How many of each the game holds. The tests of these scenes load them alone, so only this one
+## notices that one is not in the game.
+const PEOPLE_AND_GOODS: Dictionary[String, int] = {
+	"Character": 5, "Matches": 5, "MapOffer": 1, "RagOffer": 1, "CrowdDirector": 1, "Rumours": 1,
+}
 
 
 func after_each() -> void:
@@ -58,6 +63,8 @@ func test_the_game_holds_the_level_the_player_and_the_debug_keys() -> void:
 	assert_eq(_zone_numbers(game), [1, 2, 3, 4, 5, 6, 7])
 	assert_eq(game.find_children("*", "WorldEnvironment", true, false).size(), 1)
 	assert_not_null(game.get_node_or_null("DebugKeys") as DebugKeys)
+	for type: String in PEOPLE_AND_GOODS:
+		assert_eq(game.find_children("*", type, true, false).size(), PEOPLE_AND_GOODS[type], type)
 	var players: Array[Node] = game.find_children("*", "CharacterBody3D", true, false)
 	assert_eq(players.size(), 1)
 	var player: Player = players[0]

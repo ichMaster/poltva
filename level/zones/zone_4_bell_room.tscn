@@ -3,6 +3,61 @@
 [ext_resource type="Script" path="res://level/zones/zone.gd" id="zone"]
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
 
+[sub_resource type="StandardMaterial3D" id="clay"]
+albedo_color = Color(0.36, 0.2, 0.13, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="soup"]
+albedo_color = Color(0.5, 0.36, 0.14, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="wicker"]
+albedo_color = Color(0.42, 0.31, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.62, 0.58, 0.5, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="bowl"]
+material = SubResource("clay")
+top_radius = 0.095
+bottom_radius = 0.045
+height = 0.065
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="soup_in_bowl"]
+material = SubResource("soup")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.004
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="basket"]
+material = SubResource("wicker")
+top_radius = 0.17
+bottom_radius = 0.13
+height = 0.17
+radial_segments = 16
+rings = 1
+
+[sub_resource type="SphereMesh" id="cloth_over_basket"]
+material = SubResource("cloth")
+radius = 0.18
+height = 0.1
+radial_segments = 16
+rings = 4
+is_hemisphere = true
+
+[sub_resource type="TorusMesh" id="handle"]
+material = SubResource("wicker")
+inner_radius = 0.155
+outer_radius = 0.175
+rings = 20
+ring_segments = 6
+
 [node name="BellRoom" type="Node3D"]
 script = ExtResource("zone")
 number = 4
@@ -95,6 +150,75 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 6.42, 27.025)
 script = ExtResource("block")
 size = Vector3(0.4, 0.08, 0.55)
 kind = 5
+
+[node name="Supper" type="Node3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.275, 6.38, 27)
+
+[node name="BowlOne" type="MeshInstance3D" parent="Props/Supper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.0325, -0.42)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("bowl")
+
+[node name="Soup" type="MeshInstance3D" parent="Props/Supper/BowlOne"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("soup_in_bowl")
+
+[node name="BowlTwo" type="MeshInstance3D" parent="Props/Supper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.0325, -0.38)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("bowl")
+
+[node name="Soup" type="MeshInstance3D" parent="Props/Supper/BowlTwo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("soup_in_bowl")
+
+[node name="BowlThree" type="MeshInstance3D" parent="Props/Supper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.0325, -0.66)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("bowl")
+
+[node name="Soup" type="MeshInstance3D" parent="Props/Supper/BowlThree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("soup_in_bowl")
+
+[node name="BowlFour" type="MeshInstance3D" parent="Props/Supper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.0325, -0.62)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("bowl")
+
+[node name="Soup" type="MeshInstance3D" parent="Props/Supper/BowlFour"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("soup_in_bowl")
+
+[node name="Basket" type="MeshInstance3D" parent="Props/Supper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0.56)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("basket")
+
+[node name="Cloth" type="MeshInstance3D" parent="Props/Supper/Basket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("cloth_over_basket")
+
+[node name="Handle" type="MeshInstance3D" parent="Props/Supper/Basket"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.085, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("handle")
 
 [node name="LampRod" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 8.96, 27)

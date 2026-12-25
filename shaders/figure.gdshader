@@ -20,11 +20,17 @@ uniform float fade_end_m = 20.0;
 // rgb: the colour of this person's clothes, a: a random number for everything else.
 instance uniform vec4 person : source_color = vec4(0.3, 0.27, 0.23, 0.5);
 
+const float GLOW = 2.5;
+
 varying vec3 rest;
+// Where the vertex would be, x and y, if the head of this build were the usual one. The face is
+// drawn there, so it also fits a bent neck and the large head of a child.
+varying vec2 place;
 varying flat float seed;
 
 void vertex() {
 	rest = VERTEX;
+	place = UV;
 	seed = person.a;
 	mat4 lines = mat4(0.0);
 	for (int i = 0; i < 4; i++) {
@@ -97,12 +103,12 @@ void fragment() {
 	float vent = step(0.08, rest.z) * smoothstep(0.006, 0.002, abs(rest.x)) * smoothstep(1.40, 1.36, rest.y);
 	color *= 1.0 - seam_strength * max(front * max(seam * 0.75, button * 0.6), vent * 0.6);
 
-	if (face_strength > 0.0 && rest.y > 1.48 && rest.z < -0.06) {
-		vec2 eye = vec2(abs(rest.x) - 0.031, rest.y - 1.5975);
+	if (face_strength > 0.0 && place.y > 1.48 && rest.z < -0.06) {
+		vec2 eye = vec2(abs(place.x) - 0.031, place.y - 1.5975);
 		float lids = smoothstep(1.25, 0.85, length((eye + vec2(0.0, 0.001)) / vec2(0.0135, 0.0054)));
 		float iris = smoothstep(0.0056, 0.0040, length(eye));
 		float brow = smoothstep(1.3, 0.6, length((eye - vec2(0.002, 0.021 - abs(eye.x) * 0.25)) / vec2(0.021, 0.0048)));
-		float mouth = smoothstep(1.3, 0.5, length((rest.xy - vec2(0.0, 1.5235)) / vec2(0.024, 0.0028)));
+		float mouth = smoothstep(1.3, 0.5, length((place - vec2(0.0, 1.5235)) / vec2(0.024, 0.0028)));
 		vec3 face = mix(color, color * 0.5 + 0.10, lids);
 		face = mix(face, vec3(0.03, 0.025, 0.02), max(iris * lids, brow * 0.7));
 		face *= 1.0 - 0.65 * mouth;
@@ -112,6 +118,8 @@ void fragment() {
 	// The real distance, not the depth: Figure changes the mesh by it too.
 	float away = smoothstep(fade_start_m, fade_end_m, length(VERTEX));
 	ALBEDO = mix(color, silhouette_color, away);
+	// A flame or a disc in the light of a lamp: the less alpha, the brighter.
+	EMISSION = COLOR.rgb * (1.0 - COLOR.a) * GLOW;
 	ROUGHNESS = mix(cloth_roughness, 1.0, away);
 	SPECULAR = mix(0.35, 0.0, away);
 	vec3 gradient = folds.yzw * fold_scale + creases.yzw * crease_scale * 0.09;
