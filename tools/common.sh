@@ -6,6 +6,10 @@
 # project.godot again during an export without changing it.
 BUILT=build/Poltva.built
 
+# Without TERM the editor of Godot, which also does the import, first runs the whole profile of
+# the user's zsh. That can take minutes or hang.
+export TERM="${TERM:-dumb}"
+
 # Imports what has changed. Godot ends with 0 even if it could not import a file.
 import_project() {
 	IMPORT_LOG=$(mktemp)
@@ -20,11 +24,11 @@ import_project() {
 }
 
 # Checksums of everything that goes into the build. Godot writes the .import and .uid files
-# itself.
+# itself, except for the settings of the sounds.
 source_sums() {
-	find project.godot export_presets.cfg tools/build.sh tools/common.sh actors audio autoload \
+	find project.godot default_bus_layout.tres export_presets.cfg tools/build.sh tools/common.sh actors audio autoload \
 		data level materials models player shaders tools/probe -type f \
-		! -name '*.m' ! -name '*.import' ! -name '*.uid' -print0 |
+		! -name '*.m' \( ! -name '*.import' -o -path 'audio/*' \) ! -name '*.uid' -print0 |
 		LC_ALL=C sort -z | xargs -0 shasum
 }
 

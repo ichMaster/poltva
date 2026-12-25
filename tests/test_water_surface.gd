@@ -192,6 +192,159 @@ func test_the_whole_hall_with_its_tunnel_stubs_counts_as_the_hall() -> void:
 	assert_lt(ends.y, 30.0, "zone 1 and the footbridge lie before the gate")
 
 
+func test_no_spot_light_shows_without_a_lit_lamp() -> void:
+	_add_surface()
+	_run(STEP_S)
+	assert_false(_parameter(&"has_spot"), "no lamp at all")
+	var lamp: SpotLight3D = _add_spot()
+	var holder: Node3D = Node3D.new()
+	add_child_autofree(holder)
+	lamp.reparent(holder)
+	_run(STEP_S)
+	assert_true(_parameter(&"has_spot"), "lit")
+	lamp.visible = false
+	_run(STEP_S)
+	assert_false(_parameter(&"has_spot"), "switched off")
+	lamp.visible = true
+	_run(STEP_S)
+	assert_true(_parameter(&"has_spot"), "on again")
+	holder.visible = false
+	_run(STEP_S)
+	assert_false(_parameter(&"has_spot"), "hidden with its parent")
+	holder.visible = true
+	_run(STEP_S)
+	holder.free()
+	_run(STEP_S)
+	assert_false(_parameter(&"has_spot"), "removed")
+
+
+func test_other_lights_are_no_spot_light() -> void:
+	_add_surface()
+	var outsider: SpotLight3D = SpotLight3D.new()
+	add_child_autofree(outsider)
+	var round_light: OmniLight3D = OmniLight3D.new()
+	round_light.add_to_group(&"shadow_lights")
+	add_child_autofree(round_light)
+	_run(STEP_S)
+	assert_false(_parameter(&"has_spot"))
+
+
+func test_the_spot_light_is_the_one_that_is_lit() -> void:
+	_add_surface()
+	var dark: SpotLight3D = _add_spot()
+	dark.visible = false
+	_add_spot().position = Vector3(3, 2, 1)
+	_run(STEP_S)
+	assert_true(_parameter(&"has_spot"))
+	assert_almost_eq(_spot_place(), Vector3(3, 2, 1), Vector3.ONE * 0.0001)
+
+
+func test_the_spot_light_dims_through_its_colour_and_its_energy() -> void:
+	_add_surface()
+	var lamp: SpotLight3D = _add_spot()
+	lamp.light_energy = 4.0
+	lamp.light_color = Color(1.0, 0.5, 0.25).linear_to_srgb()
+	_run(STEP_S)
+	assert_almost_eq(_parameter(&"spot_light"), Vector3(4, 2, 1), Vector3.ONE * 0.01)
+	lamp.light_energy = 1.0
+	_run(STEP_S)
+	assert_almost_eq(_parameter(&"spot_light"), Vector3(1, 0.5, 0.25), Vector3.ONE * 0.01, "less energy")
+	lamp.light_color = Color(0.5, 0.1, 0.0).linear_to_srgb()
+	_run(STEP_S)
+	assert_almost_eq(_parameter(&"spot_light"), Vector3(0.5, 0.1, 0.0), Vector3.ONE * 0.01, "redder")
+
+
+func test_the_spot_light_is_followed_with_its_parent() -> void:
+	_add_surface()
+	var lamp: SpotLight3D = _add_spot()
+	var eyes: Node3D = Node3D.new()
+	add_child_autofree(eyes)
+	eyes.position = Vector3(1, 2, -40)
+	lamp.reparent(eyes, false)
+	lamp.position = Vector3(-0.25, 0, 0)
+	_run(STEP_S)
+	assert_almost_eq(_spot_place(), Vector3(0.75, 2, -40), Vector3.ONE * 0.0001)
+	assert_almost_eq(_spot_direction(), Vector3.FORWARD, Vector3.ONE * 0.0001)
+	eyes.rotation_degrees.y = 90.0
+	eyes.scale = Vector3.ONE * 2.0
+	_run(STEP_S)
+	assert_almost_eq(_spot_place(), Vector3(1, 2, -39.5), Vector3.ONE * 0.0001, "it turns with the eyes")
+	assert_almost_eq(_spot_direction(), Vector3.LEFT, Vector3.ONE * 0.0001, "and stays of length 1")
+	eyes.rotation_degrees = Vector3(-90, 0, 0)
+	_run(STEP_S)
+	assert_almost_eq(_spot_direction(), Vector3.DOWN, Vector3.ONE * 0.0001)
+
+
+func test_the_cone_and_the_fading_come_from_the_spot_light() -> void:
+	_add_surface()
+	var lamp: SpotLight3D = _add_spot()
+	lamp.spot_range = 20.0
+	lamp.spot_angle = 60.0
+	lamp.spot_attenuation = 0.5
+	lamp.spot_angle_attenuation = 4.0
+	lamp.light_specular = 0.3
+	_run(STEP_S)
+	assert_almost_eq((_parameter(&"spot_place") as Vector4).w, 0.05, 0.0001, "1 / range")
+	assert_almost_eq((_parameter(&"spot_direction") as Vector4).w, 2.0, 0.0001, "1 / (1 - cosine)")
+	assert_almost_eq(_parameter(&"spot_fading"), Vector2(0.5, 0.25), Vector2.ONE * 0.0001, "the engine inverts the second")
+	assert_almost_eq(_parameter(&"spot_specular"), 0.3, 0.0001)
+
+
+## The player's camera moves in _process as well, and the player comes later in the tree.
+func test_the_spot_light_does_not_lag_behind_what_moves_it() -> void:
+	_add_surface()
+	_surface.set_process(true)
+	var lamp: SpotLight3D = _add_spot()
+	var mover: Mover = Mover.new()
+	add_child_autofree(mover)
+	lamp.reparent(mover)
+	for frame: int in 3:
+		await get_tree().process_frame
+	assert_gt(mover.position.x, 1.0, "it moves")
+	assert_almost_eq(_spot_place().x, mover.position.x, 0.0001)
+
+
+func test_the_spot_light_changes_nothing_about_the_other_lamps() -> void:
+	_add_surface()
+	_add_camera(Vector3(0, 1, -40))
+	_add_lamp(Vector3(1, 5, 2), 2.0)
+	_add_zone_lamp(_add_zone(), Vector3(0, 2, -50), 0.5)
+	_run(STEP_S)
+	var before: Array = _lamp_parameters()
+	var lamp: SpotLight3D = _add_spot()
+	_run(STEP_S)
+	assert_true(_parameter(&"has_spot"))
+	assert_eq(_lamp_parameters(), before)
+	lamp.visible = false
+	_run(STEP_S)
+	assert_eq(_lamp_parameters(), before)
+
+
+func test_the_lamp_of_the_player_is_such_a_spot_light() -> void:
+	var player: Node = (load("res://player/player.tscn") as PackedScene).instantiate()
+	var found: Array[Node] = player.find_children("*", "SpotLight3D", true, false).filter(
+		func(light: Node) -> bool: return light.is_in_group(&"shadow_lights")
+	)
+	assert_eq(found.size(), 1)
+	player.free()
+
+
+## A material keeps a value under any name, so a wrong name would go unnoticed.
+func test_the_shader_has_every_parameter_of_the_spot_light() -> void:
+	_add_surface()
+	var code: String = (_surface.material_override as ShaderMaterial).shader.code
+	for uniform: String in [
+		"bool has_spot", "vec3 spot_light", "vec4 spot_place", "vec4 spot_direction",
+		"vec2 spot_fading", "float spot_specular",
+	]:
+		assert_string_contains(code, "uniform %s = " % uniform)
+
+
+class Mover extends Node3D:
+	func _process(_delta: float) -> void:
+		position.x += 1.0
+
+
 func _add_surface() -> void:
 	_surface = SCENE.instantiate()
 	add_child_autofree(_surface)
@@ -203,6 +356,13 @@ func _add_lamp(place: Vector3, energy: float) -> OmniLight3D:
 	lamp.light_energy = energy
 	lamp.position = place
 	lamp.add_to_group(&"station_lamps")
+	add_child_autofree(lamp)
+	return lamp
+
+
+func _add_spot() -> SpotLight3D:
+	var lamp: SpotLight3D = SpotLight3D.new()
+	lamp.add_to_group(&"shadow_lights")
 	add_child_autofree(lamp)
 	return lamp
 
@@ -256,6 +416,20 @@ func _lamp(index: int) -> Vector4:
 
 func _zone_lamp(index: int) -> Vector4:
 	return _lamp(_constant("MAX_LAMPS") + index)
+
+
+func _lamp_parameters() -> Array:
+	return [&"lamps", &"lamp_count", &"lamp_color", &"zone_lamp_count", &"zone_lamp_color"].map(_parameter)
+
+
+func _spot_place() -> Vector3:
+	var place: Vector4 = _parameter(&"spot_place")
+	return Vector3(place.x, place.y, place.z)
+
+
+func _spot_direction() -> Vector3:
+	var direction: Vector4 = _parameter(&"spot_direction")
+	return Vector3(direction.x, direction.y, direction.z)
 
 
 func _constant(constant: String) -> int:

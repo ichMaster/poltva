@@ -77,6 +77,17 @@ func get_place(index: int) -> Vector3:
 	return _vertices[_pieces[index].polygons[0][0]]
 
 
+## The middle of every polygon of a piece.
+func get_middles(index: int) -> PackedVector3Array:
+	var middles: PackedVector3Array = []
+	for polygon: PackedInt32Array in _pieces[index].polygons:
+		var middle: Vector3 = Vector3.ZERO
+		for corner: int in polygon:
+			middle += _vertices[corner] / polygon.size()
+		middles.append(middle)
+	return middles
+
+
 ## One mesh of the pieces that are wanted, with the settings of `like`.
 func join(wanted: Array[bool], like: NavigationMesh) -> NavigationMesh:
 	var chosen: Array[Piece] = []

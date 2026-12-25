@@ -6,6 +6,8 @@ extends RefCounted
 ## Bodies of this group take no part, for example the boat.
 const LEFT_OUT_GROUP: StringName = &"not_in_navigation"
 const GROUND_LAYERS: int = 1 | 2
+## The zones that feelers live in.
+const FEELER_ZONES: Array[int] = [5, 6]
 const _PARSED_GROUP: StringName = &"navigation_source_now"
 
 var level: Node3D
@@ -17,6 +19,8 @@ var left_out: Array[RID] = []
 var links: Array[RouteLink] = []
 ## Places where somebody can be: the markers of the zones.
 var places: PackedVector3Array = []
+## The outlines of the zones that feelers live in. Behind them a feeler does not swim.
+var feeler_zones: Array[AABB] = []
 
 
 ## Reads the level in the state that the water is in now.
@@ -32,6 +36,8 @@ static func read(from_level: Node3D) -> NavigationSource:
 		if from_level.is_ancestor_of(node):
 			for marker: Node in node.get_node("Markers").get_children():
 				source.places.append((marker as Marker3D).global_position)
+			if (node as Zone).number in FEELER_ZONES:
+				source.feeler_zones.append((node as Zone).get_floor_bounds())
 	return source
 
 
@@ -55,6 +61,8 @@ func get_hash(settings: String) -> String:
 		])
 	for place: Vector3 in places:
 		lines.append("place %s" % _millimetres([place]))
+	for zone: AABB in feeler_zones:
+		lines.append("feelers %s" % _millimetres([zone.position, zone.end]))
 	# The order of the nodes does not matter.
 	lines.sort()
 	var context: HashingContext = HashingContext.new()

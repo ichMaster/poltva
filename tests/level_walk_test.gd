@@ -38,8 +38,16 @@ var walker: ScriptedWalker
 
 func before_each() -> void:
 	level = add_child_autofree(LEVEL.instantiate())
+	if not has_enemies():
+		for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+			enemy.free()
 	player = add_child_autofree(PLAYER.instantiate())
 	walker = add_child_autofree(ScriptedWalker.new(player))
+
+
+## Tests about the ways through the level run without enemies, whose blows would end a walk.
+func has_enemies() -> bool:
+	return false
 
 
 func after_each() -> void:

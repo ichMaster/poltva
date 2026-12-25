@@ -26,6 +26,8 @@ extends Node
 
 const RENDER_SIZE: Vector2i = Vector2i(1920, 1080)
 const CROWD_MONITOR: StringName = &"poltva/crowd_usec"
+const ENEMIES_MONITOR: StringName = &"poltva/enemies_usec"
+const PLAYER_LAMP: PackedScene = preload("res://player/player_lamp.tscn")
 const LIGHT_GRID_GROUP: StringName = &"light_grid"
 const HOLD_BRIGHT: StringName = &"hold_bright_phase"
 ## Left out after each move of the camera, but its longest frame is reported.
@@ -77,6 +79,7 @@ var _tweens: Array[Tween] = []
 var _measuring: bool = false
 var _recording: bool = false
 var _has_crowd_monitor: bool = false
+var _has_enemies_monitor: bool = false
 var _grew: bool = false
 
 # The frame that is being recorded.
@@ -98,6 +101,7 @@ var _navigation_usec: int = 0
 var _draw_usec: int = 0
 var _recorder_usec: int = 0
 var _crowd_after_process_usec: int = -1
+var _enemies_usec: int = 0
 var _draw_calls: int = 0
 var _primitives: int = 0
 var _render_cpu_ms: float = 0.0
@@ -237,11 +241,23 @@ func _set_up_view() -> void:
 		window.scaling_3d_scale = 1.0
 	if _run.options.empty:
 		get_viewport().get_camera_3d().cull_mask = 0
+	if _run.options.lamp:
+		_add_lamp()
 	Engine.max_fps = 0
 	OS.low_processor_usage_mode = false
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if _run.options.vsync else DisplayServer.VSYNC_DISABLED
 	)
+
+
+## The light of the player's lamp at the camera, without the player and without its charge.
+func _add_lamp() -> void:
+	var lamp: Node = PLAYER_LAMP.instantiate()
+	var light: SpotLight3D = lamp.get_node("Light")
+	light.owner = null
+	light.reparent(get_viewport().get_camera_3d(), false)
+	light.show()
+	lamp.free()
 
 
 func _hide_interface() -> void:
@@ -269,6 +285,7 @@ func _begin() -> void:
 	_viewport_rid = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_viewport_rid, true)
 	_has_crowd_monitor = Performance.has_custom_monitor(CROWD_MONITOR)
+	_has_enemies_monitor = Performance.has_custom_monitor(ENEMIES_MONITOR)
 	_samples = _run.samples
 	var recorded_s: float = 0.0
 	for phase: Phase in _phases:
@@ -305,6 +322,8 @@ func _on_physics_frame() -> void:
 func _on_tick_scripts_done(_progress: float) -> void:
 	_tick_scripts_end_usec = Time.get_ticks_usec()
 	_tick_scripts_usec += _tick_scripts_end_usec - _tick_start_usec
+	if _has_enemies_monitor:
+		_enemies_usec += int(Performance.get_custom_monitor(ENEMIES_MONITOR))
 
 
 func _close_tick(now: int) -> void:
@@ -321,6 +340,7 @@ func _on_process_frame() -> void:
 	_frame_start_usec = now
 	_frame_start_unix_s = Time.get_unix_time_from_system()
 	_ticks = 0
+	_enemies_usec = 0
 	_tick_scripts_usec = 0
 	_tick_servers_usec = 0
 	_drawn = false
@@ -387,6 +407,7 @@ func _store_frame(now: int) -> void:
 	_samples.recorder_usec[row] = _recorder_usec
 	_samples.crowd_after_process_usec[row] = _crowd_after_process_usec
 	_samples.crowd_after_ticks_usec[row] = _read_crowd()
+	_samples.enemies_usec[row] = _enemies_usec
 	_samples.draw_calls[row] = _draw_calls
 	_samples.primitives[row] = _primitives
 	_samples.render_cpu_ms[row] = _render_cpu_ms

@@ -137,7 +137,7 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 
 ### Weapons
 
-- **Pneumatic harpoon gun.** Holds one shot and takes 3 seconds to reload. 8 harpoons can be found on the level.
+- **Pneumatic harpoon gun.** Holds one shot and takes 3 seconds to reload. 8 harpoons can be found on the level. Myroslava has the gun with one harpoon from the start, and a harpoon that has been shot is gone *(proposed)*.
 - **Adjustable wrench.** Serves for close combat and opens the gates.
 
 ### Enemies
@@ -151,12 +151,16 @@ Feelers never leave the water. In the drought they keep to the deep pools left i
 
 A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
+One feeler lives in each of the two pools of zone 5 and two in the pool of zone 6. One guard walks between the sluice end of zone 5 and the bed of zone 6, one along the dry way to the gates, one on the platform. When the water rises, the two from the bed climb to the platform. Guards hunt the player in zones 5 and 6 only and do not follow over rungs *(proposed)*.
+
 Each enemy moves through four behaviour states:
 
 1. **Idle.** Walks its route.
 2. **Search.** Goes to the last known position and searches for 12 seconds.
 3. **Attack.** Pursues the player until it loses them for 5 seconds.
 4. **Retreat.** A guard falls back once wounded, and a feeler swims away from the bell.
+
+Between the first notice and an attack at least one second passes, and a raised arm or raised whiskers announce each blow. A blow also begins when the player will be within reach by the time it falls, so running past an attacking enemy costs a hit, and stopping or stepping back in time does not *(proposed)*. The player cannot walk through an enemy, but can squeeze past it along a wall *(proposed)*. Whoever stands more than 0.4 metres above the water is out of reach of a feeler *(proposed)*. A wounded feeler stays away for 5 seconds *(proposed)*. Guards see but do not hear *(proposed)*.
 
 ### Combat rules
 
@@ -165,7 +169,7 @@ Each enemy moves through four behaviour states:
 
 ### Failure
 
-The player survives three hits or 20 seconds under water, then returns to the last checkpoint. Reaching a checkpoint or returning to one restores all hits; there is no other healing.
+The player survives three hits or 20 seconds under water, then returns to the last checkpoint. Reaching a new checkpoint and returning to the last one after a failure restore all hits; there is no other healing.
 
 ### Trade
 
@@ -221,25 +225,80 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `crouch_tap_s` | 0.3 *(proposed)* | The longest press of the crouch key that keeps her crouched |
 | `reach_m` | 2 *(proposed)* | How far away a thing can be used |
 | `lamp_charge_s` | 240 | Full lamp charge |
-| `crank_recharge_rate` | TBD | Seconds of light gained per second of cranking |
+| `crank_recharge_rate` | 8 *(proposed)* | Seconds of light gained per second of cranking |
+| `crank_noises_per_s` | 2 *(proposed)* | How often cranking can be heard, times per second |
+| `lamp_start_charge_s` | 45 *(proposed)* | Charge at the start of the level, so that it runs low in the tunnel |
+| `lamp_dims_below_s` | 40 *(proposed)* | Charge below which the light gets weaker and flickers |
 | `surge_bright_s` | 8 | How long the station lamps burn bright once the water stands at the surge level |
 | `surge_failing_s` | 7 | The time over which they then go out, one after another |
 | `crank_noise_radius_m` | 8 | How far cranking is heard |
 | `step_noise_radius_m` | 4 | How far a footstep is heard |
 | `run_noise_radius_m` | 10 | How far running is heard |
 | `wade_noise_radius_m` | 14 | How far moving through water is heard |
+| `crouch_noise_radius_m` | 1.5 *(proposed)* | How far a footstep is heard when she walks crouched |
+| `shot_noise_radius_m` | 10 *(proposed)* | How far a shot is heard |
+| `step_length_m` | 0.75 *(proposed)* | Way between two footsteps, walking |
+| `run_step_length_m` | 1.2 *(proposed)* | The same, running |
+| `rung_step_length_m` | 0.5 *(proposed)* | The same on rungs |
+| `loud_drop_m` | 0.5 *(proposed)* | A fall from this height on is as loud as running |
 | `bell_mask_s` | 6 | How long the bell drowns out all other sound |
-| `bell_interval_s` | 90 *(proposed)* | Time between Ostap's rings in stages 3 and 4 |
+| `bell_interval_s` | 45 *(proposed)* | Time between Ostap's rings in stages 3 and 4 |
 | `damp_misfire_chance` | 0.25 | Misfire chance of a wet harpoon gun |
 | `harpoon_capacity` | 1 | Shots per load |
 | `harpoon_reload_s` | 3 | Reload time |
+| `stove_relight_s` | 20 *(proposed)* | How long after a flood a stove is lit again |
+| `harpoon_start_count` | 1 *(proposed)* | Harpoons she has at the start, one of them in the gun |
+| `harpoon_speed_m_s` | 40 *(proposed)* | Speed of a harpoon |
+| `harpoon_range_m` | 25 *(proposed)* | How far a harpoon flies |
+| `harpoon_water_drag` | 10 *(proposed)* | How strongly water slows a harpoon; with 10 it flies about 4 metres in it |
+| `harpoon_stops_at_m_s` | 2 *(proposed)* | Speed at which water has stopped it |
+| `misfire_pause_s` | 0.5 *(proposed)* | Time after a misfire before the next try |
+| `gun_draw_s` | 0.35 *(proposed)* | Time to take out the gun |
+| `gun_return_s` | 0.3 *(proposed)* | Time after swimming or climbing before the gun is back in her hands |
+| `wrench_reach_m` | 1.7 *(proposed)* | How far a blow with the wrench reaches |
+| `wrench_side_m` | 0.25 *(proposed)* | How far beside the middle of the view it still strikes somebody |
+| `wrench_swing_s` | 0.8 *(proposed)* | How long a blow with the wrench takes |
+| `wrench_windup_s` | 0.27 *(proposed)* | Time from the beginning of the blow until it falls |
 | `player_max_hits` | 3 | The hit that sends the player back to the checkpoint |
 | `guard_hits_to_retreat` | 1 | Hits after which a guard retreats |
 | `feeler_hits_to_die` | 2 | Hits that kill a feeler |
 | `air_s` | 20 | Time the player survives under water |
+| `hit_pause_s` | 1 *(proposed)* | Time after a hit in which another one does not count |
+| `air_recovery_s` | 3 *(proposed)* | Time above water after which her air is full again |
 | `enemy_sense_hz` | 10 | Sense checks per second |
 | `enemy_search_s` | 12 | Search duration |
 | `enemy_lose_s` | 5 | Time out of contact before an attack ends |
+| `enemy_search_around_m` | 2 *(proposed)* | How far around the last known place an enemy searches |
+| `enemy_look_min_s` | 0.5 *(proposed)* | Shortest stop at a place while searching |
+| `enemy_look_max_s` | 1.5 *(proposed)* | Longest stop at a place while searching |
+| `enemy_notice_s` | 1 *(proposed)* | Time after the first notice before an enemy can attack |
+| `enemy_windup_s` | 0.7 *(proposed)* | Time from the raised arm to the blow |
+| `enemy_recover_s` | 1.5 *(proposed)* | Time an enemy stands after a blow |
+| `guard_walk_m_s` | 1.2 *(proposed)* | Speed of a guard on the route |
+| `guard_search_m_s` | 1.8 *(proposed)* | The same, searching |
+| `guard_run_m_s` | 3.4 *(proposed)* | The same, attacking and retreating |
+| `guard_reach_m` | 1.4 *(proposed)* | How far the blow of a guard reaches |
+| `guard_reach_up_m` | 1.2 *(proposed)* | How far above or below him it still reaches |
+| `guard_spare_reach_m` | 0.1 *(proposed)* | How much nearer than that he begins the blow |
+| `guard_view_deg` | 120 *(proposed)* | Width of the view of a guard, degrees |
+| `guard_view_up_down_deg` | 60 *(proposed)* | How far up and down he sees, degrees |
+| `guard_sees_lamp_m` | 18 *(proposed)* | How far a guard sees the player with her lamp on |
+| `guard_sees_walking_m` | 9 *(proposed)* | The same without the lamp, while she walks or runs |
+| `guard_sees_crouching_m` | 5 *(proposed)* | The same, while she moves crouched |
+| `guard_sees_still_m` | 2.5 *(proposed)* | The same, while she keeps still |
+| `guard_still_m_s` | 0.2 *(proposed)* | Below this speed the player keeps still |
+| `guard_look_deg` | 100 *(proposed)* | How far he turns his head to both sides while searching and attacking, degrees |
+| `guard_look_s` | 2.8 *(proposed)* | Time for one turn of the head to and fro |
+| `guard_turn_deg_s` | 70 *(proposed)* | How fast he turns round where he can go no farther, degrees per second |
+| `guard_apart_m` | 0.65 *(proposed)* | Distance that a guard keeps from her and from another hunting guard |
+| `feeler_swim_m_s` | 0.7 *(proposed)* | Speed of a feeler on its route |
+| `feeler_search_m_s` | 1.6 *(proposed)* | The same, searching |
+| `feeler_chase_m_s` | 2.8 *(proposed)* | The same, attacking and retreating |
+| `feeler_reach_m` | 1.4 *(proposed)* | How far a feeler strikes out of the water |
+| `feeler_reach_up_m` | 0.4 *(proposed)* | Whoever stands higher above the water is out of its reach |
+| `feeler_depth_m` | 0.6 *(proposed)* | The least depth of water in which a feeler swims |
+| `feeler_flee_s` | 5 *(proposed)* | Time a wounded feeler stays away |
+| `feeler_apart_m` | 1.2 *(proposed)* | Distance that two hunting feelers keep |
 | `crowd_cycle_s` | 480 | Length of the residents' daily cycle |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres` *(proposed)*.
@@ -247,7 +306,6 @@ The number of harpoons, feelers and guards is set by placing them in the level s
 ## Open questions
 
 1. How many matches the level holds, and what the two goods cost.
-2. How fast the crank recharges the lamp.
-3. Whether the guard on the footbridge belongs to the Masons.
-4. How Ostap is cut off. The text of [The choice](#the-choice) says that closing the gates floods the channel, cuts him off and covers the bell cable, and that he can leave if the gates stay open. In the grey box the cable hangs over the dry platform, and an open gate, the full surge, floods his bank by 2.2 metres. To settle before Phase 4: change the text, or give him a dry way across.
-5. How the player gets back to the gates after leaving the sluice hall through zone 5 without a drought. Zone 5 is closed then, and the door of the upper walkway does not open from the hall. Whoever opened that door before can always return. To settle before Phase 4.
+2. Whether the guard on the footbridge belongs to the Masons.
+3. How Ostap is cut off. The text of [The choice](#the-choice) says that closing the gates floods the channel, cuts him off and covers the bell cable, and that he can leave if the gates stay open. In the grey box the cable hangs over the dry platform, and an open gate, the full surge, floods his bank by 2.2 metres. To settle before Phase 4: change the text, or give him a dry way across.
+4. How the player gets back to the gates after leaving the sluice hall through zone 5 without a drought. Zone 5 is closed then, and the door of the upper walkway does not open from the hall. Whoever opened that door before can always return. To settle before Phase 4.

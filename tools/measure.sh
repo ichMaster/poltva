@@ -1,7 +1,7 @@
 #!/bin/sh
 # Measures the release build build/Poltva.app against the limits of phase 0.
 #   tools/measure.sh [--seconds N] [--viewpoint 1-5|tour] [--water drought|working|surge]
-#                    [--warmup N] [--out file] [--first-start]
+#                    [--warmup N] [--out file] [--first-start] [--lamp]
 #       Runs the app twice, each time for the full time and through the same viewpoints:
 #       1. In a window with vertical sync, as the player sees the game: how long the pictures
 #          stay on the screen, crowd, physics, other logic, memory and loading. At each
@@ -28,6 +28,8 @@
 #       With --first-start it removes the shader caches of the app before run 1, so that the
 #       loading time is the one of a Mac that has never run this build. The report says next
 #       to the loading time whether it was measured like this.
+#       With --lamp the camera carries the lit lamp of the player, which takes the place of one
+#       shadow of the station. This does not count for the criteria either.
 #   tools/measure.sh --frames [--no-vsync] [--empty] [--seconds N] [--viewpoint ...] [--water ...]
 #       Only run 1, for a closer look. It never counts for the criteria, so the exit code is 1.
 #       With --empty the camera draws nothing. With --no-vsync the app does not wait for the
@@ -64,9 +66,15 @@ FIRST_START=
 FRAMES=
 NO_VSYNC=
 EMPTY=
+LAMP=
 while [ $# -gt 0 ]; do
 	if [ "$1" = --debug ]; then
 		DEBUG=1
+		shift
+		continue
+	fi
+	if [ "$1" = --lamp ]; then
+		LAMP=1
 		shift
 		continue
 	fi
@@ -196,6 +204,7 @@ run_app() {
 		"--measure-warmup=$WARMUP" "--measure-viewpoint=$VIEWPOINT" \
 		"--measure-memory=$MEMORY" "--measure-revision=$REVISION" "$@"
 	[ -z "$WATER" ] || set -- "$@" "--measure-water=$WATER"
+	[ -z "$LAMP" ] || set -- "$@" --measure-lamp=1
 	[ -z "$INSERT" ] || set -- "$@" "--measure-gpu-log=$GPU_LOG"
 	[ -z "$SHOWN_LOG" ] || set -- "$@" "--measure-shown-log=$SHOWN_LOG"
 	[ -z "$OLD" ] || set -- "$@" "--measure-invalid=$OLD"

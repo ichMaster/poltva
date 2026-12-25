@@ -24,6 +24,16 @@ const SHORE_SPACING_M: float = 2.0
 ## The width that has to be free along such a link.
 const SHORE_WIDTH_M: float = 0.4
 
+## The body of a feeler, and the space that is kept free above its mesh. Where the mesh is not
+## level, the engine lays it up to half of this higher or lower than wanted.
+const FEELER_RADIUS_M: float = 0.3
+const FEELER_AIR_M: float = 0.1
+## How far below the surface a ceiling may force a feeler. It goes under one only where a person
+## could stand below, so not into a hole that one crawls through.
+const FEELER_DIVE_M: float = 1.0
+## How steeply its mesh comes up again beside the ceiling: metres up per metre along x or z.
+const FEELER_RISE: float = 0.5
+
 ## How far the ends of a RouteLink and the markers of the zones may lie from the mesh.
 const END_REACH_M: float = 0.6
 const END_REACH_UP_M: float = 0.4
@@ -77,10 +87,11 @@ func bake(state: WaterSystem.State) -> NavigationData:
 	_leave_out_unreachable(data, links, walk, swim)
 	walk.release()
 	swim.release()
+	data.deep = _leave_out_unmet(_bake_deep(bounds), data, bounds.position.y)
 
-	report.insert(0, "%s: %d polygons to walk, %d to swim, %d links, %.1f s" % [
+	report.insert(0, "%s: %d polygons to walk, %d to swim, %d for feelers, %d links, %.1f s" % [
 		String(WaterSystem.State.keys()[state]).to_lower(), data.walk.get_polygon_count(),
-		data.swim.get_polygon_count(), data.link_from.size(),
+		data.swim.get_polygon_count(), data.deep.get_polygon_count(), data.link_from.size(),
 		(Time.get_ticks_msec() - started) / 1000.0,
 	])
 	return data
@@ -89,10 +100,11 @@ func bake(state: WaterSystem.State) -> NavigationData:
 ## Everything besides the level that the result depends on.
 static func get_settings() -> String:
 	return str([
-		"version 1", CELL_M, BAKED_CELL_HEIGHT_M, BALANCE.body_radius_m, BALANCE.steepest_slope_deg, SWIM_AIR_M,
+		"version 2", CELL_M, BAKED_CELL_HEIGHT_M, BALANCE.body_radius_m, BALANCE.steepest_slope_deg, SWIM_AIR_M,
 		SHORE_REACH_M, SHORE_DROP_M, SHORE_SPACING_M, SHORE_WIDTH_M, END_REACH_M, END_REACH_UP_M,
 		BALANCE.stand_height_m, BALANCE.step_height_m, BALANCE.climb_out_m, BALANCE.swim_from_m,
 		BALANCE.water_level_drought_m, BALANCE.water_level_working_m, BALANCE.water_level_surge_m,
+		FEELER_RADIUS_M, FEELER_AIR_M, FEELER_DIVE_M, FEELER_RISE, BALANCE.feeler_depth_m,
 	])
 
 
@@ -168,6 +180,58 @@ func _bake_surface(bounds: AABB, area: SwimArea) -> NavigationMesh:
 		vertices[index].y = _water_y
 	mesh.set_vertices(vertices)
 	return mesh
+
+
+func _bake_deep(bounds: AABB) -> NavigationMesh:
+	var mesh: NavigationMesh = _new_mesh(AABB(
+		Vector3(bounds.position.x, _water_y - FEELER_DIVE_M - 1.0, bounds.position.z),
+		Vector3(bounds.size.x, FEELER_DIVE_M + 4.0, bounds.size.z)
+	))
+	# The cells of the area already keep the radius of the feeler free.
+	mesh.agent_radius = 0.0
+	if _source.feeler_zones.is_empty():
+		return mesh
+	var area: DeepArea = DeepArea.new(_source, bounds, _water_y, CELL_M)
+	_bake_faces(mesh, area.get_faces())
+	var vertices: PackedVector3Array = mesh.get_vertices()
+	for index: int in vertices.size():
+		vertices[index].y = area.get_height_near(vertices[index])
+	mesh.set_vertices(vertices)
+	return mesh
+
+
+## The mesh for feelers without the pieces where nobody ever meets one, because no way of the
+## other meshes leads there: the water behind the gates.
+func _leave_out_unmet(deep: NavigationMesh, data: NavigationData, bottom_y: float) -> NavigationMesh:
+	var pieces: NavigationPieces = NavigationPieces.new(deep)
+	var walk: NavigationPieces = NavigationPieces.new(data.walk)
+	var swim: NavigationPieces = NavigationPieces.new(data.swim)
+	var met: Array[bool] = []
+	for index: int in pieces.count():
+		met.append(false)
+		for place: Vector3 in pieces.get_middles(index):
+			if _find_end(_floor_below(place, bottom_y), walk, swim) != NavigationPieces.NOWHERE:
+				met[index] = true
+				break
+		if not met[index] and pieces.get_area(index) >= REPORTED_AREA_M2:
+			report.append("  no way leads to %.0f m² of water for feelers near %s" % [
+				pieces.get_area(index), pieces.get_place(index).snappedf(0.1),
+			])
+	var settings: NavigationMesh = _new_mesh(AABB())
+	settings.cell_height = CELL_M
+	settings.agent_radius = FEELER_RADIUS_M
+	var result: NavigationMesh = pieces.join(met, settings)
+	for used: NavigationPieces in [pieces, walk, swim]:
+		used.release()
+	return result
+
+
+func _floor_below(place: Vector3, bottom_y: float) -> Vector3:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		place, Vector3(place.x, bottom_y, place.z), NavigationSource.GROUND_LAYERS, _source.left_out
+	)
+	var hit: Dictionary = _level.get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit["position"] if not hit.is_empty() else place
 
 
 ## The links for rungs, holes, doors and drops.

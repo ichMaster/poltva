@@ -1,5 +1,6 @@
 #!/bin/sh
-# Runs the tests without a window. Exit code 0 means that all of them pass.
+# Runs the tests without a window. Exit code 0 means that all of them pass. A file that takes
+# longer than LIMIT_S seconds is ended and counts as not passed: something in it waits for good.
 #   tools/test.sh                        all tests, the files side by side
 #   tools/test.sh water_system           one file, tests/test_water_system.gd
 #   tools/test.sh water_system redirect  tests of that file with "redirect" in the name
@@ -8,11 +9,15 @@ cd "$(dirname "$0")/.."
 . tools/common.sh
 LOGS=$(mktemp -d)
 trap 'rm -rf "$LOGS"' EXIT
+LIMIT_S=${LIMIT_S:-900}
 
 run_file() { # name of the file without test_ and .gd, and part of a test name
-	godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gconfig= -gexit \
+	# The alarm stays set when Perl becomes Godot. macOS has no command "timeout".
+	perl -e 'alarm shift; exec @ARGV' "$LIMIT_S" \
+		godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gconfig= -gexit \
 		"-gtest=res://tests/test_$1.gd" ${2:+"-gunit_test_name=$2"} >"$LOGS/$1.log" 2>&1
 	STATUS=$?
+	[ "$STATUS" -ne 142 ] || echo "test.sh: ended after $LIMIT_S s" >>"$LOGS/$1.log"
 	# GUT ends with 0 when a file cannot be loaded and when it runs no test at all.
 	grep -q 'Failed to load script' "$LOGS/$1.log" && STATUS=1
 	PASSED=$(sed -n 's/^Passing Tests *\([0-9]*\).*/\1/p' "$LOGS/$1.log")

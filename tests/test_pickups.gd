@@ -1,0 +1,187 @@
+extends LevelWalkTest
+## Criterion 2.6 of phase 2, the harpoons of the level: there are 8, and the player finds each of
+## them on foot, sees it and takes it with E, once.
+
+const COUNT: int = 8
+const PROMPT: String = "E – Узяти гарпун"
+const SOLID: int = 1 | 2
+const HALF_LENGTH_M: float = 0.3
+## Where the first feeler can be: the pool of zone 5 at the side of the hall.
+const FIRST_DANGER_Z: float = -36.0
+## From and to along z, and the zone.
+const POOLS: Array[Vector2] = [Vector2(-43.0, -36.0), Vector2(-63.0, -56.0), Vector2(-87.6, -82.0)]
+
+## What the player got, in order.
+var _got: Array[StringName] = []
+## The prompt on the screen at the moment of each use.
+var _prompts: PackedStringArray = []
+
+
+func before_each() -> void:
+	super()
+	_got.clear()
+	_prompts.clear()
+	player.used.connect(func(thing: Interactable) -> void: _got.append(thing.gives))
+	for pickup: HarpoonPickup in _pickups():
+		_thing_of(pickup).used.connect(func(_user: Node3D) -> void: _prompts.append(_prompt()))
+
+
+func _pickups() -> Array[HarpoonPickup]:
+	var result: Array[HarpoonPickup] = []
+	result.assign(level.find_children("*", "HarpoonPickup", true, false))
+	return result
+
+
+## How many still lie there to be seen and taken.
+func _left() -> int:
+	return _pickups().filter(func(pickup: HarpoonPickup) -> bool:
+		return pickup.is_visible_in_tree() and _thing_of(pickup).enabled).size()
+
+
+func _thing_of(pickup: HarpoonPickup) -> Interactable:
+	return pickup.get_node("Interactable") as Interactable
+
+
+func _prompt() -> String:
+	var label: Label = player.get_node("Screen/Reach")
+	return label.text if label.visible else ""
+
+
+func _take(pickup_name: String) -> WalkStep:
+	return WalkStep.use(level.get_node("Pickups/%s/Interactable" % pickup_name) as Interactable)
+
+
+## Walks a part of the way from where she stands, and expects this many harpoons in all.
+func _walk_on(route: Array[WalkStep], expected: int) -> void:
+	var result: WalkResult = await walker.walk(route)
+	gut.p(result.describe())
+	assert_true(result.is_ok(), result.describe())
+	assert_eq(_got.size(), expected, "harpoons after this part of the way")
+
+
+func test_the_level_holds_eight_harpoons() -> void:
+	var pickups: Array[HarpoonPickup] = _pickups()
+	assert_eq(pickups.size(), COUNT)
+	var things: Array[Node] = get_tree().get_nodes_in_group(Interactable.GROUP).filter(
+		func(thing: Node) -> bool: return (thing as Interactable).gives == &"harpoon")
+	assert_eq(things.size(), COUNT, "nothing else gives harpoons")
+	var before_danger: int = 0
+	for pickup: HarpoonPickup in pickups:
+		var place: Vector3 = pickup.global_position
+		before_danger += 1 if place.z > FIRST_DANGER_Z else 0
+		for pool: Vector2 in POOLS:
+			assert_false(place.z > pool.x - 0.5 and place.z < pool.y + 0.5 and place.y < 0.0, "%s is not in a pool" % pickup.name)
+		for other: HarpoonPickup in pickups:
+			assert_true(other == pickup or other.global_position.distance_to(place) > 3.0, "%s lies alone" % pickup.name)
+		assert_eq(pickup.find_children("*", "Light3D", true, false).size(), 0, "%s has no light" % pickup.name)
+		assert_eq(pickup.find_children("*", "PhysicsBody3D", true, false).size(), 0, "%s is in nobody's way" % pickup.name)
+	assert_gte(before_danger, BALANCE.feeler_hits_to_die, "enough for the first feeler")
+
+
+## Both ends of a harpoon touch something, and nothing solid goes through it or lies over it.
+func test_each_harpoon_lies_on_solid_ground_and_free() -> void:
+	await wait_physics_frames(2)
+	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
+	for pickup: HarpoonPickup in _pickups():
+		var frame: Transform3D = pickup.global_transform
+		for end: float in [-HALF_LENGTH_M, HALF_LENGTH_M]:
+			var near: SphereShape3D = SphereShape3D.new()
+			near.radius = 0.05
+			assert_true(_touches(space, near, frame * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, end))),
+				"%s: the end at %.1f rests on something" % [pickup.name, end])
+		var rod: BoxShape3D = BoxShape3D.new()
+		rod.size = Vector3(0.01, 0.01, 2.0 * HALF_LENGTH_M)
+		assert_false(_touches(space, rod, frame), "%s: nothing goes through it" % pickup.name)
+		# The side that it shows: up when it lies, away from the wall when it leans.
+		var above: BoxShape3D = BoxShape3D.new()
+		above.size = Vector3(0.1, 0.4, 0.4)
+		assert_false(_touches(space, above, frame * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.25, 0.1))),
+			"%s: nothing covers it" % pickup.name)
+
+
+func _touches(space: PhysicsDirectSpaceState3D, shape: Shape3D, at: Transform3D) -> bool:
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = at
+	query.collision_mask = SOLID
+	return not space.intersect_shape(query, 1).is_empty()
+
+
+## One way through the whole level, from the grate to the hall again, with all of them on it.
+func test_all_eight_are_found_on_one_way_through_the_level() -> void:
+	WaterSystem.set_state_immediately(DROUGHT)
+	player.place_at(START)
+	await _walk_on([WalkStep.to(Vector3(-0.8, QUAY_Y, 38.4)), _take("Tunnel")], 1)
+	var to_net: Array[WalkStep] = [WalkStep.to(Vector3(0.0, QUAY_Y, 36.0))]
+	to_net.append_array([
+		WalkStep.to(Vector3(0.0, QUAY_Y, 23.0)), WalkStep.to(END_BRIDGE),
+		WalkStep.to(Vector3(-5.5, QUAY_Y, 21.6)), WalkStep.to(Vector3(-8.15, QUAY_Y, 19.0)),
+		WalkStep.to(Vector3(-8.15, QUAY_Y, -18.6)), WalkStep.to(Vector3(-7.4, QUAY_Y, -19.0)),
+		_take("QuayNet")] as Array[WalkStep])
+	await _walk_on(to_net, 2)
+	await _walk_on([
+		WalkStep.to(Vector3(-4.0, QUAY_Y, -18.6)), WalkStep.climb_down(rungs(Vector3(-3.0, BED_Y, -17.7))),
+		WalkStep.to(Vector3(0.6, BED_Y, -16.6)), _take("CanalBed")], 3)
+	var to_crates: Array[WalkStep] = wheel_to_brickwork()
+	to_crates.append_array(through_the_gap())
+	to_crates.append_array(_passage_between(-27.6, -45.0))
+	to_crates.append_array([WalkStep.to(Vector3(0.0, BED_Y, -47.8)), _take("PassageCrates")] as Array[WalkStep])
+	await _walk_on(to_crates, 4)
+	var to_pipes: Array[WalkStep] = _passage_between(-48.0, -67.0)
+	to_pipes.append_array([WalkStep.to(Vector3(0.1, BED_Y, -71.2)), _take("PassagePipes")] as Array[WalkStep])
+	await _walk_on(to_pipes, 5)
+	await _walk_on([
+		WalkStep.to(Vector3(0.1, BED_Y, -75.5)), WalkStep.climb_up(rungs(Vector3(-3.0, BED_Y, -80.0))),
+		WalkStep.to(Vector3(-4.8, QUAY_Y, -92.6)), WalkStep.to(Vector3(-6.4, QUAY_Y, -92.6)), _take("FarBank")], 6)
+	await _walk_on([
+		WalkStep.to(Vector3(-4.8, QUAY_Y, -92.6)), WalkStep.climb_down(rungs(Vector3(-3.0, BED_Y, -80.0))),
+		WalkStep.climb_up(rungs(SLUICE_RUNGS)), WalkStep.to(Vector3(5.2, PLATFORM_Y, -80.0)),
+		WalkStep.to(Vector3(5.2, PLATFORM_Y, -94.6)), WalkStep.to(Vector3(4.3, PLATFORM_Y, -94.6)), _take("Platform")], 7)
+	await _walk_on([
+		WalkStep.to(Vector3(5.2, PLATFORM_Y, -94.6)), WalkStep.to(Vector3(5.2, PLATFORM_Y, -80.0)),
+		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.6)), WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -67.5)), WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -51.8)),
+		_take("Walkway")], 8)
+	assert_eq(_got.count(&"harpoon"), COUNT, "%s" % [_got])
+	assert_eq(_prompts.count(PROMPT), COUNT, "the prompt stood on the screen each time: %s" % [_prompts])
+	assert_eq(_left(), 0, "none is left")
+	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
+	assert_eq(weapons.get_harpoons(), COUNT + 1, "they are hers, although the gun was away")
+
+
+## The places in zone 5 between two values of z.
+func _passage_between(from_z: float, to_z: float) -> Array[WalkStep]:
+	var result: Array[WalkStep] = []
+	for place: Vector3 in PASSAGE:
+		if place.z < from_z and place.z > to_z:
+			result.append(WalkStep.to(place))
+	return result
+
+
+func test_a_harpoon_is_gone_after_the_first_use() -> void:
+	var pickup: HarpoonPickup = level.get_node("Pickups/Tunnel")
+	var thing: Interactable = _thing_of(pickup)
+	var uses: Array[Node3D] = []
+	thing.used.connect(func(user: Node3D) -> void:
+		uses.append(user)
+		# Another use in the same tick.
+		thing.use(user))
+	var result: WalkResult = await walk(WORKING, Vector3(-0.8, 0.4, 38.4), [WalkStep.use(thing)])
+	assert_true(result.is_ok(), result.describe())
+	assert_eq(uses, [player] as Array[Node3D], "used once")
+	assert_eq(_got, [&"harpoon"] as Array[StringName])
+	await wait_physics_frames(2)
+	assert_true(pickup.is_taken())
+	assert_false(pickup.is_visible_in_tree())
+	assert_null(player.get_target(), "she still looks there and finds nothing")
+	assert_eq(_prompt(), "")
+	Input.action_press(&"interact")
+	await wait_physics_frames(3)
+	Input.action_release(&"interact")
+	assert_eq(_got.size(), 1)
+	# After a failure or a surge it stays gone too.
+	WaterSystem.set_state_immediately(SURGE)
+	WaterSystem.set_state_immediately(WORKING)
+	QuestState.checkpoint_restored.emit(1, player.global_transform)
+	await wait_physics_frames(2)
+	assert_eq(_left(), COUNT - 1)

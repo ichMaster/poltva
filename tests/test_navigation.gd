@@ -1,7 +1,7 @@
 extends GutTest
 ## Criterion 1.7: every water state has its own navigation mesh, and the active one follows
 ## the water. The rules of the baker are tested on a small level, tests/navigation_level.tscn,
-## that is baked here.
+## that is baked here. The mesh for feelers is tested in the real level with its baked files.
 
 const LEVEL: PackedScene = preload("res://tests/navigation_level.tscn")
 const REAL_LEVEL: PackedScene = preload("res://level/dry_ford.tscn")
@@ -18,6 +18,7 @@ const WALK: int = LevelNavigation.WALK
 const ON_LAND: int = LevelNavigation.WALK | LevelNavigation.CLIMB
 const SWIM: int = LevelNavigation.SWIM
 const EVERYTHING: int = LevelNavigation.EVERYTHING
+const DEEP: int = LevelNavigation.DEEP
 
 # Places in the small level, on the floor.
 const QUAY: Vector3 = Vector3(5.0, 0.3, -4.0)
@@ -40,10 +41,42 @@ const CANAL: Vector3 = Vector3(0.0, 0.0, -8.0)
 const BOAT: Vector3 = Vector3(0.0, 0.0, -1.5)
 const POOL: Vector3 = Vector3(0.0, 0.0, 7.0)
 
+# The real level, in the coordinates of phases/phase-1/plan.md.
+const BRICKWORK_Z: float = -26.75
+const PASSAGE_END_Z: float = -76.5
+const PASSAGE_HALF_WIDTH: float = 1.5
+const PASSAGE_CEILING: float = 1.6
+## The front of the leaves of the gates.
+const GATES_Z: float = -92.93
+const SLUICE_END_Z: float = -101.5
+const SLUICE_HALF_WIDTH: float = 10.0
+## The wall between the far bank and the water behind the gates.
+const BEHIND_GATES_X: float = -3.4
+## In plan: each of the pools of a drought, and the dry way beside it.
+const POOLS: Array[Vector3] = [Vector3(-0.45, 0.0, -39.5), Vector3(0.45, 0.0, -59.5), Vector3(0.45, 0.0, -84.8)]
+const LEDGES: Array[Vector3] = [Vector3(1.05, 0.0, -39.5), Vector3(-1.05, 0.0, -59.5), Vector3(-2.55, 0.0, -84.8)]
+const HALL_END: Vector3 = Vector3(0.0, 0.0, -28.0)
+const BEFORE_GATES: Vector3 = Vector3(0.0, 0.0, -91.5)
+const FAR_BANK: Vector3 = Vector3(-6.0, 0.0, -83.0)
+## Where a feeler does not get: the hall behind the brickwork, the water behind the gates, and
+## the way out of the passage above a surge.
+const HALL: Vector3 = Vector3(0.0, 0.0, -25.0)
+const BEHIND_GATES: Vector3 = Vector3(0.0, 0.0, -97.0)
+const WAY_OUT: Vector3 = Vector3(-3.0, 3.1, -28.0)
+## How dense the points are that are looked at, and how far from a wall a body of a feeler may
+## end, whose radius is 0.3 m: the engine straightens the edges by up to one cell.
+const GRID_M: float = 0.25
+const FEELER_BODY_M: float = 0.24
+
 var _level: Node3D
 var _baker: NavigationBaker
 var _data: Array[NavigationData] = []
 var _navigation: LevelNavigation
+## The real level in a world of its own, from the first test that needs it. There is only one,
+## because parts of the hall find each other through node groups.
+var _real_world: SubViewport
+var _real_level: Node3D
+var _real_navigation: LevelNavigation
 
 
 func before_all() -> void:
@@ -67,6 +100,8 @@ func after_each() -> void:
 
 func after_all() -> void:
 	_level.free()
+	if _real_world != null:
+		_real_world.free()
 	DirAccess.remove_absolute(SCRATCH_FILE)
 
 
@@ -399,11 +434,247 @@ func test_a_changed_level_is_noticed() -> void:
 	assert_true(await _baker.is_up_to_date(_data[SURGE]), "all as it was")
 
 
+func test_a_level_without_the_zones_of_feelers_has_no_water_for_them() -> void:
+	for data: NavigationData in _data:
+		assert_eq(data.deep.get_polygon_count(), 0)
+
+
+## A basin in a surge, which the real level has no such places for: open water, then a ceiling
+## at 1.6, and at its end a wall with a hole to crawl through into a hidden room.
+func test_the_rules_for_feelers_under_a_ceiling() -> void:
+	var world: SubViewport = add_child_autofree(SubViewport.new())
+	world.own_world_3d = true
+	var basin: Node3D = Node3D.new()
+	world.add_child(basin)
+	var zone: Zone = Zone.new()
+	zone.number = 5
+	for part: String in ["Floor", "Walls", "Markers"]:
+		var node: Node3D = Node3D.new()
+		node.name = part
+		zone.add_child(node)
+	var entry: Marker3D = Marker3D.new()
+	entry.position = Vector3(0.0, -1.45, -3.0)
+	zone.get_node("Markers").add_child(entry)
+	_add_block(zone.get_node("Floor"), Vector3(0.0, -1.95, -8.0), Vector3(6.0, 1.0, 16.0))
+	_add_block(zone.get_node("Walls"), Vector3(0.0, 2.6, -11.0), Vector3(6.0, 2.0, 10.0))
+	_add_block(zone.get_node("Walls"), Vector3(0.0, 0.7, -12.0), Vector3(6.0, 2.1, 0.5))
+	# Both posts end 0.7 m below the surface. Beside the second one the way already leads down.
+	_add_block(zone.get_node("Walls"), Vector3(0.0, 0.175, -1.5), Vector3(0.2, 3.25, 0.2))
+	_add_block(zone.get_node("Walls"), Vector3(0.0, 0.175, -5.2), Vector3(0.2, 3.25, 0.2))
+	basin.add_child(zone)
+	var baker: NavigationBaker = NavigationBaker.new(basin)
+	var mesh: NavigationMesh = (await baker.bake(SURGE)).deep
+	assert_eq(_count_pieces(mesh), 1, "without the hidden room")
+	var heights: Dictionary[Vector2i, float] = {}
+	for place: Vector3 in _grid_on(mesh):
+		heights[_grid_cell(place)] = place.y
+	assert_almost_eq(heights.get(_grid_cell(Vector3(0.0, 0.0, -1.5)), INF), 2.5, 0.001, "over the first post")
+	assert_false(heights.has(_grid_cell(Vector3(0.0, 0.0, -5.25))), "not over the second one")
+	assert_true(heights.has(_grid_cell(Vector3(1.5, 0.0, -5.25))), "but beside it")
+	assert_almost_eq(heights.get(_grid_cell(Vector3(0.0, 0.0, -9.0)), INF), 1.5, 0.05, "below the ceiling")
+	for place: Vector2i in heights:
+		assert_gt(place.y * GRID_M, -11.75, "not into the hole at %s" % place)
+
+
+## Every corner, the middle of every polygon and a grid of points between them.
+func test_feelers_have_room_and_deep_water_everywhere() -> void:
+	for state: WaterSystem.State in STATES:
+		await _open_real_level(state)
+		var water_y: float = WaterSystem.get_height()
+		var mesh: NavigationMesh = _real_navigation.data[state].deep
+		var places: PackedVector3Array = _grid_on(mesh)
+		assert_gt(places.size(), 200, "state %d" % state)
+		places.append_array(mesh.vertices)
+		places.append_array(_places_on(mesh))
+		var wrong: PackedStringArray = []
+		for place: Vector3 in places:
+			if not _is_in_feeler_zones(place):
+				wrong.append("outside at %s" % place)
+			if place.y - _real_floor_below(place) < BALANCE.feeler_depth_m:
+				wrong.append("too shallow at %s" % place)
+			if not _has_room(place, FEELER_BODY_M):
+				wrong.append("no room at %s" % place)
+			var ceiling_y: float = PASSAGE_CEILING if place.z > PASSAGE_END_Z else INF
+			if place.y > minf(water_y, ceiling_y) + 0.001:
+				wrong.append("above the water or in the ceiling at %s" % place)
+			# From one body before the end of the passage the mesh rises to the surface.
+			var is_near_ceiling: bool = water_y > PASSAGE_CEILING and place.z > PASSAGE_END_Z - 3.0
+			if not is_near_ceiling and not is_equal_approx(place.y, water_y):
+				wrong.append("not on the surface at %s" % place)
+		assert_eq(wrong.size(), 0, "state %d: %s" % [state, ", ".join(wrong.slice(0, 5))])
+
+
+## The other way round: wherever a body fits into deep water, there is the mesh.
+func test_feelers_get_everywhere_where_the_water_is_deep() -> void:
+	for state: WaterSystem.State in STATES:
+		await _open_real_level(state)
+		var water_y: float = WaterSystem.get_height()
+		var on_mesh: Dictionary[Vector2i, bool] = {}
+		for place: Vector3 in _grid_on(_real_navigation.data[state].deep):
+			on_mesh[_grid_cell(place)] = true
+		var missing: PackedStringArray = []
+		var expected: int = 0
+		for column: int in range(floori(-SLUICE_HALF_WIDTH / GRID_M), ceili(SLUICE_HALF_WIDTH / GRID_M)):
+			for row: int in range(floori(SLUICE_END_Z / GRID_M), ceili(BRICKWORK_Z / GRID_M)):
+				var place: Vector3 = Vector3(column * GRID_M, water_y, row * GRID_M)
+				if not _is_in_feeler_zones(place):
+					continue
+				if place.z > PASSAGE_END_Z:
+					place.y = minf(water_y, PASSAGE_CEILING - 0.05)
+				# A little more than the feeler needs, so that nothing depends on rounding.
+				if (
+					_real_floor_below(place) == -INF
+					or not _has_room(place + Vector3.DOWN * 0.05, 0.42)
+					or not _has_room(place, 0.42)
+				):
+					continue
+				expected += 1
+				if not on_mesh.has(_grid_cell(place)):
+					missing.append(str(place))
+		assert_gt(expected, 100, "state %d" % state)
+		assert_eq(missing.size(), 0, "state %d: %s" % [state, ", ".join(missing.slice(0, 5))])
+
+
+func test_a_drought_leaves_feelers_three_pools_without_a_way_between_them() -> void:
+	await _open_real_level(DROUGHT)
+	assert_eq(_count_pieces(_real_navigation.data[DROUGHT].deep), 3)
+	for from: Vector3 in POOLS:
+		for to: Vector3 in POOLS:
+			assert_eq(_can_feeler_reach(from, to), from == to, "from %s to %s" % [from, to])
+	for place: Vector3 in LEDGES + [HALL_END, Vector3(0.0, 0.0, -49.5), Vector3(0.0, 0.0, -78.0), BEFORE_GATES]:
+		assert_gt(_real_floor_below(_on_water(place) + Vector3.UP), WaterSystem.get_height(), "floor at %s" % place)
+		assert_false(_can_feeler_reach(place, place), "dry at %s" % place)
+
+
+func test_feelers_swim_through_both_zones_when_the_water_is_higher() -> void:
+	for state: WaterSystem.State in [WORKING, SURGE]:
+		await _open_real_level(state)
+		assert_eq(_count_pieces(_real_navigation.data[state].deep), 1, "state %d" % state)
+		var places: Array[Vector3] = [HALL_END, BEFORE_GATES]
+		places.append_array(POOLS)
+		if state == SURGE:
+			places.append(FAR_BANK)
+		for from: Vector3 in places:
+			for to: Vector3 in places:
+				assert_true(_can_feeler_reach(from, to), "state %d, from %s to %s" % [state, from, to])
+		for place: Vector3 in [HALL, BEHIND_GATES, WAY_OUT]:
+			assert_false(_can_feeler_reach(HALL_END, place), "state %d, to %s" % [state, place])
+			assert_false(_can_feeler_reach(place, HALL_END), "state %d, from %s" % [state, place])
+	await _open_real_level(WORKING)
+	assert_false(_can_feeler_reach(FAR_BANK, FAR_BANK), "the far bank is dry")
+
+
+## At the end of the passage the way comes up from below the ceiling to the surface.
+func test_a_feeler_fits_along_its_whole_way_in_a_surge() -> void:
+	await _open_real_level(SURGE)
+	for ways: Array in [[HALL_END, FAR_BANK], [FAR_BANK, HALL_END], [HALL_END, BEFORE_GATES]]:
+		var path: PackedVector3Array = _real_navigation.find_path(_at_feeler_height(ways[0]), _at_feeler_height(ways[1]), DEEP)
+		assert_gt(path.size(), 1)
+		var steepest: float = 0.0
+		var wrong: PackedStringArray = []
+		for index: int in range(1, path.size()):
+			var way: Vector3 = path[index] - path[index - 1]
+			steepest = maxf(steepest, absf(way.y) / maxf(Vector2(way.x, way.z).length(), 0.01))
+			for step: int in ceili(way.length() / 0.1):
+				var place: Vector3 = path[index - 1] + way * step / ceili(way.length() / 0.1)
+				if not _has_room(place, FEELER_BODY_M):
+					wrong.append(str(place))
+		assert_eq(wrong.size(), 0, "no room at %s" % ", ".join(wrong.slice(0, 5)))
+		assert_lt(steepest, 1.0, "at most 45 degrees")
+
+
+## Asks as an enemy does. A noise is heard on dry ground too, and the feeler comes as near as
+## its pool lets it.
+func test_a_way_toward_a_noise_ends_at_the_nearest_place_in_the_pool() -> void:
+	await _open_real_level(DROUGHT)
+	var map: RID = _real_navigation.get_world_3d().navigation_map
+	for index: int in POOLS.size():
+		var pool: PackedVector3Array = _pool_around(POOLS[index])
+		var noises: PackedVector3Array = [
+			LEDGES[index], LEDGES[index] + Vector3(0.0, 0.0, 1.5), POOLS[index] + Vector3(0.3, 0.0, 6.0),
+			POOLS[index] + Vector3(-0.3, 0.0, -6.0), POOLS[(index + 1) % 3], POOLS[(index + 2) % 3],
+		]
+		for noise: Vector3 in noises:
+			noise.y = -1.45
+			var from: Vector3 = _on_water(POOLS[index]) + Vector3(0.0, 0.0, -1.0)
+			var path: PackedVector3Array = NavigationServer3D.map_get_path(map, from, noise, true, DEEP)
+			assert_gt(path.size(), 0, "from %s to %s" % [from, noise])
+			if path.is_empty():
+				continue
+			assert_lt(path[0].distance_to(from), 0.05, "begins where the feeler is")
+			var nearest: float = INF
+			for place: Vector3 in pool:
+				nearest = minf(nearest, place.distance_to(noise))
+			assert_almost_eq(path[-1].distance_to(noise), nearest, 0.03, "from %s to %s" % [from, noise])
+			var is_in_pool: bool = false
+			for place: Vector3 in pool:
+				is_in_pool = is_in_pool or place.distance_to(path[-1]) < GRID_M
+			assert_true(is_in_pool, "%s is in the same pool" % path[-1])
+
+
+func test_the_water_of_feelers_is_joined_to_nothing() -> void:
+	assert_eq(EVERYTHING & DEEP, 0)
+	await _open_real_level(SURGE)
+	var from: Vector3 = _at_feeler_height(POOLS[0])
+	assert_false(_real_navigation.can_reach(from, _at_feeler_height(POOLS[1])), "nobody else gets under the ceiling")
+	for state: NavigationData in _real_navigation.data:
+		for link: int in state.link_layers:
+			assert_eq(link & DEEP, 0)
+	await _open_real_level(WORKING)
+	assert_true(_real_navigation.can_reach(_on_water(POOLS[0]), _on_water(POOLS[1])), "a swimmer goes on the surface")
+	assert_eq(NavigationServer3D.map_get_regions(_real_navigation.get_world_3d().navigation_map).size(), 3)
+
+
+func test_the_water_of_feelers_changes_with_the_other_meshes() -> void:
+	await _open_real_level(SURGE)
+	WaterSystem.set_physics_process(false)
+	WaterSystem.request_state(DROUGHT)
+	WaterSystem.advance(BALANCE.water_transition_s - 0.1)
+	var high: Array[Vector3] = [_at_height(POOLS[0], 1.5), _at_height(POOLS[1], 1.5)]
+	assert_true(_real_navigation.can_reach(high[0], high[1], DEEP), "falling: the mesh of the surge until the end")
+	WaterSystem.advance(0.2)
+	assert_false(_real_navigation.can_reach(high[0], high[1], DEEP), "the water stands: only the pools")
+	assert_true(_can_feeler_reach(POOLS[0], POOLS[0]))
+	assert_false(_can_feeler_reach(POOLS[0], POOLS[1]))
+	WaterSystem.request_state(WORKING)
+	assert_true(_real_navigation.can_reach(_at_height(POOLS[0], 0.0), _at_height(POOLS[1], 0.0), DEEP), "rising: at once")
+
+
+func test_a_changed_zone_of_feelers_is_noticed() -> void:
+	await _open_real_level(WORKING)
+	var baker: NavigationBaker = NavigationBaker.new(_real_level)
+	var zone: Zone = _real_level.get_node("WalledUpPassage")
+	assert_true(await baker.is_up_to_date(_real_navigation.data[WORKING]))
+	zone.number = 4
+	assert_false(await baker.is_up_to_date(_real_navigation.data[WORKING]), "no feelers in zone 5")
+	zone.number = 5
+	assert_true(await baker.is_up_to_date(_real_navigation.data[WORKING]), "all as it was")
+
+
+## The hash does not know of changes in the baker itself. This takes the state that needs all
+## of its rules.
+func test_the_baker_still_makes_what_is_in_the_file() -> void:
+	await _open_real_level(SURGE)
+	var file: NavigationData = _real_navigation.data[SURGE]
+	var baked: NavigationData = await NavigationBaker.new(_real_level).bake(SURGE)
+	for meshes: Array in [[baked.walk, file.walk], [baked.swim, file.swim], [baked.deep, file.deep]]:
+		var one: NavigationMesh = meshes[0]
+		var other: NavigationMesh = meshes[1]
+		assert_eq(one.vertices, other.vertices)
+		assert_eq(one.get_polygon_count(), other.get_polygon_count())
+		for index: int in mini(one.get_polygon_count(), other.get_polygon_count()):
+			if one.get_polygon(index) != other.get_polygon(index):
+				fail_test("polygon %d has changed" % index)
+				break
+	for field: String in ["link_from", "link_to", "link_layers", "link_one_way", "link_doors"]:
+		assert_eq(baked.get(field), file.get(field), field)
+
+
 func test_the_baked_files_are_as_new_as_the_level() -> void:
 	var real: LevelNavigation = autofree(REAL_NAVIGATION.instantiate())
 	assert_eq(real.data.size(), 3)
-	var level: Node3D = add_child_autofree(REAL_LEVEL.instantiate())
-	var baker: NavigationBaker = NavigationBaker.new(level)
+	await _open_real_level(WORKING)
+	var baker: NavigationBaker = NavigationBaker.new(_real_level)
 	# Leaves of gates and other moving parts are somewhere on their way. It must not matter.
 	WaterSystem.request_state(SURGE)
 	await wait_physics_frames(30)
@@ -412,6 +683,120 @@ func test_the_baked_files_are_as_new_as_the_level() -> void:
 		assert_true(await baker.is_up_to_date(real.data[state]), "%s: run tools/bake_navigation.sh" % (
 			real.data[state].resource_path
 		))
+
+
+func _add_block(parent: Node, place: Vector3, size: Vector3) -> void:
+	var block: Block = Block.new()
+	block.size = size
+	block.position = place
+	parent.add_child(block)
+
+
+## Puts the water of the real level to a state and lets its moving parts follow.
+func _open_real_level(state: WaterSystem.State) -> void:
+	WaterSystem.set_state_immediately(state)
+	if _real_world == null:
+		_real_world = SubViewport.new()
+		_real_world.own_world_3d = true
+		add_child(_real_world)
+		_real_level = REAL_LEVEL.instantiate()
+		_real_world.add_child(_real_level)
+		_real_navigation = _real_level.get_node("LevelNavigation")
+	await wait_physics_frames(NavigationBaker.SETTLE_FRAMES)
+
+
+## The passage behind the brickwork, and the sluice hall without the water behind the gates.
+func _is_in_feeler_zones(place: Vector3) -> bool:
+	if place.z > PASSAGE_END_Z:
+		return place.z < BRICKWORK_Z and absf(place.x) < PASSAGE_HALF_WIDTH
+	if place.z < SLUICE_END_Z or absf(place.x) > SLUICE_HALF_WIDTH:
+		return false
+	return place.z > GATES_Z or place.x < BEHIND_GATES_X
+
+
+func _at_height(place: Vector3, y: float) -> Vector3:
+	return Vector3(place.x, y, place.z)
+
+
+## The place on the mesh for feelers: on the surface, or below the ceiling of the passage.
+func _at_feeler_height(place: Vector3) -> Vector3:
+	var y: float = WaterSystem.get_height()
+	return _at_height(place, minf(y, PASSAGE_CEILING - 0.1) if place.z > PASSAGE_END_Z else y)
+
+
+func _can_feeler_reach(from: Vector3, to: Vector3) -> bool:
+	return _real_navigation.can_reach(_at_feeler_height(from), _at_feeler_height(to), DEEP)
+
+
+func _count_pieces(mesh: NavigationMesh) -> int:
+	var pieces: NavigationPieces = NavigationPieces.new(mesh)
+	var count: int = pieces.count()
+	pieces.release()
+	return count
+
+
+## Points of the mesh in the pool of a drought around a place: a grid, and all of its edges.
+func _pool_around(place: Vector3) -> PackedVector3Array:
+	var mesh: NavigationMesh = _real_navigation.data[DROUGHT].deep
+	var points: PackedVector3Array = _grid_on(mesh)
+	for index: int in mesh.get_polygon_count():
+		var polygon: PackedInt32Array = mesh.get_polygon(index)
+		for corner: int in polygon.size():
+			for step: int in 100:
+				points.append(mesh.vertices[polygon[corner]].lerp(
+					mesh.vertices[polygon[(corner + 1) % polygon.size()]], step / 100.0
+				))
+	var pool: PackedVector3Array = []
+	for point: Vector3 in points:
+		if absf(point.z - place.z) < 5.0:
+			pool.append(point)
+	return pool
+
+
+func _grid_cell(place: Vector3) -> Vector2i:
+	return Vector2i(roundi(place.x / GRID_M), roundi(place.z / GRID_M))
+
+
+## The points of a grid in plan that lie on the mesh.
+func _grid_on(mesh: NavigationMesh) -> PackedVector3Array:
+	var places: PackedVector3Array = []
+	var vertices: PackedVector3Array = mesh.vertices
+	for index: int in mesh.get_polygon_count():
+		var polygon: PackedInt32Array = mesh.get_polygon(index)
+		var box: AABB = AABB(vertices[polygon[0]], Vector3.ZERO)
+		for corner: int in polygon:
+			box = box.expand(vertices[corner])
+		for column: int in range(floori(box.position.x / GRID_M), ceili(box.end.x / GRID_M) + 1):
+			for row: int in range(floori(box.position.z / GRID_M), ceili(box.end.z / GRID_M) + 1):
+				var above: Vector3 = Vector3(column * GRID_M, box.end.y + 1.0, row * GRID_M)
+				for corner: int in range(2, polygon.size()):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(
+						above, Vector3.DOWN, vertices[polygon[0]], vertices[polygon[corner - 1]], vertices[polygon[corner]]
+					)
+					if hit != null:
+						places.append(hit)
+						break
+	return places
+
+
+func _real_floor_below(place: Vector3) -> float:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		place, place + Vector3.DOWN * 20.0, NavigationSource.GROUND_LAYERS
+	)
+	var hit: Dictionary = _real_level.get_world_3d().direct_space_state.intersect_ray(ray)
+	return (hit["position"] as Vector3).y if not hit.is_empty() else -INF
+
+
+## If a body of this radius has the depth that a feeler needs below a place of its mesh.
+func _has_room(place: Vector3, radius: float) -> bool:
+	var body: CylinderShape3D = CylinderShape3D.new()
+	body.radius = radius
+	body.height = BALANCE.feeler_depth_m
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.transform = Transform3D(Basis.IDENTITY, place + Vector3.DOWN * body.height * 0.5)
+	query.collision_mask = NavigationSource.GROUND_LAYERS
+	return _real_level.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _add_navigation() -> LevelNavigation:

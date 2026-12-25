@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://level/harpoon_pickup.tscn" id="harpoon"]
+
+[node name="Pickups" type="Node3D"]
+
+[node name="Tunnel" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0, 0.92865, -0.37096, -0.14987, 0.36677, 0.91816, 0.98871, 0.05559, 0.13917, -1.86871, 0.62245, 37.24175)
+
+[node name="QuayNet" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.9938, -0.03781, -0.10453, 0.11116, 0.33804, 0.93454, 0, -0.94037, 0.34015, -6.98136, 0.59236, -17.76204)
+
+[node name="CanalBed" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, 0.42262, 1.75, -1.407, -16.15)
+
+[node name="PassageCrates" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, -1, -1.43, -46.95)
+
+[node name="PassagePipes" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.989, 0.0501, 0.13917, -0.14792, 0.33497, 0.93055, 0, -0.9409, 0.33869, 1.24175, -1.15884, -70.12161)
+
+[node name="FarBank" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.98871, -0.05559, -0.13917, 0.14987, 0.36677, 0.91816, 0, -0.92865, 0.37096, -7.44175, 0.58745, -91.43129)
+
+[node name="Platform" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(1, 0, 0, 0, 0.34202, 0.93969, 0, -0.93969, 0.34202, 3.24, 3.29391, -93.62261)
+
+[node name="Walkway" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 1.84, 5.62, -50.75)

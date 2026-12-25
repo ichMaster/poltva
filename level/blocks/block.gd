@@ -19,6 +19,17 @@ const COLORS: Dictionary[Kind, Color] = {
 	Kind.METAL: Color(0.24, 0.27, 0.29),
 	Kind.SOFT: Color(0.33, 0.37, 0.28),
 }
+## The node groups by which a body says what steps on it sound like. Any body can be in one of
+## them, also one that is no Block. Whoever walks looks for the group and not for the body.
+const SURFACES: Dictionary[Kind, StringName] = {
+	Kind.STONE: &"surface_stone",
+	Kind.BRICK: &"surface_stone",
+	Kind.FRESH_BRICK: &"surface_stone",
+	Kind.WOOD: &"surface_wood",
+	Kind.METAL: &"surface_metal",
+	Kind.SOFT: &"surface_soft",
+	Kind.HIDDEN: &"surface_stone",
+}
 const SHADER: Shader = preload("res://level/blocks/block.gdshader")
 
 static var _materials: Dictionary[Kind, ShaderMaterial] = {}
@@ -36,6 +47,12 @@ static var _materials: Dictionary[Kind, ShaderMaterial] = {}
 	set(value):
 		kind = value
 		_rebuild()
+## What steps on it sound like. HIDDEN stands for the kind that is seen. A block that is not
+## seen itself says here what its model is made of; without that it sounds like stone.
+@export var heard_as: Kind = Kind.HIDDEN:
+	set(value):
+		heard_as = value
+		_join_surface()
 
 var _shape: CollisionShape3D
 var _view: MeshInstance3D
@@ -59,9 +76,18 @@ static func material_of(of_kind: Kind) -> ShaderMaterial:
 	return _materials[of_kind]
 
 
+func _join_surface() -> void:
+	var surface: StringName = SURFACES[kind if heard_as == Kind.HIDDEN else heard_as]
+	for other: StringName in SURFACES.values():
+		if other != surface and is_in_group(other):
+			remove_from_group(other)
+	add_to_group(surface)
+
+
 func _rebuild() -> void:
 	if not is_node_ready():
 		return
+	_join_surface()
 	if _shape == null:
 		_shape = CollisionShape3D.new()
 		add_child(_shape, false, Node.INTERNAL_MODE_BACK)

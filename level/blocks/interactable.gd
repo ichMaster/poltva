@@ -17,6 +17,12 @@ const PHYSICS_LAYER: int = 1 << 3
 @export var prompt: String = ""
 ## The text only tells something, and E does nothing here. It is shown without the key.
 @export var only_tells: bool = false
+## The text without the key for as long as the player has no need for what the thing gives.
+## Empty: it always shows the prompt.
+@export var prompt_without_need: String = ""
+## What the one who uses it gets, for example &"harpoon" from a harpoon that lies around, or
+## &"dry_gun" from a stove. Empty: nothing.
+@export var gives: StringName = &""
 ## Without this the player neither sees the text nor can use the thing.
 @export var enabled: bool = true
 

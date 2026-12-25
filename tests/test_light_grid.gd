@@ -1,6 +1,6 @@
 extends GutTest
-## The lamps follow the water and share six shadows. Time is moved by hand, so that the
-## water and the lamps go through a transition at once.
+## The lamps follow the water and share six shadows with the lights of others. Time is moved by
+## hand, so that the water and the lamps go through a transition at once.
 
 const GRID: PackedScene = preload("res://level/light_grid.tscn")
 const TICK_S: float = 1.0 / 30.0
@@ -305,7 +305,7 @@ func test_every_place_in_the_hall_is_near_enough_for_shadows() -> void:
 	assert_lt(furthest, _grid.shadow_reach_m * 0.75)
 
 
-func test_another_light_can_take_a_shadow_place() -> void:
+func test_the_limit_can_be_lowered() -> void:
 	_add_grid()
 	var camera: Camera3D = _add_camera(Vector3(2.0, 7.0, 3.0))
 	_run(1.0)
@@ -315,6 +315,71 @@ func test_another_light_can_take_a_shadow_place() -> void:
 	_grid.shadow_lamp_limit = 6
 	_run(1.0)
 	assert_eq(_shadow_lamps().size(), 6)
+
+
+## Such as the lamp of the player. The group is all that the grid knows about it.
+func test_every_light_of_the_group_takes_a_shadow_place_while_it_burns() -> void:
+	_add_grid()
+	var camera: Camera3D = _add_camera(Vector3(2.0, 7.0, 3.0))
+	_run(1.0)
+	var brightness: Array[float] = _brightness()
+	var first: SpotLight3D = _add_other_light()
+	_grid.advance(0.0)
+	assert_eq(_shadow_lamps().size(), 5, "freed in the same frame")
+	_assert_nearest_have_shadows(camera.position, 0.0)
+	assert_eq(_brightness(), brightness, "the lamps burn as before")
+	var second: SpotLight3D = _add_other_light()
+	_grid.advance(0.0)
+	assert_eq(_shadow_lamps().size(), 4)
+	_run(1.0)
+	assert_eq(_shadow_lamps().size(), 4)
+	_assert_nearest_have_shadows(camera.position, _grid.shadow_switch_margin_m)
+	first.hide()
+	second.free()
+	_run(1.0)
+	assert_eq(_shadow_lamps().size(), 6)
+	_assert_nearest_have_shadows(camera.position, _grid.shadow_switch_margin_m)
+
+
+func test_a_light_of_the_group_without_a_shadow_takes_no_place() -> void:
+	_add_grid()
+	_add_camera(Vector3(2.0, 7.0, 3.0))
+	var light: SpotLight3D = _add_other_light()
+	light.shadow_enabled = false
+	_run(1.0)
+	assert_eq(_shadow_lamps().size(), 6)
+	light.shadow_enabled = true
+	_grid.advance(TICK_S)
+	assert_eq(_shadow_lamps().size(), 5)
+	(light.get_parent() as Node3D).hide()
+	_run(1.0)
+	assert_eq(_shadow_lamps().size(), 6, "hidden together with its owner")
+
+
+func test_more_lights_than_places_leave_the_grid_without_shadows() -> void:
+	_add_grid()
+	_add_camera(Vector3(2.0, 7.0, 3.0))
+	for index: int in 8:
+		_add_other_light()
+	_run(1.0)
+	assert_eq(_shadow_lamps().size(), 0)
+
+
+func test_a_light_that_goes_on_and_off_never_makes_a_seventh_shadow() -> void:
+	_add_grid()
+	var camera: Camera3D = _add_camera(Vector3(0.0, 1.95, 21.0))
+	var light: SpotLight3D = _add_other_light()
+	var most: int = 0
+	var wrong: int = 0
+	for step: int in 900:
+		camera.position.z = lerpf(21.0, -20.0, step / 899.0)
+		light.visible = step % 97 < 41
+		_grid.advance(TICK_S)
+		most = maxi(most, _shadow_lamps().size() + int(light.visible))
+		if step % 97 == 40 or step % 97 == 96:
+			wrong += int(_shadow_lamps().size() != (5 if light.visible else 6))
+	assert_eq(most, 6)
+	assert_eq(wrong, 0, "five beside the light, and six without it")
 
 
 func test_failed_lamps_leave_their_shadows_to_lit_ones() -> void:
@@ -385,6 +450,16 @@ func _add_camera(place: Vector3) -> Camera3D:
 	camera.position = place
 	camera.make_current()
 	return camera
+
+
+## A light that casts a shadow and belongs to somebody else.
+func _add_other_light() -> SpotLight3D:
+	var holder: Node3D = add_child_autofree(Node3D.new())
+	var light: SpotLight3D = SpotLight3D.new()
+	light.shadow_enabled = true
+	light.add_to_group(&"shadow_lights")
+	holder.add_child(light)
+	return light
 
 
 ## Moves the water and the lamps; returns the light they give together.

@@ -30,6 +30,12 @@ func _ready() -> void:
 	add_child(level)
 	var baker: NavigationBaker = NavigationBaker.new(level)
 	var ok: bool = await _check(baker, folder) if only_check else await _bake(baker, folder)
+	# Stoves and feelers sound from the start, and the engine reports a sound that still plays at
+	# the end as an error. The audio thread lets go of it a moment after its player is gone.
+	level.free()
+	for frame: int in 5:
+		OS.delay_msec(20)
+		await get_tree().process_frame
 	get_tree().quit(0 if ok else 1)
 
 

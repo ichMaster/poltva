@@ -3,6 +3,8 @@ extends MeshInstance3D
 ## shaders/water.gdshader; this script feeds it the current, the unrest and the lamps.
 
 const LAMP_GROUP: StringName = &"station_lamps"
+## The player's lamp is the only spot light in this group. The shader has room for one.
+const SPOT_GROUP: StringName = &"shadow_lights"
 ## The lamp array in the shader has room for so many station lamps, and after them for so many
 ## lamps of the other zones.
 const MAX_LAMPS: int = 32
@@ -33,6 +35,8 @@ var _all_zone_lamps: Array[OmniLight3D] = []
 func _ready() -> void:
 	_material = material_override
 	_material.set_shader_parameter(&"hall_ends", hall_ends)
+	# After the player's camera has moved. Otherwise the light of her lamp would lag behind.
+	process_priority = 1
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
 	_on_water_level_changed(WaterSystem.get_height())
 
@@ -44,6 +48,7 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"agitation", _agitation)
 	_material.set_shader_parameter(&"flow_distance", _flow_distance)
 	_update_lamps()
+	_update_spot()
 
 
 func _on_water_level_changed(height: float) -> void:
@@ -103,6 +108,33 @@ func _choose_zone_lamps() -> void:
 	_set_color(&"zone_lamp_color", color)
 
 
+## The shader does without the spot light while none is lit.
+func _update_spot() -> void:
+	var spot: SpotLight3D = _find_spot()
+	_material.set_shader_parameter(&"has_spot", spot != null)
+	if spot == null:
+		return
+	var light: Color = _light_of(spot)
+	var place: Vector3 = spot.global_position
+	var ahead: Vector3 = -spot.global_basis.z.normalized()
+	var cone: float = 1.0 - cos(deg_to_rad(spot.spot_angle))
+	_material.set_shader_parameter(&"spot_light", Vector3(light.r, light.g, light.b))
+	_material.set_shader_parameter(&"spot_place", Vector4(place.x, place.y, place.z, 1.0 / spot.spot_range))
+	_material.set_shader_parameter(&"spot_direction", Vector4(ahead.x, ahead.y, ahead.z, 1.0 / cone))
+	_material.set_shader_parameter(
+		&"spot_fading", Vector2(spot.spot_attenuation, 1.0 / spot.spot_angle_attenuation)
+	)
+	_material.set_shader_parameter(&"spot_specular", spot.light_specular)
+
+
+func _find_spot() -> SpotLight3D:
+	for node: Node in get_tree().get_nodes_in_group(SPOT_GROUP):
+		var spot: SpotLight3D = node as SpotLight3D
+		if spot != null and spot.is_visible_in_tree():
+			return spot
+	return null
+
+
 ## Its place, and its strength in w.
 func _describe(lamp: OmniLight3D, light: Color) -> Vector4:
 	var place: Vector3 = lamp.global_position
@@ -110,7 +142,7 @@ func _describe(lamp: OmniLight3D, light: Color) -> Vector4:
 
 
 ## A lamp dims through its colour, so its strength is its energy times its colour.
-func _light_of(lamp: OmniLight3D) -> Color:
+func _light_of(lamp: Light3D) -> Color:
 	return lamp.light_color.srgb_to_linear() * lamp.light_energy if lamp.is_visible_in_tree() else Color.BLACK
 
 

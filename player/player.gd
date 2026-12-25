@@ -5,6 +5,17 @@ extends CharacterBody3D
 ##
 ## She moves in physics ticks only, so equal input gives an equal way. The body is moved by
 ## this script and not by move_and_slide(), so is_on_floor() says nothing: ask is_on_ground().
+##
+## The lamp, the weapons, the noise of her steps and what happens to her are in the scenes
+## below her: Lamp, Weapons, Steps, Condition. They belong to this module and may use what is
+## public here. Others see her only as the Target.
+
+## She holds a weapon in her hands, or has put it away.
+signal weapon_drawn(is_drawn: bool)
+## She can go no further: &"hits" or &"drowned". QuestState sends her back to the checkpoint.
+signal player_failed(cause: StringName)
+## She has used a thing. What it gives is in thing.gives.
+signal used(thing: Interactable)
 
 enum Motion { WALK, SWIM, CLIMB }
 
@@ -25,6 +36,8 @@ const MOVE_ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_l
 const EYES_BELOW_TOP_M: float = 0.12
 ## The body begins this far above her feet; what is lower is a step.
 const STEP_SPACE_M: float = BALANCE.step_height_m + 0.01
+## Squeezed between an enemy and a wall both take this share of their room.
+const SQUEEZED_SHARE: float = 0.67
 ## Between the depths at which she begins to swim and to stand again.
 const SWIM_MARGIN_M: float = 0.05
 ## Distances ahead at which a swimmer looks for ground behind an edge.
@@ -67,7 +80,12 @@ var _edge_step: EdgeStep
 var _crouch_stays: bool = false
 var _crouch_held_s: float = 0.0
 var _interact_was_down: bool = false
+var _needless: Array[StringName] = []
 var _looking: bool = false
+## Her keys do nothing, for example while the picture is dark after a failure.
+var _is_held: bool = false
+## The click that took the mouse again is not a blow.
+var _click_is_spent: bool = false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _probe: BodyProbe
@@ -76,6 +94,7 @@ var _probe: BodyProbe
 @onready var _shape: CollisionShape3D = $Body
 @onready var _reach: PlayerReach = %Reach
 @onready var _tint: ColorRect = %UnderWater
+@onready var _target: Target = $Target
 
 
 func _ready() -> void:
@@ -87,6 +106,10 @@ func _ready() -> void:
 	_feet = global_position
 	_camera.jump_to(_feet, _eye_height())
 	_set_looking(true)
+	player_failed.connect(QuestState.report_failure)
+	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
+	QuestState.start_level(global_transform)
+	_show_to_others()
 
 
 func _exit_tree() -> void:
@@ -110,17 +133,22 @@ func _physics_process(delta: float) -> void:
 	velocity = (_feet - before) / delta
 	_floats_at_once = false
 	var body: CapsuleShape3D = _shape.shape
-	if body.height != _top:
+	# The shape keeps its height with less precision.
+	if not is_equal_approx(body.height, _top):
 		body.height = _top
 		_shape.position.y = _top * 0.5
 	_camera.follow(_feet, _eye_height(), delta)
 	_tint.visible = is_under_water()
+	_show_to_others()
 	if _motion == Motion.CLIMB or _edge_step != null:
 		_reach.look_away()
 		return
-	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m)
+	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless)
 	if interacts and not climbed and _reach.get_target() != null:
-		_reach.get_target().use(self)
+		var thing: Interactable = _reach.get_target()
+		thing.use(self)
+		if not thing.only_tells:
+			used.emit(thing)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -130,6 +158,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn_to(rotation.y - turn.x, _camera.rotation.x - turn.y)
 	elif event is InputEventMouseButton and event.is_pressed() and not _looking:
 		_set_looking(true)
+		_click_is_spent = true
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.is_pressed() and _looking:
 		if (event as InputEventKey).physical_keycode == KEY_ESCAPE:
@@ -145,6 +174,11 @@ func turn_to(yaw: float, pitch: float = 0.0) -> void:
 
 func get_motion() -> Motion:
 	return _motion
+
+
+## Whether she is pulling herself over an edge, with both hands.
+func is_stepping_over_edge() -> bool:
+	return _edge_step != null
 
 
 func is_crouching() -> bool:
@@ -175,6 +209,39 @@ func get_target() -> Interactable:
 	return _reach.get_target()
 
 
+## Whether she needs what a thing gives now. If not, the thing may show another text.
+func set_need(gift: StringName, is_needed: bool) -> void:
+	if is_needed:
+		_needless.erase(gift)
+	elif not gift in _needless:
+		_needless.append(gift)
+
+
+## What she stands on, or null.
+func get_ground() -> Node3D:
+	return _ground.node if is_on_ground() and _ground != null and is_instance_valid(_ground.node) else null
+
+
+## The part of her that others see and hit.
+func get_target_body() -> Target:
+	return _target
+
+
+## While she is held her keys do nothing.
+func set_held(is_held: bool) -> void:
+	_is_held = is_held
+
+
+## Whether the keys for the lamp count now.
+func takes_keys() -> bool:
+	return not _is_held
+
+
+## Whether the mouse buttons count as blows and shots now.
+func takes_clicks() -> bool:
+	return not _is_held and _looking and not _click_is_spent
+
+
 ## Puts her somewhere at once, standing, for tools, tests and checkpoints.
 func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	global_position = feet
@@ -197,6 +264,18 @@ func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	reset_physics_interpolation()
 
 
+func _on_checkpoint_restored(_stage: int, place: Transform3D) -> void:
+	place_at(place.origin, place.basis.get_euler().y)
+
+
+func _show_to_others() -> void:
+	_target.height_m = _top
+	_target.velocity = velocity
+	_target.is_crouching = is_crouching()
+	_target.depth_m = get_depth()
+	_target.eyes = get_eyes()
+
+
 func _on_water_level_changed(height: float) -> void:
 	_water_height = height
 	_floats_at_once = _floats_at_once or not WaterSystem.is_moving()
@@ -207,6 +286,8 @@ func _on_water_level_changed(height: float) -> void:
 
 ## True in the tick in which E goes down.
 func _read_keys(delta: float) -> bool:
+	if _click_is_spent and not (Input.is_action_pressed(&"shoot") or Input.is_action_pressed(&"strike")):
+		_click_is_spent = false
 	if _is_down(&"crouch"):
 		_crouch_held_s += delta
 	elif _crouch_held_s > 0.0:
@@ -220,11 +301,13 @@ func _read_keys(delta: float) -> bool:
 
 ## Also true for a key that went down and up since the last tick.
 func _is_down(action: StringName) -> bool:
-	return Input.is_action_pressed(action) or Input.is_action_just_pressed(action)
+	return not _is_held and (Input.is_action_pressed(action) or Input.is_action_just_pressed(action))
 
 
 ## The direction that the keys ask for, global and level, no longer than 1.
 func _wish() -> Vector3:
+	if _is_held:
+		return Vector3.ZERO
 	var keys: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	return global_basis * Vector3(keys.x, 0.0, keys.y)
 
@@ -556,7 +639,7 @@ func _climb(delta: float, lets_go: bool) -> void:
 	if lets_go or not is_instance_valid(_rungs):
 		_leave_rungs()
 		return
-	var way: float = Input.get_axis(&"move_back", &"move_forward")
+	var way: float = 0.0 if _is_held else Input.get_axis(&"move_back", &"move_forward")
 	if _down_until_release:
 		_down_until_release = MOVE_ACTIONS.any(_is_down)
 		way = -1.0 if _down_until_release else 0.0
@@ -600,7 +683,8 @@ func _leave_rungs() -> void:
 ## from the first wall, level, or zero.
 func _slide(motion: Vector3, level: bool) -> Vector3:
 	var first_wall: Vector3 = Vector3.ZERO
-	var rest: Vector3 = motion
+	var start: Vector3 = _feet
+	var rest: Vector3 = _keep_off_enemies(motion)
 	for attempt: int in 4:
 		var stopped: bool = _probe.sweep(_feet, rest, STEP_SPACE_M, _top)
 		_feet += _probe.travel
@@ -618,7 +702,47 @@ func _slide(motion: Vector3, level: bool) -> Vector3:
 		_fall_speed = maxf(-whole.y, 0.0)
 		if rest.dot(motion) <= 0.0:
 			break
+	if _presses_into_enemy(start):
+		_feet = Vector3(start.x, _feet.y, start.z)
+		_level_velocity = Vector3.ZERO
 	return first_wall
+
+
+## She goes round an enemy and not through it. Whoever comes nearer by itself does not push her,
+## and she can always go away from it.
+func _keep_off_enemies(motion: Vector3) -> Vector3:
+	var rest: Vector3 = motion
+	for enemy: Target in _find_enemies_beside():
+		var off: Vector3 = _level_way(enemy.global_position, _feet)
+		if off.length() > 0.01 and off.length() < BALANCE.body_radius_m + enemy.radius_m:
+			rest = _along(rest, off.normalized())
+	return rest
+
+
+## Whether she has come so near to an enemy that she would be in its body. Between an enemy and
+## a wall she can squeeze past at this distance, so that nobody shuts her in.
+func _presses_into_enemy(start: Vector3) -> bool:
+	for enemy: Target in _find_enemies_beside():
+		var distance: float = _level_way(enemy.global_position, _feet).length()
+		var nearest: float = (BALANCE.body_radius_m + enemy.radius_m) * SQUEEZED_SHARE
+		if distance < nearest and distance < _level_way(enemy.global_position, start).length():
+			return true
+	return false
+
+
+## The living enemies at her height.
+func _find_enemies_beside() -> Array[Target]:
+	var found: Array[Target] = []
+	for node: Node in get_tree().get_nodes_in_group(Target.ENEMY_GROUP):
+		var enemy: Target = node as Target
+		var bottom: float = enemy.global_position.y
+		if enemy.is_active and bottom <= _feet.y + _top and bottom + enemy.height_m >= _feet.y:
+			found.append(enemy)
+	return found
+
+
+func _level_way(from: Vector3, to: Vector3) -> Vector3:
+	return Vector3(to.x - from.x, 0.0, to.z - from.z)
 
 
 func _along(motion: Vector3, away: Vector3) -> Vector3:

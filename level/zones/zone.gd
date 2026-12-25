@@ -12,8 +12,12 @@ extends Node3D
 ##                floor of the neighbouring zone right behind a connection.
 
 const GROUP: StringName = &"zones"
+## The zones in which people live. No weapon fires there.
+const STATION: Array[int] = [2, 3, 4]
 
 @export_range(1, 7) var number: int = 1
+
+var _floor_bounds: AABB = AABB()
 
 
 func _enter_tree() -> void:
@@ -46,3 +50,23 @@ func get_floor_bounds() -> AABB:
 		if block != null:
 			result = block.bounds() if result.size == Vector3.ZERO else result.merge(block.bounds())
 	return result
+
+
+## The number of the zone whose floor lies below a place, or 0. Where floors of several zones
+## lie one above the other, it is the highest one that is not above the place.
+static func number_at(tree: SceneTree, place: Vector3) -> int:
+	var found: Zone = null
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var zone: Zone = node as Zone
+		if zone._floor_bounds.size == Vector3.ZERO:
+			zone._floor_bounds = zone.get_floor_bounds()
+		var bounds: AABB = zone._floor_bounds
+		if (
+			place.x < bounds.position.x or place.x > bounds.end.x
+			or place.z < bounds.position.z or place.z > bounds.end.z
+			or place.y < bounds.position.y - 0.05
+		):
+			continue
+		if found == null or bounds.position.y > found._floor_bounds.position.y:
+			found = zone
+	return found.number if found != null else 0

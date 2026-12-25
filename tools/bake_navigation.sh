@@ -1,5 +1,6 @@
 #!/bin/sh
-# Bakes the navigation meshes of the level, one per water state, into level/navigation/.
+# Bakes the navigation of the level into level/navigation/, one file per water state with the
+# meshes to walk on, to swim on and for feelers.
 # Run it after every change of the level: of colliders, rungs, links or markers.
 #   tools/bake_navigation.sh            bake
 #   tools/bake_navigation.sh --check    only tell whether the baked files are up to date

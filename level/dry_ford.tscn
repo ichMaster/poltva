@@ -12,6 +12,11 @@
 [ext_resource type="PackedScene" path="res://actors/walking_crowd.tscn" id="crowd"]
 [ext_resource type="PackedScene" path="res://level/hall_atmosphere.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://level/level_navigation.tscn" id="nav"]
+[ext_resource type="PackedScene" path="res://level/checkpoints.tscn" id="checkpoints"]
+[ext_resource type="PackedScene" path="res://level/pickups.tscn" id="pickups"]
+[ext_resource type="PackedScene" path="res://level/stoves.tscn" id="stoves"]
+[ext_resource type="PackedScene" path="res://level/bell.tscn" id="bell"]
+[ext_resource type="PackedScene" path="res://actors/enemies.tscn" id="enemies"]
 
 [node name="DryFord" type="Node3D"]
 
@@ -38,3 +43,13 @@
 [node name="HallAtmosphere" parent="." instance=ExtResource("air")]
 
 [node name="LevelNavigation" parent="." instance=ExtResource("nav")]
+
+[node name="Checkpoints" parent="." instance=ExtResource("checkpoints")]
+
+[node name="Pickups" parent="." instance=ExtResource("pickups")]
+
+[node name="Stoves" parent="." instance=ExtResource("stoves")]
+
+[node name="Bell" parent="." instance=ExtResource("bell")]
+
+[node name="Enemies" parent="." instance=ExtResource("enemies")]

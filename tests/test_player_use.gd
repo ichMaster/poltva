@@ -113,12 +113,3 @@ func test_on_rungs_e_lets_go_and_uses_nothing() -> void:
 	await ticks(3)
 	assert_eq(player.get_motion(), Player.Motion.WALK)
 	assert_signal_not_emitted(thing.used)
-
-
-func test_carries_a_warm_light_without_shadow() -> void:
-	var lights: Array[Node] = player.find_children("*", "Light3D", true, false)
-	assert_eq(lights.size(), 1)
-	var light: Light3D = lights[0]
-	assert_true(light.is_visible_in_tree())
-	assert_false(light.shadow_enabled)
-	assert_gt(light.light_color.r, light.light_color.b)

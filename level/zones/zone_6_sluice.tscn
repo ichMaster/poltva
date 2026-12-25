@@ -48,10 +48,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.8, -97.55)
 script = ExtResource("block")
 size = Vector3(6, 0.4, 7.9)
 
-[node name="FarBank" type="StaticBody3D" parent="Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -1.35, -89)
+[node name="FarBankNear" type="StaticBody3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -1.35, -82.75)
 script = ExtResource("block")
-size = Vector3(7, 3.3, 25)
+size = Vector3(7, 3.3, 12.5)
+
+[node name="FarBankFar" type="StaticBody3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -1.35, -95.25)
+script = ExtResource("block")
+size = Vector3(7, 3.3, 12.5)
 
 [node name="Platform" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -89)
@@ -108,10 +113,16 @@ script = ExtResource("block")
 size = Vector3(5.1, 5.8, 0.52)
 kind = 1
 
-[node name="Ceiling" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -89.01)
+[node name="CeilingNear" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -82.765)
 script = ExtResource("block")
-size = Vector3(20, 0.5, 24.98)
+size = Vector3(20, 0.5, 12.49)
+kind = 1
+
+[node name="CeilingFar" type="StaticBody3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -95.255)
+script = ExtResource("block")
+size = Vector3(20, 0.5, 12.49)
 kind = 1
 
 [node name="WallBehindGates" type="StaticBody3D" parent="Walls"]

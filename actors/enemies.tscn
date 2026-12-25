@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/enemies.gd" id="enemies"]
+[ext_resource type="PackedScene" path="res://actors/feeler.tscn" id="feeler"]
+[ext_resource type="PackedScene" path="res://actors/mason_guard.tscn" id="guard"]
+
+[node name="Enemies" type="Node3D"]
+script = ExtResource("enemies")
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="FeelerPoolA" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/FeelerPoolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, -1.5, -38)
+
+[node name="Route2" type="Marker3D" parent="Places/FeelerPoolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.5, -37.8)
+
+[node name="Route3" type="Marker3D" parent="Places/FeelerPoolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.5, -41.2)
+
+[node name="Route4" type="Marker3D" parent="Places/FeelerPoolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, -1.5, -41.3)
+
+[node name="Refuge" type="Marker3D" parent="Places/FeelerPoolA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, -1.5, -39.5)
+
+[node name="FeelerPoolB" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/FeelerPoolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, -1.5, -61.1)
+
+[node name="Route2" type="Marker3D" parent="Places/FeelerPoolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -1.5, -61.2)
+
+[node name="Route3" type="Marker3D" parent="Places/FeelerPoolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -1.5, -57.8)
+
+[node name="Route4" type="Marker3D" parent="Places/FeelerPoolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, -1.5, -57.8)
+
+[node name="Refuge" type="Marker3D" parent="Places/FeelerPoolB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -1.5, -59.5)
+
+[node name="FeelerSluiceNearDryWay" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/FeelerSluiceNearDryWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, -1.5, -86)
+
+[node name="Route2" type="Marker3D" parent="Places/FeelerSluiceNearDryWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, -1.5, -84)
+
+[node name="Route3" type="Marker3D" parent="Places/FeelerSluiceNearDryWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -83.7)
+
+[node name="Route4" type="Marker3D" parent="Places/FeelerSluiceNearDryWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -86.1)
+
+[node name="Refuge" type="Marker3D" parent="Places/FeelerSluiceNearDryWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -1.5, -83.6)
+
+[node name="FeelerSluiceUnderPlatform" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/FeelerSluiceUnderPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -1.5, -86.1)
+
+[node name="Route2" type="Marker3D" parent="Places/FeelerSluiceUnderPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -1.5, -83.5)
+
+[node name="Route3" type="Marker3D" parent="Places/FeelerSluiceUnderPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -1.5, -84.8)
+
+[node name="Route4" type="Marker3D" parent="Places/FeelerSluiceUnderPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, -1.5, -86.1)
+
+[node name="Refuge" type="Marker3D" parent="Places/FeelerSluiceUnderPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -1.5, -86)
+
+[node name="GuardPassage" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/GuardPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.45, -78.6)
+
+[node name="Route2" type="Marker3D" parent="Places/GuardPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -1.45, -67.4)
+
+[node name="Refuge" type="Marker3D" parent="Places/GuardPassage"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.4, 3, -94)
+
+[node name="HighGround" type="Marker3D" parent="Places/GuardPassage"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.2, 3, -99.4)
+
+[node name="GuardChannel" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.45, -85)
+
+[node name="Route2" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.45, -88)
+
+[node name="Route3" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, -1.45, -91.6)
+
+[node name="Route4" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, -1.45, -91.6)
+
+[node name="Route5" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.45, -88)
+
+[node name="Refuge" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.4, 3, -95.6)
+
+[node name="HighGround" type="Marker3D" parent="Places/GuardChannel"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.2, 3, -96.4)
+
+[node name="GuardPlatform" type="Node3D" parent="Places"]
+
+[node name="Route1" type="Marker3D" parent="Places/GuardPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 3, -91.6)
+
+[node name="Route2" type="Marker3D" parent="Places/GuardPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 3, -99.4)
+
+[node name="Route3" type="Marker3D" parent="Places/GuardPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 3, -88.5)
+
+[node name="Refuge" type="Marker3D" parent="Places/GuardPlatform"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.4, 3, -97.2)
+
+[node name="HighGround" type="Marker3D" parent="Places/GuardPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 3, -96.4)
+
+[node name="FeelerPoolA" parent="." node_paths=PackedStringArray("route", "refuge") instance=ExtResource("feeler")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, -1.5, -41.3)
+route = [NodePath("../Places/FeelerPoolA/Route1"), NodePath("../Places/FeelerPoolA/Route2"), NodePath("../Places/FeelerPoolA/Route3"), NodePath("../Places/FeelerPoolA/Route4")]
+pause_s = 1.5
+refuge = NodePath("../Places/FeelerPoolA/Refuge")
+
+[node name="FeelerPoolB" parent="." node_paths=PackedStringArray("route", "refuge") instance=ExtResource("feeler")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.15, -1.5, -57.8)
+route = [NodePath("../Places/FeelerPoolB/Route1"), NodePath("../Places/FeelerPoolB/Route2"), NodePath("../Places/FeelerPoolB/Route3"), NodePath("../Places/FeelerPoolB/Route4")]
+pause_s = 2.0
+refuge = NodePath("../Places/FeelerPoolB/Refuge")
+
+[node name="FeelerSluiceNearDryWay" parent="." node_paths=PackedStringArray("route", "refuge") instance=ExtResource("feeler")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -1.5, -86.1)
+route = [NodePath("../Places/FeelerSluiceNearDryWay/Route1"), NodePath("../Places/FeelerSluiceNearDryWay/Route2"), NodePath("../Places/FeelerSluiceNearDryWay/Route3"), NodePath("../Places/FeelerSluiceNearDryWay/Route4")]
+pause_s = 2.0
+refuge = NodePath("../Places/FeelerSluiceNearDryWay/Refuge")
+
+[node name="FeelerSluiceUnderPlatform" parent="." node_paths=PackedStringArray("route", "refuge") instance=ExtResource("feeler")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.35, -1.5, -86.1)
+route = [NodePath("../Places/FeelerSluiceUnderPlatform/Route1"), NodePath("../Places/FeelerSluiceUnderPlatform/Route2"), NodePath("../Places/FeelerSluiceUnderPlatform/Route3"), NodePath("../Places/FeelerSluiceUnderPlatform/Route4")]
+pause_s = 1.0
+refuge = NodePath("../Places/FeelerSluiceUnderPlatform/Refuge")
+
+[node name="GuardPassage" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground") instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -1.45, -68.5)
+route = [NodePath("../Places/GuardPassage/Route1"), NodePath("../Places/GuardPassage/Route2")]
+pause_s = 5.0
+refuge = NodePath("../Places/GuardPassage/Refuge")
+hunts_in = Array[int]([5, 6])
+high_ground = NodePath("../Places/GuardPassage/HighGround")
+
+[node name="GuardChannel" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground") instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -1.45, -85.05)
+route = [NodePath("../Places/GuardChannel/Route1"), NodePath("../Places/GuardChannel/Route2"), NodePath("../Places/GuardChannel/Route3"), NodePath("../Places/GuardChannel/Route4"), NodePath("../Places/GuardChannel/Route5")]
+pause_s = 1.5
+refuge = NodePath("../Places/GuardChannel/Refuge")
+hunts_in = Array[int]([5, 6])
+high_ground = NodePath("../Places/GuardChannel/HighGround")
+
+[node name="GuardPlatform" parent="." node_paths=PackedStringArray("route", "refuge", "high_ground") instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 3, -88.9)
+route = [NodePath("../Places/GuardPlatform/Route1"), NodePath("../Places/GuardPlatform/Route2"), NodePath("../Places/GuardPlatform/Route3")]
+pause_s = 4.0
+refuge = NodePath("../Places/GuardPlatform/Refuge")
+hunts_in = Array[int]([5, 6])
+high_ground = NodePath("../Places/GuardPlatform/HighGround")

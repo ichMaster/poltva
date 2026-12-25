@@ -30,9 +30,9 @@ Zone 1 teaches movement, light and listening, and the guard footbridge tests att
 
 - Myroslava follows the sound of the bell, which grows louder as she approaches, so the player learns to move toward sound.
 - The water marks on the tunnel wall hold the answer to the guard's question, so a player who looked around passes. They are in a shaft at the side of the tunnel, and today's mark is orange *(proposed)*.
-- The light in the tunnel is weak and grey-blue, so the guard's lantern is the first yellow light *(proposed)*.
+- The light in the tunnel is weak and grey-blue, so the guard's lantern is the first yellow light that is not her own *(proposed)*.
 - A wrong answer does not end the game: the guard sends Myroslava back to look at the wall *(proposed)*.
-- The tunnel is dark enough that the lamp is needed. The key hint for the lamp appears once, after a few seconds in darkness *(proposed)*.
+- The tunnel is dark enough that the lamp is needed. The key hint for the lamp appears once, after a few seconds in darkness *(proposed)*. A second one shows the key of the crank when the light first gets weak *(proposed)*.
 - The lamp starts with a partial charge, so it runs low in the tunnel and the player learns to crank it before the first danger *(proposed)*.
 
 ## Information without a HUD *(proposed)*
@@ -44,10 +44,12 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Water state and a coming change | The sound of the water, station lamps brightening or dimming, residents turning to look at the water, rumours, the water marks on the walls |
 | Lamp charge | The lamp's light dims and flickers as the charge runs out |
 | Whether the harpoon gun is loaded | The harpoon is visible on the gun |
-| Harpoons left | A small count appears briefly on reload and pickup |
+| Harpoons left | A small count appears for two seconds when it changes and when the gun comes out |
 | A wet harpoon gun | Water drips from the gun, and a misfire makes a wet click |
 | Damage taken | The screen edge darkens after a hit and clears slowly |
 | Air under water | Sound becomes muffled, the view narrows, Myroslava's breathing becomes strained |
+| Where the harpoon will fly | Straight along the middle of the view; there is no crosshair *(proposed)* |
+| What an enemy is doing | Whiskers rise before a blow and circles spread on the water; a guard raises his arm. A blow falls 0.7 seconds after that *(proposed)* |
 | The player's own noise | Footsteps sound different on boards, brick and water |
 | Where to go next | The bell, light and what people say; no objective markers |
 
@@ -67,7 +69,7 @@ All keys can be remapped in the settings.
 - A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held *(proposed)*.
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs *(proposed)*.
 - The game takes the mouse when it starts. Until there is a pause menu, Esc gives it back and a click takes it again *(proposed)*.
-- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, H for the text about them *(proposed)*.
+- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure, B for the bell, H for the text about all this *(proposed)*.
 
 ## Interaction and conversation *(proposed)*
 
@@ -96,7 +98,8 @@ All keys can be remapped in the settings.
 ## Moving past feelers
 
 - Ostap's bell rings at a fixed interval in stages 3 and 4. The player hears the rhythm before meeting the first feeler and can time a move to it.
-- Pools and dry ground look and sound different, so the player can see where feelers can reach *(proposed)*.
+- Pools and dry ground look and sound different, so the player can see where feelers can reach. The lamp lights the water of a pool *(proposed)*.
+- Whoever keeps still makes no noise, and crouched steps are heard at 1.5 metres only *(proposed)*.
 
 ## Failure and checkpoints
 

@@ -6,13 +6,7 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 const DESIGN_PATH: String = "res://specification/Design.md"
 const CODE: PackedStringArray = ["res://player", "res://level", "res://actors", "res://autoload"]
 ## Fields for things that later phases build. Take them out of this list along with the feature.
-const FOR_LATER: PackedStringArray = [
-	"lamp_charge_s", "crank_recharge_rate", "crank_noise_radius_m", "step_noise_radius_m",
-	"run_noise_radius_m", "wade_noise_radius_m", "bell_mask_s", "bell_interval_s",
-	"damp_misfire_chance", "harpoon_capacity", "harpoon_reload_s", "player_max_hits",
-	"guard_hits_to_retreat", "feeler_hits_to_die", "air_s", "enemy_sense_hz", "enemy_search_s",
-	"enemy_lose_s", "crowd_cycle_s",
-]
+const FOR_LATER: PackedStringArray = ["crowd_cycle_s"]
 
 
 func test_every_documented_value_matches() -> void:
@@ -32,6 +26,20 @@ func test_every_field_is_documented() -> void:
 		if usage & PROPERTY_USAGE_EDITOR and usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			var field: String = property["name"]
 			assert_true(documented.has(field), field + " is in the Design.md table")
+
+
+## The acceptance criteria of phase 2 name these numbers, and its tests take them from the file.
+func test_the_numbers_of_the_criteria() -> void:
+	assert_eq(BALANCE.lamp_charge_s, 240.0)
+	assert_eq(BALANCE.bell_mask_s, 6.0)
+	assert_eq(BALANCE.enemy_search_s, 12.0)
+	assert_eq(BALANCE.enemy_lose_s, 5.0)
+	assert_eq(BALANCE.guard_hits_to_retreat, 1)
+	assert_eq(BALANCE.feeler_hits_to_die, 2)
+	assert_eq(BALANCE.harpoon_reload_s, 3.0)
+	assert_eq(BALANCE.damp_misfire_chance, 0.25)
+	assert_eq(BALANCE.player_max_hits, 3)
+	assert_eq(BALANCE.air_s, 20.0)
 
 
 ## A number that is copied into the code leaves its field without a reader.

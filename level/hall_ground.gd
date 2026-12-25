@@ -52,6 +52,29 @@ const HOMES_FROM_STAIR_M: float = 0.96
 const JETTY_THICKNESS_M: float = 0.16
 const WHEEL_FRAME_X: Vector2 = Vector2(-1.2, 1.5)
 
+## What steps on a solid or on rungs sound like, by the title given to _solid(), _block() and
+## _rungs(): the materials of the models. Whatever is not here is stone. The lowest tier is one
+## body, so it says it in the scene of the zone.
+const HEARD_AS: Dictionary[String, Block.Kind] = {
+	"CanalBed": Block.Kind.SOFT,
+	"TunnelBed": Block.Kind.SOFT,
+	"Deck": Block.Kind.WOOD,
+	"Bridge": Block.Kind.WOOD,
+	"Rail": Block.Kind.WOOD,
+	"Homes": Block.Kind.WOOD,
+	"Jetty": Block.Kind.WOOD,
+	"EndBridge": Block.Kind.WOOD,
+	"Landing": Block.Kind.WOOD,
+	"WaterWheel": Block.Kind.WOOD,
+	"Lid": Block.Kind.WOOD,
+	"Stair": Block.Kind.WOOD,
+	"StairBody": Block.Kind.WOOD,
+	"QuayLadder": Block.Kind.WOOD,
+	"QuayLadderBody": Block.Kind.WOOD,
+	"LongLadder": Block.Kind.METAL,
+	"LongLadderBody": Block.Kind.METAL,
+}
+
 var _hall: Dictionary = HallLayout.section("hall")
 var _tiers: Dictionary = HallLayout.section("tiers")
 var _decks: Array = _tiers["deck_y"]
@@ -359,6 +382,7 @@ func _build_stair(connections: Node3D, stair: Dictionary) -> void:
 	var lid: StairLid = StairLid.new()
 	lid.name = "Lid_%d" % (_closed_stairs.size() + 1)
 	lid.setup(opening.size)
+	lid.add_to_group(_surface_of("Lid"))
 	lid.position = Vector3(signf(stair["x"]) * opening.get_center().x, _decks[tier], opening.get_center().y)
 	connections.add_child(lid)
 	_closed_stairs[rungs] = lid
@@ -406,6 +430,7 @@ func _rungs(place: Node3D, title: String, foot: Vector3, toward: Vector3, height
 	rungs.width = width
 	rungs.shown = false
 	rungs.transform = Transform3D(Basis.looking_at(toward), foot)
+	rungs.add_to_group(_surface_of(title))
 	place.add_child(rungs, true)
 	return rungs
 
@@ -422,6 +447,14 @@ func _ladder_body(place: Node3D, title: String, foot: Vector3, toward: Vector3, 
 
 
 # --- Helpers ------------------------------------------------------------------------------
+
+
+func _heard_as(title: String) -> Block.Kind:
+	return HEARD_AS.get(title, Block.Kind.STONE)
+
+
+func _surface_of(title: String) -> StringName:
+	return Block.SURFACES[_heard_as(title)]
 
 
 func _stairs_to(index: int, side: float) -> Array[Dictionary]:
@@ -508,6 +541,7 @@ func _block(place: Node3D, title: String, size: Vector3, transform: Transform3D)
 	var block: Block = Block.new()
 	block.name = title
 	block.kind = Block.Kind.HIDDEN
+	block.heard_as = _heard_as(title)
 	block.size = size
 	block.transform = transform
 	place.add_child(block, true)

@@ -14,11 +14,17 @@ func get_target() -> Interactable:
 	return _target if is_instance_valid(_target) else null
 
 
-func look(eyes: Vector3, direction: Vector3, reach_m: float) -> void:
+## "needless" is what the player has no use for now, as in Interactable.gives.
+func look(eyes: Vector3, direction: Vector3, reach_m: float, needless: Array[StringName] = []) -> void:
 	_target = _find(eyes, direction, reach_m)
 	visible = _target != null and _target.prompt != ""
 	if visible:
-		text = _target.prompt if _target.only_tells else "E – " + _target.prompt
+		if _target.only_tells:
+			text = _target.prompt
+		elif _target.gives in needless and _target.prompt_without_need != "":
+			text = _target.prompt_without_need
+		else:
+			text = "E – " + _target.prompt
 
 
 func look_away() -> void:

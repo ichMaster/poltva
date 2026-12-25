@@ -5,6 +5,8 @@ extends Node3D
 
 const LAMP: PackedScene = preload("res://level/station_lamp.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
+## Lights of other modules that cast a shadow while they are visible.
+const OTHER_SHADOWS_GROUP: StringName = &"shadow_lights"
 
 @export var random_seed: int = 4
 
@@ -39,7 +41,8 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 @export var filament_s: float = 0.07
 
 @export_group("Shadows")
-## How many lamps cast shadows. Lower it by one while another light needs a place.
+## How many lights cast shadows at most. Every light in the group "shadow_lights" that casts
+## one takes a place from the lamps.
 @export_range(0, 6) var shadow_lamp_limit: int = 6:
 	set(value):
 		shadow_lamp_limit = value
@@ -86,6 +89,7 @@ var _time_s: float = 0.0
 var _pulse_phase: float = 0.0
 var _until_choice_s: float = 0.0
 var _camera_position: Vector3 = Vector3.INF
+var _places_taken: int = 0
 
 
 func _ready() -> void:
@@ -290,11 +294,29 @@ func _update_shadows(delta: float) -> void:
 	var place: Vector3 = global_position if camera == null else camera.global_position
 	var cut: bool = place.distance_to(_camera_position) > camera_cut_m
 	_camera_position = place
+	_leave_places_to_others()
 	_until_choice_s -= delta
 	if cut or _until_choice_s <= 0.0:
 		_until_choice_s = shadow_choice_interval_s
 		_choose_shadow_lamps(place, 0.0 if cut else shadow_switch_margin_m)
 	_fade_shadows(1.0 if cut else delta / shadow_fade_s)
+
+
+## Asked in every frame, so that there are never more shadows than the limit in a picture.
+func _leave_places_to_others() -> void:
+	var taken: int = 0
+	for node: Node in get_tree().get_nodes_in_group(OTHER_SHADOWS_GROUP):
+		var light: Light3D = node as Light3D
+		if light != null and light.shadow_enabled and light.is_visible_in_tree():
+			taken += 1
+	if taken != _places_taken:
+		_places_taken = taken
+		_drop_shadows_over_limit()
+
+
+## How many places are left for the lamps.
+func _shadow_places() -> int:
+	return maxi(shadow_lamp_limit - _places_taken, 0)
 
 
 ## Marks the lamps nearest to the camera. A lamp that has gone out needs no shadow.
@@ -314,7 +336,7 @@ func _choose_shadow_lamps(camera_position: Vector3, margin: float) -> void:
 	if nearest > shadow_reach_m:
 		return
 	ranking.sort()
-	for place: int in mini(shadow_lamp_limit, ranking.size()):
+	for place: int in mini(_shadow_places(), ranking.size()):
 		_records[int(ranking[place].y)].wants_shadow = true
 
 
@@ -330,7 +352,7 @@ func _fade_shadows(step: float) -> void:
 		if record.shadow > 0.0:
 			used += 1
 	for record: LampRecord in _records:
-		if used >= shadow_lamp_limit:
+		if used >= _shadow_places():
 			return
 		if record.wants_shadow and not record.lamp.casts_shadow():
 			record.shadow = clampf(step, 0.01, 1.0)
@@ -346,7 +368,7 @@ func _drop_shadows_over_limit() -> void:
 	for record: LampRecord in _records:
 		used += int(record.lamp.casts_shadow())
 	for record: LampRecord in _records:
-		if used > shadow_lamp_limit and record.lamp.casts_shadow() and not record.wants_shadow:
+		if used > _shadow_places() and record.lamp.casts_shadow() and not record.wants_shadow:
 			record.shadow = 0.0
 			record.lamp.set_shadow(0.0)
 			used -= 1

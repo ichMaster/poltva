@@ -42,4 +42,5 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.7)
 theme_override_font_sizes/font_size = 16
 text = "F1, F2, F3 – посуха, робочий рівень, приплив; із Shift – одразу; на MacBook разом із fn
-Shift + 1 … 7 – на початок зони; H – сховати або показати цей текст"
+Shift + 1 … 7 – на початок зони, туди ж і після невдачі
+B – ударити в дзвін; H – сховати або показати цей текст"

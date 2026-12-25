@@ -9,6 +9,7 @@ extends RefCounted
 ##                                      in "surge" the lamps are kept from failing
 ##   --measure-vsync=1                  as the player sees the game; for every run in a window
 ##   --measure-empty=1                  the camera draws nothing, to see what the display adds
+##   --measure-lamp=1                   the camera carries the lit lamp of the player
 ## tools/measure.sh adds what the app cannot know by itself:
 ##   --measure-launched=<Unix time>     when the process was started
 ##   --measure-memory=<path>            resident memory in KB, one sample per line
@@ -39,6 +40,7 @@ var viewpoint: int = TOUR
 var water: String = ""
 var vsync: bool = false
 var empty: bool = false
+var lamp: bool = false
 var launched_unix_s: float = NAN
 var memory_path: String = ""
 var gpu_log_path: String = ""
@@ -95,6 +97,8 @@ func _read(key: String, value: String, viewpoint_count: int) -> void:
 			vsync = _switch(key, value)
 		"-empty":
 			empty = _switch(key, value)
+		"-lamp":
+			lamp = _switch(key, value)
 		"-launched":
 			launched_unix_s = _number(key, value)
 		"-memory":

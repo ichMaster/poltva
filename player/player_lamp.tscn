@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/player_lamp.gd" id="script"]
+
+[node name="Lamp" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Light" type="SpotLight3D" parent="." groups=["shadow_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, -0.28, -0.05)
+visible = false
+light_color = Color(1, 0.8, 0.54, 1)
+light_energy = 7.5
+light_specular = 0.3
+shadow_enabled = true
+spot_range = 18.0
+spot_attenuation = 0.5
+spot_angle = 65.0
+spot_angle_attenuation = 1.0
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+bus = &"World"
+
+[node name="Crank" type="AudioStreamPlayer" parent="."]
+bus = &"World"
+
+[node name="Hints" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="Hints"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -112.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1

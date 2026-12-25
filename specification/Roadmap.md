@@ -14,14 +14,14 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | --- | --- | --- | --- | --- |
 | 0. Technical probe | Validated | Dec 24, 2026, 15:29 | Dec 24, 2026, 22:34 | 5 h 36 min |
 | 1. Grey box | Awaiting validation | Dec 24, 2026, 22:34 | Dec 25, 2026, 02:02 | 3 h 28 min |
-| 2. Danger | Not started | – | – | – |
+| 2. Danger | Awaiting validation | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Not started | – | – | – |
 | 4. Story | Not started | – | – | – |
 | 5. Atmosphere | Not started | – | – | – |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
-A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated.
+A phase moves through four statuses: Not started, In progress, Awaiting validation, Validated. Only the owner's word makes a phase Validated, and a phase starts only when the one before it is Validated. The owner made one exception on Dec 25, 2026: Phases 2 and 3 follow Phase 1 at once, before it is validated.
 
 ## How a phase is described
 
@@ -211,7 +211,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 **What gets built.**
 
 - **QuestState in full.** The five stages, their start and end conditions and the water state of each, from [Story and walkthrough](Design.md#story-and-walkthrough).
-- **Stage events.** The bell that rings by itself, the requests of Teofila and Hnat, the drought, the meeting with Ostap and the cracking dam.
+- **Stage events.** The bell that is heard on arrival, the bell that rings by itself in front of the player, the requests of Teofila and Hnat, the drought, the meeting with Ostap and the cracking dam.
 - **The choice.** The bell cable and the gates, each ruling out the other, with Ostap's warning beforehand, from [The choice](Design.md#the-choice) and [The choice and the ending](UX.md#the-choice-and-the-ending).
 - **Two endings.** Their consequences in the hall and the final shot of the wall with the children's marks.
 - **Saving.** A file at every checkpoint, loading, and the offer to restart when the file is broken, from [Save file](Architecture.md#save-file).

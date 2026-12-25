@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/player_steps.gd" id="script"]
+
+[node name="Steps" type="Node3D"]
+script = ExtResource("script")
+
+[node name="LeftFoot" type="AudioStreamPlayer3D" parent="."]
+attenuation_model = 3
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"World"
+
+[node name="RightFoot" type="AudioStreamPlayer3D" parent="."]
+attenuation_model = 3
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"World"

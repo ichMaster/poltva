@@ -15,6 +15,10 @@ const WALK: int = 1
 const SWIM: int = 2
 const CLIMB: int = 4
 const EVERYTHING: int = WALK | SWIM | CLIMB
+## Only for feelers: the water of zones 5 and 6 where it is deep enough for them. This mesh is
+## joined to nothing else, and each pool that a drought leaves is a piece of its own. It lies
+## on the surface, or below a ceiling that the water reaches.
+const DEEP: int = 8
 const GROUP: StringName = &"level_navigation"
 
 ## A way reaches its target if it ends no farther from it than this.
@@ -81,8 +85,8 @@ func get_active_state() -> WaterSystem.State:
 
 
 ## The way from one place to another over the given layers, or an empty array if it does not
-## reach the target. For somebody who swims the target is a place on the surface, not on the
-## bed below.
+## reach the target. For somebody who swims, and for a feeler, the target is a place on the
+## surface, not on the bed below.
 func find_path(from: Vector3, to: Vector3, layers: int = EVERYTHING) -> PackedVector3Array:
 	_look_at_doors()
 	if _map_changed:
@@ -106,6 +110,8 @@ func _create_part(item: NavigationData) -> Part:
 	var part: Part = Part.new()
 	part.regions.append(_create_region(item.walk, WALK))
 	part.regions.append(_create_region(item.swim, SWIM))
+	if item.deep != null and item.deep.get_polygon_count() > 0:
+		part.regions.append(_create_region(item.deep, DEEP))
 	for index: int in item.link_from.size():
 		var link: RID = NavigationServer3D.link_create()
 		NavigationServer3D.link_set_start_position(link, item.link_from[index])
@@ -121,7 +127,7 @@ func _create_part(item: NavigationData) -> Part:
 func _create_region(mesh: NavigationMesh, layers: int) -> RID:
 	var region: RID = NavigationServer3D.region_create()
 	NavigationServer3D.region_set_use_async_iterations(region, false)
-	# Floor and water are joined only by links.
+	# Floor and water are joined only by links, and the water of feelers not at all.
 	NavigationServer3D.region_set_use_edge_connections(region, false)
 	NavigationServer3D.region_set_navigation_layers(region, layers)
 	NavigationServer3D.region_set_navigation_mesh(region, mesh)

@@ -9,6 +9,9 @@
 //
 // The station lamps light only the water of the hall. The water of the other zones takes the
 // few lamps near the camera instead, because the shader does not see the walls between them.
+// The lamp that the player carries lights the water of all zones, with the cone and the fading
+// that the engine gives it on everything else, but without its shadow. It is so near the eyes
+// that they see hardly any of the places it does not reach.
 shader_type spatial;
 render_mode unshaded, depth_draw_always, cull_disabled;
 
@@ -31,6 +34,18 @@ uniform int zone_lamp_count = 0;
 uniform vec3 zone_lamp_color : source_color = vec3(1.0, 0.72, 0.38);
 /** The hall's water lies between these two places along z. */
 uniform vec2 hall_ends = vec2(-26.5, 29.0);
+/** Whether a spot light burns, such as the player's lamp. Without one its work is skipped. */
+uniform bool has_spot = false;
+/** Its colour times its energy, linear. */
+uniform vec3 spot_light = vec3(0.0);
+/** Its place in the world, and 1 / its range. */
+uniform vec4 spot_place = vec4(0.0, 0.0, 0.0, 1.0);
+/** Where it points, and 1 / (1 - the cosine of the angle of its cone). */
+uniform vec4 spot_direction = vec4(0.0, 0.0, -1.0, 1.0);
+/** How it fades: the exponents for the distance and for the edge of the cone. */
+uniform vec2 spot_fading = vec2(1.0);
+/** Strength of its glint. */
+uniform float spot_specular = 1.0;
 
 group_uniforms water;
 uniform vec3 murk_color : source_color = vec3(0.095, 0.185, 0.135);
@@ -39,6 +54,10 @@ uniform vec3 absorption = vec3(3.4, 2.5, 3.2);
 uniform float refraction : hint_range(0.0, 0.5) = 0.12;
 /** Lamp light scattered inside the water. */
 uniform float lamp_haze : hint_range(0.0, 4.0) = 0.8;
+/** The same for the spot light, which shines from near the eye. */
+uniform float spot_haze : hint_range(0.0, 4.0) = 0.6;
+/** Spot light that the scum and the foam send back. */
+uniform float spot_scum : hint_range(0.0, 2.0) = 0.6;
 /** Light of the hall that is there without any lamp. */
 uniform vec3 base_light : source_color = vec3(0.12, 0.13, 0.13);
 /** The same in the other zones, where few lamps show the water. */
@@ -248,5 +267,23 @@ void fragment() {
 	cover = from_below ? 0.0 : cover;
 
 	vec3 body = mix(murk_color * (1.0 - passed), scum_color, cover) * light;
+
+	// The spot light. What it lights above the water is in the traced reflection already.
+	if (has_spot) {
+		vec3 way = spot_place.xyz - world_position;
+		float spot_distance = length(way);
+		way /= spot_distance;
+		float rim = clamp((1.0 + dot(way, spot_direction.xyz)) * spot_direction.w, 0.0001, 1.0);
+		float left = max(1.0 - pow(spot_distance * spot_place.w, 4.0), 0.0);
+		vec3 received = spot_light * (left * left * pow(spot_distance, -spot_fading.x)
+				* (1.0 - pow(rim, spot_fading.y)));
+		// The part that does not depend on the slope keeps distant water visible.
+		float murk_share = spot_haze * (0.3 + 0.7 * max(dot(normal, way), 0.0));
+		body += received * mix(murk_color * (1.0 - passed) * murk_share, scum_color * spot_scum, cover);
+		// A lamp under water mirrors nothing.
+		float spot_glint = way.y > 0.0 ? glint(way, to_eye, slope, variance) : 0.0;
+		mirror += received
+				* (spot_glint * spot_specular * lamp_glint * PI / (4.0 * max(facing, 0.12)));
+	}
 	ALBEDO = body + (under * (1.0 - fresnel) + mirror * fresnel) * (1.0 - cover * 0.8);
 }

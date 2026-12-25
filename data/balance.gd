@@ -60,19 +60,36 @@ extends Resource
 
 @export_group("Lamp")
 @export var lamp_charge_s: float
-## Zero until phase 2 settles the value.
+## Seconds of light for a second of cranking.
 @export var crank_recharge_rate: float
+## How often enemies can hear the crank while it turns.
+@export var crank_noises_per_s: float
 
 ## How long the station lamps burn bright once the water stands at the surge level.
 @export var surge_bright_s: float
 ## The time over which they then go out, one after another.
 @export var surge_failing_s: float
+## The charge she starts with, so that it runs low in the tunnel.
+@export var lamp_start_charge_s: float
+## Below this charge the light gets weaker and flickers.
+@export var lamp_dims_below_s: float
 
 @export_group("Noise")
 @export var crank_noise_radius_m: float
 @export var step_noise_radius_m: float
 @export var run_noise_radius_m: float
 @export var wade_noise_radius_m: float
+## A footstep while she walks crouched.
+@export var crouch_noise_radius_m: float
+## A shot of the harpoon gun.
+@export var shot_noise_radius_m: float
+## The way between two footsteps, and between two sounds of water.
+@export var step_length_m: float
+@export var run_step_length_m: float
+## The way on rungs between two of them.
+@export var rung_step_length_m: float
+## A fall from this height on is as loud as running.
+@export var loud_drop_m: float
 
 @export_group("Bell")
 @export var bell_mask_s: float
@@ -82,17 +99,92 @@ extends Resource
 @export var damp_misfire_chance: float
 @export var harpoon_capacity: int
 @export var harpoon_reload_s: float
+## How long after a flood a stove is lit again.
+@export var stove_relight_s: float
+## Harpoons at the start, one of them in the gun.
+@export var harpoon_start_count: int
+## How fast a harpoon flies, and how far.
+@export var harpoon_speed_m_s: float
+@export var harpoon_range_m: float
+## How strongly water slows a harpoon, like water_drag, and at which speed it has stopped.
+@export var harpoon_water_drag: float
+@export var harpoon_stops_at_m_s: float
+## After a misfire, and after the gun has been taken out, she can shoot after this time.
+@export var misfire_pause_s: float
+@export var gun_draw_s: float
+## The gun comes back when both hands have been free for so long.
+@export var gun_return_s: float
+## How far the wrench reaches, how far beside the middle of the view, how long a blow takes,
+## and how long after its beginning it falls.
+@export var wrench_reach_m: float
+@export var wrench_side_m: float
+@export var wrench_swing_s: float
+@export var wrench_windup_s: float
 
 @export_group("Hits and air")
 @export var player_max_hits: int
 @export var guard_hits_to_retreat: int
 @export var feeler_hits_to_die: int
 @export var air_s: float
+## For this long after a hit another one does not count.
+@export var hit_pause_s: float
+## Her air is full again after this time above the water.
+@export var air_recovery_s: float
 
 @export_group("Enemies")
 @export var enemy_sense_hz: float
 @export var enemy_search_s: float
 @export var enemy_lose_s: float
+## A searching enemy goes to places this far around the last known one, and stops at each for a
+## time between these two.
+@export var enemy_search_around_m: float
+@export var enemy_look_min_s: float
+@export var enemy_look_max_s: float
+## An enemy that has noticed something attacks after this time at the earliest.
+@export var enemy_notice_s: float
+## From the raised arm to the blow, and from the blow to the next step.
+@export var enemy_windup_s: float
+@export var enemy_recover_s: float
+## Speeds of a guard: on the route, searching, and attacking or fleeing.
+@export var guard_walk_m_s: float
+@export var guard_search_m_s: float
+@export var guard_run_m_s: float
+## How far the blow of a guard reaches, and how high above or below him. He begins it this much
+## nearer than it reaches, so that not every small move saves her.
+@export var guard_reach_m: float
+@export var guard_reach_up_m: float
+@export var guard_spare_reach_m: float
+## How wide a guard sees, and how far: a lit lamp, somebody who walks, who moves crouched, and who keeps still.
+@export var guard_view_deg: float
+## How far up and down he sees from the level.
+@export var guard_view_up_down_deg: float
+@export var guard_sees_lamp_m: float
+@export var guard_sees_walking_m: float
+@export var guard_sees_crouching_m: float
+@export var guard_sees_still_m: float
+## Whoever is slower than this keeps still.
+@export var guard_still_m_s: float
+## While he searches and attacks he turns his head this far to both sides, once to and fro in
+## this time. Where he can go no farther he turns round at this speed as well.
+@export var guard_look_deg: float
+@export var guard_look_s: float
+@export var guard_turn_deg_s: float
+## The least distance between the middle of his body and hers, or that of another guard who
+## hunts. More than both bodies need.
+@export var guard_apart_m: float
+## Speeds of a feeler: on the route, searching, and attacking or fleeing.
+@export var feeler_swim_m_s: float
+@export var feeler_search_m_s: float
+@export var feeler_chase_m_s: float
+## How far a feeler strikes out of the water, and how high above it somebody is still in reach.
+@export var feeler_reach_m: float
+@export var feeler_reach_up_m: float
+## The least depth of water that it swims in.
+@export var feeler_depth_m: float
+## Two feelers that hunt keep this far from each other.
+@export var feeler_apart_m: float
+## So long it stays away after a hit that did not kill it.
+@export var feeler_flee_s: float
 
 @export_group("Crowd")
 @export var crowd_cycle_s: float

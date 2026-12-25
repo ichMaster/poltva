@@ -68,6 +68,7 @@ func test_defaults_are_the_measurement_of_the_roadmap() -> void:
 	assert_eq(options.viewpoint, FrameOptions.TOUR)
 	assert_false(options.vsync)
 	assert_false(options.empty)
+	assert_false(options.lamp)
 	assert_false(options.first_start)
 	assert_eq(options.water, "", "the water stays as it is")
 	assert_true(is_nan(options.launched_unix_s))
@@ -81,6 +82,7 @@ func test_all_arguments_are_read_and_foreign_ones_ignored() -> void:
 		"--measure-vsync=1", "--measure-launched=1780000000.25", "verbose",
 		"--measure-window=/tmp/a b=c.window.json", "--measure-first-start=1",
 		"--measure-invalid=an old build", "--measure-warning=a busy GPU", "--measure-empty=1",
+		"--measure-lamp=1",
 	], VIEWPOINTS)
 	assert_eq(options.error, "")
 	assert_eq(options.output_path, "/tmp/a b=c.json")
@@ -90,6 +92,7 @@ func test_all_arguments_are_read_and_foreign_ones_ignored() -> void:
 	assert_eq(options.water, "surge")
 	assert_true(options.vsync)
 	assert_true(options.empty)
+	assert_true(options.lamp)
 	assert_almost_eq(options.launched_unix_s, 1780000000.25, 0.001)
 	assert_eq(options.window_result_path, "/tmp/a b=c.window.json")
 	assert_eq(options.shown_log_path, "/tmp/a.shown")
@@ -104,7 +107,7 @@ func test_a_wrong_argument_is_an_error_and_not_a_default(argument: String = use_
 	"--measure-warmup=-1", "--measure-viewpoint=0", "--measure-viewpoint=6",
 	"--measure-viewpoint=first", "--measure-water=mud", "--measure-vsync=yes",
 	"--measure-second=10", "--measure-vsync", "--measure-window=measure.window.json",
-	"--measure-first-start=yes", "--measure-invalid=", "--measure-empty=yes",
+	"--measure-first-start=yes", "--measure-invalid=", "--measure-empty=yes", "--measure-lamp=yes",
 ])) -> void:
 	var options: FrameOptions = FrameOptions.parse(["--measure=/tmp/a.json", argument], VIEWPOINTS)
 	assert_not_null(options)
@@ -316,6 +319,21 @@ func test_a_crowd_that_runs_every_frame_is_not_other_logic() -> void:
 		})
 	assert_false(samples.crowd_runs_in_ticks())
 	assert_almost_eq(samples.crowd(TICKS_PER_SECOND)["average"], 1.005, 0.0001)
+	assert_almost_eq(samples.other_logic(TICKS_PER_SECOND)["average"], 0.3, 0.0001)
+
+
+## The crowd runs in every frame and the enemies in the ticks, here in every second frame.
+func test_the_enemies_count_with_the_crowd() -> void:
+	var samples: FrameSamples = FrameSamples.new()
+	for index: int in 40:
+		var crowd: int = 1000 + index % 2 * 10
+		var ticks: int = index % 2
+		_add_frames(samples, 1, {
+			"ticks": ticks, "process_usec": crowd + 200, "tick_scripts_usec": ticks * 500,
+			"crowd_after_process_usec": crowd, "crowd_after_ticks_usec": crowd,
+			"enemies_usec": ticks * 400,
+		})
+	assert_almost_eq(samples.crowd(TICKS_PER_SECOND)["average"], 1.405, 0.0001)
 	assert_almost_eq(samples.other_logic(TICKS_PER_SECOND)["average"], 0.3, 0.0001)
 
 
@@ -549,6 +567,7 @@ func test_a_run_that_differs_from_the_roadmap_does_not_count() -> void:
 		"cold": func(run: FrameReport.Run) -> void: run.options.warmup_seconds = 1.0,
 		"vsync": func(run: FrameReport.Run) -> void: run.vsync_on = not run.vsync_on,
 		"empty": func(run: FrameReport.Run) -> void: run.options.empty = true,
+		"lamp": func(run: FrameReport.Run) -> void: run.options.lamp = true,
 		"renderer": func(run: FrameReport.Run) -> void: run.engine["renderer"] = "forward_plus",
 		"unknown renderer": func(run: FrameReport.Run) -> void: run.engine["renderer"] = "",
 		"unknown project": func(run: FrameReport.Run) -> void: run.engine["project_renderer"] = "",

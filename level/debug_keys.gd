@@ -3,10 +3,12 @@ extends CanvasLayer
 ## Keys for whoever checks the level. They work in the release build too:
 ##   F1, F2, F3     ask WaterSystem for the drought, the working level and the surge; with
 ##                  Shift the water is there at once
-##   Shift + 1 … 7  put the player at the start of that zone
+##   Shift + 1 … 7  put the player at the start of that zone, and a failure sends her back there
+##   B              the bell rings now, in any water state
 ##   H              hides and shows the text
 ## Keys are read by their place on the keyboard, so a Ukrainian layout works as well. The probe
-## camera has the same keys and takes them from the static functions here.
+## camera has the keys for the water and the zones too and takes them from the static functions
+## here.
 
 const PLAYER_GROUP: StringName = &"player"
 const WATER_KEYS: Dictionary[Key, WaterSystem.State] = {
@@ -14,6 +16,8 @@ const WATER_KEYS: Dictionary[Key, WaterSystem.State] = {
 	KEY_F2: WaterSystem.State.WORKING,
 	KEY_F3: WaterSystem.State.SURGE,
 }
+## The stage in which the route enters each zone. The checkpoints that follow still count.
+const STAGES: Dictionary[int, int] = {1: 1, 2: 1, 3: 2, 4: 2, 5: 4, 6: 4, 7: 5}
 const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
 	WaterSystem.State.DROUGHT: "посуха",
 	WaterSystem.State.WORKING: "робочий рівень",
@@ -45,6 +49,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if zone != null:
 		var start: Transform3D = start_of(zone)
 		get_tree().call_group(PLAYER_GROUP, &"place_at", start.origin, start.basis.get_euler().y)
+		QuestState.set_checkpoint(STAGES[zone.number], start)
+	elif key.physical_keycode == KEY_B:
+		QuestState.ring_bell()
 	elif key.physical_keycode == KEY_H:
 		visible = not visible
 	elif not change_water(key):

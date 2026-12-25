@@ -11,15 +11,18 @@ const STATES: Dictionary[Key, WaterSystem.State] = {
 }
 
 var _keys: DebugKeys
+var _clock: WalkClock = WalkClock.new()
 
 
 func before_each() -> void:
 	WaterSystem.set_physics_process(false)
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	QuestState.start_level(Transform3D.IDENTITY)
 	_keys = add_child_autofree(KEYS.instantiate())
 
 
 func after_each() -> void:
+	_clock.restore()
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 	WaterSystem.set_physics_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -130,17 +133,96 @@ func test_the_keys_reach_the_zones_of_the_game() -> void:
 	assert_eq(reached, 7 * STATES.size())
 
 
+## Whoever checks a zone comes back to it after a failure, in the water that was set for it.
+func test_a_failure_leads_back_to_the_zone_that_was_asked_for() -> void:
+	var player: Player = _add_player()
+	var entry: Vector3 = Vector3(2.7, 5.6, 24.2)
+	_add_zone(4, Vector3(2.7, 5.5, 26.5), {"Entry": entry})
+	_press(KEY_F1, true)
+	_press(KEY_4, true)
+	assert_eq(QuestState.get_stage(), 2)
+	player.place_at(Vector3(5.0, 1.0, 0.0), 1.0)
+	_press(KEY_F3, true)
+	QuestState.report_failure(&"hits")
+	assert_almost_eq(player.global_position, entry, Vector3.ONE * 0.01)
+	assert_almost_eq(_view_of(player), Vector3.BACK, Vector3.ONE * 0.01, "looks into the zone")
+	assert_eq(WaterSystem.get_state(), WaterSystem.State.DROUGHT)
+
+
+## In the real level and in all states: nobody comes back to a place where she drowns.
+func test_a_failure_after_every_zone_key_leaves_her_above_the_water() -> void:
+	var player: Player = _open_game()
+	_clock.speed_up()
+	for key: Key in STATES:
+		_press(key, true)
+		for number: int in range(1, 8):
+			var title: String = "zone %d, %s" % [number, WaterSystem.State.keys()[STATES[key]]]
+			_press((KEY_0 + number) as Key, true)
+			var place: Vector3 = player.global_position
+			await _ticks(3)
+			player.place_at(Vector3(5.0, 5.6, 0.0))
+			await _ticks(3)
+			QuestState.report_failure(&"hits")
+			await _ticks(60)
+			assert_false(player.is_under_water(), title)
+			assert_eq(WaterSystem.get_state(), STATES[key], title)
+			# In a surge zone 6 begins on the platform. Its checkpoint counts at once.
+			assert_lt(player.global_position.distance_to(place), 3.0, title)
+	_clock.restore()
+
+
+## The keys must not set a stage so late that a checkpoint on the way ahead does not count.
+func test_after_every_zone_key_the_next_checkpoint_counts() -> void:
+	const NEXT: Dictionary[int, int] = {1: 2, 2: 2, 3: 4, 4: 4, 5: 5, 6: 5}
+	var player: Player = _open_game()
+	_press(KEY_F1, true)
+	for number: int in NEXT:
+		_press((KEY_0 + number) as Key, true)
+		await _ticks(3)
+		assert_lt(QuestState.get_stage(), NEXT[number], "zone %d" % number)
+		for node: Node in get_tree().root.find_children("*", "Area3D", true, false):
+			if node is Checkpoint and (node as Checkpoint).stage == NEXT[number]:
+				player.place_at((node as Checkpoint).get_place().origin)
+		await _ticks(3)
+		assert_eq(QuestState.get_stage(), NEXT[number], "zone %d" % number)
+
+
+func test_b_rings_the_bell_in_every_state_and_while_she_runs() -> void:
+	watch_signals(QuestState)
+	var rings: int = 0
+	for key: Key in STATES:
+		_press(key, true)
+		for shift: bool in [false, true]:
+			_press(KEY_B, shift)
+			rings += 1
+			assert_signal_emit_count(QuestState, "bell_rang", rings)
+	assert_signal_emitted_with_parameters(QuestState, "bell_rang", [6.0])
+
+
+func test_the_text_names_every_key() -> void:
+	var help: String = (_keys.get_node("Panel/Rows/Help") as Label).text
+	for key: String in ["F1", "F2", "F3", "Shift + 1 … 7", "B –", "H –"]:
+		assert_string_contains(help, key)
+
+
 func test_other_keys_do_nothing() -> void:
 	var player: Player = _add_player()
 	_add_zone(5, Vector3(0.0, -1.55, -51.5), {"Entry": Vector3(0.0, -1.45, -27.8)})
 	var before: Transform3D = player.global_transform
+	watch_signals(QuestState)
 	_press(KEY_5)
 	_press(KEY_9, true)
 	_press(KEY_7, true)
 	_press(KEY_F4)
+	_press(KEY_V)
 	var echo: InputEventKey = _event(KEY_F3, false)
 	echo.echo = true
 	_send(echo)
+	var held: InputEventKey = _event(KEY_B, false)
+	held.echo = true
+	_send(held)
+	assert_signal_not_emitted(QuestState, "bell_rang")
+	assert_eq(QuestState.get_stage(), 1)
 	assert_eq(player.global_transform, before)
 	assert_eq(WaterSystem.get_state(), WaterSystem.State.WORKING)
 	assert_true(_keys.visible)
@@ -148,6 +230,13 @@ func test_other_keys_do_nothing() -> void:
 
 func _text() -> String:
 	return (_keys.get_node("%Status") as Label).text
+
+
+## The scene that the app starts, with the keys that belong to it. Its player moves.
+func _open_game() -> Player:
+	_keys.free()
+	var game: Node3D = add_child_autofree((load("res://level/game.tscn") as PackedScene).instantiate())
+	return game.find_children("*", "CharacterBody3D", true, false)[0]
 
 
 func _add_player() -> Player:
@@ -180,6 +269,11 @@ func _add_zone(number: int, floor_middle: Vector3, markers: Dictionary[String, V
 		marker.position = markers[marker_name]
 		parts["Markers"].add_child(marker)
 	add_child_autofree(zone)
+
+
+func _ticks(count: int) -> void:
+	for index: int in count:
+		await get_tree().physics_frame
 
 
 func _press(key: Key, shift: bool = false) -> void:

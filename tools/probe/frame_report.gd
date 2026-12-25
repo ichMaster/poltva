@@ -18,7 +18,7 @@ const PART_TITLES: Dictionary[String, String] = {
 	"graphics_added": "Graphics, added time",
 	"graphics_in_window": "Window, start to end",
 	"graphics_in_window_added": "Window, added time",
-	"crowd": "Crowd",
+	"crowd": "Crowd and enemies",
 	"physics_navigation": "Physics, navigation",
 	"other_logic": "Other logic",
 	"render_cpu": "Render, CPU",
@@ -162,6 +162,7 @@ static func build(run: Run) -> Dictionary:
 			"lamps_held_bright": run.lamps_held_bright,
 			"vsync": run.vsync_on,
 			"empty": run.options.empty,
+			"lamp": run.options.lamp,
 			"physics_ticks_per_second": run.ticks_per_second,
 		},
 		"rendered_size": [run.rendered_size.x, run.rendered_size.y],
@@ -495,6 +496,8 @@ static func _invalid_reasons(run: Run, viewpoints: Array[Dictionary]) -> PackedS
 		reasons.append(VSYNC_WAS_ON if run.vsync_on else VSYNC_WAS_OFF)
 	if run.options.empty:
 		reasons.append("nothing was drawn")
+	if run.options.lamp:
+		reasons.append("the lamp of the player was lit")
 	if run.options.seconds < FrameLimits.FULL_SECONDS:
 		reasons.append("only %s s were measured instead of %s" % [
 			run.options.seconds, FrameLimits.FULL_SECONDS

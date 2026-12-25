@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/harpoon_pickup.gd" id="pickup"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.62, 0.66, 0.7, 1)
+metallic = 0.35
+metallic_specular = 0.8
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.7, 0.62, 0.48, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="shaft"]
+material = SubResource("steel")
+top_radius = 0.0115
+bottom_radius = 0.0115
+height = 0.51
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="point"]
+material = SubResource("steel")
+top_radius = 0.0
+bottom_radius = 0.018
+height = 0.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="PrismMesh" id="barbs"]
+material = SubResource("steel")
+size = Vector3(0.085, 0.1, 0.008)
+
+[sub_resource type="CylinderMesh" id="knot"]
+material = SubResource("cloth")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.07
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="long_end"]
+material = SubResource("cloth")
+size = Vector3(0.06, 0.004, 0.21)
+
+[sub_resource type="BoxMesh" id="short_end"]
+material = SubResource("cloth")
+size = Vector3(0.05, 0.004, 0.11)
+
+[node name="HarpoonPickup" type="Node3D"]
+script = ExtResource("pickup")
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.045)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("shaft")
+
+[node name="Point" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.25)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("point")
+
+[node name="Barbs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.215)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("barbs")
+
+[node name="ClothKnot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.19)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("knot")
+
+[node name="ClothLongEnd" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.97437, 0, -0.22495, 0, 1, 0, 0.22495, 0, 0.97437, 0.02362, -0.012, 0.08769)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("long_end")
+
+[node name="ClothShortEnd" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, 0.61566, 0.04334, -0.012, 0.15614)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("short_end")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+script = ExtResource("interactable")
+size = Vector3(0.4, 0.3, 0.8)
+prompt = "Узяти гарпун"
+gives = &"harpoon"

@@ -148,7 +148,7 @@ By the clock, from the owner's message until everything stopped.
 - **Alternatives:** both banks low, and the player leaves by swimming to the stairs.
 - **Cost to change:** Medium.
 - **Where:** `level/zones/zone_6_sluice.tscn`, [The choice](../../specification/Design.md#the-choice).
-- **Departs from the documents:** in two points of [The choice](../../specification/Design.md#the-choice). The bell cable hangs over the dry platform, so closed gates would not cover it. And open gates mean the full surge, which floods Ostap's bank, although he should be able to leave then. Nothing depends on it before Phase 4; it is open question 4 in Design.md.
+- **Departs from the documents:** in two points of [The choice](../../specification/Design.md#the-choice). The bell cable hangs over the dry platform, so closed gates would not cover it. And open gates mean the full surge, which floods Ostap's bank, although he should be able to leave then. Nothing depends on it before Phase 4; it is open question 3 in Design.md.
 
 ### D11. What the three gates do
 
@@ -345,7 +345,7 @@ By the clock, from the owner's message until everything stopped.
 - **Why:** criterion 1.6 forbids a door that opens from the hall, and what the water does in stage 4 is decided in Phase 4. Until then F1 brings the drought.
 - **Alternatives:** the door also opens from the hall once she has been on the platform of the sluice hall; the hall end of zone 5 can be entered from the hall.
 - **Cost to change:** Medium.
-- **Where:** open question 5 in [Design.md](../../specification/Design.md#open-questions).
+- **Where:** open question 4 in [Design.md](../../specification/Design.md#open-questions).
 - **Departs from the documents:** no.
 
 ## Code review
@@ -366,8 +366,8 @@ First round: the `code-review` skill at level `high` and three reviewing agents 
 | Hall holds references to Ferry and LowestTier, and the debug keys call the player | `level/hall.gd`, `level/debug_keys.gd` | Left: written down in Architecture.md as two exceptions to principle 2 |
 | Architecture.md did not name the signal `opened`, the door, the node groups and some rules of the navigation, and had three wrong sentences about light, mist and links | `specification/Architecture.md` | Fixed |
 | Design.md had old statements about the bend in the tunnel, the place of the dam, the zero of the heights, the boat, and what a surge closes | `specification/Design.md` | Fixed, own changes marked *(proposed)* |
-| The heights in the sluice hall do not fit the text of the choice | D10 | Left: open question 4 in Design.md, for Phase 4 |
-| Whoever leaves the sluice hall through zone 5 cannot get back to the gates without a drought | D32 | Left: open question 5 in Design.md, for Phase 4 |
+| The heights in the sluice hall do not fit the text of the choice | D10 | Left: open question 3 in Design.md, for Phase 4 |
+| Whoever leaves the sluice hall through zone 5 cannot get back to the gates without a drought | D32 | Left: open question 4 in Design.md, for Phase 4 |
 | Wrong facts in this file: D7, D18, D20, D21, D25 | here | Fixed |
 | From the boat in a surge she can step onto the outer edge of the lifted tier, outside its rail | `level/hall_ground.gd` | Left: she cannot get behind the rail, so the tier stays closed |
 | No test pressed the keys in the scene that the app starts | `tests/test_game_keys.gd` | Fixed |

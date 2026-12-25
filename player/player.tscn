@@ -3,6 +3,11 @@
 [ext_resource type="Script" path="res://player/player.gd" id="player"]
 [ext_resource type="Script" path="res://player/player_view.gd" id="view"]
 [ext_resource type="Script" path="res://player/player_reach.gd" id="reach"]
+[ext_resource type="Script" path="res://actors/target.gd" id="target"]
+[ext_resource type="PackedScene" path="res://player/player_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://player/player_weapons.tscn" id="weapons"]
+[ext_resource type="PackedScene" path="res://player/player_steps.tscn" id="steps"]
+[ext_resource type="PackedScene" path="res://player/player_condition.tscn" id="condition"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 resource_local_to_scene = true
@@ -28,15 +33,17 @@ near = 0.05
 far = 220.0
 script = ExtResource("view")
 
-[node name="Light" type="SpotLight3D" parent="Camera"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.25, 0)
-light_color = Color(1, 0.84, 0.6, 1)
-light_energy = 5.0
-light_specular = 0.3
-spot_range = 12.0
-spot_attenuation = 0.8
-spot_angle = 65.0
-spot_angle_attenuation = 1.0
+[node name="Lamp" parent="Camera" instance=ExtResource("lamp")]
+
+[node name="Weapons" parent="Camera" instance=ExtResource("weapons")]
+
+[node name="Steps" parent="." instance=ExtResource("steps")]
+
+[node name="Condition" parent="." instance=ExtResource("condition")]
+
+[node name="Target" type="Area3D" parent="."]
+script = ExtResource("target")
+is_player = true
 
 [node name="Screen" type="CanvasLayer" parent="."]
 

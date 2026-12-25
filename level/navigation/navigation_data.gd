@@ -10,8 +10,10 @@ extends Resource
 @export var walk: NavigationMesh
 ## The surface of deep water.
 @export var swim: NavigationMesh
+## Water that is deep enough for feelers, in zones 5 and 6.
+@export var deep: NavigationMesh
 
-## One entry per link in each of these. Both ends lie on one of the two meshes.
+## One entry per link in each of these. Its ends lie on "walk" and "swim", never on "deep".
 @export var link_from: PackedVector3Array = []
 @export var link_to: PackedVector3Array = []
 ## Navigation layers of LevelNavigation.
