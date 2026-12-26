@@ -12,10 +12,26 @@ signal changed
 enum Press { HOLD, TOGGLE }
 
 const SETTINGS_FILE: String = "user://settings.cfg"
-## The actions of the input map that the player can give other keys, in the order of the menu.
-const ACTIONS: Array[StringName] = [
+## The actions of the game in the input map, in the order of the menu.
+const PLAY_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crouch", &"interact",
 	&"lamp", &"crank", &"shoot", &"strike", &"holster", &"map", &"answer_1", &"answer_2", &"answer_3",
+]
+## Those that change a setting while the game is played, see QuickSettings. In the menu two of them
+## stand beside each other.
+const QUICK_ACTIONS: Array[StringName] = [
+	&"volume_down", &"volume_up", &"music_down", &"music_up", &"voice_down", &"voice_up",
+	&"brightness_down", &"brightness_up", &"mouse_slower", &"mouse_faster",
+	&"sound_switch", &"fullscreen_switch", &"subtitles_switch", &"captions_switch", &"key_list",
+]
+## All that the player can give other keys.
+const ACTIONS: Array[StringName] = PLAY_ACTIONS + QUICK_ACTIONS
+## A file from before the QUICK_ACTIONS can have given one of their keys to the game. Then the action
+## gets the first of these that is free. No debug key is among them. There are more of them than
+## PLAY_ACTIONS, so one is always free.
+const SPARE_KEYS: Array[Key] = [
+	KEY_K, KEY_L, KEY_J, KEY_G, KEY_P, KEY_O, KEY_I, KEY_V, KEY_X, KEY_Z, KEY_SLASH, KEY_BACKSLASH,
+	KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12,
 ]
 ## The sizes of the subtitles to choose from.
 const TEXT_SCALES: Array[float] = [1.0, 1.25, 1.5]
@@ -92,6 +108,9 @@ var volume_master: float = 1.0
 var volume_voice: float = 1.0
 var volume_effects: float = 1.0
 var volume_music: float = 1.0
+## Off silences everything, also in the menus, and leaves the volumes as they are. It is not in the
+## file, so that nobody starts the game in silence without knowing why.
+var sound_on: bool = true
 var subtitles_on: bool = true
 ## Texts for important sounds: the bell, rising water, a feeler nearby.
 var captions_on: bool = false
@@ -138,6 +157,9 @@ func load_file() -> void:
 			var event: InputEvent = _event_from(str(content.get_value(KEYS_SECTION, action)))
 			if can_be_key(event):
 				_give_key(action, event)
+	for action: StringName in QUICK_ACTIONS:
+		if not content.has_section_key(KEYS_SECTION, action):
+			_keep_off_old_keys(action)
 	_apply()
 	changed.emit()
 
@@ -148,6 +170,21 @@ func save() -> void:
 	if not file.is_empty():
 		_write_file()
 	changed.emit()
+
+
+## Applies what has been set without writing the file: for a value that changes as long as a key is
+## held. save() has to follow when it is let go.
+func apply() -> void:
+	_apply()
+	changed.emit()
+
+
+## From the window to the whole screen, or back. What counts is how the window is now: the player can
+## have changed it past the settings.
+func switch_fullscreen() -> void:
+	_is_fullscreen = _window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+	fullscreen = not _is_fullscreen
+	save()
 
 
 ## All values and keys as the project has them. save() writes that to the file.
@@ -218,6 +255,21 @@ func _give_key(action: StringName, event: InputEvent) -> void:
 	_set_events(action, [plain])
 
 
+## The file does not know this action and has given its key to the game. _give_key() has left it the
+## key that the player has taken from the game: she may still press that by habit, and a mouse button
+## in any case. So it gets one that has done nothing so far.
+func _keep_off_old_keys(action: StringName) -> void:
+	if InputMap.action_has_event(action, _usual_keys[action][0]):
+		return
+	for code: Key in SPARE_KEYS:
+		var key: InputEventKey = InputEventKey.new()
+		key.physical_keycode = code
+		key.device = -1
+		if not ACTIONS.any(func(other: StringName) -> bool: return InputMap.action_has_event(other, key)):
+			_set_events(action, [key])
+			return
+
+
 func _set_events(action: StringName, events: Array) -> void:
 	# This ends the action too, if its key is down at this moment.
 	InputMap.action_erase_events(action)
@@ -229,6 +281,7 @@ func _set_events(action: StringName, events: Array) -> void:
 func _put_usual_back() -> void:
 	for value: StringName in VALUES:
 		set(value, _usual_values[value])
+	sound_on = true
 	for action: StringName in ACTIONS:
 		_set_events(action, _usual_keys[action])
 
@@ -237,7 +290,7 @@ func _apply() -> void:
 	for bus: StringName in BUSES:
 		var volume: float = get(BUSES[bus])
 		var index: int = AudioServer.get_bus_index(bus)
-		AudioServer.set_bus_mute(index, volume <= 0.0)
+		AudioServer.set_bus_mute(index, volume <= 0.0 or (bus == &"Master" and not sound_on))
 		# Squared, because half the pressure still sounds nearly as loud as before.
 		AudioServer.set_bus_volume_db(index, _usual_volumes_db[bus] + linear_to_db(maxf(volume * volume, 0.0001)))
 	if fullscreen != _is_fullscreen:

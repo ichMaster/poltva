@@ -994,10 +994,12 @@ func test_the_settings_open_and_close_in_the_pause() -> void:
 	var settings: SettingsMenu = pause.find_children("*", "SettingsMenu", true, false)[0]
 	assert_true(settings.can_process(), "although the tree is paused")
 	strike(KEY_RIGHT)
+	strike(KEY_RIGHT)
 	strike(KEY_ENTER)
 	strike(KEY_DOWN)
+	strike(KEY_DOWN)
 	strike(KEY_LEFT)
-	assert_lt(Settings.volume_master, 1.0, "the second page is the sound, and the arrow turns it down")
+	assert_lt(Settings.volume_master, 1.0, "the third page is the sound, and the arrow turns it down")
 	strike(KEY_ESCAPE)
 	assert_true(pause.is_open(), "Esc closes the settings and not the pause")
 	assert_true(get_tree().paused)

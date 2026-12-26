@@ -62,6 +62,11 @@ layout_mode = 2
 toggle_mode = true
 text = "Керування"
 
+[node name="QuickKeys" type="Button" parent="Frame/Rows/Tabs"]
+layout_mode = 2
+toggle_mode = true
+text = "Швидкі клавіші"
+
 [node name="Sound" type="Button" parent="Frame/Rows/Tabs"]
 layout_mode = 2
 toggle_mode = true
@@ -109,6 +114,27 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 11
+columns = 2
+
+[node name="QuickKeys" type="VBoxContainer" parent="Frame/Rows/Pages"]
+layout_mode = 2
+
+[node name="Keys" type="HBoxContainer" parent="Frame/Rows/Pages/QuickKeys"]
+layout_mode = 2
+theme_override_constants/separation = 80
+
+[node name="QuickKeysLeft" type="GridContainer" parent="Frame/Rows/Pages/QuickKeys/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 22
+columns = 2
+
+[node name="QuickKeysRight" type="GridContainer" parent="Frame/Rows/Pages/QuickKeys/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 22
 columns = 2
 
 [node name="Sound" type="VBoxContainer" parent="Frame/Rows/Pages"]

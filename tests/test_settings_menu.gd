@@ -12,10 +12,21 @@ const LABELS: Dictionary[StringName, String] = {
 	&"shoot": "Стріляти", &"strike": "Ударити ключем", &"holster": "Дістати чи сховати зброю",
 	&"map": "Мапа", &"answer_1": "Перша відповідь", &"answer_2": "Друга відповідь",
 	&"answer_3": "Третя відповідь",
+	&"volume_down": "Гучність: тихіше", &"volume_up": "Гучність: гучніше",
+	&"music_down": "Музика: тихіше", &"music_up": "Музика: гучніше",
+	&"voice_down": "Голоси: тихіше", &"voice_up": "Голоси: гучніше",
+	&"brightness_down": "Яскравість: темніше", &"brightness_up": "Яскравість: світліше",
+	&"mouse_slower": "Чутливість миші: менша", &"mouse_faster": "Чутливість миші: більша",
+	&"sound_switch": "Вимкнути чи увімкнути звук", &"fullscreen_switch": "На весь екран чи у вікні",
+	&"subtitles_switch": "Субтитри", &"captions_switch": "Підписи до звуків", &"key_list": "Список клавіш",
 }
 ## The longest time in which a timer of the menu must have run out, on a busy machine too.
 const PATIENCE_MS: int = 10000
-const TABS: PackedStringArray = ["Керування", "Звук", "Субтитри", "Екран"]
+const TABS: PackedStringArray = ["Керування", "Швидкі клавіші", "Звук", "Субтитри", "Екран"]
+const QUICK_KEYS: int = 1
+const SOUND: int = 2
+const SUBTITLES: int = 3
+const DISPLAY: int = 4
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1440, 900)]
 ## The smallest letters that can be read, in pixels of the screen for which the menus are set.
 const SMALLEST_LETTERS: int = 20
@@ -128,11 +139,14 @@ func test_the_arrows_reach_everything() -> void:
 
 
 func test_the_keyboard_opens_a_page_and_changes_a_value() -> void:
-	await _press(KEY_RIGHT)
-	assert_eq(_focus(), _tabs()[1])
+	for tab: int in range(1, SOUND + 1):
+		await _press(KEY_RIGHT)
+		assert_eq(_focus(), _tabs()[tab])
 	assert_eq(_page_number(), 0, "passing by opens nothing")
 	await _press(KEY_ENTER)
-	assert_eq(_page_number(), 1)
+	assert_eq(_page_number(), SOUND)
+	await _press(KEY_DOWN)
+	assert_eq(_focus(), _menu.find_child("sound_on", true, false).get_child(0))
 	await _press(KEY_DOWN)
 	assert_eq(_focus(), _slider(&"volume_master"))
 	await _press(KEY_LEFT)
@@ -159,7 +173,9 @@ func test_a_click_chooses_each_value() -> void:
 		&"crouch_press": [Settings.Press.HOLD, Settings.Press.TOGGLE], &"subtitles_on": [false, true],
 		&"text_scale": Settings.TEXT_SCALES, &"fullscreen": [false, true], &"head_bob": [false, true],
 	}
-	var pages: Dictionary[StringName, int] = {&"subtitles_on": 2, &"text_scale": 2, &"fullscreen": 3, &"head_bob": 3}
+	var pages: Dictionary[StringName, int] = {
+		&"subtitles_on": SUBTITLES, &"text_scale": SUBTITLES, &"fullscreen": DISPLAY, &"head_bob": DISPLAY,
+	}
 	watch_signals(Settings)
 	for setting: StringName in values:
 		await _click(_tabs()[pages.get(setting, 0)])
@@ -178,7 +194,7 @@ func test_a_click_chooses_each_value() -> void:
 
 func test_a_slider_follows_the_mouse() -> void:
 	for setting: StringName in Settings.RANGES:
-		await _click(_tabs()[{&"mouse_sensitivity": 0, &"brightness": 3}.get(setting, 1)])
+		await _click(_tabs()[{&"mouse_sensitivity": 0, &"brightness": DISPLAY}.get(setting, SOUND)])
 		var slider: HSlider = _slider(setting)
 		var box: Rect2 = slider.get_global_rect()
 		var middle: float = box.get_center().y
@@ -191,7 +207,7 @@ func test_a_slider_follows_the_mouse() -> void:
 
 
 func test_the_wheel_changes_nothing() -> void:
-	await _click(_tabs()[1])
+	await _click(_tabs()[SOUND])
 	_send_mouse(MOUSE_BUTTON_WHEEL_DOWN, _slider(&"volume_master").get_global_rect().get_center(), true)
 	_send_mouse(MOUSE_BUTTON_WHEEL_DOWN, _slider(&"volume_master").get_global_rect().get_center(), false)
 	await _frames(1)
@@ -199,7 +215,7 @@ func test_the_wheel_changes_nothing() -> void:
 
 
 func test_a_volume_can_be_heard_when_the_slider_is_let_go() -> void:
-	await _click(_tabs()[1])
+	await _click(_tabs()[SOUND])
 	var voice: AudioStreamPlayer = _menu.get_node("VoiceSample")
 	var effect: AudioStreamPlayer = _menu.get_node("EffectSample")
 	assert_eq(voice.bus, &"Voice")
@@ -221,7 +237,7 @@ func test_a_volume_can_be_heard_when_the_slider_is_let_go() -> void:
 ## With the arrow keys there is no letting go. The sound comes a moment after the last press. The
 ## timer stands still during the press, so it does not matter how long a frame takes.
 func test_a_volume_can_be_heard_a_moment_after_the_arrow_keys() -> void:
-	await _click(_tabs()[1])
+	await _click(_tabs()[SOUND])
 	var effect: AudioStreamPlayer = _menu.get_node("EffectSample")
 	var moment: Timer = _menu.get_node("SampleWait")
 	var heard: Array[bool] = []
@@ -238,8 +254,37 @@ func test_a_volume_can_be_heard_a_moment_after_the_arrow_keys() -> void:
 	assert_eq(heard, [true] as Array[bool], "although the tree is paused")
 
 
+## Off is no value of the file, but the page says it and offers two ways back.
+func test_the_page_of_the_sound_says_when_it_is_off() -> void:
+	Settings.sound_on = false
+	Settings.volume_master = 0.6
+	Settings.save()
+	await _click(_tabs()[SOUND])
+	var choices: Array[Node] = _menu.find_child("sound_on", true, false).get_children()
+	assert_eq(choices.map(func(button: Button) -> String: return button.text), ["Увімкнено", "Вимкнено"])
+	assert_eq(choices.map(func(button: Button) -> bool: return button.button_pressed), [false, true])
+	assert_string_contains(_note(), "Звук вимкнено")
+	assert_eq(_number(&"volume_master"), "60 %", "as it will be again")
+	await _click(choices[0] as Button)
+	assert_true(Settings.sound_on)
+	assert_false(AudioServer.is_bus_mute(0))
+	assert_false(_note().contains("Звук вимкнено"))
+	await _click(choices[1] as Button)
+	assert_false(Settings.sound_on)
+	assert_true(AudioServer.is_bus_mute(0))
+	assert_string_contains(_note(), "Звук вимкнено")
+	_slider(&"volume_music").grab_focus()
+	await _press(KEY_LEFT)
+	assert_false(Settings.sound_on, "the music alone does not turn it on")
+	_slider(&"volume_master").grab_focus()
+	await _press(KEY_RIGHT)
+	assert_true(Settings.sound_on, "as with the keys in the game")
+	assert_eq(choices.map(func(button: Button) -> bool: return button.button_pressed), [true, false])
+	assert_false(_note().contains("Звук вимкнено"))
+
+
 func test_the_subtitle_shows_its_size() -> void:
-	await _click(_tabs()[2])
+	await _click(_tabs()[SUBTITLES])
 	var text: Label = _menu.get_node("%SubtitleText")
 	var usual: int = text.get_theme_font_size(&"font_size")
 	assert_eq(usual, VoicePlayer.TALK_LETTER_SIZE)
@@ -253,7 +298,7 @@ func test_the_subtitle_shows_its_size() -> void:
 
 ## Off by default, so its place on the page stays empty until somebody turns the captions on.
 func test_the_caption_of_a_sound_shows_what_it_is() -> void:
-	await _click(_tabs()[2])
+	await _click(_tabs()[SUBTITLES])
 	var sample: Control = _menu.get_node("%CaptionSample")
 	var text: Label = _menu.get_node("%CaptionText")
 	assert_eq(sample.modulate.a, 0.0)
@@ -270,7 +315,7 @@ func test_the_caption_of_a_sound_shows_what_it_is() -> void:
 
 
 func test_the_test_picture_follows_the_brightness() -> void:
-	await _click(_tabs()[3])
+	await _click(_tabs()[DISPLAY])
 	var signs: Array[Node] = _menu.get_node("%Signs").get_children()
 	var before: Array = signs.map(func(shade: ColorRect) -> float: return shade.color.get_luminance())
 	assert_lt(before[0], before[1])
@@ -287,12 +332,18 @@ func test_the_test_picture_follows_the_brightness() -> void:
 func test_every_action_can_be_given_a_key() -> void:
 	var keys: Array[Key] = [
 		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CTRL, KEY_ALT, KEY_SPACE, KEY_L, KEY_ENTER, KEY_KP_0,
-		KEY_KP_ENTER, KEY_COMMA, KEY_TAB, KEY_F5, KEY_BACKSPACE, KEY_META,
+		KEY_KP_ENTER, KEY_SLASH, KEY_QUOTELEFT, KEY_F5, KEY_BACKSPACE, KEY_META,
+		KEY_KP_SUBTRACT, KEY_KP_ADD, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7,
+		KEY_KP_8, KEY_PAGEUP, KEY_PAGEDOWN, KEY_HOME, KEY_END, KEY_F6,
 	]
+	assert_eq(keys.size(), Settings.ACTIONS.size())
 	assert_eq(_key_buttons().size(), Settings.ACTIONS.size())
 	for index: int in Settings.ACTIONS.size():
 		var action: StringName = Settings.ACTIONS[index]
 		var button: Button = _key_button(action)
+		var page: int = QUICK_KEYS if action in Settings.QUICK_ACTIONS else 0
+		await _click(_tabs()[page])
+		assert_true(button.is_visible_in_tree(), "%s is on the page %s" % [action, TABS[page]])
 		assert_eq(button.text, Settings.key_name(action))
 		await _click(button)
 		assert_eq(button.text, "Натисніть клавішу…")
@@ -300,7 +351,7 @@ func test_every_action_can_be_given_a_key() -> void:
 		assert_eq(button.text, Settings.name_of(_key(keys[index])), action)
 		assert_eq(str(_saved_key(action)), "key %d" % keys[index], "saved at once")
 		assert_eq(_focus(), button, "the key itself does nothing in the menu")
-		assert_eq(_page_number(), 0)
+		assert_eq(_page_number(), page)
 	assert_eq(_opener.seen.filter(func(what: String) -> bool: return not what.contains("Mouse")), [] as Array[String])
 
 
@@ -308,6 +359,8 @@ func test_every_action_can_be_given_a_key() -> void:
 func test_every_key_stands_beside_the_name_of_its_action() -> void:
 	assert_eq(LABELS.size(), _key_buttons().size())
 	for action: StringName in LABELS:
+		if action == Settings.QUICK_ACTIONS[0]:
+			await _click(_tabs()[QUICK_KEYS])
 		var row: Control = _key_button(action).get_parent()
 		var label: Label = row.get_parent().get_child(row.get_index() - 1) as Label
 		assert_eq(label.text, LABELS[action], action)
@@ -322,6 +375,32 @@ func test_the_keyboard_alone_can_change_a_key() -> void:
 	await _press(KEY_ENTER)
 	assert_eq(Settings.key_name(&"lamp"), "Enter")
 	assert_eq(_key_button(&"lamp").text, "Enter", "it does not begin again")
+
+
+## Two that belong together stand beside each other, and the note of the page comes back after Esc.
+func test_the_quick_keys_have_a_page_of_their_own() -> void:
+	await _click(_tabs()[QUICK_KEYS])
+	assert_string_contains(_note(), "під час гри")
+	for index: int in range(0, 10, 2):
+		var less: Rect2 = _key_button(Settings.QUICK_ACTIONS[index]).get_global_rect()
+		var more: Rect2 = _key_button(Settings.QUICK_ACTIONS[index + 1]).get_global_rect()
+		assert_eq(less.position.y, more.position.y)
+		assert_lt(less.end.x, more.position.x)
+	await _press(KEY_DOWN)
+	assert_eq(_focus(), _key_button(&"volume_down"))
+	await _press(KEY_RIGHT)
+	assert_eq(_focus(), _key_button(&"volume_up"))
+	await _press(KEY_ENTER)
+	assert_eq(_key_button(&"volume_up").text, "Натисніть клавішу…")
+	await _press(KEY_ESCAPE)
+	assert_eq(_key_button(&"volume_up").text, "=")
+	assert_string_contains(_note(), "під час гри")
+	await _press(KEY_ENTER)
+	await _press(KEY_N)
+	assert_eq([_key_button(&"volume_up").text, _key_button(&"sound_switch").text], ["N", "="])
+	assert_string_contains(_note(), "помінялися")
+	assert_eq(Settings.volume_master, 1.0, "nothing is louder or quieter here")
+	assert_true(Settings.sound_on)
 
 
 func test_a_mouse_button_can_be_a_key() -> void:
@@ -465,8 +544,10 @@ func _key_button(action: StringName) -> Button:
 
 
 func _key_buttons() -> Array[Node]:
-	return _menu.get_node("%KeysLeft").find_children("*", "Button", true, false) \
-			+ _menu.get_node("%KeysRight").find_children("*", "Button", true, false)
+	var buttons: Array[Node] = []
+	for column: String in ["%KeysLeft", "%KeysRight", "%QuickKeysLeft", "%QuickKeysRight"]:
+		buttons.append_array(_menu.get_node(column).find_children("*", "Button", true, false))
+	return buttons
 
 
 ## Everything that can be chosen on the page that is seen.

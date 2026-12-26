@@ -1,8 +1,9 @@
 class_name SettingsMenu
 extends Control
-## Keys, mouse, sound, subtitles and display. The main menu and the pause menu open it: they add
-## or show it, with a free mouse pointer. Each change counts at once and is written to the file
-## of Settings. Esc closes the menu, and nobody else gets that key press.
+## Keys, mouse, sound, subtitles and display, and the keys that change some of that during the game.
+## The main menu and the pause menu open it: they add or show it, with a free mouse pointer. Each
+## change counts at once and is written to the file of Settings. Esc closes the menu, and nobody else
+## gets that key press.
 ##
 ## The scene holds the frame and the samples. The rows are made here from the lists below.
 
@@ -16,6 +17,13 @@ const ACTION_NAMES: Dictionary[StringName, String] = {
 	&"shoot": "Стріляти", &"strike": "Ударити ключем", &"holster": "Дістати чи сховати зброю",
 	&"map": "Мапа", &"answer_1": "Перша відповідь", &"answer_2": "Друга відповідь",
 	&"answer_3": "Третя відповідь",
+	&"volume_down": "Гучність: тихіше", &"volume_up": "Гучність: гучніше",
+	&"music_down": "Музика: тихіше", &"music_up": "Музика: гучніше",
+	&"voice_down": "Голоси: тихіше", &"voice_up": "Голоси: гучніше",
+	&"brightness_down": "Яскравість: темніше", &"brightness_up": "Яскравість: світліше",
+	&"mouse_slower": "Чутливість миші: менша", &"mouse_faster": "Чутливість миші: більша",
+	&"sound_switch": "Вимкнути чи увімкнути звук", &"fullscreen_switch": "На весь екран чи у вікні",
+	&"subtitles_switch": "Субтитри", &"captions_switch": "Підписи до звуків", &"key_list": "Список клавіш",
 }
 const YES_NO: Dictionary[Variant, String] = {true: "Так", false: "Ні"}
 const ON_OFF: Dictionary[Variant, String] = {true: "Увімкнено", false: "Вимкнено"}
@@ -28,10 +36,14 @@ const WINDOWS: Dictionary[Variant, String] = {false: "У вікні", true: "Н�
 ## What stands under each page as long as there is nothing else to say.
 const NOTES: PackedStringArray = [
 	"Щоб змінити клавішу, оберіть її та натисніть іншу. Кнопки миші теж підходять.",
+	"Ці клавіші міняють налаштування просто під час гри. Кожній можна дати іншу.",
 	"Коли відпустити повзунок, прозвучить приклад. Музика грає й без нього.",
 	"Відповіді в розмовах видно завжди, навіть без субтитрів.",
 	"",
 ]
+## The same for the page with the volumes as long as the sound is off.
+const NOTE_SILENT: String = "Звук вимкнено, тож нічого не чути. Увімкніть його або змініть загальну гучність."
+const SOUND_PAGE: int = 2
 const PRESS_A_KEY: String = "Натисніть клавішу…"
 const NOTE_WAITING: String = "Натисніть клавішу або кнопку миші. Esc – залишити, як було."
 const NOTE_REFUSED: String = "Клавіші F1–F4 зайняті. Натисніть іншу. Esc – залишити, як було."
@@ -52,6 +64,8 @@ const SAMPLE_SIDE: String = "ліворуч"
 ## hall at brightness 1. The level grows brighter with about the square of the setting.
 const SIGNS: Array[Color] = [Color(0.038, 0.038, 0.034), Color(0.08, 0.077, 0.068), Color(0.18, 0.165, 0.14)]
 
+## The page that is seen.
+var _page: int = 0
 ## Writes the value that Settings has into each row.
 var _refreshers: Array[Callable] = []
 ## The action that gets the next key, or empty.
@@ -115,17 +129,23 @@ func _on_visibility_changed() -> void:
 
 
 func _open_page(index: int) -> void:
+	_page = index
 	for other: int in _pages.size():
 		(_pages[other] as Control).visible = other == index
 		(_tabs[other] as Button).set_pressed_no_signal(other == index)
 	_question.visible = false
 	_footer.visible = true
-	_note.text = NOTES[index]
+	_note.text = _get_note()
 	_link(index)
 
 
+func _get_note() -> String:
+	return NOTE_SILENT if _page == SOUND_PAGE and not Settings.sound_on else NOTES[_page]
+
+
 ## Tells the arrow keys the way: up and down from row to row, left and right within a row. By
-## itself the engine goes by distance and passes by the second column of the keys.
+## itself the engine goes by distance and passes by the second column of the keys. From the tabs the
+## way down leads to the beginning of the first row, whichever tab it is.
 func _link(page: int) -> void:
 	var rows: Array[Array] = [_tabs]
 	for container: Node in (_pages[page] as Node).find_children("*", "GridContainer", true, false):
@@ -135,7 +155,7 @@ func _link(page: int) -> void:
 				continue
 			var controls: Array[Node] = row.get_children().filter(func(node: Node) -> bool: return not node is Label)
 			# The two columns of keys are one block.
-			if container == %KeysRight:
+			if container in [%KeysRight, %QuickKeysRight]:
 				rows[1 + row_of_grid].append_array(controls)
 			else:
 				rows.append(controls)
@@ -148,7 +168,7 @@ func _link(page: int) -> void:
 			var control: Control = rows[index][place]
 			var over: Node = _tabs[page] if index == 1 else above[mini(place, above.size() - 1)]
 			control.focus_neighbor_top = control.get_path_to(over)
-			control.focus_neighbor_bottom = control.get_path_to(below[mini(place, below.size() - 1)])
+			control.focus_neighbor_bottom = control.get_path_to(below[mini(place, below.size() - 1) if index > 0 else 0])
 			control.focus_neighbor_left = control.get_path_to(rows[index][maxi(place - 1, 0)])
 			control.focus_neighbor_right = control.get_path_to(rows[index][mini(place + 1, rows[index].size() - 1)])
 
@@ -157,13 +177,17 @@ func _link(page: int) -> void:
 
 
 func _fill_pages() -> void:
-	for index: int in Settings.ACTIONS.size():
-		_add_key(%KeysLeft if index < ceili(Settings.ACTIONS.size() * 0.5) else %KeysRight, Settings.ACTIONS[index])
+	for index: int in Settings.PLAY_ACTIONS.size():
+		_add_key(%KeysLeft if index < ceili(Settings.PLAY_ACTIONS.size() * 0.5) else %KeysRight, Settings.PLAY_ACTIONS[index])
 	_add_slider(%ControlRows, "Чутливість миші", &"mouse_sensitivity")
 	_add_choice(%ControlRows, "Інвертувати вертикаль миші", &"invert_y", YES_NO)
 	_add_choice(%ControlRows, "Клавіша бігу", &"run_press", PRESSES)
 	_add_choice(%ControlRows, "Клавіша присідання", &"crouch_press", PRESSES)
 
+	for index: int in Settings.QUICK_ACTIONS.size():
+		_add_key(%QuickKeysLeft if index % 2 == 0 else %QuickKeysRight, Settings.QUICK_ACTIONS[index])
+
+	_add_choice(%SoundRows, "Звук", &"sound_on", ON_OFF)
 	_add_slider(%SoundRows, "Загальна гучність", &"volume_master")
 	_add_slider(%SoundRows, "Голоси", &"volume_voice")
 	_add_slider(%SoundRows, "Музика", &"volume_music")
@@ -243,7 +267,12 @@ func _add_slider(rows: Container, title: String, setting: StringName) -> void:
 
 func _set_value(value: Variant, setting: StringName) -> void:
 	Settings.set(setting, value)
+	if setting == &"volume_master":
+		# Whoever moves it wants to hear something, as with the keys in the game.
+		Settings.sound_on = true
 	Settings.save()
+	if _page == SOUND_PAGE:
+		_note.text = _get_note()
 	if setting.begins_with("volume_"):
 		_changed_volume = setting
 		# The keyboard has no moment of letting go. A held arrow starts the time anew.
@@ -273,7 +302,7 @@ func _take_key(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event.is_action_pressed(&"pause"):
-		_note.text = NOTES[0]
+		_note.text = _get_note()
 	elif Settings.can_be_key(event):
 		_note.text = _describe_change(_waiting, event)
 		Settings.set_key(_waiting, event)

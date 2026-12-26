@@ -3,7 +3,7 @@ extends PlayerTest
 ## give it, and the one it had before does nothing any more. The keys are real events, and what
 ## counts is what happens to her and around her, not what the input map says.
 
-const OTHER_KEY: Key = KEY_T
+const OTHER_KEY: Key = KEY_G
 const OTHER_BUTTON: MouseButton = MOUSE_BUTTON_XBUTTON1
 ## Enough for her to come to her speed.
 const START_TICKS: int = 30
@@ -229,7 +229,8 @@ func _assert_follows_its_key(action: StringName, use: Callable) -> void:
 		assert_false(await use.call(_usual[action]), "%s with the key it had before" % action)
 
 
-func test_every_action_follows_its_key(action: StringName = use_parameters(Settings.ACTIONS)) -> void:
+## The keys that change a setting have nothing to do with her: see test_quick_settings.gd.
+func test_every_action_follows_its_key(action: StringName = use_parameters(Settings.PLAY_ACTIONS)) -> void:
 	assert_has(_uses, action, "nobody has written here what this action does")
 	if _uses.has(action):
 		await _begin()

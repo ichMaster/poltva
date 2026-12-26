@@ -7,16 +7,29 @@ extends GutTest
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"crouch", &"interact",
 	&"lamp", &"crank", &"shoot", &"strike", &"holster", &"map", &"answer_1", &"answer_2", &"answer_3",
+	&"volume_down", &"volume_up", &"music_down", &"music_up", &"voice_down", &"voice_up",
+	&"brightness_down", &"brightness_up", &"mouse_slower", &"mouse_faster",
+	&"sound_switch", &"fullscreen_switch", &"subtitles_switch", &"captions_switch", &"key_list",
 ]
 ## The keys of the project in the order of ACTIONS, written down once more on purpose.
 const USUAL_NAMES: PackedStringArray = [
 	"W", "S", "A", "D", "Shift", "C", "E", "F", "R", "ліва кнопка миші", "права кнопка миші",
 	"Q", "M", "1", "2", "3",
+	"мінус", "=", "[", "]", "крапка з комою", "апостроф", "9", "0", "кома", "крапка", "N", "U", "T", "Y", "Tab",
+]
+## Their places on the keyboard, and those of the mouse buttons as 0.
+const USUAL_KEYS: Array[Key] = [
+	KEY_W, KEY_S, KEY_A, KEY_D, KEY_SHIFT, KEY_C, KEY_E, KEY_F, KEY_R, KEY_NONE, KEY_NONE,
+	KEY_Q, KEY_M, KEY_1, KEY_2, KEY_3,
+	KEY_MINUS, KEY_EQUAL, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_SEMICOLON, KEY_APOSTROPHE, KEY_9, KEY_0,
+	KEY_COMMA, KEY_PERIOD, KEY_N, KEY_U, KEY_T, KEY_Y, KEY_TAB,
 ]
 ## As many other keys, all of them free at the start.
 const OTHER_KEYS: Array[Key] = [
 	KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CTRL, KEY_ALT, KEY_SPACE, KEY_L, KEY_ENTER,
-	KEY_KP_0, KEY_KP_ENTER, KEY_COMMA, KEY_TAB, KEY_F5, KEY_BACKSPACE, KEY_META,
+	KEY_KP_0, KEY_KP_ENTER, KEY_SLASH, KEY_QUOTELEFT, KEY_F5, KEY_BACKSPACE, KEY_META,
+	KEY_KP_SUBTRACT, KEY_KP_ADD, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7,
+	KEY_KP_8, KEY_PAGEUP, KEY_PAGEDOWN, KEY_HOME, KEY_END, KEY_F6,
 ]
 const BUSES: Array[StringName] = [
 	&"Master", &"Ears", &"World", &"Own", &"Voice", &"EchoTunnel", &"EchoSmall", &"EchoHall", &"EchoBellRoom",
@@ -183,6 +196,7 @@ func test_whoever_shows_a_key_hears_of_the_change() -> void:
 
 
 func test_the_usual_keys_by_name() -> void:
+	assert_eq([USUAL_NAMES.size(), USUAL_KEYS.size(), OTHER_KEYS.size()], [ACTIONS.size(), ACTIONS.size(), ACTIONS.size()])
 	for index: int in ACTIONS.size():
 		assert_eq(Settings.key_name(ACTIONS[index]), USUAL_NAMES[index], ACTIONS[index])
 	assert_eq(Settings.key_name(&"pause"), "Esc")
@@ -371,7 +385,144 @@ func test_two_actions_never_share_a_key_whatever_the_file_says() -> void:
 		names[name] = action
 
 
+# Files from before the quick keys. They name the 16 actions of the game and no other
+
+
+func _old_file(changed: Dictionary[StringName, InputEvent]) -> void:
+	var text: String = "[values]\nvolume_master=0.5\n[keys]\n"
+	for index: int in Settings.PLAY_ACTIONS.size():
+		var event: InputEvent = changed.get(ACTIONS[index], _usual_event(index))
+		if event is InputEventKey:
+			text += "%s=\"key %d\"\n" % [ACTIONS[index], (event as InputEventKey).physical_keycode]
+		else:
+			text += "%s=\"mouse %d\"\n" % [ACTIONS[index], (event as InputEventMouseButton).button_index]
+	_write(text.to_utf8_buffer())
+	Settings.load_file()
+
+
+func test_an_old_file_leaves_the_quick_keys_as_the_project_has_them() -> void:
+	_old_file({})
+	for index: int in ACTIONS.size():
+		assert_eq(Settings.key_name(ACTIONS[index]), USUAL_NAMES[index], ACTIONS[index])
+	assert_eq(Settings.volume_master, 0.5)
+
+
+## Her key stays hers. The quick action gets one that has done nothing so far: not the one that she
+## has given up, because she may still press it by habit, and least of all the mouse button.
+func test_a_quick_key_that_an_old_file_has_given_to_the_game_stays_with_the_game() -> void:
+	_old_file({&"lamp": _key(KEY_T), &"shoot": _key(KEY_N), &"map": _mouse(MOUSE_BUTTON_MIDDLE)})
+	assert_eq([Settings.key_name(&"lamp"), Settings.key_name(&"shoot"), Settings.key_name(&"map")], ["T", "N", "середня кнопка миші"])
+	assert_eq([Settings.key_name(&"sound_switch"), Settings.key_name(&"subtitles_switch")], ["K", "L"])
+	for event: InputEvent in [_key(KEY_F), _key(KEY_M), _mouse(MOUSE_BUTTON_LEFT)]:
+		for action: StringName in ACTIONS:
+			assert_false(InputMap.action_has_event(action, event), "%s does nothing, not even %s" % [Settings.name_of(event), action])
+	assert_eq(Settings.key_name(&"captions_switch"), "Y", "the others are as usual")
+	_assert_all_different()
+	Settings.save()
+	Settings.reset()
+	Settings.load_file()
+	assert_eq([Settings.key_name(&"lamp"), Settings.key_name(&"subtitles_switch")], ["T", "L"], "the new file says the same")
+
+
+## She walks with the keys at the right end of the keyboard, or has put everything there, also on the
+## first keys that the quick actions would get instead.
+func test_every_action_has_a_key_of_its_own_whatever_an_old_file_has_taken() -> void:
+	var taken: Array[Key] = []
+	taken.assign(USUAL_KEYS.slice(Settings.PLAY_ACTIONS.size()))
+	for first: int in 5:
+		var keys: Array[Key] = taken.slice(first * 3)
+		keys.append_array(Settings.SPARE_KEYS)
+		var changed: Dictionary[StringName, InputEvent] = {}
+		for index: int in Settings.PLAY_ACTIONS.size():
+			changed[ACTIONS[index]] = _key(keys[index])
+		_old_file(changed)
+		for index: int in Settings.PLAY_ACTIONS.size():
+			assert_true(InputMap.action_has_event(ACTIONS[index], _key(keys[index])), "%s, %d" % [ACTIONS[index], first])
+		for action: StringName in Settings.QUICK_ACTIONS:
+			var key: Key = (InputMap.action_get_events(action)[0] as InputEventKey).physical_keycode
+			assert_true(key in taken or key in Settings.SPARE_KEYS, "%s has %s" % [action, Settings.key_name(action)])
+		_assert_all_different()
+
+
+func test_the_spare_keys_are_free_and_enough() -> void:
+	assert_gte(Settings.SPARE_KEYS.size(), Settings.PLAY_ACTIONS.size())
+	for key: Key in Settings.SPARE_KEYS:
+		assert_true(Settings.can_be_key(_key(key)))
+		assert_false(key in USUAL_KEYS or key in [KEY_B, KEY_H], Settings.name_of(_key(key)))
+
+
+## A file of this version says what the player has chosen, also if that is a mouse button.
+func test_a_new_file_can_give_a_quick_action_any_key() -> void:
+	Settings.set_key(&"shoot", _key(KEY_N))
+	assert_eq(Settings.key_name(&"sound_switch"), "ліва кнопка миші", "they swap in the menu")
+	Settings.save()
+	Settings.reset()
+	Settings.load_file()
+	assert_eq([Settings.key_name(&"shoot"), Settings.key_name(&"sound_switch")], ["N", "ліва кнопка миші"])
+
+
+func _assert_all_different() -> void:
+	var names: Dictionary[String, StringName] = {}
+	for action: StringName in ACTIONS:
+		var name: String = Settings.key_name(action)
+		assert_ne(name, "", action)
+		assert_false(names.has(name), "%s has the key of %s" % [action, names.get(name, &"")])
+		names[name] = action
+
+
 # Sound
+
+
+## The menus have the same bus, so they are silent too. The volumes stay as they are.
+func test_the_sound_can_be_off_without_a_change_of_the_volumes() -> void:
+	Settings.volume_master = 0.7
+	Settings.volume_music = 0.4
+	Settings.save()
+	var loudness: Dictionary[StringName, float] = _loudness()
+	Settings.sound_on = false
+	Settings.save()
+	assert_true(_is_mute(&"Master"))
+	assert_eq(_loudness(), loudness)
+	Settings.volume_music = 0.5
+	Settings.save()
+	assert_true(_is_mute(&"Master"), "another change does not turn it on")
+	Settings.sound_on = true
+	Settings.save()
+	assert_false(_is_mute(&"Master"))
+	assert_eq(Settings.volume_master, 0.7)
+	Settings.volume_master = 0.0
+	Settings.save()
+	assert_true(_is_mute(&"Master"), "nothing is still silence")
+
+
+## Nobody starts the game in silence without knowing why.
+func test_the_next_start_has_its_sound_again() -> void:
+	Settings.sound_on = false
+	Settings.save()
+	assert_false(FileAccess.get_file_as_string(_file).contains("sound_on"))
+	Settings.load_file()
+	assert_true(Settings.sound_on)
+	assert_false(_is_mute(&"Master"))
+	Settings.sound_on = false
+	Settings.reset()
+	assert_true(Settings.sound_on)
+	assert_false(_is_mute(&"Master"))
+	_write("[values]\nsound_on=false\n".to_utf8_buffer())
+	Settings.load_file()
+	assert_true(Settings.sound_on, "nor does a file say so")
+
+
+## For a key that is held.
+func test_a_change_can_be_heard_before_it_is_in_the_file() -> void:
+	Settings.save()
+	watch_signals(Settings)
+	Settings.volume_master = 0.5
+	Settings.apply()
+	assert_signal_emit_count(Settings, "changed", 1)
+	assert_almost_eq(_loudness()[&"Master"] - Settings._usual_volumes_db[&"Master"], -12.04, 0.01)
+	assert_string_contains(FileAccess.get_file_as_string(_file), "volume_master=1.0")
+	Settings.save()
+	assert_string_contains(FileAccess.get_file_as_string(_file), "volume_master=0.5")
 
 
 func test_every_volume_turns_its_own_buses_down_and_off() -> void:
@@ -526,7 +677,7 @@ func _usual_event(index: int) -> InputEvent:
 	var name: String = USUAL_NAMES[index]
 	if name.contains("миші"):
 		return _mouse(MOUSE_BUTTON_LEFT if name.begins_with("ліва") else MOUSE_BUTTON_RIGHT)
-	return _key(OS.find_keycode_from_string(name))
+	return _key(USUAL_KEYS[index])
 
 
 func _key(code: Key) -> InputEventKey:

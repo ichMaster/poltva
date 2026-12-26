@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://menu/pause_menu.tscn" id="pause"]
 [ext_resource type="PackedScene" path="res://level/captions.tscn" id="captions"]
 [ext_resource type="PackedScene" path="res://level/intro/intro.tscn" id="intro"]
+[ext_resource type="PackedScene" path="res://menu/quick_settings.tscn" id="quick"]
 
 [node name="Game" type="Node3D"]
 
@@ -19,5 +20,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 95)
 [node name="Captions" parent="." instance=ExtResource("captions")]
 
 [node name="Intro" parent="." instance=ExtResource("intro")]
+
+[node name="QuickSettings" parent="." instance=ExtResource("quick")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("pause")]

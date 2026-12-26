@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc stops the game and opens this: go on, back to the checkpoint, settings, main menu. It also
-## opens when the window loses the focus, so that nothing happens to her behind another window.
+## Esc stops the game and opens this: go on, back to the checkpoint, settings, main menu. Beside the
+## entries stand all keys of the game. It also opens when the window loses the focus, so that nothing
+## happens to her behind another window.
 ##
 ## The whole scene tree stands still meanwhile, with its sounds and the clocks of the autoloads.
 ## Only this scene goes on: its process_mode is "always".
@@ -9,6 +10,8 @@ extends CanvasLayer
 ## The app gets the focus of the system a moment after its window has opened. Before that nobody
 ## can tell whether the player is there.
 const FOCUS_CHECK_TICKS: int = 30
+## Under the entries, the key that shows the same list during the game.
+const KEY_HINT: String = "%s – клавіші під час гри"
 ## The picture comes back within this time after the return to a checkpoint.
 const CLEARING_S: float = 0.6
 
@@ -25,6 +28,7 @@ var _ticks_until_focus_check: int = FOCUS_CHECK_TICKS
 @onready var _restart: Button = %Restart
 @onready var _to_settings: Button = %Settings
 @onready var _leave: Button = %Leave
+@onready var _key_hint: Label = %KeyHint
 
 
 func _ready() -> void:
@@ -35,6 +39,8 @@ func _ready() -> void:
 	_restart.pressed.connect(_on_restart_pressed)
 	_to_settings.pressed.connect(_screen.open_settings)
 	_leave.pressed.connect(_on_leave_pressed)
+	Settings.changed.connect(_write_key_hint)
+	_write_key_hint()
 
 
 func _notification(what: int) -> void:
@@ -70,6 +76,10 @@ func _process(delta: float) -> void:
 		_cover.visible = _cover.color.a > 0.0
 	else:
 		set_process(false)
+
+
+func _write_key_hint() -> void:
+	_key_hint.text = KEY_HINT % Settings.key_name(QuickSettings.LIST_ACTION)
 
 
 func is_open() -> bool:

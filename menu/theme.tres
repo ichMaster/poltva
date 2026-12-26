@@ -8,6 +8,8 @@
 ;   MenuPage     PanelContainer   the plate behind a page, nearly opaque
 ;   MenuEntry    Button           a big entry without a plate, as in the main menu
 ;   MenuChoice   Button           one of several values in a row, with toggle_mode
+;   KeyCap       Label            the name of a key, in a frame
+;   GamePlate    PanelContainer   the plate behind a text over the running game, half-transparent
 
 [sub_resource type="StyleBoxFlat" id="page"]
 content_margin_left = 48.0
@@ -134,6 +136,33 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="key_cap"]
+content_margin_left = 8.0
+content_margin_top = 0.0
+content_margin_right = 8.0
+content_margin_bottom = 1.0
+bg_color = Color(0.15, 0.14, 0.12, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.55, 0.49, 0.4, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="game_plate"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.02, 0.02, 0.018, 0.72)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="Gradient" id="knob_colours"]
 offsets = PackedFloat32Array(0, 0.62, 0.7, 1)
 colors = PackedColorArray(0.86, 0.72, 0.52, 1, 0.86, 0.72, 0.52, 1, 0.86, 0.72, 0.52, 0, 0.86, 0.72, 0.52, 0)
@@ -173,12 +202,17 @@ Button/styles/hover = SubResource("button_hover")
 Button/styles/hover_pressed = SubResource("button_chosen")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_chosen")
+GamePlate/base_type = &"PanelContainer"
+GamePlate/styles/panel = SubResource("game_plate")
 HSlider/constants/center_grabber = 1
 HSlider/icons/grabber = SubResource("knob")
 HSlider/icons/grabber_highlight = SubResource("knob_chosen")
 HSlider/styles/grabber_area = SubResource("track_filled")
 HSlider/styles/grabber_area_highlight = SubResource("track_filled_chosen")
 HSlider/styles/slider = SubResource("track")
+KeyCap/base_type = &"Label"
+KeyCap/colors/font_color = Color(1, 0.8, 0.52, 1)
+KeyCap/styles/normal = SubResource("key_cap")
 Label/colors/font_color = Color(0.87, 0.84, 0.77, 1)
 Label/font_sizes/font_size = 26
 MenuChoice/base_type = &"Button"
@@ -207,3 +241,5 @@ MenuPage/styles/panel = SubResource("page")
 MenuTitle/base_type = &"Label"
 MenuTitle/font_sizes/font_size = 48
 PanelContainer/styles/panel = SubResource("panel")
+ProgressBar/styles/background = SubResource("track")
+ProgressBar/styles/fill = SubResource("track_filled_chosen")

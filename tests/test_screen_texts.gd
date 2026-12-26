@@ -1,11 +1,14 @@
 extends GutTest
 ## No text on the screen of the game covers another one or leaves the screen: subtitles, answers,
-## captions for sounds, the prompt at a thing, the hints with keys, the number of harpoons and the
-## notes about matches. All of them are there at once, with their longest words, in every size of the
-## texts, in windows of different shapes, and with every name that a key or mouse button can have.
+## captions for sounds, the prompt at a thing, the hints with keys, the number of harpoons, the
+## notes about matches, the display for a changed setting and the line about the list of keys. All of
+## them are there at once, with their longest words, in every size of the texts, in windows of
+## different shapes, and with every name that a key or mouse button can have. The list of keys is
+## open only as long as the player reads it: see test_quick_settings.gd.
 
 const PLAYER: PackedScene = preload("res://player/player.tscn")
 const CAPTIONS: PackedScene = preload("res://level/captions.tscn")
+const QUICK: PackedScene = preload("res://menu/quick_settings.tscn")
 const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1600)]
 ## So far from the edge of the screen every letter stays.
 const EDGE: float = 8.0
@@ -19,6 +22,7 @@ const OFFER: String = "%s – Промаслена ганчірка – 4 сір
 
 var _player: Player
 var _captions: Captions
+var _quick: QuickSettings
 var _usual_size: Vector2i
 
 
@@ -30,6 +34,8 @@ func before_each() -> void:
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	_captions = add_child_autofree(CAPTIONS.instantiate())
 	(_captions.get_node("Check") as Timer).stop()
+	_quick = add_child_autofree(QUICK.instantiate())
+	_quick.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func after_each() -> void:
@@ -49,6 +55,7 @@ func test_every_name_of_a_key_fits_in_every_window_and_size() -> void:
 			VoicePlayer.play(_widest_line(text_scale), _player)
 			VoicePlayer.ask(COLOURS)
 			_show_captions()
+			_show_longest_setting()
 			await wait_process_frames(3)
 			for event: InputEvent in events:
 				_write_key(Settings.name_of(event))
@@ -86,6 +93,28 @@ func test_a_long_name_goes_on_in_another_row() -> void:
 	assert_eq(note.get_visible_line_count(), 2)
 	assert_eq(note.get_global_rect().size.x, field.size.x)
 	assert_eq(note.get_global_rect().end, field.end, "it grows upward")
+
+
+## The map is held below the display too, and the final shots have a text in the same corner.
+func test_the_display_leaves_the_map_and_the_text_about_skipping_free() -> void:
+	var map: PlayerMap = _player.get_node("Map")
+	var picture: TextureRect = map.get_node("Screen/Picture")
+	picture.visible = true
+	map._shown = 1.0
+	var intro: Node = autofree((load("res://level/intro/intro.tscn") as PackedScene).instantiate())
+	var skip: Label = intro.get_node("Screen/Hint")
+	for screen: Vector2i in WINDOWS:
+		get_window().size = screen
+		for text_scale: float in Settings.TEXT_SCALES:
+			Settings.text_scale = text_scale
+			Settings.save()
+			_show_longest_setting()
+			await wait_process_frames(3)
+			map._show()
+			var display: Rect2 = (_quick.get_node("%Display") as Control).get_global_rect()
+			for part: Control in [picture, picture.get_node("LeftHand"), picture.get_node("RightHand")]:
+				assert_false(part.get_global_rect().intersects(display), "%s in %s at %s" % [part.name, screen, text_scale])
+			assert_gt(display.position.y, skip.offset_bottom)
 
 
 ## Every key and button with a name of its own in Settings, the numbers beside them, and those
@@ -127,6 +156,12 @@ func _write_key(key: String) -> void:
 	for path: String in texts:
 		_label(path).text = texts[path]
 		_label(path).visible = true
+	for cap: Label in _quick._caps:
+		cap.text = key
+	_quick._fit_keys()
+	(_quick.get_node("%Hint") as Label).text = QuickSettings.HINT % key
+	_quick._fit_hint()
+	(_quick.get_node("%Hint") as Label).show()
 	var rows: Array[Node] = VoicePlayer.get_node("Parts/Answers/Rows").get_children()
 	for index: int in rows.size():
 		(rows[index] as Label).text = "%s – %s" % [key, COLOURS[index]]
@@ -148,6 +183,12 @@ func _show_captions() -> void:
 		(rows[index] as Control).visible = true
 
 
+## The one with two rows of text above the bar and the longest words for its keys.
+func _show_longest_setting() -> void:
+	_quick._tell(_quick._dials[-1], null)
+	assert_eq(_quick._shown_dial.setting, &"mouse_sensitivity")
+
+
 func _check_all(what: String) -> void:
 	var screen: Rect2 = get_viewport().get_visible_rect()
 	assert_gte(screen.size.x, 1920.0)
@@ -155,6 +196,8 @@ func _check_all(what: String) -> void:
 		"subtitle": (VoicePlayer.get_node("Parts/Subtitle") as Control).get_global_rect(),
 		"answers": (VoicePlayer.get_node("Parts/Answers") as Control).get_global_rect(),
 		"captions": (_captions.get_node("Rows") as Control).get_global_rect(),
+		"display": (_quick.get_node("%Display") as Control).get_global_rect(),
+		"line about the list": _written_rect(_quick.get_node("%Hint") as Label),
 	}
 	for path: String in [REACH, LAMP_HINT, COUNT, NOTE]:
 		places[path] = _written_rect(_label(path))
@@ -168,6 +211,7 @@ func _check_all(what: String) -> void:
 					"%s: %s %s and %s %s" % [what, names[index], place, other, places[other]])
 	# Below this edge she holds the map.
 	assert_lt(places["captions"].end.y, screen.size.y / 3.0, what)
+	assert_lt(places["display"].end.y, screen.size.y / 3.0, what)
 
 
 func _label(path: String) -> Label:
@@ -179,7 +223,7 @@ func _written_rect(label: Label) -> Rect2:
 	var rect: Rect2 = label.get_global_rect()
 	if label.autowrap_mode == TextServer.AUTOWRAP_OFF:
 		var width: float = label.get_minimum_size().x
-		var share: float = 0.5 if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else 1.0
+		var share: float = {HORIZONTAL_ALIGNMENT_CENTER: 0.5, HORIZONTAL_ALIGNMENT_LEFT: 0.0}.get(label.horizontal_alignment, 1.0)
 		rect.position.x += (rect.size.x - width) * share
 		rect.size.x = width
 	return rect
