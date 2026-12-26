@@ -368,7 +368,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `tier_breaks_after_s` | 2 | The lowest tier breaks away so long after the surge has reached its height |
 | `ending_after_talk_s` | 15 | The final shots begin so long after somebody in the hall has told her how it has ended |
 | `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
-| `ending_latest_s` | 110 *(proposed)* | The final shots begin at the latest so long after she has come back into the hall |
+| `ending_latest_s` | 110 | The final shots begin at the latest so long after she has come back into the hall |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres`.
 

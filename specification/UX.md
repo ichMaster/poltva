@@ -105,12 +105,12 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - Two story lines never play at once.
 - Subtitles are on by default and can be turned off in the settings. If a recording does not exist yet, the subtitle appears on its own.
 - A subtitle starts with the speaker's name. Ostap is a stranger there until he has said who he is.
-- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement *(proposed)*. They are off until the player turns them on in the settings *(proposed)*. At most three stand at the top of the screen, with the direction if the sound has one, and they follow the text size. They tell only what can be heard at that moment, so a guard who stands still has none *(proposed)*. There are none in the introduction and in the final shots.
+- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement. They are off until the player turns them on in the settings. At most three stand at the top of the screen, with the direction if the sound has one, and they follow the text size. They tell only what can be heard at that moment, so a guard who stands still has none. There are none in the introduction and in the final shots.
 
 ## Music
 
 - Quiet music accompanies the whole level, the main menu, the endings and the credits. On the level it changes with the water.
-- It covers the bell, the water and the feelers no more than needed, because the player finds the way and the danger by ear: it is quieter than voices and effects, and goes down while somebody speaks, while the bell rings and while an enemy hunts nearby. There is no music of danger *(proposed)*.
+- It covers the bell, the water and the feelers no more than needed, because the player finds the way and the danger by ear: it is quieter than voices and effects, and goes down while somebody speaks, while the bell rings and while an enemy hunts nearby. There is no music of danger.
 - It has a volume of its own in the settings.
 
 ## Moving past feelers
