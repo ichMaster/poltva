@@ -43,6 +43,7 @@ const STROKES: Dictionary[String, String] = {
 	"!": "12 17|19 1a",
 	"?": "03 12 32 43 44 26 27|29 2a",
 	"–": "06 46",
+	"-": "06 36",
 	",": "0a 0c",
 }
 const CAPITAL_HEIGHT: float = 8.0

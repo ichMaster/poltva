@@ -4,7 +4,7 @@ shader_type canvas_item;
 
 uniform sampler2D noise_map : filter_linear_mipmap, repeat_enable;
 uniform sampler2D relief_map : filter_linear_mipmap, repeat_enable;
-uniform vec2 sheet = vec2(1180.0, 720.0);
+uniform vec2 sheet = vec2(1590.0, 860.0);
 /** How much of a line the grain takes away. */
 uniform float grain : hint_range(0.0, 1.0) = 0.42;
 uniform float rubbed_off : hint_range(0.0, 1.0) = 0.45;

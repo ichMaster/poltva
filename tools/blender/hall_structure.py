@@ -1154,6 +1154,9 @@ def build_doorways(bays):
         reach = half + 0.32
         block(part, through, (middle - reach, middle + reach), (top, top + DOOR_LINTEL),
               (-DOOR_DEPTH, 0.19), "stone", 0.015, mottled(0.85, rng), closed=True)
+        if end < 0:
+            # Boards and a sailcloth hide these two, see props/boarding.py. An arch would show above them.
+            continue
         # A flat arch of bricks takes the load off the lintel.
         rise = 0.2
         radius = (half ** 2 + rise ** 2) / (2 * rise)

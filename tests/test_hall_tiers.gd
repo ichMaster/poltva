@@ -399,7 +399,10 @@ func test_landings_lead_to_the_doors() -> void:
 		assert_eq(_intruders(way), [] as Array[String], "free way to the door, end %d" % end)
 		for x: float in landing["x"]:
 			var from: Vector3 = Vector3(x, floor_y, end * 21.1)
-			var gaps: Array[Vector2] = _gaps_in_rail(from, Vector3(x, floor_y, end * (wall - 0.25)))
+			# Before the upper walkway it ends where the boards slide along the wall, which stand out from it
+			# by 0.4 m. The solid rail reaches to the wall at both ends.
+			var ends_before: float = 0.66 if end < 0.0 else 0.25
+			var gaps: Array[Vector2] = _gaps_in_rail(from, Vector3(x, floor_y, end * (wall - ends_before)))
 			assert_eq(gaps, [] as Array[Vector2], "rail beside the landing")
 		for x: float in [2.05, 2.7, 3.35]:
 			var beams: Array[String] = _intruders(_box(

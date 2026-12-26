@@ -2,6 +2,8 @@
 
 Writes two models. zone_7.glb is everything that stands still. zone_7_door.glb is the leaf of the
 door with its bolt and its bar, drawn around the middle of the leaf, because the leaf slides away.
+The leaf hangs before the wall of the hall. On that side old boards are nailed all over it, so that
+the doorway and its stone frame cannot be seen there: see props/boarding.py for what is around them.
 
 The solid ground is made of the blocks of zone_7_walkway.tscn, and all sizes come from there. Iron
 girders cross the shaft from wall to wall with small brick vaults between them, and everything else
@@ -24,7 +26,7 @@ import zone_blocks  # noqa: E402
 from hall_structure import (  # noqa: E402
     arch_outline, circle_outline, inside, perlin, pieces, polygon, sheet, smoothstep, spread, strip, strip_normals,
     triangulate)
-from props import cloth, furniture, geo, marks  # noqa: E402
+from props import boarding, cloth, furniture, geo, marks  # noqa: E402
 from props.geo import lerp  # noqa: E402
 
 ZONE = zone_blocks.read("zone_7_walkway")
@@ -1427,58 +1429,63 @@ def build_boards(model):
 
 
 def build_door_frame(model):
-    """Around the leaf, in the doorway of the hall: the slot into which it slides, a post on the
-    other side with the holds for its bolt and its bar, and the light that comes in from the hall."""
-    left, right = (HALL_DOOR["x"] + s * (HALL_DOOR["width"] / 2 + 0.02) for s in (-1, 1))
+    """Around the leaf, in the doorway of the hall: the slot into which its bolt, its bar and its
+    handle go when it slides, a post on the other side with the holds for them, and the light that
+    comes in from the hall."""
+    left, right = (HALL_DOOR["x"] + s * (HALL_DOOR["width"] / 2 + 0.01) for s in (-1, 1))
     top = HALL_DOOR["y"] + HALL_DOOR["height"] + 0.01
-    front, back = DOOR[2] - 0.2, DOOR[2] + 0.075
+    front, back = DOOR[2] - 0.2, DOOR[2] - LEAF_THICK / 2 - 0.01
     wood, iron = model.thing("Iron", END_Z, "wood_dark"), model.thing("Iron", END_Z, "rust")
     shaft = model.ledge(END_Z)
     polygon(shaft, [(right - 0.004, y, z) for y, z in ((FLOOR_Y, front), (FLOOR_Y, back), (top, back), (top, front))], "darkness", TO_LEDGE, np.ones(3))
     tone = (0.84, 0.76, 0.68)
     middle_y = (FLOOR_Y + top) / 2
-    geo.box(wood, geo.Frame((right - 0.004, middle_y, front - 0.03)), (0, 0, 0), (0.04, top - FLOOR_Y, 0.07), tone, 0.006)
-    geo.box(wood, geo.Frame((left + 0.004, middle_y, front + 0.05)), (0, 0, 0), (0.04, top - FLOOR_Y, 0.16), tone, 0.006)
-    geo.box(wood, geo.Frame(((left + right) / 2, top - 0.012, front)), (0, 0, 0), (right - left - 0.03, 0.05, 0.1), tone, 0.006)
+    geo.box(wood, geo.Frame((right + 0.002, middle_y, front - 0.03)), (0, 0, 0), (0.04, top - FLOOR_Y, 0.07), tone, 0.006)
+    geo.box(wood, geo.Frame((left + 0.014, middle_y, front + 0.05)), (0, 0, 0), (0.04, top - FLOOR_Y, 0.16), tone, 0.006)
+    geo.box(wood, geo.Frame(((left + right) / 2, top - 0.012, front)), (0, 0, 0), (right - left - 0.01, 0.05, 0.1), tone, 0.006)
     # The hold of the bolt, and the hook under the bar.
-    geo.box(iron, geo.Frame((left + 0.036, DOOR[1] + 1.125 + BOLT_Y, DOOR[2] - 0.1)), (0, 0, 0), (0.02, 0.09, 0.075), (0.75, 0.7, 0.66), 0.004)
-    y = DOOR[1] + 1.125 + BAR_Y - 0.05
-    geo.beam(iron, (left + 0.03, y, DOOR[2] - 0.13), (left + 0.12, y, DOOR[2] - 0.13), 0.05, 0.014, (0.75, 0.7, 0.66))
-    geo.beam(iron, (left + 0.115, y, DOOR[2] - 0.158), (left + 0.115, y + 0.09, DOOR[2] - 0.158), 0.04, 0.01, (0.75, 0.7, 0.66))
+    geo.box(iron, geo.Frame((left + 0.046, DOOR[1] + LEAF_MIDDLE + BOLT_Y, DOOR[2] - 0.1)), (0, 0, 0), (0.02, 0.09, 0.075), (0.75, 0.7, 0.66), 0.004)
+    y = DOOR[1] + LEAF_MIDDLE + BAR_Y - 0.05
+    geo.beam(iron, (left + 0.03, y, DOOR[2] - 0.13), (left + 0.13, y, DOOR[2] - 0.13), 0.05, 0.014, (0.75, 0.7, 0.66))
+    geo.beam(iron, (left + 0.125, y, DOOR[2] - 0.158), (left + 0.125, y + 0.09, DOOR[2] - 0.158), 0.04, 0.01, (0.75, 0.7, 0.66))
 
     # The glow is added to what lies behind it. OneWayDoor sets its strength by the lamps of the hall.
     glow = model.things.part("DoorGlow", GLOW)
+    near, away = DOOR[2] - 0.06, DOOR[2] - 1.6
 
     def light(p, k):
         return p, tuple(max(c * k, 0.0) for c in WARM)
 
     def on_floor(u, v):
-        x, z = lerp(DOOR_LEFT + 0.02, DOOR_RIGHT - 0.02, u), lerp(DOOR[2] - 0.06, END_Z - 0.9, v)
-        return light((x, FLOOR_Y + 0.012, z), 0.2 * (1 - v) ** 2.4 * math.sin(math.pi * u) ** 0.7)
+        x, z = lerp(left + 0.03, right - 0.03, u), lerp(near, away, v)
+        return light((x, FLOOR_Y + 0.012, z), 0.1 * (1 - v) ** 2.4 * math.sin(math.pi * u) ** 0.7)
 
     geo.grid(glow, on_floor, geo.spread(0, 1, 8)[::-1], geo.spread(0, 1, 10))
-    for x, turn in ((left + 0.003, 1), (right - 0.003, -1)):
+    for x, turn in ((left + 0.012, 1), (right - 0.012, -1)):
         def on_side(u, v, x=x):
-            return light((x, lerp(FLOOR_Y, top, v), lerp(DOOR[2] - 0.21, END_Z + 0.3, u)), 0.07 * (1 - u) ** 1.8 * (1 - 0.6 * v))
+            return light((x, lerp(FLOOR_Y, top, v), lerp(DOOR[2] - 0.21, away, u)), 0.04 * (1 - u) ** 1.8 * (1 - 0.6 * v))
         us = geo.spread(0, 1, 6)
         geo.grid(glow, on_side, us[::-1] if turn > 0 else us, geo.spread(0, 1, 5))
 
 
 # --- The leaf of the door ---------------------------------------------------------------------
 
-# Heights on the leaf, from its middle, and where its bar turns.
+# The middle of the leaf above the threshold, as in one_way_door.tscn. Heights on the leaf, from its
+# middle, and where its bar turns.
+LEAF_MIDDLE, LEAF_THICK = 1.125, 0.09
 BOLT_Y, BAR_Y, BAR_PIVOT_X = -0.52, 0.42, 0.42
 
 
 def build_door():
     """Planks held by iron straps. The side of the walkway has the handle, the bolt and the bar. The
-    side of the hall has none of them: somebody has taken the handle off and nailed a plate there."""
+    side of the hall is covered with boards, which reach far over the doorway on all sides."""
     rng = random.Random(712)
     batch = geo.Batch()
     at = geo.Frame((0.0, 0.0, 0.0))
     leaf = ZONE.nodes["Connections/DoorToHall"]
     assert np.allclose(leaf[0], np.eye(3)), "the door is not turned"
-    width, bottom, top, thick = 1.4, -1.11, 1.17, 0.09
+    width, bottom, top, thick = 1.4, -1.11, 1.17, LEAF_THICK
+    joints = build_boards_of_door(batch)
     wood, iron = batch.part("Leaf", "wood_dark"), batch.part("Leaf", "rust")
     chinks = batch.part("Chinks", GLOW)
 
@@ -1492,36 +1499,29 @@ def build_door():
         geo.box(wood, at, (edge + board / 2, (low + top) / 2, rng.uniform(-0.003, 0.003)), (board - gap, top - low, thick), furniture.wood(rng), 0.006)
         edge += board
         cuts.append((edge, gap))
+    # Light gets in only where a chink of the leaf crosses a joint between the boards.
     for x, gap in cuts[:-1]:
         w = gap / 2 + 0.0015
-        ys = geo.spread(bottom, top - 0.2, 16)
-        strength = [0.9 * (0.45 + 0.55 * abs(math.sin(y * 3.1 + x * 9))) for y in ys]
-        vertices = [(x + s * w, y, -0.036) for y in ys for s in (-1, 1)]
-        colours = [tuple(c * k for c in WARM) for k in strength for _ in (-1, 1)]
-        chinks.add(vertices, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(ys) - 1)], colours)
-    # The gap under the leaf.
+        for joint in joints:
+            if not bottom + 0.05 < joint < top - 0.2:
+                continue
+            half, strength = rng.uniform(0.012, 0.04), rng.uniform(0.25, 1.0)
+            ys = (joint - half, joint, joint + half)
+            vertices = [(x + s * w, y, -0.036) for y in ys for s in (-1, 1)]
+            colours = [tuple(c * k for c in WARM) for k in (0.0, strength, 0.0) for _ in (-1, 1)]
+            chinks.add(vertices, [(0, 2, 3, 1), (2, 4, 5, 3)], colours)
+    # The gap under the leaf, before which the lowest board stands.
     n = 14
     vertices = [(lerp(-0.6, 0.6, i / n), y, -0.03) for y in (bottom - 0.016, bottom + 0.006) for i in range(n + 1)]
-    colours = [tuple(c * (0.75 + 0.35 * math.sin(i * 1.7)) for c in WARM) for _ in (0, 1) for i in range(n + 1)]
+    colours = [tuple(c * max(0.0, 0.3 + 0.35 * math.sin(i * 1.7)) for c in WARM) for _ in (0, 1) for i in range(n + 1)]
     chinks.add(vertices, [(i, n + 1 + i, n + 2 + i, i + 1) for i in range(n)], colours)
 
     dark = (0.64, 0.6, 0.57)
     for y in (0.86, 0.06, -0.82):
-        for z in (-thick / 2 - 0.004, thick / 2 + 0.004):
-            geo.box(iron, at, (0, y, z), (width - 0.02, 0.075, 0.01), geo.tint(rng, dark, 0.08), 0.003)
-            for k in range(8):
-                x = lerp(-0.62, 0.62, k / 7)
-                stud(iron, (x, y + rng.uniform(-0.006, 0.006), z + math.copysign(0.005, z)), math.copysign(1, z))
-    # Nails of the battens between the straps show on the side of the hall.
-    for y in (0.5, -0.4):
+        geo.box(iron, at, (0, y, -thick / 2 - 0.004), (width - 0.02, 0.075, 0.01), geo.tint(rng, dark, 0.08), 0.003)
         for k in range(8):
-            for dy in (-0.03, 0.03):
-                stud(iron, (lerp(-0.64, 0.64, k / 7) + rng.uniform(-0.02, 0.02), y + dy + rng.uniform(-0.01, 0.01), thick / 2), 1, 0.008)
+            stud(iron, (lerp(-0.62, 0.62, k / 7), y + rng.uniform(-0.006, 0.006), -thick / 2 - 0.009), -1)
     plate = batch.part("Leaf", "iron")
-    geo.box(plate, at, (-0.4, -0.08, thick / 2 + 0.003), (0.16, 0.3, 0.007), (0.6, 0.58, 0.56), 0.002)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            stud(iron, (-0.4 + sx * 0.06, -0.08 + sy * 0.12, thick / 2 + 0.006), 1, 0.009)
 
     # The handle, in the place of its solid block, and worn by hands.
     grip = [(-0.4, 0.23, -0.05), (-0.4, 0.21, -0.095), (-0.4, 0.13, -0.108), (-0.4, -0.05, -0.112), (-0.4, -0.23, -0.108), (-0.4, -0.31, -0.095), (-0.4, -0.33, -0.05)]
@@ -1552,6 +1552,34 @@ def build_door():
     batch.build()
     report(batch.triangles())
     common.export("zone_7_door.glb")
+
+
+def build_boards_of_door(batch):
+    """What is seen of the door from the hall: boards of all kinds, nailed over one another, with
+    old things on nails. They have an object of their own, "Boards". Returns the heights of the
+    joints, from the middle of the leaf."""
+    rng = random.Random(719)
+    kit = furniture.Kit(batch, "Boards")
+
+    def at(x, y, out):
+        """`out` from the front of the leaf, which is where the boards begin."""
+        return x, y, LEAF_THICK / 2 + out
+
+    half, low, high = boarding.FRONT_HALF, boarding.FRONT_LOW - LEAF_MIDDLE, boarding.FRONT_HIGH - LEAF_MIDDLE
+    boarding.darkness(kit, at, (-half + 0.01, half - 0.07), (low + 0.01, high - 0.01), 0.004)
+    # A batten holds them together at the edge that goes ahead when they slide.
+    geo.beam(kit("wood_dark"), at(half - 0.035, low + 0.02, -0.057), at(half - 0.035, high - 0.02, -0.057), 0.114, 0.066, boarding.old_wood(rng), 0.004)
+    joints = boarding.rows(kit, at, -half, half, low, high, 0.006, rng, (0.03, 0.06))
+    boarding.across(kit, at, [
+        (-0.93, -0.74, 0.90, -0.33, 0.16), (-0.90, 0.99, 0.32, 0.80, 0.14), (0.02, 0.24, 0.97, 0.10, 0.19),
+        (-0.70, 0.10, -0.40, -0.72, 0.15), (0.52, 1.44, 0.66, 0.34, 0.13)], 0.041, rng)
+    assert abs(DOOR[2] + LEAF_THICK / 2 + 0.075 - (boarding.FRONT_OUT - common.LAYOUT["hall"]["length"] / 2)) < 0.006, "the front lies where the hall expects it"
+    boarding.coil(kit, at, -0.40, 0.60, 0.06, rng, 0.18)
+    boarding.empty_sack(kit, at, 0.28, 0.46, 0.06, rng)
+    boarding.empty_sack(kit, at, 0.70, 0.30, 0.06, rng, 0.28, 0.46)
+    boarding.bunch(kit, at, -0.10, 0.62, 0.036, rng, (0.36, 0.33, 0.2))
+    boarding.bunch(kit, at, 0.16, 1.30, 0.036, rng, (0.42, 0.3, 0.2), 13, 0.28)
+    return joints
 
 
 def stud(part, place, side, r=0.013):

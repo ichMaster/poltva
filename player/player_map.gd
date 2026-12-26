@@ -1,16 +1,19 @@
 class_name PlayerMap
 extends Node
-## The map that she has bought. M unfolds it in the lower part of the view, and the game goes on
+## The map that she has bought. M unfolds it over most of the view, and the game goes on
 ## behind it. M again puts it away, and so does a weapon in her hands. She needs both hands to
 ## swim and to climb, so then it is folded as well.
 ##
 ## The map shows the water state in which it was bought and does not follow the water. It is
-## drawn once, into a texture, whenever she gets a new one. Her hands on its edges are a picture as well,
-## from tools/blender/player_map_hands.py: a model would be behind the paper, also with its thumb.
+## drawn once, into a texture, whenever she gets a new one. What she finds out herself never comes on
+## it: the boy has drawn it. Her hands on its edges are a picture as well, from
+## tools/blender/player_map_hands.py: a model would be behind the paper, also with its thumb.
+
+const SHEET: Vector2 = Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)
 
 ## The map takes this share of the height of the screen, or less if it is too narrow.
-@export_range(0.0, 1.0) var share_of_height: float = 0.66
-@export_range(0.0, 1.0) var most_of_width: float = 0.9
+@export_range(0.0, 1.0) var share_of_height: float = 0.9
+@export_range(0.0, 1.0) var most_of_width: float = 0.94
 ## How long it takes to unfold.
 @export var unfold_s: float = 0.25
 ## How bright the paper is where no lamp shines on it. She can still read it there.
@@ -24,12 +27,12 @@ extends Node
 ## The colour of the paper in the light of the lamps.
 @export var light_color: Color = Color(1.0, 0.95, 0.84)
 
-## Where the edge of the paper meets each hand, in the pixels of the sheet. No thumb lies on the drawing there.
-@export var left_hand_at: Vector2 = Vector2(9.0, 512.0)
-@export var right_hand_at: Vector2 = Vector2(1171.0, 624.0)
-## The same place in the picture of the hand, as a share of its size, and the size on this sheet.
+## Where the edge of the paper meets each hand, in the measure of the sheet. No thumb lies on a name there.
+@export var left_hand_at: Vector2 = Vector2(9.0, 470.0)
+@export var right_hand_at: Vector2 = Vector2(1581.0, 480.0)
+## The same place in the picture of the hand, as a share of its size, and the size on the sheet.
 @export var hand_edge: Vector2 = Vector2(0.4130, 0.3478)
-@export var hand_size: float = 660.0
+@export var hand_size: float = 560.0
 ## The hands are not as bright as the paper.
 @export_range(0.0, 1.0) var hand_brightness: float = 0.86
 
@@ -59,7 +62,7 @@ func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
 	_player.weapon_drawn.connect(_on_weapon_drawn)
-	_purse.map_changed.connect(_on_map_changed)
+	_purse.map_changed.connect(_draw_map)
 	Sounds.load_early([&"map_unfold", &"map_fold"])
 
 
@@ -129,7 +132,7 @@ func _has_free_hands() -> bool:
 
 func _show() -> void:
 	var screen: Vector2 = _picture.get_viewport_rect().size
-	var sheet: Vector2 = _paper.size
+	var sheet: Vector2 = SHEET
 	var enlarged: float = minf(screen.y * share_of_height / sheet.y, screen.x * most_of_width / sheet.x)
 	_picture.size = sheet * enlarged
 	_picture.position.x = (screen.x - _picture.size.x) * 0.5
@@ -156,7 +159,9 @@ func _on_weapon_drawn(is_drawn: bool) -> void:
 		fold()
 
 
-func _on_map_changed() -> void:
+func _draw_map() -> void:
+	if not _purse.has_map():
+		return
 	_sheet.show_state(_purse.get_map_state())
 	(_ground.material as ShaderMaterial).set_shader_parameter(&"number", float(_purse.get_map_state()))
 	_paper.render_target_update_mode = SubViewport.UPDATE_ONCE

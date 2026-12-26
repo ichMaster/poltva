@@ -4,9 +4,17 @@ extends Node3D
 ## open and lets everybody pass both ways, also in a loaded game. The level has one such door.
 ## The origin is the middle of the threshold.
 ##
+## On the +z side the leaf hangs before the wall, and old boards are nailed all over it, which reach
+## beyond the doorway on every side. They slide away with it. There is no handle and no light there.
+## Whoever comes near and looks at the boards only reads that it is barred from the inside; nothing that
+## the player has opens it from there. What is solid around the boards stops a look between the wall and
+## them, which would find what opens the door: the boards that stay beside them, the stone frame of
+## the doorway, the beam over it all, the timbers below the boards on both sides of the landing, and
+## the batten on the back of the boards at their right edge.
+##
 ## The model of the leaf slides with it. Its bolt and its bar are drawn back while it starts to
-## move. Light of the hall comes through the chinks between the planks and falls on the threshold:
-## as bright as the lamp behind the door is just then.
+## move. Light of the hall comes in where a chink of the leaf crosses a joint between the boards, and
+## falls on the threshold: as bright as the lamp behind the door is just then.
 
 ## The leaf is out of the way.
 signal opened
@@ -14,8 +22,8 @@ signal opened
 const BALANCE: Balance = preload("res://data/balance.tres")
 const LAMP_GROUP: StringName = &"station_lamps"
 
-## How far the leaf slides along +x: its whole width, so that nothing of it stays in the way.
-@export var slide_m: float = 1.4
+## How far the leaf slides along +x: so far that nothing of its boards stays in the way.
+@export var slide_m: float = 1.7
 ## How long the bolt and the bar take, how far the bolt goes and how far the bar turns up.
 @export var unlock_s: float = 0.22
 @export var bolt_m: float = 0.13

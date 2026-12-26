@@ -6,12 +6,15 @@ const WALKWAY: PackedScene = preload("res://level/zones/zone_7_walkway.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 
 const FLOOR_Y: float = 5.6
-const DOOR_Z: float = -23.0
+const DOOR_Z: float = -22.22
+## The front of the boards on the side of the hall, from there.
+const BOARDS_FRONT_M: float = 0.115
 const GROUND: int = 1
 ## What stops or meets the look of the player: ground, moving ground and interactables.
 const LOOK: int = 1 | 2 | 8
 const EYES_M: float = 1.58
 const RADIUS_M: float = 0.3
+const HALL_WALL_Z: float = -22.5
 const NO_HIT: float = INF
 
 
@@ -145,10 +148,12 @@ func test_lights_keep_to_the_limits_of_the_grey_box() -> void:
 
 func test_from_the_hall_no_look_reaches_what_opens_the_door() -> void:
 	var zone: Zone = await _enter(WALKWAY)
+	await _add_wall_of_the_hall()
+	await _add_landing()
 	var inside: Interactable = zone.find_child("OpenFromInside", true, false)
-	var leaf: Block = _door(zone).get_node("Leaf")
-	# Only solid things may stop these looks, not the text on the outer side.
-	var outside: RID = (zone.find_child("ShutFromOutside", true, false) as Interactable).get_rid()
+	var leaf: Array[RID] = [
+		(_door(zone).get_node("Leaf") as Block).get_rid(), (_door(zone).get_node("Leaf/Boards") as Block).get_rid(),
+		(_door(zone).get_node("Leaf/ShutFromOutside") as Interactable).get_rid()]
 	var targets: Array[Vector3] = _points_of(inside)
 	var space: PhysicsDirectSpaceState3D = zone.get_world_3d().direct_space_state
 	var looks: int = 0
@@ -157,25 +162,25 @@ func test_from_the_hall_no_look_reaches_what_opens_the_door() -> void:
 	for x: int in 23:
 		for y: int in 18:
 			for z: int in 14:
-				# From right behind the leaf to two metres into the hall, and beside, above
-				# and below the opening, as if the wall of the hall were not there.
-				var eyes: Vector3 = Vector3(0.5 + x * 0.2, 4.4 + y * 0.25, DOOR_Z + 0.07 + z * 0.15)
-				if _is_in_ground(space, eyes):
+				# From the wall of the hall to two metres into the hall, and beside, above and below
+				# the boards: wherever there is room for a body, also for one that falls.
+				var eyes: Vector3 = Vector3(0.5 + x * 0.2, 4.4 + y * 0.25, HALL_WALL_Z + RADIUS_M + z * 0.15)
+				if not _has_room_for_a_body(space, eyes):
 					continue
 				for target: Vector3 in targets:
 					if eyes.distance_to(target) > BALANCE.reach_m:
 						continue
 					looks += 1
-					if _look(space, eyes, eyes.direction_to(target), [outside]) == inside:
+					if _look(space, eyes, eyes.direction_to(target)) == inside:
 						reached.append("%s to %s" % [eyes, target])
-					if _look(space, eyes, eyes.direction_to(target), [outside, leaf.get_rid()]) == inside:
+					if _look(space, eyes, eyes.direction_to(target), leaf) == inside:
 						without_leaf += 1
 	gut.p("%d looks, %d would reach it without the leaf" % [looks, without_leaf])
 	assert_gt(without_leaf, 1000, "these looks do go toward the door")
 	assert_eq(reached.size(), 0, ", ".join(reached.slice(0, 3)))
 
 
-func test_each_side_of_the_door_shows_its_own_text() -> void:
+func test_the_text_on_each_side_of_the_shut_door() -> void:
 	var zone: Zone = await _enter(WALKWAY)
 	var space: PhysicsDirectSpaceState3D = zone.get_world_3d().direct_space_state
 	var from_walkway: Interactable = _look(space, Vector3(2.7, FLOOR_Y + EYES_M, DOOR_Z - 1.2), Vector3.BACK) as Interactable
@@ -184,30 +189,43 @@ func test_each_side_of_the_door_shows_its_own_text() -> void:
 	assert_true(from_walkway.enabled)
 	var from_hall: Interactable = _look(space, Vector3(2.7, FLOOR_Y + EYES_M, DOOR_Z + 1.2), Vector3.FORWARD) as Interactable
 	assert_not_null(from_hall)
-	assert_eq(from_hall.prompt, "Відчиняється з іншого боку")
-	assert_true(from_hall.only_tells, "no key that does nothing")
+	assert_eq(from_hall.prompt, "Зачинено зсередини")
+	assert_true(from_hall.only_tells, "without a key")
+	watch_signals(from_hall)
+	from_hall.use(_body(BALANCE.stand_height_m))
+	await wait_physics_frames(2)
+	assert_signal_not_emitted(from_hall, "used")
+	assert_false(_door(zone)._sliding)
+	assert_eq(_door(zone).find_children("*", "Interactable", true, false).size(), 2, "and there is no other")
 
 
 func test_nobody_passes_the_shut_door() -> void:
 	var zone: Zone = await _enter(WALKWAY)
+	await _add_landing()
 	var door: OneWayDoor = _door(zone)
 	assert_false(door.is_open())
 	for height: float in [BALANCE.stand_height_m, BALANCE.crouch_height_m]:
 		for x: float in [2.36, 2.7, 3.04]:
-			assert_lt(_walk(Vector3(x, FLOOR_Y, -24.2), Vector3(x, FLOOR_Y, -22.0), height).z, DOOR_Z, "from the walkway at x %.2f" % x)
-			assert_gt(_walk(Vector3(x, FLOOR_Y, -22.6), Vector3(x, FLOOR_Y, -24.2), height).z, DOOR_Z, "from the hall at x %.2f" % x)
+			assert_lt(_walk(Vector3(x, FLOOR_Y, -24.2), Vector3(x, FLOOR_Y, -21.4), height).z, DOOR_Z, "from the walkway at x %.2f" % x)
+			assert_gt(_walk(Vector3(x, FLOOR_Y, -21.4), Vector3(x, FLOOR_Y, -24.2), height).z, DOOR_Z + BOARDS_FRONT_M, "from the hall at x %.2f" % x)
 
 
-func test_use_from_the_hall_does_not_open_the_door() -> void:
+## The boards slide past whoever stands before them: nobody is pushed, and nobody is shut in.
+func test_the_front_slides_past_whoever_stands_before_it() -> void:
 	var zone: Zone = await _enter(WALKWAY)
+	await _add_landing()
 	var door: OneWayDoor = _door(zone)
-	door.slide_s = 0.1
-	watch_signals(door)
-	(zone.find_child("ShutFromOutside", true, false) as Interactable).use(_body(BALANCE.stand_height_m))
-	await wait_physics_frames(20)
-	assert_false(door.is_open())
-	assert_signal_not_emitted(door, "opened")
-	assert_gt(_walk(Vector3(2.7, FLOOR_Y, -22.6), Vector3(2.7, FLOOR_Y, -24.2)).z, DOOR_Z)
+	var bodies: Array[CharacterBody3D] = []
+	for x: float in [2.31, 2.7, 3.09]:
+		var body: CharacterBody3D = _body(BALANCE.stand_height_m)
+		body.global_position = Vector3(x, FLOOR_Y + 0.02, DOOR_Z + BOARDS_FRONT_M + RADIUS_M + 0.01)
+		bodies.append(body)
+	door.open()
+	while not door.is_open():
+		await wait_physics_frames(1)
+		for body: CharacterBody3D in bodies:
+			assert_false(body.test_move(body.global_transform, Vector3.ZERO), "nothing touches it")
+	assert_lt(_walk(bodies[1].global_position, Vector3(2.7, FLOOR_Y, -26.0)).z, -25.9, "and the way is free")
 
 
 func test_use_from_the_walkway_slides_the_door_open_for_both_ways() -> void:
@@ -222,6 +240,7 @@ func test_use_from_the_walkway_slides_the_door_open_for_both_ways() -> void:
 	assert_lt(way.get_from().z, DOOR_Z, "the way starts on the walkway")
 	assert_gt(way.get_to().z, DOOR_Z, "and leads to the hall")
 	assert_eq(door.slide_s, BALANCE.door_open_s)
+	await _add_landing()
 	(zone.find_child("OpenFromInside", true, false) as Interactable).use(_body(BALANCE.stand_height_m))
 	await wait_seconds(BALANCE.door_open_s * 0.5)
 	assert_between(leaf.global_position.x - shut_x, door.slide_m * 0.1, door.slide_m * 0.9, "it slides, it does not jump")
@@ -240,6 +259,7 @@ func test_use_from_the_walkway_slides_the_door_open_for_both_ways() -> void:
 
 func test_the_open_door_shows_no_text_and_stays_open_in_every_water_state() -> void:
 	var zone: Zone = await _enter(WALKWAY)
+	await _add_landing()
 	await _open(zone)
 	var space: PhysicsDirectSpaceState3D = zone.get_world_3d().direct_space_state
 	for side: float in [-1.0, 1.0]:
@@ -267,6 +287,33 @@ func _door(zone: Zone) -> OneWayDoor:
 	return zone.find_children("*", "OneWayDoor", true, false)[0]
 
 
+## The end wall of the hall around the doorway, which belongs to another zone.
+func _add_wall_of_the_hall() -> void:
+	var opening: Dictionary = HallLayout.section("openings")["upper_walkway"]
+	var half: float = float(opening["width"]) * 0.5
+	var top: float = FLOOR_Y + float(opening["height"])
+	for part: AABB in [
+		AABB(Vector3(-1.0, 3.0, 0.0), Vector3(3.7 - half, 8.0, 0.3)), AABB(Vector3(2.7 + half, 3.0, 0.0), Vector3(3.7, 8.0, 0.3)),
+		AABB(Vector3(1.0, top, 0.0), Vector3(3.4, 3.0, 0.3)), AABB(Vector3(1.0, 3.0, 0.0), Vector3(3.4, FLOOR_Y - 3.0, 0.3)),
+	]:
+		var wall: Block = Block.new()
+		wall.size = part.size
+		wall.position = part.get_center() + Vector3(0.0, 0.0, HALL_WALL_Z - 0.3)
+		add_child_autofree(wall)
+	await wait_physics_frames(2)
+
+
+## The landing of the hall before the door, which belongs to another zone.
+func _add_landing() -> void:
+	var x: Array = HallLayout.section("landings")["x"]
+	var thickness: float = HallLayout.section("tiers")["deck_thickness"]
+	var landing: Block = Block.new()
+	landing.size = Vector3(float(x[1]) - float(x[0]), thickness, 2.5)
+	landing.position = Vector3((float(x[0]) + float(x[1])) * 0.5, FLOOR_Y - thickness * 0.5, HALL_WALL_Z + 1.25)
+	add_child_autofree(landing)
+	await wait_physics_frames(2)
+
+
 ## Opens the door quickly from the walkway side.
 func _open(zone: Zone) -> void:
 	var door: OneWayDoor = _door(zone)
@@ -277,8 +324,8 @@ func _open(zone: Zone) -> void:
 
 
 func _check_passage(when: String) -> void:
-	assert_gt(_walk(Vector3(2.7, FLOOR_Y, -26.0), Vector3(2.7, FLOOR_Y, -22.6)).z, -22.7, "%s: to the hall" % when)
-	assert_lt(_walk(Vector3(2.7, FLOOR_Y, -22.6), Vector3(2.7, FLOOR_Y, -26.0)).z, -25.9, "%s: to the walkway" % when)
+	assert_gt(_walk(Vector3(2.7, FLOOR_Y, -26.0), Vector3(2.7, FLOOR_Y, -21.4)).z, -21.5, "%s: to the hall" % when)
+	assert_lt(_walk(Vector3(2.7, FLOOR_Y, -21.4), Vector3(2.7, FLOOR_Y, -26.0)).z, -25.9, "%s: to the walkway" % when)
 
 
 func _body(height: float) -> CharacterBody3D:
@@ -328,6 +375,16 @@ func _look(space: PhysicsDirectSpaceState3D, eyes: Vector3, direction: Vector3, 
 	query.exclude = through
 	var hit: Dictionary = space.intersect_ray(query)
 	return null if hit.is_empty() else hit["collider"] as Object
+
+
+func _has_room_for_a_body(space: PhysicsDirectSpaceState3D, eyes: Vector3) -> bool:
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	var ball: SphereShape3D = SphereShape3D.new()
+	ball.radius = RADIUS_M - 0.01
+	query.shape = ball
+	query.transform.origin = eyes
+	query.collision_mask = GROUND
+	return space.intersect_shape(query, 1).is_empty()
 
 
 func _is_in_ground(space: PhysicsDirectSpaceState3D, place: Vector3) -> bool:

@@ -1,6 +1,6 @@
 """The sheet on which Yurchyk draws the plan of the drains in ordinary water:
-actors/materials/figure_map.png. The plan is the one on his board, see plan() in
-tools/blender/small_things.py, and on the map that she gets, player/player_map_sheet.gd."""
+actors/materials/figure_map.png. The plan is the one on his board and on the map that she gets, see
+props/map_plan.py."""
 
 import math
 
@@ -8,19 +8,12 @@ import numpy as np
 
 from figures.cloth_texture import save_png
 from figures.noise import noise
+from props import map_plan
 
 WIDTH, HEIGHT = 420, 300
-# The plan is 1200 wide and 720 high; it leaves a margin.
-SCALE, LEFT, TOP = WIDTH * 0.92 / 1200, WIDTH * 0.04, HEIGHT * 0.07
-PLACES = [(55, 290, 270, 362), (270, 268, 382, 384), (430, 172, 750, 508), (268, 520, 394, 632),
-          (792, 290, 940, 362), (940, 220, 1130, 508), (750, 432, 940, 472)]
-CANAL = (270, 306, 1130, 346)
-WAYS = [
-    [(72, 326), (270, 326), (444, 326)],
-    [(446, 340), (456, 392), (552, 394)],
-    [(600, 378), (600, 276)],
-    [(466, 452), (724, 452)],
-]
+# The plan leaves a margin.
+SCALE, LEFT, TOP = WIDTH * 0.94 / map_plan.WIDTH, WIDTH * 0.03, HEIGHT * 0.07
+CANAL = map_plan.CANAL
 # The paper is dark enough not to shine in the light of her lamp.
 PAPER = np.array((0.56, 0.49, 0.36))
 PENCIL, WATER, RED = (0.11, 0.09, 0.075), (0.16, 0.25, 0.31), (0.44, 0.07, 0.04)
@@ -51,18 +44,22 @@ def write(path):
         light = light - 0.20 * np.exp(-(fold / 1.3) ** 2) + 0.07 * np.exp(-((fold - 3.0) / 2.0) ** 2)
     picture = PAPER * light[:, :, None]
     grain = np.clip(0.78 + 0.45 * fine, 0.0, 1.0)
-    for row in range(CANAL[1] + 5, CANAL[3], 9):
+    for row in range(CANAL[1] + 9, CANAL[3], 17):
         _line(picture, [(CANAL[0], row), (CANAL[2], row)], 2.2, WATER, 0.75 * grain)
-    for x0, y0, x1, y1 in PLACES:
-        _line(picture, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], 2.4, PENCIL, grain)
-    for way in WAYS:
-        _line(picture, way, 3.8, RED, grain)
+    for x0, y0, x1, y1 in map_plan.PLACES:
+        _line(picture, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], 1.9, PENCIL, grain)
+    for line in map_plan.UNKNOWN + map_plan.BOARDS:
+        _line(picture, line, 1.7, PENCIL, grain)
+    for way in map_plan.WAYS["working"]:
+        _line(picture, way, 2.6, RED, grain)
+        if way not in map_plan.WITH_ARROW:
+            continue
         (ax, ay), (bx, by) = way[-2:]
         turn = math.atan2(by - ay, bx - ax)
         for side in (2.6, -2.6):
-            _line(picture, [(bx, by), (bx + 26 * math.cos(turn + side), by + 26 * math.sin(turn + side))], 3.2, RED, grain)
+            _line(picture, [(bx, by), (bx + 34 * math.cos(turn + side), by + 34 * math.sin(turn + side))], 2.4, RED, grain)
     # What he has not finished: a few lines of writing.
-    for line, end in ((560, 700), (590, 640), (620, 668)):
-        waves = [(470 + k * 9, line + 7 * math.sin(k * 2.4) * math.sin(k * 0.7)) for k in range((end - 470) // 9)]
+    for line, end in ((880, 760), (918, 640), (956, 700)):
+        waves = [(360 + k * 12, line + 9 * math.sin(k * 2.4) * math.sin(k * 0.7)) for k in range((end - 360) // 12)]
         _line(picture, waves, 1.5, PENCIL, 0.8 * grain)
     save_png(path, np.clip(np.rint(picture * 255), 0, 255).astype(np.uint8))

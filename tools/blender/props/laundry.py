@@ -35,14 +35,14 @@ def build(batch):
         a, b = (-INNER - 0.03, ya, z0), (INNER + 0.03, yb, z1)
         for p, side in ((a, -1), (b, 1)):
             _support(kit, rng, p, side, deck if tier == 3 else TIERS["deck_y"][tier], tier == 3)
-        _line(kit, rng, a, b, 0.10, 0.90)
+        line(kit, rng, a, b, 0.10, 0.90)
     for side, y, z0, z1 in QUAY:
         kit = fu.Kit(batch, f"Laundry_{1 if y < 6 else 2}_{chunk_of(z0)}")
         a, b = (side * (TIERS["outer_x"] + 0.03), y, z0), (side * (WALL + 0.02), y + 0.25, z1)
         deck = TIERS["deck_y"][1 if y < 6 else 2]
         _support(kit, rng, a, -side, deck, False)
         tube(kit("iron"), [(side * (WALL + 0.03), y + 0.25, z1), (side * (WALL - 0.05), y + 0.25, z1), (side * (WALL - 0.05), y + 0.29, z1)], 0.008, 4, fu.iron(rng))
-        _line(kit, rng, a, (side * (WALL - 0.05), y + 0.25, z1), 0.08, 0.90)
+        line(kit, rng, a, (side * (WALL - 0.05), y + 0.25, z1), 0.08, 0.90)
 
 
 def _support(kit, rng, p, side, deck, standing):
@@ -54,7 +54,8 @@ def _support(kit, rng, p, side, deck, standing):
         tube(kit("wood"), [(p[0], p[1] - 0.05, p[2]), (p[0], deck - 0.04, p[2])], 0.018, 5, c)
 
 
-def _line(kit, rng, a, b, t0, t1):
+def line(kit, rng, a, b, t0, t1):
+    """A rope between two places with washing on it, from the share t0 of its length to t1."""
     at = fu.hanging_line(kit, a, b, rng, rng.uniform(0.08, 0.16), 0.008, 10)
     length = sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
     along = norm(sub(b, a))

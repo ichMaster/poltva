@@ -5,7 +5,7 @@ shader_type canvas_item;
 uniform sampler2D noise_map : filter_linear_mipmap, repeat_enable;
 uniform sampler2D relief_map : filter_linear_mipmap, repeat_enable;
 /** The size of the sheet in its own pixels. */
-uniform vec2 sheet = vec2(1180.0, 720.0);
+uniform vec2 sheet = vec2(1590.0, 860.0);
 /** Moves the stains: each map has others. PlayerMap sets it. */
 uniform float number = 0.0;
 uniform vec3 paper : source_color = vec3(0.90, 0.79, 0.57);

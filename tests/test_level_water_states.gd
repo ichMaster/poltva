@@ -305,15 +305,17 @@ func test_the_door_of_the_walkway_does_not_open_from_the_hall() -> void:
 	var door: OneWayDoor = level.find_child("DoorToHall", true, false) as OneWayDoor
 	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
 		var result: WalkResult = await walk(state, Vector3(2.7, MIDDLE_TIER_Y, -20.5), [
-			WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -22.0))])
+			WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -21.75))])
 		assert_true(result.is_ok(), result.describe())
-		assert_eq(player.get_target(), door.get_node("Leaf/ShutFromOutside"), "she looks at the door")
 		# E does nothing here, so this step fails, and the way through is tried on its own.
-		await walker.walk([WalkStep.use(door.get_node("Leaf/ShutFromOutside") as Interactable)])
+		result = await walker.walk([WalkStep.use(door.get_node("Leaf/OpenFromInside") as Interactable)])
+		assert_false(result.is_ok(), result.describe())
+		assert_eq(player.get_target(), door.get_node("Leaf/ShutFromOutside") as Interactable, "she looks at boards")
+		assert_eq((player.get_node("Screen/Reach") as Label).text, "Зачинено зсередини")
 		result = await walker.walk([WalkStep.wait(BALANCE.door_open_s + 0.5), WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -26.0))])
 		assert_false(result.is_ok(), result.describe())
 		assert_false(door.is_open())
-		assert_gt(result.position.z, -23.0, "she stays in the hall")
+		assert_gt(result.position.z, -22.1, "she stays in the hall")
 
 
 func test_the_door_of_the_walkway_stays_open() -> void:

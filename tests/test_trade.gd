@@ -562,14 +562,20 @@ class TestPurchases:
 			assert_true(MapLetters.STROKES.has(letter), "the letter " + letter)
 		var random: RandomNumberGenerator = RandomNumberGenerator.new()
 		assert_eq(MapLetters.write("МІСТ", 20.0, random).size(), 5, "strokes of four letters")
+		assert_true("Є ХІД" in words and "ЗАКИНУТІ" in words and "ПОЗНАЧКИ" in words, "all kinds of names")
 		for way: StringName in MapWays.get_ways():
-			assert_gt(MapSheet.WAY_LINES[way].size(), 1, "%s has a line" % way)
-			if (MapWays.OPEN_IN[way] as Array).size() < 3:
-				assert_true(MapSheet.CROSSES.has(way), "%s can be crossed out" % way)
+			var signs: int = _signs_of(way).size()
+			assert_ne(MapPlaces.WAY_LINES.has(way), signs > 0, "%s has a line, or signs at its ladders or stairs" % way)
+			if signs == 0 and (MapWays.OPEN_IN[way] as Array).size() < 3:
+				assert_true(MapPlaces.CROSSES.has(way), "%s can be crossed out" % way)
 
-	## Which ways are open is held against the level in TestWays.
+	func _signs_of(way: StringName) -> Array[MapPlaces.Thing]:
+		return MapPlaces.THINGS.filter(func(thing: MapPlaces.Thing) -> bool: return thing.way == way)
+
+	## Which ways are open is held against the level in TestWays, and where everything stands in
+	## tests/test_player_map.gd.
 	func test_the_sheet_shows_the_ways_and_the_name_of_its_water() -> void:
-		var sheet: WatchedSheet = WatchedSheet.new()
+		var sheet: WatchedMapSheet = WatchedMapSheet.new()
 		sheet.size = _sheet().size
 		add_child_autofree(sheet)
 		for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
@@ -580,57 +586,39 @@ class TestPurchases:
 			for way: StringName in MapWays.get_ways():
 				var is_open: bool = MapWays.is_open(way, state)
 				assert_eq(sheet.ways.has(way), is_open, "%s is drawn, %s" % [way, title])
-				if MapSheet.CROSSES.has(way):
-					assert_eq(sheet.crosses.has(MapSheet.CROSSES[way]), not is_open, "%s is crossed out, %s" % [way, title])
+				for cross: Array in MapPlaces.CROSSES.get(way, []):
+					var place: Vector2 = MapPlaces.at(cross[0] as StringName, cross[1] as Vector2)
+					assert_eq(sheet.crosses.has(place), not is_open, "%s is crossed out, %s" % [way, title])
+				for thing: MapPlaces.Thing in _signs_of(way):
+					if not state in thing.states:
+						continue
+					var place: Vector2 = MapSheet.get_sign_place(thing)
+					assert_eq(sheet.crosses.has(place), not is_open, "%s is crossed out, %s" % [thing.id, title])
+					assert_has(sheet.signs, [thing.sign_name, place, MapSheet.RED if is_open else MapSheet.PENCIL], "%s, %s" % [thing.id, title])
 			for other: WaterSystem.State in MapSheet.WATER_NAMES:
 				assert_eq(sheet.words.has(MapSheet.WATER_NAMES[other]), other == state, "%s, %s" % [MapSheet.WATER_NAMES[other], title])
-
-
-## A sheet that notes what it draws.
-class WatchedSheet:
-	extends MapSheet
-
-	var ways: Array[StringName] = []
-	var crosses: Array[Vector2] = []
-	var words: Array[String] = []
-
-	func forget() -> void:
-		ways.clear()
-		crosses.clear()
-		words.clear()
-
-	func _draw_way(way: StringName) -> void:
-		ways.append(way)
-		super(way)
-
-	func _draw_cross(middle: Vector2, half: float) -> void:
-		crosses.append(middle)
-		super(middle, half)
-
-	func _write(text: String, place: Vector2, height: float, color: Color) -> void:
-		words.append(text)
-		super(text, place, height, color)
 
 
 ## What the map says about each state of the water, against the navigation of the level.
 class TestWays:
 	extends LevelWalkTest
 
-	const BEFORE_GAP: Vector3 = Vector3(0.0, BED_Y, -24.7)
 	const ON_FOOT: int = LevelNavigation.WALK | LevelNavigation.CLIMB
 
 	func test_the_ways_on_the_map_are_those_of_the_level() -> void:
 		var market: Vector3 = (level.find_child("Market", true, false) as Marker3D).global_position
 		var ends: Dictionary[StringName, PackedVector3Array] = {
 			&"footbridge": [Vector3(0.0, QUAY_Y, 36.0), END_BRIDGE],
-			&"market": [END_BRIDGE, market],
-			&"lowest_tier": [Vector3(8.3, QUAY_Y, 21.4), Vector3(2.7, LOWEST_TIER_Y, 15.0)],
+			&"quays": [Vector3(-5.0, QUAY_Y, -16.0), END_BRIDGE, market],
+			&"quay_ladders": [Vector3(8.3, QUAY_Y, 21.4), Vector3(2.7, LOWEST_TIER_Y, 15.0)],
+			&"lowest_tier": [Vector3(2.7, LOWEST_TIER_Y, 15.0), Vector3(-2.7, LOWEST_TIER_Y, -15.0)],
+			&"lower_stairs_up": [Vector3(2.7, LOWEST_TIER_Y, 15.0), Vector3(2.7, MIDDLE_TIER_Y, 15.0)],
+			&"lower_stairs_down": [Vector3(2.7, MIDDLE_TIER_Y, 15.0), Vector3(2.7, LOWEST_TIER_Y, 15.0)],
+			&"long_ladders": [Vector3(-4.2, QUAY_Y, 19.5), Vector3(-2.7, MIDDLE_TIER_Y, 19.0)],
 			&"middle_tier": [Vector3(2.7, MIDDLE_TIER_Y, 19.0), Vector3(2.7, MIDDLE_TIER_Y, -19.0)],
 			&"bell_room": [Vector3(2.7, MIDDLE_TIER_Y, 19.0), Vector3(2.7, MIDDLE_TIER_Y, 25.0)],
-			&"canal_bed": [STAIR_TOP, BEFORE_GAP],
-			&"passage": [BEFORE_GAP, Vector3(5.2, PLATFORM_Y, -80.0)],
-			&"stairs": [Vector3(5.2, PLATFORM_Y, -80.0), Vector3(2.7, MIDDLE_TIER_Y, -62.0)],
-			&"upper_walkway": [Vector3(2.7, MIDDLE_TIER_Y, -62.0), Vector3(2.7, MIDDLE_TIER_Y, -20.0)],
+			&"upper_stairs": [Vector3(2.7, MIDDLE_TIER_Y, 15.0), Vector3(2.7, TOP_TIER_Y, 15.0)],
+			&"top_tier": [Vector3(2.7, TOP_TIER_Y, 15.0), Vector3(-2.7, TOP_TIER_Y, -15.0)],
 		}
 		var navigation: LevelNavigation = get_tree().get_first_node_in_group(LevelNavigation.GROUP)
 		for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
@@ -644,7 +632,14 @@ class TestWays:
 					is_open = ferry().find_children("CallTo*", "Interactable").any(
 						func(call: Node) -> bool: return (call as Interactable).enabled)
 				else:
-					is_open = navigation.can_reach(ends[way][0], ends[way][1], ON_FOOT)
+					var places: PackedVector3Array = ends[way]
+					var layers: int = ON_FOOT
+					if way == &"long_ladders" and state == SURGE:
+						# They begin under water then, and she swims to them.
+						places[0].y = WaterSystem.get_height()
+						layers = LevelNavigation.EVERYTHING
+					is_open = range(places.size() - 1).all(
+						func(index: int) -> bool: return navigation.can_reach(places[index], places[index + 1], layers))
 				assert_eq(MapWays.is_open(way, state), is_open, "%s, %s" % [way, WaterSystem.State.keys()[state]])
 
 

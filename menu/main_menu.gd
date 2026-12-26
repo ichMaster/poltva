@@ -5,8 +5,9 @@ extends MenuScreen
 ## A saved game that cannot be read does not disappear by itself. The menu says what is wrong and
 ## offers to begin anew, and the file stays until a new game has begun.
 
-## The five stages of the story, from 1 on.
-const STAGE_NAMES: Array[String] = ["Вхід", "Станція", "Посуха", "Шлюз", "Великий приплив"]
+## The five stages of the story, from 1 on. The fourth begins behind the brickwork, before she knows what is
+## there, so it has the name that the map gives to it.
+const STAGE_NAMES: Array[String] = ["Вхід", "Станція", "Посуха", "Закинуті тунелі", "Великий приплив"]
 
 ## Null if there is none, or none that can be read.
 var _save: SaveGame

@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 import common  # noqa: E402
-from props import cloth, furniture as fu  # noqa: E402
+from props import cloth, furniture as fu, map_plan  # noqa: E402
 from props.geo import Batch, Frame, add, beam, box, grid, lathe, lerp, mix, shade, smoothstep, spread, tint, tube  # noqa: E402
 from props.marks import GLYPHS, WIDTH  # noqa: E402
 
@@ -29,7 +29,6 @@ PENCIL = (0.24, 0.20, 0.18)
 RED = (0.74, 0.16, 0.10)
 BLUE = (0.20, 0.38, 0.62)
 WASH = (0.56, 0.70, 0.78)
-BRICK = (0.66, 0.36, 0.22)
 
 
 def ring_points(axis_x, radius, count, start=0.0, turns=1.0, cy=0.0, cz=0.0):
@@ -512,57 +511,38 @@ class Sheet:
         return x
 
 
-# The plan that Yurchyk draws, as on the map that she gets: player/player_map_sheet.gd, 1200 x 720.
-PLACES = {"tunnel": (55, 290, 270, 362), "footbridge": (270, 268, 382, 384), "hall": (430, 172, 750, 508), "bell": (268, 520, 394, 632),
-          "passage": (792, 290, 940, 362), "sluice": (940, 220, 1130, 508), "walkway": (750, 432, 940, 472)}
-CANAL = (270, 300, 1130, 352)
-RED_WAYS = {
-    "working": [[(72, 326), (270, 326), (444, 326)], [(446, 340), (456, 392), (552, 394)], [(600, 378), (600, 276)], [(466, 452), (724, 452)]],
-    "drought": [[(72, 326), (444, 326)], [(566, 398), (578, 340), (784, 326)], [(800, 326), (960, 328), (1024, 428)], [(1072, 452), (740, 452)]],
-    "surge": [[(1072, 452), (954, 452), (740, 452)], [(466, 452), (724, 452)], [(446, 464), (414, 502), (366, 556)]],
-}
-
-
-def plan(sheet, water, detail=True):
-    """Draws the seven zones, the canal and the ways that are open in this water."""
+def plan(sheet, water):
+    """Draws the floors, the canal and the ways that are open in this water, see props/map_plan.py."""
     w, d = sheet.size[0] * 0.94, sheet.size[1] * 0.92
 
     def spot(x, y):
-        return ((x / 1200 - 0.5) * w, (y / 720 - 0.5) * d)
+        return ((x / map_plan.WIDTH - 0.5) * w, (y / map_plan.HEIGHT - 0.5) * d)
 
     def rectangle(x0, y0, x1, y1):
         return [spot(x0, y0), spot(x1, y0), spot(x1, y1), spot(x0, y1)]
-    (x0, z0), (x1, z1) = spot(*CANAL[:2]), spot(*CANAL[2:])
+    (x0, z0), (x1, z1) = spot(*map_plan.CANAL[:2]), spot(*map_plan.CANAL[2:])
     if water == "surge":
-        (hx0, hz0), (hx1, hz1) = spot(436, 180), spot(744, 500)
+        (hx0, hz0), (hx1, hz1) = spot(*map_plan.QUAYS[:2]), spot(*map_plan.QUAYS[2:])
         sheet.patch(hx0, hz0, hx1, hz1, WASH, 0.0006)
     deep = {"drought": 0.35, "working": 0.8, "surge": 1.0}[water]
     middle = (z0 + z1) / 2
     sheet.patch(x0, lerp(middle, z0, deep), x1, lerp(middle, z1, deep), WASH, 0.0008)
-    for place in PLACES.values():
-        sheet.draw(rectangle(*place), 0.0013, PENCIL, closed=True)
+    for place in map_plan.PLACES:
+        sheet.draw(rectangle(*place), 0.0011, PENCIL, closed=True)
     for z in (z0, z1):
-        sheet.draw([(x0, z), (x1, z)], 0.0011, BLUE)
-    for way in RED_WAYS[water]:
-        sheet.draw([spot(*p) for p in way], 0.0022, RED)
-        (ax, az), (bx, bz) = spot(*way[-2]), spot(*way[-1])
-        a = math.atan2(bz - az, bx - ax)
-        for turn in (2.6, -2.6):
-            sheet.draw([(bx, bz), (bx + 0.008 * math.cos(a + turn), bz + 0.008 * math.sin(a + turn))], 0.0018, RED)
-    if not detail:
-        return
-    # The bricks of the Masons, stairs, and the pools that a drought leaves.
-    for k in range(4):
-        y = 262 + 34 * k
-        sheet.draw([spot(764, y), spot(792, y)], 0.0030, BRICK)
-    for k in range(6):
-        sheet.draw([spot(1040 + 12 * k, 430), spot(1040 + 12 * k, 474)], 0.0008, PENCIL)
-    for x, y in ((834, 344), (898, 306), (1000, 326)):
-        cx, cz = spot(x, y)
-        sheet.draw([(cx + 0.006 * math.cos(k), cz + 0.0035 * math.sin(k)) for k in spread(0.0, TAU, 7)], 0.0010, BLUE)
+        sheet.draw([(x0, z), (x1, z)], 0.0010, BLUE)
+    for line in map_plan.UNKNOWN + map_plan.BOARDS:
+        sheet.draw([spot(*p) for p in line], 0.0011, PENCIL)
+    for way in map_plan.WAYS[water]:
+        sheet.draw([spot(*p) for p in way], 0.0017, RED)
+        if way in map_plan.WITH_ARROW:
+            (ax, az), (bx, bz) = spot(*way[-2]), spot(*way[-1])
+            a = math.atan2(bz - az, bx - ax)
+            for turn in (2.6, -2.6):
+                sheet.draw([(bx, bz), (bx + 0.007 * math.cos(a + turn), bz + 0.007 * math.sin(a + turn))], 0.0016, RED)
     title = {"drought": "МАЛА ВОДА", "working": "ЗВИЧАЙНА ВОДА", "surge": "ВЕЛИКА ВОДА"}[water]
-    sheet.write(title, *spot(130, 118), 0.0175, BLUE)
-    for text, x, y, height in (("ЗАЛА", 500, 246, 0.0140), ("РИНОК", 462, 432, 0.0070), ("ШЛЮЗ", 984, 204, 0.0090), ("ДЗВІН", 270, 512, 0.0070)):
+    sheet.write(title, *spot(40, 100), 0.0056, BLUE)
+    for text, x, y, height in (("РИНОК", 420, 806, 0.0095), ("ДЗВІН", 190, 218, 0.0075), ("ЗАКИНУТІ", 1330, 276, 0.0056), ("ТУНЕЛІ", 1350, 312, 0.0056)):
         sheet.write(text, *spot(x, y), height, PENCIL)
 
 

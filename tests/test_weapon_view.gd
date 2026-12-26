@@ -289,7 +289,7 @@ func test_the_model_of_the_harpoon_is_as_long_as_the_harpoon() -> void:
 	assert_almost_eq(box.end.z, Harpoon.LENGTH_M, 0.005)
 
 
-## The thumbs lie on the paper. What is written there could not be read.
+## The thumbs lie on the paper. What is written there could not be read. In every water.
 func test_her_thumbs_cover_no_word_of_the_map() -> void:
 	await begin()
 	var map: PlayerMap = player.get_node("Map")
@@ -297,12 +297,25 @@ func test_her_thumbs_cover_no_word_of_the_map() -> void:
 	if picture.is_compressed():
 		picture.decompress()
 	var pixels: float = picture.get_width() / map.hand_size
+	var boxes: Dictionary[Rect2, String] = {MapSheet.UNKNOWN_SPACE: "the abandoned tunnels"}
+	var sheet: MapSheet = MapSheet.new()
+	add_child_autofree(sheet)
+	for state: WaterSystem.State in MapSheet.WATER_NAMES:
+		sheet.show_state(state)
+		for entry: Array in sheet.get_names():
+			boxes[entry[1] as Rect2] = entry[0]
+	# Everything else that is drawn is inside of the plans.
+	boxes[MapPlaces.PLANS[MapPlaces.BELL_ROOM].space(MapPlaces.BELL_ROOM_SPACE.position, MapPlaces.BELL_ROOM_SPACE.end)] = "bell room"
+	boxes[MapPlaces.PLANS[MapPlaces.TUNNEL].space(
+		Vector2(-MapPlaces.TUNNEL_HALF, MapPlaces.TUNNEL_Z.x), Vector2(MapPlaces.TUNNEL_HALF, MapPlaces.TUNNEL_Z.y))] = "tunnel"
+	boxes[MapPlaces.PLANS[MapPlaces.QUAYS].space(
+		Vector2(-MapPlaces.HALL_HALF, MapPlaces.HALL_END_Z), Vector2(MapPlaces.HALL_HALF, -MapPlaces.HALL_END_Z))] = "hall"
 	var covered: int = 0
 	var hidden: Dictionary[String, Vector2] = {}
 	for is_left: bool in [true, false]:
 		var at: Vector2 = map.left_hand_at if is_left else map.right_hand_at
-		for x: int in range(0, 1180, 5):
-			for y: int in range(0, 720, 5):
+		for x: int in range(0, int(MapSheet.WIDTH), 5):
+			for y: int in range(0, int(MapSheet.HEIGHT), 5):
 				var from: Vector2 = Vector2(x, y) - at
 				if is_left:
 					from.x = -from.x
@@ -310,12 +323,8 @@ func test_her_thumbs_cover_no_word_of_the_map() -> void:
 				if not Rect2i(Vector2i.ZERO, picture.get_size()).has_point(pixel) or picture.get_pixelv(pixel).a < 0.5:
 					continue
 				covered += 1
-				for entry: Array in MapSheet.NAMES:
-					var size: Vector2 = Vector2(MapLetters.measure(entry[0] as String, entry[2] as float), entry[2] as float)
-					if Rect2(entry[1] as Vector2, size).has_point(Vector2(x, y)):
-						hidden[entry[0] as String] = Vector2(x, y)
-				for place: Rect2 in MapSheet.PLACES:
-					if place.has_point(Vector2(x, y)):
-						hidden[str(place)] = Vector2(x, y)
+				for box: Rect2 in boxes:
+					if box.has_point(Vector2(x, y)):
+						hidden[boxes[box]] = Vector2(x, y)
 	assert_eq(hidden, {} as Dictionary[String, Vector2])
 	assert_gt(covered, 100, "the thumbs do lie on the paper")

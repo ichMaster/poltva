@@ -26,9 +26,9 @@ const TIER_AT_REST_S: float = 24.0
 const LONGEST_ENDING_S: float = 120.0
 
 ## What is seen of each zone, and about half of the triangles that it has now. The hall has no node
-## Model: hall.gd gives three models their materials.
+## Model: hall.gd gives four models their materials.
 const MODELS: Dictionary[int, Array] = {
-	1: ["Model"], 2: ["Model"], 3: ["Hall/Structure", "Hall/Tiers", "Hall/Props"], 4: ["Model"], 5: ["Model"],
+	1: ["Model"], 2: ["Model"], 3: ["Hall/Structure", "Hall/Tiers", "Hall/Props", "Hall/Boards"], 4: ["Model"], 5: ["Model"],
 	6: ["Model"], 7: ["Model"],
 }
 const LEAST_TRIANGLES: Dictionary[int, int] = {

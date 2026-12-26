@@ -689,8 +689,11 @@ def end_rail(tier, side, end):
     ladder = next((abs(x) for x, at in LONG_LADDERS["places"] if x * side > 0 and at * end > 0), None)
     if tier == 2 and side > 0:
         low, high = LANDINGS["x"][0] + 0.03, LANDINGS["x"][1] - 0.03
-        # The last posts keep clear of the string course on the wall.
-        middle, last = end * (LANDINGS["z"][0] + 0.66), end * (LANDINGS["z"][1] - 0.26)
+        # The last posts keep clear of the string course on the wall, and at the other end of the boards
+        # that slide along the wall before the upper walkway.
+        begin, wall = LANDINGS["z"]
+        last = wall - (0.26 if end > 0 else 0.64)
+        middle, last = end * (begin + 0.532 * (last - begin)), end * last
         return [across(1.58, low) + [(low, middle), (low, last)],
                 [(high, last), (high, middle)] + across(high, 4.95, 6.42)]
     if tier == 2 and ladder:

@@ -192,7 +192,7 @@ halo_m = 1.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 7.6, -27.5)
 light_color = Color(1, 0.7, 0.38, 1)
 light_energy = 1.15
-omni_range = 8
+omni_range = 5.3
 script = ExtResource("zone_lamp")
 halo_m = 1.7
 survives = true
@@ -227,9 +227,9 @@ kind = 6
 heard_as = 0
 
 [node name="ThresholdFloorInWall" type="StaticBody3D" parent="Connections"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.525, -22.835)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.525, -22.76)
 script = ExtResource("block")
-size = Vector3(1.5, 0.15, 0.83)
+size = Vector3(1.5, 0.15, 0.98)
 kind = 6
 heard_as = 0
 
@@ -255,7 +255,7 @@ kind = 6
 heard_as = 1
 
 [node name="DoorToHall" parent="Connections" instance=ExtResource("door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.6, -23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.6, -22.22)
 
 [node name="Markers" type="Node3D" parent="."]
 

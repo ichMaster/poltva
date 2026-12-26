@@ -8,7 +8,7 @@ const FLOOR_Y: float = 5.6
 const RAIL_X: float = 3.65
 ## Where one can stand on the ledge: the capsule of the player keeps its radius from the wall.
 const WALL_X: float = 1.7
-const DOOR_Z: float = -23.0
+const DOOR_Z: float = -22.22
 ## The passage of the door between its brick sides, and where it ends at the wall of the hall.
 const PASSAGE: Rect2 = Rect2(2.04, FLOOR_Y - 0.01, 1.32, 2.27)
 const PASSAGE_END_Z: float = -23.25
@@ -71,7 +71,8 @@ func after_all() -> void:
 func test_no_plain_block_is_seen_and_each_sounds_like_its_model() -> void:
 	var sounds: Dictionary[String, Block.Kind] = {
 		"Ledge": Block.Kind.STONE, "ThresholdFloor": Block.Kind.STONE, "Rail": Block.Kind.METAL,
-		"Leaf": Block.Kind.WOOD, "Handle": Block.Kind.METAL,
+		"Leaf": Block.Kind.WOOD, "Boards": Block.Kind.WOOD, "FrameBeside": Block.Kind.STONE, "Sill": Block.Kind.WOOD,
+		"BeamAbove": Block.Kind.WOOD, "Batten": Block.Kind.WOOD, "Handle": Block.Kind.METAL,
 	}
 	var checked: int = 0
 	for node: Node in _zone.find_children("*", "Block", true, false):
@@ -83,7 +84,7 @@ func test_no_plain_block_is_seen_and_each_sounds_like_its_model() -> void:
 			if block.name.begins_with(start) and not block.name.begins_with("LedgeWall"):
 				checked += 1
 				assert_true(block.is_in_group(Block.SURFACES[sounds[start]]), "%s sounds like its model" % block.name)
-	assert_eq(checked, 14, "two halves of the ledge, two of the threshold, eight parts of the rail, two of the door")
+	assert_eq(checked, 21, "two halves of the ledge, two of the threshold, eight parts of the rail, nine of the door")
 
 
 func test_budget_and_materials() -> void:
@@ -183,22 +184,51 @@ func test_shaft_shows_its_bed_in_a_drought_and_hides_it_at_the_working_level() -
 
 # --- The door -----------------------------------------------------------------------------
 
-func test_leaf_is_seen_from_both_sides_and_has_no_handle_towards_the_hall() -> void:
+func test_leaf_is_a_door_towards_the_walkway_and_nothing_but_boards_towards_the_hall() -> void:
 	var solid: AABB = (_door().get_node("Leaf") as Block).bounds()
-	var hall_side: float = -INF
+	var solid_boards: AABB = (_door().get_node("Leaf/Boards") as Block).bounds()
 	var ledge_side: float = INF
 	var planks: AABB = AABB(solid.get_center(), Vector3.ZERO)
+	var boards: AABB = AABB()
 	for instance: MeshInstance3D in _meshes(_door().get_node("Leaf/Model")):
 		var box: AABB = instance.global_transform * instance.get_aabb()
+		if instance.name == "Boards":
+			boards = box
+			continue
 		if instance.name.begins_with("Leaf"):
 			planks = planks.merge(box)
-		hall_side = maxf(hall_side, box.end.z)
+		assert_lt(box.end.z, solid_boards.position.z + 0.02, "%s is hidden behind the boards" % instance.name)
 		ledge_side = minf(ledge_side, box.position.z)
-	assert_almost_eq(hall_side, solid.end.z, 0.03, "nothing to hold on the side of the hall")
 	assert_lt(ledge_side, solid.position.z - 0.03, "bolt and bar on the side of the walkway")
 	assert_almost_eq(planks.position.x, solid.position.x, 0.03)
 	assert_almost_eq(planks.end.x, solid.end.x, 0.03)
 	assert_almost_eq(planks.end.y, solid.end.y, 0.03)
+	# The boards reach over the doorway and its stone frame, and stop her where they are seen.
+	assert_almost_eq(boards.position.x, solid_boards.position.x, 0.03)
+	assert_almost_eq(boards.end.x, solid_boards.end.x, 0.03)
+	assert_almost_eq(boards.position.y, solid_boards.position.y, 0.03)
+	assert_almost_eq(boards.end.y, solid_boards.end.y, 0.03)
+	assert_lt(boards.position.x, PASSAGE.position.x - 0.3)
+	assert_gt(boards.end.x, PASSAGE.end.x + 0.3)
+	assert_gt(boards.end.y, PASSAGE.end.y + 0.3)
+	assert_between(boards.end.z - solid_boards.end.z, 0.0, 0.12, "what hangs on them is flat")
+
+
+## The chinks of the leaf glow towards the walkway. From the hall no light may be seen there.
+func test_no_glow_towards_the_hall() -> void:
+	var seen: int = 0
+	for instance: MeshInstance3D in _meshes(_door()):
+		if instance.name != "Chinks":
+			continue
+		var faces: PackedVector3Array = instance.global_transform * instance.mesh.get_faces()
+		for index: int in range(0, faces.size(), 3):
+			seen += 1
+			assert_false(Plane(faces[index], faces[index + 1], faces[index + 2]).is_point_over(Vector3(2.7, FLOOR_Y + 1.6, -20.0)))
+	assert_gt(seen, 0)
+	for node: Node in _zone.find_children("*", "OmniLight3D", true, false):
+		var lamp: OmniLight3D = node
+		# Lamps far from the camera cast no shadows, so their light would go through the wall.
+		assert_gt(DOOR_Z + 0.115 - lamp.global_position.z, lamp.omni_range, "the light of %s ends before the boards" % lamp.name)
 
 
 func test_model_slides_with_the_leaf_and_unlocks_first() -> void:
@@ -284,7 +314,7 @@ func _lamp(at: Vector3, grey: float) -> OmniLight3D:
 func _seen_leaf(door: OneWayDoor) -> AABB:
 	var result: AABB = AABB()
 	for instance: MeshInstance3D in _meshes(door.get_node("Leaf/Model")):
-		if instance.name.begins_with("Leaf"):
+		if instance.name.begins_with("Leaf") or instance.name == "Boards":
 			var box: AABB = instance.global_transform * instance.get_aabb()
 			result = result.merge(box) if result.has_volume() else box
 	return result
