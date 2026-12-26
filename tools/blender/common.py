@@ -154,10 +154,11 @@ def part_of_mesh(mesh, faces, name):
     return part
 
 
-def split_for_lamps():
+def split_for_lamps(lamps=None):
     """Cuts every mesh of the scene that too many lamps reach into parts between its faces.
-    The first part keeps the name, the others are called <name>_part2 and so on."""
-    lamps = station_lamps()
+    The first part keeps the name, the others are called <name>_part2 and so on. Without
+    lamps it takes those of the hall; for a zone see zone_blocks.Zone.lamps()."""
+    lamps = station_lamps() if lamps is None else lamps
     # Blender works out matrix_world only when it is asked to.
     bpy.context.view_layer.update()
     for obj in [o for o in bpy.context.scene.objects if o.type == "MESH"]:

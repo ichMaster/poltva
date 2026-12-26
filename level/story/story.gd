@@ -183,6 +183,9 @@ func _go_on_with_entrance(delta: float) -> void:
 	if not _zone in ENTRANCE:
 		return
 	_until_ring_s -= delta
+	if _is_in_conversation:
+		# The guard gives her the task, and she must understand every word of it.
+		_until_ring_s = maxf(_until_ring_s, BALANCE.arrival_bell_first_s)
 	if _until_ring_s <= 0.0:
 		_until_ring_s += BALANCE.arrival_bell_every_s
 		QuestState.ring_bell()

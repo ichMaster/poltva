@@ -1,0 +1,42 @@
+# Criterion 5.7: the shots against Design.md, "The station"
+
+Fifteen shots from the built app, `tools/capture.sh --app`: the five viewpoints of the hall in three water states. The files are named `<water state>_<viewpoint>.jpg`. "Seen" means that it can be recognised in the shot, not only that it is in the model. The comparison is the same as in [Phase 0](../../phase-0/evidence/shots.md).
+
+| Description | Seen in | Differences |
+| --- | --- | --- |
+| A 14-metre vault on brick dark with damp | working 4, surge 4 and 5 | The vault shows only from the top tier; from below the tiers hide it |
+| The canal runs down the middle | working 1 and 2, drought 1 and 2 | None |
+| Three tiers of wooden decking on chains | working 1, 2, 3 and 4 | None at the viewpoints; some outer hanging points are iron rods (Phase 0, D7) |
+| Residents winch the lowest tier up | surge 3 against working 3 | The tier hangs higher and nearer to the water; the winches themselves are not in these shots |
+| Homes divided by curtains of sailcloth and old raincoats | working 1, 3 and 4 | None |
+| Silhouettes show through the curtains | none | Depends on who is at home at that moment; there is no shadow of a person in these fifteen |
+| Laundry on ropes | working 1, 2, 3 and 4 | None |
+| The vault never stops dripping | working 4 | Drops are short bright streaks; they are heard as well |
+| Fish in cages, watercress under lamps, soap | working 1 | Watercress on shelves and fish hung up to dry on the left quay; the soap kettle only from nearby |
+| Dry matches in sealed tubes | none | Too small to recognise from the viewpoints; seen on the market tables and when they are picked up |
+| A water wheel powers the lamps | none | It stands before the far arch, in the dark; the introduction shows it from nearby |
+| Lamps bright at high water, barely glowing in a drought | surge 1 to 5, drought 1 to 5 | None. The shots of the surge are taken before the lamps fail |
+| Children's heights beside the water marks, the highest mark above every child's | working 5, drought 5 | None |
+| Yellow light on dark brick | working 1 to 5 | None |
+
+# The other zones
+
+Sheets of pictures. Every sheet names its pictures from left to right and from top to bottom. The first three are from the built app, `tools/capture.sh --app --views z`, from fixed places in zones 1, 2, 4, 5, 6 and 7.
+
+| Sheet | Pictures |
+| --- | --- |
+| [Working state](zones_working.jpg) | Zone 1: the start of the tunnel, its middle, the first water marks. Zone 2: the footbridge from the tunnel, the footbridge towards the hall. Zone 4: the bell room, its table. Zone 5: the passage. Zone 6: the platform, the dam, Ostap's hideout. Zone 7: the shaft, the walkway |
+| [Drought](zones_drought.jpg) | Zone 1: the start, the middle, the marks. Zone 2: both views. Zone 4: the bell room, its table. Zone 5: the passage, the brickwork, the first pool, the second pool. Zone 6: the entry, the platform, the dam, the hideout. Zone 7: the shaft, the walkway |
+| [Surge](zones_surge.jpg) | Zone 1: the start. Zone 4: the bell room, its table. Zone 5: the passage. Zone 6: the platform, the dam. Zone 7: the shaft, the walkway. The lamps have not failed yet |
+
+The player's lamp is on in none of these pictures. In a drought only the narrow light of the lamps that barely glow is left, as Design.md asks, so zones 1, 5 and 7 are dark without it.
+
+# The introduction and the endings
+
+Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The sheets are a few hours older than the others: since then the lamps have lost the glow that the engine added (D52), so they are a little sharper in the game.
+
+| Sheet | Pictures |
+| --- | --- |
+| [Introduction](introduction.jpg) | The grating to the street with the year, the same with the first line, the shaft from further below, the canal with the marks wall, the water wheel, the homes on a tier, the tunnel, the bell room, and the tunnel as the player sees it when the game begins |
+| [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the residents on the middle tier, Hnat without his keys, Ostap among the people, the new mark above all others, the last line |
+| [Ending "silence"](ending_silence.jpg) | The hall with all tiers, Ostap alone at the sluice, the same from above, Hnat on the quay, the new mark level with the old one, the last line |

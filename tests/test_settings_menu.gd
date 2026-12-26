@@ -8,7 +8,7 @@ const MENU: PackedScene = preload("res://menu/settings_menu.tscn")
 const LABELS: Dictionary[StringName, String] = {
 	&"move_forward": "Іти вперед", &"move_back": "Іти назад", &"move_left": "Крок ліворуч",
 	&"move_right": "Крок праворуч", &"run": "Бігти", &"crouch": "Присісти",
-	&"interact": "Говорити, брати, відчиняти", &"lamp": "Ліхтар", &"crank": "Крутити ручку ліхтаря",
+	&"interact": "Говорити, брати, відчиняти", &"lamp": "Лампа", &"crank": "Крутити ручку лампи",
 	&"shoot": "Стріляти", &"strike": "Ударити ключем", &"holster": "Дістати чи сховати зброю",
 	&"map": "Мапа", &"answer_1": "Перша відповідь", &"answer_2": "Друга відповідь",
 	&"answer_3": "Третя відповідь",
@@ -35,7 +35,7 @@ class Opener:
 			seen.append("unhandled " + event.as_text())
 
 
-var _file: String = "user://test_settings_menu_%d.cfg" % OS.get_process_id()
+var _file: String = ScratchFiles.path_of("settings_menu.cfg")
 var _opener: Opener
 var _menu: SettingsMenu
 
@@ -249,6 +249,24 @@ func test_the_subtitle_shows_its_size() -> void:
 	assert_true(_menu.get_global_rect().encloses((_menu.get_node("%SubtitleSample") as Control).get_global_rect()))
 	await _click(_menu.find_child("subtitles_on", true, false).get_child(1))
 	assert_eq((_menu.get_node("%SubtitleSample") as Control).modulate.a, 0.0, "nothing to see without subtitles")
+
+
+## Off by default, so its place on the page stays empty until somebody turns the captions on.
+func test_the_caption_of_a_sound_shows_what_it_is() -> void:
+	await _click(_tabs()[2])
+	var sample: Control = _menu.get_node("%CaptionSample")
+	var text: Label = _menu.get_node("%CaptionText")
+	assert_eq(sample.modulate.a, 0.0)
+	var place: Rect2 = sample.get_global_rect()
+	await _click(_menu.find_child("captions_on", true, false).get_child(0))
+	assert_eq(sample.modulate.a, 1.0)
+	assert_eq(sample.get_global_rect(), place, "nothing on the page moves")
+	assert_eq(text.text, "[мацак поруч, ліворуч]")
+	assert_eq(text.get_theme_font_size(&"font_size"), Captions.LETTER_SIZE)
+	await _click(_menu.find_child("text_scale", true, false).get_child(2))
+	await _frames(1)
+	assert_eq(text.get_theme_font_size(&"font_size"), roundi(Captions.LETTER_SIZE * 1.5))
+	assert_true(_menu.get_global_rect().encloses(sample.get_global_rect()))
 
 
 func test_the_test_picture_follows_the_brightness() -> void:

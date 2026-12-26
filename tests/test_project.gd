@@ -54,9 +54,40 @@ func test_the_build_holds_what_the_game_reads_and_no_tests_or_generators() -> vo
 		if not path.begins_with("res://tools/probe/"):
 			unneeded.append(path)
 	unneeded.append("res://shaders/water_textures.gd")
+	# The export puts it beside the package of the game.
+	unneeded.append("res://tools/icon/icon.icns")
 	unneeded.append("res://addons/gut/gut.gd")
 	for path: String in unneeded:
 		assert_true(_matches(path, left_out), "%s is left out" % path)
+
+
+## The project and the build name the same version, and the build has its own icon. The engine
+## takes its own icon without a word if the file is not there.
+func test_the_build_is_the_release_of_the_project() -> void:
+	var presets: ConfigFile = ConfigFile.new()
+	assert_eq(presets.load("res://export_presets.cfg"), OK)
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	assert_not_null(RegEx.create_from_string("^[1-9]\\d*\\.\\d+\\.\\d+$").search(version), version)
+	for key: String in ["short_version", "version"]:
+		assert_eq(str(presets.get_value("preset.0.options", "application/" + key)), version, key)
+	assert_eq(str(presets.get_value("preset.0.options", "application/app_category")), "Games")
+	assert_ne(str(presets.get_value("preset.0.options", "application/copyright")), "")
+	var icon: String = presets.get_value("preset.0.options", "application/icon")
+	assert_eq(icon.get_extension(), "icns")
+	assert_eq(FileAccess.get_file_as_bytes(icon).slice(0, 4).get_string_from_ascii(), "icns", icon)
+	var window_icon: Texture2D = load(str(ProjectSettings.get_setting("application/config/icon")))
+	assert_gte(window_icon.get_width(), 256)
+
+
+## The window opens in the colour in which the first screen begins, without the picture of the
+## engine. Otherwise it would flash.
+func test_the_window_opens_in_the_dark_of_the_first_screen() -> void:
+	assert_false(bool(ProjectSettings.get_setting("application/boot_splash/show_image")))
+	var dark: Color = ProjectSettings.get_setting("application/boot_splash/bg_color")
+	var backdrop: ColorRect = autofree((load("res://menu/backdrop.tscn") as PackedScene).instantiate())
+	assert_eq(backdrop.color, dark)
+	var picture: ShaderMaterial = (backdrop.get_node("Picture") as CanvasItem).material
+	assert_eq(picture.get_shader_parameter("shown"), 0.0, "the picture comes later")
 
 
 func _matches(path: String, filters: PackedStringArray) -> bool:
@@ -84,3 +115,29 @@ func _files(folder: String, ending: String) -> PackedStringArray:
 		if not child.begins_with(".") and not (folder == "res://" and child in LEFT_OUT):
 			result.append_array(_files(folder.path_join(child), ending))
 	return result
+
+
+## The engine reads the level on worker threads. While one of them compiles a script, a preload of a
+## scene that brings a script of its own waits for another thread, which may wait for the compiler:
+## then the loading never ends. What the autoloads have read before cannot be waited for.
+func test_no_script_of_the_level_preloads_what_brings_a_script() -> void:
+	var is_read_before: PackedStringArray = ["res://data/balance.tres", "res://audio/music/pieces.tres"]
+	var preload_: RegEx = RegEx.create_from_string("preload\\(\"(res://[^\"]+\\.t(?:scn|res))\"\\)")
+	var count: int = 0
+	for folder: String in ["res://actors", "res://level", "res://player", "res://menu"] as Array[String]:
+		for path: String in _files(folder, "gd"):
+			for found: RegExMatch in preload_.search_all(FileAccess.get_file_as_string(path)):
+				var resource: String = found.get_string(1)
+				count += 1
+				if resource in is_read_before:
+					continue
+				assert_false(_brings_a_script(resource), "%s preloads %s; give it to the scene with @export instead" % [path, resource])
+	assert_gt(count, 20)
+
+
+func _brings_a_script(path: String) -> bool:
+	for entry: String in ResourceLoader.get_dependencies(path):
+		var other: String = entry.get_slice("::", 2) if "::" in entry else entry
+		if other.get_extension() == "gd" or other.get_extension() in ["tscn", "tres"] and _brings_a_script(other):
+			return true
+	return false

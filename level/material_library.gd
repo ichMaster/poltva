@@ -3,15 +3,17 @@ extends RefCounted
 ## Gives imported models their Godot materials. A Blender script names each material
 ## slot, and the material with the same name is taken from res://materials/.
 ##
-## Models have no UVs, so the shaders cannot tell which way a board runs or that a brick
+## Most models have no UVs, so the shaders cannot tell which way a board runs or that a brick
 ## of an arch is a separate stone. This is worked out here once per mesh, from its loose
 ## pieces, and stored in the alpha of the vertex colour. White, 1, means "not known".
 
 const FOLDER: String = "res://materials/"
 const TIMBER: PackedStringArray = ["wood", "wood_dark"]
-const BRICKWORK: PackedStringArray = ["brick"]
+const BRICKWORK: PackedStringArray = ["brick", "brick_wall", "brick_fresh"]
 ## A piece of brickwork no longer than this is a single brick and gets no joints.
 const LONGEST_BRICK_M: float = 0.45
+## Single bricks with another variant have another tone.
+const BRICK_VARIANTS: int = 128
 
 ## Directions of the grain that surface_wood.gdshader knows: 0 to 7 turn from Z to Y in
 ## steps of a sixteenth of a circle, 8 to 14 turn from X to Y.
@@ -145,7 +147,7 @@ class SurfacePieces:
 							+ root % GRAIN_VARIANTS
 				else:
 					var size: Vector3 = high[root] - low[root]
-					code_of[root] = 0 if size[size.max_axis_index()] <= LONGEST_BRICK_M else UNKNOWN
+					code_of[root] = root % BRICK_VARIANTS if size[size.max_axis_index()] <= LONGEST_BRICK_M else UNKNOWN
 			codes[vertex] = code_of[root]
 
 	## Writes the values into the alpha of the vertex colours. Colours are the first thing

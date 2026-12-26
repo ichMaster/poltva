@@ -164,9 +164,13 @@ def bucket(kit, frame, rng, r=0.15, h=0.27, material="iron"):
     tube(kit("iron"), handle, 0.005, 4, iron(rng), False)
 
 
+# Sacks are of coarser and browner cloth than the curtains.
+HESSIAN = (0.50, 0.46, 0.42)
+
+
 def sack(kit, frame, rng, r=0.21, h=0.52, tied=True):
     """A filled sack: heavy at the bottom, folded where it is tied."""
-    c = tint(rng, rng.choice(cloth.SAILCLOTH[1:6]), 0.1)
+    c = tuple(a * b for a, b in zip(tint(rng, rng.choice(cloth.SAILCLOTH[1:6]), 0.1), HESSIAN))
     bumps = [[rng.uniform(0.93, 1.07) for _ in range(9)] for _ in range(8)]
     neck = [(0.07, h * 0.9), (0.045, h * 0.93), (0.09, h * 1.05), (0.0, h * 1.0)] if tied else [(0.75 * r, h), (0.66 * r, h * 0.97), (0, h * 0.9)]
     profile = [(r * 0.8, 0), (r * 1.06, h * 0.14), (r * 1.08, h * 0.4), (r * 0.9, h * 0.7)] + neck
@@ -198,7 +202,7 @@ def basket(kit, frame, rng, r=0.2, h=0.2):
     return h
 
 
-def lumps(kit, material, frame, rng, radius, count, size, colours, rise=0.5):
+def lumps(kit, material, frame, rng, radius, count, size, colours, rise=0.5, sides=6):
     """A heap of round goods, such as turnips or loaves."""
     part = kit(material)
     for i in range(count):
@@ -207,7 +211,7 @@ def lumps(kit, material, frame, rng, radius, count, size, colours, rise=0.5):
         y = max(0.0, (1 - d / radius)) * size * rise * 2
         f = frame.moved(d * math.cos(a), y, d * math.sin(a), rng.uniform(0, 6))
         c = tint(rng, rng.choice(colours), 0.12)
-        lathe(part, f, [(s * 0.35, 0.0), (s * 0.55, s * 0.4), (s * 0.4, s * 0.85), (0.0, s)], 6, c, squash=(1.0, 0.85))
+        lathe(part, f, [(s * 0.35, 0.0), (s * 0.55, s * 0.4), (s * 0.4, s * 0.85), (0.0, s)], sides, c, squash=(1.0, 0.85))
 
 
 def jars(kit, frame, rng, length, count, depth=0.0):

@@ -18,11 +18,12 @@ signal sounded(sound: StringName)
 enum Blow { NONE, STRIKE, HELD_BACK }
 
 const BALANCE: Balance = preload("res://data/balance.tres")
-const HARPOON: PackedScene = preload("res://player/harpoon.tscn")
 const SHOT_NOISE: StringName = &"player_shot"
 ## So many harpoons are seen at most, flying or in the walls. The next shot takes the oldest.
 const MOST_HARPOONS_SEEN: int = 6
 
+## Not preloaded: see "Loading" in Architecture.md.
+@export var harpoon_scene: PackedScene
 ## How long the number of harpoons is seen.
 @export var count_shown_s: float = 2.0
 ## Between two drops that are heard from a damp gun, at least and at most.
@@ -142,6 +143,7 @@ func is_damp() -> bool:
 
 func set_damp(value: bool) -> void:
 	_is_damp = value
+	_view.set_wet(value)
 	_player.set_need(&"dry_gun", value)
 
 
@@ -158,6 +160,11 @@ func is_drawn() -> bool:
 ## Whether the gun itself is in her hands, and not only the wrench.
 func is_gun_out() -> bool:
 	return _gun_is_out
+
+
+## Whether both of her hands are busy with a new harpoon. Then she cannot hold the lamp.
+func needs_both_hands() -> bool:
+	return _view.needs_left_hand()
 
 
 ## Puts the gun away if it is out, as Q does.
@@ -212,9 +219,11 @@ func _shoot() -> void:
 	elif _is_reloading or _pause_left_s > 0.0 or _blow != Blow.NONE:
 		return
 	elif _loaded == 0:
+		_view.click()
 		_play(_shot_sound, &"gun_empty")
 	elif _is_damp and random.randf() < BALANCE.damp_misfire_chance:
 		_pause_left_s = BALANCE.misfire_pause_s
+		_view.misfire()
 		_play(_shot_sound, &"gun_misfire")
 	else:
 		_fire()
@@ -273,7 +282,7 @@ func _load() -> void:
 
 func _take_harpoon() -> Harpoon:
 	if _harpoons_seen.size() < MOST_HARPOONS_SEEN:
-		var harpoon: Harpoon = HARPOON.instantiate()
+		var harpoon: Harpoon = harpoon_scene.instantiate()
 		harpoon.sounded.connect(sounded.emit)
 		add_child(harpoon)
 		_harpoons_seen.append(harpoon)
@@ -325,8 +334,10 @@ func _let_blow_fall() -> void:
 	)
 	if target != null:
 		target.hit(eyes)
+		_view.land(false)
 		_play(_blow_sound, &"wrench_body")
 	elif not WeaponProbe.find_wall(space, eyes, eyes + direction * BALANCE.wrench_reach_m).is_empty():
+		_view.land(true)
 		_play(_blow_sound, &"wrench_wall")
 
 

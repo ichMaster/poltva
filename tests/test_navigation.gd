@@ -7,7 +7,6 @@ const LEVEL: PackedScene = preload("res://tests/navigation_level.tscn")
 const REAL_LEVEL: PackedScene = preload("res://level/dry_ford.tscn")
 const REAL_NAVIGATION: PackedScene = preload("res://level/level_navigation.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
-const SCRATCH_FILE: String = "user://test_navigation.res"
 
 const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
@@ -72,6 +71,7 @@ const WAY_OUT: Vector3 = Vector3(-3.0, 3.1, -28.0)
 const GRID_M: float = 0.25
 const FEELER_BODY_M: float = 0.24
 
+var _scratch_file: String = ScratchFiles.path_of("navigation.res")
 var _level: Node3D
 var _baker: NavigationBaker
 var _data: Array[NavigationData] = []
@@ -106,7 +106,8 @@ func after_all() -> void:
 	_level.free()
 	if _real_world != null:
 		_real_world.free()
-	DirAccess.remove_absolute(SCRATCH_FILE)
+	DirAccess.remove_absolute(_scratch_file)
+	assert_false(FileAccess.file_exists(_scratch_file), "nothing is left behind")
 
 
 func test_floors_that_are_dry_or_shallow() -> void:
@@ -410,11 +411,11 @@ func test_it_leaves_nothing_behind() -> void:
 func test_two_bakes_give_the_same_file() -> void:
 	var files: Array[PackedByteArray] = []
 	for state: WaterSystem.State in STATES:
-		ResourceSaver.save(_data[state], SCRATCH_FILE, ResourceSaver.FLAG_COMPRESS)
-		var first: PackedByteArray = FileAccess.get_file_as_bytes(SCRATCH_FILE)
+		ResourceSaver.save(_data[state], _scratch_file, ResourceSaver.FLAG_COMPRESS)
+		var first: PackedByteArray = FileAccess.get_file_as_bytes(_scratch_file)
 		assert_gt(first.size(), 500)
-		ResourceSaver.save(await _baker.bake(state), SCRATCH_FILE, ResourceSaver.FLAG_COMPRESS)
-		assert_eq(FileAccess.get_file_as_bytes(SCRATCH_FILE), first, "state %d" % state)
+		ResourceSaver.save(await _baker.bake(state), _scratch_file, ResourceSaver.FLAG_COMPRESS)
+		assert_eq(FileAccess.get_file_as_bytes(_scratch_file), first, "state %d" % state)
 		files.append(first)
 	assert_ne(files[0], files[1])
 

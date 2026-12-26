@@ -27,17 +27,17 @@ var tick_servers_usec: PackedInt32Array = []
 var navigation_usec: PackedInt32Array = []
 var draw_usec: PackedInt32Array = []
 var recorder_usec: PackedInt32Array = []
-## What the crowd reported after the scripts of the frame, and after the ticks that follow
-## the drawing and end the row. Below zero if there is no crowd monitor.
-var crowd_after_process_usec: PackedInt32Array = []
-var crowd_after_ticks_usec: PackedInt32Array = []
-## What the enemies used in the ticks of the row. Their bodies are drawn in the frame, but are
-## counted here as well. Zero if there is no monitor of the enemies.
-var enemies_usec: PackedInt32Array = []
-## The same for the characters.
-var characters_usec: PackedInt32Array = []
+## What the crowd used among the scripts of the frame, and among those of its ticks. Zero if there
+## is no crowd monitor.
+var crowd_in_frame_usec: PackedInt32Array = []
+var crowd_in_ticks_usec: PackedInt32Array = []
+## The same for the enemies and the characters together.
+var others_in_frame_usec: PackedInt32Array = []
+var others_in_ticks_usec: PackedInt32Array = []
 var draw_calls: PackedInt32Array = []
 var primitives: PackedInt32Array = []
+## How many pipelines, that is shaders ready for the GPU, the engine compiled in the frame.
+var pipelines: PackedInt32Array = []
 var render_cpu_ms: PackedFloat32Array = []
 ## The two GPU times of FrameGpuTimes, filled in after the recording. NAN where not known.
 var gpu_span_ms: PackedFloat32Array = []
@@ -85,7 +85,7 @@ func read_gpu_log(text: String) -> void:
 ## The rows of the counted frames of a viewpoint.
 func rows_of(only: int) -> PackedInt32Array:
 	var rows: PackedInt32Array = []
-	for row: int in count:
+	for row: int in _range_of(only):
 		if viewpoint[row] == only:
 			rows.append(row)
 	return rows
@@ -114,7 +114,7 @@ func known_gpu_added_ms(only: int = SETTLING) -> PackedFloat64Array:
 func gpu_busy_share(only: int = SETTLING) -> float:
 	var gpu_total: float = 0.0
 	var frame_total: float = 0.0
-	for row: int in count:
+	for row: int in _range_of(only):
 		if _counts(row, only) and not is_nan(gpu_added_ms[row]):
 			gpu_total += gpu_added_ms[row]
 			frame_total += frame_usec[row] / 1000.0
@@ -142,36 +142,21 @@ func float_column(column: PackedFloat32Array, only: int = SETTLING) -> PackedFlo
 	return _collect(only, func(row: int) -> float: return column[row])
 
 
-## True if the crowd's monitor changes with the physics ticks and not with the frames.
-func crowd_runs_in_ticks() -> bool:
-	var with_ticks: int = 0
-	var with_frames: int = 0
-	for row: int in range(1, count):
-		if crowd_after_process_usec[row] != crowd_after_ticks_usec[row - 1]:
-			with_frames += 1
-		if crowd_after_ticks_usec[row] != crowd_after_process_usec[row]:
-			with_ticks += 1
-	return with_ticks > with_frames
-
-
 ## False without a crowd monitor, and also if it only ever showed zero: thirty figures
 ## cannot be free, so that would be a monitor nobody fills.
 func has_crowd() -> bool:
 	for row: int in count:
-		if crowd_after_process_usec[row] > 0 or crowd_after_ticks_usec[row] > 0:
+		if crowd_in_frame_usec[row] > 0 or crowd_in_ticks_usec[row] > 0:
 			return true
 	return false
 
 
 ## Everything the scripts cost except the crowd, the enemies, the characters and the recorder.
 func other_logic(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
-	var crowd_in_ticks: bool = crowd_runs_in_ticks()
 	var in_frame: Callable = func(row: int) -> float:
-		var crowd: int = 0 if crowd_in_ticks else maxi(crowd_after_process_usec[row], 0)
-		return maxi(process_usec[row] - crowd, 0) / 1000.0
+		return maxi(process_usec[row] - _people_in_frame_usec(row), 0) / 1000.0
 	var in_ticks: Callable = func(row: int) -> float:
-		var crowd: int = maxi(crowd_after_ticks_usec[row], 0) * ticks[row] if crowd_in_ticks else 0
-		return maxi(tick_scripts_usec[row] - crowd - _others_usec(row), 0) / 1000.0
+		return maxi(tick_scripts_usec[row] - _people_in_ticks_usec(row), 0) / 1000.0
 	return _part(in_frame, in_ticks, ticks_per_second, only)
 
 
@@ -179,15 +164,9 @@ func other_logic(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
 func crowd(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
 	if not has_crowd():
 		return _missing_part()
-	var none: Callable = func(_row: int) -> float: return 0.0
-	var others: Callable = func(row: int) -> float: return _others_usec(row) / 1000.0
-	if crowd_runs_in_ticks():
-		var in_ticks: Callable = func(row: int) -> float:
-			return (crowd_after_ticks_usec[row] * ticks[row] + _others_usec(row)) / 1000.0
-		return _part(none, in_ticks, ticks_per_second, only)
-	var in_frame: Callable = func(row: int) -> float:
-		return crowd_after_process_usec[row] / 1000.0
-	return _part(in_frame, others, ticks_per_second, only)
+	var in_frame: Callable = func(row: int) -> float: return _people_in_frame_usec(row) / 1000.0
+	var in_ticks: Callable = func(row: int) -> float: return _people_in_ticks_usec(row) / 1000.0
+	return _part(in_frame, in_ticks, ticks_per_second, only)
 
 
 func physics_navigation(ticks_per_second: float, only: int = SETTLING) -> Dictionary:
@@ -206,9 +185,12 @@ func rest_ms(only: int = SETTLING) -> PackedFloat64Array:
 	)
 
 
-## What the enemies and the characters used in the ticks of a row.
-func _others_usec(row: int) -> int:
-	return enemies_usec[row] + characters_usec[row]
+func _people_in_frame_usec(row: int) -> int:
+	return crowd_in_frame_usec[row] + others_in_frame_usec[row]
+
+
+func _people_in_ticks_usec(row: int) -> int:
+	return crowd_in_ticks_usec[row] + others_in_ticks_usec[row]
 
 
 ## `in_frame` and `in_ticks` give the milliseconds of a row that occur once per frame and
@@ -220,7 +202,7 @@ func _part(
 	var frame_total: float = 0.0
 	var tick_total: float = 0.0
 	var tick_count: int = 0
-	for row: int in count:
+	for row: int in _range_of(only):
 		if not _counts(row, only):
 			continue
 		var frame_part: float = in_frame.call(row)
@@ -246,7 +228,7 @@ func _missing_part() -> Dictionary:
 
 func _collect(only: int, value_of: Callable) -> PackedFloat64Array:
 	var result: PackedFloat64Array = []
-	for row: int in count:
+	for row: int in _range_of(only):
 		if _counts(row, only):
 			result.append(value_of.call(row))
 	return result
@@ -260,6 +242,15 @@ func _known(values: PackedFloat64Array) -> PackedFloat64Array:
 	return result
 
 
+## The rows among which those of a viewpoint lie. A run through all zones has too many rows to go
+## through all of them for each viewpoint.
+func _range_of(only: int) -> Array:
+	if only == SETTLING:
+		return range(count)
+	var first: int = viewpoint.find(only)
+	return range(first, mini(viewpoint.rfind(only) + 1, count)) if first >= 0 else []
+
+
 func _counts(row: int, only: int) -> bool:
 	return viewpoint[row] == only if only != SETTLING else viewpoint[row] != SETTLING
 
@@ -268,6 +259,6 @@ static func _column_names() -> Array[StringName]:
 	return [
 		&"frame_usec", &"start_unix_s", &"viewpoint", &"ticks", &"process_usec", &"tick_scripts_usec",
 		&"tick_servers_usec", &"navigation_usec", &"draw_usec", &"recorder_usec",
-		&"crowd_after_ticks_usec", &"crowd_after_process_usec", &"enemies_usec", &"characters_usec",
-		&"draw_calls", &"primitives", &"render_cpu_ms", &"gpu_span_ms", &"gpu_added_ms",
+		&"crowd_in_frame_usec", &"crowd_in_ticks_usec", &"others_in_frame_usec", &"others_in_ticks_usec",
+		&"draw_calls", &"primitives", &"pipelines", &"render_cpu_ms", &"gpu_span_ms", &"gpu_added_ms",
 	]

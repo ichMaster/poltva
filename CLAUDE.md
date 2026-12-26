@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of five phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. Phase 2 adds danger: the player's lamp, harpoon gun and wrench, noises and generated sounds, hits and checkpoints, four feelers and three guards. Phase 3 gives the station its life: thirty residents with a daily routine who react to the weapon, the bell and the rising water, five named characters, spoken lines with subtitles, rumours, trade for matches, and the guard's question at the footbridge. Phase 4 tells the story in five stages, from the first task through the choice at the gates to one of two endings, and adds saved games, the main menu, the pause menu, the settings and the credits. The voices are drafts from a speech synthesiser. Until Phase 5 all zones except the hall consist of plain blocks. The status of each phase is in `specification/Roadmap.md`.
+Poltva is an original first-person 3D shooter set in an inhabited storm drain under Lviv, built in Godot 4 for macOS. Its first level is Dry Ford. The repository holds the design documents and the result of six phases. Phase 0 is a technical probe: the main hall with its water, lamps and 30 walking people, and the tools that measure it. Phase 1 is a grey box of the whole level: seven zones joined into a loop, the player, three water states with their routes, and navigation. Phase 2 adds danger: the player's lamp, harpoon gun and wrench, noises and generated sounds, hits and checkpoints, four feelers and three guards. Phase 3 gives the station its life: thirty residents with a daily routine who react to the weapon, the bell and the rising water, five named characters, spoken lines with subtitles, rumours, trade for matches, and the guard's question at the footbridge. Phase 4 tells the story in five stages, from the first task through the choice at the gates to one of two endings, and adds saved games, the main menu, the pause menu, the settings and the credits. The voices are recordings made with ElevenLabs from ten voices designed for the game. Phase 5 gives everything its final look and sound: models and surfaces of all zones, people and enemies, light, water, echo, sounds, music, an introduction and an explanation at the end. The status of each phase is in `specification/Roadmap.md`.
 
 ## Documents
 
@@ -44,16 +44,25 @@ tools/test.sh water_system             # one file, tests/test_water_system.gd
 tools/test.sh water_system redirect    # the tests of that file with "redirect" in the name
 godot --path .                         # run the app: the main menu, then the game; saves to user://save.json
 godot --path . -- --game               # a new game without the menu, which is not saved
-                                       # keys in the game: F1-F3 water, F4 the dam cracks, Shift+1...7 zones, B bell, H hides the help
+godot --path . -- --debug-keys         # with keys for checking: F1-F3 water, F4 the dam cracks, Shift+1...7 zones, B bell, H hides the help
+                                       # also together with --game, and in the build: open build/Poltva.app --args --debug-keys
 godot --path . -- --probe              # the level with a free camera and no player
-tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders
+tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders; --without-music in a clone that has none
+tools/make_icon.sh                     # the icon of the app again, tools/icon/
+tools/make_menu_picture.sh             # the picture of the hall behind the menu again, after a change of the look
 tools/build_models.sh                  # rebuild models/*.glb from tools/blender/
+tools/make_textures.sh [name]          # the textures of the surfaces and of the water again
 tools/make_sounds.sh [name]            # generate audio/effects/*.wav again from tools/sounds/
-tools/make_voices.sh [id]              # generate the draft voices in audio/voice/ again from data/lines.json
+tools/make_voices.sh [id]              # record the lines whose text has changed, needs a key, see tools/voices/README.md; --check, --draft
+tools/make_music.sh --check            # measures the music; --ask and --finish make it again, see tools/music/README.md
+tools/measure_echo.sh [folder]         # the echo of each zone as a table; with a folder also curves and WAV files
 tools/bake_navigation.sh               # bake level/navigation/ again; --check only tells whether it is old
 tools/capture.sh <folder> working,drought,surge   # pictures from the five viewpoints
 tools/measure.sh                       # late pictures, GPU, memory and loading of the build: two runs of 60 s
 tools/measure.sh --first-start         # the same with empty shader caches
+tools/measure.sh --zones               # late pictures and GPU in every zone, two runs, about 8 minutes
+tools/measure.sh --zones 5,6           # only these zones, for a quick look; does not count
+tools/measure.sh --walk                # the camera runs through all zones: stutter, and where the longest frames are
 tools/measure.sh --soak 5 [--debug]    # criterion C-3: no errors or warnings in the log
 tools/measure.sh --frames --seconds 20 # only the run in a window, for a quick look; does not count
 ```

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
 [ext_resource type="Script" path="res://level/blocks/route_link.gd" id="link"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="zone_model"]
+[ext_resource type="PackedScene" path="res://models/zone_7_door.glb" id="model"]
 
 [node name="OneWayDoor" type="Node3D"]
 script = ExtResource("door")
@@ -12,13 +14,20 @@ script = ExtResource("door")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, 0)
 script = ExtResource("block")
 size = Vector3(1.4, 2.35, 0.1)
-kind = 3
+kind = 6
+heard_as = 3
+
+[node name="Model" type="Node3D" parent="Leaf"]
+script = ExtResource("zone_model")
+
+[node name="Door" parent="Leaf/Model" instance=ExtResource("model")]
 
 [node name="Handle" type="StaticBody3D" parent="Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, -0.05, -0.08)
 script = ExtResource("block")
 size = Vector3(0.08, 0.6, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="OpenFromInside" type="Area3D" parent="Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.16)

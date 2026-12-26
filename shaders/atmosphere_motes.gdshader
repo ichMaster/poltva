@@ -9,6 +9,8 @@ uniform vec3 box = vec3(14.0, 7.0, 14.0);
 uniform float mote_size = 0.005;
 uniform float brightness = 0.16;
 uniform float drift_speed = 0.05;
+// Dust that flies through the beam of the player's lamp, right before the eye, is easily too much.
+uniform float spot_share : hint_range(0.0, 1.0) = 0.25;
 
 varying flat vec3 light;
 
@@ -31,7 +33,8 @@ void vertex() {
 	float drawn = max(size, 2.0 * pixel);
 	vec3 border = 1.0 - smoothstep(0.35, 0.5, abs(offset / box));
 	float visibility = (size * size) / (drawn * drawn) * border.x * border.y * border.z * smoothstep(0.4, 1.2, distance_to_eye);
-	light = light_of_lamps(CAMERA_POSITION_WORLD + offset) * visibility * brightness;
+	vec3 at = CAMERA_POSITION_WORLD + offset;
+	light = (light_of_lamps(at) + light_of_spot(at) * spot_share) * visibility * brightness;
 	// A mote too dark to change the picture is not drawn.
 	drawn *= step(0.0002, max(light.r, max(light.g, light.b)));
 	VERTEX = center + vec3(VERTEX.xy * 2.0 * drawn, 0.0);

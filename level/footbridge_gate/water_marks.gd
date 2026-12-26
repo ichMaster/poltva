@@ -6,14 +6,12 @@ extends Node3D
 ## of its water state and has a colour of its own; the answers are in data/talks.json. The mark
 ## of today is fresh, says so, and the water stands at it.
 ##
-## The white line of the highest water also runs along the other wall of the tunnel, up to the
-## place where a surge ends.
-##
 ## The scene is drawn in the coordinates of the level. The marks can be seen but not touched:
-## the solid parts of the shaft are blocks of zone 1.
+## the solid parts of the shaft are blocks of zone 1. Its lining of bricks, the tin plate and the
+## white line of the highest water along the other wall belong to the model of the tunnel,
+## tools/blender/zone_1.py.
 
 const PAINT: ShaderMaterial = preload("res://materials/paint.tres")
-const BRICK: ShaderMaterial = preload("res://materials/brick.tres")
 
 const COLORS: Dictionary[WaterSystem.State, Color] = {
 	WaterSystem.State.DROUGHT: Color(0.24, 0.48, 1.0),
@@ -32,22 +30,15 @@ const SALT: Color = Color(0.4, 0.38, 0.34)
 
 ## The shaft: the space between its walls, open toward the tunnel.
 const SHAFT: AABB = AABB(Vector3(2.0, -1.75, 38.4), Vector3(0.58, 4.65, 1.2))
-## Its lining of bricks lies on the blocks, and the paint on the lining.
-const LINING_M: float = 0.004
+## The paint lies this far before the solid wall, on the bricks of the model.
 const PAINT_M: float = 0.007
 ## The front of the tin plate for the mark of today, TodayPlate in zone 1.
 const PLATE_X: float = 2.535
 const PLATE_BOTTOM_M: float = 0.04
-## The other wall of the tunnel, and where the line of the highest water begins and ends on it.
-const TUNNEL_WALL_X: float = -2.0
-const LINE_FROM_Z: float = 80.5
-const LINE_TO_Z: float = 36.6
 
 
 func _ready() -> void:
-	_add(_make_lining(), _level_brick())
 	_add(_paint_old_marks(), PAINT)
-	_add(_paint_line_of_the_tunnel(), PAINT)
 	_add(_paint_mark_of_today(), _fresh_paint())
 
 
@@ -59,13 +50,6 @@ func _add(mesh: ArrayMesh, material: Material) -> void:
 	add_child(view)
 
 
-## The bricks of the hall without its arches: here the courses run level.
-func _level_brick() -> ShaderMaterial:
-	var material: ShaderMaterial = BRICK.duplicate()
-	material.set_shader_parameter(&"vault", Vector3.ZERO)
-	return material
-
-
 ## Paint that is still wet and has not worn off anywhere.
 func _fresh_paint() -> ShaderMaterial:
 	var material: ShaderMaterial = PAINT.duplicate()
@@ -75,30 +59,6 @@ func _fresh_paint() -> ShaderMaterial:
 	material.set_shader_parameter(&"roughness_low", 0.25)
 	material.set_shader_parameter(&"roughness_high", 0.45)
 	return material
-
-
-## The back and both sides of the shaft.
-func _make_lining() -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var low: Vector3 = SHAFT.position + Vector3(0.0, 0.0, LINING_M)
-	var high: Vector3 = SHAFT.end - Vector3(LINING_M, 0.0, LINING_M)
-	_add_wall(tool, Vector3(high.x, 0.0, low.z), Vector3(high.x, 0.0, high.z), low.y, high.y)
-	_add_wall(tool, Vector3(low.x, 0.0, low.z), Vector3(high.x, 0.0, low.z), low.y, high.y)
-	_add_wall(tool, Vector3(high.x, 0.0, high.z), Vector3(low.x, 0.0, high.z), low.y, high.y)
-	return tool.commit()
-
-
-## An upright wall that goes from left to right for somebody who faces it.
-func _add_wall(tool: SurfaceTool, left: Vector3, right: Vector3, bottom: float, top: float) -> void:
-	var up: Vector3 = Vector3.UP
-	tool.set_normal((right - left).cross(up).normalized())
-	tool.set_color(Color.WHITE)
-	for corner: Vector3 in [
-		left + up * bottom, left + up * top, right + up * top,
-		left + up * bottom, right + up * top, right + up * bottom,
-	]:
-		tool.add_vertex(corner)
 
 
 ## The frame of the back of the shaft for the brush: x = 0 is its middle.
@@ -150,22 +110,4 @@ func _paint_mark_of_today() -> ArrayMesh:
 	var left: float = -WallBrush.length_of(words) * height * 0.5 + 0.01
 	brush.write(words, Vector2(left, y + PLATE_BOTTOM_M + 0.14), height, color, 0.026)
 	brush.stroke([Vector2(-0.45, y + PLATE_BOTTOM_M + 0.05), Vector2(0.45, y + PLATE_BOTTOM_M + 0.055)], 0.06, color, 0.04, 0.1)
-	return brush.finish()
-
-
-func _paint_line_of_the_tunnel() -> ArrayMesh:
-	var frame: Transform3D = Transform3D(Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT), Vector3(TUNNEL_WALL_X + PAINT_M, 0.0, 0.0))
-	var brush: WallBrush = WallBrush.new(frame, 5)
-	var state: WaterSystem.State = WaterSystem.State.SURGE
-	var y: float = WaterSystem.level_of(state)
-	var points: PackedVector2Array = []
-	var z: float = LINE_FROM_Z
-	while z > LINE_TO_Z:
-		points.append(Vector2(-z, y + 0.01 * sin(z * 1.3)))
-		z -= 1.0
-	points.append(Vector2(-LINE_TO_Z, y))
-	brush.stroke(points, 0.07, COLORS[state], 0.12, 0.2)
-	# Two dates: where the wall comes into the light of the lamp, and before the footbridge.
-	for at: float in [70.0, 41.5]:
-		brush.write(LABELS[state], Vector2(-at, y + 0.09), 0.2, COLORS[state], 0.032)
 	return brush.finish()

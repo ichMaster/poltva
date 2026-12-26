@@ -2,31 +2,7 @@
 
 [ext_resource type="Script" path="res://level/stove.gd" id="stove"]
 [ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
-
-[sub_resource type="Gradient" id="heat"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.55, 0.09, 0.01, 1, 1, 0.33, 0.05, 1, 1, 0.68, 0.22, 1)
-
-[sub_resource type="GradientTexture2D" id="heat_from_below"]
-gradient = SubResource("heat")
-width = 4
-height = 32
-fill_to = Vector2(0, 1)
-
-[sub_resource type="StandardMaterial3D" id="glow"]
-resource_local_to_scene = true
-albedo_color = Color(0, 0, 0, 1)
-metallic_specular = 0.0
-roughness = 1.0
-emission_enabled = true
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 2.5
-emission_operator = 1
-emission_texture = SubResource("heat_from_below")
-texture_repeat = false
-
-[sub_resource type="QuadMesh" id="embers"]
-size = Vector2(0.22, 0.07)
+[ext_resource type="Script" path="res://level/small_thing.gd" id="small_thing"]
 
 [node name="Stove" type="Node3D"]
 script = ExtResource("stove")
@@ -36,9 +12,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0.34)
 
 [node name="Embers" type="MeshInstance3D" parent="Fire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
-material_override = SubResource("glow")
 cast_shadow = 0
-mesh = SubResource("embers")
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"EmbersHall"
+
+[node name="Flames" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"FlamesHall"
+
+[node name="Spill" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"SpillHall"
 
 [node name="Interactable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)

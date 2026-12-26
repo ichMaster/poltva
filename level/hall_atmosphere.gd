@@ -2,8 +2,11 @@ extends Node3D
 ## The air of the main hall: tone mapping, haze, mist on the water, lit air around the
 ## station lamps, dripping water, dust and steam. Follows the water through WaterSystem's signals
 ## and the lamps through the node group "station_lamps". The environment is that of the whole
-## level, so the brightness that the player has set is applied here too.
+## level, so the brightness that the player has set is applied here too, and ZoneAir says how the
+## air of another zone differs while the camera is there.
 
+## Every so many frames each of the lamps has been read once, see _turn. The water has the same.
+const TURNS: int = 3
 const LAMP_GROUP: StringName = &"station_lamps"
 ## The size of the lamp list in shaders/atmosphere_lamps.gdshaderinc.
 const MAX_LAMPS: int = 32
@@ -41,7 +44,18 @@ var _drip_materials: Array[ShaderMaterial] = []
 ## Drops, rings and dust. The renderer lights none of them: their shaders do it themselves,
 ## because on Mobile it would give each of these hall-wide meshes only 8 of the 28 lamps.
 var _lamp_lit: Array[ShaderMaterial] = []
+## The lamps change slowly and are many, so they are read in turns: those of the other zones in one
+## frame, the water reads its own in the next, and those of the hall come in the third.
+var _turn: int = 0
+## The light of all lamps of the hall together, and how many there are.
+var _light_of_hall: Color = Color.BLACK
+var _lamps_of_hall: int = 0
+## Where the halos are, by their number.
+var _halo_places: PackedVector3Array = PackedVector3Array()
+## Whether the materials still show the light of the player's lamp. Its first look is due.
+var _has_spot: bool = true
 
+@onready var _zones: ZoneAir = $ZoneAir
 @onready var _world: WorldEnvironment = $WorldEnvironment
 @onready var _mist: MeshInstance3D = $Mist
 @onready var _halos: MultiMeshInstance3D = $LampHalos
@@ -68,10 +82,23 @@ func _ready() -> void:
 	_on_settings_changed()
 	_on_water_level_changed(WaterSystem.get_height())
 	_update_lamps()
+	_zones.update_lamps()
+	_update_haze()
+	_update_spot()
 
 
-func _process(_delta: float) -> void:
-	_update_lamps()
+func _process(delta: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var has_changed: bool = camera != null and _zones.follow(camera.global_position, delta)
+	if has_changed:
+		_apply_air()
+	_turn = (_turn + 1) % TURNS
+	if _turn == 0 or has_changed:
+		_update_lamps()
+	if _turn == 1 or has_changed:
+		_zones.update_lamps()
+		_update_haze()
+	_update_spot()
 	_update_mist()
 
 
@@ -142,6 +169,7 @@ func _on_water_level_changed(height: float) -> void:
 	_drip_process.set_shader_parameter("water_height", height)
 	# The surge floods the hearth.
 	_steam.emitting = height < _steam.global_position.y
+	_zones.set_air(_air, height, WaterSystem.is_moving())
 	_apply_air()
 
 
@@ -163,22 +191,25 @@ func _air_at(height: float) -> HallAir:
 
 func _apply_air() -> void:
 	var environment: Environment = _world.environment
+	var ambient_energy: float = _air.ambient_energy * _zones.ambient
+	var haze_density: float = _air.haze_density * _zones.density
 	environment.ambient_light_color = _air.ambient_color
-	environment.ambient_light_energy = _air.ambient_energy
-	var sheen: Color = sheen_color.srgb_to_linear() * _air.ambient_energy
+	environment.ambient_light_energy = ambient_energy
+	var sheen: Color = sheen_color.srgb_to_linear() * ambient_energy
 	RenderingServer.global_shader_parameter_set(SHEEN_PARAMETER, Vector3(sheen.r, sheen.g, sheen.b))
-	environment.fog_density = _air.haze_density
+	environment.fog_density = haze_density
 	environment.adjustment_saturation = _air.saturation
 	_mist_material.set_shader_parameter("thickness", _air.mist_thickness)
 	_update_mist()
 	_halo_material.set_shader_parameter("strength", _air.halo_strength)
 	var fogged: Array[ShaderMaterial] = [_mist_material, _halo_material, _steam_material]
 	for material: ShaderMaterial in fogged + _drip_materials:
-		material.set_shader_parameter("haze_density", _air.haze_density)
+		material.set_shader_parameter("haze_density", haze_density)
 	# The part of the ambient light that does not come from the sky.
-	var ambient: Color = _air.ambient_color.srgb_to_linear() * _air.ambient_energy * (1.0 - environment.ambient_light_sky_contribution)
+	var ambient: Color = _air.ambient_color.srgb_to_linear() * ambient_energy * (1.0 - environment.ambient_light_sky_contribution)
 	for material: ShaderMaterial in _drip_materials:
 		material.set_shader_parameter("ambient", Vector3(ambient.r, ambient.g, ambient.b))
+	_zones.set_haze(haze_density, Vector3(ambient.r, ambient.g, ambient.b))
 
 
 ## Around an eye that is low enough the shader draws the mist over the whole screen, without a
@@ -194,14 +225,25 @@ func _update_mist() -> void:
 	_mist_material.set_shader_parameter("density", _air.mist_density * share)
 
 
-## Halos take the light of their lamps every frame, so dimming and flicker need no signal.
-## Dust and drips get the list of burning lamps. The haze takes the average of all lamps, dark
-## ones included, so it fades when they fail.
+## The player's lamp moves with her eyes, so its light is taken in every frame.
+func _update_spot() -> void:
+	var spot: SpotLight3D = ZoneAir.find_spot(get_tree())
+	if spot == null and not _has_spot:
+		return
+	_has_spot = spot != null
+	ZoneAir.light_by_spot(_lamp_lit, spot)
+	_zones.update_spot(spot)
+
+
+## Halos take the light of their lamps all the time, so dimming and flicker need no signal.
+## Dust and drips get the list of burning lamps.
 func _update_lamps() -> void:
 	var lamps: Array[Node] = get_tree().get_nodes_in_group(LAMP_GROUP)
 	var halos: MultiMesh = _halos.multimesh
 	if halos.instance_count < lamps.size():
 		halos.instance_count = lamps.size()
+		_halo_places.resize(lamps.size())
+		_halo_places.fill(Vector3.INF)
 	var lit: int = 0
 	var total: Color = Color.BLACK
 	var places: PackedVector4Array = PackedVector4Array()
@@ -216,29 +258,29 @@ func _update_lamps() -> void:
 		if lit < MAX_LAMPS:
 			places.append(Vector4(place.x, place.y, place.z, lamp.omni_range))
 			lights.append(Vector4(light.r, light.g, light.b, lamp.omni_attenuation))
-		halos.set_instance_transform(lit, Transform3D(size, place))
+		if _halo_places[lit] != place:
+			_halo_places[lit] = place
+			halos.set_instance_transform(lit, Transform3D(size, place))
 		halos.set_instance_custom_data(lit, light)
 		total += light
 		lit += 1
 	halos.visible_instance_count = lit
-	_light_dust_and_drips(places, lights)
+	_light_of_hall = total
+	_lamps_of_hall = lamps.size()
+	ZoneAir.light_materials(_lamp_lit, places, lights)
 
-	var light_in_haze: Color = Color.WHITE * _air.haze_brightness
-	if lit > 0:
-		light_in_haze += total * (haze_lamp_share / float(lamps.size()))
+
+## The haze takes the average of all lamps around the camera, dark ones included, so it fades when
+## they fail.
+func _update_haze() -> void:
+	var light_in_haze: Color = Color.WHITE * (_air.haze_brightness * _zones.haze) + _zones.lamp_light * haze_lamp_share
+	if _lamps_of_hall > 0:
+		light_in_haze += _light_of_hall * (haze_lamp_share * _zones.hall_lamps / float(_lamps_of_hall))
 	light_in_haze.a = 1.0
 	var haze: Color = light_in_haze * _air.haze_color.srgb_to_linear()
 	var mist: Color = light_in_haze * _air.mist_color.srgb_to_linear()
 	_world.environment.fog_light_color = haze.linear_to_srgb()
 	_mist_material.set_shader_parameter("light", Vector3(mist.r, mist.g, mist.b))
 	_steam_material.set_shader_parameter("light", Vector3(haze.r, haze.g, haze.b))
+	_zones.set_light(light_in_haze)
 
-
-func _light_dust_and_drips(places: PackedVector4Array, lights: PackedVector4Array) -> void:
-	var count: int = places.size()
-	places.resize(MAX_LAMPS)
-	lights.resize(MAX_LAMPS)
-	for material: ShaderMaterial in _lamp_lit:
-		material.set_shader_parameter("lamp_count", count)
-		material.set_shader_parameter("lamp_places", places)
-		material.set_shader_parameter("lamp_lights", lights)

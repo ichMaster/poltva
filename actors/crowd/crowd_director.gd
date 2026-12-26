@@ -19,8 +19,6 @@ const CHARACTERS: StringName = &"characters"
 const MONITOR: StringName = &"poltva/crowd_usec"
 const RESIDENTS: int = CrowdSchedule.RESIDENTS
 const RAG: StringName = &"rag"
-## What the seller of the rag has at the feet.
-const RAG_OFFER: PackedScene = preload("res://level/trade/rag_offer.tscn")
 
 ## Where a bystander is for the others while they are not in the hall, which reaches this far.
 const NOWHERE: Vector3 = Vector3(0.0, -100.0, 0.0)
@@ -113,6 +111,8 @@ class Bystander:
 		stand_at(NOWHERE)
 
 
+## What the seller of the rag has at the feet. Not preloaded: see "Loading" in Architecture.md.
+@export var rag_offer: PackedScene
 @export var random_seed: int = 1893
 ## The moment of the cycle at which the level begins. In the scene it is the one at which the seller
 ## of the rag comes to the stall, by data/crowd.json.
@@ -160,7 +160,6 @@ var _middle_y: float = HallLayout.section("tiers")["deck_y"][1]
 var _taken: Dictionary[int, int] = {}
 var _rag_offer: RagOffer
 var _rag_seller: Resident
-var _spent_usec: int = 0
 var _used_usec: int = 0
 var _has_monitor: bool = false
 
@@ -203,7 +202,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var started: int = Time.get_ticks_usec()
 	advance(delta)
-	_spent_usec += Time.get_ticks_usec() - started
+	count_usec(Time.get_ticks_usec() - started)
 
 
 func _process(_delta: float) -> void:
@@ -214,22 +213,21 @@ func _process(_delta: float) -> void:
 		for resident: Resident in _residents:
 			if not resident.is_hidden:
 				resident.figure.look_from(from)
-	_used_usec = _spent_usec + Time.get_ticks_usec() - started
-	_spent_usec = 0
+	count_usec(Time.get_ticks_usec() - started)
 
 
 func get_residents() -> Array[Resident]:
 	return _residents
 
 
-## Microseconds the scripts of the crowd used for the last frame, with all its physics steps.
+## Microseconds that the scripts of the crowd have used so far, in frames and in physics steps.
 func get_used_usec() -> int:
 	return _used_usec
 
 
-## Adds what a child of the crowd has used in this physics step.
+## Adds to them, also what a child of the crowd has used.
 func count_usec(usec: int) -> void:
-	_spent_usec += usec
+	_used_usec += usec
 
 
 ## Moves everybody by delta seconds. Called every physics step; tests call it directly.
@@ -1096,7 +1094,7 @@ func _add_rag_offer() -> void:
 	if seller < 0:
 		return
 	_rag_seller = _residents[seller]
-	_rag_offer = RAG_OFFER.instantiate()
+	_rag_offer = rag_offer.instantiate()
 	_rag_seller.figure.add_child(_rag_offer)
 
 

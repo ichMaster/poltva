@@ -1,6 +1,7 @@
 extends GutTest
 ## Criterion 1.8, second half: a debug key switches the water state. All keys arrive as real
-## events, the way the engine delivers them.
+## events, the way the engine delivers them. A game that was started without --debug-keys has none
+## of them; test_start.gd checks what the argument does.
 
 const KEYS: PackedScene = preload("res://level/debug_keys.tscn")
 const PLAYER: PackedScene = preload("res://player/player.tscn")
@@ -22,6 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	DebugKeys.are_on = true
 	_clock.restore()
 	VoicePlayer.break_off()
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
@@ -272,6 +274,30 @@ func test_b_rings_the_bell_in_every_state_and_while_she_runs() -> void:
 			rings += 1
 			assert_signal_emit_count(QuestState, "bell_rang", rings)
 	assert_signal_emitted_with_parameters(QuestState, "bell_rang", [6.0])
+
+
+func test_without_the_argument_no_key_works_and_nothing_is_shown() -> void:
+	_keys.free()
+	DebugKeys.are_on = false
+	_keys = add_child_autofree(KEYS.instantiate())
+	var player: Player = _add_player()
+	_add_zone(4, Vector3(2.7, 5.5, 26.5), {"Entry": Vector3(2.7, 5.6, 24.2)})
+	var before: Transform3D = player.global_transform
+	watch_signals(QuestState)
+	assert_false(_keys.visible)
+	for key: Key in [KEY_F1, KEY_F3, KEY_F4, KEY_B, KEY_H, KEY_4]:
+		for shift: bool in [false, true]:
+			_press(key, shift)
+	await wait_process_frames(2)
+	assert_false(_keys.visible, "H does not show it either")
+	assert_eq(WaterSystem.get_state(), WaterSystem.State.WORKING)
+	assert_false(WaterSystem.is_moving())
+	assert_eq(QuestState.get_stage(), 1)
+	assert_eq(player.global_transform, before)
+	assert_signal_not_emitted(QuestState, "bell_rang")
+	assert_signal_not_emitted(QuestState, "checkpoint_restored")
+	var zone: Zone = DebugKeys.find_zone(get_tree(), _event(KEY_4, true))
+	assert_true(zone != null and zone.number == 4, "the free camera of the probe goes on using this")
 
 
 func test_the_text_names_every_key() -> void:

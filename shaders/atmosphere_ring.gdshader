@@ -51,6 +51,13 @@ void vertex() {
 				glint_normal = halfway;
 			}
 		}
+		vec3 of_spot = light_of_spot(middle);
+		soft_light += of_spot;
+		vec3 halfway = normalize(to_eye + normalize(spot_place.xyz - middle));
+		if (of_spot.r * pow(max(halfway.y, 0.0), 8.0) > best) {
+			glint_light = of_spot;
+			glint_normal = halfway;
+		}
 		vec3 tint = vec3(0.85, 1.0, 0.9) * visibility * brightness;
 		soft_light = (soft_light * soft_share + ambient * ambient_share) * tint;
 		glint_light *= glint_share * tint;

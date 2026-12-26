@@ -2,6 +2,7 @@ extends PlayerTest
 ## The player in water: wading, swimming on the surface, ceilings below it, climbing out.
 
 const BED_Y: float = -3.0
+const WATER: PackedScene = preload("res://level/water_surface.tscn")
 ## Eyes above the water at which a swimmer is on the surface, neither under it nor flying.
 const LEAST_EYES_M: float = 0.05
 const MOST_EYES_M: float = 0.3
@@ -14,6 +15,11 @@ func _add_basin(bed_y: float = BED_Y) -> void:
 
 func _eyes_above_water() -> float:
 	return player.get_eyes().y - WaterSystem.get_height()
+
+
+func _next_pictures(count: int) -> void:
+	for picture: int in count:
+		await get_tree().process_frame
 
 
 func _is_swimming() -> bool:
@@ -156,21 +162,17 @@ func test_is_pressed_under_a_ceiling_and_swims_along_it() -> void:
 		_add_passage(with_beam)
 		WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
 		await start_at(Vector3(0.0, -1.45, 0.0))
-		var tint: ColorRect = player.get_node("Screen/UnderWater")
-		assert_false(tint.visible)
 		WaterSystem.request_state(WaterSystem.State.SURGE)
 		await until(func() -> bool: return not WaterSystem.is_moving(), 41.0)
 		await ticks(10)
 		assert_true(_is_swimming())
 		assert_true(player.is_under_water())
-		assert_true(tint.visible, "the picture is tinted")
 		assert_between(player.get_eyes().y, 1.0, 1.6, "right under the ceiling")
 		press(KEY_W)
 		await ticks(30)
 		assert_almost_eq(await measure_speed(20), BALANCE.swim_speed_m_s, 0.02)
 		assert_true(await until(func() -> bool: return feet().z < -7.0, 8.0), "out of the passage")
 		assert_true(await until(func() -> bool: return not player.is_under_water(), 3.0), "and up")
-		assert_false(tint.visible)
 		await ticks(60)
 		assert_almost_eq(player.get_depth(), BALANCE.swim_from_m, 0.01)
 		release(KEY_W)
@@ -182,6 +184,43 @@ func test_is_pressed_under_a_ceiling_and_swims_along_it() -> void:
 		player.free()
 		for block: Node in find_children("*", "Block", false, false):
 			block.free()
+
+
+## The water itself draws what she sees under it, as one picture before her own camera.
+func test_she_sees_the_murk_under_water_and_is_rid_of_it_above() -> void:
+	_add_passage(false)
+	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
+	await start_at(Vector3(0.0, -1.45, 0.0))
+	var camera: Camera3D = player.get_node("Camera")
+	var water: Node3D = add_child_autofree(WATER.instantiate())
+	var below: MeshInstance3D = water.get_node("Below")
+	pictures_often()
+	# The water draws it in its first pictures too, so that the shader is ready.
+	await _next_pictures(4)
+	assert_false(below.is_visible_in_tree(), "dry")
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	assert_true(await until(player.is_under_water, 2.0))
+	press(KEY_W)
+	for pitch: float in [-1.2, 0.0, 1.2]:
+		player.turn_to(0.0, pitch)
+		await _next_pictures(2)
+		assert_true(_is_swimming() and player.is_under_water())
+		assert_same(get_viewport().get_camera_3d(), camera)
+		assert_true(below.is_visible_in_tree(), "she looks at %.1f" % pitch)
+		assert_ne(below.layers & camera.cull_mask, 0, "her camera shows it")
+		var bounds: AABB = (below.global_transform * below.get_aabb()).grow(below.extra_cull_margin)
+		assert_true(bounds.has_point(camera.global_position), "and never leaves it out")
+		var height: float = (below.material_override as ShaderMaterial).get_shader_parameter(&"water_height")
+		assert_eq(height, WaterSystem.get_height())
+		assert_lt(camera.global_position.y, height, "her eyes are under it")
+	player.turn_to(0.0, 0.0)
+	assert_true(await until(func() -> bool: return feet().z < -7.0 and not player.is_under_water(), 12.0), "out of the passage")
+	await ticks(60)
+	for pitch: float in [-1.2, 0.0, 1.2]:
+		player.turn_to(0.0, pitch)
+		await _next_pictures(2)
+		assert_true(_is_swimming() and not player.is_under_water())
+		assert_false(below.is_visible_in_tree(), "on the surface she looks at %.1f" % pitch)
 
 
 func test_the_water_can_rise_over_her_in_a_low_gap() -> void:

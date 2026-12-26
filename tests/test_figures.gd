@@ -21,6 +21,13 @@ const EYES: Vector3 = Vector3(0.0, 1.60, -0.10)
 const MOUTH: Vector3 = Vector3(0.0, 1.5235, -0.11)
 ## A person at 15 m is seen in about this many metres per point of a picture.
 const POINT_M: float = 0.025
+## Cloth that lies on other cloth is not further from it than this.
+const COVERED_M: float = 0.03
+## Random numbers of people who wear the first and the second of the two outfits of a build.
+const OUTFITS: Array[float] = [0.05, 0.15]
+## Triangles that the bodies had before they got faces and folds: they must not get dearer from afar.
+const NEAR_BEFORE: int = 2500
+const FAR_BEFORE: int = 500
 
 var _model: FigureModel
 
@@ -33,13 +40,13 @@ func after_all() -> void:
 	_model = null
 
 
-func _dressed(build: String, phase: float = 0.0, height: float = 1.0) -> Figure:
+func _dressed(build: String, phase: float = 0.0, height: float = 1.0, chance: float = OUTFITS[0]) -> Figure:
 	var figure: Figure = Figure.new()
 	add_child_autofree(figure)
 	if build in FigureModel.named:
 		figure.dress_as(_model, build, phase)
 	else:
-		figure.dress(_model, build, height, Color(0.3, 0.3, 0.3, 0.5), phase)
+		figure.dress(_model, build, height, Color(0.3, 0.3, 0.3, chance), phase)
 	figure.place(Vector3.ZERO, 0.0)
 	figure.animate(0.0, 0.0)
 	return figure
@@ -50,6 +57,11 @@ func _dressed(build: String, phase: float = 0.0, height: float = 1.0) -> Figure:
 
 func _mesh(figure: Figure, detail: Figure.Detail) -> MeshInstance3D:
 	return figure.get_child(0 if detail == Figure.Detail.NEAR else 1)
+
+
+## The body that is shown right before the camera.
+func _close_mesh(figure: Figure) -> MeshInstance3D:
+	return figure.get_child(2)
 
 
 ## The matrix of a bone as shaders/figure_pose.gdshaderinc works it out from what the figure has
@@ -89,21 +101,28 @@ func _seen(figure: Figure, bone: String, point: Vector3) -> Vector3:
 
 
 ## All corners of all triangles of the near or the far mesh as they are seen now, in the world. With
-## the name of a bone, only those that follow this bone more than others.
+## the name of a bone, only those that follow this bone more than others. What this person does not
+## wear is left out.
 func _corners(figure: Figure, detail: Figure.Detail, bone: String = "") -> PackedVector3Array:
+	return _corners_of(figure, _mesh(figure, detail), bone)
+
+
+func _corners_of(figure: Figure, instance: MeshInstance3D, bone: String = "", is_at_rest: bool = false) -> PackedVector3Array:
 	var result: PackedVector3Array = []
 	var bones: Array[Transform3D] = []
 	for index: int in _model._bone_names.size():
-		bones.append(_shown_bone(figure, index))
+		bones.append(Transform3D.IDENTITY if is_at_rest else _shown_bone(figure, index))
 	var wanted: int = _model._bone_names.find(bone)
-	var mesh: ArrayMesh = _mesh(figure, detail).mesh
+	var person: Color = instance.get_instance_shader_parameter(&"person")
+	var mesh: ArrayMesh = instance.mesh
 	for surface: int in mesh.get_surface_count():
 		var arrays: Array = mesh.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var options: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
 		var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 		for corner: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-			if wanted >= 0 and joints[corner * 4] != wanted:
+			if (wanted >= 0 and joints[corner * 4] != wanted) or not FigureModel.wears(person, options[corner]):
 				continue
 			var place: Vector3 = Vector3.ZERO
 			for influence: int in 4:
@@ -175,6 +194,17 @@ func test_whoever_sits_has_a_seat_under_them_behind_their_feet() -> void:
 				if not thighs.is_empty():
 					assert_almost_eq(_lowest(thighs), 0.42, 0.05, "%s %s: thighs" % [build, clip])
 				assert_almost_eq(_lowest(_corners(figure, Figure.Detail.NEAR, "foot_l")), 0.0, 0.02, "%s %s: feet" % [build, clip]))
+
+
+## People kneel on the galleries, and their hems and toes were once seen from below.
+func test_nothing_of_whoever_kneels_goes_through_the_ground() -> void:
+	for build: String in _model.builds + PackedStringArray(["Yurchyk"]):
+		var figure: Figure = _dressed(build)
+		var lowest: Array[float] = [INF]
+		_through(figure, &"work_low", func() -> void: 
+			lowest[0] = minf(lowest[0], minf(_lowest(_corners(figure, Figure.Detail.NEAR)), _lowest(_corners_of(figure, _close_mesh(figure))))))
+		gut.p("%s: %.3f m" % [build, lowest[0]])
+		assert_gt(lowest[0], -0.04, "%s: metres above the ground" % build)
 
 
 func test_whoever_eats_brings_the_bread_to_the_mouth_and_holds_a_bowl() -> void:
@@ -446,6 +476,30 @@ func _is_seen(figure: Figure) -> Array:
 		return mesh.visible and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 
 
+func test_right_before_the_camera_the_body_has_more_detail() -> void:
+	for build: String in ["Apron", "Hnat"] as Array[String]:
+		var figure: Figure = _dressed(build)
+		var from_m: float = Figure.CLOSE_DISTANCE_NAMED_M if build == "Hnat" else Figure.CLOSE_DISTANCE_M
+		for case: Array in [[2.0, true], [from_m + 0.2, false], [from_m - 0.2, false], [from_m - 0.7, true], [25.0, false]]:
+			figure.look_from(figure.global_position + Vector3(0.0, 0.0, -float(case[0])))
+			var is_near: bool = figure.detail == Figure.Detail.NEAR
+			assert_eq(_close_mesh(figure).visible, case[1], "%s at %.1f m" % [build, case[0]])
+			assert_eq(_mesh(figure, Figure.Detail.NEAR).visible, is_near and not case[1], "%s at %.1f m: never both" % [build, case[0]])
+
+
+## It is changed in the middle of a step, so it has to know the movement at once.
+func test_the_body_before_the_camera_moves_as_the_other_one() -> void:
+	var figure: Figure = _dressed("Teofila")
+	for clip: StringName in [&"idle", &"talk", &"sit"] as Array[StringName]:
+		for step: int in 26:
+			figure.act(clip, STEP_S)
+			figure.look_from(figure.global_position + Vector3(0.0, 1.0, 2.0 if step % 10 < 5 else 12.0))
+			if _close_mesh(figure).visible:
+				for parameter: StringName in [&"pose", &"pose_before"] as Array[StringName]:
+					assert_eq(_close_mesh(figure).get_instance_shader_parameter(parameter),
+							_mesh(figure, Figure.Detail.NEAR).get_instance_shader_parameter(parameter), "%s, %s" % [clip, parameter])
+
+
 func test_the_silhouette_has_the_outline_of_the_body_in_every_clip() -> void:
 	for build: String in _model.builds + FigureModel.named:
 		var figure: Figure = _dressed(build)
@@ -503,21 +557,33 @@ func test_named_characters_have_their_height() -> void:
 
 
 func test_bodies_cost_no_more_than_planned() -> void:
-	var dearest: Array[int] = [0, 0]
+	var dearest: Array[int] = [0, 0, 0]
 	for build: String in _model.builds + FigureModel.named:
 		var figure: Figure = _dressed(build)
 		assert_eq(figure.find_children("*", "Skeleton3D", true, false).size(), 0, "no bones on the processor")
-		assert_eq(figure.find_children("*", "MeshInstance3D", true, false).size(), 2, "%s: one body and one silhouette" % build)
+		assert_eq(figure.find_children("*", "MeshInstance3D", true, false).size(), 3, "%s: two bodies and one silhouette" % build)
 		assert_lte(_mesh(figure, Figure.Detail.NEAR).mesh.get_surface_count(), 4, "%s: draw calls" % build)
 		assert_eq(_mesh(figure, Figure.Detail.SILHOUETTE).mesh.get_surface_count(), 1, "%s: draw calls from afar" % build)
-		for detail: Figure.Detail in [Figure.Detail.NEAR, Figure.Detail.SILHOUETTE] as Array[Figure.Detail]:
-			var triangles: int = _corners(figure, detail).size() / 3
+		assert_lte(_close_mesh(figure).mesh.get_surface_count(), 5, "%s: draw calls right before the camera" % build)
+		var costs: Array[int] = [_triangles(_mesh(figure, Figure.Detail.NEAR)), _triangles(_mesh(figure, Figure.Detail.SILHOUETTE)), _triangles(_close_mesh(figure))]
+		gut.p("%s: %d right before the camera, %d near, %d as a silhouette" % [build, costs[2], costs[0], costs[1]])
+		for level: int in costs.size():
 			if build in FigureModel.named:
-				assert_lte(triangles, 2 * dearest[detail], "%s: twice a resident at most" % build)
+				assert_lte(costs[level], 2 * dearest[level], "%s: twice a resident at most" % build)
 			else:
-				dearest[detail] = maxi(dearest[detail], triangles)
-	assert_lt(dearest[0], 2500, "near")
-	assert_lt(dearest[1], 500, "silhouette")
+				dearest[level] = maxi(dearest[level], costs[level])
+	assert_lt(dearest[0], NEAR_BEFORE, "near")
+	assert_lt(dearest[1], FAR_BEFORE, "silhouette")
+	assert_lt(dearest[2], 17000, "right before the camera")
+
+
+## All that the graphics chip has to work on, also what the person does not wear.
+func _triangles(instance: MeshInstance3D) -> int:
+	var mesh: ArrayMesh = instance.mesh
+	var count: int = 0
+	for surface: int in mesh.get_surface_count():
+		count += mesh.surface_get_array_index_len(surface) / 3
+	return count
 
 
 func test_equal_bodies_can_be_drawn_together() -> void:
@@ -568,6 +634,260 @@ func test_named_characters_are_told_apart_by_their_outline() -> void:
 			gut.p("%s and %s: %.2f from the front, %.2f from the side" % [NAMED[one], NAMED[other], front, side])
 			assert_gt(front, 0.2, "%s and %s from the front" % [NAMED[one], NAMED[other]])
 			assert_gt(side, 0.2, "%s and %s from the side" % [NAMED[one], NAMED[other]])
+
+
+func test_people_of_one_build_are_not_dressed_alike() -> void:
+	for build: String in _model.builds:
+		var counts: PackedInt32Array = []
+		for chance: float in OUTFITS:
+			var figure: Figure = _dressed(build, 0.0, 1.0, chance)
+			var corners: PackedVector3Array = _corners_of(figure, _close_mesh(figure))
+			counts.append(corners.size())
+			# Whoever wears a hat keeps it from afar.
+			var heights: Array[float] = []
+			for instance: MeshInstance3D in [_close_mesh(figure), _mesh(figure, Figure.Detail.NEAR), _mesh(figure, Figure.Detail.SILHOUETTE)] as Array[MeshInstance3D]:
+				var highest: float = 0.0
+				for corner: Vector3 in _corners_of(figure, instance):
+					highest = maxf(highest, corner.y)
+				heights.append(highest)
+			assert_almost_eq(heights[1], heights[0], 0.03, "%s %.2f: near" % [build, chance])
+			assert_almost_eq(heights[2], heights[0], 0.04, "%s %.2f: silhouette" % [build, chance])
+		assert_ne(counts[0], counts[1], "%s: two outfits" % build)
+
+
+# Heads, hands and what hangs on the shoulders
+
+
+func test_whoever_has_a_name_turns_the_head_to_somebody_beside_them() -> void:
+	for clip: StringName in [&"idle", &"talk", &"sit"] as Array[StringName]:
+		var figure: Figure = _dressed("Ostap")
+		# Metres to the right and ahead, and what the head does: to the left is positive.
+		for case: Array in [[Vector3(1.0, 1.6, -1.2), -0.4, -0.85], [Vector3(-1.0, 1.6, -1.2), 0.85, 0.4], [Vector3(0.3, 1.6, 2.0), 0.02, -0.02]]:
+			for step: int in 180:
+				figure.act(clip, STEP_S)
+				figure.watch(case[0], STEP_S)
+			assert_between(figure.get_face().x, minf(case[1], case[2]), maxf(case[1], case[2]), "%s, somebody at %s" % [clip, case[0]])
+		for step: int in 180:
+			figure.act(clip, STEP_S)
+			figure.watch(Vector3(1.0, 1.6, -1.2), STEP_S, step < 60)
+		assert_almost_eq(figure.get_face().x, 0.0, 0.03, "%s: ahead again" % clip)
+
+
+func test_the_head_does_not_jump_to_whoever_comes_near() -> void:
+	var figure: Figure = _dressed("Teofila")
+	var before: float = 0.0
+	for step: int in 60:
+		figure.act(&"idle", STEP_S)
+		figure.watch(Vector3(-1.0, 1.5, -1.0), STEP_S)
+		assert_lt(absf(figure.get_face().x - before), 0.06, "radians in one step")
+		before = figure.get_face().x
+
+
+func test_the_mouth_moves_only_while_somebody_speaks() -> void:
+	var figure: Figure = _dressed("Hnat")
+	figure.look_from(figure.global_position + Vector3(0.0, 1.5, -1.5))
+	for speaks: bool in [true, false]:
+		for step: int in 30:
+			figure.speak(speaks, STEP_S)
+		var given: Vector4 = _close_mesh(figure).get_instance_shader_parameter(&"face")
+		assert_eq(given.z, 1.0 if speaks else 0.0)
+
+
+## Fingers close round a rung and are stretched when the palms are shown.
+func test_fingers_close_and_open() -> void:
+	var knuckles: Vector3 = Vector3(0.236, 0.79, -0.036)
+	var tips: Vector3 = knuckles + Vector3(0.0, -0.08, 0.0)
+	var bends: Dictionary[StringName, float] = {}
+	for clip: StringName in [&"climb", &"idle", &"hold_off"] as Array[StringName]:
+		var hand: Vector3 = _model.posed_point("hand_r", clip, 4, tips) - _model.posed_point("hand_r", clip, 4, knuckles)
+		var fingers: Vector3 = _model.posed_point("fingers_r", clip, 4, tips) - _model.posed_point("fingers_r", clip, 4, knuckles)
+		var palm: Vector3 = _model.posed_point("hand_r", clip, 4, knuckles + Vector3.LEFT) - _model.posed_point("hand_r", clip, 4, knuckles)
+		bends[clip] = rad_to_deg(hand.angle_to(fingers)) * signf(fingers.dot(palm))
+	assert_gt(bends[&"climb"], 40.0)
+	assert_between(bends[&"idle"], 0.0, 20.0)
+	assert_lt(bends[&"hold_off"], -10.0)
+
+
+## It once stood off or went through the body when he sat down.
+func test_the_cape_of_hnat_lies_on_his_arms_in_every_clip() -> void:
+	var figure: Figure = _dressed("Hnat")
+	var mesh: ArrayMesh = _close_mesh(figure).mesh
+	var arm: int = _model.find_bone("upper_arm_r")
+	for clip: StringName in [&"sit", &"talk", &"look", &"idle"] as Array[StringName]:
+		figure.act(clip, 1.0)
+		figure.act(clip, 1.0)
+		var farthest: float = 0.0
+		var count: int = 0
+		for surface: int in mesh.get_surface_count():
+			if mesh.surface_get_material(surface).resource_name != "coat":
+				continue
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for vertex: int in points.size():
+				# The edge of the cape, and the sleeve below it.
+				if points[vertex].x < 0.29 or points[vertex].y < 1.15 or points[vertex].y > 1.32:
+					continue
+				var place: Vector3 = Vector3.ZERO
+				for influence: int in 4:
+					var weight: float = (arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array)[vertex * 4 + influence]
+					place += _shown_bone(figure, (arrays[Mesh.ARRAY_BONES] as PackedInt32Array)[vertex * 4 + influence]) * points[vertex] * weight
+				farthest = maxf(farthest, place.distance_to(_shown_bone(figure, arm) * points[vertex]))
+				count += 1
+		assert_gt(count, 20)
+		assert_lt(farthest, 0.07, "%s: metres from where the arm would hold it" % clip)
+
+
+## Coat edges, patches and aprons once sank into the cloth below them when somebody sat down, and
+## sleeves came through capes and shawls. What lies on top of other cloth at rest has to stay there.
+func test_cloth_that_lies_on_top_stays_there_in_every_clip() -> void:
+	# Who, in which clothes and clips, and how much may sink in right before the camera and further away:
+	# cloth also folds and arms lie on it.
+	for case: Array in [
+			["Ostap", 0.0, [&"sit", &"climb"], 0.025, 0.05], ["Greatcoat", 0.05, [&"sit", &"eat"], 0.015, 0.06],
+			["Cloak", 0.05, [&"sit", &"eat"], 0.02, 0.06], ["Apron", 0.05, [&"sit", &"talk"], 0.025, 0.06],
+			["Apron", 0.15, [&"eat"], 0.025, 0.08], ["Hnat", 0.0, [&"look"], 0.005, 0.04]]:
+		var figure: Figure = _dressed(case[0], 0.0, 1.0, case[1])
+		for instance: MeshInstance3D in [_close_mesh(figure), _mesh(figure, Figure.Detail.NEAR)] as Array[MeshInstance3D]:
+			var is_on_top: PackedByteArray = _faces_on_top(_corners_of(figure, instance, "", true))
+			for clip: StringName in case[2]:
+				figure.act(clip, 1.0)
+				var worst: float = 0.0
+				for step: int in 4:
+					figure.act(clip, _model.clips[clip].length_s / 4.0)
+					worst = maxf(worst, _share_covered(_corners_of(figure, instance), is_on_top))
+				var is_close: bool = instance == _close_mesh(figure)
+				gut.p("%s %.2f, %s, %s: %.2f %% covered" % [case[0], case[1], clip, "close" if is_close else "near", worst * 100.0])
+				assert_lt(worst, case[3 if is_close else 4], "%s, %s: the share of the upper cloth that sank in" % [case[0], clip])
+
+
+func _outward(corners: PackedVector3Array, face: int) -> Vector3:
+	return (corners[face * 3 + 2] - corners[face * 3]).cross(corners[face * 3 + 1] - corners[face * 3])
+
+
+## 1 for faces with other cloth close below them and none above, 2 for those below, 0 for the rest.
+func _faces_on_top(corners: PackedVector3Array) -> PackedByteArray:
+	var mesh: TriangleMesh = TriangleMesh.new()
+	mesh.create_from_faces(corners)
+	var result: PackedByteArray = []
+	result.resize(corners.size() / 3)
+	for face: int in result.size():
+		var out: Vector3 = _outward(corners, face).normalized()
+		var middle: Vector3 = (corners[face * 3] + corners[face * 3 + 1] + corners[face * 3 + 2]) / 3.0
+		if out == Vector3.ZERO or middle.y > 1.44 or middle.y < 0.3:
+			continue
+		if not mesh.intersect_segment(middle + out * 0.0003, middle + out * COVERED_M).is_empty():
+			result[face] = 2
+		elif not mesh.intersect_segment(middle - out * 0.0003, middle - out * COVERED_M).is_empty():
+			result[face] = 1
+	return result
+
+
+func _share_covered(corners: PackedVector3Array, is_on_top: PackedByteArray) -> float:
+	var mesh: TriangleMesh = TriangleMesh.new()
+	mesh.create_from_faces(corners)
+	var whole: float = 0.0
+	var covered: float = 0.0
+	for face: int in is_on_top.size():
+		if is_on_top[face] != 1:
+			continue
+		var out: Vector3 = _outward(corners, face)
+		var middle: Vector3 = (corners[face * 3] + corners[face * 3 + 1] + corners[face * 3 + 2]) / 3.0
+		whole += out.length()
+		var hit: Dictionary = mesh.intersect_segment(middle + out.normalized() * 0.0003, middle + out.normalized() * COVERED_M)
+		if not hit.is_empty() and is_on_top[hit["face_index"]] == 2:
+			covered += out.length()
+	return covered / whole
+
+
+func test_what_hangs_on_a_bone_goes_with_the_body_that_is_shown() -> void:
+	var figure: Figure = _dressed("Hnat")
+	var hips: int = _model.find_bone("pelvis")
+	var at_belt: Vector3 = Vector3(-0.13, 0.86, -0.23)
+	var before: Vector3 = at_belt
+	var way: float = 0.0
+	for clip: StringName in [&"idle", &"look", &"hurry", &"sit"] as Array[StringName]:
+		for step: int in 90:
+			if clip == &"hurry":
+				figure.animate_as(clip, 1.6, STEP_S)
+			else:
+				figure.act(clip, STEP_S)
+			var here: Vector3 = figure.get_bone_pose(hips) * at_belt
+			assert_almost_eq(here.distance_to(_shown_bone(figure, hips) * at_belt), 0.0, 0.0005, "%s: metres off the belt" % clip)
+			if clip == &"look":
+				way = maxf(way, here.distance_to(before))
+			before = here
+	assert_between(way, 0.0001, 0.02, "metres in one step while one clip passes into the next")
+	for step: int in 30:
+		figure.place(Vector3(0.0, 0.01 * step, 0.0), 0.0)
+		figure.animate_as(&"climb", 0.6, STEP_S)
+	assert_almost_eq((figure.get_bone_pose(hips) * at_belt).distance_to(_shown_bone(figure, hips) * at_belt), 0.0, 0.0005, "on a ladder")
+
+
+## The head sways with the body, and with one limit it swung out and back at that angle.
+func test_the_head_does_not_swing_at_the_edge_of_what_somebody_sees() -> void:
+	var figure: Figure = _dressed("Hnat")
+	for clip: StringName in [&"idle", &"look", &"talk"] as Array[StringName]:
+		for degrees: int in range(80, 141, 5):
+			var she: Vector3 = Vector3(sin(deg_to_rad(degrees)), 0.0, -cos(deg_to_rad(degrees))) * 2.0 + Vector3(0.0, 1.55, 0.0)
+			var turns: int = 0
+			var was_turned: bool = false
+			for step: int in 1200:
+				figure.act(clip, STEP_S)
+				figure.watch(she, STEP_S)
+				if figure.get_face().w > 0.9 and not was_turned:
+					was_turned = true
+					turns += 1
+				elif figure.get_face().w < 0.1:
+					was_turned = false
+			assert_lte(turns, 1, "%s, somebody %d degrees aside: times that the head turned in 20 s" % [clip, degrees])
+
+
+func test_the_mouth_stops_while_the_game_is_paused() -> void:
+	var figure: Figure = _dressed("Hnat")
+	figure.look_from(figure.global_position + Vector3(0.0, 1.5, -1.5))
+	for step: int in 30:
+		figure.speak(true, STEP_S)
+	assert_eq((_close_mesh(figure).get_instance_shader_parameter(&"face") as Vector4).z, 1.0)
+	figure.notification(Node.NOTIFICATION_PAUSED)
+	assert_eq((_close_mesh(figure).get_instance_shader_parameter(&"face") as Vector4).z, 0.0)
+
+
+## Numbers of the head stand in the script that makes it and in the shaders that move it.
+func test_the_shaders_know_the_head_that_the_script_makes() -> void:
+	var skin: String = FileAccess.get_file_as_string("res://shaders/figure_skin.gdshader")
+	var body: String = FileAccess.get_file_as_string("res://shaders/figure_body.gdshaderinc")
+	var figure: Figure = _dressed("Guard")
+	var mesh: ArrayMesh = _close_mesh(figure).mesh
+	var eyes: Array[Vector2] = []
+	for surface: int in mesh.get_surface_count():
+		if mesh.surface_get_material(surface).resource_name != "skin":
+			continue
+		var arrays: Array = mesh.surface_get_arrays(surface)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var lowest: Vector2 = Vector2(INF, INF)
+		var highest: Vector2 = -lowest
+		for vertex: int in colors.size():
+			var place: Vector2 = (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[vertex]
+			if colors[vertex].a < 0.25 and place.x > 0.0:
+				lowest = lowest.min(place)
+				highest = highest.max(place)
+		eyes.append((lowest + highest) / 2.0)
+	assert_eq(eyes.size(), 1)
+	var said: PackedStringArray = _after(skin, "const vec2 EYE = vec2(", ")").split(", ")
+	assert_almost_eq(eyes[0].x, said[0].to_float(), 0.001)
+	assert_almost_eq(eyes[0].y, said[1].to_float(), 0.001)
+	assert_almost_eq(Figure.EYES.y, said[1].to_float(), 0.01)
+	var made: PackedStringArray = _after(FileAccess.get_file_as_string("res://tools/blender/figures/skeleton.py"), "\nNECK = Vector((", ")").split(", ")
+	var moved: PackedStringArray = _after(body, "const vec3 NECK = vec3(", ")").split(", ")
+	for axis: int in 3:
+		assert_eq(moved[axis].to_float(), made[axis].to_float(), "the neck")
+	assert_eq(_after(body, "const float MOUTH_Y = ", ";"),
+			_after(FileAccess.get_file_as_string("res://tools/blender/figures/face.py"), "\nMOUTH_Y = ", "\n"), "the mouth")
+
+
+func _after(text: String, start: String, end: String) -> String:
+	assert_string_contains(text, start)
+	return text.get_slice(start, 1).get_slice(end, 0)
 
 
 func test_the_model_is_shared_and_goes_away_with_the_last_figure() -> void:

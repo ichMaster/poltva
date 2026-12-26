@@ -10,7 +10,9 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two hundred people live above a canal.
 
-**Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall.
+**Time and reason.** The year is 2091 *(proposed)*. Sixty years earlier the electric light went out in Lviv and did not come back *(proposed)*. Those who could left; the others went down to the Poltva, the river that the city had hidden under stone, because its water turns a wheel and the wheel gives light *(proposed)*. The surge ledger is as old as the settlement. There is no light in the city above, so only daylight and rain come down through the shafts. The heroine comes in the evening of the third night with the bell.
+
+**Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall. Then he gives her the task.
 
 **The hall.** A 14-metre vault rests on brick dark with damp. The canal runs down the middle, and three tiers of wooden decking hang above it on chains. When a surge starts, residents winch the lowest tier up by 0.7 metres, so it stays dry. The ladders from the quay no longer reach it then, and lids close its stairs.
 
@@ -18,7 +20,7 @@ Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two h
 
 **Economy.** People farm fish in cages, grow watercress under lamps and boil soap. They pay with dry matches in sealed tubes.
 
-**Light.** A water wheel powers the lamps. They burn bright at high water and barely glow in a drought, when the settlement sinks into darkness. The wheel turns faster the higher the water stands, and it stops with the lamps once a surge has covered it.
+**Light.** A water wheel powers the lamps. They burn bright at high water and barely glow in a drought, when the settlement sinks into darkness. The wheel turns faster the higher the water stands, and it stops once a surge has covered it. Then the lamps fail, except a few that keep glowing weakly, so that the way can be found.
 
 **Two communities.** The Counters record the surges and believe the water has a language of its own. The Masons want to wall up the canal for good.
 
@@ -56,7 +58,7 @@ The route through the zones:
 - **The gap in the brickwork** is 0.9 metres wide and 1.1 metres high, so the player crawls through it crouched. At the working level it is under water.
 - **Doors at the middle tier.** The bell room and the upper walkway open onto the right gallery of the middle tier, 5.6 metres up, the lowest floor of the hall that is open in every water state.
 - **The entrance tunnel** falls from 3.1 metres at its upper end to the footbridge, so its upper end stays dry in a surge. Whoever is in zones 1 or 2 then waits there until the water falls, because the grate at the end is closed.
-- **The water marks** are painted in a shaft at the side of the entrance tunnel, just before the footbridge: white at the height of the surge («9.IV»), orange at the working level («СЬОГОДНІ»), blue at the level of the drought («2.VIII»), which is under water when she arrives. The orange paint is fresh.
+- **The water marks** are painted in a shaft at the side of the entrance tunnel, just before the footbridge: white at the height of the surge («9.IV»), orange at the working level («СЬОГОДНІ»), blue at the level of the drought («2.VIII»), which is under water when she arrives. The orange paint is fresh. The white line of the surge also runs along the wall of the tunnel with its date, so that the height of the last great water is seen on the way.
 - **The footbridge** passes a wall with an opening 2 metres high and a leaf of iron bars. The leaf slides open when the guard has heard the right mark, and stays open. A wrong answer sends her back to the marks: the guard asks again only when she has been there. In a surge the opening is under water, and this closes the footbridge.
 - **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one.
 - **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them.
@@ -105,7 +107,7 @@ The player finds out who rings the bell at night and decides whether the communi
 
 | Stage | Minutes | Water | What happens |
 | --- | --- | --- | --- |
-| 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard. |
+| 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard, who gives her the task: to find out who rings the bell at night, and why. |
 | 2. Station | 5 | Working | She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim and the canal bed is exposed. Behind the fish cages the player finds fresh brickwork and a passage. |
 | 4. Sluice | 4 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He pulls the bell cable because the pressure is growing and the Masons' dam will soon fall. Hnat walled up the passage to hide this. |
@@ -115,12 +117,14 @@ The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five s
 
 How one stage leads to the next:
 
-- **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. The checkpoint behind the gate begins stage 2.
+- **Introduction.** A new game opens with pictures of the station, over which Myroslava says what time this is, why people live down here and what this place is. The clocks of the level begin after it.
+- **The mission.** After the right answer the guard asks who she is and gives her the task: the bell rings at night, nobody has seen who rings it, and the water comes and goes as it likes. He sends her to Teofila by the bell first and then to Hnat, who pays for an answer. Only then does the gate open. If she walks away in the middle, he begins that part again when she comes back, and until she has talked to one of the two she can ask him once more where to go.
+- **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. It is silent while he talks with her, because it drowns out every word, and rings again 4 seconds later at the earliest. The checkpoint behind the gate begins stage 2.
 - **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.
 - **The drought begins** 45 seconds after she has seen that and has heard Teofila's request and Hnat's offer, and at the latest 7 minutes after the beginning of stage 2. The checkpoint behind the brickwork begins stage 4, and so does the sluice hall for whoever gets there while the water still falls.
 - **The drought comes back by itself.** The dam holds the water, so the gates raise it only for a while: as soon as the player is in the hall or the bell room in stages 3 and 4, the water falls again and zone 5 opens.
 - **The dam cracks** 3 seconds after Ostap has told her everything, if she is in the sluice hall. If she has raised the water at the gates before that, it begins to fall when he has finished, so there is always a surge to come. From here on the guards of the Masons do not attack any more: they run away up the stairs.
-- **The end.** Everybody in the hall can be asked how it ended. The final shot begins 15 seconds after the last talk about it, so there is time to go to the next person. After the truth it first waits for Ostap, who comes on foot about 70 seconds after the choice and calls to her: if somebody else has told her and she does not go to him, it begins 20 seconds after his arrival. At the latest it begins 90 seconds after she has come into the hall.
+- **The end.** Everybody in the hall can be asked how it ended. The final shots begin 15 seconds after the last talk about it, so there is time to go to the next person. After the truth it first waits for Ostap, who comes on foot about 70 seconds after the choice and calls to her: if somebody else has told her and she does not go to him, it begins 20 seconds after his arrival. At the latest it begins 90 seconds after she has come into the hall.
 
 ### The choice
 
@@ -140,7 +144,7 @@ The handle of the cable hangs at the foot of the stairs, and each of the three w
 
 After the truth the bell rings three times. Ostap crosses the gangway and goes up to the hall, where he stands among the people; Hnat stands apart, without his lantern, the sign of his office; that he has given up his keys is said, but not seen. The lowest tier breaks away 2 seconds after the surge has reached its height, and nobody speaks of it before. The new line on the wall is half a metre above the others: it marks how high the water came after she had left the hall. After the silence the surge takes the same course as any other, and Teofila stands at the door of the upper walkway with a full basket.
 
-The final shot shows the hall and then the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it.
+The final shots show what the choice has changed, and Myroslava tells over them how it has ended. First comes the hall: after the truth the empty chains of the lowest tier and the people on the middle one, after the silence the tier as before. Then come the two men: after the truth the camera goes from Hnat, who stands apart without his lantern, to Ostap among the people; after the silence it moves back from Ostap, alone behind the deep water with the rest of the gangway, and then shows Hnat with his lantern on the quay. The last shot is the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it.
 
 ## Mechanics
 
@@ -148,7 +152,7 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 
 - **Water.** The state changes with the story and through the gates in zone 6. Each of the three gates asks for one state, and a plate with water marks beside its hand wheel shows which. The Masons' dam holds the water back, so in stages 3 and 4 the gates raise it only for a while: as soon as the player is in the hall it falls again, and zone 5 opens. A transition takes 40 seconds.
 - **Movement.** Myroslava walks, runs, crouches, wades, swims on the surface and climbs rungs. She climbs out of the water by swimming against a low edge.
-- **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state.
+- **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state. The guard's lantern at the footbridge burns oil and is always the same.
 - **Sound.** A footstep is heard at 4 metres, running at 10 and moving through water at 14. The bell drowns out everything for 6 seconds.
 - **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound. While she is beside him the bell is silent, because it is he who pulls the cable.
 - **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove. There are two stoves: one in the main hall and one in Ostap's hideout.
@@ -358,9 +362,9 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `ostap_leaves_after_s` | 9 | So long after the truth Ostap leaves his loft if he has not said anything before |
 | `ostap_leaves_m_s` | 1.9 | How fast he walks then |
 | `tier_breaks_after_s` | 2 | The lowest tier breaks away so long after the surge has reached its height |
-| `ending_after_talk_s` | 15 | The final shot begins so long after somebody in the hall has told her how it has ended |
+| `ending_after_talk_s` | 15 | The final shots begin so long after somebody in the hall has told her how it has ended |
 | `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
-| `ending_latest_s` | 90 | The final shot begins at the latest so long after she has come back into the hall |
+| `ending_latest_s` | 110 *(proposed)* | The final shots begin at the latest so long after she has come back into the hall |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres`.
 

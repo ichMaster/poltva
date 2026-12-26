@@ -156,4 +156,4 @@ ostap_leaves_m_s = 1.9
 tier_breaks_after_s = 2.0
 ending_after_talk_s = 15.0
 ending_waits_for_ostap_s = 20.0
-ending_latest_s = 90.0
+ending_latest_s = 110.0

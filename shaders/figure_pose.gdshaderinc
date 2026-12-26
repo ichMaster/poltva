@@ -1,13 +1,17 @@
 // Poses a figure on the GPU. FigureModel bakes every clip into pose_texture: one row per
-// frame, three texels per bone, each texel one line of the bone's 3x4 matrix.
+// frame, three texels per bone, each texel one line of the bone's 3x4 matrix. It also makes people
+// of one build differ: by what they wear, and a little by their measures.
 
 uniform sampler2D pose_texture : filter_linear, repeat_disable, hint_default_black;
 
 // x and y: the frames of two clips, z: the share of the second clip. w: how much still shows
 // of the movement before this one.
-instance uniform vec4 pose = vec4(0.0);
+instance uniform vec4 pose : instance_index(0) = vec4(0.0);
 // The movement before: x, y and z as in pose. It stands still while it fades.
-instance uniform vec4 pose_before = vec4(0.0);
+instance uniform vec4 pose_before : instance_index(1) = vec4(0.0);
+// rgb: the colour of this person's clothes. a: a random number below 1 for everything else. From 1
+// on it belongs to a named character, whose looks do not depend on chance.
+instance uniform vec4 person : source_color, instance_index(2) = vec4(0.3, 0.27, 0.23, 0.5);
 
 // The lines of a bone's matrix as the columns of a mat4: a point moves with point * lines.
 mat4 bone_lines(uint bone, float frame) {
@@ -35,4 +39,27 @@ mat4 posed_bone(uint bone) {
 		lines = lines * (1.0 - pose.w) + blended_lines(bone, pose_before.xyz) * pose.w;
 	}
 	return lines;
+}
+
+// One of many random numbers of a person. Each salt gives another one.
+float chance(float salt) {
+	return fract(person.a * salt);
+}
+
+// UV2 of a part says between which numbers of a person it is worn. FigureModel.wears() does the same.
+bool is_worn(vec2 option) {
+	float look = chance(5.0);
+	return look >= option.x && look < option.y;
+}
+
+// Wider or narrower, and with a longer or shorter head.
+vec3 with_measures(vec3 point) {
+	if (person.a >= 1.0) {
+		return point;
+	}
+	float head = smoothstep(1.46, 1.54, point.y);
+	point.xz *= 1.0 + 0.055 * (2.0 * chance(17.0) - 1.0) * (1.0 - head);
+	point.x *= 1.0 + 0.060 * (2.0 * chance(29.0) - 1.0) * head;
+	point.y += 0.050 * (2.0 * chance(41.0) - 1.0) * head * (point.y - 1.47);
+	return point;
 }

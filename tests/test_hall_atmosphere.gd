@@ -7,6 +7,9 @@ const PROBE: PackedScene = preload("res://level/probe.tscn")
 const LAMP_GROUP: StringName = &"station_lamps"
 const LAMP_LIST: String = "res://shaders/atmosphere_lamps.gdshaderinc"
 
+## After so many frames every lamp has been read, and the haze has taken its light.
+const ALL_READ: int = 4
+
 var _atmosphere: Node3D
 
 
@@ -55,6 +58,23 @@ func test_drips_run_and_cover_the_hall() -> void:
 	var process: ShaderMaterial = drips.process_material
 	assert_eq(int(process.get_shader_parameter("places")), drips.amount, "every particle has its own place")
 	assert_almost_eq(float(process.get_shader_parameter("half_length")), length * 0.5, 0.01)
+
+
+## The lamps of the station are read in turns, but this one moves with her eyes.
+func test_drops_take_the_light_of_the_player_in_every_frame() -> void:
+	var drops: ShaderMaterial = _drips().draw_pass_1.surface_get_material(0)
+	var spot: SpotLight3D = SpotLight3D.new()
+	spot.add_to_group(ZoneAir.SPOT_GROUP)
+	add_child(spot)
+	for step: int in 5:
+		spot.position.x += 1.0
+		_atmosphere._process(1.0 / 60.0)
+		var place: Vector4 = drops.get_shader_parameter(&"spot_place")
+		assert_almost_eq(place.x, spot.position.x, 0.0001)
+		assert_gt((drops.get_shader_parameter(&"spot_light") as Vector4).x, 0.0)
+	spot.free()
+	_atmosphere._process(1.0 / 60.0)
+	assert_eq(drops.get_shader_parameter(&"spot_light"), Vector4.ZERO, "off")
 
 
 func test_everything_lies_on_the_water_of_the_moment() -> void:
@@ -175,7 +195,7 @@ func test_no_lamps_means_no_halos() -> void:
 func test_halo_follows_its_lamp() -> void:
 	var dark_haze: float = _environment().fog_light_color.get_luminance()
 	var lamp: OmniLight3D = _add_lamp(Vector3(3.0, 12.2, -5.0), 2.0)
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	assert_eq(_halos().visible_instance_count, 1)
 	if _renders():
 		assert_eq(_halos().get_instance_transform(0).origin, lamp.global_position)
@@ -183,10 +203,10 @@ func test_halo_follows_its_lamp() -> void:
 	var lit_haze: float = _environment().fog_light_color.get_luminance()
 	assert_gt(lit_haze, dark_haze, "lamps light the haze")
 	lamp.light_energy = 0.2
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	assert_lt(_environment().fog_light_color.get_luminance(), lit_haze, "dimmed lamp")
 	lamp.visible = false
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	assert_eq(_halos().visible_instance_count, 0, "hidden lamp")
 
 
@@ -194,11 +214,11 @@ func test_lamps_may_come_and_go() -> void:
 	var lamps: Array[OmniLight3D] = []
 	for index: int in 28:
 		lamps.append(_add_lamp(Vector3(0.0, 5.0, float(index) - 14.0), 1.0))
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	assert_eq(_halos().visible_instance_count, 28)
 	for index: int in 20:
 		lamps[index].free()
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	assert_eq(_halos().visible_instance_count, 8)
 
 
@@ -206,11 +226,11 @@ func test_haze_fades_when_most_lamps_fail() -> void:
 	var lamps: Array[OmniLight3D] = []
 	for index: int in 8:
 		lamps.append(_add_lamp(Vector3(0.0, 5.0, float(index)), 4.0))
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	var bright: float = _environment().fog_light_color.get_luminance()
 	for index: int in 7:
 		lamps[index].visible = false
-	await wait_process_frames(2)
+	await wait_process_frames(ALL_READ)
 	assert_lt(_environment().fog_light_color.get_luminance(), bright)
 
 
@@ -384,10 +404,13 @@ func _is_unshaded(material: Material) -> bool:
 	return modes != null and "unshaded" in Array(modes.get_string(1).split(",")).map(func(mode: String) -> String: return mode.strip_edges())
 
 
-## The materials that work out the light of the lamps themselves.
+## The materials that work out the light of the lamps themselves. Those of ZoneAir get other
+## lamps, see tests/test_zone_air.gd.
 func _lamp_lit_materials() -> Array[ShaderMaterial]:
 	var found: Array[ShaderMaterial] = []
 	for node: Node in _atmosphere.find_children("*", "GeometryInstance3D", true, false):
+		if _atmosphere.get_node("ZoneAir").is_ancestor_of(node):
+			continue
 		for material: Material in _materials(node as GeometryInstance3D):
 			if material is ShaderMaterial and (material as ShaderMaterial).shader.code.contains(LAMP_LIST):
 				found.append(material as ShaderMaterial)

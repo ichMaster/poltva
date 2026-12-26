@@ -1,12 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/zones/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://level/zone_lamp.gd" id="zone_lamp"]
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="lamp_model"]
+[ext_resource type="PackedScene" path="res://models/street_slot.glb" id="slot"]
 [ext_resource type="PackedScene" path="res://level/footbridge_gate/water_marks.tscn" id="marks"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
+[ext_resource type="PackedScene" path="res://models/zone_1.glb" id="look"]
 
 [node name="EntranceTunnel" type="Node3D"]
 script = ExtResource("zone")
 number = 1
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("model")
+
+[node name="Zone1" parent="Model" instance=ExtResource("look")]
 
 [node name="Floor" type="Node3D" parent="."]
 
@@ -14,17 +24,23 @@ number = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 94.5)
 script = ExtResource("block")
 size = Vector3(4, 0.5, 4)
+kind = 6
+heard_as = 0
 
 [node name="Slope" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.7, 64.5)
 script = ExtResource("block")
 size = Vector3(4, 2.8, 56)
 form = 1
+kind = 6
+heard_as = 0
 
 [node name="SlopeFoundation" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.725, 64.5)
 script = ExtResource("block")
 size = Vector3(4, 2.05, 56)
+kind = 6
+heard_as = 0
 
 [node name="Walls" type="Node3D" parent="."]
 
@@ -32,55 +48,65 @@ size = Vector3(4, 2.05, 56)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.29, 2.325, 66.95)
 script = ExtResource("block")
 size = Vector3(0.58, 8.15, 60.9)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallRightLower" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.29, 2.325, 37.45)
 script = ExtResource("block")
 size = Vector3(0.58, 8.15, 1.9)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallRightUpper" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.29, 2.325, 68.5)
 script = ExtResource("block")
 size = Vector3(0.58, 8.15, 57.8)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallOverGauge" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.29, 4.65, 39)
 script = ExtResource("block")
 size = Vector3(0.58, 3.5, 1.2)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="GaugeBack" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.73, 0.575, 39)
 script = ExtResource("block")
 size = Vector3(0.3, 5.25, 1.8)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="GaugeBottom" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.29, -1.9, 39)
 script = ExtResource("block")
 size = Vector3(0.58, 0.3, 1.2)
+kind = 6
+heard_as = 0
 
 [node name="CeilingSlope" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 4.7, 64.5)
 script = ExtResource("block")
 size = Vector3(4, 2.8, 56)
 form = 1
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="CeilingTop" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 66.95)
 script = ExtResource("block")
 size = Vector3(4, 0.3, 60.9)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallBehindGrate" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 97.25)
 script = ExtResource("block")
 size = Vector3(4, 3, 0.3)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Props" type="Node3D" parent="."]
 
@@ -88,7 +114,8 @@ kind = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.03, 0.97, 39)
 script = ExtResource("block")
 size = Vector3(0.06, 0.1, 1.2)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="MarkSurge" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 2.5, 39)
@@ -112,7 +139,8 @@ kind = 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.555, 0.19, 39)
 script = ExtResource("block")
 size = Vector3(0.04, 0.3, 0.96)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="SurgeLine" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.985, 2.5, 58.5)
@@ -126,36 +154,48 @@ kind = 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 1.125, 36.54)
 script = ExtResource("block")
 size = Vector3(0.88, 0.25, 0.08)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="EndRailRight" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 1.125, 36.54)
 script = ExtResource("block")
 size = Vector3(0.88, 0.25, 0.08)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="GrateLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 95.6)
-light_color = Color(0.72, 0.8, 0.86, 1)
-light_energy = 0.3
-light_specular = 0.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.95, 95.6)
+light_color = Color(0.62, 0.76, 0.92, 1)
+light_energy = 0.5
 omni_range = 9
+script = ExtResource("zone_lamp")
+source = 2
+halo_m = 0.0
 
 [node name="MiddleLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 66)
-light_color = Color(0.72, 0.8, 0.86, 1)
-light_energy = 0.12
-light_specular = 0.0
-omni_range = 9
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.62, 66)
+light_color = Color(0.62, 0.76, 0.92, 1)
+light_energy = 0.125
+omni_range = 6
+script = ExtResource("zone_lamp")
+source = 2
+halo_m = 0.0
 
 [node name="GaugeLight" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.6, 39)
-light_color = Color(0.72, 0.8, 0.86, 1)
-light_energy = 0.1
-light_specular = 0.0
-omni_range = 4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.75, 39)
+light_color = Color(0.62, 0.76, 0.92, 1)
+light_energy = 0.18
+omni_range = 4.5
+script = ExtResource("zone_lamp")
+source = 2
+halo_m = 0.0
+
+[node name="Slot" type="Node3D" parent="Lights/GaugeLight" instance=ExtResource("slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.15, 0)
+script = ExtResource("lamp_model")
 
 [node name="Connections" type="Node3D" parent="."]
 
@@ -163,54 +203,64 @@ omni_range = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 96.95)
 script = ExtResource("block")
 size = Vector3(4, 0.5, 0.9)
+kind = 6
+heard_as = 0
 
 [node name="GrateBar1" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42857, 4.6, 96.53)
 script = ExtResource("block")
 size = Vector3(0.06, 3, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateBar2" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85714, 4.6, 96.53)
 script = ExtResource("block")
 size = Vector3(0.06, 3, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateBar3" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28571, 4.6, 96.53)
 script = ExtResource("block")
 size = Vector3(0.06, 3, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateBar4" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28571, 4.6, 96.53)
 script = ExtResource("block")
 size = Vector3(0.06, 3, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateBar5" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85714, 4.6, 96.53)
 script = ExtResource("block")
 size = Vector3(0.06, 3, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateBar6" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.42857, 4.6, 96.53)
 script = ExtResource("block")
 size = Vector3(0.06, 3, 0.06)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateCrossbar1" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 96.58)
 script = ExtResource("block")
 size = Vector3(4, 0.08, 0.04)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="GrateCrossbar2" type="StaticBody3D" parent="Connections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 96.58)
 script = ExtResource("block")
 size = Vector3(4, 0.08, 0.04)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="Markers" type="Node3D" parent="."]
 

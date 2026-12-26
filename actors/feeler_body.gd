@@ -1,147 +1,232 @@
 class_name FeelerBody
 extends Node3D
-## What is seen of a feeler: a long wet body whose back just breaks the surface, whiskers above
-## the water, and rings on the water where it moves. Nothing here changes what it does.
+## What is seen of a feeler: a pale body whose back just breaks the surface, eight whiskers, and
+## rings on the water where they touch it. Nothing here changes what it does.
 ##
-## The whiskers tell what it is about to do. Idle: they lie around it in slow arcs. Searching:
-## they stretch toward the noise. Before a blow: the head comes out of the water and they stand
-## upright. Dead: it lies on its back and they float.
+## The whiskers tell how far it strikes and what it is about to do. No tip is ever farther from
+## the middle of the body, in plan, than feeler_reach_m. Calm: they lie on the water around it,
+## all at that distance, and feel about. Alert: they rise and point to the noise. Before a blow:
+## the head rears up and they stand upright. The blow: they lash down and lie at full reach at the
+## moment in which it falls. Hurt: they curl up, and two of them hang limp from then on. Dead:
+## they go slack and trail above the body as it sinks.
 ##
-## The body is a row of points that follow the head, so it bends where the head has turned. All
-## parts are drawn as three MultiMeshes, for the flesh, the whiskers and the rings.
+## The model of tools/blender/feeler.py has no bones. This script works out the points of the
+## spine and four places of each whisker, and shaders/feeler.gdshader bends the model along them.
 
-## How the whiskers and the head are held. Angles in degrees.
+## How the head and the whiskers are held. Lengths in metres, angles in degrees.
 class Pose:
-	## How far the head comes out of the water, in metres.
-	var lift: float
-	## The angle of the first piece of a whisker above the level, and what each next piece adds.
-	var pitch: float
-	var curl: float
-	## The angle between the middle and the outermost whisker.
-	var fan: float
-	## Length of one piece, in metres.
-	var piece: float
-	## How far the whiskers sway, and how fast, in turns per second.
-	var sway: float
-	var sway_hz: float
+	## The head: how far it comes up, how far it is drawn back, how steeply the snout points up,
+	## 1 is half way to upright, and how far the mouth is open, 0 to 1.
+	var head: Vector4
+	## The heights of the two bends and of the tip of a whisker over the water, and how far the
+	## tip is from the middle of the body, as a share of the reach.
+	var form: Vector4
+	## The angle between the middle and the outermost whisker, how far they sway to each side and
+	## how often in a second, and how far they are bent sideways.
+	var way: Vector4
+	## How fast it is taken, per second.
+	var rate: float
 
-	func _init(values: Array[float]) -> void:
-		lift = values[0]
-		pitch = values[1]
-		curl = values[2]
-		fan = values[3]
-		piece = values[4]
-		sway = values[5]
-		sway_hz = values[6]
-
-	func approach(other: Pose, weight: float) -> void:
-		lift = lerpf(lift, other.lift, weight)
-		pitch = lerpf(pitch, other.pitch, weight)
-		curl = lerpf(curl, other.curl, weight)
-		fan = lerpf(fan, other.fan, weight)
-		piece = lerpf(piece, other.piece, weight)
-		sway = lerpf(sway, other.sway, weight)
-		sway_hz = lerpf(sway_hz, other.sway_hz, weight)
+	func _init(new_head: Vector4, new_form: Vector4, new_way: Vector4, new_rate: float) -> void:
+		head = new_head
+		form = new_form
+		way = new_way
+		rate = new_rate
 
 
-const JOINTS: int = 9
-## Distance between two points of the body, and its thickness at each of them.
-const JOINT_M: float = 0.24
-const RADII_M: Array[float] = [0.13, 0.19, 0.23, 0.24, 0.21, 0.17, 0.13, 0.09, 0.05]
-## The head is this far ahead of the origin.
-const HEAD_AHEAD_M: float = 0.42
-const WHISKERS: int = 6
-const PIECES: int = 7
-const WHISKER_RADIUS_M: float = 0.017
-const RINGS: int = 3
-const RING_S: float = 1.8
-const RING_RADIUS_M: float = 0.9
+const BALANCE: Balance = preload("res://data/balance.tres")
+const SKIN: ShaderMaterial = preload("res://materials/feeler_skin.tres")
+const RING: ShaderMaterial = preload("res://materials/feeler_ring.tres")
+
+## The points of the spine and the distance between two of them. The first is the snout, and the
+## second, where the neck begins, is this far ahead of the origin. The same numbers as in the shader.
+const SPINE: int = 8
+const SPINE_STEP_M: float = 0.28
+const HEAD_AHEAD_M: float = 0.32
+## How high each of them is while it swims. The back is the highest part, and the tail hangs.
+const SPINE_HEIGHTS_M: Array[float] = [0.15, 0.15, 0.1, 0.075, 0.075, 0.065, 0.05, 0.03]
+## The share of the head's movements that the neck and the back take part in.
+const NECK_SHARE: float = 0.42
+const BACK_SHARE: float = 0.08
+const WHISKERS: int = 8
+## From the outermost on the left to the outermost on the right.
+const SIDES: Array[float] = [-1.0, -0.71, -0.43, -0.14, 0.14, 0.43, 0.71, 1.0]
+## Their roots, about: aside and ahead of the neck. The exact ones are in the model.
+const ROOTS_ASIDE_M: Array[float] = [-0.22, -0.175, -0.12, -0.05, 0.05, 0.12, 0.175, 0.22]
+const ROOTS_AHEAD_M: Array[float] = [0.1, 0.18, 0.23, 0.26, 0.26, 0.23, 0.18, 0.1]
+## How much of its way and of its turns they go with the body. The rest makes them trail a little,
+## but the ring of their tips must stay around it when it swims.
+const CARRIED: float = 0.85
+## They do not follow all alike.
+const QUICKNESS: Array[float] = [0.8, 1.0, 0.7, 0.9, 0.75, 1.0, 0.85, 0.7]
+## The two that hang limp once it has been wounded.
+const LIMP: Array[int] = [1, 4]
+## The last part of the wind-up, in which the whiskers come down.
+const LASH_S: float = 0.12
+## They stay down for so long before they are drawn back.
+const LIES_S: float = 0.35
+const HURTS_S: float = 0.9
+## How much blood stays under the skin after the first wound.
+const BRUISED: float = 0.4
+const DIES_S: float = 1.6
+## Whiskers keep this far from walls, and lie this high on what is below them.
+const FROM_WALL_M: float = 0.03
+const LIES_HIGH_M: float = 0.012
+## They feel for walls and ground from this high above the water, and the snout this far ahead.
+const FEELS_FROM_M: float = 0.45
+const FEELS_AHEAD_M: float = 0.62
+## What is lower than this is the edge of a pool and no wall: a whisker goes over it.
+const EDGE_M: float = 0.08
+## The head does so in these directions, because it is broad. In degrees.
+const HEAD_FEELS: Array[float] = [-21.0, 0.0, 21.0]
+## The middle of the head keeps this far from what is before it and below it.
+const HEAD_CLEARANCE_M: float = 0.1
+const RINGS: int = 12
+## How far a ring goes, from a whisker that is laid down, from the head and from a blow, in metres.
+const TOUCH_RING_M: float = 0.3
+const HEAD_RING_M: float = 0.95
+const BLOW_RING_M: float = 0.55
 ## Farther from the camera than this nothing moves.
 const SEEN_FROM_M: float = 30.0
 
-const BACK_COLOR: Color = Color(0.085, 0.075, 0.07)
-const BELLY_COLOR: Color = Color(0.5, 0.42, 0.36)
-const LIP_COLOR: Color = Color(0.42, 0.29, 0.25)
-const MOUTH_COLOR: Color = Color(0.09, 0.015, 0.015)
-const WHISKER_COLOR: Color = Color(0.66, 0.55, 0.45)
+static var _calm: Pose = Pose.new(
+	Vector4(0.0, 0.0, 0.0, 0.0), Vector4(0.13, 0.05, 0.0, 0.99), Vector4(125.0, 9.0, 0.17, 0.1), 2.5)
+static var _alert: Pose = Pose.new(
+	Vector4(0.13, 0.0, 0.3, 0.0), Vector4(0.24, 0.5, 0.82, 0.93), Vector4(30.0, 2.5, 0.8, 0.0), 5.0)
+static var _hunting: Pose = Pose.new(
+	Vector4(0.1, 0.0, 0.1, 0.1), Vector4(0.3, 0.34, 0.12, 1.0), Vector4(50.0, 6.0, 1.5, 0.03), 6.0)
+static var _winding_up: Pose = Pose.new(
+	Vector4(0.4, 0.13, 0.8, 1.0), Vector4(0.95, 1.35, 1.6, 0.2), Vector4(80.0, 2.0, 5.0, 0.0), 8.0)
+static var _striking: Pose = Pose.new(
+	Vector4(0.34, 0.04, 0.15, 1.0), Vector4(0.52, 0.34, 0.0, 1.0), Vector4(17.0, 0.0, 1.0, 0.0), 30.0)
+static var _spent: Pose = Pose.new(
+	Vector4(0.03, 0.0, 0.0, 0.2), Vector4(0.12, 0.05, 0.0, 0.93), Vector4(32.0, 3.0, 0.4, 0.09), 2.5)
+static var _fleeing: Pose = Pose.new(
+	Vector4(-0.05, 0.0, 0.0, 0.0), Vector4(0.05, 0.02, 0.0, 0.95), Vector4(160.0, 3.0, 1.2, 0.06), 5.0)
+static var _writhing: Pose = Pose.new(
+	Vector4(0.1, 0.0, 0.35, 0.7), Vector4(0.5, 0.62, 0.3, 0.5), Vector4(105.0, 16.0, 2.6, 0.12), 9.0)
+static var _dead: Pose = Pose.new(
+	Vector4(-0.05, 0.0, -0.1, 0.35), Vector4(0.02, 0.0, 0.0, 0.86), Vector4(118.0, 3.0, 0.06, 0.16), 1.6)
+## Under water nothing holds them down: alive they drift around it, and above it while it sinks.
+static var _drifting: Pose = Pose.new(
+	Vector4(0.0, 0.0, 0.0, 0.0), Vector4(0.12, 0.16, 0.05, 0.85), Vector4(125.0, 9.0, 0.17, 0.1), 2.5)
+static var _sinking: Pose = Pose.new(
+	Vector4(-0.03, 0.0, -0.1, 0.4), Vector4(0.24, 0.5, 0.72, 0.5), Vector4(118.0, 6.0, 0.1, 0.1), 1.2)
 
-static var _idle: Pose = Pose.new([0.0, 62.0, -20.0, 125.0, 0.18, 11.0, 0.16])
-static var _searching: Pose = Pose.new([0.08, 26.0, -3.0, 26.0, 0.21, 4.0, 0.9])
-static var _attacking: Pose = Pose.new([0.12, 20.0, 4.0, 42.0, 0.19, 7.0, 1.6])
-static var _winding_up: Pose = Pose.new([0.55, 82.0, 2.0, 60.0, 0.23, 3.0, 2.5])
-static var _striking: Pose = Pose.new([0.4, 34.0, -9.0, 14.0, 0.23, 0.0, 1.0])
-static var _spent: Pose = Pose.new([0.0, 14.0, -3.0, 35.0, 0.19, 3.0, 0.4])
-static var _fleeing: Pose = Pose.new([0.0, 10.0, 0.0, 165.0, 0.16, 3.0, 1.2])
-static var _dead: Pose = Pose.new([-0.02, 8.0, -3.0, 110.0, 0.18, 2.0, 0.08])
-
-var _pose: Pose = Pose.new([0.0, 62.0, -20.0, 125.0, 0.18, 11.0, 0.16])
-## The points of the body in plan, from the head to the tail. Global.
-var _joints: PackedVector3Array = []
-## Which way the whiskers point, global, around y.
+## The pose that it takes at this moment, and how far the head has come.
+var _goal: Pose = _calm
+var _head: Vector4 = _calm.head
+## The points of the body in plan as it follows the head, and where the spine is. Global.
+var _trail: PackedVector3Array = []
+var _spine: PackedVector3Array = []
+## Two bends and the tip of each whisker. Global.
+var _whiskers: PackedVector3Array = []
+## What the whiskers feel: the wall that stops each of them, if there is one, and how much higher
+## than the water the ground is on which it ends. Behind them is what the head feels.
+var _walls: Array[Plane] = []
+var _meets_wall: PackedByteArray = []
+var _ground_m: PackedFloat32Array = []
+var _next_feel: int = 0
+## How far the head gives way to a wall or to the edge of the pool.
+var _gives_way: Vector3 = Vector3.ZERO
+var _ray: PhysicsRayQueryParameters3D
+## Whether the tip of each whisker was lifted from the water.
+var _is_lifted: PackedByteArray = []
+## Which way the whiskers point, around y.
 var _whiskers_yaw: float = 0.0
 var _sway_turns: float = 0.0
 var _swim_turns: float = 0.0
 ## How far it bends from side to side, in metres.
 var _bend_m: float = 0.0
+var _breath_turns: float = 0.0
 ## 0 is the back up, 1 the belly up.
 var _rolled: float = 0.0
+## 1 once the dead body lies on the ground.
+var _flatness: float = 0.0
+var _is_wounded: bool = false
+var _since_windup_s: float = INF
 var _since_blow_s: float = INF
 var _since_hit_s: float = INF
+## Where the body was in the last frame, in plan, its height and where it looked, around y.
 var _last_place: Vector3 = Vector3.INF
-## Where the rings are on the water, and how old. The next one to be used again.
-var _ring_places: PackedVector3Array = []
-var _ring_ages_s: PackedFloat32Array = []
+var _last_y: float = 0.0
+var _last_yaw: float = 0.0
+## How the body has moved the whiskers in this frame.
+var _carry: Transform3D = Transform3D.IDENTITY
+## Not after a time out of view, or when it was put somewhere: then all is in its place at once.
+var _was_seen: bool = false
+## What the whiskers lie on: the water, or the ground under the dead body.
+var _floor_y: float = 0.0
+var _tips_height: float = 0.0
+var _time_s: float = 0.0
+## Where the rings are, x and z, when they began, and how far they go.
+var _rings: PackedVector4Array = []
 var _next_ring: int = 0
 var _until_ring_s: float = 0.0
-var _tips_height: float = 0.0
+var _skin: ShaderMaterial = SKIN.duplicate() as ShaderMaterial
+var _ring: ShaderMaterial = RING.duplicate() as ShaderMaterial
 
 @onready var _feeler: Feeler = get_parent()
-@onready var _flesh: MultiMesh = ($Flesh as MultiMeshInstance3D).multimesh
-@onready var _whiskers: MultiMesh = ($Whiskers as MultiMeshInstance3D).multimesh
-@onready var _rings: MultiMesh = ($Rings as MultiMeshInstance3D).multimesh
 
 
 func _ready() -> void:
-	_joints.resize(JOINTS)
-	_ring_places.resize(RINGS)
-	_ring_ages_s.resize(RINGS)
-	_ring_ages_s.fill(INF)
-	_flesh.instance_count = JOINTS * 2 + WHISKERS + 1
-	_whiskers.instance_count = WHISKERS * PIECES
-	_rings.instance_count = RINGS
-	for index: int in JOINTS:
-		_flesh.set_instance_color(index, BACK_COLOR)
-		_flesh.set_instance_color(JOINTS + index, BELLY_COLOR)
-	for index: int in WHISKERS:
-		_flesh.set_instance_color(JOINTS * 2 + index, LIP_COLOR)
-	_flesh.set_instance_color(JOINTS * 2 + WHISKERS, MOUTH_COLOR)
-	for index: int in WHISKERS * PIECES:
-		_whiskers.set_instance_color(index, WHISKER_COLOR)
-	# Not all of them sway together.
+	_trail.resize(SPINE)
+	_spine.resize(SPINE)
+	_whiskers.resize(WHISKERS * 3)
+	_walls.resize(WHISKERS + HEAD_FEELS.size())
+	_meets_wall.resize(WHISKERS + HEAD_FEELS.size())
+	_ground_m.resize(WHISKERS + HEAD_FEELS.size())
+	_is_lifted.resize(WHISKERS)
+	_rings.resize(RINGS)
+	_ray = PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, Enemy.SOLID)
+	# Not all of them move together.
 	_sway_turns = absf(_feeler.global_position.x + _feeler.global_position.z)
+	_breath_turns = _sway_turns * 0.3
+	($Model/Animal as MeshInstance3D).material_override = _skin
+	($Model/Rings as MeshInstance3D).material_override = _ring
+	for part: Node in $Model.get_children():
+		# The shader puts the vertices into the world, so the engine cannot know where they are.
+		(part as MeshInstance3D).custom_aabb = AABB(Vector3(-2.5, -1.2, -2.5), Vector3(5.0, 3.4, 5.0))
+	_feeler.strike_began.connect(_on_strike_began)
 	_feeler.strike_fell.connect(_on_strike_fell)
 	(_feeler.get_node(^"Target") as Target).was_hit.connect(_on_was_hit)
 
 
 func _process(delta: float) -> void:
-	if delta <= 0.0 or not _is_near_view():
+	if delta <= 0.0:
 		return
-	var started: int = Time.get_ticks_usec()
-	# The points are global, so this node keeps to the place of the feeler but does not turn.
-	global_basis = Basis.IDENTITY
+	# They go on while nobody looks, or it would writhe from an old hit when it is seen again.
+	_since_windup_s += delta
 	_since_blow_s += delta
 	_since_hit_s += delta
+	if not _is_near_view():
+		_was_seen = false
+		return
+	var started: int = Time.get_ticks_usec()
+	_time_s += delta
 	var speed: float = _follow_head(delta)
-	_change_pose(delta, speed)
-	_draw_body()
-	_draw_whiskers()
-	_draw_rings(delta, speed)
+	var weight: float = _choose_pose(delta, speed)
+	_place_spine(delta)
+	_feel_ahead()
+	_place_whiskers(weight)
+	_was_seen = true
+	_make_rings(delta, speed)
+	_draw()
 	Enemy.add_used_usec(started)
 
 
 ## How far the highest tip of a whisker is above the water.
 func get_whiskers_height() -> float:
 	return _tips_height
+
+
+## Where the tips of the whiskers are, global, from the outermost on the left to the outermost on
+## the right.
+func get_tips() -> PackedVector3Array:
+	var tips: PackedVector3Array = []
+	for index: int in WHISKERS:
+		tips.append(_whiskers[index * 3 + 2])
+	return tips
 
 
 func _is_near_view() -> bool:
@@ -154,131 +239,260 @@ func _is_near_view() -> bool:
 	return distance < 3.0 or (distance < SEEN_FROM_M and way.dot(-camera.global_basis.z) > -3.0)
 
 
+# The body
+
+
 ## Pulls the body after the head. Returns how fast it moves.
 func _follow_head(delta: float) -> float:
 	var place: Vector3 = _feeler.global_position * Vector3(1.0, 0.0, 1.0)
 	var ahead: Vector3 = -_feeler.global_basis.z
 	var moved_m: float = place.distance_to(_last_place)
-	_joints[0] = place + ahead * HEAD_AHEAD_M
+	_trail[1] = place + ahead * HEAD_AHEAD_M
 	if moved_m > 2.0:
 		# It was put here, or it was not seen for a while.
-		for index: int in range(1, JOINTS):
-			_joints[index] = _joints[0] - ahead * JOINT_M * index
+		for index: int in range(2, SPINE):
+			_trail[index] = _trail[1] - ahead * SPINE_STEP_M * (index - 1)
 		moved_m = 0.0
+		_was_seen = false
+	_carry_whiskers(place)
 	_last_place = place
-	for index: int in range(1, JOINTS):
-		var back: Vector3 = _joints[index] - _joints[index - 1]
-		_joints[index] = _joints[index - 1] + back.normalized() * JOINT_M
+	_last_y = global_position.y
+	_last_yaw = _feeler.global_rotation.y
+	for index: int in range(2, SPINE):
+		var before: Vector3 = _trail[index - 1]
+		_trail[index] = before + (_trail[index] - before).normalized() * SPINE_STEP_M
 	return moved_m / delta
 
 
-func _change_pose(delta: float, speed: float) -> void:
-	var goal: Pose = _idle
-	var rate: float = 3.0
+func _carry_whiskers(place: Vector3) -> void:
+	_carry = Transform3D.IDENTITY
+	if not _was_seen or _feeler.is_dead():
+		# The slack ones of the dead stay behind.
+		return
+	var turned: float = 0.0
+	if _goal != _alert:
+		# Those that point to a noise do so however the body turns.
+		turned = angle_difference(_last_yaw, _feeler.global_rotation.y) * CARRIED
+		_whiskers_yaw += turned
+	var way: Vector3 = place - _last_place + Vector3.UP * (global_position.y - _last_y)
+	_carry.basis = Basis(Vector3.UP, turned)
+	_carry.origin = _last_place - _carry.basis * _last_place + way * CARRIED
+
+
+func _place_spine(delta: float) -> void:
+	var ahead: Vector3 = -_feeler.global_basis.z
+	# Flat on the ground, its axis lies lower.
+	var axis_y: float = global_position.y - Feeler.HANGS_M * 0.35 * _flatness
+	for index: int in range(1, SPINE):
+		_spine[index] = _trail[index]
+		_spine[index].y = axis_y + SPINE_HEIGHTS_M[index] * (1.0 - _flatness)
+	# The neck rises with the head.
+	_spine[1] += Vector3(-ahead.x * _head.y, _head.x, -ahead.z * _head.y)
+	_spine[2].y += _head.x * NECK_SHARE
+	_spine[3].y += _head.x * BACK_SHARE
+	_spine[0] = _spine[1] + (ahead + Vector3.UP * _head.z).normalized() * SPINE_STEP_M
+	var away: Vector3 = Vector3.ZERO
+	for feel: int in range(WHISKERS, WHISKERS + HEAD_FEELS.size()):
+		if _meets_wall[feel] != 0:
+			away = _keep_from(_walls[feel], _spine[0] + away, HEAD_CLEARANCE_M) - _spine[0]
+		elif _ground_m[feel] > 0.0:
+			var lowest: float = _floor_y + _ground_m[feel] + HEAD_CLEARANCE_M
+			away.y = maxf(lowest - minf(_spine[0].y, _spine[1].y), away.y)
+	_gives_way = _gives_way.lerp(away, 1.0 - exp(-8.0 * delta))
+	_spine[0] += _gives_way
+	_spine[1] += _gives_way
+	_spine[2] += _gives_way * NECK_SHARE
+
+
+# The whiskers
+
+
+## Turns the head toward the pose of this moment. Returns how much of the way to their places the
+## whiskers go in this frame.
+func _choose_pose(delta: float, speed: float) -> float:
 	var yaw: float = _feeler.global_rotation.y
-	match _feeler.get_state():
-		Enemy.State.SEARCH:
-			goal = _searching
-			var way: Vector3 = _feeler.get_last_known() - _feeler.global_position
-			if Vector2(way.x, way.z).length() > 0.3:
-				yaw = atan2(-way.x, -way.z)
-		Enemy.State.ATTACK:
-			goal = _attacking
-			rate = 6.0
-		Enemy.State.RETREAT:
-			goal = _fleeing
-			rate = 5.0
-	if _feeler.get_strike() == Enemy.Strike.WINDUP:
-		goal = _winding_up
-		rate = 7.0
-	elif _since_blow_s < 0.35:
-		goal = _striking
-		rate = 30.0
-	elif _feeler.get_strike() == Enemy.Strike.RECOVER:
-		goal = _spent
-	var bend: float = 0.03 + 0.05 * minf(speed, 2.5)
+	var bend: float = 0.02 + 0.045 * minf(speed, 2.5)
+	var breaths_hz: float = 0.24
+	var lash: float = -1.0
+	_floor_y = WaterSystem.get_height()
+	_goal = _calm
 	if _feeler.is_dead():
-		goal = _dead
-		rate = 2.0
+		_goal = _dead
 		bend = 0.0
-		_rolled = move_toward(_rolled, 1.0, delta / 1.6)
-	if _since_hit_s < 0.9:
-		# It writhes.
-		bend = 0.16
-		speed = 3.0
-	_pose.approach(goal, 1.0 - exp(-rate * delta))
+		breaths_hz = 0.0
+		_rolled = move_toward(_rolled, 1.0, delta / DIES_S)
+		if not _feeler.is_physics_processing() or _floor_y < global_position.y - 0.05:
+			_floor_y = global_position.y - Feeler.HANGS_M
+			_flatness = move_toward(_flatness, 1.0, delta / DIES_S)
+		elif not _is_at_surface():
+			_floor_y = global_position.y
+			_goal = _sinking
+	elif not _is_at_surface():
+		_floor_y = global_position.y
+		_goal = _drifting
+	else:
+		match _feeler.get_state():
+			Enemy.State.SEARCH:
+				_goal = _alert
+				breaths_hz = 0.5
+				var way: Vector3 = _feeler.get_last_known() - _feeler.global_position
+				if Vector2(way.x, way.z).length() > 0.3:
+					yaw = atan2(-way.x, -way.z)
+			Enemy.State.ATTACK:
+				_goal = _hunting
+				breaths_hz = 1.0
+			Enemy.State.RETREAT:
+				_goal = _fleeing
+				breaths_hz = 0.9
+		if _feeler.get_strike() == Enemy.Strike.WINDUP:
+			_goal = _winding_up
+			var left_s: float = BALANCE.enemy_windup_s - _since_windup_s + delta
+			if left_s <= LASH_S:
+				# So that they arrive when the blow falls.
+				_goal = _striking
+				lash = clampf(delta / maxf(left_s, 0.001), 0.0, 1.0)
+		elif _since_blow_s < LIES_S:
+			_goal = _striking
+		elif _feeler.get_strike() == Enemy.Strike.RECOVER:
+			_goal = _spent
+	if _since_hit_s < HURTS_S:
+		bend = 0.13
+		speed = 3.5
+		if not _feeler.is_dead():
+			_goal = _writhing
+	var weight: float = lash if lash >= 0.0 else 1.0 - exp(-_goal.rate * delta)
+	if not _was_seen:
+		weight = 1.0
+	_head = _head.lerp(_goal.head, weight)
 	_bend_m = lerpf(_bend_m, bend, 1.0 - exp(-6.0 * delta))
-	_whiskers_yaw = lerp_angle(_whiskers_yaw, yaw, 1.0 - exp(-rate * delta))
-	_sway_turns = fposmod(_sway_turns + _pose.sway_hz * delta, 1000.0)
+	_whiskers_yaw = lerp_angle(_whiskers_yaw, yaw, weight)
+	_sway_turns = fposmod(_sway_turns + _goal.way.z * delta, 1000.0)
 	_swim_turns = fposmod(_swim_turns + (0.12 + 0.55 * speed) * delta, 1.0)
+	_breath_turns = fposmod(_breath_turns + breaths_hz * delta, 1.0)
+	return weight
 
 
-## Where a point of the body is, seen from this node.
-func _place_joint(index: int) -> Vector3:
-	var place: Vector3 = _joints[index] - _last_place
-	if index > 0:
-		var aside: Vector3 = (_joints[index] - _joints[index - 1]).cross(Vector3.UP).normalized()
-		place += aside * sin((_swim_turns - index * 0.13) * TAU) * _bend_m * index / JOINTS
-	# The neck rises with the head, and the tail hangs lower than the back.
-	place.y = _pose.lift * maxf(1.0 - index * 0.36, 0.0) - 0.012 * index
-	return place
-
-
-func _draw_body() -> void:
-	var belly_up: float = _rolled * 2.0 - 1.0
-	var before: Vector3 = _place_joint(0)
-	for index: int in JOINTS:
-		var place: Vector3 = before
-		var next: Vector3 = _place_joint(index + 1) if index + 1 < JOINTS else place * 2.0 - _place_joint(index - 1)
-		var turn: Basis = _look(place - next)
-		var radius: float = RADII_M[index]
-		# Where the neck rises its points lie farther apart, and it stretches.
-		var form: Vector3 = Vector3(radius, radius, place.distance_to(next) * 0.95)
-		_flesh.set_instance_transform(index, Transform3D(turn.scaled_local(form), place))
-		var below: Vector3 = place + turn.y * belly_up * radius * 0.28
-		_flesh.set_instance_transform(
-			JOINTS + index, Transform3D(turn.scaled_local(form * 0.86), below)
-		)
-		before = next
-
-
-func _draw_whiskers() -> void:
-	var head: Vector3 = _place_joint(0)
-	var neck: Vector3 = head - _place_joint(1)
-	# The face looks ahead even if the neck stands upright.
-	var face: Basis = _look(neck.normalized() + Vector3(-sin(_whiskers_yaw), 0.0, -cos(_whiskers_yaw)))
-	var mouth: Vector3 = head - face.z * JOINT_M * 0.8
-	_flesh.set_instance_transform(
-		JOINTS * 2 + WHISKERS,
-		Transform3D(face.scaled_local(Vector3(0.075, 0.075, 0.06)), mouth)
-	)
-	var surface: float = WaterSystem.get_height() - global_position.y
-	var is_at_surface: bool = _is_at_surface()
+## Every tip has its place at some distance from the middle of the body, and the whisker goes there
+## over two bends. All three places are taken softly, so the whiskers lag behind a turn.
+func _place_whiskers(weight: float) -> void:
+	var middle: Vector3 = _last_place + Vector3.UP * (_floor_y + LIES_HIGH_M)
+	var ahead: Vector3 = -_feeler.global_basis.z
+	var aside: Vector3 = _feeler.global_basis.x
+	var neck: Vector3 = _spine[1]
+	var reach_m: float = BALANCE.feeler_reach_m
+	var form: Vector4 = _goal.form
+	var fan: float = deg_to_rad(_goal.way.x)
+	var sway: float = deg_to_rad(_goal.way.y)
+	var slack: float = _goal.way.w
+	var is_calm: bool = _goal == _calm
+	# Those that float in the water end below its surface.
+	var highest_y: float = WaterSystem.get_height() - 0.03 if _is_afloat() else INF
+	# In a blow all of them arrive together.
+	var is_exact: bool = weight >= 1.0 or _goal == _striking
 	var highest: float = -INF
 	for index: int in WHISKERS:
-		# From the outermost on the left to the outermost on the right.
-		var side: float = (index - (WHISKERS - 1) * 0.5) / ((WHISKERS - 1) * 0.5)
-		var around: float = side * 1.9
-		var from: Vector3 = mouth + (face.x * sin(around) + face.y * cos(around)) * 0.09
-		_flesh.set_instance_transform(
-			JOINTS * 2 + index, Transform3D(face.scaled_local(Vector3(0.045, 0.045, 0.07)), from)
-		)
-		var sway: float = sin((_sway_turns + index * 0.37) * TAU) * _pose.sway
-		var yaw: float = _whiskers_yaw - deg_to_rad(side * _pose.fan + sway)
-		var pitch: float = _pose.pitch - absf(side) * 14.0 + cos((_sway_turns * 0.8 + index * 0.61) * TAU) * _pose.sway
-		for piece: int in PIECES:
-			var up: float = deg_to_rad(pitch + _pose.curl * piece)
-			var to: Vector3 = from + Vector3(
-				-sin(yaw) * cos(up), sin(up), -cos(yaw) * cos(up)
-			) * _pose.piece
-			# The end of a whisker lies on the water and does not dip into it.
-			if is_at_surface:
-				to.y = maxf(to.y, surface + 0.01)
-			var thickness: float = WHISKER_RADIUS_M * (1.0 - 0.12 * piece)
-			_whiskers.set_instance_transform(index * PIECES + piece, _stretch(from, to, thickness))
-			from = to
-		highest = maxf(highest, from.y)
-	_tips_height = highest - surface
+		var turns: float = (_sway_turns + index * 0.37) * TAU
+		var side: float = SIDES[index]
+		var yaw: float = _whiskers_yaw - side * fan - sin(turns) * sway
+		var way: Vector3 = Vector3(-sin(yaw), 0.0, -cos(yaw))
+		var tip: Vector3 = middle + way * (reach_m * form.w)
+		var root: Vector3 = neck + aside * ROOTS_ASIDE_M[index] + ahead * ROOTS_AHEAD_M[index]
+		root.y = middle.y
+		var bow: Vector3 = Vector3(-way.z, 0.0, way.x) * (slack if index % 2 == 0 else -slack)
+		var first: Vector3 = root.lerp(tip, 0.34) + bow
+		var second: Vector3 = root.lerp(tip, 0.7) - bow * 0.7
+		var limp: float = 0.12 if _is_wounded and index in LIMP else 1.0
+		first.y += form.x * limp
+		second.y += form.y * limp
+		tip.y += form.z * limp
+		if _ground_m[index] > 0.0:
+			# Over the edge of the pool, and with a little room for its winding.
+			tip.y += _ground_m[index]
+			first.y = maxf(first.y, middle.y + _ground_m[index] + 0.03)
+			second.y = maxf(second.y, middle.y + _ground_m[index] + 0.02)
+		if is_calm:
+			# It feels about: lifts the tip and lays it down in another place.
+			var lift: float = cos(turns)
+			tip.y += maxf(lift, 0.0) * 0.1
+			second.y += maxf(lift, 0.0) * 0.07
+			if lift > 0.0:
+				_is_lifted[index] = 1
+			elif _is_lifted[index] != 0:
+				_is_lifted[index] = 0
+				_add_ring_at_tip(index, TOUCH_RING_M)
+		if tip.y > highest_y:
+			tip.y = highest_y
+			second.y = minf(second.y, highest_y)
+			first.y = minf(first.y, highest_y)
+		if _meets_wall[index] != 0:
+			var wall: Plane = _walls[index]
+			first = _keep_from(wall, first, FROM_WALL_M)
+			second = _keep_from(wall, second, FROM_WALL_M)
+			tip = _keep_from(wall, tip, FROM_WALL_M)
+		var at: int = index * 3
+		var own: float = weight if is_exact else weight * QUICKNESS[index]
+		_whiskers[at] = (_carry * _whiskers[at]).lerp(first, own)
+		_whiskers[at + 1] = (_carry * _whiskers[at + 1]).lerp(second, own)
+		tip = (_carry * _whiskers[at + 2]).lerp(tip, own)
+		# The tips that lag behind must not lie about its reach either.
+		var out: Vector2 = Vector2(tip.x - middle.x, tip.z - middle.z)
+		if out.length_squared() > reach_m * reach_m:
+			out = out.limit_length(reach_m)
+			tip.x = middle.x + out.x
+			tip.z = middle.z + out.y
+		_whiskers[at + 2] = tip
+		highest = maxf(highest, tip.y)
+	_tips_height = highest - _floor_y
+
+
+## Looks for walls and ground where one of the whiskers goes or before the head, in another place
+## in every frame. A whisker lies along a wall and over the edge of its pool.
+func _feel_ahead() -> void:
+	_next_feel = (_next_feel + 1) % _walls.size()
+	# Under water it feels only for walls, because higher up there may be the ceiling.
+	var above_m: float = LIES_HIGH_M if _is_afloat() else FEELS_FROM_M
+	var from: Vector3 = Vector3(_spine[1].x, _floor_y + above_m, _spine[1].z)
+	var to: Vector3 = Vector3(_last_place.x, _floor_y + LIES_HIGH_M, _last_place.z)
+	_ground_m[_next_feel] = 0.0
+	if _next_feel >= WHISKERS:
+		var aside: float = deg_to_rad(HEAD_FEELS[_next_feel - WHISKERS])
+		from = Vector3(_last_place.x, from.y, _last_place.z)
+		to -= _feeler.global_basis.z.rotated(Vector3.UP, aside) * FEELS_AHEAD_M + Vector3.UP * HEAD_CLEARANCE_M
+	else:
+		# While it winds up, it matters where the blow will fall.
+		var pose: Pose = _striking if _goal == _winding_up else _goal
+		var yaw: float = _whiskers_yaw - SIDES[_next_feel] * deg_to_rad(pose.way.x)
+		to += Vector3(-sin(yaw), 0.0, -cos(yaw)) * (BALANCE.feeler_reach_m * pose.form.w)
+	_ray.from = from
+	_ray.to = to
+	_meets_wall[_next_feel] = 0
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(_ray)
+	if hit.is_empty():
+		return
+	if (hit["normal"] as Vector3).y < 0.5 and (hit["position"] as Vector3).y < _floor_y + EDGE_M:
+		# The foot of a wall or an edge: what is there a little higher?
+		_ray.from.y = _floor_y + EDGE_M
+		_ray.to.y = _floor_y + EDGE_M
+		hit = get_world_3d().direct_space_state.intersect_ray(_ray)
+		if hit.is_empty():
+			_ground_m[_next_feel] = EDGE_M
+			return
+	var normal: Vector3 = hit["normal"]
+	var place: Vector3 = hit["position"]
+	if normal.y < 0.5:
+		_meets_wall[_next_feel] = 1
+		_walls[_next_feel] = Plane(normal, place)
+	else:
+		_ground_m[_next_feel] = maxf(place.y - _floor_y, 0.0)
+
+
+func _keep_from(wall: Plane, place: Vector3, distance_m: float) -> Vector3:
+	return place + wall.normal * maxf(distance_m - wall.distance_to(place), 0.0)
+
+
+## Whether nothing lies under the whiskers and the water carries them.
+func _is_afloat() -> bool:
+	return _goal == _drifting or _goal == _sinking
 
 
 ## Not while it dives, and not once it lies on the ground.
@@ -286,47 +500,55 @@ func _is_at_surface() -> bool:
 	return global_position.y > WaterSystem.get_height() - Feeler.HANGS_M - 0.1
 
 
+# Rings on the water
+
+
 ## Rings run from the head over the water, more often when it moves.
-func _draw_rings(delta: float, speed: float) -> void:
-	_until_ring_s -= delta * (0.35 + speed)
+func _make_rings(delta: float, speed: float) -> void:
+	_until_ring_s -= delta * (0.3 + speed)
 	if _until_ring_s <= 0.0 and _is_at_surface() and not _feeler.is_dead():
 		_until_ring_s = 0.9
-		_ring_places[_next_ring] = _joints[0]
-		_ring_ages_s[_next_ring] = 0.0
-		_next_ring = (_next_ring + 1) % RINGS
-	for index: int in RINGS:
-		_ring_ages_s[index] += delta
-		var share: float = minf(_ring_ages_s[index] / RING_S, 1.0)
-		var place: Vector3 = _ring_places[index] - _last_place
-		place.y = WaterSystem.get_height() - global_position.y + 0.012
-		var radius: float = 0.0 if share >= 1.0 else 0.15 + sqrt(share) * RING_RADIUS_M
-		_rings.set_instance_transform(
-			index, Transform3D(Basis.from_scale(Vector3(radius, 1.0, radius)), place)
-		)
-		_rings.set_instance_color(index, Color(1.0, 1.0, 1.0, sin(share * PI) * 0.2))
+		_add_ring(_spine[1], HEAD_RING_M)
 
 
-## Looks along the direction with -z, and keeps its y as upright as it can.
-func _look(direction: Vector3) -> Basis:
-	var ahead: Vector3 = direction.normalized()
-	if ahead.is_zero_approx():
-		return Basis.IDENTITY
-	return Basis.looking_at(ahead, Vector3.FORWARD if absf(ahead.y) > 0.99 else Vector3.UP)
+func _add_ring_at_tip(index: int, goes_m: float) -> void:
+	# On the edge of the pool and at a wall there is no water under it.
+	if _ground_m[index] < 0.01 and _meets_wall[index] == 0 and _is_at_surface():
+		_add_ring(_whiskers[index * 3 + 2], goes_m)
 
 
-## A cylinder of the height 1 between two places.
-func _stretch(from: Vector3, to: Vector3, thickness: float) -> Transform3D:
-	var along: Vector3 = to - from
-	var across: Vector3 = along.cross(Vector3.RIGHT if absf(along.x) < absf(along.z) else Vector3.BACK).normalized()
-	return Transform3D(
-		Basis(across * thickness, along, across.cross(along).normalized() * thickness),
-		(from + to) * 0.5
-	)
+func _add_ring(place: Vector3, goes_m: float) -> void:
+	_rings[_next_ring] = Vector4(place.x, place.z, _time_s, goes_m)
+	_next_ring = (_next_ring + 1) % RINGS
+	_ring.set_shader_parameter(&"rings", _rings)
+
+
+# To the shaders, and from the feeler
+
+
+func _draw() -> void:
+	var hurt: float = maxf(1.0 - _since_hit_s / HURTS_S, 0.0)
+	if _is_wounded:
+		hurt = lerpf(BRUISED, 1.0, hurt)
+	_skin.set_shader_parameter(&"spine", _spine)
+	_skin.set_shader_parameter(&"whiskers", _whiskers)
+	_skin.set_shader_parameter(&"condition", Vector4(_head.w, _rolled, hurt, _flatness))
+	_skin.set_shader_parameter(&"motion", Vector4(_swim_turns, _bend_m, _breath_turns, _time_s))
+	_skin.set_shader_parameter(&"whiskers_lie_at", -1000.0 if _is_afloat() else _floor_y)
+	_ring.set_shader_parameter(&"now", _time_s)
+	_ring.set_shader_parameter(&"water_height", WaterSystem.get_height())
+
+
+func _on_strike_began() -> void:
+	_since_windup_s = 0.0
 
 
 func _on_strike_fell(_has_struck: bool) -> void:
 	_since_blow_s = 0.0
+	for index: int in WHISKERS:
+		_add_ring_at_tip(index, BLOW_RING_M)
 
 
 func _on_was_hit(_from: Vector3) -> void:
 	_since_hit_s = 0.0
+	_is_wounded = true

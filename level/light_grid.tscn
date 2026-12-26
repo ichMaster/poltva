@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://level/light_grid.gd" id="1"]
+[ext_resource type="PackedScene" path="res://level/station_lamp.tscn" id="2"]
 
 [node name="LightGrid" type="Node3D" groups=["light_grid"]]
 script = ExtResource("1")
+lamp_scene = ExtResource("2")

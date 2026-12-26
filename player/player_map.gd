@@ -5,7 +5,8 @@ extends Node
 ## swim and to climb, so then it is folded as well.
 ##
 ## The map shows the water state in which it was bought and does not follow the water. It is
-## drawn once, into a texture, whenever she gets a new one.
+## drawn once, into a texture, whenever she gets a new one. Her hands on its edges are a picture as well,
+## from tools/blender/player_map_hands.py: a model would be behind the paper, also with its thumb.
 
 ## The map takes this share of the height of the screen, or less if it is too narrow.
 @export_range(0.0, 1.0) var share_of_height: float = 0.66
@@ -23,6 +24,15 @@ extends Node
 ## The colour of the paper in the light of the lamps.
 @export var light_color: Color = Color(1.0, 0.95, 0.84)
 
+## Where the edge of the paper meets each hand, in the pixels of the sheet. No thumb lies on the drawing there.
+@export var left_hand_at: Vector2 = Vector2(9.0, 512.0)
+@export var right_hand_at: Vector2 = Vector2(1171.0, 624.0)
+## The same place in the picture of the hand, as a share of its size, and the size on this sheet.
+@export var hand_edge: Vector2 = Vector2(0.4130, 0.3478)
+@export var hand_size: float = 660.0
+## The hands are not as bright as the paper.
+@export_range(0.0, 1.0) var hand_brightness: float = 0.86
+
 var _is_unfolded: bool = false
 ## From 0, below the edge of the screen, to 1.
 var _shown: float = 0.0
@@ -34,9 +44,13 @@ var _until_light_check_s: float = 0.0
 @onready var _purse: PlayerPurse = _player.get_node("Purse")
 @onready var _weapons: PlayerWeapons = _player.get_node("Camera/Weapons")
 @onready var _lamp: PlayerLamp = _player.get_node("Camera/Lamp")
+@onready var _sound: AudioStreamPlayer = $Sound
 @onready var _paper: SubViewport = $Paper
+@onready var _ground: ColorRect = $Paper/Ground
 @onready var _sheet: MapSheet = $Paper/Sheet
 @onready var _picture: TextureRect = $Screen/Picture
+@onready var _left_hand: TextureRect = $Screen/Picture/LeftHand
+@onready var _right_hand: TextureRect = $Screen/Picture/RightHand
 
 
 func _ready() -> void:
@@ -46,6 +60,7 @@ func _ready() -> void:
 	set_physics_process(false)
 	_player.weapon_drawn.connect(_on_weapon_drawn)
 	_purse.map_changed.connect(_on_map_changed)
+	Sounds.load_early([&"map_unfold", &"map_fold"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,6 +102,7 @@ func unfold() -> void:
 		return
 	_weapons.put_away()
 	_is_unfolded = true
+	Sounds.play(_sound, &"map_unfold")
 	_until_light_check_s = light_check_s
 	_wanted_brightness = _find_brightness()
 	if not _picture.visible:
@@ -98,6 +114,8 @@ func unfold() -> void:
 
 
 func fold() -> void:
+	if _is_unfolded:
+		Sounds.play(_sound, &"map_fold")
 	_is_unfolded = false
 	set_physics_process(false)
 
@@ -117,6 +135,14 @@ func _show() -> void:
 	_picture.position.x = (screen.x - _picture.size.x) * 0.5
 	_picture.position.y = screen.y - _picture.size.y * smoothstep(0.0, 1.0, _shown)
 	_picture.self_modulate = Color(light_color * _brightness, 1.0)
+	_put_hand(_left_hand, left_hand_at, Vector2(1.0 - hand_edge.x, hand_edge.y), enlarged)
+	_put_hand(_right_hand, right_hand_at, hand_edge, enlarged)
+
+
+func _put_hand(hand: TextureRect, at: Vector2, edge: Vector2, enlarged: float) -> void:
+	hand.size = Vector2.ONE * hand_size * enlarged
+	hand.position = (at - edge * hand_size) * enlarged
+	hand.self_modulate = Color(light_color * _brightness * hand_brightness, 1.0)
 
 
 func _find_brightness() -> float:
@@ -132,4 +158,5 @@ func _on_weapon_drawn(is_drawn: bool) -> void:
 
 func _on_map_changed() -> void:
 	_sheet.show_state(_purse.get_map_state())
+	(_ground.material as ShaderMaterial).set_shader_parameter(&"number", float(_purse.get_map_state()))
 	_paper.render_target_update_mode = SubViewport.UPDATE_ONCE

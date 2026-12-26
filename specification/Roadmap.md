@@ -17,7 +17,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
-| 5. Atmosphere | Not started | – | – | – |
+| 5. Atmosphere | Awaiting validation | Dec 25, 2026, 22:13 | Dec 26, 2026, 08:12 | 9 h 59 min |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
@@ -28,7 +28,7 @@ A phase moves through four statuses: Not started, In progress, Awaiting validati
 The owner closed Phases 1 to 4 on Dec 25, 2026 and decided to skip the checks that were still open. All their Test and Agent criteria had passed. Not checked are:
 
 - **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 asks the same questions (5.8).
-- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 begins with this measurement.
+- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and at its end all limits were kept in every zone ([numbers](../phases/phase-5/evidence/measurements.md)).
 
 ## How a phase is described
 
@@ -49,6 +49,8 @@ The criteria restate numbers from [Design.md](Design.md) and [Architecture.md](A
 **How frame time is measured.** A release build at 1920 × 1080 with vertical sync on, as in the game, for 60 seconds after a 5-second warm-up. "Holds 60 fps" means two things: at each of the five viewpoints at most 1 % of the pictures stay on the screen longer than 1/60 s, and the graphics keep their limit. The times of the pictures come from macOS, and a picture counts as late above 17 ms, which leaves room for rounding. The target is a MacBook M1. The development machine is an M1 Pro, whose GPU is roughly twice as fast, so on it graphics must stay within 4.5 ms instead of 9 ms. CPU limits stay the same. A result from the M1 Pro is always reported as such. It is enough to pass the gate of Phase 0; the measurement on an M1 is required in Phase 5.
 
 The GPU time comes from a second run of the same length that presents nothing, because in a window macOS lowers the clock of a GPU that is partly idle and the same work then takes longer. The limit applies to the time from the start of a frame's first Metal command buffer to the end of its last, averaged over all frames of a viewpoint and then over the five viewpoints with equal weight. Frames overlap on the GPU in this run, so this time is slightly higher than the cost of a frame drawn alone. `tools/measure.sh` does both runs and compares every line with its limit. The screen must be unlocked, or macOS shows no pictures and the run does not count.
+
+For criterion 5.4 `tools/measure.sh --zones` does the same two runs through viewpoints in all zones, each for 10 seconds, with the water of that part of the story. The limits of the late pictures and of the graphics apply to each zone in each state. A time of the graphics above the limit counts as not measured if the GPU had pauses, or if other programs used more than a quarter of it while it worked for the game no longer than the limit. `tools/measure.sh --walk` adds a run through all zones, in which at most 1 % of the pictures of a zone may be late.
 
 Vertical sync stays on because without it an app on macOS draws faster than the screen takes its pictures and waits for a free buffer, so even an empty picture has long frames. Decision D23 of [Phase 0](../phases/phase-0/decisions.md) shows the measurements behind this rule.
 
@@ -264,7 +266,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 
 **Not in this phase.** New mechanics, zones, characters or story events.
 
-**Settle before starting.** Who records the final voices; whether there is music; access to a MacBook M1 for the final measurement.
+**Settled before the start.** The voices and the music are made with ElevenLabs, music plays on the whole level, and 60 fps are checked on the M1 Pro with its stricter limit for graphics: see the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
 **Acceptance criteria.**
 
@@ -297,7 +299,7 @@ The level is done when every condition is met. The criteria that prove each one 
 | --- | --- | --- |
 | Phase 0 misses 60 fps or the mood | The engine choice is reviewed | Run the probe before building content |
 | No MacBook M1 is at hand, only an M1 Pro | The target speed stays unproven until late | Use the stricter graphics limit on the M1 Pro and measure on an M1 as early as possible |
-| The first start of a build takes 7.3 to 10.0 s on the M1 Pro, and the limit is 10 s on an M1 | An M1 probably misses the loading limit of Architecture.md | Shorten loading before Phase 5, starting with the compiling of shaders |
+| At the first start of a build the level comes 10 to 12 s after "New game" on the M1 Pro, and the limit is 10 s on an M1 | An M1 misses the loading limit of Architecture.md once after each new build. Every later start takes 2 to 3 s | The loading picture moves meanwhile. A Mac with Xcode could finish the shaders while it builds the app |
 | Recording five character voices and four resident voices takes longer than planned | Final voice-over arrives late | Draft voice-over in Phase 3 and the text-only fallback in VoicePlayer |
 | Level geometry changes often | Three navigation meshes must be rebaked each time, and exits can break | Rebake as part of the build and run the exits test on every change |
 | Distribution outside one's own Mac | Notarization needs an Apple Developer account | Local signing until the game is distributed |

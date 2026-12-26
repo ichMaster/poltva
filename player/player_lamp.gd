@@ -73,12 +73,14 @@ var _zone_lamps: Array[OmniLight3D] = []
 
 @onready var _player: Player = owner as Player
 @onready var _light: SpotLight3D = $Light
+@onready var _view: PlayerLampView = $View
 @onready var _click: AudioStreamPlayer = $Click
 @onready var _crank: AudioStreamPlayer = $Crank
 @onready var _hint: Label = $Hints/Hint
 
 
 func _ready() -> void:
+	_view.follow(_player, self)
 	_noise.seed = 7
 	_noise.frequency = 1.0
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -134,6 +136,17 @@ func is_cranking() -> bool:
 	return _is_cranking
 
 
+## How strongly it shines, from 0 to about 1.
+func get_brightness() -> float:
+	return _brightness if is_lit() else 0.0
+
+
+## Whether she holds the lamp in her left hand. Otherwise it is away, or it hangs on her belt while she
+## needs both hands: that changes nothing in its light.
+func is_in_hand() -> bool:
+	return _view.is_held()
+
+
 func _on_saving(save: SaveGame) -> void:
 	save.lamp_charge_s = _charge_s
 
@@ -149,6 +162,7 @@ func _on_loaded(save: SaveGame) -> void:
 func _on_level_ended(_choice: StringName) -> void:
 	_is_on = false
 	_is_cranking = false
+	_view.visible = false
 	_player.get_target_body().lamp_is_on = false
 	# This node does not run any more, but the light must not go out before the eyes of the player.
 	var end: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)

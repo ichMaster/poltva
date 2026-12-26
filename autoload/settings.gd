@@ -25,14 +25,15 @@ const RANGES: Dictionary[StringName, Array] = {
 	&"volume_master": [0.0, 1.0, 0.05],
 	&"volume_voice": [0.0, 1.0, 0.05],
 	&"volume_effects": [0.0, 1.0, 0.05],
+	&"volume_music": [0.0, 1.0, 0.05],
 	&"brightness": [0.7, 1.5, 0.05],
 }
 
 ## Everything the file holds besides the keys. Each is a variable below.
 const VALUES: Array[StringName] = [
 	&"mouse_sensitivity", &"invert_y", &"run_press", &"crouch_press", &"volume_master",
-	&"volume_voice", &"volume_effects", &"subtitles_on", &"text_scale", &"fullscreen",
-	&"brightness", &"head_bob",
+	&"volume_voice", &"volume_effects", &"volume_music", &"subtitles_on", &"captions_on",
+	&"text_scale", &"fullscreen", &"brightness", &"head_bob",
 ]
 const VALUES_SECTION: String = "values"
 ## Here an action has "key" and the code of the place on the keyboard, so that it works with a
@@ -47,7 +48,7 @@ const HARMLESS_LINE: String = "^(\\[[a-z]+\\]|[a-z0-9_]+=(true|false|-?\\d{1,9}(
 ## Which volume each bus follows. The other buses lie below these.
 const BUSES: Dictionary[StringName, StringName] = {
 	&"Master": &"volume_master", &"World": &"volume_effects", &"Own": &"volume_effects",
-	&"Voice": &"volume_voice",
+	&"Voice": &"volume_voice", &"Music": &"volume_music",
 }
 
 ## The keys of a keyboard: the first and the last code of each group.
@@ -90,7 +91,10 @@ var crouch_press: Press = Press.TOGGLE
 var volume_master: float = 1.0
 var volume_voice: float = 1.0
 var volume_effects: float = 1.0
+var volume_music: float = 1.0
 var subtitles_on: bool = true
+## Texts for important sounds: the bell, rising water, a feeler nearby.
+var captions_on: bool = false
 ## One of TEXT_SCALES.
 var text_scale: float = 1.0
 var fullscreen: bool = false

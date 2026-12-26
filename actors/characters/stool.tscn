@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/wood.tres" id="wood"]
+
+[sub_resource type="BoxMesh" id="board"]
+material = ExtResource("wood")
+size = Vector3(0.115, 0.034, 0.34)
+
+[sub_resource type="BoxMesh" id="batten"]
+material = ExtResource("wood")
+size = Vector3(0.33, 0.05, 0.03)
+
+[sub_resource type="BoxMesh" id="leg"]
+material = ExtResource("wood")
+size = Vector3(0.042, 0.39, 0.042)
+
+[sub_resource type="BoxMesh" id="rail"]
+material = ExtResource("wood")
+size = Vector3(0.024, 0.036, 0.29)
+
+[node name="Stool" type="Node3D"]
+
+[node name="SeatLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.119, 0.402, 0)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("board")
+
+[node name="SeatMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99998, 0, 0.00698, 0, 1, 0, -0.00698, 0, 0.99998, 0, 0.403, 0)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("board")
+
+[node name="SeatRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99996, 0, -0.00873, 0, 1, 0, 0.00873, 0, 0.99996, 0.119, 0.4015, 0)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("board")
+
+[node name="BattenFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.125)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("batten")
+
+[node name="BattenBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.125)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("batten")
+
+[node name="LegFrontLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, 0.06976, 0, -0.06959, 0.99513, -0.06976, -0.00487, 0.06959, 0.99756, -0.142, 0.192, -0.135)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("leg")
+
+[node name="LegFrontRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, -0.06976, 0, 0.06959, 0.99513, -0.06976, 0.00487, 0.06959, 0.99756, 0.142, 0.192, -0.135)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("leg")
+
+[node name="LegBackLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, 0.06976, 0, -0.06959, 0.99513, 0.06976, 0.00487, -0.06959, 0.99756, -0.142, 0.192, 0.135)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("leg")
+
+[node name="LegBackRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, -0.06976, 0, 0.06959, 0.99513, 0.06976, -0.00487, -0.06959, 0.99756, 0.142, 0.192, 0.135)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("leg")
+
+[node name="RailLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.148, 0.13, 0)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("rail")
+
+[node name="RailRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.148, 0.13, 0)
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("rail")

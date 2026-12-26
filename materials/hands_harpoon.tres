@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hands_thing.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_relief.png" id="2"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="3"]
+[ext_resource type="Texture2D" path="res://materials/textures/wood_grain.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/drawn_size = 1.0
+shader_parameter/grain_map = ExtResource("4")
+shader_parameter/in_her_shade = 1.0
+shader_parameter/in_the_dark = 0.006
+shader_parameter/least_roughness = 0.62
+shader_parameter/noise_map = ExtResource("3")
+shader_parameter/relief_map = ExtResource("2")

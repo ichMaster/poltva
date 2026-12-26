@@ -443,6 +443,7 @@ class TestPurchases:
 		purse.set_map(SURGE)
 		await tap(KEY_M)
 		assert_true(map.is_unfolded())
+		assert_eq((map.get_node("Sound") as AudioStreamPlayer).stream, Sounds.of(&"map_unfold"))
 		assert_true(picture.visible)
 		var screen: Vector2 = picture.get_viewport_rect().size
 		assert_true(await _within_unfold_time(func() -> bool:
@@ -453,6 +454,7 @@ class TestPurchases:
 		assert_almost_eq(seen.get_center().x, screen.x * 0.5, 1.0)
 		await tap(KEY_M)
 		assert_false(map.is_unfolded())
+		assert_eq((map.get_node("Sound") as AudioStreamPlayer).stream, Sounds.of(&"map_fold"))
 		assert_true(await _within_unfold_time(func() -> bool: return not picture.visible), "and to fold")
 
 	## The paper moves with the pictures and not with the physics ticks, so their time is counted.

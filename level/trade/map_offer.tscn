@@ -1,11 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/trade/map_offer.gd" id="script"]
-
-[sub_resource type="StandardMaterial3D" id="painted"]
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-roughness = 0.95
+[ext_resource type="Script" path="res://level/small_thing.gd" id="small_thing"]
 
 [sub_resource type="BoxShape3D" id="stand"]
 size = Vector3(0.7, 1, 0.42)
@@ -20,9 +16,11 @@ gives = &"map"
 
 [node name="View" type="MeshInstance3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
-material_override = SubResource("painted")
 cast_shadow = 0
 visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"MapStand"
+own_pattern = true
 
 [node name="Stand" type="StaticBody3D" parent="." groups=["surface_wood"]]
 collision_mask = 0

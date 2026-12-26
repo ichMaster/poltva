@@ -12,7 +12,7 @@ signal closed
 const ACTION_NAMES: Dictionary[StringName, String] = {
 	&"move_forward": "Іти вперед", &"move_back": "Іти назад", &"move_left": "Крок ліворуч",
 	&"move_right": "Крок праворуч", &"run": "Бігти", &"crouch": "Присісти",
-	&"interact": "Говорити, брати, відчиняти", &"lamp": "Ліхтар", &"crank": "Крутити ручку ліхтаря",
+	&"interact": "Говорити, брати, відчиняти", &"lamp": "Лампа", &"crank": "Крутити ручку лампи",
 	&"shoot": "Стріляти", &"strike": "Ударити ключем", &"holster": "Дістати чи сховати зброю",
 	&"map": "Мапа", &"answer_1": "Перша відповідь", &"answer_2": "Друга відповідь",
 	&"answer_3": "Третя відповідь",
@@ -28,7 +28,7 @@ const WINDOWS: Dictionary[Variant, String] = {false: "У вікні", true: "Н�
 ## What stands under each page as long as there is nothing else to say.
 const NOTES: PackedStringArray = [
 	"Щоб змінити клавішу, оберіть її та натисніть іншу. Кнопки миші теж підходять.",
-	"Коли відпустити повзунок, прозвучить приклад.",
+	"Коли відпустити повзунок, прозвучить приклад. Музика грає й без нього.",
 	"Відповіді в розмовах видно завжди, навіть без субтитрів.",
 	"",
 ]
@@ -45,6 +45,9 @@ const NUMBER_WIDTH: float = 90.0
 ## The line and the sound that can be heard after the volume has been changed.
 const SAMPLE_LINE: StringName = &"guard_mark_01"
 const SAMPLE_EFFECT: StringName = &"wrench_wall"
+## The caption that shows what captions for sounds are, with a direction.
+const SAMPLE_CAPTION: StringName = &"feeler_near"
+const SAMPLE_SIDE: String = "ліворуч"
 ## The signs of the test picture as dark as the darkest, the usual and the lit shadows of the
 ## hall at brightness 1. The level grows brighter with about the square of the setting.
 const SIGNS: Array[Color] = [Color(0.038, 0.038, 0.034), Color(0.08, 0.077, 0.068), Color(0.18, 0.165, 0.14)]
@@ -163,11 +166,14 @@ func _fill_pages() -> void:
 
 	_add_slider(%SoundRows, "Загальна гучність", &"volume_master")
 	_add_slider(%SoundRows, "Голоси", &"volume_voice")
+	_add_slider(%SoundRows, "Музика", &"volume_music")
 	_add_slider(%SoundRows, "Інші звуки", &"volume_effects")
 
 	_add_choice(%SubtitleRows, "Субтитри", &"subtitles_on", ON_OFF)
+	_add_choice(%SubtitleRows, "Підписи до звуків", &"captions_on", ON_OFF)
 	_add_choice(%SubtitleRows, "Розмір тексту", &"text_scale", TEXT_SIZES)
 	_refreshers.append(_show_sample_subtitle)
+	_refreshers.append(_show_sample_caption)
 
 	_add_choice(%DisplayRows, "Гра", &"fullscreen", WINDOWS)
 	_add_choice(%DisplayRows, "Погойдування під час ходьби", &"head_bob", ON_OFF)
@@ -329,6 +335,14 @@ func _show_sample_subtitle() -> void:
 	(%SubtitleSample as Control).modulate.a = 1.0 if Settings.subtitles_on else 0.0
 
 
+## The same for the captions of sounds.
+func _show_sample_caption() -> void:
+	var text: Label = %CaptionText
+	text.text = Captions.text_of(SAMPLE_CAPTION, SAMPLE_SIDE)
+	text.add_theme_font_size_override(&"font_size", roundi(Captions.LETTER_SIZE * Settings.text_scale))
+	(%CaptionSample as Control).modulate.a = 1.0 if Settings.captions_on else 0.0
+
+
 func _show_test_picture() -> void:
 	var signs: Array[Node] = %Signs.get_children()
 	for index: int in signs.size():
@@ -350,7 +364,7 @@ func _play_sample() -> void:
 		if ResourceLoader.exists(recording):
 			_voice_sample.stream = load(recording) as AudioStream
 			_voice_sample.play()
-	elif not _changed_volume.is_empty():
+	elif _changed_volume in [&"volume_master", &"volume_effects"]:
 		Sounds.play(_effect_sample, SAMPLE_EFFECT)
 	_changed_volume = &""
 

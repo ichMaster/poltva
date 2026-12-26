@@ -1,21 +1,31 @@
 class_name Ending
 extends Node3D
 ## The end of the level, after QuestState has sent level_ended: the picture goes dark, the water
-## falls, and two shots show what the choice has changed: the hall, and the wall with the marks of
-## the children and a new water line. The credits follow.
+## falls, and Myroslava tells how it has ended, while the shots show what the choice has changed:
+## the hall, Hnat and Ostap, and the wall with the marks of the children and a new water line. The
+## credits follow.
 ##
-## The scene has a camera of its own and a cover for the dark. What is seen in the hall shows the
-## consequences by itself: the tier, the crowd, the characters. Nobody but Myroslava speaks.
+## The scene has a camera of its own and a cover for the dark. What is seen shows the consequences
+## by itself: the tier, the crowd, the characters. Nobody but Myroslava speaks. Every shot lasts as
+## long as her words, so a new recording changes nothing here.
 ##
 ## The time is counted in physics steps, so that everything goes the same way in a test that runs
 ## faster than the clock.
 
-enum Part { WAITING, GOING_DARK, HALL, WALL, LEAVING, OVER }
+enum Part { WAITING, GOING_DARK, HALL, PEOPLE, WALL, LEAVING, OVER }
 
-## In this order. A line that is not in data/lines.json is left out.
+## What she says in each shot, in this order: the hall, those of PEOPLE_WAYS and the wall. A line
+## that is not in data/lines.json is left out.
 const LINES: Dictionary[StringName, Array] = {
-	QuestState.TRUTH: [&"myroslava_end_truth_01", &"myroslava_end_truth_02"],
-	QuestState.SILENCE: [&"myroslava_end_silence_01", &"myroslava_end_silence_02"],
+	QuestState.TRUTH: [
+		[&"myroslava_epilogue_truth_01", &"myroslava_epilogue_truth_02"],
+		[&"myroslava_epilogue_truth_03", &"myroslava_epilogue_truth_04"],
+		[&"myroslava_end_truth_01", &"myroslava_end_truth_02"]],
+	QuestState.SILENCE: [
+		[&"myroslava_epilogue_silence_01", &"myroslava_epilogue_silence_02"],
+		[&"myroslava_epilogue_silence_03"],
+		[&"myroslava_epilogue_silence_04"],
+		[&"myroslava_end_silence_01", &"myroslava_end_silence_02"]],
 }
 
 ## The way of the camera in the hall: where it stands and what it looks at, at the beginning and
@@ -29,6 +39,20 @@ const HALL_WAYS: Dictionary[StringName, Array] = {
 	QuestState.SILENCE: [
 		Vector3(0.3, 4.7, -9.4), Vector3(-0.4, 2.6, 4.0), Vector3(0.1, 1.95, -8.6), Vector3(-1.6, 1.6, 3.0)],
 }
+## The same for the shots of Hnat and Ostap, who stand where actors/characters/characters.tscn puts
+## them after the choice. After the truth the camera goes over the canal along the middle tier:
+## from Hnat, who stands apart, to Ostap among the people. The first line is about Hnat and the
+## second about Ostap, and in the middle of the way both are in the picture. After the silence it
+## moves back from Ostap in his loft, until what is left of the gangway and the water behind the
+## gates lie between them. Then it passes Hnat at his place on the quay, between him and the water
+## wheel: from there he is seen from the front or from the side, whichever way he has turned.
+const PEOPLE_WAYS: Dictionary[StringName, Array] = {
+	QuestState.TRUTH: [
+		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 6.9, -15.0), Vector3(3.2, 6.5, -13.4)]],
+	QuestState.SILENCE: [
+		[Vector3(-1.3, 4.9, -95.55), Vector3(-7.0, 3.1, -93.6), Vector3(3.3, 4.9, -95.7), Vector3(-3.2, 1.9, -94.05)],
+		[Vector3(-1.75, 1.9, -21.8), Vector3(-3.6, 1.3, -19.0), Vector3(-1.6, 1.8, -20.3), Vector3(-3.7, 1.3, -18.95)]],
+}
 ## The same before the wall. It stays above the heads of those who pass on the quay, so that nobody
 ## can hide the new line, and between the wall and the edge of the tiers.
 const WALL_WAY: Array[Vector3] = [
@@ -36,11 +60,14 @@ const WALL_WAY: Array[Vector3] = [
 ## How wide the camera sees from side to side in a window of the usual shape. In a narrower one it
 ## sees more above and below, and in a wider one more at the sides, so nothing is cut off.
 const HALL_VIEW_DEG: float = 97.0
+const PEOPLE_VIEW_DEG: float = 84.0
 const WALL_VIEW_DEG: float = 99.0
 const USUAL_SHAPE: float = 16.0 / 9.0
-## The light at the camera is weak: it only makes the nearest things readable. It is a spot light,
-## which does not count among the 8 omni lights of a mesh.
+## The light at the camera is weak: it only makes the nearest things readable, and is stronger for
+## the black coat of Hnat and for Ostap in the dark sluice hall. It is a spot light, which does not
+## count among the 8 omni lights of a mesh.
 const HALL_LIGHT: float = 1.5
+const PEOPLE_LIGHT: float = 4.0
 const WALL_LIGHT: float = 0.7
 
 ## From the last picture that the player has seen herself to the dark.
@@ -49,7 +76,13 @@ const GOES_DARK_S: float = 1.5
 const DARK_S: float = 0.6
 const OPENS_S: float = 1.2
 const CLOSES_S: float = 1.4
+## The same between two shots.
+const CUTS_S: float = 0.8
+## She begins to speak as soon as the picture opens. A shot closes when she has finished, and lasts
+## at least so long. The way of the camera takes as long as the shot.
+const SPEAKS_AFTER_S: float = DARK_S
 const HALL_S: float = 10.5
+const PEOPLE_S: float = 6.0
 ## The camera stands still after this time, however long Myroslava speaks.
 const WALL_MOVES_S: float = 7.5
 ## When the hand begins to draw the line: the camera has come so far that the whole line is in the
@@ -75,14 +108,20 @@ var open_credits: Callable = App.open_credits
 
 var _part: Part = Part.WAITING
 var _choice: StringName = &""
-## Since the beginning of the part. While the scene is being left, that of the last shot goes on.
+## Since the beginning of the part, or of the shot. While the scene is being left, the time of the
+## last shot goes on.
 var _time_s: float = 0.0
 var _darkness: float = 0.0
 var _closes_in_s: float = CLOSES_S
 ## Eye and target at the beginning and at the end of the shot, and the time that the way takes.
 var _way: Array = []
 var _way_s: float = 1.0
+## Which of the shots this is, counted from 0. The last one is that of the wall.
+var _shot: int = 0
+## When the shot begins to close, or INF while that is not known.
+var _closes_at_s: float = INF
 var _is_drawing: bool = false
+## Her words for this shot have begun.
 var _has_spoken: bool = false
 var _silent_s: float = 0.0
 var _skip_held_s: float = 0.0
@@ -121,9 +160,9 @@ func _physics_process(delta: float) -> void:
 			if _time_s >= GOES_DARK_S:
 				_begin_hall()
 		Part.HALL:
-			_set_darkness(maxf(_opening(), (_time_s - HALL_S + CLOSES_S) / CLOSES_S))
-			if _time_s >= HALL_S:
-				_begin_wall()
+			_tell(HALL_S)
+		Part.PEOPLE:
+			_tell(PEOPLE_S)
 		Part.WALL:
 			_set_darkness(_opening())
 			_draw()
@@ -177,17 +216,63 @@ func _begin(part: Part) -> void:
 
 
 func _begin_hall() -> void:
-	_begin(Part.HALL)
-	_set_darkness(1.0)
+	_shot = 0
+	_begin_shot(Part.HALL)
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
-	_take(HALL_WAYS[_choice], HALL_S, HALL_VIEW_DEG, HALL_LIGHT)
+	_take(HALL_WAYS[_choice], _get_length(HALL_S), HALL_VIEW_DEG, HALL_LIGHT)
 	_camera.make_current()
 	set_process(true)
 
 
-func _begin_wall() -> void:
-	_begin(Part.WALL)
+func _begin_next() -> void:
+	_shot += 1
+	var ways: Array = PEOPLE_WAYS[_choice]
+	if _shot > ways.size():
+		_begin_wall()
+		return
+	_begin_shot(Part.PEOPLE)
+	_take(ways[_shot - 1], _get_length(PEOPLE_S), PEOPLE_VIEW_DEG, PEOPLE_LIGHT)
+
+
+func _begin_shot(part: Part) -> void:
+	_begin(part)
 	_set_darkness(1.0)
+	_has_spoken = false
+	_closes_at_s = INF
+
+
+## One step of a shot with words from its beginning to its end.
+func _tell(least_s: float) -> void:
+	if not _has_spoken and _time_s >= SPEAKS_AFTER_S:
+		_say_lines()
+	if _closes_at_s == INF and _has_spoken and not VoicePlayer.is_talking() and _time_s >= least_s - CUTS_S:
+		_closes_at_s = _time_s
+	_set_darkness(maxf(_opening(), (_time_s - _closes_at_s) / CUTS_S))
+	if _time_s >= _closes_at_s + CUTS_S:
+		_begin_next()
+
+
+## How long such a shot will last, by the lengths of the recordings.
+func _get_length(least_s: float) -> float:
+	var words_s: float = 0.0
+	for id: StringName in _get_lines():
+		words_s += _get_length_of(id)
+	return maxf(SPEAKS_AFTER_S + words_s + CUTS_S, least_s)
+
+
+## The time that VoicePlayer takes for a line.
+func _get_length_of(id: StringName) -> float:
+	var line: Lines.Line = Lines.find(id)
+	if line == null:
+		return 0.0
+	if not ResourceLoader.exists(line.audio):
+		return 1.0 + line.text.length() / VoicePlayer.LETTERS_PER_S
+	var sound: AudioStream = load(line.audio)
+	return maxf(sound.get_length() + VoicePlayer.PAUSE_S, VoicePlayer.SHORTEST_S)
+
+
+func _begin_wall() -> void:
+	_begin_shot(Part.WALL)
 	_hush()
 	_line.prepare(_choice)
 	_take(WALL_WAY, WALL_MOVES_S, WALL_VIEW_DEG, WALL_LIGHT)
@@ -263,16 +348,20 @@ func _speak(delta: float) -> void:
 	if _time_s < WRITES_AFTER_S:
 		return
 	if not _has_spoken:
-		_has_spoken = true
 		_say_lines()
 	_silent_s = 0.0 if VoicePlayer.is_talking() else _silent_s + delta
 	if _silent_s >= AFTER_WORDS_S and _time_s >= WRITES_AFTER_S + WITHOUT_WORDS_S:
 		_leave(CLOSES_S)
 
 
+func _get_lines() -> Array:
+	return LINES[_choice][_shot]
+
+
 ## They come from the camera: the child Mouth is before it.
 func _say_lines() -> void:
-	for id: StringName in LINES[_choice]:
+	_has_spoken = true
+	for id: StringName in _get_lines():
 		if Lines.find(id) == null:
 			push_error("Ending: there is no line \"%s\"" % id)
 			continue
@@ -287,7 +376,7 @@ func _hush() -> void:
 
 ## A resident near the player begins a rumour. She is not there any more.
 func _on_line_began(id: StringName) -> void:
-	if is_going_on() and not id in LINES[_choice]:
+	if is_going_on() and not LINES[_choice].any(func(lines: Array) -> bool: return id in lines):
 		VoicePlayer.break_off_rumour()
 
 

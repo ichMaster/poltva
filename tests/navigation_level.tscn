@@ -198,6 +198,8 @@ one_way = true
 [node name="Zone" type="Node3D" parent="."]
 script = ExtResource("zone")
 
+[node name="Floor" type="Node3D" parent="Zone"]
+
 [node name="Markers" type="Node3D" parent="Zone"]
 
 [node name="Entry" type="Marker3D" parent="Zone/Markers"]

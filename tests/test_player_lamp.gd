@@ -6,6 +6,7 @@ extends PlayerTest
 const GRID: PackedScene = preload("res://level/light_grid.tscn")
 const TUNNEL: PackedScene = preload("res://level/zones/zone_1_tunnel.tscn")
 const FOOTBRIDGE: PackedScene = preload("res://level/zones/zone_2_footbridge.tscn")
+const LIGHT_GRID: PackedScene = preload("res://level/light_grid.tscn")
 
 var _lamp: PlayerLamp
 var _light: SpotLight3D
@@ -392,16 +393,26 @@ func test_a_lamp_behind_a_wall_does_not_count() -> void:
 	assert_true(await until(func() -> bool: return _hint() != "", 6.0))
 
 
+## The lights are as LightGrid sets them in the level: some daylight falls through the street grating
+## where she starts, and the tunnel behind it is dark.
 func test_the_entrance_tunnel_is_dark_and_the_footbridge_is_not() -> void:
 	add_child_autofree(TUNNEL.instantiate())
 	add_child_autofree(FOOTBRIDGE.instantiate())
+	add_child_autofree(LIGHT_GRID.instantiate())
 	await _start_at(Vector3(0, 3.1, 95))
-	for z: int in range(96, 41, -2):
+	await ticks(10)
+	assert_gt(_lamp.get_light_at(Vector3(0, 3.1 + BALANCE.stand_height_m - 0.12, 95)), _lamp.dark_below, "daylight")
+	for z: int in range(90, 41, -2):
 		var floor_y: float = clampf(3.1 - (92.5 - z) * 0.05, 0.3, 3.1)
 		var eyes: Vector3 = Vector3(0, floor_y + BALANCE.stand_height_m - 0.12, z)
 		assert_lt(_lamp.get_light_at(eyes), _lamp.dark_below, "dark at z %d" % z)
 	assert_gt(_lamp.get_light_at(Vector3(0, 1.9, 31)), _lamp.dark_below, "the lantern of the guard")
-	assert_true(await until(func() -> bool: return _hint() == "F – лампа", 6.0), "while she stands at the start")
+	assert_eq(_hint(), "", "not in the daylight")
+	press(KEY_W)
+	assert_true(await until(func() -> bool: return _hint() == "F – лампа", 12.0), "after some seconds of the way")
+	release(KEY_W)
+	gut.p("the hint comes at z %.1f" % player.global_position.z)
+	assert_gt(player.global_position.z, 60.0, "well before the footbridge")
 
 
 func test_the_first_weak_light_brings_the_key_of_the_crank_once() -> void:

@@ -208,6 +208,36 @@ func test_the_character_turns_to_her_and_back() -> void:
 	assert_true(await until(func() -> bool: return _looks_at(hnat).dot(Vector3.BACK) > 0.99, 60.0), "he turns back")
 
 
+func _face_of(character: Character) -> Vector4:
+	return (character.find_children("*", "Figure", true, false)[0] as Figure).get_face()
+
+
+func test_the_mouth_moves_with_the_voice_and_the_eyes_follow_her() -> void:
+	pictures_often()
+	var teofila: Character = await _meet(&"teofila")
+	await until(func() -> bool: return _face_of(teofila).w == 1.0, 2.0)
+	assert_eq(_face_of(teofila).w, 1.0, "the eyes follow whoever stands before her")
+	assert_eq(_face_of(teofila).z, 0.0, "silent")
+	await tap(KEY_E)
+	assert_true(await until(func() -> bool: return _face_of(teofila).z == 1.0, 5.0), "the mouth moves")
+	assert_true(VoicePlayer.is_talking())
+	VoicePlayer.break_off()
+	assert_true(await until(func() -> bool: return _face_of(teofila).z == 0.0, 0.5), "and rests in silence")
+
+
+func test_somebody_beside_a_character_is_looked_at() -> void:
+	pictures_often()
+	# Two metres away and aside: the feet stay, only the head turns.
+	var hnat: Character = _add(&"hnat")
+	await start_at(Vector3(1.6, 0.0, 1.2))
+	assert_true(await until(func() -> bool: return absf(_face_of(hnat).x) > 0.5, 3.0), "the head turns to her")
+	var side: float = signf(_face_of(hnat).x)
+	player.place_at(Vector3(-1.6, 0.0, 1.2), 0.0)
+	assert_true(await until(func() -> bool: return _face_of(hnat).x * side < -0.5, 3.0), "and follows to the other side")
+	player.place_at(Vector3(0.0, 0.0, 7.0), 0.0)
+	assert_true(await until(func() -> bool: return absf(_face_of(hnat).x) < 0.05, 3.0), "nobody is near")
+
+
 func _looks_at(character: Character) -> Vector3:
 	return -character.get_figure().global_basis.z.normalized()
 
@@ -918,33 +948,66 @@ func test_the_guard_speaks_first_once_she_is_near() -> void:
 	assert_eq(_prompt(), "", "no prompt while he waits for the answer")
 
 
-## The gate opens with his "Так. Проходь."
-func test_the_right_answer_teaches_the_fact_with_his_first_line() -> void:
+## He gives her the mission first, and the gate opens with his "Проходь."
+func test_after_the_right_answer_he_gives_her_the_mission_and_lets_her_pass() -> void:
 	await _come_to_the_guard()
 	await _go_to(2.0)
 	assert_true(await _until_asked())
 	assert_eq(Talks.find(&"guard_question").answers[RIGHT].text, "Помаранчева")
 	VoicePlayer.choose(RIGHT)
-	assert_true(await _until_heard(&"guard_right_01"))
-	await ticks(20)
+	assert_true(await _until_heard(&"guard_story_06", 60.0))
 	assert_false(QuestState.knows(ANSWERED), "not before he has said it")
 	assert_true(await _until_heard(&"myroslava_bridge_01"))
 	assert_true(QuestState.knows(ANSWERED))
 	assert_true(await _until_silent())
 	await ticks(3)
-	assert_eq(_heard.slice(3), [&"myroslava_mark_02", &"guard_right_01", &"myroslava_bridge_01", &"guard_right_02"] as Array[StringName])
+	var mission: Array[StringName] = [&"myroslava_mark_02", &"guard_right_01"]
+	mission.append_array(Talks.find(&"guard_mission").lines)
+	mission.append_array(Talks.find(&"guard_way").lines)
+	assert_eq(_heard.slice(3), mission)
 	await _go_to(8.0)
 	await _go_to(2.0)
 	await ticks(60)
-	assert_eq(_heard.size(), 7, "he asks no more")
+	assert_eq(_heard.size(), 3 + mission.size(), "he asks no more")
+	await tap(KEY_E)
+	assert_true(await _until_heard(&"guard_reminds_01", 2.0), "and says again whom to ask")
 
 
-func test_walking_on_after_the_right_answer_loses_nothing() -> void:
+## Whoever leaves in the middle has not lost it, and does not have to name the colour again.
+func test_he_gives_her_the_mission_again_when_she_comes_back() -> void:
 	var guard: Character = await _come_to_the_guard()
 	await _go_to(2.0)
 	assert_true(await _until_asked())
 	VoicePlayer.choose(RIGHT)
-	assert_true(await _until_heard(&"myroslava_bridge_01"))
+	assert_true(await _until_heard(&"guard_story_02", 60.0))
+	player.place_at(Vector3(0.0, 0.0, 9.0))
+	await ticks(3)
+	assert_false(guard.is_talking())
+	assert_false(QuestState.knows(ANSWERED), "the gate is still shut")
+	_heard.clear()
+	player.place_at(Vector3(0.0, 0.0, 2.0))
+	assert_true(await _until_heard(&"guard_story_01", 10.0), "by himself")
+	assert_false(&"guard_mark_01" in _heard)
+	# What he has told her to the end he does not repeat.
+	assert_true(await _until_heard(&"guard_story_04", 60.0))
+	player.place_at(Vector3(0.0, 0.0, 9.0))
+	await ticks(3)
+	assert_false(guard.is_talking())
+	assert_false(QuestState.knows(ANSWERED))
+	_heard.clear()
+	player.place_at(Vector3(0.0, 0.0, 2.0))
+	assert_true(await _until_heard(&"guard_story_04", 10.0))
+	assert_false(&"guard_story_01" in _heard)
+	assert_true(await _until_heard(&"myroslava_bridge_01", 60.0))
+	assert_true(QuestState.knows(ANSWERED))
+
+
+func test_walking_on_after_he_has_let_her_pass_loses_nothing() -> void:
+	var guard: Character = await _come_to_the_guard()
+	await _go_to(2.0)
+	assert_true(await _until_asked())
+	VoicePlayer.choose(RIGHT)
+	assert_true(await _until_heard(&"myroslava_bridge_01", 60.0))
 	player.place_at(Vector3(0.0, 0.0, -6.0))
 	await ticks(3)
 	assert_false(guard.is_talking())
@@ -992,6 +1055,7 @@ func test_twice_wrong_and_then_right() -> void:
 	await _go_to(11.0)
 	await _go_to(2.5)
 	await _answer(RIGHT_AGAIN)
+	assert_true(await _until_heard(&"myroslava_bridge_01"), "after the mission")
 	assert_true(QuestState.knows(ANSWERED))
 	assert_true(guard.global_position.is_equal_approx(Vector3.ZERO), "he has not moved")
 
@@ -1184,12 +1248,12 @@ func test_the_monitor_shows_the_time_of_all_characters() -> void:
 	var characters: Characters = Characters.new()
 	add_child(characters)
 	assert_true(Performance.has_custom_monitor(Characters.MONITOR))
-	Character.take_used_usec()
+	var before: int = int(Performance.get_custom_monitor(Characters.MONITOR))
 	Character.add_used_usec(Time.get_ticks_usec() - 5000)
-	characters._physics_process(TICK_S)
-	assert_between(int(Performance.get_custom_monitor(Characters.MONITOR)), 5000, 50000)
+	var after: int = int(Performance.get_custom_monitor(Characters.MONITOR))
+	assert_between(after - before, 5000, 50000)
 	await ticks(2)
-	assert_eq(int(Performance.get_custom_monitor(Characters.MONITOR)), 0, "only the last tick counts")
+	assert_eq(int(Performance.get_custom_monitor(Characters.MONITOR)), after, "nobody is there")
 	characters.free()
 	assert_false(Performance.has_custom_monitor(Characters.MONITOR))
 
@@ -1206,9 +1270,9 @@ func test_the_time_of_every_character_is_measured() -> void:
 			character.set_process(part == "drawing")
 			talk.set_physics_process(part == "talk")
 			await ticks(2)
-			Character.take_used_usec()
+			var before: int = Character.get_used_usec()
 			# A single call can take less than a microsecond.
-			var is_counted: Callable = func() -> bool: return Character.take_used_usec() > 0
+			var is_counted: Callable = func() -> bool: return Character.get_used_usec() > before
 			assert_true(await until(is_counted, 60.0), "%s: %s" % [who, part])
 		assert_eq((character.get_script() as Script).get_script_method_list().filter(func(method: Dictionary) -> bool:
 				return method["name"] in ["_process", "_physics_process"]).size(), 2, "%s: only those of Character" % who)

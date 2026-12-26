@@ -4,9 +4,12 @@
 [ext_resource type="Shader" path="res://shaders/water.gdshader" id="2"]
 [ext_resource type="Texture2D" path="res://shaders/water_ripples.png" id="3"]
 [ext_resource type="Texture2D" path="res://shaders/water_scum.png" id="4"]
+[ext_resource type="Shader" path="res://shaders/water_below.gdshader" id="5"]
 
 [sub_resource type="PlaneMesh" id="plane"]
 size = Vector2(21, 199)
+subdivide_width = 41
+subdivide_depth = 397
 center_offset = Vector3(0, 0, -2.5)
 
 [sub_resource type="ShaderMaterial" id="material"]
@@ -15,8 +18,23 @@ shader = ExtResource("2")
 shader_parameter/ripple_texture = ExtResource("3")
 shader_parameter/scum_texture = ExtResource("4")
 
+[sub_resource type="QuadMesh" id="picture"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="material_below"]
+render_priority = 100
+shader = ExtResource("5")
+shader_parameter/ripple_texture = ExtResource("3")
+
 [node name="WaterSurface" type="MeshInstance3D" groups=["water_surface"]]
 material_override = SubResource("material")
 cast_shadow = 0
 mesh = SubResource("plane")
 script = ExtResource("1")
+
+[node name="Below" type="MeshInstance3D" parent="." groups=["water_surface"]]
+visible = false
+material_override = SubResource("material_below")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("picture")

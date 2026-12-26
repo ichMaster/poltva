@@ -8,9 +8,9 @@ extends CanvasLayer
 ## goes the same way without a sound card and in a test that runs faster than the clock.
 ##
 ## The texts and the two players are in voice_player.tscn, because the project starts this
-## script and not a scene. How far they are heard is in data/balance.tres. Which echo a voice
-## gets is chosen here; the echoes themselves are effects of the buses in
-## default_bus_layout.tres.
+## script and not a scene. How far they are heard is in data/balance.tres. A voice gets the echo
+## of the zone in which its speaker stands when the line begins; see ZoneEcho. Only what Myroslava
+## tells over the pictures of the introduction and of the end has none.
 
 ## A line begins to sound, or its subtitle to show if there is no recording.
 signal line_began(id: StringName)
@@ -63,10 +63,8 @@ const SHORTEST_S: float = 1.0
 ## How long a subtitle without a recording stands.
 const LETTERS_PER_S: float = 14.0
 
-## The two high halls. Everywhere else is narrow and has the small echo.
-const HIGH_ZONES: Array[int] = [3, 6]
-const HIGH_ECHO: StringName = &"EchoHall"
-const SMALL_ECHO: StringName = &"EchoSmall"
+## The bus of all voices, without an echo. Those of the zones lead to it.
+const DRY_BUS: StringName = &"Voice"
 
 ## A subtitle with more letters, the name included, has two rows. This and all sizes below are
 ## for Settings.text_scale 1. Larger letters mean fewer of them in a row, so the subtitle always
@@ -340,7 +338,7 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 	var is_own: bool = is_there and turn.speaker.is_in_group(PLAYER_GROUP)
 	_follow(turn, sound)
 	sound.panning_strength = 0.0 if is_own else 1.0
-	sound.bus = HIGH_ECHO if Zone.number_at(get_tree(), turn.place) in HIGH_ZONES else SMALL_ECHO
+	sound.bus = DRY_BUS if _is_narration() else ZoneEcho.bus_at(get_tree(), turn.place)
 	sound.stream = load(turn.line.audio) as AudioStream if ResourceLoader.exists(turn.line.audio) else null
 	if sound.stream != null:
 		turn.left_s = maxf(sound.stream.get_length() + PAUSE_S, SHORTEST_S)
@@ -351,6 +349,12 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 	turn.name = Lines.name_for(turn.line.speaker) + ":"
 	_divide(turn)
 	_update_subtitle()
+
+
+## She tells the introduction and the end over pictures and is not in the zone that they show.
+## Nobody else speaks then.
+func _is_narration() -> bool:
+	return QuestState.is_in_intro() or QuestState.is_ended()
 
 
 ## Moves the sound along with the speaker. Without one it stays where it was.

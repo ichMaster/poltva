@@ -3,21 +3,27 @@ extends Control
 ## The sheet of paper with the map that Yurchyk has drawn, for one water state. It is a plan and
 ## not to scale: the route leads from the left to the right, and the side +x of the level is
 ## below. MapWays says which ways are open: these are red. A closed one has a cross.
+##
+## This node draws what the boy has drawn. shaders/hands_ink.gdshader gives the lines the grain of the
+## paper, and shaders/hands_paper.gdshader is the paper below them.
 
 const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
 	WaterSystem.State.DROUGHT: "МАЛА ВОДА",
 	WaterSystem.State.WORKING: "ЗВИЧАЙНА ВОДА",
 	WaterSystem.State.SURGE: "ВЕЛИКА ВОДА",
 }
-const PAPER: Color = Color(0.83, 0.75, 0.58)
-const EDGE: Color = Color(0.5, 0.4, 0.26)
-const PENCIL: Color = Color(0.19, 0.16, 0.14)
+const PENCIL: Color = Color(0.15, 0.125, 0.11)
 const RED: Color = Color(0.72, 0.13, 0.08)
 const BLUE: Color = Color(0.13, 0.32, 0.55)
 const BRICK: Color = Color(0.62, 0.3, 0.16)
 ## So long is a straight piece of a line that is drawn by hand, and so far it goes astray.
 const PIECE: float = 22.0
 const ASTRAY: float = 1.1
+## A wall is a line drawn twice, and the second one is lighter.
+const AGAIN: float = 0.45
+## Beside a wall there is earth: short lines at this distance, so long.
+const EARTH_GAP: float = 8.5
+const EARTH: float = 7.0
 
 ## The outlines of the places.
 const TUNNEL: Rect2 = Rect2(55.0, 290.0, 215.0, 72.0)
@@ -27,6 +33,7 @@ const BELL_ROOM: Rect2 = Rect2(268.0, 520.0, 126.0, 112.0)
 const PASSAGE: Rect2 = Rect2(792.0, 290.0, 148.0, 72.0)
 const SLUICE: Rect2 = Rect2(940.0, 220.0, 190.0, 288.0)
 const WALKWAY: Rect2 = Rect2(750.0, 432.0, 190.0, 40.0)
+const PLACES: Array[Rect2] = [TUNNEL, FOOTBRIDGE, HALL, BELL_ROOM, PASSAGE, SLUICE, WALKWAY]
 ## The canal, from the footbridge to the end of the sluice hall.
 const CANAL: Rect2 = Rect2(270.0, 300.0, 860.0, 52.0)
 
@@ -104,7 +111,6 @@ static func get_words() -> PackedStringArray:
 func _draw() -> void:
 	# Every map is a little different, and the same one is always the same.
 	_random.seed = 40 + _state
-	_draw_paper()
 	_draw_water()
 	_draw_places()
 	for entry: Array in NAMES:
@@ -121,40 +127,6 @@ func _draw() -> void:
 			_draw_cross(CROSSES[way], 13.0)
 	_dash([Vector2(752.0, 616.0), Vector2(810.0, 616.0)])
 	_draw_cross(Vector2(782.0, 660.0), 11.0)
-
-
-# Paper
-
-
-func _draw_paper() -> void:
-	var outline: PackedVector2Array = []
-	var corners: PackedVector2Array = [
-		Vector2(6.0, 8.0), Vector2(size.x - 8.0, 5.0), Vector2(size.x - 5.0, size.y - 7.0), Vector2(9.0, size.y - 5.0),
-	]
-	for index: int in corners.size():
-		var from: Vector2 = corners[index]
-		var to: Vector2 = corners[(index + 1) % corners.size()]
-		for step: int in 24:
-			outline.append(from.lerp(to, step / 24.0) + _astray(2.2))
-	draw_colored_polygon(outline, PAPER)
-	for stain: int in 9:
-		var place: Vector2 = Vector2(_random.randf() * size.x, _random.randf() * size.y)
-		var radius: float = _random.randf_range(30.0, 90.0)
-		place = place.clamp(Vector2.ONE * (radius + 14.0), size - Vector2.ONE * (radius + 14.0))
-		draw_circle(place, radius, Color(EDGE, 0.05))
-		draw_circle(place + _astray(6.0), radius * 0.7, Color(EDGE, 0.04))
-	outline.append(outline[0])
-	draw_polyline(outline, Color(EDGE, 0.35), 14.0, true)
-	draw_polyline(outline, EDGE, 3.0, true)
-	# It was folded twice across and once along.
-	for share: float in [1.0 / 3.0, 2.0 / 3.0]:
-		_fold(Vector2(size.x * share, 10.0), Vector2(size.x * share, size.y - 10.0), Vector2.RIGHT)
-	_fold(Vector2(12.0, size.y * 0.5), Vector2(size.x - 12.0, size.y * 0.5), Vector2.DOWN)
-
-
-func _fold(from: Vector2, to: Vector2, aside: Vector2) -> void:
-	draw_line(from, to, Color(EDGE, 0.45), 2.0, true)
-	draw_line(from + aside * 2.5, to + aside * 2.5, Color(1.0, 0.96, 0.84, 0.4), 2.5, true)
 
 
 # Water
@@ -204,8 +176,10 @@ func _draw_pool(middle: Vector2, half: Vector2) -> void:
 
 
 func _draw_places() -> void:
-	for place: Rect2 in [TUNNEL, FOOTBRIDGE, HALL, BELL_ROOM, PASSAGE, SLUICE, WALKWAY]:
+	for place: Rect2 in PLACES:
+		_draw_earth(place)
 		_box(place, PENCIL, 3.5)
+		_box(place, Color(PENCIL, AGAIN), 2.0)
 	# The canal between its banks, also where it leaves the hall on both sides.
 	for y: float in [CANAL.position.y, CANAL.end.y]:
 		_line([Vector2(382.0, y), Vector2(792.0, y)], PENCIL, 2.5)
@@ -223,6 +197,27 @@ func _draw_places() -> void:
 	# The three gates of the sluice.
 	for y: float in [306.0, 322.0, 338.0]:
 		_box(Rect2(1076.0, y, 9.0, 10.0), PENCIL, 2.5)
+
+
+## Short slanted lines along the outside of the walls, where no other place begins.
+func _draw_earth(place: Rect2) -> void:
+	var corners: PackedVector2Array = [
+		place.position, Vector2(place.end.x, place.position.y), place.end, Vector2(place.position.x, place.end.y),
+	]
+	for side: int in 4:
+		var from: Vector2 = corners[side]
+		var to: Vector2 = corners[(side + 1) % 4]
+		var along: Vector2 = from.direction_to(to)
+		var out: Vector2 = Vector2(along.y, -along.x)
+		for step: int in int(from.distance_to(to) / EARTH_GAP):
+			var foot: Vector2 = from + along * (step + 0.5) * EARTH_GAP
+			var end: Vector2 = foot + (out + along * 0.6) * EARTH * _random.randf_range(0.7, 1.2)
+			if not _is_in_a_place(end):
+				draw_line(foot, end + _astray(ASTRAY), Color(PENCIL, AGAIN), 1.8, true)
+
+
+func _is_in_a_place(point: Vector2) -> bool:
+	return CANAL.has_point(point) or PLACES.any(func(place: Rect2) -> bool: return place.has_point(point))
 
 
 func _draw_bricks(area: Rect2) -> void:

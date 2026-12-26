@@ -38,7 +38,7 @@ void vertex() {
 	VERTEX = center.xyz + across * VERTEX.x * size.x + up * (VERTEX.y + 0.5) * size.y;
 	light = vec3(0.0);
 	if (visibility > 0.0) {
-		light = light_of_lamps(MODEL_MATRIX[3].xyz) + ambient * ambient_share;
+		light = light_of_lamps(MODEL_MATRIX[3].xyz) + light_of_spot(MODEL_MATRIX[3].xyz) + ambient * ambient_share;
 		light *= vec3(0.92, 1.0, 0.95) * visibility * brightness;
 	}
 }

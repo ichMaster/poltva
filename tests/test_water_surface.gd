@@ -75,16 +75,79 @@ func test_runs_faster_and_rougher_only_while_the_level_moves() -> void:
 	var calm_flow: float = _flow_in(1.0)
 	assert_gt(calm_flow, 0.0, "the canal always flows")
 
-	WaterSystem.request_state(WaterSystem.State.DROUGHT)
+	WaterSystem.request_state(WaterSystem.State.SURGE)
 	_run(10.0, true)
 	assert_eq(_agitation(), 1.0, "rough while moving")
 	assert_gt(_flow_in(1.0), calm_flow * 2.0, "faster while moving")
 
-	while WaterSystem.is_moving():
-		WaterSystem.advance(STEP_S)
+	_finish_transition()
+	var flood_flow: float = _flow_in(0.1) / 0.1
 	_run(20.0)
 	assert_eq(_agitation(), 0.0, "calm again after the last signal")
-	assert_almost_eq(_flow_in(1.0), calm_flow, 0.001)
+	assert_between(_flow_in(1.0), calm_flow * 2.0, flood_flow * 0.9, "a flood runs fast, but slower than while it came")
+
+	WaterSystem.request_state(WaterSystem.State.WORKING)
+	_finish_transition()
+	_run(20.0)
+	assert_almost_eq(_flow_in(1.0), calm_flow, 0.001, "as before")
+
+
+func test_the_unrest_follows_the_speed_of_the_level() -> void:
+	_add_surface()
+	WaterSystem.request_state(WaterSystem.State.DROUGHT)
+	_run(10.0, true)
+	var falling: float = _agitation()
+	assert_between(falling, 0.4, 0.8, "1.5 m in the time in which a surge rises 2.5 m")
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	var before: float = falling
+	for step: int in 100:
+		_run(STEP_S, true)
+		assert_almost_eq(_agitation(), before, 0.05, "no jump when the water turns around")
+		before = _agitation()
+	assert_eq(before, 1.0)
+
+
+func test_a_drought_leaves_a_fast_stream_and_still_pools() -> void:
+	_add_surface()
+	# The material still holds the distances of the test before.
+	_run(STEP_S)
+	var hall: float = _flow_in(1.0)
+	var passage: float = _flow_in(1.0, &"pool_distance")
+	assert_almost_eq(passage, hall, 0.0001, "one current while the passage is flooded")
+	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
+	assert_gt(_flow_in(1.0), hall * 1.5, "the stream in the hall")
+	assert_almost_eq(_flow_in(1.0, &"pool_distance"), 0.0, 0.0001, "the pools")
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	_run(10.0, true)
+	assert_gt(_flow_in(1.0, &"pool_distance"), hall, "the surge comes through the passage")
+
+
+## Distances that shrink would let the foam run upstream, against the water wheel.
+func test_the_current_never_runs_backward() -> void:
+	_add_surface()
+	var before: Vector2 = Vector2.ZERO
+	for state: WaterSystem.State in [WaterSystem.State.DROUGHT, WaterSystem.State.SURGE, WaterSystem.State.WORKING]:
+		WaterSystem.request_state(state)
+		while WaterSystem.is_moving():
+			_run(STEP_S, true)
+			var now: Vector2 = Vector2(_parameter(&"flow_distance"), _parameter(&"pool_distance"))
+			assert_true(now.x > before.x and now.y >= before.y)
+			before = now
+
+
+## The eyes of a swimmer are a little above the level, and the plane is lifted by its waves. Were
+## they too high, the view from below would be drawn all the time while she swims.
+func test_no_wave_reaches_the_eyes_of_a_swimmer() -> void:
+	_add_surface()
+	var balance: Balance = load("res://data/balance.tres")
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	var highest: float = 0.0
+	while WaterSystem.is_moving():
+		_run(STEP_S, true)
+		highest = maxf(highest, _parameter(&"swell"))
+	assert_gt(highest, 0.0)
+	assert_lt(highest, float(HallLayout.section("ferry")["floor_above_water"]), "nor the floor of the boat")
+	assert_lt(highest + float(_surface.get("below_margin_m")), balance.swim_eyes_m, "nor any part of her picture")
 
 
 func test_the_surface_changes_smoothly() -> void:
@@ -109,6 +172,7 @@ func test_works_without_lamps() -> void:
 	assert_gt(_flow_in(1.0), 0.0)
 
 
+## The lamps are read in one frame of three.
 func test_lamps_are_followed_as_they_change() -> void:
 	_add_surface()
 	var near: OmniLight3D = _add_lamp(Vector3(1, 5, 2), 2.0)
@@ -118,15 +182,15 @@ func test_lamps_are_followed_as_they_change() -> void:
 	assert_eq(_lamp(0), Vector4(1, 5, 2, 2.0))
 	near.light_energy = 0.25
 	far.visible = false
-	_run(STEP_S)
+	_run(3.0 * STEP_S)
 	assert_eq(_lamp(0).w, 0.25, "a weaker lamp")
 	near.light_color = Color(0.5, 0.25, 0.1).linear_to_srgb()
-	_run(STEP_S)
+	_run(3.0 * STEP_S)
 	assert_almost_eq(_lamp(0).w, 0.125, 0.001, "station lamps dim through their colour")
 	assert_eq(_lamp(1).w, 0.0, "a hidden lamp gives no light")
 	near.free()
 	far.free()
-	_run(STEP_S)
+	_run(3.0 * STEP_S)
 	assert_eq(_parameter(&"lamp_count"), 0, "removed lamps are forgotten")
 
 
@@ -329,7 +393,98 @@ func test_the_lamp_of_the_player_is_such_a_spot_light() -> void:
 	player.free()
 
 
+func test_nobody_stirs_the_water_without_a_player_in_it() -> void:
+	_add_surface()
+	_run(1.0)
+	assert_eq(_parameter(&"wader"), Vector3.ZERO, "nobody")
+	var player: Node3D = _add_player(Vector3(1, 0.3, 4))
+	_run(1.0)
+	assert_eq(_parameter(&"wader"), Vector3.ZERO, "on the quay")
+	player.position.y = -1.0
+	_run(1.0)
+	var standing: Vector3 = _parameter(&"wader")
+	assert_almost_eq(Vector2(standing.x, standing.y), Vector2(1, 4), Vector2.ONE * 0.0001, "where she is")
+	assert_gt(standing.z, 0.0)
+	for step: int in 20:
+		player.position.z -= 1.4 * STEP_S
+		_run(STEP_S)
+	var moving: Vector3 = _parameter(&"wader")
+	assert_almost_eq(moving.y, player.position.z, 0.0001, "it follows her")
+	assert_gt(moving.z, standing.z * 2.0, "moving stirs more than standing")
+	assert_lte(moving.z, 1.0)
+	player.position.y = 0.3
+	_run(STEP_S)
+	assert_between((_parameter(&"wader") as Vector3).z, 0.01, moving.z - 0.01, "the water calms down slowly")
+	_run(2.0)
+	assert_eq(_parameter(&"wader"), Vector3.ZERO)
+
+
+## A checkpoint puts her elsewhere at once.
+func test_a_jump_of_the_player_makes_no_splash_in_one_frame() -> void:
+	_add_surface()
+	var player: Node3D = _add_player(Vector3(0, -1, 0))
+	_run(1.0)
+	var before: float = (_parameter(&"wader") as Vector3).z
+	player.position.z = -50.0
+	_surface._process(1.0 / 60.0)
+	assert_almost_eq((_parameter(&"wader") as Vector3).z, before, 0.05)
+
+
+func test_the_view_from_below_shows_only_to_eyes_at_the_surface_or_under_it() -> void:
+	_add_surface()
+	var camera: Camera3D = _add_camera(Vector3(0, 1.6, 0))
+	# It is drawn in the first frames, so that its shader is ready.
+	for frame: int in 3:
+		await get_tree().process_frame
+	_run(STEP_S)
+	assert_false(_below().visible, "dry")
+	camera.position.y = 0.05
+	_run(STEP_S)
+	assert_true(_below().visible, "the edge of the water can cross the picture")
+	camera.position.y = -0.5
+	_run(STEP_S)
+	assert_true(_below().visible, "under water")
+	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
+	_run(STEP_S)
+	assert_false(_below().visible, "the water has fallen")
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	_run(STEP_S)
+	assert_true(_below().visible)
+	assert_eq(_below_parameter(&"water_height"), WaterSystem.get_height())
+
+
+func test_the_view_from_below_has_the_light_and_the_waves_of_the_surface() -> void:
+	_add_surface()
+	_add_camera(Vector3(0, -0.5, 0))
+	_add_lamp(Vector3(1, 5, 2), 2.0)
+	_add_spot()
+	_run(2.0)
+	for parameter: StringName in _shared():
+		assert_eq(_below_parameter(parameter), _parameter(parameter), parameter)
+	assert_eq((_below_parameter(&"lamps") as PackedVector4Array)[0], Vector4(1, 5, 2, 2.0))
+	assert_gt(_below_parameter(&"seconds"), 0.0)
+
+
 ## A material keeps a value under any name, so a wrong name would go unnoticed.
+func test_the_shaders_have_every_parameter_that_the_script_sets() -> void:
+	_add_surface()
+	var above: String = _code_of(_surface)
+	var script: String = (_surface.get_script() as GDScript).source_code
+	var set_by_script: Array[RegExMatch] = RegEx.create_from_string("_material\\.set_shader_parameter\\(\\s*&\"(\\w+)\"").search_all(script)
+	assert_gt(set_by_script.size(), 15)
+	for found: RegExMatch in set_by_script:
+		if not found.get_string(1) == "water_height":
+			assert_true(_has_uniform(above, found.get_string(1)), found.get_string(1))
+	for parameter: String in ["lamp_color", "zone_lamp_color"]:
+		assert_true(_has_uniform(above, parameter), parameter)
+	var below: String = _code_of(_below())
+	assert_true(_has_uniform(below, "water_height"))
+	for parameter: StringName in _shared():
+		assert_true(_has_uniform(below, parameter), "below: " + parameter)
+	for constant: String in ["MAX_LAMPS", "MAX_ZONE_LAMPS"]:
+		assert_string_contains(below, "const int %s = %d;" % [constant, _constant(constant)])
+
+
 func test_the_shader_has_every_parameter_of_the_spot_light() -> void:
 	_add_surface()
 	var code: String = (_surface.material_override as ShaderMaterial).shader.code
@@ -375,6 +530,14 @@ func _add_camera(place: Vector3) -> Camera3D:
 	return camera
 
 
+func _add_player(place: Vector3) -> Node3D:
+	var player: Node3D = Node3D.new()
+	player.position = place
+	player.add_to_group(&"player")
+	add_child_autofree(player)
+	return player
+
+
 func _add_zone() -> Zone:
 	var zone: Zone = Zone.new()
 	var lights: Node3D = Node3D.new()
@@ -400,10 +563,15 @@ func _run(seconds: float, with_water: bool = false) -> void:
 		_surface._process(STEP_S)
 
 
-func _flow_in(seconds: float) -> float:
-	var before: float = _parameter(&"flow_distance")
+func _finish_transition() -> void:
+	while WaterSystem.is_moving():
+		_run(STEP_S, true)
+
+
+func _flow_in(seconds: float, distance: StringName = &"flow_distance") -> float:
+	var before: float = _parameter(distance)
 	_run(seconds)
-	return float(_parameter(&"flow_distance")) - before
+	return float(_parameter(distance)) - before
 
 
 func _agitation() -> float:
@@ -438,3 +606,26 @@ func _constant(constant: String) -> int:
 
 func _parameter(parameter: StringName) -> Variant:
 	return (_surface.material_override as ShaderMaterial).get_shader_parameter(parameter)
+
+
+func _below() -> MeshInstance3D:
+	return _surface.get_node("Below")
+
+
+func _below_parameter(parameter: StringName) -> Variant:
+	return (_below().material_override as ShaderMaterial).get_shader_parameter(parameter)
+
+
+## What the surface hands on to the view from below.
+func _shared() -> Array[StringName]:
+	return (_surface.get_script() as Script).get_script_constant_map()["SHARED"]
+
+
+## With the waves that both shaders include.
+func _code_of(mesh: MeshInstance3D) -> String:
+	return (mesh.material_override as ShaderMaterial).shader.code \
+			+ (load("res://shaders/water_waves.gdshaderinc") as ShaderInclude).code
+
+
+func _has_uniform(code: String, uniform: String) -> bool:
+	return RegEx.create_from_string("uniform \\w+ %s\\b" % uniform).search(code) != null

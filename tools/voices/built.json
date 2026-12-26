@@ -1,1252 +1,1920 @@
 {
  "guard_drought_01": {
-  "source": "2f7774ae5b341280eecd",
-  "file": "afe18eb855542e930740",
-  "text": "У кана́л не лізь. Старшина́ не велі́в."
+  "made_by": "voice",
+  "text": "У кана́л не лізь. Старшина́ не велі́в.",
+  "file": "472712b9df2c9dac9551",
+  "source": "1b31c07923c603ee586b",
+  "take": 2
  },
  "guard_drought_02": {
-  "source": "0d85f233a7f65f557c29",
-  "file": "abb6be4d50f5600e097f",
-  "text": "Дно."
+  "made_by": "voice",
+  "text": "Дно.",
+  "file": "a5feadec8dee7030daf9",
+  "source": "4ef2a76fd8d5f7da863c",
+  "take": 2
  },
  "guard_drought_03": {
-  "source": "3a274ecd9be0669f4500",
-  "file": "6ff3cdcc9749a4261b6b",
-  "text": "Ла́мпи ледь же́вріють. Свою́ бережи́."
+  "made_by": "voice",
+  "text": "Ла́мпи ледь же́вріють. Свою́ бережи́.",
+  "file": "0f77d189edd8a93050c9",
+  "source": "86a30bee042700b64125",
+  "take": 2
  },
  "guard_mark_01": {
-  "source": "64ee847eeb38875f4797",
-  "file": "223500e96a4af27936d4",
-  "text": "Стій! Яко́го ко́льору сього́дні по́значка води́?"
+  "made_by": "voice",
+  "text": "Стій! Яко́го ко́льору сього́дні по́значка води́?",
+  "file": "b82c0c4e254652bbf8f3",
+  "source": "be6190f16e6b7fcfd24c",
+  "take": 3
  },
  "guard_mark_02": {
-  "source": "daa7b853bb3b19c6b05d",
-  "file": "c0833aca9af94eaf6fd4",
-  "text": "Байду́же. На сті́ни диви́лася? Кажи́ ко́лір."
+  "made_by": "voice",
+  "text": "Байду́же. На сті́ни диви́лася? Кажи́ ко́лір.",
+  "file": "9e8fe69b8a56a059af9d",
+  "source": "77cc565283c5f596628f",
+  "take": 2
  },
  "guard_mark_03": {
-  "source": "fe88da7c00647f334037",
-  "file": "17b57d760c6336112321",
-  "text": "Верну́лася. То яко́го ко́льору?"
+  "made_by": "voice",
+  "text": "Верну́лася. То яко́го ко́льору?",
+  "file": "66d719316f50d83fe38b",
+  "source": "cdaf7a0111c503089046",
+  "take": 3
+ },
+ "guard_reminds_01": {
+  "made_by": "voice",
+  "text": "Забу́ла? Теофі́ла бі́ля дзво́на, право́руч нагорі́. Гнат на лі́вому бе́резі.",
+  "file": "fa78599a41df491c24cf",
+  "source": "871fddec8c54c0a947dd",
+  "take": 2
  },
  "guard_right_01": {
-  "source": "4dd64ed69c1d3f44df19",
-  "file": "77b22314665957c26abf",
-  "text": "Так. Прохо́дь. Збро́ю схова́й: у за́лі лю́ди."
+  "made_by": "voice",
+  "text": "Так, помара́нчева. То ти не сліпа́. Хто така́?",
+  "file": "642498399c608fe27a23",
+  "source": "281effb92b850790096d",
+  "take": 4
  },
  "guard_right_02": {
-  "source": "a0e346c369fbf61190f6",
-  "file": "92535967154337c5f49c",
-  "text": "Тобі́ ви́стачить. Трима́йся пору́ччя."
+  "made_by": "voice",
+  "text": "Тобі́ ви́стачить. Трима́йся пору́ччя.",
+  "file": "6ab42507a0fbefdd7f6f",
+  "source": "0366592d91626742feae",
+  "take": 7
  },
  "guard_short_01": {
-  "source": "c01be88218a9ae8485c1",
-  "file": "258316e8175b9158f2d7",
-  "text": "Прохо́дь. Тебе́ вже зна́ю."
+  "made_by": "voice",
+  "text": "Прохо́дь. Тебе́ вже зна́ю.",
+  "file": "d29038e4476323b9cbee",
+  "source": "b5db4fcb13e0ff8b4f26",
+  "take": 2
  },
  "guard_short_02": {
-  "source": "771088215e9b7480e057",
-  "file": "8ed4117869163efd6738",
-  "text": "Но́ги мо́крі зра́нку. Така́ слу́жба."
+  "made_by": "voice",
+  "text": "Но́ги мо́крі зра́нку. Така́ слу́жба.",
+  "file": "c8b6a60a5b5cc18f74d0",
+  "source": "e49e3bcf089fd7640428",
+  "take": 3
  },
  "guard_short_03": {
-  "source": "801facbeb4e88816ef25",
-  "file": "4a42d21f7ee83d88ca1f",
-  "text": "Дзвін чув. Хто бив — не ба́чив."
+  "made_by": "voice",
+  "text": "Дзвін чув. Хто бив — не ба́чив.",
+  "file": "5f001cd061634e406e88",
+  "source": "61d4e9f7cb1b6f45e0cf",
+  "take": 2
+ },
+ "guard_story_01": {
+  "made_by": "voice",
+  "text": "Обхі́дниця? Тоді́ є для те́бе робо́та.",
+  "file": "2a8f95cbafd55a12debc",
+  "source": "f8784ea034268c05c0c0",
+  "take": 2
+ },
+ "guard_story_02": {
+  "made_by": "voice",
+  "text": "Ноча́ми б’є дзвін, а хто дзво́нить, ніхто́ не ба́чив. Лю́ди не сплять.",
+  "file": "c94059dfdd0a2dbe2c1e",
+  "source": "13f229aa7dd0241f9c81",
+  "take": 3
+ },
+ "guard_story_03": {
+  "made_by": "voice",
+  "text": "І вода́ здурі́ла: то со́хне, то лі́зе на помо́сти. Дізна́йся, хто дзво́нить і чому́.",
+  "file": "30be27cc48be6dab405c",
+  "source": "4c45b28b420f39974796",
+  "take": 3
+ },
+ "guard_story_04": {
+  "made_by": "voice",
+  "text": "Дзвін на сере́дньому я́русі, право́руч. Там Теофі́ла, дзвона́рка: пита́й її́.",
+  "file": "76c54da870281e048dc9",
+  "source": "b10775a947c2334e7f17",
+  "take": 2
+ },
+ "guard_story_05": {
+  "made_by": "voice",
+  "text": "По́тім іди́ до Гна́та, на́шого старшини́. Він на лі́вому бе́резі й за ві́дповідь пла́тить.",
+  "file": "216518ad7ec2f9b1350c",
+  "source": "4eec612278904b02f3fe",
+  "take": 3
+ },
+ "guard_story_06": {
+  "made_by": "voice",
+  "text": "Прохо́дь. Збро́ю схова́й: у за́лі лю́ди.",
+  "file": "ddea49a88a0ec59dad66",
+  "source": "31890a566b92979d02ae",
+  "take": 2
  },
  "guard_surge_01": {
-  "source": "c295ac14febdf3ac63e0",
-  "file": "fc7a761f4c1f17b19cab",
-  "text": "Місто́к під водо́ю. Хо́ду нема́є."
+  "made_by": "voice",
+  "text": "Місто́к під водо́ю. Хо́ду нема́є.",
+  "file": "2623ed01e7bf95ccb579",
+  "source": "a7f4c26b534219f6d975",
+  "take": 6
  },
  "guard_surge_02": {
-  "source": "01d21a62f99a7ab5b119",
-  "file": "1260a0a59d3959b9518b",
-  "text": "Стій ви́ще. Спаде́ вода́ — тоді́ й пі́демо."
+  "made_by": "voice",
+  "text": "Стій ви́ще. Спаде́ вода́ — тоді́ й пі́демо.",
+  "file": "f58b7f70b6a7662fa722",
+  "source": "18a59dccc89137c72f53",
+  "take": 2
  },
  "guard_weapon_01": {
-  "source": "9e79c6968eca31ee7d43",
-  "file": "3766e9f213184b72a0af",
-  "text": "Схова́й збро́ю, тоді́ поговори́мо."
+  "made_by": "voice",
+  "text": "Схова́й збро́ю, тоді́ поговори́мо.",
+  "file": "66349fbb501325f58760",
+  "source": "3fa18c37542529076a10",
+  "take": 2
  },
  "guard_wrong_01": {
-  "source": "d3032ac649e03c1d465d",
-  "file": "b73fbae3365de3e8b874",
-  "text": "Ні. Коло́дязь збо́ку, кі́лька кро́ків наза́д. Там, на стіні́."
+  "made_by": "voice",
+  "text": "Ні. Коло́дязь збо́ку, кі́лька кро́ків наза́д. Там, на стіні́.",
+  "file": "1c203fd05bcc0360399d",
+  "source": "b6340ff97f83549134ee",
+  "take": 2
  },
  "guard_wrong_02": {
-  "source": "f0e3576926844f3a1432",
-  "file": "6be275b1b99d62a36df4",
-  "text": "Зно́ву ні. Там те́мно, посвіти́ ла́мпою."
+  "made_by": "voice",
+  "text": "Зно́ву ні. Там те́мно, посвіти́ ла́мпою.",
+  "file": "d34b8feedc57a53fa36a",
+  "source": "0616b3a301306ac925da",
+  "take": 3
  },
  "hnat_canal_01": {
-  "source": "e70609660ae822771821",
-  "file": "edb0fb13a39697c2b62c",
-  "text": "Кана́л ми замуру́ємо. Бу́де суха́, ти́ха, те́пла за́ла."
+  "made_by": "voice",
+  "text": "Кана́л ми замуру́ємо. Бу́де суха́, ти́ха, те́пла за́ла.",
+  "file": "1e2f097af4faa011a323",
+  "source": "2363f35bb56d79465d67",
+  "take": 2
  },
  "hnat_canal_02": {
-  "source": "1184dda00340845650f3",
-  "file": "fe86e0b1444600012c4c",
-  "text": "Куди́ ми їй ука́жемо."
+  "made_by": "voice",
+  "text": "Куди́ ми їй ука́жемо.",
+  "file": "6d1dac6bee8d068e1dc8",
+  "source": "222a53b3c6bac5a50e84",
+  "take": 2
  },
  "hnat_canal_03": {
-  "source": "2c8cfe92b638c69c3181",
-  "file": "c1c8ebbb90f3c47b8153",
-  "text": "Лічи́льники лі́чать, му́лярі муру́ють."
+  "made_by": "voice",
+  "text": "Лічи́льники лі́чать, му́лярі муру́ють.",
+  "file": "f44da4d999378ecd7770",
+  "source": "b7e00a0d5a6f964e35bc",
+  "take": 2
  },
  "hnat_drought_01": {
-  "source": "f71a018220bd72fb61f8",
-  "file": "23dcbc3a1e98ba749264",
-  "text": "Посу́ха — до́бра пора́ мурува́ти. Прошу́ не заважа́ти мої́м лю́дям."
+  "made_by": "voice",
+  "text": "Посу́ха — до́бра пора́ мурува́ти. Прошу́ не заважа́ти мої́м лю́дям.",
+  "file": "d1fec697fdee9e534991",
+  "source": "59c9bd29b2e5be5b543d",
+  "take": 2
  },
  "hnat_drought_02": {
-  "source": "c565b0bdde2d65811e91",
-  "file": "1f08823a8a24160d5848",
-  "text": "Дзвін б’є і в посу́ху. О́тже, вода́ тут ні до чо́го."
+  "made_by": "voice",
+  "text": "Дзвін б’є і в посу́ху. О́тже, вода́ тут ні до чо́го.",
+  "file": "216855fa4d78a25a6353",
+  "source": "e5fc31d60a2639693fef",
+  "take": 2
  },
  "hnat_known_01": {
-  "source": "454498e2fc516989cd92",
-  "file": "c270bf626c64a69f73c5",
-  "text": "Ви вже зна́єте, хто дзво́нить. Ба́чу з обли́ччя."
+  "made_by": "voice",
+  "text": "Ви вже зна́єте, хто дзво́нить. Ба́чу з обли́ччя.",
+  "file": "97c2304ad77964857d5c",
+  "source": "34b019375bd7800d72b4",
+  "take": 2
  },
  "hnat_known_02": {
-  "source": "ac1bac2dbcfe1b51c958",
-  "file": "382461de8454b995fbb3",
-  "text": "То ста́ньте бли́жче до ла́мпи."
+  "made_by": "voice",
+  "text": "То ста́ньте бли́жче до ла́мпи.",
+  "file": "d3300fbb22dfeb1d8cde",
+  "source": "1ba476ba049601b9c4de",
+  "take": 2
  },
  "hnat_known_03": {
-  "source": "148db5ce767d3360599e",
-  "file": "d4f6c87641039bd8d23f",
-  "text": "Тру́бки чека́ють, па́ні. Мені́ потрі́бне одне́ ім’я́."
+  "made_by": "voice",
+  "text": "Тру́бки чека́ють, па́ні. Мені́ потрі́бне одне́ ім’я́.",
+  "file": "68ad6d05a294b4312f7c",
+  "source": "f11f57256911062c7f4b",
+  "take": 3
  },
  "hnat_offer_01": {
-  "source": "30db5171ed0c38ff694e",
-  "file": "18610d3d458428d339b4",
-  "text": "Па́ні обхі́дниця? Гнат Цего́лка, старшина́ му́лярів."
+  "made_by": "voice",
+  "text": "Па́ні обхі́дниця? Гнат Цего́лка, старшина́ му́лярів.",
+  "file": "013e20871f2b80a7ccf5",
+  "source": "a2d0b9891e9b15dc72cb",
+  "take": 3
  },
  "hnat_offer_02": {
-  "source": "36edfa5ad15bdd367d98",
-  "file": "4570e8d350f5c36fbd9f",
-  "text": "Уночі́ хтось б’є у дзвін і ляка́є люде́й. Назві́ть ім’я́ — я заплачу́."
+  "made_by": "voice",
+  "text": "Уночі́ хтось б’є у дзвін і ляка́є люде́й. Назві́ть ім’я́ — я заплачу́.",
+  "file": "5aea4702fb9da4d6064c",
+  "source": "5c4540a13f0c8c4f912d",
+  "take": 2
  },
  "hnat_offer_03": {
-  "source": "01ed7dc9045342b7f47f",
-  "file": "76d0aa5d6ab5c54794e4",
-  "text": "Сухи́ми сірника́ми. П’ять тру́бок, запа́яних."
+  "made_by": "voice",
+  "text": "Сухи́ми сірника́ми. П’ять тру́бок, запа́яних.",
+  "file": "224a818d34bb2deae2f7",
+  "source": "54c27398f888620e7d2e",
+  "take": 2
  },
  "hnat_offer_04": {
-  "source": "c8fe8609409272b32f5a",
-  "file": "5dca3ae0f4a189293540",
-  "text": "Само́ по собі́, па́ні, ніщо́ не дзво́нить."
+  "made_by": "voice",
+  "text": "Само́ по собі́, па́ні, ніщо́ не дзво́нить.",
+  "file": "cb6074a6e28d19e76b61",
+  "source": "b75a3492fd7d5f3e39d5",
+  "take": 2
  },
  "hnat_short_01": {
-  "source": "3b2cbf40f22836b2d990",
-  "file": "d38217335468a3554f90",
-  "text": "До́бра стіна́ тим і до́бра, що про не́ї забува́ють."
+  "made_by": "voice",
+  "text": "До́бра стіна́ тим і до́бра, що про не́ї забува́ють.",
+  "file": "ff684e47ddbebe3d9a90",
+  "source": "436cc77016104f31fafd",
+  "take": 2
  },
  "hnat_short_02": {
-  "source": "b7cce6192b7ca6109e23",
-  "file": "02cfc96142f03ea29690",
-  "text": "Обере́жно на схо́дах, па́ні: мо́кро, а лі́каря в нас нема́є."
+  "made_by": "voice",
+  "text": "Обере́жно на схо́дах, па́ні: мо́кро, а лі́каря в нас нема́є.",
+  "file": "c66783acda97c6589dd2",
+  "source": "cbaaf7f8035334c7b02d",
+  "take": 2
  },
  "hnat_short_03": {
-  "source": "ccd52cefecc6dcaf95eb",
-  "file": "2cd47fee098d81adbb67",
-  "text": "Ска́рги прийма́ю до вече́рі. Ви ни́ні дев’я́та."
+  "made_by": "voice",
+  "text": "Ска́рги прийма́ю до вече́рі. Ви ни́ні дев’я́та.",
+  "file": "8eabcaddc4dcf391e845",
+  "source": "25a5a060b8ddc5ad3c43",
+  "take": 2
  },
  "hnat_silence_01": {
-  "source": "423bf720ab561e660487",
-  "file": "8d2ddf6b8d71fd65412a",
-  "text": "Звича́йна висо́ка вода́, па́ні. Я́рус на мі́сці, і дзвін замо́вк."
+  "made_by": "voice",
+  "text": "Звича́йна висо́ка вода́, па́ні. Я́рус на мі́сці, і дзвін замо́вк.",
+  "file": "c60bd4dc442bf52b640b",
+  "source": "c993769564bf2178d625",
+  "take": 3
  },
  "hnat_silence_02": {
-  "source": "415e8bcd0435d67278e6",
-  "file": "279eed7a084b64e92b4c",
-  "text": "Дя́кую вам. Ні за що, зві́сно: ніхто́ ж нічо́го не роби́в."
+  "made_by": "voice",
+  "text": "Дя́кую вам. Ні за що, зві́сно: ніхто́ ж нічо́го не роби́в.",
+  "file": "4c3b713577379a381230",
+  "source": "e63f3119fdf4494abbf1",
+  "take": 2
  },
  "hnat_silence_03": {
-  "source": "4771ae0e37a3492a922c",
-  "file": "cc4a098d3e89204e2ff6",
-  "text": "П’ять тру́бок — ва́ші. І́мені мені́ вже не тре́ба."
+  "made_by": "voice",
+  "text": "П’ять тру́бок — ва́ші. І́мені мені́ вже не тре́ба.",
+  "file": "8053656fa243e4fd1531",
+  "source": "3671d67679f7cc32a971",
+  "take": 2
  },
  "hnat_silence_04": {
-  "source": "f60c4a972c23387d2e90",
-  "file": "062896cb9d68dc923f68",
-  "text": "Ви́сохнуть — прихо́дьте. Я ніку́ди не поді́нуся."
+  "made_by": "voice",
+  "text": "Ви́сохнуть — прихо́дьте. Я ніку́ди не поді́нуся.",
+  "file": "1b501fe72756248a92ac",
+  "source": "2b2e83093e2a2f357d80",
+  "take": 2
  },
  "hnat_silence_05": {
-  "source": "9fcf91cfeee27247f784",
-  "file": "def3455056eea87bb644",
-  "text": "Гре́блю змуру́ємо нову́, ви́щу. А ви, па́ні, нічо́го не ба́чили."
+  "made_by": "voice",
+  "text": "Гре́блю змуру́ємо нову́, ви́щу. А ви, па́ні, нічо́го не ба́чили.",
+  "file": "b74040bf3369ddda1462",
+  "source": "aa42b51f9e323e234a80",
+  "take": 2
  },
  "hnat_surge_01": {
-  "source": "6d02c861a617e0e638ef",
-  "file": "da81634e270216d33f32",
-  "text": "Прошу́ зберіга́ти спо́кій. Це звича́йна висо́ка вода́."
+  "made_by": "voice",
+  "text": "Прошу́ зберіга́ти спо́кій. Це звича́йна висо́ка вода́.",
+  "file": "b613fd199732cb1c624e",
+  "source": "e75ac8d519c8f44e0872",
+  "take": 2
  },
  "hnat_surge_02": {
-  "source": "260c43a0aeb5d6a7c70b",
-  "file": "b290f7da5f0b4a35ab0a",
-  "text": "Збуду́ємо нови́й. Про́шу ви́ще, па́ні."
+  "made_by": "voice",
+  "text": "Збуду́ємо нови́й. Про́шу ви́ще, па́ні.",
+  "file": "78b3609058fa5ff2e3c4",
+  "source": "c1db11ae6339b624c120",
+  "take": 2
  },
  "hnat_surge_03": {
-  "source": "a26891e0eacd3f3610ae",
-  "file": "731592e640f86c52b56a",
-  "text": "Усі́ розмо́ви по́тім, па́ні. За́раз — наго́ру."
+  "made_by": "voice",
+  "text": "Усі́ розмо́ви по́тім, па́ні. За́раз — наго́ру.",
+  "file": "5eda630fc44882bb12d1",
+  "source": "a4b6e9ba66a4be767414",
+  "take": 2
  },
  "hnat_truth_01": {
-  "source": "0b33734534bd23235125",
-  "file": "b90b1bb444171961298c",
-  "text": "Мо́жете не віта́тися, па́ні. Грома́да забра́ла в ме́не ключі́."
+  "made_by": "voice",
+  "text": "Мо́жете не віта́тися, па́ні. Грома́да забра́ла в ме́не ключі́.",
+  "file": "8a1d0758736760f63449",
+  "source": "757c4f9c6528f2a772e5",
+  "take": 2
  },
  "hnat_truth_02": {
-  "source": "b866acb2b3bfe4dd3553",
-  "file": "cd4707a006b703704271",
-  "text": "І ни́жній я́рус. Записа́ли на ме́не, і записа́ли пра́вильно."
+  "made_by": "voice",
+  "text": "І ни́жній я́рус. Записа́ли на ме́не, і записа́ли пра́вильно.",
+  "file": "4d90a954bb88bd453d3e",
+  "source": "be4343f2afe1d4ed40ac",
+  "take": 2
  },
  "hnat_truth_03": {
-  "source": "d33ab4a8489d86c957d5",
-  "file": "369f710d89621840ac9a",
-  "text": "Знав. Гре́бля тріща́ла ще навесні́. Гада́в, усти́гну підмурува́ти."
+  "made_by": "voice",
+  "text": "Знав. Гре́бля тріща́ла ще навесні́. Гада́в, усти́гну підмурува́ти.",
+  "file": "e49098a84108d97e2b62",
+  "source": "75fb910aa4a152cdac9c",
+  "take": 2
  },
  "hnat_truth_04": {
-  "source": "e21cd616eb795ae638b8",
-  "file": "0eda8e7e21fbe53ecef3",
-  "text": "Обере́жно на схо́дах, па́ні. За них я вже не відповіда́ю."
+  "made_by": "voice",
+  "text": "Обере́жно на схо́дах, па́ні. За них я вже не відповіда́ю.",
+  "file": "1f8bb6304bfaa75ed01b",
+  "source": "969bc816bbdbf5179479",
+  "take": 2
  },
  "hnat_wall_01": {
-  "source": "a6ddf79d6d37f3eeefe5",
-  "file": "a6c3fcb6efd749b1fecb",
-  "text": "До стіни́ в кана́лі прошу́ не підхо́дити. Вона́ сві́жа, мо́же впа́сти."
+  "made_by": "voice",
+  "text": "До стіни́ в кана́лі прошу́ не підхо́дити. Вона́ сві́жа, мо́же впа́сти.",
+  "file": "022bdcc870e1ccc9346e",
+  "source": "eda49f72e1143ebe0085",
+  "take": 2
  },
  "hnat_wall_02": {
-  "source": "be7c22e27bbda963eb0c",
-  "file": "49fdf9a5d3a180e30e1d",
-  "text": "Вода́, па́ні. Тут за ко́жною стіно́ю вода́."
+  "made_by": "voice",
+  "text": "Вода́, па́ні. Тут за ко́жною стіно́ю вода́.",
+  "file": "d60b24646377ca451eae",
+  "source": "bb2d4212126ce1dd04ea",
+  "take": 2
  },
  "hnat_wall_03": {
-  "source": "d5fa2b0732d1098c8644",
-  "file": "62ae747155b90bdf1773",
-  "text": "Перепро́шую, па́ні. На ме́не чека́ють."
+  "made_by": "voice",
+  "text": "Перепро́шую, па́ні. На ме́не чека́ють.",
+  "file": "41f5fdb468bbd4751872",
+  "source": "384669e69e99c53bfc8b",
+  "take": 2
  },
  "myroslava_alive_01": {
-  "source": "073bba0610e79e264d83",
-  "file": "4177e51caec67c5c0883",
-  "text": "Оста́п живи́й."
+  "made_by": "voice",
+  "text": "Оста́п живи́й.",
+  "file": "ef3dd21488cdb5d338cc",
+  "source": "6fa099565329a845a37d",
+  "take": 8
  },
  "myroslava_alone_01": {
-  "source": "eef1c27059aeb46b6817",
-  "file": "d8b469ede34aed5a89b7",
-  "text": "Б’є — і ніко́го. А трос іде́ про́сто в сті́ну."
+  "made_by": "voice",
+  "text": "Б’є — і ніко́го. А трос іде́ про́сто в сті́ну.",
+  "file": "eacbdc22dc05dc46bf9c",
+  "source": "c8b5bdbc4139f029ddef",
+  "take": 2
  },
  "myroslava_arrival_01": {
-  "source": "32b8c5b981bda7773f58",
-  "file": "fc589e20c94ea9ee2580",
-  "text": "Зно́ву дзвін. Тре́тя ніч, а бі́ля ньо́го, ка́жуть, ніко́го. Гля́ну."
+  "made_by": "voice",
+  "text": "Зно́ву дзвін. Тре́тя ніч, а бі́ля ньо́го, ка́жуть, ніко́го. Гля́ну.",
+  "file": "117e06a5a98dcabfb461",
+  "source": "0f5ac497d4ea4fced6a0",
+  "take": 2
  },
  "myroslava_basket_01": {
-  "source": "07b8e204b76c1efc8fb5",
-  "file": "83f0419ed98a74296a08",
-  "text": "Трос обірва́ло. І місто́к."
+  "made_by": "voice",
+  "text": "Трос обірва́ло. І місто́к.",
+  "file": "d3fccf069f634cea36d5",
+  "source": "c3891f251db4a88afc8c",
+  "take": 2
  },
  "myroslava_basket_02": {
-  "source": "1a9b0b0102469ad93107",
-  "file": "89670563c4ce3a28bb46",
-  "text": "Туди́ вже не перейти́."
+  "made_by": "voice",
+  "text": "Туди́ вже не перейти́.",
+  "file": "fdceedf0bd0c944cca5c",
+  "source": "410006e51aa4e38e0dd6",
+  "take": 2
  },
  "myroslava_bell_01": {
-  "source": "5e7c3204b738cdd02b64",
-  "file": "2c0bf91a3474f3756f2c",
-  "text": "Хто у вас дзво́нить?"
+  "made_by": "voice",
+  "text": "Хто у вас дзво́нить?",
+  "file": "e235d42519e3162ce2e8",
+  "source": "42099b90a0eaca1c2847",
+  "take": 2
  },
  "myroslava_bell_02": {
-  "source": "477300d5fa5bc59e98ea",
-  "file": "41bfd809db27d31eb335",
-  "text": "Дзвін. Хто в ньо́го б’є?"
+  "made_by": "voice",
+  "text": "Дзвін. Хто в ньо́го б’є?",
+  "file": "7f21f1caffc6139e4438",
+  "source": "147c8c730713b27b3304",
+  "take": 6
  },
  "myroslava_bricks_01": {
-  "source": "605e944c12262b8e1122",
-  "file": "a80d6b25bc34f19dc10b",
-  "text": "Сві́жа це́гла. Мурува́ли по́спіхом — он і діру́ лиши́ли."
+  "made_by": "voice",
+  "text": "Сві́жа це́гла. Мурува́ли по́спіхом — он і діру́ лиши́ли.",
+  "file": "015c9c6e6da9f0a3397c",
+  "source": "7af16bfdb416459815c8",
+  "take": 3
  },
  "myroslava_bridge_01": {
-  "source": "226a74f6f3b6e2f019b8",
-  "file": "c06db52a5233f788a23d",
-  "text": "Під містко́м глибо́ко?"
+  "made_by": "voice",
+  "text": "Під містко́м глибо́ко?",
+  "file": "0fee1348925e0b9a7b84",
+  "source": "50c058d55ae5af6d308d",
+  "take": 2
  },
  "myroslava_cable_01": {
-  "source": "85c92109d29cc78cc23d",
-  "file": "50a79c8f515769a193b5",
-  "text": "То це ви дзво́ните."
+  "made_by": "voice",
+  "text": "То це ви дзво́ните.",
+  "file": "d6e6709e03d1a609e074",
+  "source": "665abf764b2e3ca98a2e",
+  "take": 2
  },
  "myroslava_cable_02": {
-  "source": "01f5818b3d1e20c8fa86",
-  "file": "ea98a0975f74e5615b93",
-  "text": "Могли́ б ви́йти й сказа́ти."
+  "made_by": "voice",
+  "text": "Могли́ б ви́йти й сказа́ти.",
+  "file": "522e381304f272d3791c",
+  "source": "59f7cb17056a2afe0e70",
+  "take": 2
  },
  "myroslava_cable_03": {
-  "source": "cc50d51ad3ab32f390cd",
-  "file": "c02a608425bcedbd3810",
-  "text": "І ду́же *ти́сне?"
+  "made_by": "voice",
+  "text": "І ду́же *ти́сне?",
+  "file": "4c110f4839407225431b",
+  "source": "2c69b47bbf5251a8390e",
+  "take": 2
  },
  "myroslava_canal_01": {
-  "source": "9d342e80c75a27cb7aa2",
-  "file": "21d4b8980b4e3ef9806c",
-  "text": "А що там?"
+  "made_by": "voice",
+  "text": "А що там?",
+  "file": "7bfdb648ca81981d2919",
+  "source": "92912bf254908d0a7175",
+  "take": 2
  },
  "myroslava_crack_01": {
-  "source": "3347207a75c046354f35",
-  "file": "70765ba85abade120478",
-  "text": "Одне́ з двох. Біжу́."
+  "made_by": "voice",
+  "text": "Одне́ з двох. Біжу́.",
+  "file": "928c4b0c607065cfe1a3",
+  "source": "3316cb5fca6e52be611e",
+  "take": 2
  },
  "myroslava_dam_01": {
-  "source": "65914279960bee0813b9",
-  "file": "87c39a886e3598789237",
-  "text": "Чу́ю. Що там?"
+  "made_by": "voice",
+  "text": "Чу́ю. Що там?",
+  "file": "bb9f16e488826d648114",
+  "source": "ae09e0ed97275c3803b1",
+  "take": 4
  },
  "myroslava_dam_02": {
-  "source": "2d7dd8b6904847710755",
-  "file": "6f82c0218dbd201de283",
-  "text": "А як упаде́?"
+  "made_by": "voice",
+  "text": "А як упаде́?",
+  "file": "a32ec553a24020e7d2e3",
+  "source": "e616f5ec6d8b132eec3b",
+  "take": 3
  },
  "myroslava_dam_03": {
-  "source": "e6ac921cc2cf01f1dd01",
-  "file": "48e30cc6572fe56408a2",
-  "text": "А як же *ви?"
+  "made_by": "voice",
+  "text": "А як же *ви?",
+  "file": "7a72ec09fb1c951550b2",
+  "source": "ec94410b1956f6980a17",
+  "take": 2
  },
  "myroslava_deep_01": {
-  "source": "c2ff583d0b3257cfd3f7",
-  "file": "3f5c8e78fab65a1e7ce2",
-  "text": "Бою́ся."
+  "made_by": "voice",
+  "text": "Бою́ся.",
+  "file": "6733697a428088547ce5",
+  "source": "7a312ebd4d01bc2db947",
+  "take": 2
  },
  "myroslava_deep_02": {
-  "source": "31ab2412e2fb5956861a",
-  "file": "33e7c6bd340e41d9f9f6",
-  "text": "Вас зві́дси ви́тягнуть."
+  "made_by": "voice",
+  "text": "Вас зві́дси ви́тягнуть.",
+  "file": "102027afd8a15540a933",
+  "source": "186da0e44f40b26dae9b",
+  "take": 2
  },
  "myroslava_drought_01": {
-  "source": "394dbc8a17a45b2ebd96",
-  "file": "a94a77b8e56d0314c889",
-  "text": "Вода́ тіка́є, і сві́тло за не́ю. Що ж, пошука́ємо на дні."
+  "made_by": "voice",
+  "text": "Вода́ тіка́є, і сві́тло за не́ю. Що ж, пошука́ємо на дні.",
+  "file": "a53dd888e3c3d2475c6e",
+  "source": "4c1195c9b9c0c95b2c4d",
+  "take": 2
  },
  "myroslava_end_silence_01": {
-  "source": "cb4111e019337a5e3bd9",
-  "file": "16e11c70b4ea10b3f256",
-  "text": "Ри́ска врі́вень зі старо́ю. На́че нічо́го й не було́."
+  "made_by": "voice",
+  "text": "Ри́ска врі́вень зі старо́ю. На́че нічо́го й не було́.",
+  "file": "2c893592c29e89bdf564",
+  "source": "3b5ad988eb4dc4ee9ba1",
+  "take": 2
  },
  "myroslava_end_silence_02": {
-  "source": "f08b439c35f37ed116c6",
-  "file": "0e28f78e39ad13334aa7",
-  "text": "Ніхто́ не спита́є, хто закри́в за́суви. І хто лиши́вся за ни́ми."
+  "made_by": "voice",
+  "text": "Ніхто́ не спита́є, хто закри́в за́суви. І хто лиши́вся за ни́ми.",
+  "file": "de7cf3d7ac7ea1baf40e",
+  "source": "596d5affcb9f0c061210",
+  "take": 2
  },
  "myroslava_end_truth_01": {
-  "source": "a7baf0bb6905d199fda4",
-  "file": "e6ffec53139368e88962",
-  "text": "Нова́ ри́ска. Ви́ща за всі, що тут були́."
+  "made_by": "voice",
+  "text": "Нова́ ри́ска. Ви́ща за всі, що тут були́.",
+  "file": "1b2a5458059a7532de4b",
+  "source": "bb180b514d0bf61c4dbb",
+  "take": 2
  },
  "myroslava_end_truth_02": {
-  "source": "1633299ec701f471c54a",
-  "file": "b8b3effb0a01234ea136",
-  "text": "Ни́жнього я́русу нема́. Зате́ в кни́зі на одне́ ім’я́ ме́нше."
+  "made_by": "voice",
+  "text": "Ни́жнього я́русу нема́. Зате́ в кни́зі на одне́ ім’я́ ме́нше.",
+  "file": "84ec0accd26b6e87e991",
+  "source": "c21cdb391aa2a3235d27",
+  "take": 3
+ },
+ "myroslava_epilogue_silence_01": {
+  "made_by": "voice",
+  "text": "Я закри́ла за́суви. Я́рус ці́лий, а грома́да так і не дізна́лася, що було́ тіє́ї но́чі.",
+  "file": "e38d6c7c694ef203db5c",
+  "source": "7f71cb026cb9b41db29f",
+  "take": 7
+ },
+ "myroslava_epilogue_silence_02": {
+  "made_by": "voice",
+  "text": "Дзвони́в Оста́п, догляда́ч шлю́зу: попереджа́в, що гре́бля му́лярів от-о́т упаде́.",
+  "file": "74ce6534bc017c7ba69a",
+  "source": "0250447f04ae5b1ded01",
+  "take": 3
+ },
+ "myroslava_epilogue_silence_03": {
+  "made_by": "voice",
+  "text": "Тепе́р він сам за глибо́кою водо́ю, без містка́ і без дзво́на. У кни́зі він і да́лі ме́ртвий.",
+  "file": "504491f0155f232aebdb",
+  "source": "8cd672c82a3dcbff854e",
+  "take": 2
+ },
+ "myroslava_epilogue_silence_04": {
+  "made_by": "voice",
+  "text": "Гнат знав усе́ і лиши́вся старшино́ю. Гре́блю він муру́є зно́ву, ще ви́щу.",
+  "file": "2a977a5a3bc8d24d3b56",
+  "source": "97c155b5b886c3593a8d",
+  "take": 5
+ },
+ "myroslava_epilogue_truth_01": {
+  "made_by": "voice",
+  "text": "Я вда́рила у дзвін, і всі всти́гли наго́ру. Вода́ забра́ла ті́льки ни́жній я́рус.",
+  "file": "a385650ad4529ab55f3b",
+  "source": "861b74fba86c0be93ab6",
+  "take": 4
+ },
+ "myroslava_epilogue_truth_02": {
+  "made_by": "voice",
+  "text": "Дзвони́в Оста́п, догляда́ч шлю́зу: попереджа́в, що гре́бля му́лярів от-о́т упаде́.",
+  "file": "c35d5ba7c73e06d52e54",
+  "source": "734661fcd5741ef06371",
+  "take": 3
+ },
+ "myroslava_epilogue_truth_03": {
+  "made_by": "voice",
+  "text": "Гнат про це знав і записа́в його́ до ме́ртвих. Тепе́р грома́да забра́ла в Гна́та ключі́.",
+  "file": "2d409779396832b101f7",
+  "source": "04b4e68c9b72ff13bdaa",
+  "take": 2
+ },
+ "myroslava_epilogue_truth_04": {
+  "made_by": "voice",
+  "text": "Оста́п поверну́вся до люде́й. А вода́ зно́ву ма́є куди́ йти.",
+  "file": "a3e618fb07217bccb5ea",
+  "source": "7ecca3c36a06b2053e6d",
+  "take": 2
  },
  "myroslava_food_01": {
-  "source": "4f5b019c162104f54f72",
-  "file": "d378041a9292d9eb2a71",
-  "text": "Чоти́ри ми́ски. І ю́шка сти́гне."
+  "made_by": "voice",
+  "text": "Чоти́ри ми́ски. І ю́шка сти́гне.",
+  "file": "f7ea704b8d6174ed9793",
+  "source": "c03f5b83e597b3c24aa9",
+  "take": 2
  },
  "myroslava_food_02": {
-  "source": "97ac9e998968d0cacfd9",
-  "file": "23ba88448ee8c46c369b",
-  "text": "Ніхто́. Ю́шка, кажу́, сти́гне."
+  "made_by": "voice",
+  "text": "Ніхто́. Ю́шка, кажу́, сти́гне.",
+  "file": "d766631a2327276a2169",
+  "source": "dc77752624bebcc5c481",
+  "take": 6
  },
  "myroslava_higher_01": {
-  "source": "40812869e61652c92eb7",
-  "file": "2e8bcfc7100158feeb3f",
-  "text": "То ти тепе́р ви́ще."
+  "made_by": "voice",
+  "text": "То ти тепе́р ви́ще.",
+  "file": "810ccac93fcdf612f2bc",
+  "source": "6f0272bc02fab8dadc69",
+  "take": 2
+ },
+ "myroslava_intro_01": {
+  "made_by": "voice",
+  "text": "Дві ти́сячі дев’яно́сто пе́рший рік. Шістдеся́т ро́ків тому́ у Льво́ві зга́сло сві́тло.",
+  "file": "37f23ec053de7af18d97",
+  "source": "9150d95bf7cb0358d1ee",
+  "take": 6
+ },
+ "myroslava_intro_02": {
+  "made_by": "voice",
+  "text": "Спе́ршу чека́ли день, по́тім зи́му. Сві́тло не поверну́лося.",
+  "file": "f918a9084b0bfc267fb1",
+  "source": "a97b1b7fdf5c592b6f57",
+  "take": 5
+ },
+ "myroslava_intro_03": {
+  "made_by": "voice",
+  "text": "Хто міг, той ви́їхав. Ре́шта пішла́ вниз, до По́лтви, рі́чки, яку́ мі́сто схова́ло під ка́мінь.",
+  "file": "c236bd54acbe9267637b",
+  "source": "61ba43e149c8e4ab841f",
+  "take": 4
+ },
+ "myroslava_intro_04": {
+  "made_by": "voice",
+  "text": "Вода́ кру́тить ко́лесо, ко́лесо дає́ сві́тло. Так під мі́стом з’яви́вся Сухи́й Брід.",
+  "file": "c79418e3eeadbe46af8b",
+  "source": "e7a104564f1a815ea69f",
+  "take": 4
+ },
+ "myroslava_intro_05": {
+  "made_by": "voice",
+  "text": "Дві́сті люде́й на помо́стах над кана́лом. Пла́тять сірника́ми, боя́ться вели́кої води́.",
+  "file": "ec0cc93dea51989e74be",
+  "source": "129e50ef74514a9323be",
+  "take": 8
+ },
+ "myroslava_intro_06": {
+  "made_by": "voice",
+  "text": "Я Миросла́ва, обхі́дниця. Ходжу́ стари́ми сто́ками, хоч і сама́ бою́ся глибо́кої води́.",
+  "file": "a9375b0c49e1af55d7e3",
+  "source": "9e938c62bb2deff96e4f",
+  "take": 4
+ },
+ "myroslava_intro_07": {
+  "made_by": "voice",
+  "text": "Цього́ ро́ку вода́ встає́ часті́ше. І ноча́ми там б’є дзвін.",
+  "file": "e5bb5a82b36af848adbd",
+  "source": "c4503e9ccd11bf741d76",
+  "take": 4
  },
  "myroslava_keys_01": {
-  "source": "6a8255e5220d7de7a46d",
-  "file": "4500338c476644197d94",
-  "text": "А вода́ — гре́блю."
+  "made_by": "voice",
+  "text": "А вода́ — гре́блю.",
+  "file": "39ab7af3bcdef87606e9",
+  "source": "7942f8e3dd9998ac433b",
+  "take": 3
  },
  "myroslava_keys_02": {
-  "source": "fa3b97f8d8cf6da14485",
-  "file": "0525bf8380c139e57630",
-  "text": "Ви зна́ли."
+  "made_by": "voice",
+  "text": "Ви зна́ли.",
+  "file": "75dc2d7805c60d5b6135",
+  "source": "143f35e365b71400da0b",
+  "take": 2
  },
  "myroslava_known_01": {
-  "source": "1709a43152c014f3047f",
-  "file": "65e69849941e2374fa14",
-  "text": "Тут те́мно."
+  "made_by": "voice",
+  "text": "Тут те́мно.",
+  "file": "ec69d6a4561f1fbe49f8",
+  "source": "76bd71c61eb3db66df11",
+  "take": 2
  },
  "myroslava_known_02": {
-  "source": "a0cab5f31627b3cad7f2",
-  "file": "b0e6469b0d764802dc3c",
-  "text": "Я пам’ята́ю."
+  "made_by": "voice",
+  "text": "Я пам’ята́ю.",
+  "file": "4f59cf36506cceab5e15",
+  "source": "610aa46f78f10ff82d2f",
+  "take": 2
  },
  "myroslava_ledger_01": {
-  "source": "cf98878491f21514bb4f",
-  "file": "bb0e4f9459daae792bf5",
-  "text": "А це *чиї́ імена́?"
+  "made_by": "voice",
+  "text": "А це *чиї́ імена́?",
+  "file": "f0fa3263d4973d6a9309",
+  "source": "40e71b73161e7030d9bc",
+  "take": 2
  },
  "myroslava_ledger_02": {
-  "source": "86c07b76936d75d93940",
-  "file": "72ab7eec6a76010a29a7",
-  "text": "Коли́?"
+  "made_by": "voice",
+  "text": "Коли́?",
+  "file": "b3ae000cc95c7c47f010",
+  "source": "eb377d4f82d8432f1a03",
+  "take": 2
  },
  "myroslava_light_01": {
-  "source": "a7326f85f793bc3b4ab9",
-  "file": "de2041ed43ecc90d9b70",
-  "text": "Свічу́."
+  "made_by": "voice",
+  "text": "Свічу́.",
+  "file": "554748e78fb833783105",
+  "source": "5791fcc0dab152f804c0",
+  "take": 4
  },
  "myroslava_maps_01": {
-  "source": "9ef303250d96d0b45561",
-  "file": "b3975ff50c8fb7d44540",
-  "text": "Учо́ра вода́ була́ і́нша."
+  "made_by": "voice",
+  "text": "Учо́ра вода́ була́ і́нша.",
+  "file": "6a2165682eece72b9f43",
+  "source": "cc0e930213fff5506df3",
+  "take": 2
  },
  "myroslava_maps_02": {
-  "source": "87d1de8ca389f7abf518",
-  "file": "fccaa9d7db87e5a3d625",
-  "text": "Че́сно."
+  "made_by": "voice",
+  "text": "Че́сно.",
+  "file": "89f949efc7470a7f82da",
+  "source": "9a8ec6c1c1adfc87e1be",
+  "take": 2
  },
  "myroslava_mark_01": {
-  "source": "4e8a8a9ce7fdbef61704",
-  "file": "f80761bcaf569f837863",
-  "text": "Я тут упе́рше."
+  "made_by": "voice",
+  "text": "Я тут упе́рше.",
+  "file": "5f87f847f6cf445727e0",
+  "source": "db1a40ff3424047e2aa0",
+  "take": 2
  },
  "myroslava_mark_02": {
-  "source": "4f13ba4f7c2fa669ee31",
-  "file": "bf03f6479fb18006c8a5",
-  "text": "Помара́нчева. Фа́рба ще сві́жа."
+  "made_by": "voice",
+  "text": "Помара́нчева. Фа́рба ще сві́жа.",
+  "file": "e179eb1e99e9f42ce45c",
+  "source": "f50d6e0c1c29d4fb2c42",
+  "take": 4
  },
  "myroslava_mark_03": {
-  "source": "64eea74a8b367259b356",
-  "file": "3bb59fa7d027c6e6d0bb",
-  "text": "Бі́ла."
+  "made_by": "voice",
+  "text": "Бі́ла.",
+  "file": "1a98fa36d4f0e188e9f9",
+  "source": "a19940682418d60e4bb9",
+  "take": 4
  },
  "myroslava_mark_04": {
-  "source": "4d2101020f4144e0918d",
-  "file": "0b070560a1992407e4ba",
-  "text": "Си́ня… здає́ться."
+  "made_by": "voice",
+  "text": "Си́ня… здає́ться.",
+  "file": "0d65e0c05526ba5441ea",
+  "source": "fb784aead63eaae47cac",
+  "take": 3
  },
  "myroslava_mark_05": {
-  "source": "c361560bf0f074857335",
-  "file": "dadea32ce7aca54342a7",
-  "text": "Гля́ну."
+  "made_by": "voice",
+  "text": "Гля́ну.",
+  "file": "d0bd7a01a6e69fdd5c3b",
+  "source": "5d087f9ecbf475d94a42",
+  "take": 2
  },
  "myroslava_market_01": {
-  "source": "18a0b0742ef26e944e4f",
-  "file": "d5a921cb7b8c422e99a8",
-  "text": "Ри́нок уже́ попли́в."
+  "made_by": "voice",
+  "text": "Ри́нок уже́ попли́в.",
+  "file": "462c99091637b3ed4623",
+  "source": "55c75d40550486e136d8",
+  "take": 2
  },
  "myroslava_masons_01": {
-  "source": "bb020cbe5c7b30f9c5a0",
-  "file": "0d9b73b4274bd36776e8",
-  "text": "А во́ду *куди́?"
+  "made_by": "voice",
+  "text": "А во́ду *куди́?",
+  "file": "5318e5ca16dc4511b2ca",
+  "source": "0eec31374f526c76ce9c",
+  "take": 2
  },
  "myroslava_masons_02": {
-  "source": "988db32c0ef6cad52576",
-  "file": "60e400159bcc94aeb813",
-  "text": "Лічи́льники зго́дні?"
+  "made_by": "voice",
+  "text": "Лічи́льники зго́дні?",
+  "file": "32be7fac9542483c831a",
+  "source": "e8cf6d3ed2128f759521",
+  "take": 2
  },
  "myroslava_matches_01": {
-  "source": "33ba84762893793d3b4d",
-  "file": "c7fb73b5a8284a9e265f",
-  "text": "У ме́не ру́ки мо́крі."
+  "made_by": "voice",
+  "text": "У ме́не ру́ки мо́крі.",
+  "file": "aa91ee74c1af588ccc2a",
+  "source": "7fb6aacba2797808f6e6",
+  "take": 2
  },
  "myroslava_offer_01": {
-  "source": "ee8782f1c7a854c209d1",
-  "file": "b4a6312813a3d392fa3e",
-  "text": "Чим?"
+  "made_by": "voice",
+  "text": "Чим?",
+  "file": "fb88e39bf5fddbe86780",
+  "source": "ed8e6cc7bc6cf5b2b302",
+  "take": 5
  },
  "myroslava_offer_02": {
-  "source": "40400ebe373bdf89226c",
-  "file": "f9cebdbe38233fca58f1",
-  "text": "А якщо́ він б’є сам?"
+  "made_by": "voice",
+  "text": "А якщо́ він б’є сам?",
+  "file": "823cd54b131549c76c82",
+  "source": "7935397e0d19e4d71173",
+  "take": 5
  },
  "myroslava_ostap_01": {
-  "source": "429ca88762de894ae521",
-  "file": "5d06102a5a9317bd4fb5",
-  "text": "До́брий ве́чір, Оста́пе."
+  "made_by": "voice",
+  "text": "До́брий ве́чір, Оста́пе.",
+  "file": "f4555b50c1b39e243738",
+  "source": "623a18af8132dbd2ce42",
+  "take": 2
  },
  "myroslava_ostap_02": {
-  "source": "122828bb531fb4b39c3d",
-  "file": "ad0f5a00b03e593486e3",
-  "text": "Вода́ не їсть ю́шки."
+  "made_by": "voice",
+  "text": "Вода́ не їсть ю́шки.",
+  "file": "556de8a860d4db9be7cb",
+  "source": "743dfc480421b2b59c07",
+  "take": 7
  },
  "myroslava_ostap_03": {
-  "source": "9727e06ddcc7cf8f9bd5",
-  "file": "c2daa499a327881d308f",
-  "text": "Вона́ мовча́ла. Я рахува́ла миски́."
+  "made_by": "voice",
+  "text": "Вона́ мовча́ла. Я рахува́ла миски́.",
+  "file": "1c6908b6ec23ca8d430a",
+  "source": "e5942e4e918b297fb6a1",
+  "take": 3
  },
  "myroslava_ostap_04": {
-  "source": "fd924dd02eef699bf3df",
-  "file": "1548c8df958cd6c0cae4",
-  "text": "Я сама́. А ви *хто?"
+  "made_by": "voice",
+  "text": "Я сама́. А ви *хто?",
+  "file": "56f6e47cb23f543d5a49",
+  "source": "e1db276ee495497c278a",
+  "take": 2
  },
  "myroslava_ostap_05": {
-  "source": "dd1066ff0f92c83e61e0",
-  "file": "6376198f3ae1e30b3696",
-  "text": "Хтось помили́вся."
+  "made_by": "voice",
+  "text": "Хтось помили́вся.",
+  "file": "884325b68719e6765efb",
+  "source": "7d4e5d8099db7abafb05",
+  "take": 2
  },
  "myroslava_passage_01": {
-  "source": "e53328b387e276ce76ce",
-  "file": "649e501023962883cec1",
-  "text": "Був?"
+  "made_by": "voice",
+  "text": "Був?",
+  "file": "1b4324c13d6cff9b5cc2",
+  "source": "ce1a1bfff235a8fd531f",
+  "take": 5
  },
  "myroslava_passage_02": {
-  "source": "dbc8cdd5577590439453",
-  "file": "b2b2ff7133bd40fff764",
-  "text": "Хто мурува́в?"
+  "made_by": "voice",
+  "text": "Хто мурува́в?",
+  "file": "53521b718085f81bbdcb",
+  "source": "f13faa25266b3eee0f83",
+  "take": 2
  },
  "myroslava_people_01": {
-  "source": "29421e3a7df39dc3ffbb",
-  "file": "baefd9f7894e07148b01",
-  "text": "Зви́кнете."
+  "made_by": "voice",
+  "text": "Зви́кнете.",
+  "file": "932e930450c3503ef701",
+  "source": "731b7b094ff5ec4d0c8d",
+  "take": 2
  },
  "myroslava_people_02": {
-  "source": "80cfe1d32b8bdffd72a0",
-  "file": "57a94316239a43945c7b",
-  "text": "А Гнат?"
+  "made_by": "voice",
+  "text": "А Гнат?",
+  "file": "78b4d9f7f8002d313643",
+  "source": "9230c306c63ceb5aeae4",
+  "take": 2
  },
  "myroslava_quiet_01": {
-  "source": "670e3e44a04878d4dc73",
-  "file": "1e342ba34108a70080a3",
-  "text": "Мовчу́."
+  "made_by": "voice",
+  "text": "Мовчу́.",
+  "file": "ff55bc5e1cc69f87fbea",
+  "source": "1d49c478b97aceacec8f",
+  "take": 2
  },
  "myroslava_quiet_02": {
-  "source": "f7cad48bbc7c23096a31",
-  "file": "aa0d418b6dac677ae483",
-  "text": "То́чно?"
+  "made_by": "voice",
+  "text": "То́чно?",
+  "file": "1f4907c24a95a7c32975",
+  "source": "efe5a011eb8b6fc665fd",
+  "take": 2
  },
  "myroslava_rescue_01": {
-  "source": "06cf9e072dc1e5aee1dc",
-  "file": "3b650a7136ab65c06188",
-  "text": "Ка́же."
+  "made_by": "voice",
+  "text": "Ка́же.",
+  "file": "3c0b9ceace28573bfee3",
+  "source": "f42ff233adce0d4e45a4",
+  "take": 6
  },
  "myroslava_rescue_02": {
-  "source": "99405cf5f424c347435a",
-  "file": "e8af96be947e33fa2272",
-  "text": "Не зна́ю."
+  "made_by": "voice",
+  "text": "Не зна́ю.",
+  "file": "cb91b677d19595b0f882",
+  "source": "7845d883665b7eee9aba",
+  "take": 3
  },
  "myroslava_secret_01": {
-  "source": "276804c6b5c6374706c5",
-  "file": "64d5017e9f6d7dc138b6",
-  "text": "Ю́шка дійшла́. Ще те́пла."
+  "made_by": "voice",
+  "text": "Ю́шка дійшла́. Ще те́пла.",
+  "file": "cdb8e09f05323c778f7f",
+  "source": "11aead7043e6b6d10fc2",
+  "take": 2
  },
  "myroslava_secret_02": {
-  "source": "cc78e71a87cde6fe023c",
-  "file": "86bba97dd6008e97ef9f",
-  "text": "Оце́ ви почу́ли до́бре."
+  "made_by": "voice",
+  "text": "Оце́ ви почу́ли до́бре.",
+  "file": "952f5848bb667027cc22",
+  "source": "a19549c194a6e34f1214",
+  "take": 2
  },
  "myroslava_secret_03": {
-  "source": "ec87105b3fe313b2247b",
-  "file": "990ba7dc071f5f98ddf1",
-  "text": "*По́ки що — ні."
+  "made_by": "voice",
+  "text": "*По́ки що — ні.",
+  "file": "8eda56d5d54abe1365b1",
+  "source": "a3e7312df4f381ed6055",
+  "take": 2
  },
  "myroslava_silence_01": {
-  "source": "43614e3c52de28d0e457",
-  "file": "464fca9b48a944594728",
-  "text": "Тро́са нема́. Дзво́ну бі́льше не бу́де."
+  "made_by": "voice",
+  "text": "Тро́са нема́. Дзво́ну бі́льше не бу́де.",
+  "file": "c01155b298a57137848a",
+  "source": "589ddff22190d0b0ee9f",
+  "take": 3
  },
  "myroslava_stairs_01": {
-  "source": "6a2554ebbe6a34c86bda",
-  "file": "51f7acbc11b4a8bf51e8",
-  "text": "А ви?"
+  "made_by": "voice",
+  "text": "А ви?",
+  "file": "e759e7b64282931557cb",
+  "source": "b73beeb22057b90a1445",
+  "take": 2
  },
  "myroslava_stairs_02": {
-  "source": "4c499303375cb1a2c2c6",
-  "file": "55358369aa3ae9668351",
-  "text": "Я й не дивлю́ся."
+  "made_by": "voice",
+  "text": "Я й не дивлю́ся.",
+  "file": "f3d0a925a7339d104941",
+  "source": "a40c34059dd1c246dbda",
+  "take": 2
+ },
+ "myroslava_story_01": {
+  "made_by": "voice",
+  "text": "Миросла́ва, обхі́дниця. Іду́ на дзвін.",
+  "file": "3834e12921151bc48bdd",
+  "source": "29fc1c00135acef72802",
+  "take": 2
+ },
+ "myroslava_story_02": {
+  "made_by": "voice",
+  "text": "Для цьо́го я й прийшла́. З ко́го поча́ти?",
+  "file": "d790426a67fa83dfc350",
+  "source": "e6e2aec1f48a4ccf828e",
+  "take": 4
  },
  "myroslava_top_01": {
-  "source": "96c550fea0165ba98eef",
-  "file": "6d8056888fb0e85eba06",
-  "text": "Що там кра́щого?"
+  "made_by": "voice",
+  "text": "Що там кра́щого?",
+  "file": "ec039afe0aa86ea13b93",
+  "source": "f65e53120d7f2d61365a",
+  "take": 5
  },
  "myroslava_top_02": {
-  "source": "2c5113d2fbe8353f68fb",
-  "file": "d3d065ee6b3cf93fd9ed",
-  "text": "Це Львів. Там дощ."
+  "made_by": "voice",
+  "text": "Це Львів. Там дощ.",
+  "file": "0da8d5542f0e67bb6eb8",
+  "source": "89652605c9b2337236a4",
+  "take": 4
  },
  "myroslava_truth_01": {
-  "source": "d7dffc2f05650b525816",
-  "file": "753ef6bc0fd4d0e3e402",
-  "text": "За́суви закли́нило. Тепе́р схо́дами, до за́ли."
+  "made_by": "voice",
+  "text": "За́суви закли́нило. Тепе́р схо́дами, до за́ли.",
+  "file": "5c9a520dcf1bd109f59a",
+  "source": "93edeb6fe626e3aea2ff",
+  "take": 2
  },
  "myroslava_wall_01": {
-  "source": "594b928b85b713361e71",
-  "file": "8bc8b5cebddfa49a60ce",
-  "text": "Що за не́ю?"
+  "made_by": "voice",
+  "text": "Що за не́ю?",
+  "file": "f45e08fb37bc532e8792",
+  "source": "8503bccf5f7c3c47b659",
+  "take": 2
  },
  "myroslava_wall_02": {
-  "source": "a8fd9b5dd6fb4741d3d1",
-  "file": "25bf760e53e6cde48026",
-  "text": "У посу́ху?"
+  "made_by": "voice",
+  "text": "У посу́ху?",
+  "file": "4268106b00bd9f1ec783",
+  "source": "f6c1028d6a0c63bdbdaf",
+  "take": 2
  },
  "ostap_alive_01": {
-  "source": "42087cb9b13a7abc53ca",
-  "file": "05993bb2c0d09993de55",
-  "text": "Живи́й я, живи́й… Аж ди́вно каза́ти вго́лос."
+  "made_by": "voice",
+  "text": "Живи́й я, живи́й… Аж ди́вно каза́ти вго́лос.",
+  "file": "7a1b5493a8d174838a16",
+  "source": "cb86eff2c8fa4e5d1870",
+  "take": 4
  },
  "ostap_among_01": {
-  "source": "f125eed8216870a95b10",
-  "file": "4615f252fc6cbefe5007",
-  "text": "Люде́й… Сті́льки люде́й. Забу́в, які́ вони́ гучні́."
+  "made_by": "voice",
+  "text": "Люде́й… Сті́льки люде́й. Забу́в, які́ вони́ гучні́.",
+  "file": "1f36415ca47a640363ae",
+  "source": "45510f698ebae33e9429",
+  "take": 2
  },
  "ostap_among_02": {
-  "source": "109b47321f910c13fd58",
-  "file": "bbc8e1aa9dc8e01666ea",
-  "text": "Пита́ють, де був. Кажу́: на робо́ті."
+  "made_by": "voice",
+  "text": "Пита́ють, де був. Кажу́: на робо́ті.",
+  "file": "ad0ff79d39c57744716c",
+  "source": "bef545922d2d0393d967",
+  "take": 2
  },
  "ostap_among_03": {
-  "source": "603b3e00c4fe8166acc3",
-  "file": "20e19c60e5946826c38b",
-  "text": "Ключі́ відда́в. Тепе́р він мовчи́ть, а я говорю́… Ди́вно."
+  "made_by": "voice",
+  "text": "Ключі́ відда́в. Тепе́р він мовчи́ть, а я говорю́… Ди́вно.",
+  "file": "b33c4e55f203a01a59a7",
+  "source": "367bb711d602e70f52ae",
+  "take": 2
  },
  "ostap_among_04": {
-  "source": "b88ec0fdd719cd14899f",
-  "file": "7f3d0c7e40531575dd67",
-  "text": "Я́русу шкода́. Та до́шки — то до́шки, а лю́ди всі тут."
+  "made_by": "voice",
+  "text": "Я́русу шкода́. Та до́шки — то до́шки, а лю́ди всі тут.",
+  "file": "349f8a00bd9c44a0436c",
+  "source": "3c1c927a215935a4276e",
+  "take": 2
  },
  "ostap_among_05": {
-  "source": "996bd25fdd3f00a12868",
-  "file": "279450867964010327b6",
-  "text": "Вода́ не зла, ді́вчино. Тепе́р їй *є куди́."
+  "made_by": "voice",
+  "text": "Вода́ не зла, ді́вчино. Тепе́р їй *є куди́.",
+  "file": "0ee9bb8152fb75616696",
+  "source": "fbd0fcee2fe0b65821ad",
+  "take": 2
  },
  "ostap_bell_01": {
-  "source": "46ec5026b2642ed70a8f",
-  "file": "8436f8c3f1bc4a19f4e6",
-  "text": "Я… Трос зві́дси йде. Як вода́ ти́сне ду́жче, сми́каю."
+  "made_by": "voice",
+  "text": "Я… Трос зві́дси йде. Як вода́ ти́сне ду́жче, сми́каю.",
+  "file": "e875af2aa2165ddbabf4",
+  "source": "c75e1a9e2a94578e4c07",
+  "take": 5
  },
  "ostap_bell_02": {
-  "source": "b8a861bd64e2c19a054d",
-  "file": "ea3f0ea296443d7c8eb1",
-  "text": "Ме́ртвому не пові́рять. А живо́му Гнат не дасть договори́ти."
+  "made_by": "voice",
+  "text": "Ме́ртвому не пові́рять. А живо́му Гнат не дасть договори́ти.",
+  "file": "4c2d746a721fc95ce352",
+  "source": "7c0c92f12eb5ac4d17f0",
+  "take": 2
  },
  "ostap_bell_03": {
-  "source": "5c7f6089812e3824062f",
-  "file": "8925caf89a8ae98a4ba7",
-  "text": "Щоно́чі ду́жче. Приклади́ доло́ню до стіни́… Чу́єш?"
+  "made_by": "voice",
+  "text": "Щоно́чі ду́жче. Приклади́ доло́ню до стіни́… Чу́єш?",
+  "file": "a78a3eacb3fb6388718c",
+  "source": "a3465b0f930ba7e1a15d",
+  "take": 2
  },
  "ostap_came_01": {
-  "source": "f7171a055cf12a498ea0",
-  "file": "6d01ffcadd595ae569b5",
-  "text": "Дійшо́в, ді́вчино… Сам не ві́рю."
+  "made_by": "voice",
+  "text": "Дійшо́в, ді́вчино… Сам не ві́рю.",
+  "file": "b6d06f4091286ce815ac",
+  "source": "699a80820caeaf8f7de7",
+  "take": 2
  },
  "ostap_crack_01": {
-  "source": "ce8d340afe7352df480a",
-  "file": "291152f2bbe68e598f6e",
-  "text": "Гре́блю прорва́ло! Дзвін або́ за́суви — щось одне́. Біжи́!"
+  "made_by": "voice",
+  "text": "Гре́блю прорва́ло! Дзвін або́ за́суви — щось одне́. Біжи́!",
+  "file": "9929f22330b7db4c31cc",
+  "source": "b106376861afdd2de862",
+  "take": 7
  },
  "ostap_dam_01": {
-  "source": "d5beaceeab585b0826a7",
-  "file": "87521277f27243983fec",
-  "text": "Гре́бля му́лярів, за за́сувами. Трима́є весь кана́л… Ціє́ї но́чі впаде́."
+  "made_by": "voice",
+  "text": "Гре́бля му́лярів, за за́сувами. Трима́є весь кана́л… Ціє́ї но́чі впаде́.",
+  "file": "a15caf76a2364aeffe0c",
+  "source": "c2222d0073d34727abcf",
+  "take": 4
  },
  "ostap_dam_02": {
-  "source": "94c3b0f19dca5b065521",
-  "file": "8e5c60a0736a3d838b68",
-  "text": "Гнат зна́є. Хід замурува́в, щоб ніхто́ не ба́чив. А мене́ записа́в до ме́ртвих."
+  "made_by": "voice",
+  "text": "Гнат зна́є. Хід замурува́в, щоб ніхто́ не ба́чив. А мене́ записа́в до ме́ртвих.",
+  "file": "101552e336f3a70218da",
+  "source": "79730d96404c28e1a1bb",
+  "take": 4
  },
  "ostap_dam_03": {
-  "source": "c8a37866d43be85b793e",
-  "file": "f56b249b52bb8a570fe1",
-  "text": "Ча́су бу́де на щось одне́: або́ дзвін, або́ за́суви."
+  "made_by": "voice",
+  "text": "Ча́су бу́де на щось одне́: або́ дзвін, або́ за́суви.",
+  "file": "c2207e1f9a3455005e47",
+  "source": "09365aa329847092b9e1",
+  "take": 2
  },
  "ostap_dam_04": {
-  "source": "78ced48b58683dbdeb79",
-  "file": "16202c1d2242f6312441",
-  "text": "Уда́риш у дзвін — усі́ всти́гнуть наго́ру. Та за́суви закли́нить, ни́жній я́рус пропаде́."
+  "made_by": "voice",
+  "text": "Уда́риш у дзвін — усі́ всти́гнуть наго́ру. Та за́суви закли́нить, ни́жній я́рус пропаде́.",
+  "file": "fff0a30e6a17ceb6b659",
+  "source": "86da450a24406d29b3f9",
+  "take": 3
  },
  "ostap_dam_05": {
-  "source": "51cd9ce172a2240276b6",
-  "file": "512140368b89bdc8e2bd",
-  "text": "І всі зна́тимуть: і про ме́не, і про Гна́та."
+  "made_by": "voice",
+  "text": "І всі зна́тимуть: і про ме́не, і про Гна́та.",
+  "file": "b4bbbee37068a7812dd2",
+  "source": "a9f237b50f246dfa8deb",
+  "take": 2
  },
  "ostap_dam_06": {
-  "source": "29dfdfbe8cf739fe0e2a",
-  "file": "385b623ec5a7349e93c4",
-  "text": "Закри́єш за́суви — я́рус уцілі́є. І ніхто́ нічо́го не дізна́ється."
+  "made_by": "voice",
+  "text": "Закри́єш за́суви — я́рус уцілі́є. І ніхто́ нічо́го не дізна́ється.",
+  "file": "a87bc36a26d7ccb3be06",
+  "source": "48108a2a5da265035e59",
+  "take": 2
  },
  "ostap_dam_07": {
-  "source": "f7e9b2050871396e0c09",
-  "file": "8488df59a0863e0e9fe5",
-  "text": "Місто́к до ме́не вода́ зми́є, трос теж. Лишу́ся тут сам… Ні про що не прошу́, ді́вчино."
+  "made_by": "voice",
+  "text": "Місто́к до ме́не вода́ зми́є, трос теж. Лишу́ся тут сам… Ні про що не прошу́, ді́вчино.",
+  "file": "19475217f43a62a46439",
+  "source": "40d78efdfd5f03397099",
+  "take": 8
  },
  "ostap_drought_01": {
-  "source": "fa1c65fcf5d56b7a7894",
-  "file": "6e40f52bfbc120b420e5",
-  "text": "Дзвоню́ рі́вно, мо́жна лічи́ти. Під дзвін вуса́ті глу́хнуть."
+  "made_by": "voice",
+  "text": "Дзвоню́ рі́вно, мо́жна лічи́ти. Під дзвін вуса́ті глу́хнуть.",
+  "file": "581eae878d1d5dc320b6",
+  "source": "847ae6031d259c11f42e",
+  "take": 2
  },
  "ostap_drought_02": {
-  "source": "ad060beb96b224257e43",
-  "file": "df9c833576d7585871ad",
-  "text": "Піч те́пла, суши́ся. Мо́кра рушни́ця — то про́сто па́лиця."
+  "made_by": "voice",
+  "text": "Піч те́пла, суши́ся. Мо́кра рушни́ця — то про́сто па́лиця.",
+  "file": "5c0f4ffe28dccaa09c43",
+  "source": "33c063fc4cc6174a5a12",
+  "take": 3
  },
  "ostap_first_01": {
-  "source": "6926d32269b9977b52a6",
-  "file": "42d6b04388921adfb8a5",
-  "text": "Ти́хо… Ти від *Гна́та? Ні, му́лярі так не хо́дять."
+  "made_by": "voice",
+  "text": "Ти́хо… Ти від *Гна́та? Ні, му́лярі так не хо́дять.",
+  "file": "34e50b4ad329ab387564",
+  "source": "4973a7bece56dce29a90",
+  "take": 3
  },
  "ostap_first_02": {
-  "source": "16e03d77a0511bb0d3ef",
-  "file": "4d02aa1cd193a0851f27",
-  "text": "Оста́п, догляда́ч шлю́зу. У кни́зі припли́вів я за́браний водо́ю."
+  "made_by": "voice",
+  "text": "Оста́п, догляда́ч шлю́зу. У кни́зі припли́вів я за́браний водо́ю.",
+  "file": "0f7390bd18078532c14c",
+  "source": "41bfda6492fc5985600c",
+  "take": 2
  },
  "ostap_first_03": {
-  "source": "fd8684014e99a3808a37",
-  "file": "532484eb71662340d452",
-  "text": "Хтось поспіши́в. А я живи́й… як ба́чиш."
+  "made_by": "voice",
+  "text": "Хтось поспіши́в. А я живи́й… як ба́чиш.",
+  "file": "8f74f0cafc891d5e7c65",
+  "source": "4fd2a6159c8892742bba",
+  "take": 2
  },
  "ostap_guessed_01": {
-  "source": "322329143b610a621bed",
-  "file": "38c7039a405a7d294c1e",
-  "text": "Ти… зна́єш мене́? Я ж за́браний водо́ю."
+  "made_by": "voice",
+  "text": "Ти… зна́єш мене́? Я ж за́браний водо́ю.",
+  "file": "c1310a6b0a12a4d48c24",
+  "source": "42d883122d04ad2941a2",
+  "take": 2
  },
  "ostap_guessed_02": {
-  "source": "bcb216db5eb9386ce8ae",
-  "file": "8edb559a967f61c4cfb2",
-  "text": "Ох, Теофі́ло… Каза́в же: бери́ ме́нший ко́шик."
+  "made_by": "voice",
+  "text": "Ох, Теофі́ло… Каза́в же: бери́ ме́нший ко́шик.",
+  "file": "9ab96bc4987d561bdd8d",
+  "source": "418394dd5acf8312b74e",
+  "take": 2
  },
  "ostap_hurry_01": {
-  "source": "d05867ef45b0899b74d1",
-  "file": "436691fb58cc045bb0c3",
-  "text": "Вода́ росте́! Ру́чка дзво́на — бі́ля схо́дів, коле́са — бі́ля за́сувів!"
+  "made_by": "voice",
+  "text": "Вода́ росте́! Ру́чка дзво́на — бі́ля схо́дів, коле́са — бі́ля за́сувів!",
+  "file": "a857f1b2abc46215a663",
+  "source": "48f2b47ab4ac186b7f89",
+  "take": 3
  },
  "ostap_hurry_02": {
-  "source": "b56022ebb8eb661b24de",
-  "file": "c08358b33c6a8aed7b6a",
-  "text": "Ще мить — і пі́зно! Дзвін — до схо́дів, за́суви — до колі́с!"
+  "made_by": "voice",
+  "text": "Ще мить — і пі́зно! Дзвін — до схо́дів, за́суви — до колі́с!",
+  "file": "014ea5c2f8305fe866f8",
+  "source": "66564219af8eebbf5863",
+  "take": 5
  },
  "ostap_left_01": {
-  "source": "a0cdc628db293b5025e5",
-  "file": "2e68e4ea84382bf303c7",
-  "text": "Припливла́… А сама́ ж глибо́кої води́ бої́шся. Ви́дно."
+  "made_by": "voice",
+  "text": "Припливла́… А сама́ ж глибо́кої води́ бої́шся. Ви́дно.",
+  "file": "aef51f97eac12871e229",
+  "source": "fc0f7e14a021aba9756e",
+  "take": 2
  },
  "ostap_left_02": {
-  "source": "b1681197cb070cd28997",
-  "file": "3d9e0f96222af0a8e2b8",
-  "text": "Я́рус усто́їть, то й до́бре. А в ме́не ри́ба є, піч обсо́хне."
+  "made_by": "voice",
+  "text": "Я́рус усто́їть, то й до́бре. А в ме́не ри́ба є, піч обсо́хне.",
+  "file": "cd8ba052f9354688c7ed",
+  "source": "8329621b8f89af77f918",
+  "take": 2
  },
  "ostap_left_03": {
-  "source": "d0b27876873fdeac890f",
-  "file": "b9716e45ebb0b70ee5d8",
-  "text": "Хто, Гнат? Він мене́ вже раз похова́в."
+  "made_by": "voice",
+  "text": "Хто, Гнат? Він мене́ вже раз похова́в.",
+  "file": "98ce4f4f2d161bd83abf",
+  "source": "335f811aa30336d64d83",
+  "take": 2
  },
  "ostap_left_04": {
-  "source": "2166db09b7a24a206a59",
-  "file": "1105353e0affb7463840",
-  "text": "Теофі́лі скажи́: хай ко́шика не но́сить. Дале́ко тепе́р."
+  "made_by": "voice",
+  "text": "Теофі́лі скажи́: хай ко́шика не но́сить. Дале́ко тепе́р.",
+  "file": "a23603a145102c3175e7",
+  "source": "7986f1c0f96c6a02eda0",
+  "take": 7
  },
  "ostap_now_01": {
-  "source": "7a8bffa147b38bb262d6",
-  "file": "d61057557ecb548373c5",
-  "text": "Не пита́й мене́, ді́вчино… Біжи́!"
+  "made_by": "voice",
+  "text": "Не пита́й мене́, ді́вчино… Біжи́!",
+  "file": "f73a4454c2bdc18debb4",
+  "source": "6ea628b48834bd9090fb",
+  "take": 2
  },
  "ostap_now_02": {
-  "source": "7ee91e134fb40f8bb8ea",
-  "file": "a15b869e0422098e5922",
-  "text": "Містко́м, ді́вчино! Він іще́ ці́лий."
+  "made_by": "voice",
+  "text": "Містко́м, ді́вчино! Він іще́ ці́лий.",
+  "file": "1d05bbecf8f1fe0cdd74",
+  "source": "12caca2550f18c572f26",
+  "take": 2
  },
  "ostap_short_01": {
-  "source": "20927929dab5d217491d",
-  "file": "ff5ab68efd41874ee0ec",
-  "text": "Вода́ не зла, ді́вчино. Їй про́сто нема́ куди́."
+  "made_by": "voice",
+  "text": "Вода́ не зла, ді́вчино. Їй про́сто нема́ куди́.",
+  "file": "514cd7493a2b21eacdb0",
+  "source": "64df840670fa80aa5853",
+  "take": 3
  },
  "ostap_short_02": {
-  "source": "e28dae9635c04e577d40",
-  "file": "fbaacf28d54e2e1c59cc",
-  "text": "Відви́к я говори́ти… Ти не зважа́й."
+  "made_by": "voice",
+  "text": "Відви́к я говори́ти… Ти не зважа́й.",
+  "file": "88b41d4c0eb1c8eb3534",
+  "source": "35bbf3717918dde9946f",
+  "take": 2
  },
  "ostap_short_03": {
-  "source": "20280f4949f022b3bddc",
-  "file": "876790f1b183dfc762d7",
-  "text": "Три за́суви — три сусі́ди. З ни́ми й бала́каю."
+  "made_by": "voice",
+  "text": "Три за́суви — три сусі́ди. З ни́ми й бала́каю.",
+  "file": "c14afb8fe37db0303092",
+  "source": "d5fc872c55dcbcacf29b",
+  "take": 2
  },
  "ostap_silence_01": {
-  "source": "7b83b9feea8bc44a155a",
-  "file": "eef77d6bb43f7d397b01",
-  "text": "Місто́к забра́ло… Нічо́го, ді́вчино. Іди́. Схо́ди ві́льні."
+  "made_by": "voice",
+  "text": "Місто́к забра́ло… Нічо́го, ді́вчино. Іди́. Схо́ди ві́льні.",
+  "file": "5435582a91017ba2927a",
+  "source": "09edfaf0a11751fd94fe",
+  "take": 3
  },
  "ostap_surge_01": {
-  "source": "2bd84a553fd1fa477ef1",
-  "file": "95a06d8b9f6fe449d6e7",
-  "text": "Схо́дами вго́ру, ді́вчино. Вони́ за́вжди ві́льні."
+  "made_by": "voice",
+  "text": "Схо́дами вго́ру, ді́вчино. Вони́ за́вжди ві́льні.",
+  "file": "cfe45de669b7532d4380",
+  "source": "90f016b4e5181235b51c",
+  "take": 3
  },
  "ostap_surge_02": {
-  "source": "efebf666dca8acd9a055",
-  "file": "2cf8b6b6e87af6cb624d",
-  "text": "А я тут удо́ма."
+  "made_by": "voice",
+  "text": "А я тут удо́ма.",
+  "file": "0e42aa566b332e41366b",
+  "source": "08e2c8813900b97ee2a9",
+  "take": 2
  },
  "ostap_surge_03": {
-  "source": "137a00824356915ca019",
-  "file": "f004dab597378abe48a1",
-  "text": "Не диви́ся на во́ду. Диви́ся на схо́динки."
+  "made_by": "voice",
+  "text": "Не диви́ся на во́ду. Диви́ся на схо́динки.",
+  "file": "17eccccef9b0c5e8ba12",
+  "source": "0d504e679255a503d947",
+  "take": 2
  },
  "ostap_truth_01": {
-  "source": "9132e45223b526a5031d",
-  "file": "5f3e0a5a7c4a2b31209a",
-  "text": "Оце́ дзвін… То й мені́ час наго́ру. До́сить уже́ бу́ти ме́ртвим."
+  "made_by": "voice",
+  "text": "Оце́ дзвін… То й мені́ час наго́ру. До́сить уже́ бу́ти ме́ртвим.",
+  "file": "85310b3f20f161cc749c",
+  "source": "8a5d51ff481cecc29a1b",
+  "take": 7
  },
  "ostap_wait_01": {
-  "source": "09423aec6c557a9236df",
-  "file": "83464f18f314395cc21d",
-  "text": "Зажди́, ді́вчино… Я ще не сказа́в найгі́ршого."
+  "made_by": "voice",
+  "text": "Зажди́, ді́вчино… Я ще не сказа́в найгі́ршого.",
+  "file": "12622a5ac274e9104230",
+  "source": "4560ddefe03ed2d5b687",
+  "take": 2
  },
  "resident_1_boat_01": {
-  "source": "d41e07882c600409786c",
-  "file": "45fc7d3739f9b3f5d295",
-  "text": "Чо́вен хо́дить, ті́льки коли́ вода́ звича́йна. А ри́ба чека́ти не вмі́є."
+  "made_by": "voice",
+  "text": "Чо́вен хо́дить, ті́льки коли́ вода́ звича́йна. А ри́ба чека́ти не вмі́є.",
+  "file": "3fc78fa3d4fe32b033c1",
+  "source": "45cb2fed7e72ff6a0918",
+  "take": 2
  },
  "resident_1_bricks_01": {
-  "source": "d5d47861b57ae13fb30c",
-  "file": "b76fff856ff73d1ac0e7",
-  "text": "За мої́ми ри́бними садка́ми — сві́жа кла́дка. А мене́ й не спита́ли!"
+  "made_by": "voice",
+  "text": "За мої́ми ри́бними садка́ми — сві́жа кла́дка. А мене́ й не спита́ли!",
+  "file": "27a294491f16d0cf6c46",
+  "source": "5726becc106b03824978",
+  "take": 2
  },
  "resident_1_fish_01": {
-  "source": "a70da7be563d4c13d4c6",
-  "file": "b066746657d3bfdae021",
-  "text": "Теофі́ла зно́ву купи́ла чоти́ри риби́ни. А їсть, як горо́бчик!"
+  "made_by": "voice",
+  "text": "Теофі́ла зно́ву купи́ла чоти́ри риби́ни. А їсть, як горо́бчик!",
+  "file": "ddb2ef2c2b00598fbc61",
+  "source": "dd2a7127a3fb3d8ff9a4",
+  "take": 2
  },
  "resident_1_ladders_01": {
-  "source": "4de86ad69fb2c091a52e",
-  "file": "f709bf8c0cb2288c5a34",
-  "text": "Ни́жній я́рус підняли́, з бе́рега не діста́неш. Хіба́ до́вгими драби́нами, на сере́дній."
+  "made_by": "voice",
+  "text": "Ни́жній я́рус підняли́, з бе́рега не діста́неш. Хіба́ до́вгими драби́нами, на сере́дній.",
+  "file": "d47c635f70913fbe5969",
+  "source": "235c2b33693f15b2a0cb",
+  "take": 6
  },
  "resident_1_neighbours_01": {
-  "source": "a809440cc9e93d15ac17",
-  "file": "413555610141132be106",
-  "text": "На́шого я́русу нема́, зате́ всі живі́. Сусі́ди з сере́днього потісни́лися."
+  "made_by": "voice",
+  "text": "На́шого я́русу нема́, зате́ всі живі́. Сусі́ди з сере́днього потісни́лися.",
+  "file": "089ee933bc0218b008fb",
+  "source": "83868297a15e73d5fe12",
+  "take": 2
  },
  "resident_1_surges_01": {
-  "source": "e228f6ba44a9c3e3c06a",
-  "file": "be339f456e3bc94ab237",
-  "text": "Шо́ста вели́ка вода́ за рік! А ма́ти каза́ла: навесні́ раз, та й го́ді."
+  "made_by": "voice",
+  "text": "Шо́ста вели́ка вода́ за рік! А ма́ти каза́ла: навесні́ раз, та й го́ді.",
+  "file": "775473119e8bcae7837b",
+  "source": "b334b71418fa156bf29b",
+  "take": 2
  },
  "resident_2_bed_01": {
-  "source": "736e1d37efdbd1bf8057",
-  "file": "7dc70acc6fdbeec87faa",
-  "text": "Чо́вен на дні лежи́ть. Зате́ кана́лом пі́шки мо́жна, аби́ не в я́ми."
+  "made_by": "voice",
+  "text": "Чо́вен на дні лежи́ть. Зате́ кана́лом пі́шки мо́жна, аби́ не в я́ми.",
+  "file": "04a6481f9c71ae0f37ba",
+  "source": "c57c70d28bbd6a6a159f",
+  "take": 5
  },
  "resident_2_bricks_01": {
-  "source": "8670901de1284408cc16",
-  "file": "2b9dd026110d167896d4",
-  "text": "Це́глу носи́ли вночі́, без ліхтарі́в. До́бре ді́ло вдень ро́блять."
+  "made_by": "voice",
+  "text": "Це́глу носи́ли вночі́, без ліхтарі́в. До́бре ді́ло вдень ро́блять.",
+  "file": "511f03501b0f871273c8",
+  "source": "5d9a8bee2c0c4e6ab30d",
+  "take": 8
  },
  "resident_2_door_01": {
-  "source": "4a48ba604c968a5434eb",
-  "file": "c0dceff4927d816b7a5b",
-  "text": "Две́рі на ве́рхній обхі́д відчиня́ють лише́ з то́го бо́ку. Скі́льки я туди́ сту́кав!"
+  "made_by": "voice",
+  "text": "Две́рі на ве́рхній обхі́д відчиня́ють лише́ з то́го бо́ку. Скі́льки я туди́ сту́кав!",
+  "file": "9d8dcb26a26b29dab4d0",
+  "source": "de2916ecbf5242f31eac",
+  "take": 6
  },
  "resident_2_gate_01": {
-  "source": "452cbb46f5bf41de1860",
-  "file": "ac4ee8c2e51c74c62274",
-  "text": "Місто́к закри́ло. Хто лиши́вся в туне́лі, там і чека́тиме, до́ки спаде́."
+  "made_by": "voice",
+  "text": "Місто́к закри́ло. Хто лиши́вся в туне́лі, там і чека́тиме, до́ки спаде́.",
+  "file": "c1b956d5620c172aedfd",
+  "source": "84555da324522496fba1",
+  "take": 5
  },
  "resident_2_poor_01": {
-  "source": "8e1f625e5bb49c3170fb",
-  "file": "7e2628305e93ccf5b773",
-  "text": "Перепро́шую, сірникі́в зама́ло. Олі́я ни́ні дорога́."
+  "made_by": "voice",
+  "text": "Перепро́шую, сірникі́в зама́ло. Олі́я ни́ні дорога́.",
+  "file": "9a399a79a4d259d5e193",
+  "source": "c53664f2ee4452290259",
+  "take": 3
  },
  "resident_2_poor_02": {
-  "source": "36cb754fac78f0522749",
-  "file": "ba69ea7b0378c8478580",
-  "text": "За сті́льки дам хіба́ поню́хати."
+  "made_by": "voice",
+  "text": "За сті́льки дам хіба́ поню́хати.",
+  "file": "02853ac6906ae88c9cdc",
+  "source": "f6c97280d2820909a5d8",
+  "take": 4
  },
  "resident_2_sold_01": {
-  "source": "7982338e382579d23b94",
-  "file": "6a15b09fb0abaa9e1a8f",
-  "text": "Про́шу. Протрі́ть рушни́цю — ви́сохне й без пе́чі."
+  "made_by": "voice",
+  "text": "Про́шу. Протрі́ть рушни́цю — ви́сохне й без пе́чі.",
+  "file": "addd0797ead7689fd52d",
+  "source": "9a80f12c8eb9f6281b39",
+  "take": 5
  },
  "resident_2_sold_02": {
-  "source": "9c879bfd021ad5178efc",
-  "file": "4d5478032a79442eaeef",
-  "text": "Олі́ї не шкодува́в. На оди́н раз ви́стачить, на два — ні."
+  "made_by": "voice",
+  "text": "Олі́ї не шкодува́в. На оди́н раз ви́стачить, на два — ні.",
+  "file": "abd35acaeec5c74c3afb",
+  "source": "95ba4b9514a14492a7e8",
+  "take": 4
  },
  "resident_2_walled_01": {
-  "source": "1eb4746494676c6bb245",
-  "file": "35b88b60b2814f2c621b",
-  "text": "Я́рус ані́ скри́пнув! Гнат пра́вду ка́же: замурува́ти кана́л, та й го́ді."
+  "made_by": "voice",
+  "text": "Я́рус ані́ скри́пнув! Гнат пра́вду ка́же: замурува́ти кана́л, та й го́ді.",
+  "file": "70e7be19aa2352462086",
+  "source": "f18ff5c7e3438ff8e36f",
+  "take": 7
  },
  "resident_2_wet_gun_01": {
-  "source": "7c3f5de64be48452cbc7",
-  "file": "2f1502e260a5b2e32e11",
-  "text": "Мо́кра рушни́ця лиш кла́цає. Олі́йник на пра́вому бе́резі прода́в ку́мові прома́слену ганчі́рку."
+  "made_by": "voice",
+  "text": "Мо́кра рушни́ця лиш кла́цає. Олі́йник на пра́вому бе́резі прода́в ку́мові прома́слену ганчі́рку.",
+  "file": "ddae46a39462d7cea8a0",
+  "source": "88f977c2eb44a101b95f",
+  "take": 4
  },
  "resident_3_bell_01": {
-  "source": "d289e12a6a976db210ae",
-  "file": "5997b2fc4483d21cbc80",
-  "text": "Ка́жуть, дзвін сам б’є. Со́рок ро́ків тут живу́ — сам він ніко́ли не бив."
+  "made_by": "voice",
+  "text": "Ка́жуть, дзвін сам б’є. Со́рок ро́ків тут живу́ — сам він ніко́ли не бив.",
+  "file": "00832c0b3ae52ec37681",
+  "source": "cb1804183fa5edf6c330",
+  "take": 2
  },
  "resident_3_gates_01": {
-  "source": "ad01899357424cd5dca5",
-  "file": "ea7602edd25abab27ff4",
-  "text": "Оста́па нема́, а за́суви в шлю́зі ча́сом скрипля́ть. Іржа́, ма́буть…"
+  "made_by": "voice",
+  "text": "Оста́па нема́, а за́суви в шлю́зі ча́сом скрипля́ть. Іржа́, ма́буть…",
+  "file": "d7755940f82766eac178",
+  "source": "46fc659cc4766e771f85",
+  "take": 2
  },
  "resident_3_keeper_01": {
-  "source": "1ba2b6073b139506c820",
-  "file": "9ecae5a08f1e9c0cdd1b",
-  "text": "Каза́в же: сам дзвін не б’є! То Оста́п дзвони́в. А Гнат знав і мовча́в."
+  "made_by": "voice",
+  "text": "Каза́в же: сам дзвін не б’є! То Оста́п дзвони́в. А Гнат знав і мовча́в.",
+  "file": "71ad4313319febc6b3dd",
+  "source": "03697ae6d6b8aebac4d5",
+  "take": 2
  },
  "resident_3_knees_01": {
-  "source": "db11bdd4abcff30851f1",
-  "file": "945d4d46e450a69c5fdb",
-  "text": "Колі́на кру́тить… То на вели́ку во́ду, кажу́ вам."
+  "made_by": "voice",
+  "text": "Колі́на кру́тить… То на вели́ку во́ду, кажу́ вам.",
+  "file": "9d10753123e473d4714b",
+  "source": "b11b4d91f686b9b238c2",
+  "take": 2
  },
  "resident_3_pits_01": {
-  "source": "c98f1bf9dad141269ba1",
-  "file": "74a338c6e626a0e5cfb3",
-  "text": "Вода́ пішла́, а я́ми по́вні. Ота́м вони́ й сидя́ть, вуса́ті."
+  "made_by": "voice",
+  "text": "Вода́ пішла́, а я́ми по́вні. Ота́м вони́ й сидя́ть, вуса́ті.",
+  "file": "8fd8ad0550e889ce3e60",
+  "source": "9a1cd3bc7c899b607f00",
+  "take": 2
  },
  "resident_3_whiskers_01": {
-  "source": "bb4815242a422a1dfc50",
-  "file": "e98743be6bbe8641223b",
-  "text": "Мацаки́ сліпі́, та у воді́ ко́жен крок чу́ють. Лиш під дзвін глу́хнуть."
+  "made_by": "voice",
+  "text": "Мацаки́ сліпі́, та у воді́ ко́жен крок чу́ють. Лиш під дзвін глу́хнуть.",
+  "file": "892d555e49ad9ee5eaa6",
+  "source": "e5d4be25b26091863f51",
+  "take": 2
  },
  "resident_4_bell_01": {
-  "source": "a2976790098b96c23b82",
-  "file": "2038bca8f4cc004b889a",
-  "text": "Чу́ли? Уночі́ дзвін бив три́чі, а бі́ля ньо́го — ні душі́!"
+  "made_by": "voice",
+  "text": "Чу́ли? Уночі́ дзвін бив три́чі, а бі́ля ньо́го — ні душі́!",
+  "file": "f551a900f939a8455526",
+  "source": "0f9a0af101b014668e5f",
+  "take": 4
  },
  "resident_4_lamps_01": {
-  "source": "2010ac10f3ae525a902f",
-  "file": "31e63e425b4735a769ee",
-  "text": "Спе́ршу ла́мпи горя́ть, як на свя́то. А за мить — те́мно. Щора́зу так!"
+  "made_by": "voice",
+  "text": "Спе́ршу ла́мпи горя́ть, як на свя́то. А за мить — те́мно. Щора́зу так!",
+  "file": "60cad61c527a8f930b39",
+  "source": "c2dcc6ba75dabefc0f31",
+  "take": 2
  },
  "resident_4_maps_01": {
-  "source": "25dd58798fe8525b57d1",
-  "file": "718054ecc6296a6ef2d0",
-  "text": "Ю́рчикова ма́па сві́жа, ая́кже! До́ки вода́ не змі́ниться."
+  "made_by": "voice",
+  "text": "Ю́рчикова ма́па сві́жа, ая́кже! До́ки вода́ не змі́ниться.",
+  "file": "7050c282badc8855fab7",
+  "source": "2995e0c2600360e4b422",
+  "take": 4
  },
  "resident_4_name_01": {
-  "source": "b97346d1c64761f45ba5",
-  "file": "31af2a219bb7adad8e38",
-  "text": "Гнат дає́ сірники́ за одне́ ім’я́. Ще́дрий… Аж стра́шно."
+  "made_by": "voice",
+  "text": "Гнат дає́ сірники́ за одне́ ім’я́. Ще́дрий… Аж стра́шно.",
+  "file": "e5cec5cff1689d26e501",
+  "source": "56435f53548a796542ff",
+  "take": 5
  },
  "resident_4_quiet_01": {
-  "source": "d1390a2eef7fb4afcec7",
-  "file": "17091ed44d3ea80aa240",
-  "text": "Дзвін бі́льше не б’є. Як тепе́р зна́ти, коли́ тіка́ти?"
+  "made_by": "voice",
+  "text": "Дзвін бі́льше не б’є. Як тепе́р зна́ти, коли́ тіка́ти?",
+  "file": "c67a319173a639dd9991",
+  "source": "f093ac3d47a096e25839",
+  "take": 3
  },
  "resident_4_wheel_01": {
-  "source": "f3fc823b6bd75bf9ddc2",
-  "file": "947dc9feb50a8c02280b",
-  "text": "Те́мно, хоч о́ко ви́коли… Ко́лесо ледь кру́титься, от і ла́мпи слі́пнуть."
+  "made_by": "voice",
+  "text": "Те́мно, хоч о́ко ви́коли… Ко́лесо ледь кру́титься, от і ла́мпи слі́пнуть.",
+  "file": "019d9e15ff9d8a7907f5",
+  "source": "35715a38e8f7ddcb957e",
+  "take": 9
  },
  "teofila_alone_01": {
-  "source": "9638f776bde07f4a8da2",
-  "file": "ae67ad98ff65b4c3f9eb",
-  "text": "Про́тяг, дити́но. Тут за́вжди тя́гне."
+  "made_by": "voice",
+  "text": "Про́тяг, дити́но. Тут за́вжди тя́гне.",
+  "file": "8054126bb51ab5992820",
+  "source": "2a94a9ac5162d7b90026",
+  "take": 6
  },
  "teofila_bell_01": {
-  "source": "10a42dd87bf34e7fd141",
-  "file": "496834dd8d06ce56fd73",
-  "text": "Дзвін стари́й. Старі́ ре́чі розмовля́ють самі́."
+  "made_by": "voice",
+  "text": "Дзвін стари́й. Старі́ ре́чі розмовля́ють самі́.",
+  "file": "6ab98277ab8becca45d2",
+  "source": "8d247f3468560a9e6bac",
+  "take": 2
  },
  "teofila_bell_02": {
-  "source": "b3d3a4560a006bfb01c0",
-  "file": "7a0471ca6d26e81f6b75",
-  "text": "Захо́дить? То захо́дь, дити́но, на поро́зі зи́мно."
+  "made_by": "voice",
+  "text": "Захо́дить? То захо́дь, дити́но, на поро́зі зи́мно.",
+  "file": "91448f91dda0d0b60b20",
+  "source": "86ff70aa7713effb25d3",
+  "take": 2
  },
  "teofila_bell_03": {
-  "source": "ab0fd5efdfa847b63903",
-  "file": "47ece889be8456a2cf69",
-  "text": "Ті́льки не шука́й причи́ни. Мені́, старі́й, так спокійні́ше."
+  "made_by": "voice",
+  "text": "Ті́льки не шука́й причи́ни. Мені́, старі́й, так спокійні́ше.",
+  "file": "ce2afc0130a28eace34d",
+  "source": "38559d0f3ab3a2fce32e",
+  "take": 2
  },
  "teofila_drought_01": {
-  "source": "ae82a4475b5baf5e8fd7",
-  "file": "ad94f1111fc043576e5c",
-  "text": "Присвіти́, дити́но: лі́тери розбіга́ються."
+  "made_by": "voice",
+  "text": "Присвіти́, дити́но: лі́тери розбіга́ються.",
+  "file": "6ca62b7dec84af6abc65",
+  "source": "b82f4bd45db43d93fd8b",
+  "take": 2
  },
  "teofila_drought_02": {
-  "source": "ae7a4593572e31fc97da",
-  "file": "3a4fbe1242ec9fceeac9",
-  "text": "От і до́бре. Мала́ вода́ — теж рядо́к."
+  "made_by": "voice",
+  "text": "От і до́бре. Мала́ вода́ — теж рядо́к.",
+  "file": "d54fbc9cf54ecdc34216",
+  "source": "86b17597fcc957ec554b",
+  "take": 3
  },
  "teofila_drought_03": {
-  "source": "98ddc8c49a033f8c7fa2",
-  "file": "c69bd03b8a25dc8f2466",
-  "text": "Як вода́ мовчи́ть, я найгі́рше сплю."
+  "made_by": "voice",
+  "text": "Як вода́ мовчи́ть, я найгі́рше сплю.",
+  "file": "f2b203d6bea9a7d8d9e5",
+  "source": "26dcc0ab5266b4c79eb5",
+  "take": 2
  },
  "teofila_food_01": {
-  "source": "0f68a9dbe7ec20ace145",
-  "file": "826e882924f5488470a8",
-  "text": "Вече́рю склада́ю. Мені́ та двом сусі́дкам, на трьох."
+  "made_by": "voice",
+  "text": "Вече́рю склада́ю. Мені́ та двом сусі́дкам, на трьох.",
+  "file": "61c16a0ccda40c6fc533",
+  "source": "fed24d303927fc6be54f",
+  "take": 2
  },
  "teofila_food_02": {
-  "source": "ea90796e34078115a650",
-  "file": "f132946c16572a2ff638",
-  "text": "Сті́ни? Нічо́го я за ті сті́ни не ношу́! Хто таке́ ка́же?"
+  "made_by": "voice",
+  "text": "Сті́ни? Нічо́го я за ті сті́ни не ношу́! Хто таке́ ка́же?",
+  "file": "51bbb66cff8b6504003c",
+  "source": "134e976b3ecd348b2569",
+  "take": 2
  },
  "teofila_food_03": {
-  "source": "dd1b2f79c39a1396f885",
-  "file": "2b934ef09ab2d6dafaae",
-  "text": "Ну то хай сти́гне… Іди́ собі́, дити́но."
+  "made_by": "voice",
+  "text": "Ну то хай сти́гне… Іди́ собі́, дити́но.",
+  "file": "eeb0d04380768658f2c1",
+  "source": "f39ab45e6bbb614d9497",
+  "take": 2
  },
  "teofila_ledger_01": {
-  "source": "1270113c0dd46e942724",
-  "file": "00a2426c18ca446187b9",
-  "text": "Це кни́га припли́вів. Шістдеся́т ро́ків, день у де́нь."
+  "made_by": "voice",
+  "text": "Це кни́га припли́вів. Шістдеся́т ро́ків, день у де́нь.",
+  "file": "f1d67391f1a4c0b4be8c",
+  "source": "c935c02733f38504fd7e",
+  "take": 2
  },
  "teofila_ledger_02": {
-  "source": "32a7357091bae2cd7fb9",
-  "file": "ed14d2fa43bf8bbb2903",
-  "text": "Вели́ка вода́ бува́ла раз на рік. Цьогорі́ч — шість разі́в."
+  "made_by": "voice",
+  "text": "Вели́ка вода́ бува́ла раз на рік. Цьогорі́ч — шість разі́в.",
+  "file": "c52951c70df502c207fd",
+  "source": "71e7dc61ce97fe747beb",
+  "take": 2
  },
  "teofila_ledger_03": {
-  "source": "2e8e8a34e22a68d90e57",
-  "file": "5e9b063d700286dbd2ee",
-  "text": "Тих, кого́ вода́ забра́ла. Оста́нній — Оста́п, догляда́ч шлю́зу."
+  "made_by": "voice",
+  "text": "Тих, кого́ вода́ забра́ла. Оста́нній — Оста́п, догляда́ч шлю́зу.",
+  "file": "dfd370dc6dfd5edcca86",
+  "source": "d038846473c4c72c443e",
+  "take": 2
  },
  "teofila_ledger_04": {
-  "source": "9f024395b64baab2c8d1",
-  "file": "4443b625cd3497def2a2",
-  "text": "Голки́? Голо́к не ма́ю, дити́но."
+  "made_by": "voice",
+  "text": "Голки́? Голо́к не ма́ю, дити́но.",
+  "file": "44863d9375438e0c3904",
+  "source": "c619747d11d1580f46e9",
+  "take": 5
  },
  "teofila_secret_01": {
-  "source": "258a88725703909c70dd",
-  "file": "6305e1483a230220e2cb",
-  "text": "Цить, дити́но! Тут і сті́ни слу́хають."
+  "made_by": "voice",
+  "text": "Цить, дити́но! Тут і сті́ни слу́хають.",
+  "file": "64a0242b04e857d1bb55",
+  "source": "373adb50cdd6fc67c3d4",
+  "take": 2
  },
  "teofila_secret_02": {
-  "source": "4c45a374996f443573dc",
-  "file": "8cc3def47c35f8e7204e",
-  "text": "Що тре́ба, те чу́ю. Ти ж ніко́му не ска́жеш?"
+  "made_by": "voice",
+  "text": "Що тре́ба, те чу́ю. Ти ж ніко́му не ска́жеш?",
+  "file": "17d5c7366232a9f5492f",
+  "source": "562597424389b0675f36",
+  "take": 2
  },
  "teofila_short_01": {
-  "source": "b1632a2448759d14e4cb",
-  "file": "2daaef55c3473fd8cb4b",
-  "text": "Не бурмочи́, дити́но. Усі́ тепе́р бурмо́чуть."
+  "made_by": "voice",
+  "text": "Не бурмочи́, дити́но. Усі́ тепе́р бурмо́чуть.",
+  "file": "e62316060bc0847fbd32",
+  "source": "27cc25c8558105ed7740",
+  "take": 2
  },
  "teofila_short_02": {
-  "source": "8c9ffe90d53dca8c48de",
-  "file": "1157693c4fb440b328b5",
-  "text": "Як уда́рить дзвін, глянь на во́ду. Я за́вжди дивлю́ся."
+  "made_by": "voice",
+  "text": "Як уда́рить дзвін, глянь на во́ду. Я за́вжди дивлю́ся.",
+  "file": "1a4be49d9c0585ec7c4b",
+  "source": "abb77f8c1879bb844a9a",
+  "take": 2
  },
  "teofila_short_03": {
-  "source": "a07ad699331adc50295b",
-  "file": "3fcf28f7fc6c0fb2c231",
-  "text": "Рядо́к на де́нь. Воді́ бі́льше й не тре́ба."
+  "made_by": "voice",
+  "text": "Рядо́к на де́нь. Воді́ бі́льше й не тре́ба.",
+  "file": "0a77fb51d35e6bfd21c8",
+  "source": "dadebb8477c9316e93ad",
+  "take": 2
  },
  "teofila_silence_01": {
-  "source": "40f5ff84056fb849075b",
-  "file": "ca60b12367770438d4f5",
-  "text": "Я́рус ці́лий, лю́ди ці́лі. А дзвін мовчи́ть, дити́но."
+  "made_by": "voice",
+  "text": "Я́рус ці́лий, лю́ди ці́лі. А дзвін мовчи́ть, дити́но.",
+  "file": "3b88e3ca2bf644629d7c",
+  "source": "12ad9e31eef240f41262",
+  "take": 6
  },
  "teofila_silence_02": {
-  "source": "c120f1046c81ed561a11",
-  "file": "688d8e74a1673a63ef31",
-  "text": "Кусо́к? Покла́ла, найбі́льший. Чоти́ри ми́ски, як за́вжди."
+  "made_by": "voice",
+  "text": "Кусо́к? Покла́ла, найбі́льший. Чоти́ри ми́ски, як за́вжди.",
+  "file": "17b5325a7b058f3d488c",
+  "source": "0a86a277213280375694",
+  "take": 2
  },
  "teofila_silence_03": {
-  "source": "d6d50732e5cab711d08b",
-  "file": "685bd65cf50f37fd3b1c",
-  "text": "Чу́ю, не кричи́… Одна́ково понесу́. Постою́, та й наза́д."
+  "made_by": "voice",
+  "text": "Чу́ю, не кричи́… Одна́ково понесу́. Постою́, та й наза́д.",
+  "file": "29dab1162422c3a28867",
+  "source": "c5306f60d193f15e4f29",
+  "take": 5
  },
  "teofila_silence_04": {
-  "source": "f75adef747546939af1c",
-  "file": "4e0d6403dfd7346b5889",
-  "text": "Усе́ лічу́ на чотирьо́х… Нія́к не відви́кну."
+  "made_by": "voice",
+  "text": "Усе́ лічу́ на чотирьо́х… Нія́к не відви́кну.",
+  "file": "e07d4ad2c91c732cfd28",
+  "source": "5a393b8e80e561258c59",
+  "take": 2
  },
  "teofila_surge_01": {
-  "source": "1cb37d440904340a952f",
-  "file": "a44f7eb58609d864c26d",
-  "text": "Чу́єш, як шуми́ть? То вона́ гово́рить. Не перебива́й."
+  "made_by": "voice",
+  "text": "Чу́єш, як шуми́ть? То вона́ гово́рить. Не перебива́й.",
+  "file": "d283e3e6bdae7e41d226",
+  "source": "f003e3a0a56c30c28b90",
+  "take": 2
  },
  "teofila_surge_02": {
-  "source": "47fb89821ecc60e6eee4",
-  "file": "4976ea5f20caeca103f1",
-  "text": "Сиди́ тут, дити́но. Сюди́ вода́ не дістає́."
+  "made_by": "voice",
+  "text": "Сиди́ тут, дити́но. Сюди́ вода́ не дістає́.",
+  "file": "1c39d1a6828999c07730",
+  "source": "1ef2abc8a2b9035b6b39",
+  "take": 2
  },
  "teofila_surge_03": {
-  "source": "15facc332b3f3233ac45",
-  "file": "9334673a45a4c18a6ec7",
-  "text": "Ті́сно, зате́ су́хо."
+  "made_by": "voice",
+  "text": "Ті́сно, зате́ су́хо.",
+  "file": "afa81866aef121eaea39",
+  "source": "62461790f8ac5a61943c",
+  "take": 2
  },
  "teofila_truth_01": {
-  "source": "3937bfada9c9a05c5016",
-  "file": "0b57f7ce0a4dd1db1543",
-  "text": "Три́чі би́ло! На́віть я почу́ла, дити́но."
+  "made_by": "voice",
+  "text": "Три́чі би́ло! На́віть я почу́ла, дити́но.",
+  "file": "31192fe021eb1f838702",
+  "source": "9b9bf849be8cf0fd8505",
+  "take": 2
  },
  "teofila_truth_02": {
-  "source": "e62bc9aecb4906ea0f61",
-  "file": "e11da82cdda8a519e158",
-  "text": "Криви́й? Та рівне́сенький, ті́льки зарі́с."
+  "made_by": "voice",
+  "text": "Криви́й? Та рівне́сенький, ті́льки зарі́с.",
+  "file": "36d672363bab5ddc9459",
+  "source": "2dcf181e30efedb05303",
+  "take": 2
  },
  "teofila_truth_03": {
-  "source": "b5da0669ae278f8f392e",
-  "file": "01d3dcedf3a5d682fde6",
-  "text": "Шістдеся́т ро́ків пишу́, а з ме́ртвих викре́слюю впе́рше."
+  "made_by": "voice",
+  "text": "Шістдеся́т ро́ків пишу́, а з ме́ртвих викре́слюю впе́рше.",
+  "file": "bf28af0cecdcb19bbca8",
+  "source": "b87f3caae39f86021cf1",
+  "take": 2
  },
  "teofila_truth_04": {
-  "source": "da7cf7d5ba9f4e10bfb9",
-  "file": "130694ff2b4ba1bb7dc5",
-  "text": "Ни́жній я́рус вода́ забира́є. А з люде́й — ніко́го. Так і запишу́."
+  "made_by": "voice",
+  "text": "Ни́жній я́рус вода́ забира́є. А з люде́й — ніко́го. Так і запишу́.",
+  "file": "c2fbfd1283bcea283a20",
+  "source": "510a2f5c1408b057df34",
+  "take": 7
  },
  "teofila_truth_05": {
-  "source": "986063e659664a64db62",
-  "file": "08415a175b96bf70b71b",
-  "text": "Рядкі́в у кни́зі ще до́сить. Аби́ ті́льки без іме́н."
+  "made_by": "voice",
+  "text": "Рядкі́в у кни́зі ще до́сить. Аби́ ті́льки без іме́н.",
+  "file": "2fbf74f656e308b4895e",
+  "source": "dfe26d538e465f801d6d",
+  "take": 2
  },
  "yurchyk_drought_01": {
-  "source": "39fdeffc4adfd0d5ade3",
-  "file": "5fd239558fbe447065cb",
-  "text": "Вода́ втекла́, ма́пи лиши́лися! Зно́ву все перемальо́вувати…"
+  "made_by": "voice",
+  "text": "Вода́ втекла́, ма́пи лиши́лися! Зно́ву все перемальо́вувати…",
+  "file": "2f6bf696ee755cb4ceb3",
+  "source": "693685422aa86510cd71",
+  "take": 2
  },
  "yurchyk_drought_02": {
-  "source": "0d3139fedf7daefb08b0",
-  "file": "13e6903eed1ff1e23a29",
-  "text": "Дном мо́жна йти! Ті́льки я́ми обхо́дьте, там вуса́ті."
+  "made_by": "voice",
+  "text": "Дном мо́жна йти! Ті́льки я́ми обхо́дьте, там вуса́ті.",
+  "file": "95c53d2b4bdb2a4520ed",
+  "source": "3ab438de57002d9428c5",
+  "take": 4
  },
  "yurchyk_maps_01": {
-  "source": "43cded30baf5a418b3c4",
-  "file": "d8188be0fbb3f1e1325f",
-  "text": "Ма́пи! Сві́жі ма́пи! Цю вчо́ра малюва́в, бігме́!"
+  "made_by": "voice",
+  "text": "Ма́пи! Сві́жі ма́пи! Цю вчо́ра малюва́в, бігме́!",
+  "file": "d2bc01716af3e94a0863",
+  "source": "2794c3857da8248d13f3",
+  "take": 2
  },
  "yurchyk_maps_02": {
-  "source": "b0a75a892f760acaa121",
-  "file": "711bdbbc87760c4aee2b",
-  "text": "Ну то й що? Ма́па як ри́ба: до́вго не лежи́ть."
+  "made_by": "voice",
+  "text": "Ну то й що? Ма́па як ри́ба: до́вго не лежи́ть.",
+  "file": "b7ac92b992fd760ac873",
+  "source": "d956062c73bede31eab2",
+  "take": 3
  },
  "yurchyk_maps_03": {
-  "source": "c4dc7da7c25171f65249",
-  "file": "1d64d93eef693c32300e",
-  "text": "І́нша вода́ — і́нші ходи́. Диві́ться, на яку́ во́ду мальо́вано!"
+  "made_by": "voice",
+  "text": "І́нша вода́ — і́нші ходи́. Диві́ться, на яку́ во́ду мальо́вано!",
+  "file": "2fccdc453ba85b23321f",
+  "source": "a23e3a3f77893637fa52",
+  "take": 2
  },
  "yurchyk_maps_04": {
-  "source": "e0f84c4a6016e6aaf903",
-  "file": "6cc9814e2a82f45da9ea",
-  "text": "Я за́вжди че́сний! Як спита́ють."
+  "made_by": "voice",
+  "text": "Я за́вжди че́сний! Як спита́ють.",
+  "file": "1b9651edf59137dde497",
+  "source": "c8551417853daf525c31",
+  "take": 2
  },
  "yurchyk_poor_01": {
-  "source": "72f5cf02c44205a09b1c",
-  "file": "e3b81eabfcf47eb5e067",
-  "text": "Е, ні. На ма́пу ще зама́ло."
+  "made_by": "voice",
+  "text": "Е, ні. На ма́пу ще зама́ло.",
+  "file": "374e4a123e9fc824f09a",
+  "source": "85b02a7002c6672356b6",
+  "take": 5
  },
  "yurchyk_poor_02": {
-  "source": "3ad0d60e334ef0f72ad8",
-  "file": "5f5e5ec9846e7bd5cc91",
-  "text": "У борг не малю́ю! Боржникі́в тут і без вас до́сить."
+  "made_by": "voice",
+  "text": "У борг не малю́ю! Боржникі́в тут і без вас до́сить.",
+  "file": "650c51e830e54ced9349",
+  "source": "30024dfee85b46180b3f",
+  "take": 4
  },
  "yurchyk_short_01": {
-  "source": "f1502d553de5794ac6ad",
-  "file": "d88fc131ba71b9229143",
-  "text": "Ма́пи! Деше́вше, ніж блука́ти!"
+  "made_by": "voice",
+  "text": "Ма́пи! Деше́вше, ніж блука́ти!",
+  "file": "b25fd2a088a0fc091c27",
+  "source": "765cd2348958dd5dabf5",
+  "take": 5
  },
  "yurchyk_short_02": {
-  "source": "b18eb0085924a9de3b68",
-  "file": "fe18eaa6aefd45818da3",
-  "text": "Бері́ть, до́ки пра́вильна!"
+  "made_by": "voice",
+  "text": "Бері́ть, до́ки пра́вильна!",
+  "file": "ac92d27a9e5574bd02f6",
+  "source": "377377b201e701ed8e36",
+  "take": 2
  },
  "yurchyk_short_03": {
-  "source": "488a651be40bc6d252b0",
-  "file": "67ed92c7e5dee1e6a489",
-  "text": "Тут і чо́вен є! Я на́віть ве́сла домалюва́в."
+  "made_by": "voice",
+  "text": "Тут і чо́вен є! Я на́віть ве́сла домалюва́в.",
+  "file": "6edddc6ac10101af216b",
+  "source": "baae00fd81d5769d6cee",
+  "take": 2
  },
  "yurchyk_silence_01": {
-  "source": "93bfb49971f48fa23f38",
-  "file": "6187fd7fea0824c6b969",
-  "text": "Така́ вода́, а я́рус ці́лий! Я вже й ма́пи на го́лову склав!"
+  "made_by": "voice",
+  "text": "Така́ вода́, а я́рус ці́лий! Я вже й ма́пи на го́лову склав!",
+  "file": "78c2991f97d275869916",
+  "source": "c2bd085b69dc1e1a8f02",
+  "take": 16
  },
  "yurchyk_silence_02": {
-  "source": "d9b21a26f55ce92fa255",
-  "file": "e8dbeb281e37c9534d1b",
-  "text": "Гнат ка́же, то му́лярі порятува́ли. Тепе́р усе́ замуру́ють!"
+  "made_by": "voice",
+  "text": "Гнат ка́же, то му́лярі порятува́ли. Тепе́р усе́ замуру́ють!",
+  "file": "76066ed67f4021a1bcf1",
+  "source": "83e9cc04297a42648c35",
+  "take": 2
  },
  "yurchyk_silence_03": {
-  "source": "de76ad408950999a97f8",
-  "file": "658384dfca1f84fbe37d",
-  "text": "А дзвін зати́х. Бив, бив — і зати́х. Не зна́єте, чого́?"
+  "made_by": "voice",
+  "text": "А дзвін зати́х. Бив, бив — і зати́х. Не зна́єте, чого́?",
+  "file": "2ba82f0b024355614ee6",
+  "source": "fe3742ba3fb4ffeb9fa5",
+  "take": 3
  },
  "yurchyk_silence_04": {
-  "source": "ac4a4db928192889d383",
-  "file": "f574d4f4dd3b2852f46b",
-  "text": "Ні́чого перемальо́вувати! Упе́рше пі́сля вели́кої води́!"
+  "made_by": "voice",
+  "text": "Ні́чого перемальо́вувати! Упе́рше пі́сля вели́кої води́!",
+  "file": "d6f09796f189152d82ab",
+  "source": "85e976a274c7c6ad83bd",
+  "take": 2
  },
  "yurchyk_sold_01": {
-  "source": "e7af1125366c1a78ef59",
-  "file": "e5e98b352b854b7c446e",
-  "text": "Трима́йте! Ті́льки не мочі́ть, бо розпливе́ться."
+  "made_by": "voice",
+  "text": "Трима́йте! Ті́льки не мочі́ть, бо розпливе́ться.",
+  "file": "e1ae198f02bf07d2df4c",
+  "source": "8eeaacbafa474694b30f",
+  "take": 2
  },
  "yurchyk_sold_02": {
-  "source": "cffeac11f34ed2a65d13",
-  "file": "3b55bad71b822972bf0f",
-  "text": "Є! Ще на схо́динку бли́жче до ве́рхнього я́русу."
+  "made_by": "voice",
+  "text": "Є! Ще на схо́динку бли́жче до ве́рхнього я́русу.",
+  "file": "e4f9eb4e82551bed3baf",
+  "source": "b6fc19eb885f1a7e7770",
+  "take": 3
  },
  "yurchyk_surge_01": {
-  "source": "80b91d58c174d2fb6211",
-  "file": "579e06ca59ce3c54f418",
-  "text": "Ма́пи сухі́! Сам намо́кну, а їх вбережу́!"
+  "made_by": "voice",
+  "text": "Ма́пи сухі́! Сам намо́кну, а їх вбережу́!",
+  "file": "c2020e0415f9aeb1d549",
+  "source": "d9b45617dd1508799c48",
+  "take": 4
  },
  "yurchyk_surge_02": {
-  "source": "9cc4aeb2a8441927ed69",
-  "file": "760951b948e933d51963",
-  "text": "Вели́ка вода́! Бері́ть нову́ ма́пу, стара́ вже бре́ше!"
+  "made_by": "voice",
+  "text": "Вели́ка вода́! Бері́ть нову́ ма́пу, стара́ вже бре́ше!",
+  "file": "1b51ee94824085dd28d4",
+  "source": "3548759c649cf53bca04",
+  "take": 3
  },
  "yurchyk_top_01": {
-  "source": "6aa6927517ffe2d69339",
-  "file": "10b6436f1eba770e1dd3",
-  "text": "Ще пів со́тні мап — і переберу́ся на ве́рхній я́рус!"
+  "made_by": "voice",
+  "text": "Ще пів со́тні мап — і переберу́ся на ве́рхній я́рус!",
+  "file": "a6a238157d484300ca44",
+  "source": "7e95832aa3f4931bfec7",
+  "take": 2
  },
  "yurchyk_top_02": {
-  "source": "143a0546fcd06a3a6699",
-  "file": "2e0cd1c0f48629a0b4ce",
-  "text": "Су́хо! І ніхто́ поми́їв на го́лову не ллє."
+  "made_by": "voice",
+  "text": "Су́хо! І ніхто́ поми́їв на го́лову не ллє.",
+  "file": "f0f33943bc135b8b1129",
+  "source": "3afb06cc75624e1f95b8",
+  "take": 3
  },
  "yurchyk_top_03": {
-  "source": "44e5b5bf2af18143d8b2",
-  "file": "f80b37407498b53e6e4e",
-  "text": "А пра́вда, що над на́ми ще й *со́нце є?"
+  "made_by": "voice",
+  "text": "А пра́вда, що над на́ми ще й *со́нце є?",
+  "file": "1a10160bb9a912a668cd",
+  "source": "c4941cd7033c7160ff4b",
+  "take": 4
  },
  "yurchyk_top_04": {
-  "source": "258f17521587767a0f08",
-  "file": "70ee79d49a0a6dd58ad2",
-  "text": "То й *там ка́пає? Тоді́ мені́ ви́стачить і я́русу."
+  "made_by": "voice",
+  "text": "То й *там ка́пає? Тоді́ мені́ ви́стачить і я́русу.",
+  "file": "24fe26474b8f455b2fbf",
+  "source": "498ddc32576247d23741",
+  "take": 3
  },
  "yurchyk_truth_01": {
-  "source": "e20c549a994826c75c43",
-  "file": "e14bd749a51a7b7ab7e9",
-  "text": "Пропа́в ни́жній я́рус! А лю́ди всі тут, я сам лічи́в!"
+  "made_by": "voice",
+  "text": "Пропа́в ни́жній я́рус! А лю́ди всі тут, я сам лічи́в!",
+  "file": "53bc633102aeb1e3e828",
+  "source": "b1b92a4c6fb606de3823",
+  "take": 2
  },
  "yurchyk_truth_02": {
-  "source": "a8a39eb8c181afaa1c74",
-  "file": "b29ade15bec85b8f1c63",
-  "text": "Дзвін як гри́мне — і всі наго́ру! На́віть боржники́!"
+  "made_by": "voice",
+  "text": "Дзвін як гри́мне — і всі наго́ру! На́віть боржники́!",
+  "file": "361f4e3f6ab0d2eb2e96",
+  "source": "207395a0fa9916bd3fcd",
+  "take": 3
  },
  "yurchyk_truth_03": {
-  "source": "b669f757560d38787504",
-  "file": "de24fde26441ed9ed297",
-  "text": "А Оста́п, ка́жуть, живи́й! А в Гна́та ключі́ забра́ли, при всіх!"
+  "made_by": "voice",
+  "text": "А Оста́п, ка́жуть, живи́й! А в Гна́та ключі́ забра́ли, при всіх!",
+  "file": "9d32fa29c9a691e3931a",
+  "source": "dd4fc4dbb84deeaed01c",
+  "take": 5
  },
  "yurchyk_truth_04": {
-  "source": "f08fb97617100e24c3a5",
-  "file": "3614c66e729d1f699227",
-  "text": "Ви́ще… Ті́льки я не так хоті́в."
+  "made_by": "voice",
+  "text": "Ви́ще… Ті́льки я не так хоті́в.",
+  "file": "085963300783a5209e82",
+  "source": "031727bb0ba63317c8cc",
+  "take": 3
  },
  "yurchyk_truth_05": {
-  "source": "1af7fdff7b86739f70f4",
-  "file": "0cdd35a948d1a3584113",
-  "text": "Малю́ю нову́ ма́пу. Унизу́ — самі́ ланцюги́ та вода́."
+  "made_by": "voice",
+  "text": "Малю́ю нову́ ма́пу. Унизу́ — самі́ ланцюги́ та вода́.",
+  "file": "731112f447c6f3f2881e",
+  "source": "db78e30d490111e0c080",
+  "take": 2
  },
  "yurchyk_wall_01": {
-  "source": "b8329eb89dbf21f199ad",
-  "file": "4a32922a947bdf432fee",
-  "text": "Ті́льки ніко́му! За ри́бними садка́ми був хід, я ним ла́зив."
+  "made_by": "voice",
+  "text": "Ті́льки ніко́му! За ри́бними садка́ми був хід, я ним ла́зив.",
+  "file": "efc4eb031a93642dbe6c",
+  "source": "539db637c81341a0e07a",
+  "take": 2
  },
  "yurchyk_wall_02": {
-  "source": "917d150432fb9174b849",
-  "file": "7c9b298d960d4edc7651",
-  "text": "А тепе́р це́гла. Сві́жа, ро́зчин до па́льців ли́пне!"
+  "made_by": "voice",
+  "text": "А тепе́р це́гла. Сві́жа, ро́зчин до па́льців ли́пне!",
+  "file": "87dd0ca8827673a60c55",
+  "source": "ed829f40096f7dd8314f",
+  "take": 2
  },
  "yurchyk_wall_03": {
-  "source": "e3698c03c75ecb211160",
-  "file": "d2a9a39f7bf0fed8ba29",
-  "text": "А хто в нас муру́є? Ті́льки я того́ не каза́в."
+  "made_by": "voice",
+  "text": "А хто в нас муру́є? Ті́льки я того́ не каза́в.",
+  "file": "7bc296dd693737187a9f",
+  "source": "772bdab9bbf991c32884",
+  "take": 2
  },
  "yurchyk_wall_04": {
-  "source": "06aad328bf706b58bea0",
-  "file": "9016cf88dfb2605885ee",
-  "text": "Де́в’ять мап че́рез них перемалюва́в. Де́в’ять!"
+  "made_by": "voice",
+  "text": "Де́в’ять мап че́рез них перемалюва́в. Де́в’ять!",
+  "file": "757886cad54eb2b59d71",
+  "source": "8ef7e7b42c5dd9b0af35",
+  "take": 3
  }
 }

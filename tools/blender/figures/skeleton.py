@@ -11,6 +11,7 @@ NECK = Vector((0, 1.47, 0.0))
 SHOULDER = Vector((0.178, 1.385, 0))
 ELBOW = Vector((0.222, 1.115, 0.012))
 WRIST = Vector((0.238, 0.875, -0.02))
+KNUCKLES = Vector((0.236, 0.790, -0.036))
 HIP = Vector((0.09, 0.90, 0))
 KNEE = Vector((0.09, 0.49, 0))
 ANKLE = Vector((0.09, 0.08, 0))
@@ -46,6 +47,8 @@ def bone_table():
         bones |= {
             f"upper_arm_{key}": ("chest", mirrored(SHOULDER, side), mirrored(ELBOW, side)),
             f"forearm_{key}": (f"upper_arm_{key}", mirrored(ELBOW, side), mirrored(WRIST, side)),
+            f"hand_{key}": (f"forearm_{key}", mirrored(WRIST, side), mirrored(KNUCKLES, side)),
+            f"fingers_{key}": (f"hand_{key}", mirrored(KNUCKLES, side), mirrored(KNUCKLES, side) + Vector((0, -0.08, -0.01))),
             f"thigh_{key}": ("pelvis", mirrored(HIP, side), mirrored(KNEE, side)),
             f"shin_{key}": (f"thigh_{key}", mirrored(KNEE, side), mirrored(ANKLE, side)),
             f"foot_{key}": (f"shin_{key}", mirrored(ANKLE, side), mirrored(toe, side)),
@@ -58,10 +61,10 @@ def bone_table():
             f"hem_back_{key}": (f"skirt_back_{key}", mirrored(HEM, side), mirrored(HEM, side) + Vector((0, -0.3, 0.1))),
         }
     bones |= {
-        "ware": ("forearm_r", WARE, WARE + Vector((0, 0.1, 0))),
-        "bowl": ("forearm_l", GRIP, GRIP + Vector((0, 0.1, 0))),
+        "ware": ("hand_r", WARE, WARE + Vector((0, 0.1, 0))),
+        "bowl": ("hand_l", GRIP, GRIP + Vector((0, 0.1, 0))),
         # It hangs upright, however the hand is turned.
-        "lantern": ("forearm_l", GRIP, GRIP - Vector((0, 0.1, 0))),
+        "lantern": ("hand_l", GRIP, GRIP - Vector((0, 0.1, 0))),
     }
     return bones
 

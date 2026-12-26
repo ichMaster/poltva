@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/hall_atmosphere.gd" id="1"]
 [ext_resource type="Environment" path="res://level/environments/hall_environment.tres" id="2"]
@@ -12,21 +12,13 @@
 [ext_resource type="Shader" path="res://shaders/atmosphere_ring.gdshader" id="10"]
 [ext_resource type="Shader" path="res://shaders/atmosphere_motes.gdshader" id="11"]
 [ext_resource type="Shader" path="res://shaders/atmosphere_steam.gdshader" id="12"]
-
-[sub_resource type="FastNoiseLite" id="mist_noise"]
-frequency = 0.012
-fractal_octaves = 3
-
-[sub_resource type="NoiseTexture2D" id="mist_noise_texture"]
-width = 256
-height = 256
-seamless = true
-noise = SubResource("mist_noise")
+[ext_resource type="Texture2D" path="res://level/environments/mist_noise.tres" id="13"]
+[ext_resource type="PackedScene" path="res://level/zone_air.tscn" id="14"]
 
 [sub_resource type="ShaderMaterial" id="mist_material"]
 render_priority = 1
 shader = ExtResource("6")
-shader_parameter/noise_texture = SubResource("mist_noise_texture")
+shader_parameter/noise_texture = ExtResource("13")
 
 [sub_resource type="BoxMesh" id="mist_box"]
 
@@ -82,7 +74,7 @@ gravity = Vector3(0, 0, 0)
 [sub_resource type="ShaderMaterial" id="steam_material"]
 render_priority = 2
 shader = ExtResource("12")
-shader_parameter/noise_texture = SubResource("mist_noise_texture")
+shader_parameter/noise_texture = ExtResource("13")
 
 [sub_resource type="QuadMesh" id="steam_quad"]
 material = SubResource("steam_material")
@@ -130,3 +122,5 @@ preprocess = 6.0
 process_material = SubResource("steam_process")
 draw_pass_1 = SubResource("steam_quad")
 visibility_aabb = AABB(-2, -1, -2, 4, 7, 4)
+
+[node name="ZoneAir" parent="." instance=ExtResource("14")]

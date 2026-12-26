@@ -29,6 +29,7 @@
     "water": "any",
     "requires": [],
     "unless": [
+      "mark_was_named",
       "water_mark_answered",
       "guard_sent_back"
     ],
@@ -64,6 +65,7 @@
       "guard_sent_back"
     ],
     "unless": [
+      "mark_was_named",
       "water_mark_answered"
     ],
     "lines": [
@@ -95,17 +97,60 @@
     "requires": [],
     "unless": [],
     "lines": [
-      "guard_right_01",
+      "guard_right_01"
+    ],
+    "teaches": [
+      "mark_was_named"
+    ],
+    "only_after": true,
+    "leads_to": "guard_mission"
+  },
+  {
+    "id": "guard_mission",
+    "with": "guard",
+    "water": "any",
+    "requires": [
+      "mark_was_named"
+    ],
+    "unless": [
+      "mission_was_given",
+      "water_mark_answered"
+    ],
+    "lines": [
+      "myroslava_story_01",
+      "guard_story_01",
+      "guard_story_02",
+      "guard_story_03",
+      "myroslava_story_02"
+    ],
+    "teaches": [
+      "mission_was_given"
+    ],
+    "leads_to": "guard_way"
+  },
+  {
+    "id": "guard_way",
+    "with": "guard",
+    "water": "any",
+    "requires": [
+      "mission_was_given"
+    ],
+    "unless": [
+      "water_mark_answered"
+    ],
+    "lines": [
+      "guard_story_04",
+      "guard_story_05",
+      "guard_story_06",
       "myroslava_bridge_01",
       "guard_right_02"
     ],
     "teaches": [],
     "teaches_with": {
-      "guard_right_01": [
+      "guard_story_06": [
         "water_mark_answered"
       ]
-    },
-    "only_after": true
+    }
   },
   {
     "id": "guard_wrong",
@@ -162,6 +207,22 @@
     ],
     "teaches": [],
     "turns": true
+  },
+  {
+    "id": "guard_reminds",
+    "with": "guard",
+    "water": "any",
+    "requires": [
+      "water_mark_answered"
+    ],
+    "unless": [
+      "bell_rings_by_itself",
+      "hnat_pays_for_the_answer"
+    ],
+    "lines": [
+      "guard_reminds_01"
+    ],
+    "teaches": []
   },
   {
     "id": "guard_short_1",

@@ -7,12 +7,17 @@ import math
 
 from mathutils import Matrix, Vector
 
-from figures.skeleton import (ANKLE, BALL_Z, CHEST, ELBOW, GRIP, HEEL_Z, HEM, HIP, KNEE, NECK, PELVIS, SHIN,
-                              SHOULDER, SIDES, SKIRT, SPINE, THIGH, WARE, WRIST, mirrored, smooth)
+from figures.skeleton import (ANKLE, BALL_Z, CHEST, ELBOW, GRIP, HEEL_Z, HEM, HIP, KNEE, KNUCKLES, NECK, PELVIS,
+                              SHIN, SHOULDER, SIDES, SKIRT, SPINE, THIGH, WARE, WRIST, mirrored, smooth)
 
 UPPER_ARM = (ELBOW - SHOULDER).length
 FOREARM = (WRIST - ELBOW).length
 TAU = 2 * math.pi
+# How far the wrist and the fingers are bent to the palm if a clip says nothing else, in degrees. The
+# model has loosely bent fingers already.
+LOOSE = (0.0, 8.0)
+FLAT = (0.0, -22.0)
+GRASP = (0.0, 48.0)
 
 
 def rotation(x=0.0, y=0.0, z=0.0):
@@ -121,27 +126,33 @@ def bend_arm(moves, key, wrist, elbow_to, twist=0.0):
         moves[f"{bone}_{key}"] = Matrix.Translation(start) @ turn @ Matrix.Translation(-rest_from)
 
 
-def hold_things(moves, shown):
-    """Things in the hands. shown gives the size of what the clip needs."""
-    for bone, arm, pivot, upright in (("ware", "forearm_r", WARE, False), ("bowl", "forearm_l", GRIP, True),
-                                      ("lantern", "forearm_l", GRIP, True)):
-        place = Matrix.Translation(moves[arm] @ pivot) if upright else moves[arm] @ Matrix.Translation(pivot)
+def finish_hands(moves, shown, grips=None):
+    """The hands with their fingers, and the things in them. grips: the bend of the wrist and of the
+    fingers for a side. shown gives the size of what the clip needs."""
+    for key, side in SIDES.items():
+        wrist, curl = (grips or {}).get(key, LOOSE)
+        moves[f"hand_{key}"] = about(moves[f"forearm_{key}"], mirrored(WRIST, side), rotation(z=-wrist * side))
+        moves[f"fingers_{key}"] = about(moves[f"hand_{key}"], mirrored(KNUCKLES, side), rotation(z=-curl * side))
+    for bone, hand, pivot, upright in (("ware", "hand_r", WARE, False), ("bowl", "hand_l", GRIP, True),
+                                       ("lantern", "hand_l", GRIP, True)):
+        place = Matrix.Translation(moves[hand] @ pivot) if upright else moves[hand] @ Matrix.Translation(pivot)
         size = 1.0 if bone == "lantern" else shown.get(bone, 0.001)
         moves[bone] = place @ Matrix.Scale(size, 4) @ Matrix.Translation(-pivot)
 
 
-def drape(moves, key, front, back, hem_front, hem_back, flat=0.0, yaw=0.0, hem_flat=0.0):
+def drape(moves, key, front, back, hem_front, hem_back, flat=0.0, yaw=0.0, hem_flat=(0.0, 0.0)):
     """Long clothes below the waist, by the angles of their four halves. flat and hem_flat pull
-    the cloth toward the legs: it lies on them when somebody sits or kneels."""
+    the cloth toward the legs: it lies on them when somebody sits or kneels. hem_flat is for the front
+    and the back."""
     pivot, knee = mirrored(SKIRT, SIDES[key]), mirrored(HEM, SIDES[key])
-    for part, angle, hem, inward in (("front", front, hem_front, 1), ("back", back, hem_back, -1)):
+    for part, angle, hem, inward, pressed in (("front", front, hem_front, 1, hem_flat[0]), ("back", back, hem_back, -1, hem_flat[1])):
         pull = Matrix.Translation((0, 0, inward * flat))
         skirt = (Matrix.Translation(moves["pelvis"] @ pivot) @ rotation(x=angle, y=yaw) @ pull
                  @ Matrix.Translation(-pivot))
         moves[f"skirt_{part}_{key}"] = skirt
         moves[f"hem_{part}_{key}"] = (skirt if hem is None else
                                       Matrix.Translation(skirt @ knee) @ rotation(x=hem, y=yaw)
-                                      @ Matrix.Translation((0, 0, inward * hem_flat)) @ Matrix.Translation(-knee))
+                                      @ Matrix.Translation((0, 0, inward * pressed)) @ Matrix.Translation(-knee))
 
 
 def gait_pose(p, gait):
@@ -164,8 +175,10 @@ def gait_pose(p, gait):
                 shift.y -= excess * 1.05
     chest_yaw = turn * 1.7 * math.cos(wave)
     breath = gait.get("breath", 0.0) * math.sin(wave)
-    moves["spine"] = about(moves["pelvis"], SPINE, rotation(x=-gait["lean"] * 0.4, y=chest_yaw * 0.5, z=gait["tilt"] * 0.6 * math.sin(wave)))
-    moves["chest"] = about(moves["spine"], CHEST, rotation(x=-gait["lean"] * 0.5 + breath, y=chest_yaw * 0.6, z=gait["tilt"] * 0.4 * math.sin(wave)))
+    moves["spine"] = about(moves["pelvis"], SPINE,
+                           rotation(x=-gait["lean"] * 0.4, y=chest_yaw * 0.5, z=gait["tilt"] * 0.6 * math.sin(wave)))
+    moves["chest"] = about(moves["spine"], CHEST,
+                           rotation(x=-gait["lean"] * 0.5 + breath, y=chest_yaw * 0.6, z=gait["tilt"] * 0.4 * math.sin(wave)))
     look = gait.get("look", 0.0) * math.sin(wave)
     moves["head"] = about(moves["chest"], NECK, rotation(x=gait["lean"] * 0.7 - gait["nod"], y=-0.6 * turn * math.cos(wave) + look))
     for key, side in SIDES.items():
@@ -184,7 +197,7 @@ def gait_pose(p, gait):
         moves[f"forearm_{key}"] = about(moves[f"upper_arm_{key}"], mirrored(ELBOW, side), rotation(x=bend))
     if "arms" in gait:
         gait["arms"](moves, p)
-    hold_things(moves, {})
+    finish_hands(moves, {}, gait.get("grips"))
     return moves
 
 
@@ -215,12 +228,13 @@ def pose(p, *, hips=(0, 0, 0), pelvis=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0
          feet, knees=None, hands, things=None, seat=0.0, kneels=None):
     """hips moves the pelvis from its rest place. pelvis, spine, chest and head turn in degrees,
     as in rotation(). feet: the ankle and the turn of the foot. knees: where a knee points.
-    hands: the wrist, where the elbow points, and the twist of the palm."""
+    hands: the wrist, where the elbow points, the twist of the palm, and a grip as for finish_hands()."""
     moves = {"pelvis": about(Matrix.Translation(Vector(hips)), PELVIS, rotation(*pelvis))}
     moves["spine"] = about(moves["pelvis"], SPINE, rotation(*spine))
     breath = 0.8 * wave(p, 2)
     moves["chest"] = about(moves["spine"], CHEST, rotation(chest[0] + breath, *chest[1:]))
     moves["head"] = about(moves["chest"], NECK, rotation(head[0] - 0.7 * breath, *head[1:]))
+    hangs = {}
     for key, side in SIDES.items():
         ankle, foot_turn = feet[key]
         ahead = Vector((knees or {}).get(key, (0.12 * side, 0, -1)))
@@ -234,10 +248,16 @@ def pose(p, *, hips=(0, 0, 0), pelvis=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0
         hem_back = back + (min(shin, 0.0) - back) * seat
         if key == kneels:
             hem_front, hem_back = shin, shin + 18
-        drape(moves, key, front, back, hem_front, hem_back, (0.03 if kneels else 0.085) * raised, hem_flat=0.19 if key == kneels else 0.0)
-        wrist, elbow_to, twist = hands[key]
+        hangs[key] = [front, back, hem_front, hem_back, (0.03 if kneels else 0.085) * raised]
+        wrist, elbow_to, twist = hands[key][:3]
         bend_arm(moves, key, Vector(wrist), Vector(elbow_to), twist)
-    hold_things(moves, things or {})
+    if kneels:
+        # Behind them the cloth lies on the ground on both sides.
+        for key in SIDES:
+            hangs[key][1], hangs[key][3] = hangs[kneels][1], hangs[kneels][3]
+    for key, how in hangs.items():
+        drape(moves, key, *how, hem_flat=(0.19 if key == kneels else 0.0, 0.19 if kneels else 0.0))
+    finish_hands(moves, things or {}, {key: hand[3] for key, hand in hands.items() if len(hand) > 3})
     return moves
 
 
@@ -255,8 +275,8 @@ def sit(p):
     lap = 0.006 * wave(p, 2)
     return pose(p, **SEATED, pelvis=(6, 0, 0), spine=(-10, 0, 0.8 * wave(p)), chest=(-9, turn * 0.15, 0),
                 head=(6, turn, 0),
-                hands={"l": ((-0.13, 0.70 + lap, 0.15), (-0.7, -0.3, 0.5), 70),
-                       "r": ((0.11, 0.70 + lap, 0.12), (0.7, -0.3, 0.5), 70)})
+                hands={"l": ((-0.13, 0.70 + lap, 0.15), (-0.7, -0.3, 0.5), 70, (4, -8)),
+                       "r": ((0.11, 0.70 + lap, 0.12), (0.7, -0.3, 0.5), 70, (4, -4))})
 
 
 def eat(p):
@@ -269,8 +289,8 @@ def eat(p):
     look = through(p, [(0.0, 0), (0.45, 0), (0.55, 9), (0.70, 8), (0.82, 0)])
     return pose(p, **SEATED, pelvis=(2, 0, 0), spine=(-12, 0, 0), chest=(-12 - 3 * bites, 0, 0),
                 head=(-6 - 3 * bites + chews + look * 0.7, look, 0),
-                hands={"l": ((-0.10, 0.86, 0.02), (-0.8, -0.8, 0.3), -20),
-                       "r": (right, (0.7 + 0.3 * bites, -1.0 + 0.55 * bites, 0.2), 70 - 30 * bites)},
+                hands={"l": ((-0.10, 0.86, 0.02), (-0.8, -0.8, 0.3), -20, (0, 26)),
+                       "r": (right, (0.7 + 0.3 * bites, -1.0 + 0.55 * bites, 0.2), 70 - 30 * bites, (6, 34))},
                 things={"bowl": 1.0, "ware": 0.5})
 
 
@@ -283,9 +303,9 @@ def work_table(p):
     return pose(p, hips=(0.012 * wave(p), -0.018, 0.03), pelvis=(-5, 0, 0), spine=(-9, 0, 0),
                 chest=(-10 - 2 * cut, -4 * aside, 0), head=(-19 + 13 * look, 14 * look, 0),
                 feet=feet_at(-0.05, 0.05, 0.12),
-                hands={"l": ((-0.10 + 0.03 * lift, 0.965 + 0.05 * lift, -0.36), (-0.8, -0.5, 0.4), 65),
+                hands={"l": ((-0.10 + 0.03 * lift, 0.965 + 0.05 * lift, -0.36), (-0.8, -0.5, 0.4), 65, (8, 22 + 20 * lift)),
                        "r": ((0.11 - 0.10 * aside, 0.975 - 0.03 * cut + 0.07 * lift, -0.33 - 0.07 * cut),
-                             (0.8, -0.4, 0.5), 40)})
+                             (0.8, -0.4, 0.5), 40, (0, 50 - 30 * aside))})
 
 
 def work_low(p):
@@ -295,10 +315,10 @@ def work_low(p):
     look = through(p, [(0.0, 0), (0.70, 0), (0.80, 1), (0.88, 1), (0.97, 0)])
     return pose(p, hips=(-0.02, -0.425, 0.05), pelvis=(-12, 0, 0), spine=(-15, 0, 0),
                 chest=(-17 - 4 * reach + 2 * pull, 6 * reach, 0), head=(-10 + 14 * look, 16 * look, 0),
-                feet={"l": ((-0.13, ANKLE.y, -0.33), (0, 8, 0)), "r": ((0.11, 0.115, 0.45), (-68, 0, 0))},
+                feet={"l": ((-0.13, ANKLE.y, -0.33), (0, 8, 0)), "r": ((0.11, 0.182, 0.44), (-54, 0, 0))},
                 knees={"l": (-0.10, 0, -1), "r": (0.1, -1, -0.3)}, kneels="r",
-                hands={"l": ((-0.13 - 0.10 * reach, 0.30, -0.50 - 0.05 * reach), (-0.8, 0.0, 0.5), 50),
-                       "r": ((0.10 + 0.05 * pull, 0.29 + 0.10 * pull, -0.50 + 0.07 * pull), (0.9, 0.1, 0.4), 30)})
+                hands={"l": ((-0.13 - 0.10 * reach, 0.30, -0.50 - 0.05 * reach), (-0.8, 0.0, 0.5), 50, (0, 30)),
+                       "r": ((0.10 + 0.05 * pull, 0.29 + 0.10 * pull, -0.50 + 0.07 * pull), (0.9, 0.1, 0.4), 30, (0, 46))})
 
 
 def trade(p):
@@ -311,8 +331,8 @@ def trade(p):
                 spine=(-3 - 3 * offer, 0, 0), chest=(-3 - 3 * offer, 6 * offer, 0),
                 head=(-3 - 6 * offer * (1 - point * 0.3) + 2 * wave(p, 3) * point, 20 * look - 4 * offer, 0),
                 feet=feet_at(0.03, -0.05, 0.11),
-                hands={"l": (left, (-0.7, -0.6, 0.4), 15 + 30 * point),
-                       "r": (Vector((0.20, 1.08, -0.27)).lerp(Vector((0.17, 1.17, -0.42)), offer), (0.6, -0.8, 0.3), -78)},
+                hands={"l": (left, (-0.7, -0.6, 0.4), 15 + 30 * point, (0, 16 - 30 * point)),
+                       "r": (Vector((0.20, 1.08, -0.27)).lerp(Vector((0.17, 1.17, -0.42)), offer), (0.6, -0.8, 0.3), -78, (-6, 4))},
                 things={"ware": 1.0})
 
 
@@ -331,17 +351,22 @@ def talk(p):
                 spine=(-3, 2 * wave(p), 0), chest=(-4 + 3 * shrug, 5 * wave(p, 1, 0.1), 0),
                 head=(-2 + nod + 3 * shrug, -7 * wave(p, 1, 0.1), 6 * shrug),
                 feet=feet_at(-0.05, 0.04, 0.11),
-                hands={"l": (left, (-0.6, -0.8, 0.35), palm_l), "r": (right, (0.6, -0.8, 0.35), palm)})
+                hands={"l": (left, (-0.6, -0.8, 0.35), palm_l, (0, 10 - 0.25 * abs(palm_l - 20))),
+                       "r": (right, (0.6, -0.8, 0.35), palm, (0, 10 - 0.25 * abs(palm - 20)))})
 
 
 def look(p):
     """Leans over a rail, or over the edge of a quay, with the eyes on the water."""
     turn = through(p, [(0.0, 0), (0.10, 0), (0.28, 13), (0.45, 13), (0.65, -12), (0.82, -12), (0.95, 0)])
     lean = wave(p, 1, 0.2)
-    return pose(p, hips=(0.012 * wave(p), -0.022, 0.05), pelvis=(-7 - lean, 0, 0), spine=(-9, 0, 0), chest=(-10 - lean, turn * 0.2, 0),
+    return pose(p, hips=(0.012 * wave(p), -0.022, 0.05), pelvis=(-7 - lean, 0, 0), spine=(-9, 0, 0),
+                chest=(-10 - lean, turn * 0.2, 0),
                 head=(-20 + 2 * lean, turn, 0), feet=feet_at(-0.02, 0.06, 0.10),
-                hands={"l": ((-0.10, 1.025, -0.285), (-0.8, -0.45, 0.35), 60),
-                       "r": ((0.08, 1.035, -0.30), (0.8, -0.45, 0.35), 55)})
+                hands={"l": ((-0.10, 1.025, -0.285), (-0.8, -0.45, 0.35), 60, (6, 34)),
+                       "r": ((0.08, 1.035, -0.30), (0.8, -0.45, 0.35), 55, (6, 30))})
+
+
+OPEN_HANDS = {"l": (-18.0, -18.0), "r": (-18.0, -18.0)}
 
 
 def raised_hands(moves, p, sway=0.0):
@@ -357,7 +382,7 @@ def hold_off(p):
                  feet=feet_at(-0.09, 0.08, 0.11),
                  hands={key: ((0.2 * side, 1.0, -0.2), (side, -1, 0.3), 0) for key, side in SIDES.items()})
     raised_hands(moves, p)
-    hold_things(moves, {})
+    finish_hands(moves, {}, OPEN_HANDS)
     return moves
 
 
@@ -373,7 +398,7 @@ def reach_out(p):
                  head=(4 + 3 * beckon, -14, 0), feet=feet_at(0.20, -0.24, 0.10),
                  hands={"l": ((-0.30, 1.00, 0.02), (-0.5, -0.6, 0.6), 20), "r": ((0.2, 1.0, -0.2), (1, -1, 0.3), 0)})
     reaching_arm(moves, p, beckon)
-    hold_things(moves, {})
+    finish_hands(moves, {}, {"r": (0.0, -14.0 + 40.0 * beckon)})
     return moves
 
 
@@ -417,7 +442,7 @@ def climb(p, slope):
         # The hand goes with the foot of the other side.
         y, off = grip((p + (0.5 if key == "l" else 0.0)) % 1.0, 1.58 - 0.3 * slope, 0.07)
         bend_arm(moves, key, Vector((0.19 * side, y - 0.09, at(y) + 0.10 + off)), Vector((0.6 * side, -1, 0.35)), 35)
-    hold_things(moves, {})
+    finish_hands(moves, {}, {"l": GRASP, "r": GRASP})
     return moves
 
 
@@ -430,13 +455,14 @@ STROLL = dict(stride=0.90, reach=-0.215, stance=0.64, strike=13, push=33, lift=0
               sway=0.024, turn=3.5, tilt=2.2, lean=6.5, nod=6.0, arm=13, arm_rest=2, elbow=12, track=0.85)
 IDLE = dict(stride=0.0, reach=0.0, stance=1.0, strike=0, push=0, lift=0.0, drop=0.012, bob=0.0,
             sway=0.014, turn=0.0, tilt=1.2, lean=4.0, nod=4.0, arm=0, arm_rest=3, elbow=16, track=1.0,
-            breath=0.7, look=9.0)
+            breath=1.0, look=9.0)
 HURRY = dict(stride=1.62, reach=-0.37, stance=0.52, strike=20, push=52, lift=0.085, drop=0.045, bob=0.022,
-             sway=0.012, turn=8.0, tilt=2.5, lean=13.0, nod=-2.0, arm=30, arm_rest=4, elbow=52, track=0.6)
+             sway=0.012, turn=8.0, tilt=2.5, lean=13.0, nod=-2.0, arm=30, arm_rest=4, elbow=52, track=0.6,
+             grips={"l": (0.0, 34.0), "r": (0.0, 34.0)})
 BACK_AWAY = dict(stride=0.72, reach=-0.17, stance=0.64, strike=8, push=26, lift=0.045, drop=0.035, bob=0.008,
                  sway=0.020, turn=2.5, tilt=1.5, lean=-4.0, nod=8.0, arm=0, arm_rest=0, elbow=0, track=1.05,
-                 arms=raised_hands)
-HELP = STROLL | dict(stride=1.00, reach=-0.24, lean=9.0, nod=0.0, arms=reaching_arm)
+                 arms=raised_hands, grips=OPEN_HANDS)
+HELP = STROLL | dict(stride=1.00, reach=-0.24, lean=9.0, nod=0.0, arms=reaching_arm, grips={"r": FLAT})
 
 # Name -> (frames, movement at a phase from 0 to 1). A clip with steps lands the left foot at
 # phase 0; hold_off and reach_out show somebody who backs away or helps and stands still.

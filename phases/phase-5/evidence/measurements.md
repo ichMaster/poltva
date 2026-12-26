@@ -1,0 +1,235 @@
+# Measurements of Phase 5
+
+## Before the work
+
+Dec 25, 2026, 22:28, commit `c1e1f7c`, screen unlocked, no agents or builds running. `tools/measure.sh`, exit code 0.
+
+```
+6871 frames in 60.0 s at 1920 x 1080, Apple M1 Pro, release build, vertical sync on
+Graphics: 16882 frames in 60.0 s without presenting, 3.55 ms from frame to frame
+                         average    median      99 %       max    limit
+Frame time, ms              8.74      8.49     17.61     88.67
+Over 1/60 s, % (worst)         -         -         -      0.97      1.0  ok
+Graphics, start to end      4.22      3.71      9.31     21.28      4.5  ok
+Graphics, added time        3.57      3.08      8.22     20.59           not judged
+Window, start to end        5.10      4.24     13.07     22.49           varying clock, not judged
+Window, added time          4.96      4.19     12.74     22.49           varying clock, not judged
+Crowd and enemies           0.45         -      0.91      2.51      2.5  ok
+Physics, navigation         0.05         -      0.10      5.05      1.5  ok
+Other logic                 0.48         -      1.19      2.92      0.6  ok
+Render, CPU                 0.70      0.68      1.15      6.53
+Drawing, main thread        8.02      7.75     16.54     85.87
+Rest of the frame           0.09      0.06      0.54     22.28
+This recorder               0.03      0.03      0.05      2.77
+Memory, MB                     -         -         -    514.14   2048.0  ok
+Load, s                        -         -         -      3.74     10.0  ok, shader caches not removed
+Limits of graphics, crowd, physics and other logic: for the average over the viewpoints, each with equal weight
+Start to end: from the first command buffer of a frame to its last, with the overlap of two frames. Added: without it
+1_arrival        frame 99 % 15.28 ms, GPU 4.50 ms (median 4.13, added 3.82, window 5.31), 865 draw calls, 593543 primitives
+2_canal          frame 99 % 18.18 ms, GPU 4.19 ms (median 3.73, added 3.54, window 5.15), 673 draw calls, 420416 primitives
+3_lowest_tier    frame 99 % 20.82 ms, GPU 4.10 ms (median 3.71, added 3.52, window 5.22), 842 draw calls, 1136152 primitives
+4_top_tier       frame 99 % 16.59 ms, GPU 4.64 ms (median 4.08, added 3.92, window 5.03), 614 draw calls, 539299 primitives
+5_marks_wall     frame 99 % 19.89 ms, GPU 3.68 ms (median 2.88, added 3.03, window 4.78), 382 draw calls, 144718 primitives
+The GPU was busy 99 % of the time in the graphics run, 56 % in the window
+1_arrival        on the screen: 1393 pictures, 0.22 % stayed longer than 1/60 s, the longest 75.0 ms
+2_canal          on the screen: 1369 pictures, 0.66 % stayed longer than 1/60 s, the longest 58.3 ms
+3_lowest_tier    on the screen: 1334 pictures, 0.97 % stayed longer than 1/60 s, the longest 91.7 ms
+4_top_tier       on the screen: 1408 pictures, 0.07 % stayed longer than 1/60 s, the longest 25.0 ms
+5_marks_wall     on the screen: 1360 pictures, 0.66 % stayed longer than 1/60 s, the longest 33.3 ms
+Left out: the first 1 s after each change of viewpoint. Longest frame in it: 52.49 ms in the window, 10.98 ms in the graphics run
+NOTE: window run: other programs used 46 % of the GPU before the start
+NOTE: other programs were busy, so the times may be too high
+NOTE: graphics run: other programs used 45 % of the GPU before the start
+NOTE: graphics run: 4_top_tier: graphics is 4.64 ms, above 4.5
+Result: every limit is kept
+```
+
+The time of the crowd was still counted wrongly here, as in Phases 3 and 4: too low in "Crowd and enemies", and once more in "Other logic" (D55). So these two rows cannot be compared with those below.
+
+## Criterion 5.4: the zones
+
+Dec 26, 2026, 07:43, the build of this phase, screen unlocked, no agents or builds running. `tools/measure.sh --zones`, exit code 0. The camera stands at one to three places in every zone, in the states of the water in which a player is there; 30 residents live in the hall. Each zone is judged by itself.
+
+```
+22220 frames in 190.0 s at 1920 x 1080, Apple M1 Pro, release build, vertical sync on
+Graphics: 56890 frames in 190.0 s without presenting, 3.34 ms from frame to frame
+                         average    median      99 %       max    limit
+Frame time, ms              8.56      8.44     15.46     73.91
+Over 1/60 s, % (worst)         -         -         -      0.44      1.0  ok
+Graphics, start to end      3.87      3.60      8.37     11.41      4.5  ok
+Graphics, added time        3.36      3.09      7.80     11.06           not judged
+Window, start to end        5.05      4.29     12.12     19.66           varying clock, not judged
+Window, added time          4.94      4.25     11.71     19.66           varying clock, not judged
+Crowd and enemies           0.63         -      1.52      4.87      2.5  ok
+Physics, navigation         0.04         -      0.08      0.38      1.5  ok
+Other logic                 0.40         -      0.75     13.23      0.6  ok
+Render, CPU                 0.68      0.66      1.12      7.21
+Drawing, main thread        7.74      7.72     14.17     72.19
+Rest of the frame           0.09      0.06      0.15     46.90
+This recorder               0.03      0.03      0.07      2.28
+Memory, MB                     -         -         -    673.41   2048.0  ok
+Load, s                        -         -         -      3.85     10.0  ok, shader caches not removed
+Limits: late pictures and graphics for each zone, the worst of which stands here; the others for the average over all viewpoints
+Start to end: from the first command buffer of a frame to its last, with the overlap of two frames. Added: without it
+                              GPU, ms   median      own others, %  busy, %  late, %  longest  crowd  physics  logic draw calls  primitives
+zone 1, working                  3.65     3.53     2.98         5       97     0.00            0.51     0.04   0.39                         ok
+  z1_tunnel_start                3.67     3.54     2.99         6       97     0.00     16.7   0.48     0.04   0.38        711      600116
+  z1_tunnel_middle               3.63     3.51     2.98         5       98     0.00     16.7   0.54     0.04   0.41        701      626568
+zone 2, working                  4.25     3.90     3.44         6       99     0.25            0.59     0.04   0.39                         ok
+  z2_footbridge_from_tunnel      4.20     3.90     3.41         6       99     0.25     25.0   0.57     0.04   0.40        683      712534
+  z2_footbridge_to_hall          4.30     3.91     3.47         7       99     0.00     16.7   0.61     0.04   0.39        656     1431961
+zone 3, working                  4.09     3.71     3.33         6       99     0.26            0.59     0.04   0.38                         ok
+  1_arrival                      4.40     3.98     3.63         6       99     0.26     66.7   0.65     0.05   0.39        662     1482669
+  3_lowest_tier                  3.76     3.42     3.07         6       98     0.26     33.3   0.55     0.04   0.37        577     1268724
+  4_top_tier                     4.11     3.74     3.29         7       99     0.09     41.7   0.57     0.04   0.40        572      584637
+zone 3, surge                    4.44     4.09     3.63         6       99     0.17            0.54     0.04   0.38                         ok
+  1_arrival                      4.96     4.59     4.08         7       99     0.17     58.3   0.54     0.04   0.37        597      644950
+  3_lowest_tier                  3.95     3.59     3.23         5       99     0.08     41.7   0.56     0.04   0.38        574     1337774
+  4_top_tier                     4.41     4.10     3.57         6       99     0.09     25.0   0.52     0.04   0.38        573      585447
+zone 4, working                  3.49     3.23     2.68         7       99     0.34            0.73     0.05   0.46                         ok
+  z4_bell_room                   3.49     3.23     2.68         7       99     0.34     50.0   0.73     0.05   0.46         74      261277
+zone 5, drought                  3.27     3.04     2.59         6       99     0.43            0.73     0.04   0.43                         ok
+  z5_brickwork                   3.28     3.09     2.55         7       98     0.17     50.0   0.75     0.04   0.47        140      645798
+  z5_pool_a                      3.24     2.94     2.59         6       99     0.35     58.3   0.72     0.04   0.42        210      796197
+  z5_pool_b                      3.30     3.09     2.64         6       99     0.43     50.0   0.74     0.04   0.41        176      783267
+zone 6, drought                  3.78     3.60     3.02         8       99     0.08            0.78     0.05   0.40                         ok
+  z6_entry                       3.78     3.60     3.02         8       99     0.08     25.0   0.78     0.05   0.40        167     1043655
+zone 6, surge                    3.66     3.40     2.93         6       99     0.34            0.68     0.04   0.42                         ok
+  z6_platform                    3.62     3.41     2.99         6       99     0.34     58.3   0.65     0.04   0.42        175      999132
+  z6_dam                         3.70     3.38     2.88         6       99     0.17     66.7   0.72     0.04   0.41         73      630034
+zone 7, surge                    3.89     3.67     3.23         5       98     0.44            0.62     0.04   0.36                         ok
+  z7_walkway                     3.87     3.65     3.22         5       97     0.09     25.0   0.68     0.04   0.37        696     1014267
+  z7_shaft                       3.91     3.70     3.24         6       99     0.44     41.7   0.57     0.04   0.35        643     1272871
+GPU: from start to end, which is judged. Own: the time it worked for this app per frame, without the time for others in between. Longest: ms that a picture stayed
+GPU in the graphics run: it worked 3.07 ms per frame for this app, and 6 % of the time for others
+GPU in the window: it worked 4.41 ms per frame for this app, and 14 % of the time for others
+Left out: 1 s after each jump of the camera, 4 s if the water changed too. Longest frame in it: 27.54 ms in the window, 29.45 ms in the graphics run
+In the surge the lamps were kept in their bright phase
+30 residents lived in the hall
+NOTE: window run: other programs used 55 % of the GPU before the start
+NOTE: other programs were busy, so the times may be too high
+NOTE: graphics run: other programs used 50 % of the GPU before the start
+NOTE: graphics run: 1_arrival, surge: graphics is 4.96 ms, above 4.5
+Result: every limit is kept in every zone that was measured
+```
+
+In every zone at least 99.5 % of the pictures come in time for 60 fps, and the graphics take 3.27 to 4.44 ms, with a limit of 4.5 ms on the M1 Pro that stands for 9 ms on an M1. The view from the entrance of the hall during the surge takes 4.96 ms by itself. No M1 was at hand.
+
+## Criterion 5.4: on the way
+
+The same morning at 07:51, `tools/measure.sh --walk`, exit code 0: the camera runs through all zones.
+
+```
+17251 frames in 149.1 s at 1920 x 1080, Apple M1 Pro, release build, vertical sync on
+                              seconds pictures     late others, %  busy, %  late, %  longest  crowd  physics  logic draw calls   pipelines
+zone 1, working                  16.1     1820        6        15       57     0.33     33.3   0.49     0.04   0.40        782           0  ok
+zone 2, working                   5.6      648        3        16       57     0.46     33.3   0.63     0.04   0.46        729           0  ok
+zone 3, working                  28.7     3357        0        14       56     0.00     16.7   0.69     0.05   0.43        647           0  ok
+zone 3, drought                  26.2     3039        3        15       55     0.10     50.0   0.70     0.04   0.42        755           0  ok
+zone 3, surge                    18.0     2076        3        16       57     0.14     41.7   0.57     0.04   0.40        649           0  ok
+zone 4, working                   4.2      488        0        16       55     0.00     16.7   0.73     0.05   0.49        733           0  ok
+zone 5, drought                  14.1     1620        1        15       55     0.06     25.0   0.74     0.05   0.43        738           0  ok
+zone 6, drought                   7.7      889        2        16       55     0.23     33.3   0.71     0.05   0.46        712           0  ok
+zone 6, surge                    16.6     1925        1        17       57     0.05     25.0   0.70     0.04   0.40        801           0  ok
+zone 7, surge                    12.0     1373        1        15       57     0.07     25.0   0.60     0.04   0.40        703           0  ok
+Limit: 1.0 % late pictures in each zone. Longest: ms that a picture stayed. Pipelines: shaders that the engine made ready for the GPU on the way, after 165 before it
+The longest frames, x y z in metres. Drawing includes waiting for the screen. Others: the share of the GPU that other programs used at that moment
+     65.3 ms  zone 2, working      4.5 s at (0.0, 2.0, 26.8)  logic 1.9 ms, drawing 17.3 ms, 0 pipelines, others 17 %
+     56.9 ms  zone 3, drought      6.7 s at (-2.7, 7.2, 13.1)  logic 1.7 ms, drawing 55.1 ms, 0 pipelines, others 14 %
+     34.3 ms  zone 6, drought      0.4 s at (0.1, 0.2, -77.2)  logic 1.8 ms, drawing 32.4 ms, 0 pipelines, others 17 %
+     33.2 ms  zone 1, working     13.0 s at (0.8, 2.5, 48.8)  logic 0.9 ms, drawing 32.3 ms, 0 pipelines, others 14 %
+     32.8 ms  zone 3, surge        0.6 s at (2.7, 7.2, -21.9)  logic 1.3 ms, drawing 31.4 ms, 0 pipelines, others 16 %
+     31.9 ms  zone 4, working      0.7 s at (2.7, 7.2, 24.0)  logic 1.1 ms, drawing 17.6 ms, 0 pipelines, others 18 %
+     31.6 ms  zone 3, drought     23.1 s at (-0.7, 0.2, -17.2)  logic 1.3 ms, drawing 30.2 ms, 0 pipelines, others 22 %
+     31.4 ms  zone 1, working      8.8 s at (0.5, 3.5, 67.5)  logic 1.2 ms, drawing 30.0 ms, 0 pipelines, others 14 %
+     31.1 ms  zone 3, drought      1.2 s at (2.7, 7.2, 21.9)  logic 1.2 ms, drawing 29.8 ms, 0 pipelines, others 15 %
+     30.9 ms  zone 3, surge        4.2 s at (2.7, 7.2, -14.2)  logic 1.0 ms, drawing 29.8 ms, 0 pipelines, others 19 %
+GPU in the window: it worked 4.32 ms per frame for this app, and 15 % of the time for others
+Left out: 1 s after each jump of the camera, 4 s if the water changed too. Longest frame in it: 20.71 ms
+In the surge the lamps were kept in their bright phase
+30 residents lived in the hall
+NOTE: other programs used 49 % of the GPU before the start
+NOTE: other programs were busy, so the times may be too high
+Result: every limit is kept in every zone that was measured
+```
+
+## The hall
+
+The same morning at 07:38 and 07:40, `tools/measure.sh`, exit code 0 both times. The camera stands at the five viewpoints of the hall with its 30 residents, water at the working level. The second run:
+
+```
+7113 frames in 60.0 s at 1920 x 1080, Apple M1 Pro, release build, vertical sync on
+Graphics: 17875 frames in 60.0 s without presenting, 3.36 ms from frame to frame
+                         average    median      99 %       max    limit
+Frame time, ms              8.44      8.35     14.10     32.09
+Over 1/60 s, % (worst)         -         -         -      0.14      1.0  ok
+Graphics, start to end      3.89      3.58      8.22     14.80      4.5  ok
+Graphics, added time        3.38      3.06      7.74     14.35           not judged
+Window, start to end        5.04      4.35     11.76     17.36           varying clock, not judged
+Window, added time          4.94      4.32     11.24     17.36           varying clock, not judged
+Crowd and enemies           0.66         -      1.29      5.77      2.5  ok
+Physics, navigation         0.04         -      0.07      0.40      1.5  ok
+Other logic                 0.40         -      0.69      2.40      0.6  ok
+Render, CPU                 0.64      0.63      1.00      2.93
+Drawing, main thread        7.63      7.54     12.87     29.84
+Rest of the frame           0.07      0.06      0.12     12.74
+This recorder               0.03      0.03      0.07      1.25
+Memory, MB                     -         -         -    656.13   2048.0  ok
+Load, s                        -         -         -      4.04     10.0  ok, shader caches not removed
+Limits of graphics, crowd, physics and other logic: for the average over the viewpoints, each with equal weight
+Start to end: from the first command buffer of a frame to its last, with the overlap of two frames. Added: without it
+1_arrival        frame 99 % 13.75 ms, GPU 4.33 ms (median 3.96, added 3.78, window 5.17), 600 draw calls, 639285 primitives
+2_canal          frame 99 % 14.56 ms, GPU 4.00 ms (median 3.68, added 3.49, window 4.92), 407 draw calls, 539738 primitives
+3_lowest_tier    frame 99 % 14.80 ms, GPU 3.74 ms (median 3.49, added 3.29, window 5.14), 578 draw calls, 1253508 primitives
+4_top_tier       frame 99 % 12.64 ms, GPU 4.14 ms (median 3.78, added 3.62, window 5.25), 573 draw calls, 581651 primitives
+5_marks_wall     frame 99 % 14.81 ms, GPU 3.25 ms (median 3.00, added 2.72, window 4.74), 149 draw calls, 406680 primitives
+The GPU was busy 99 % of the time in the graphics run, 58 % in the window
+1_arrival        on the screen: 1420 pictures, 0.07 % stayed longer than 1/60 s, the longest 50.0 ms
+2_canal          on the screen: 1430 pictures, 0.07 % stayed longer than 1/60 s, the longest 25.0 ms
+3_lowest_tier    on the screen: 1411 pictures, 0.14 % stayed longer than 1/60 s, the longest 25.0 ms
+4_top_tier       on the screen: 1430 pictures, 0.07 % stayed longer than 1/60 s, the longest 25.0 ms
+5_marks_wall     on the screen: 1416 pictures, 0.14 % stayed longer than 1/60 s, the longest 33.3 ms
+GPU in the graphics run: it worked 3.10 ms per frame for this app, and 6 % of the time for others
+GPU in the window: it worked 4.39 ms per frame for this app, and 15 % of the time for others
+Left out: the first 1 s after each change of viewpoint. Longest frame in it: 16.17 ms in the window, 9.99 ms in the graphics run
+NOTE: window run: other programs used 52 % of the GPU before the start
+NOTE: other programs were busy, so the times may be too high
+NOTE: graphics run: other programs used 49 % of the GPU before the start
+Result: every limit is kept
+```
+
+The first run gave 3.87 ms of graphics, at most 0.29 % late pictures, 0.40 ms of other logic and 3.73 s of loading. At the start of the phase the graphics took 4.22 ms.
+
+## The first start of a build
+
+`tools/measure.sh --first-start`, the same morning at 07:35, exit code 2: **the level was there after 12.12 s, and the limit of Architecture.md is 10 s.** Everything else kept its limits. In other runs of that night the same took 10 to 13 s, depending on what else the Mac was doing. It happens once for each build on each Mac: the engine makes 165 shaders ready for this graphics chip, and Metal keeps them. Later starts take 4 to 6 s in this tool.
+
+A player goes another way, from the main menu with "New game", and sees a picture that moves. In a window, from "New game" to the level, the final version took 9.96, 10.40, 10.44 and 11.69 s in four first starts, with at most 1.9 s without a new picture, and 2.21 to 2.46 s in four later ones. Before the change of the loading (D53) it was 14.3 s with 6.2 s of standing still at the first start, and 8 to 10 s later. The main menu itself is there 4.4 to 7.2 s after the first launch of a build, and 2.2 to 2.8 s after later ones. These starts were timed with a copy of the app that prints the times and has a settings folder of its own.
+
+If the app were built on a Mac with Xcode, Godot could put finished shaders into it, and the first start would be shorter. Only the Command Line Tools are installed here.
+
+## Criterion 5.6: the echo of the zones
+
+Dec 26, 2026, `tools/measure_echo.sh`. A short crack is played through the bus of each zone in the real mixer, and the fall of its echo is measured. "Room" is the time that a real room of this size, brick and water would have.
+
+```
+zone  bus           room, s  echo, s  sound over echo, dB  first 50 ms over the rest, dB
+   1  EchoTunnel       1.66     1.63                  5.9                           6.3
+   2  EchoSmall        1.04     1.05                  8.4                           9.0
+   3  EchoHall         2.43     2.46                  2.9                           3.3
+   4  EchoBellRoom     0.79     0.79                 12.0                          12.6
+   5  EchoPassage      1.18     1.19                  7.9                           8.3
+   6  EchoSluice       4.20     2.93                  3.5                           3.8
+   7  EchoWalkway      2.44     1.96                  5.9                           6.3
+```
+
+In the hall (zone 3) the echo lasts twice as long as in the walled-up passage (zone 5), 2.46 s against 1.19 s, and it is 5 dB louder beside the voice, 2.9 dB below it against 7.9 dB. The tunnel (zone 1) and the walkway (zone 7) lie between them. So the criterion holds. A voice goes through the bus of the zone in which its speaker stands, which `test_voice_player` checks, and `test_zone_echo` checks that the hall echoes longer and stronger than zones 1, 2, 4, 5 and 7.
+
+## Logs
+
+Criterion C-3, Dec 26, 2026, 08:00, `tools/measure.sh --soak 5` with the build and `tools/measure.sh --soak 5 --debug` with the debug version, which reports more. For five minutes the water changes, the lamps fail, the residents flee and come back. Both ran at the same time, so the times say nothing.
+
+| Run | Result |
+| --- | --- |
+| The build | Exit code 0: "Soak run passed: 5 minutes without errors or warnings". No line of the log holds the word "error" or "warning" |
+| The debug version | Exit code 0: the same |

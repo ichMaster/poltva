@@ -3,10 +3,12 @@
 [ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
 [ext_resource type="Script" path="res://actors/characters/yurchyk.gd" id="script"]
 [ext_resource type="PackedScene" path="res://level/trade/map_offer.tscn" id="offer"]
+[ext_resource type="Texture2D" path="res://actors/materials/figure_map.png" id="plan"]
 
 [sub_resource type="StandardMaterial3D" id="paper"]
-albedo_color = Color(0.72, 0.64, 0.47, 1)
-roughness = 1.0
+albedo_texture = ExtResource("plan")
+roughness = 0.95
+metallic_specular = 0.2
 
 [sub_resource type="PlaneMesh" id="sheet"]
 material = SubResource("paper")

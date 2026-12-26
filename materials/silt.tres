@@ -6,9 +6,10 @@
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/color = Color(0.2, 0.18, 0.13, 1)
+shader_parameter/color = Color(0.15, 0.13, 0.092, 1)
 shader_parameter/mottle = 0.7
 shader_parameter/noise_map = ExtResource("3")
+shader_parameter/puddles = 0.9
 shader_parameter/relief_map = ExtResource("2")
 shader_parameter/relief_strength = 0.55
 shader_parameter/roughness_high = 0.5
@@ -16,4 +17,4 @@ shader_parameter/roughness_low = 0.14
 shader_parameter/specular = 0.5
 shader_parameter/tile = 1.1
 shader_parameter/wear = 0.7
-shader_parameter/worn_color = Color(0.14, 0.15, 0.1, 1)
+shader_parameter/worn_color = Color(0.095, 0.098, 0.064, 1)

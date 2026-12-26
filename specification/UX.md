@@ -18,13 +18,16 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 | Stage | Minutes | What the player should feel | What carries it |
 | --- | --- | --- | --- |
-| 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light and the guard's question |
+| Introduction | 1 | Knowing where and when this is | Quiet pictures and Myroslava's voice |
+| 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
 | 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
-| 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies on their own lamp |
+| 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
 | 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the dam |
 | 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the gates |
 
 ## Arrival as the tutorial
+
+A new game opens with an introduction of about a minute. Over pictures from the station Myroslava says what time this is, why people live underground and what this place is. It gives the context and no task, and it does not show the wide view of the hall, which the player is to see first with her own eyes. E or Esc held for a second skips it. A saved game goes on without it. It begins in the dark after the loading screen, with the caption «Львів, 2091», and ends in the tunnel, where the bell, the clocks and the key hints begin. Any key shows how to skip it. If the window loses the focus, the game stops and the introduction goes on afterwards.
 
 Zone 1 teaches movement, light and listening, and the guard footbridge tests attention.
 
@@ -32,7 +35,8 @@ Zone 1 teaches movement, light and listening, and the guard footbridge tests att
 - The water marks on the tunnel wall hold the answer to the guard's question, so a player who looked around passes. They are in a shaft at the side of the tunnel, and today's mark is orange.
 - The light in the tunnel is weak and grey-blue, so the guard's lantern is the first yellow light that is not her own.
 - A wrong answer does not end the game: the guard sends Myroslava back to look at the wall.
-- The tunnel is dark enough that the lamp is needed. The key hint for the lamp appears once, after a few seconds in darkness. A second one shows the key of the crank when the light first gets weak.
+- After the right answer the guard says what she is to do: find out who rings the bell at night and why, and ask Teofila by the bell first, then Hnat. So the player enters the hall with a task and two names. Whoever has forgotten them can ask him again.
+- The tunnel is dark enough that the lamp is needed. Only where she starts, once halfway and in the shaft with the marks a little evening light falls in from the street. The key hint for the lamp appears once, after a few seconds in the darkness behind the first of these places. A second one shows the key of the crank when the light first gets weak.
 - The lamp starts with a partial charge, so it runs low in the tunnel and the player learns to crank it before the first danger.
 
 ## Information without a HUD
@@ -74,8 +78,8 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs.
 - With a wet harpoon gun in her hands and nothing within reach that E would use, it wipes it dry with an oiled rag, if she has one.
 - The map covers the lower two thirds of the view while the game goes on. M or drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded.
-- Esc opens the pause menu. It also opens when the window loses the focus. The game holds the mouse while it is played and gives it back in every menu.
-- Until Phase 5 every build has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, F4 for the crack of the dam, H for the text about all this.
+- Esc opens the pause menu. It also opens when the window loses the focus. During the introduction and the final shots Esc belongs to them, and only a lost focus stops the game. The game holds the mouse while it is played and gives it back in every menu.
+- Started with `--debug-keys`, the app has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, F4 for the crack of the dam, H for the text about all this.
 
 ## Interaction and conversation
 
@@ -101,7 +105,13 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - Two story lines never play at once.
 - Subtitles are on by default and can be turned off in the settings. If a recording does not exist yet, the subtitle appears on its own.
 - A subtitle starts with the speaker's name. Ostap is a stranger there until he has said who he is.
-- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement *(proposed)*.
+- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement *(proposed)*. They are off until the player turns them on in the settings *(proposed)*. At most three stand at the top of the screen, with the direction if the sound has one, and they follow the text size. They tell only what can be heard at that moment, so a guard who stands still has none *(proposed)*. There are none in the introduction and in the final shots.
+
+## Music
+
+- Quiet music accompanies the whole level, the main menu, the endings and the credits. On the level it changes with the water.
+- It covers the bell, the water and the feelers no more than needed, because the player finds the way and the danger by ear: it is quieter than voices and effects, and goes down while somebody speaks, while the bell rings and while an enemy hunts nearby. There is no music of danger *(proposed)*.
+- It has a volume of its own in the settings.
 
 ## Moving past feelers
 
@@ -124,8 +134,8 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - No clock counts the 40 seconds. Ostap shouts twice how little time is left and where the handle and the wheels are, and at every new try he says first what it is about.
 - Both are physical actions with no confirmation dialog.
 - The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.
-- The final shot shows the wall with the children's marks and a new water line on it.
-- The final shot takes about half a minute. E or Esc held for a second goes on to the credits.
+- Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it.
+- The final shots take about 45 to 50 seconds: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
 - Credits follow the final shot, then the main menu.
 
 ## Menus and settings
@@ -133,12 +143,12 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - **Main menu:** Continue, New game, Settings, Credits, Quit. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost.
 - **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu.
 - **Controls:** key remapping, mouse sensitivity, invert Y, hold or toggle for run and crouch.
-- **Audio:** master, voice and effects volume.
-- **Subtitles:** on or off, text size 100, 125 or 150 %. A line that no longer fits in two rows comes in parts. Sound captions follow in Phase 5.
+- **Audio:** master, voice, music and effects volume.
+- **Subtitles:** on or off, captions for sounds on or off, text size 100, 125 or 150 % («Звичайний», «Більший», «Найбільший»). A line that no longer fits in two rows comes in parts.
 - **Display:** fullscreen or windowed, brightness, head bob on or off.
 
 This version is played with keyboard and mouse only, without a gamepad. Myroslava keeps no journal: whoever has forgotten something can ask people again.
 
 ## Open questions
 
-1. Music: the specification names none. Is the soundtrack only ambient sound and voices?
+None at the moment.

@@ -1,6 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://player/player_lamp.gd" id="script"]
+[ext_resource type="Script" path="res://player/player_lamp_view.gd" id="view"]
+[ext_resource type="Script" path="res://player/weapons/player_thing.gd" id="thing"]
+[ext_resource type="Script" path="res://player/weapons/player_hand.gd" id="hand"]
+[ext_resource type="PackedScene" path="res://models/player_hand_right.glb" id="right"]
+[ext_resource type="PackedScene" path="res://models/player_hand_left.glb" id="left"]
+[ext_resource type="Material" path="res://materials/hands_lamp_halo.tres" id="halo"]
+
+[sub_resource type="QuadMesh" id="halo_mesh"]
+material = ExtResource("halo")
+size = Vector2(0.34, 0.34)
 
 [node name="Lamp" type="Node3D"]
 script = ExtResource("script")
@@ -16,6 +26,43 @@ spot_range = 18.0
 spot_attenuation = 0.5
 spot_angle = 65.0
 spot_angle_attenuation = 1.0
+
+[node name="View" type="Node3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, 0, 0, 0)
+script = ExtResource("view")
+
+[node name="Lamp" type="Node3D" parent="View"]
+transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, -0.27, -0.2, -0.5)
+
+[node name="Body" type="MeshInstance3D" parent="View/Lamp"]
+script = ExtResource("thing")
+part = &"Lamp"
+
+[node name="Crank" type="MeshInstance3D" parent="View/Lamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056, -0.004, 0.002)
+script = ExtResource("thing")
+part = &"Crank"
+
+[node name="Knob" type="Marker3D" parent="View/Lamp/Crank"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0046, 0.046, 0)
+
+[node name="LeftHand" type="Node3D" parent="View/Lamp"]
+script = ExtResource("hand")
+model = ExtResource("left")
+arm_from = Vector3(-0.38, -0.68, -0.02)
+
+[node name="RightHand" type="Node3D" parent="View/Lamp"]
+script = ExtResource("hand")
+model = ExtResource("right")
+arm_from = Vector3(0.32, -0.66, -0.02)
+
+[node name="Glass" type="Marker3D" parent="View/Lamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.085)
+
+[node name="Halo" type="MeshInstance3D" parent="View/Lamp/Glass"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("halo_mesh")
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 bus = &"World"

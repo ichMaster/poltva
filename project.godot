@@ -11,11 +11,12 @@ config_version=5
 [application]
 
 config/name="Poltva"
-config/version="0.0.1"
+config/version="1.0.0"
 run/main_scene="res://level/start.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.02, 0.02, 0.018, 1)
 boot_splash/show_image=false
+config/icon="res://tools/icon/icon.png"
 
 [autoload]
 
@@ -24,6 +25,7 @@ WaterSystem="*res://autoload/water_system.gd"
 NoiseBus="*res://autoload/noise_bus.gd"
 QuestState="*res://autoload/quest_state.gd"
 VoicePlayer="*res://autoload/voice_player.gd"
+MusicPlayer="*res://autoload/music_player.gd"
 
 [debug]
 
@@ -148,9 +150,11 @@ pause={
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=1
 anti_aliasing/quality/use_debanding=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 anti_aliasing/quality/screen_space_aa=1
+mesh_lod/lod_change/threshold_pixels=4.0
 lights_and_shadows/positional_shadow/atlas_size=2048
 lights_and_shadows/positional_shadow/atlas_quadrant_2_subdiv=2
 lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=2
@@ -160,4 +164,24 @@ lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=2
 hall_sheen={
 "type": "vec3",
 "value": Vector3(0.1, 0.09, 0.06)
+}
+left_wet={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+wall_grain={
+"type": "sampler2D",
+"value": "res://materials/textures/surface_relief.png"
+}
+wall_runs={
+"type": "sampler2D",
+"value": "res://materials/textures/wall_runs.png"
+}
+wall_stains={
+"type": "sampler2D",
+"value": "res://materials/textures/wall_stains.png"
+}
+wall_trickles={
+"type": "sampler2D",
+"value": "res://materials/textures/water_trickle.png"
 }

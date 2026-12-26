@@ -1,4 +1,4 @@
-"""The parts that all sounds are made of: filters, ringing bodies, bubbles, a brick vault.
+"""The parts that all sounds are made of: filters, ringing bodies, voices, bubbles, a brick vault.
 
 A sound is an array of floats at RATE samples a second. Lengths are in seconds, frequencies in
 hertz. Every random number comes from a generator with a fixed seed, so two runs give the same
@@ -175,6 +175,19 @@ def grains(rng, length, density, lowest, highest, ring_time, loop=False):
     return track.data
 
 
+def contacts(rng, length, density, width, uneven=2.5):
+    """The force between two rough things that press on each other: many small knocks that follow
+    each other by chance. density is a curve of knocks per second, width how long one of them
+    lasts; some are shorter or longer by the factor uneven. A body that gets this force through
+    ringing() sounds like itself and not like a noise beside it."""
+    size = samples(length)
+    out = np.zeros(size)
+    for share, factor in ((0.5, 1.0), (0.3, 1.0 / uneven), (0.2, uneven)):
+        hits = (rng.random(size) < share * density / RATE) * rng.exponential(1.0, size) ** 1.4
+        out += convolved(hits, knock(width * factor))[:size]
+    return out
+
+
 def rustle(rng, length, strength, lowest=700.0, highest=4500.0):
     """Cloth or leather that moves: noise in irregular bursts."""
     noise = filtered(hiss(rng, length), joined(high(lowest), low(highest), low(highest * 1.6)))
@@ -238,6 +251,76 @@ def rod(lowest, decay, loss, tilt=0.2):
     return found
 
 
+def modes(rng, lowest, highest, number, q, tilt=0.4, crowded=0.4, longest=1.0):
+    """Partials of a thing without a simple form: a floor of old planks, a wall, an iron frame.
+    A few clean partials sound like an instrument, some dozens like a thing. q says how long it
+    rings: a partial falls by 60 dB in 2.2 q / f seconds, so high ones are gone first. Loaded wood
+    and brick have about 8 to 20, iron that is bolted somewhere 30 to 150. crowded 0 puts as many
+    partials into each octave, 1 as many into each hertz, as in a plate."""
+    place = (np.arange(number) + rng.uniform(0.05, 0.95, number)) / number
+    f = (lowest * (highest / lowest) ** place) ** (1.0 - crowded) * (lowest + (highest - lowest) * place) ** crowded
+    decay = np.minimum(2.2 * q / f, longest) * rng.uniform(0.7, 1.3, number)
+    weight = (f / lowest) ** -tilt * rng.lognormal(0.0, 0.45, number) * rng.choice((-1.0, 1.0), number)
+    return list(zip(f, decay, weight))
+
+
+def thin(partials, sounds_from):
+    """A thin rod or a narrow bar moves little air below this frequency, however much it swings."""
+    return [(f, d, w * (f / sounds_from) ** 2 / (1.0 + (f / sounds_from) ** 2)) for f, d, w in partials]
+
+
+# A human voice: what the vocal folds send, and the mouth that it goes through.
+
+
+def throat(rng, pitch, effort, rough=0.012):
+    """The pulses of air between the vocal folds. pitch is a curve in hertz. effort is a curve
+    from 0, a soft sound, to 1, a shout: the folds then close harder, and the sound is brighter.
+    rough is how much each pulse differs from the one before."""
+    finer = 4
+    size = len(pitch)
+    at = np.arange(size * finer) / finer
+    unsteady = 1.0 + rough * wander(rng, size / RATE, 60.0) + rough * wander(rng, size / RATE, 11.0)
+    phase = np.cumsum(np.interp(at, np.arange(size), pitch * unsteady)) / (RATE * finer)
+    turn = np.floor(phase).astype(int)
+    phase -= turn
+    # Every second pulse of a rough voice is a little weaker.
+    strength = 1.0 + 4.0 * rough * rng.standard_normal(turn[-1] + 2) - 5.0 * rough * (np.arange(turn[-1] + 2) % 2)
+    opened = 0.74 - 0.30 * np.interp(at, np.arange(size), effort)
+    opens, closes = 0.68 * opened, 0.32 * opened
+    flow = np.where(phase < opens, 0.5 - 0.5 * np.cos(np.pi * phase / opens), 0.0)
+    flow = np.where((phase >= opens) & (phase < opened), np.cos(0.5 * np.pi * (phase - opens) / closes), flow)
+    flow *= strength[turn]
+    pulses = np.diff(flow, prepend=flow[0])
+    spectrum = np.fft.rfft(pulses)[: size // 2 + 1]
+    pulses = np.fft.irfft(spectrum, size)
+    soft = filtered(pulses, low(1100.0))
+    # In a shout everything above 1.5 kHz grows faster than the rest.
+    sharp = pulses + 2.6 * filtered(pulses, high(1500.0))
+    return unit(soft * (1.0 - effort) + pulses * effort * (1.0 - effort) + sharp * effort ** 2)
+
+
+def spoken(sound, *shapes):
+    """A sound through a mouth that moves. shapes: (time, first, second, third resonance in hertz,
+    how wide they are as a factor). More resonances lie above them, as in every mouth."""
+    frame, hop = 1024, 256
+    size = len(sound)
+    window = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(frame) / frame)
+    f = np.fft.rfftfreq(4 * frame, 1.0 / RATE)
+    table = np.array(shapes, dtype=float)
+    source = np.concatenate((np.zeros(frame), sound, np.zeros(frame)))
+    out = np.zeros(size + 6 * frame)
+    for start in range(0, size + frame, hop):
+        middle = (start - frame / 2) / RATE
+        first, second, third, wide = (np.interp(middle, table[:, 0], table[:, column]) for column in range(1, 5))
+        answer = np.ones(len(f), dtype=complex)
+        above = [(ratio * third, 180.0 * ratio) for ratio in (1.33, 1.72, 2.12, 2.52, 2.92, 3.32)]
+        for centre, width in ((first, 75.0), (second, 100.0), (third, 150.0), *above):
+            answer *= 1.0 / (1.0 - (f / centre) ** 2 + 1j * f * width * wide / centre ** 2)
+        piece = np.fft.irfft(np.fft.rfft(source[start:start + frame] * window, 4 * frame) * answer)
+        out[start:start + 4 * frame] += 0.5 * piece
+    return out[frame:frame + size]
+
+
 # Water.
 
 
@@ -271,7 +354,8 @@ def bubbles(rng, length, density, smallest, largest, tilt=1.0, loop=False, rise=
 
 def vault(sound, wet, length=None, size=4.0, decay=0.55, seed=7):
     """Adds the short answer of a brick vault. wet is its strength next to the sound, size the
-    width in metres. Bricks swallow the high tones first."""
+    width in metres. Bricks swallow the high tones first. Only for noises that come from a place
+    where the player is not: the echo of the place where the player is comes from the bus World."""
     rng = np.random.default_rng(seed)
     t = times(decay * 1.1)
     tail = np.zeros(len(t))

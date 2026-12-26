@@ -371,32 +371,28 @@ func test_a_subtitle_goes_when_nobody_can_hear_the_voice() -> void:
 
 func test_the_buses_of_the_voices() -> void:
 	assert_eq(_send_of(&"Voice"), &"Ears", "muffled under water like everything")
-	for bus: StringName in [&"EchoHall", &"EchoSmall"]:
+	for bus: StringName in ZoneEcho.BUSES:
 		assert_eq(_send_of(bus), &"Voice")
-		assert_true(AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(bus), 0))
-	var hall: AudioEffectReverb = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"EchoHall"), 0)
-	var small: AudioEffectReverb = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"EchoSmall"), 0)
-	assert_gt(hall.room_size, small.room_size + 0.3, "longer")
-	assert_gt(hall.wet, small.wet, "and louder")
-	assert_eq(hall.dry, 1.0)
-	assert_eq(small.dry, 1.0)
-	assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(&"World")), 0, "other sounds have no echo")
+		assert_true(AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(bus), ZoneEcho.REVERB_EFFECT))
 
 
-## The place of the speaker decides, also that of a resident on a tier.
+## The place of the speaker decides, also that of a resident on a tier, and not that of the player.
 func test_the_echo_of_each_zone() -> void:
 	add_child_autofree(LEVEL.instantiate())
 	var places: Dictionary[Vector3, StringName] = {
-		Vector3(0.0, 0.9, 50.0): &"EchoSmall",
+		Vector3(0.0, 0.9, 50.0): &"EchoTunnel",
 		Vector3(0.0, 0.3, 33.0): &"EchoSmall",
 		Vector3(6.0, 0.3, 5.0): &"EchoHall",
 		Vector3(6.0, 5.6, 5.0): &"EchoHall",
 		Vector3(-6.0, 8.8, -15.0): &"EchoHall",
-		Vector3(2.7, 5.6, 26.5): &"EchoSmall",
-		Vector3(0.0, -1.45, -50.0): &"EchoSmall",
-		Vector3(6.0, 3.0, -90.0): &"EchoHall",
-		Vector3(2.7, 5.6, -40.0): &"EchoSmall",
+		Vector3(2.7, 5.6, 26.5): &"EchoBellRoom",
+		Vector3(0.0, -1.45, -50.0): &"EchoPassage",
+		Vector3(6.0, 3.0, -90.0): &"EchoSluice",
+		Vector3(2.7, 5.6, -40.0): &"EchoWalkway",
 	}
+	var camera: Camera3D = add_child_autofree(Camera3D.new())
+	camera.position = Vector3(6.0, 1.9, 5.0)
+	camera.make_current()
 	for place: Vector3 in places:
 		_speaker.position = place
 		VoicePlayer.play(TALK[1], _speaker)
@@ -406,6 +402,42 @@ func test_the_echo_of_each_zone() -> void:
 		assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
 		assert_eq(_rumour_sound().bus, places[place], "a rumour at %s" % place)
 		VoicePlayer.break_off_rumour()
+
+
+## Over the pictures of the introduction and of the end she is heard close by, wherever the camera
+## stands. Between them the same camera in the same place has the echo of its zone.
+func test_what_is_told_over_pictures_has_no_echo() -> void:
+	add_child_autofree(LEVEL.instantiate())
+	var camera: Camera3D = add_child_autofree(Camera3D.new())
+	camera.make_current()
+	QuestState.prepare_new_game(true)
+	QuestState.start_level(Transform3D.IDENTITY)
+	assert_true(QuestState.begin_intro())
+	await _assert_told_from(camera, true, "in the introduction")
+	QuestState.end_intro()
+	await _assert_told_from(camera, false, "after the introduction")
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	await _assert_told_from(camera, false, "after the choice")
+	QuestState.end_level()
+	assert_true(QuestState.is_ended())
+	await _assert_told_from(camera, true, "at the end")
+	assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(&"Voice")), 0, "nothing echoes there")
+	QuestState.prepare_new_game()
+	QuestState.start_level(Transform3D.IDENTITY)
+
+
+func _assert_told_from(camera: Camera3D, is_dry: bool, when: String) -> void:
+	var echoes: Dictionary[Vector3, StringName] = {
+		Vector3(0.0, 4.7, -9.4): &"EchoHall", Vector3(0.0, 2.5, 50.0): &"EchoTunnel", Vector3(6.0, 4.6, -90.0): &"EchoSluice",
+	}
+	for place: Vector3 in echoes:
+		camera.position = place
+		VoicePlayer.break_off()
+		VoicePlayer.play(TALK[1], camera)
+		await _ticks(2)
+		assert_eq(_story_sound().bus, &"Voice" if is_dry else echoes[place], "%s at %s" % [when, place])
+	VoicePlayer.break_off()
 
 
 # Subtitles

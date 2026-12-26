@@ -23,7 +23,7 @@ var _durations: Array[float] = []
 ## What QuestState has told, in order: the signal and its numbers and names, with the water of
 ## that moment.
 var _told: Array[String] = []
-var _file: String = "user://test_quest_state_%d.json" % OS.get_process_id()
+var _file: String = ScratchFiles.path_of("quest_state.json")
 
 
 func before_all() -> void:
@@ -721,6 +721,38 @@ func test_a_fact_is_told_once_and_stays_until_the_level_begins() -> void:
 	assert_true(QuestState.knows(&"bell_rings_by_itself"))
 	QuestState.start_level(START)
 	assert_false(QuestState.knows(&"bell_rings_by_itself"))
+
+
+func test_only_a_new_game_that_was_prepared_with_it_opens_with_the_introduction() -> void:
+	watch_signals(QuestState)
+	QuestState.prepare_new_game()
+	QuestState.start_level(START)
+	assert_false(QuestState.begin_intro(), "a test or a tool has opened the level")
+	assert_signal_not_emitted(QuestState, "intro_began")
+	QuestState.prepare_new_game(true)
+	QuestState.start_level(START)
+	assert_false(QuestState.is_in_intro(), "not before its scene asks")
+	assert_true(QuestState.begin_intro())
+	assert_true(QuestState.is_in_intro())
+	assert_signal_emit_count(QuestState, "intro_began", 1)
+	assert_signal_not_emitted(QuestState, "intro_ended")
+	QuestState.end_intro()
+	QuestState.end_intro()
+	assert_false(QuestState.is_in_intro())
+	assert_signal_emit_count(QuestState, "intro_ended", 1)
+	assert_false(QuestState.begin_intro(), "once")
+
+
+## She leaves the level in the middle of it and opens the menu, and then goes on with the saved game.
+func test_an_introduction_that_was_left_does_not_go_on_in_the_next_level() -> void:
+	QuestState.prepare_new_game(true)
+	QuestState.prepare_new_game()
+	assert_false(QuestState.begin_intro(), "it never began")
+	QuestState.prepare_new_game(true)
+	QuestState.start_level(START)
+	QuestState.begin_intro()
+	QuestState.start_level(START)
+	assert_false(QuestState.is_in_intro())
 
 
 ## Fails, and returns the stage and the place that everybody is sent back to.

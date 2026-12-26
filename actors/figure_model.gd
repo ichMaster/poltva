@@ -23,14 +23,15 @@ const HEIGHT_M: float = 1.71
 const VOICES: Dictionary[String, StringName] = {
 	"Apron": &"resident_1", "Porter": &"resident_2", "Greatcoat": &"resident_3", "Cloak": &"resident_4",
 }
-## How tall the named characters are, and the colour of their clothes.
+## How tall the named characters are, and the colour of their clothes. Its alpha is 1 and a number that
+## chooses the colour of the eyes and the skin: from 1 on nothing else is left to chance.
 const HEIGHTS_M: Dictionary[String, float] = {
 	"Teofila": 1.54, "Hnat": 1.76, "Yurchyk": 1.40, "Ostap": 1.83, "Guard": 1.80,
 }
 const CLOTHES: Dictionary[String, Color] = {
-	"Teofila": Color(0.20, 0.13, 0.13, 0.31), "Hnat": Color(0.13, 0.14, 0.17, 0.62),
-	"Yurchyk": Color(0.30, 0.25, 0.17, 0.45), "Ostap": Color(0.27, 0.25, 0.15, 0.12),
-	"Guard": Color(0.13, 0.14, 0.17, 0.87),
+	"Teofila": Color(0.20, 0.13, 0.13, 1.14), "Hnat": Color(0.20, 0.215, 0.26, 1.95),
+	"Yurchyk": Color(0.30, 0.25, 0.17, 1.72), "Ostap": Color(0.27, 0.25, 0.15, 1.71),
+	"Guard": Color(0.17, 0.185, 0.22, 1.85),
 }
 
 ## The builds of the named characters. They are not among the builds of the residents.
@@ -110,8 +111,24 @@ static func clothes_of(character: String) -> Color:
 	return CLOTHES[character]
 
 
+## Whether a person wears a part of the build, by UV2 of its corners and the alpha of the colour of
+## the person. The shaders do the same.
+static func wears(person: Color, option: Vector2) -> bool:
+	var look: float = fposmod(person.a * 5.0, 1.0)
+	return look >= option.x and look < option.y
+
+
 func add_near(figure: Node3D, build: String) -> MeshInstance3D:
-	var instance: MeshInstance3D = _add_instance(figure, _meshes[build + "_near"])
+	return _add_body(figure, build + "_near")
+
+
+## The body of whoever stands before the camera, with eyes, fingers and folds.
+func add_close(figure: Node3D, build: String) -> MeshInstance3D:
+	return _add_body(figure, build + "_close")
+
+
+func _add_body(figure: Node3D, mesh: String) -> MeshInstance3D:
+	var instance: MeshInstance3D = _add_instance(figure, _meshes[mesh])
 	for surface: int in instance.mesh.get_surface_count():
 		instance.set_surface_override_material(surface, _material(instance.mesh.surface_get_material(surface).resource_name))
 	# The silhouette casts the shadow of the near body too, with a fifth of the triangles.
@@ -131,6 +148,23 @@ func posed_point(bone: String, clip_name: StringName, frame: int, rest_point: Ve
 	return _poses[row * _bone_names.size() + _bone_names.find(bone)] * rest_point
 
 
+## The movement of a bone from its place at rest, in a row of the pose texture, see Clip.row().
+func pose_in_row(bone: int, row: float) -> Transform3D:
+	var first: int = int(row) * _bone_names.size() + bone
+	var second: int = mini(first + _bone_names.size(), _poses.size() - _bone_names.size() + bone)
+	return mixed(_poses[first], _poses[second], row - floorf(row))
+
+
+## The shaders blend matrices number by number.
+static func mixed(from: Transform3D, to: Transform3D, share: float) -> Transform3D:
+	return Transform3D(from.basis.x.lerp(to.basis.x, share), from.basis.y.lerp(to.basis.y, share),
+			from.basis.z.lerp(to.basis.z, share), from.origin.lerp(to.origin, share))
+
+
+func find_bone(bone: String) -> int:
+	return _bone_names.find(bone)
+
+
 func _add_instance(figure: Node3D, mesh: Mesh) -> MeshInstance3D:
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = mesh
@@ -145,6 +179,7 @@ func _material(slot: String) -> ShaderMaterial:
 		_materials[slot] = load(MATERIALS % slot)
 		_materials[slot].set_shader_parameter(&"pose_texture", _pose_texture)
 		_materials[slot].set_shader_parameter(&"fade_end_m", Figure.SILHOUETTE_DISTANCE_M)
+		_materials[slot].set_shader_parameter(&"head_bone", _bone_names.find("head"))
 	return _materials[slot]
 
 

@@ -3,58 +3,7 @@
 [ext_resource type="Script" path="res://actors/feeler.gd" id="script"]
 [ext_resource type="Script" path="res://actors/target.gd" id="target"]
 [ext_resource type="Script" path="res://actors/feeler_body.gd" id="body"]
-
-[sub_resource type="StandardMaterial3D" id="wet"]
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-metallic_specular = 0.8
-roughness = 0.22
-
-[sub_resource type="SphereMesh" id="flesh_mesh"]
-material = SubResource("wet")
-radius = 1.0
-height = 2.0
-radial_segments = 16
-rings = 8
-
-[sub_resource type="MultiMesh" id="flesh"]
-resource_local_to_scene = true
-transform_format = 1
-use_colors = true
-mesh = SubResource("flesh_mesh")
-
-[sub_resource type="CylinderMesh" id="whisker_mesh"]
-material = SubResource("wet")
-top_radius = 0.84
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 6
-rings = 1
-
-[sub_resource type="MultiMesh" id="whiskers"]
-resource_local_to_scene = true
-transform_format = 1
-use_colors = true
-mesh = SubResource("whisker_mesh")
-
-[sub_resource type="StandardMaterial3D" id="foam"]
-transparency = 1
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.62, 0.7, 0.62, 1)
-roughness = 0.35
-
-[sub_resource type="TorusMesh" id="ring_mesh"]
-material = SubResource("foam")
-inner_radius = 0.965
-outer_radius = 1.0
-rings = 40
-ring_segments = 4
-
-[sub_resource type="MultiMesh" id="rings"]
-resource_local_to_scene = true
-transform_format = 1
-use_colors = true
-mesh = SubResource("ring_mesh")
+[ext_resource type="PackedScene" path="res://models/feeler.glb" id="model"]
 
 [node name="Feeler" type="Node3D"]
 script = ExtResource("script")
@@ -68,18 +17,7 @@ height_m = 1.2
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("body")
 
-[node name="Flesh" type="MultiMeshInstance3D" parent="Body"]
-custom_aabb = AABB(-3, -1, -3, 6, 3, 6)
-multimesh = SubResource("flesh")
-
-[node name="Whiskers" type="MultiMeshInstance3D" parent="Body"]
-custom_aabb = AABB(-3, -1, -3, 6, 3, 6)
-multimesh = SubResource("whiskers")
-
-[node name="Rings" type="MultiMeshInstance3D" parent="Body"]
-cast_shadow = 0
-custom_aabb = AABB(-3, -1, -3, 6, 3, 6)
-multimesh = SubResource("rings")
+[node name="Model" parent="Body" instance=ExtResource("model")]
 
 [node name="IdleSound" type="AudioStreamPlayer3D" parent="."]
 unit_size = 3.0

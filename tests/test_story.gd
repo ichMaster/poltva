@@ -23,6 +23,8 @@ const EXACT_S: float = 0.04
 
 const START: Vector3 = Vector3(0.0, 3.1, 95.0)
 const FOOTBRIDGE: Vector3 = Vector3(0.0, 0.3, 34.5)
+## The option of the guard's question that is right in the working state.
+const RIGHT_MARK: int = 1
 const BEFORE_THE_GUARD: Vector3 = Vector3(0.0, 0.3, 31.5)
 const IN_THE_HALL: Vector3 = Vector3(5.0, 5.6, 0.0)
 const BELL_ROOM: Vector3 = Vector3(2.7, 5.6, 25.5)
@@ -126,15 +128,22 @@ func test_no_bell_calls_her_who_is_there_already() -> void:
 	assert_eq(_rings, [] as Array[float])
 
 
-## The guard speaks first and waits for an answer. The bell may ring then, but she says nothing
-## of her own in between.
-func test_a_ring_in_the_middle_of_the_guards_question() -> void:
+## The bell drowns out every word, and the guard gives her the task. So it waits until she goes on
+## or away.
+func test_the_bell_is_silent_while_the_guard_talks_with_her() -> void:
 	_her.global_position = BEFORE_THE_GUARD
 	assert_true(await _until(VoicePlayer.is_asking, 30.0), "he asks")
-	await _seconds(BALANCE.arrival_bell_first_s + BALANCE.arrival_bell_every_s * 2.0)
-	assert_gt(_rings.size(), 1)
+	var before: int = _rings.size()
+	await _seconds(BALANCE.arrival_bell_every_s * 2.0)
+	assert_eq(_rings.size(), before)
 	assert_true(VoicePlayer.is_asking())
 	assert_does_not_have(_heard, &"myroslava_arrival_01")
+	VoicePlayer.choose(RIGHT_MARK)
+	assert_true(await _until(QuestState.knows.bind(&"mission_was_given"), 120.0), "he gives her the task")
+	assert_eq(_rings.size(), before, "nor does it ring over the task")
+	var over_s: float = _now()
+	assert_true(await _until(func() -> bool: return _rings.size() > before, 60.0), "then it calls her on")
+	assert_gt(_rings[-1] - over_s, BALANCE.arrival_bell_first_s - EXACT_S)
 	_her.global_position = Vector3(0.0, 0.5, 45.0)
 	await _seconds(BALANCE.arrival_bell_every_s + BALANCE.bell_mask_s + 1.0)
 	assert_eq(_heard.count(&"myroslava_arrival_01"), 1, "after the next ring")

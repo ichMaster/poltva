@@ -23,12 +23,12 @@ import_project() {
 	return 1
 }
 
-# Checksums of everything that goes into the build. Godot writes the .import and .uid files
-# itself, except for the settings of the sounds.
+# Checksums of everything that goes into the build, with the settings of the imports. Take them
+# after import_project, because Godot adds what is missing in the .import files.
 source_sums() {
 	find project.godot default_bus_layout.tres export_presets.cfg tools/build.sh tools/common.sh actors audio autoload \
-		data level materials menu models player shaders tools/probe -type f \
-		! -name '*.m' \( ! -name '*.import' -o -path 'audio/*' \) ! -name '*.uid' -print0 |
+		data level materials menu models player shaders tools/probe tools/icon/icon.icns tools/icon/icon.png -type f \
+		! -name '*.m' ! -name '*.uid' ! -name '.DS_Store' -print0 |
 		LC_ALL=C sort -z | xargs -0 shasum
 }
 

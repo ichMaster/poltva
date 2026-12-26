@@ -4,3 +4,6 @@ build/
 __pycache__/
 *.blend1
 *.tmp
+# Their licence may not allow offering them for download: see audio/music/README.md
+audio/music/*.ogg
+audio/music/*.ogg.import

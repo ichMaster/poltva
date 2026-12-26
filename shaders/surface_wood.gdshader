@@ -42,7 +42,7 @@ void vertex() {
 	pattern_position = moves ? VERTEX : world_position;
 	pattern_normal = moves ? NORMAL : normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float code = floor(COLOR.a * 255.0 + 0.5);
-	variant = mod(code, 17.0);
+	variant = code > 254.5 ? 8.0 : mod(code, 17.0);
 	vec3 grain = grain_direction(floor(code / 17.0));
 	known_grain = code > 254.5 ? vec3(0.0) : (moves ? grain : normalize(mat3(MODEL_MATRIX) * grain));
 }
@@ -63,20 +63,35 @@ void fragment() {
 	place.tangent = grain;
 	place.bitangent = across;
 
+	// The sawn end of a timber shows short, dark fibres.
+	float end = step(0.8, abs(dot(normal, grain)));
+	if (end > 0.0) {
+		place.metres = vec2(dot(pattern_position, side_a) * 9.0, dot(pattern_position, side_b)) + variant;
+		place.tangent = side_a;
+		place.bitangent = side_b;
+	}
+
 	vec4 wood = texture(grain_map, place.metres / grain_tile);
 	vec4 patches = texture(noise_map, pattern_position.xz / 3.1 + pattern_position.y * vec2(0.31, 0.17));
 
-	vec3 albedo = mix(grain_color, wood_color, smoothstep(0.15, 0.8, wood.b));
-	albedo = mix(albedo, grey_color * (0.55 + 0.7 * wood.b), weathering * smoothstep(0.35, 0.7, patches.g));
-	albedo *= (0.25 + 0.75 * wood.a) * (0.7 + 0.6 * patches.a);
+	vec3 albedo = mix(grain_color, wood_color, ramp(0.15, 0.8, wood.b));
+	albedo = mix(albedo, grey_color * (0.55 + 0.7 * wood.b), weathering * ramp(0.35, 0.7, patches.g));
+	// Every board has a tone of its own.
+	albedo *= (0.25 + 0.75 * wood.a) * (0.7 + 0.6 * patches.a) * (0.82 + 0.022 * variant) * (1.0 - 0.45 * end);
 
-	float wet = 1.0 - smoothstep(wet_below - 1.3, wet_below + 1.3, height + (patches.r - 0.5) * 2.0);
-	wet = max(wet, smoothstep(0.55, 0.75, patches.r) * damp_patches);
-	albedo *= 1.0 - 0.45 * wet;
+	float damp = ramp(wet_below + 1.3, wet_below - 1.3, height + (patches.r - 0.5) * 2.0);
+	damp = max(damp, ramp(0.55, 0.75, patches.r) * damp_patches);
+	float film = moves ? 0.0 : water_film(height, patches.a);
+	// Below the working level the timber is black and slimy, with green at the edge.
+	float coat = moves ? 0.0 : ramp(0.01, -0.01, height + (patches.a - 0.5) * 0.06);
+	float green = moves ? 0.0 : ramp(0.5, 0.0, height + (patches.g - 0.5) * 0.7) * (1.0 - coat);
+	albedo = mix(albedo, SLIME_COLOR * (0.5 + wood.b) * (1.0 + 1.5 * green), max(coat * 0.96, green * 0.6));
+	albedo *= 1.0 - max(damp * 0.42, film * 0.62);
 
-	vec3 bent = bend_normal(normal, place, wood.xy, relief_strength * (1.0 - 0.3 * wet));
+	vec3 bent = bend_normal(normal, place, wood.xy, relief_strength * (1.0 - 0.3 * damp));
 	NORMAL = normalize((VIEW_MATRIX * vec4(moves ? mat3(MODEL_MATRIX) * bent : bent, 0.0)).xyz);
 	ALBEDO = albedo * COLOR.rgb;
-	float roughness = mix(roughness_dry, roughness_wet + 0.2 * (1.0 - wood.b), wet);
-	EMISSION = mirrored_hall(NORMAL, VIEW, roughness, 0.032) * wood.a;
+	float roughness = mix(roughness_dry, roughness_wet + 0.2 * (1.0 - wood.b), damp);
+	roughness = mix(roughness, 0.16 + 0.2 * (1.0 - wood.b), max(film, coat * 0.7));
+	EMISSION = mirrored_dimly(NORMAL, VIEW, roughness) * wood.a;
 }

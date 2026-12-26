@@ -1,14 +1,19 @@
 class_name Figure
 extends Node3D
-## One person as they are seen: a detailed body near the camera and a dark silhouette beyond
-## SILHOUETTE_DISTANCE_M. Somebody else moves it, says in every step what it does with
-## animate(), act() or animate_as(), and where the camera is with look_from().
+## One person as they are seen: a body near the camera, which has more detail right before it, and a
+## dark silhouette beyond SILHOUETTE_DISTANCE_M. Somebody else moves it, says in every step what it
+## does with animate(), act() or animate_as(), and where the camera is with look_from(). Whoever has
+## a name can also look at somebody with watch() and move the mouth with speak().
 
 enum Detail { NEAR, SILHOUETTE }
 
 const SILHOUETTE_DISTANCE_M: float = 20.0
+## Up to here a body has eyes, fingers and folds: residents, and the named characters, whom the
+## player looks in the face.
+const CLOSE_DISTANCE_M: float = 5.5
+const CLOSE_DISTANCE_NAMED_M: float = 9.0
 ## A silhouette gets its detail back this much nearer, so the switch does not flicker. The
-## same holds for the shadow.
+## same holds for the shadow and for the body right before the camera.
 const SILHOUETTE_RETURN_M: float = 0.5
 ## Only people this near cast a shadow. Whoever moves near a lamp makes the engine draw the
 ## shadow map of that lamp again, with everything around it, in every frame.
@@ -16,6 +21,7 @@ const SHADOW_DISTANCE_M: float = 4.5
 const POSE: StringName = &"pose"
 const POSE_BEFORE: StringName = &"pose_before"
 const PERSON: StringName = &"person"
+const FACE: StringName = &"face"
 ## Render layer 2, "figures".
 const RENDER_LAYER: int = 2
 ## One movement passes into the next in this time. A silhouette changes at once.
@@ -35,10 +41,27 @@ const STANDING: Dictionary[StringName, StringName] = {
 const SHORT_STEPS: float = 0.6
 ## Nobody moves at the same pace as others on the spot: the slowest and the fastest.
 const PACES: Vector2 = Vector2(0.9, 1.1)
+## Between the eyes, in the model at rest.
+const EYES: Vector3 = Vector3(0.0, 1.605, -0.08)
+## How far a head turns aside, down and up, in radians, and how fast: a share of the way each second.
+const HEAD_ASIDE: float = 0.80
+const HEAD_DOWN: float = 0.55
+const HEAD_UP: float = 0.45
+const HEAD_EASE: float = 4.0
+## Whoever is further aside of the body than the first is not looked at, and whoever is looked at is
+## not lost before the second.
+const SEES_ASIDE: float = 1.9
+const LOSES_ASIDE: float = 2.2
+## A voice comes and goes in this time.
+const MOUTH_S: float = 0.12
 
 ## The detail level shown now.
 var detail: Detail = Detail.NEAR:
 	set = set_detail
+
+## Whether the near body is the one with the most detail now.
+var is_close: bool = false:
+	set = set_close
 
 ## Whether the body casts a shadow now.
 var casts_shadow: bool = false:
@@ -46,6 +69,8 @@ var casts_shadow: bool = false:
 
 var _near: MeshInstance3D
 var _silhouette: MeshInstance3D
+var _close: MeshInstance3D
+var _close_m: float = CLOSE_DISTANCE_M
 var _model: FigureModel
 var _idle: FigureModel.Clip
 var _stroll: FigureModel.Clip
@@ -70,6 +95,11 @@ var _pose: Vector4 = Vector4.ZERO
 var _pose_before: Vector4 = Vector4.ZERO
 var _fade: float = 0.0
 var _unknown: StringName = &""
+var _head: int = 0
+var _sees: bool = false
+## The turn of the head to the left and up, how loudly they speak, and how closely the eyes follow.
+var _face: Vector4 = Vector4.ZERO
+var _face_given: Vector4 = Vector4.ZERO
 
 
 ## Builds the body. height is the share of the height of the model; person holds the colour of
@@ -79,9 +109,12 @@ func dress(model: FigureModel, build: String, height: float, person: Color, phas
 	_height = height
 	_near = model.add_near(self, build)
 	_silhouette = model.add_silhouette(self, build)
-	_near.layers = RENDER_LAYER
-	_silhouette.layers = RENDER_LAYER
-	_near.set_instance_shader_parameter(PERSON, person)
+	_close = model.add_close(self, build)
+	for body: MeshInstance3D in [_near, _silhouette, _close] as Array[MeshInstance3D]:
+		body.layers = RENDER_LAYER
+		body.set_instance_shader_parameter(PERSON, person)
+	_close_m = CLOSE_DISTANCE_NAMED_M if build in FigureModel.named else CLOSE_DISTANCE_M
+	_head = model.find_bone("head")
 	_idle = model.clips[&"idle"]
 	_stroll = model.clips[&"stroll"]
 	_walk = model.clips[&"walk"]
@@ -114,9 +147,21 @@ func set_detail(value: Detail) -> void:
 		if detail == Detail.SILHOUETTE:
 			_fade = 0.0
 			_pose.w = 0.0
-		_near.visible = detail == Detail.NEAR
+		_show_body()
 		_show_silhouette()
 		_give_pose()
+
+
+func set_close(value: bool) -> void:
+	is_close = value
+	if _near != null:
+		_show_body()
+		_give_pose()
+
+
+func _show_body() -> void:
+	_near.visible = detail == Detail.NEAR and not is_close
+	_close.visible = detail == Detail.NEAR and is_close
 
 
 func set_casts_shadow(value: bool) -> void:
@@ -140,10 +185,74 @@ func look_from(camera_position: Vector3) -> void:
 		set_detail(Detail.SILHOUETTE)
 	elif detail == Detail.SILHOUETTE and distance < SILHOUETTE_DISTANCE_M - SILHOUETTE_RETURN_M:
 		set_detail(Detail.NEAR)
+	if is_close and distance > _close_m:
+		set_close(false)
+	elif not is_close and distance < _close_m - SILHOUETTE_RETURN_M:
+		set_close(true)
 	if casts_shadow and distance > SHADOW_DISTANCE_M:
 		set_casts_shadow(false)
 	elif not casts_shadow and distance < SHADOW_DISTANCE_M - SILHOUETTE_RETURN_M:
 		set_casts_shadow(true)
+
+
+## Turns the head to a point in the world, for example to the eyes of somebody, as far as a neck
+## goes. The eyes then follow the camera. Call it in every step after the movement was shown;
+## with is_wanted false the head goes back to where the movement holds it.
+func watch(point: Vector3, delta: float, is_wanted: bool = true) -> void:
+	var turn: Vector2 = Vector2.ZERO
+	if is_wanted:
+		# As it is seen from the head in the pose of the moment. The shader turns the head before it
+		# poses it, so what the movement does with it stays.
+		var from_eyes: Vector3 = _model.pose_in_row(_head, _pose.x).affine_inverse() * to_local(point) - EYES
+		turn = Vector2(atan2(-from_eyes.x, -from_eyes.z), atan2(from_eyes.y, Vector2(from_eyes.x, from_eyes.z).length()))
+		# The head sways in most movements, so the body decides.
+		var there: Vector3 = to_local(point)
+		_sees = absf(atan2(-there.x, -there.z)) < (LOSES_ASIDE if _sees else SEES_ASIDE)
+		turn = Vector2(clampf(turn.x, -HEAD_ASIDE, HEAD_ASIDE), clampf(turn.y, -HEAD_DOWN, HEAD_UP)) if _sees else Vector2.ZERO
+	else:
+		_sees = false
+	var share: float = 1.0 - exp(-HEAD_EASE * delta)
+	_face.x = lerpf(_face.x, turn.x, share)
+	_face.y = lerpf(_face.y, turn.y, share)
+	_face.w = move_toward(_face.w, 1.0 if _sees else 0.0, delta * HEAD_EASE)
+	_give_face()
+
+
+## Moves the mouth while a voice is heard. Call it in every step.
+func speak(is_speaking: bool, delta: float) -> void:
+	_face.z = move_toward(_face.z, 1.0 if is_speaking else 0.0, delta / MOUTH_S)
+	_give_face()
+
+
+## The time of the shaders runs on while the game is paused, and a mouth would move without a voice.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and _face.z > 0.0:
+		_face.z = 0.0
+		_give_face()
+
+
+## Where the head is turned beyond its movement, to the left and up, and how far the mouth moves.
+func get_face() -> Vector4:
+	return _face
+
+
+## Every call takes time, and further away nobody sees it.
+func _give_face() -> void:
+	if is_close and not _face.is_equal_approx(_face_given):
+		_face_given = _face
+		_close.set_instance_shader_parameter(FACE, _face)
+
+
+## The movement of a bone from its place at rest, as the shader shows it, for a thing that hangs on
+## the body.
+func get_bone_pose(bone: int) -> Transform3D:
+	var shown: Transform3D = _blended(bone, _pose)
+	return shown if _pose.w <= 0.0 else FigureModel.mixed(shown, _blended(bone, _pose_before), _pose.w)
+
+
+func _blended(bone: int, pose: Vector4) -> Transform3D:
+	var first: Transform3D = _model.pose_in_row(bone, pose.x)
+	return first if pose.z <= 0.0 else FigureModel.mixed(first, _model.pose_in_row(bone, pose.y), pose.z)
 
 
 ## The clip that was asked for last. While somebody walks it is the nearest of &"idle",
@@ -271,6 +380,8 @@ func _show(movement: StringName, first: float, second: float, share: float, delt
 		_give_pose()
 	elif is_near:
 		_near.set_instance_shader_parameter(POSE, _pose)
+		if is_close:
+			_close.set_instance_shader_parameter(POSE, _pose)
 		if casts_shadow:
 			_silhouette.set_instance_shader_parameter(POSE, _pose)
 	else:
@@ -278,11 +389,15 @@ func _show(movement: StringName, first: float, second: float, share: float, delt
 
 
 ## Gives the whole pose to the meshes that are seen now. In between only what changes is given,
-## and only to them, because every call takes time.
+## and only to them, because every call takes time. The near mesh always gets it while the body is
+## near: few people stand right before the camera, and the two can change at any moment.
 func _give_pose() -> void:
 	if detail == Detail.NEAR:
 		_near.set_instance_shader_parameter(POSE, _pose)
 		_near.set_instance_shader_parameter(POSE_BEFORE, _pose_before)
+		if is_close:
+			_close.set_instance_shader_parameter(POSE, _pose)
+			_close.set_instance_shader_parameter(POSE_BEFORE, _pose_before)
 	if _silhouette.visible:
 		_silhouette.set_instance_shader_parameter(POSE, _pose)
 		_silhouette.set_instance_shader_parameter(POSE_BEFORE, _pose_before)

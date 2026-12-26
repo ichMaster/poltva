@@ -1,6 +1,7 @@
 """All people: four builds of residents and the named characters on one skeleton. The origin is
-between the feet and a figure faces -Z. Each has a near mesh and a silhouette mesh: <Name>_near
-and <Name>_far. Every clip is a looping action. The parts are in tools/blender/figures/."""
+between the feet and a figure faces -Z. Each has three meshes: <Name>_close for whoever stands before
+the camera, <Name>_near for a few metres away and <Name>_far, the silhouette and the shadow. Every
+clip is a looping action. The parts are in tools/blender/figures/."""
 
 import pathlib
 import sys
@@ -10,15 +11,16 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import common  # noqa: E402
-from figures.body import Body  # noqa: E402
+from figures.body import CLOSE, FAR, NEAR, Body  # noqa: E402
+from figures import cloth_texture, map_texture  # noqa: E402
 from figures.clips import CLIPS  # noqa: E402
 from figures.people import NAMED, RESIDENTS  # noqa: E402
 from figures.skeleton import BONES, HIDDEN  # noqa: E402
 
 FPS = 30
-# Triangles near and far: a named character may cost twice as much as a resident.
-RESIDENT_TRIANGLES = {"near": 2500, "far": 500}
-NAMED_TRIANGLES = {"near": 5000, "far": 1000}
+# Triangles at each level of detail. Residents carry what some of them wear and others do not.
+RESIDENT_TRIANGLES = {CLOSE: 17000, NEAR: 2400, FAR: 500}
+NAMED_TRIANGLES = {CLOSE: 21000, NEAR: 2400, FAR: 500}
 
 
 def build_armature():
@@ -75,9 +77,11 @@ def build():
     for people, limits in ((RESIDENTS, RESIDENT_TRIANGLES), (NAMED, NAMED_TRIANGLES)):
         for name, dress in people.items():
             for level, limit in limits.items():
-                body = Body(level == "near", limit)
+                body = Body(level, limit, fine=name in NAMED)
                 dress(body)
                 body.build(f"{name}_{level}", armature)
+    cloth_texture.write(common.ROOT / "actors" / "materials" / "figure_cloth.png")
+    map_texture.write(common.ROOT / "actors" / "materials" / "figure_map.png")
     animate(armature)
     common.export("figure.glb", animations=True)
 

@@ -3,117 +3,8 @@
 [ext_resource type="Script" path="res://actors/mason_guard.gd" id="script"]
 [ext_resource type="Script" path="res://actors/guard_body.gd" id="body"]
 [ext_resource type="Script" path="res://actors/target.gd" id="target"]
-
-[sub_resource type="StandardMaterial3D" id="cloth"]
-albedo_color = Color(0.17, 0.175, 0.2, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="leather"]
-albedo_color = Color(0.55, 0.42, 0.27, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.72, 0.54, 0.43, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="iron"]
-albedo_color = Color(0.5, 0.5, 0.52, 1)
-roughness = 0.5
-
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.5, 0.36, 0.22, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="flame"]
-albedo_color = Color(1, 0.78, 0.42, 1)
-emission_enabled = true
-emission = Color(1, 0.66, 0.3, 1)
-emission_energy_multiplier = 2.5
-
-[sub_resource type="StandardMaterial3D" id="glass"]
-albedo_color = Color(1, 0.95, 0.8, 1)
-emission_enabled = true
-emission = Color(1, 0.93, 0.75, 1)
-emission_energy_multiplier = 3.0
-
-[sub_resource type="BoxMesh" id="trunk"]
-material = SubResource("cloth")
-size = Vector3(0.44, 0.64, 0.26)
-
-[sub_resource type="BoxMesh" id="bib"]
-material = SubResource("leather")
-size = Vector3(0.32, 0.42, 0.03)
-
-[sub_resource type="BoxMesh" id="skirt"]
-material = SubResource("leather")
-size = Vector3(0.42, 0.52, 0.03)
-
-[sub_resource type="SphereMesh" id="head"]
-material = SubResource("skin")
-radius = 0.115
-height = 0.26
-radial_segments = 16
-rings = 8
-
-[sub_resource type="BoxMesh" id="nose"]
-material = SubResource("skin")
-size = Vector3(0.035, 0.05, 0.06)
-
-[sub_resource type="CylinderMesh" id="cap"]
-material = SubResource("cloth")
-top_radius = 0.125
-bottom_radius = 0.135
-height = 0.1
-radial_segments = 16
-rings = 1
-
-[sub_resource type="BoxMesh" id="peak"]
-material = SubResource("cloth")
-size = Vector3(0.2, 0.02, 0.12)
-
-[sub_resource type="CylinderMesh" id="disc"]
-material = SubResource("glass")
-top_radius = 0.035
-bottom_radius = 0.035
-height = 0.02
-radial_segments = 12
-rings = 1
-
-[sub_resource type="BoxMesh" id="arm"]
-material = SubResource("cloth")
-size = Vector3(0.12, 0.58, 0.13)
-
-[sub_resource type="BoxMesh" id="hand"]
-material = SubResource("skin")
-size = Vector3(0.09, 0.1, 0.1)
-
-[sub_resource type="BoxMesh" id="leg"]
-material = SubResource("cloth")
-size = Vector3(0.17, 0.88, 0.19)
-
-[sub_resource type="CylinderMesh" id="handle"]
-material = SubResource("wood")
-top_radius = 0.02
-bottom_radius = 0.02
-height = 0.62
-radial_segments = 8
-rings = 1
-
-[sub_resource type="BoxMesh" id="hammer"]
-material = SubResource("iron")
-size = Vector3(0.11, 0.26, 0.11)
-
-[sub_resource type="BoxMesh" id="lantern_plate"]
-material = SubResource("iron")
-size = Vector3(0.15, 0.025, 0.15)
-
-[sub_resource type="CylinderMesh" id="lantern_flame"]
-material = SubResource("flame")
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.16
-radial_segments = 12
-rings = 1
+[ext_resource type="PackedScene" path="res://models/mason_guard.glb" id="model"]
+[ext_resource type="Material" path="res://actors/materials/mason_guard.tres" id="material"]
 
 [node name="MasonGuard" type="Node3D"]
 script = ExtResource("script")
@@ -125,118 +16,41 @@ height_m = 1.8
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("body")
 
-[node name="LeftLeg" type="Node3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.88, 0)
+[node name="Model" parent="Body" instance=ExtResource("model")]
 
-[node name="Mesh" type="MeshInstance3D" parent="Body/LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
-mesh = SubResource("leg")
+[node name="Bearded" parent="Body/Model/Skeleton/Skeleton3D" index="0"]
+visible = false
+layers = 2
+custom_aabb = AABB(-1.2, -0.3, -1.4, 2.4, 2.9, 2.6)
+material_override = ExtResource("material")
 
-[node name="RightLeg" type="Node3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, 0.88, 0)
+[node name="Stout" parent="Body/Model/Skeleton/Skeleton3D" index="0"]
+visible = false
+layers = 2
+custom_aabb = AABB(-1.2, -0.3, -1.4, 2.4, 2.9, 2.6)
+material_override = ExtResource("material")
 
-[node name="Mesh" type="MeshInstance3D" parent="Body/RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
-mesh = SubResource("leg")
+[node name="Gaunt" parent="Body/Model/Skeleton/Skeleton3D" index="0"]
+visible = false
+layers = 2
+custom_aabb = AABB(-1.2, -0.3, -1.4, 2.4, 2.9, 2.6)
+material_override = ExtResource("material")
 
-[node name="Skirt" type="Node3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.135)
-
-[node name="Mesh" type="MeshInstance3D" parent="Body/Skirt"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
-mesh = SubResource("skirt")
+[node name="Hammer" parent="Body/Model" index="2"]
+visible = false
+layers = 2
+material_override = ExtResource("material")
 
 [node name="Trunk" type="Node3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Body/Trunk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
-mesh = SubResource("trunk")
-
-[node name="Bib" type="MeshInstance3D" parent="Body/Trunk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.145)
-mesh = SubResource("bib")
-
-[node name="Head" type="Node3D" parent="Body/Trunk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Body/Trunk/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-mesh = SubResource("head")
-
-[node name="Nose" type="MeshInstance3D" parent="Body/Trunk/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, -0.125)
-mesh = SubResource("nose")
-
-[node name="Cap" type="MeshInstance3D" parent="Body/Trunk/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
-mesh = SubResource("cap")
-
-[node name="Peak" type="MeshInstance3D" parent="Body/Trunk/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, -0.16)
-mesh = SubResource("peak")
-
-[node name="Disc" type="MeshInstance3D" parent="Body/Trunk/Head"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.23, -0.14)
-cast_shadow = 0
-mesh = SubResource("disc")
 
 [node name="LanternArm" type="Node3D" parent="Body/Trunk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.285, 0.58, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Body/Trunk/LanternArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
-mesh = SubResource("arm")
-
-[node name="Hand" type="MeshInstance3D" parent="Body/Trunk/LanternArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
-mesh = SubResource("hand")
 
 [node name="Lantern" type="Node3D" parent="Body/Trunk/LanternArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.64, 0)
-
-[node name="Top" type="MeshInstance3D" parent="Body/Trunk/LanternArm/Lantern"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
-cast_shadow = 0
-mesh = SubResource("lantern_plate")
-
-[node name="Flame" type="MeshInstance3D" parent="Body/Trunk/LanternArm/Lantern"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-cast_shadow = 0
-mesh = SubResource("lantern_flame")
-
-[node name="Bottom" type="MeshInstance3D" parent="Body/Trunk/LanternArm/Lantern"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
-cast_shadow = 0
-mesh = SubResource("lantern_plate")
 
 [node name="Light" type="OmniLight3D" parent="Body/Trunk/LanternArm/Lantern"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 1.4
 omni_range = 6.0
-
-[node name="HammerArm" type="Node3D" parent="Body/Trunk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.285, 0.58, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Body/Trunk/HammerArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
-mesh = SubResource("arm")
-
-[node name="Hand" type="MeshInstance3D" parent="Body/Trunk/HammerArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
-mesh = SubResource("hand")
-
-[node name="Hammer" type="Node3D" parent="Body/Trunk/HammerArm"]
-transform = Transform3D(1, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, -0.6, 0)
-
-[node name="Handle" type="MeshInstance3D" parent="Body/Trunk/HammerArm/Hammer"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.19)
-mesh = SubResource("handle")
-
-[node name="Head" type="MeshInstance3D" parent="Body/Trunk/HammerArm/Hammer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.48)
-mesh = SubResource("hammer")
 
 [node name="Voice" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
@@ -251,6 +65,8 @@ max_distance = 30.0
 bus = &"World"
 
 [node name="Steps" type="AudioStreamPlayer3D" parent="."]
-unit_size = 3.0
+unit_size = 5.0
 max_distance = 12.0
 bus = &"World"
+
+[editable path="Body/Model"]

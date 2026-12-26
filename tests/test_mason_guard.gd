@@ -365,16 +365,16 @@ func test_the_blow_can_be_seen_coming_and_hits() -> void:
 	assert_true(await until(func() -> bool: return get_signal_emit_count(guard, "strike_began") == 1, 5.0))
 	var distance: float = _level_distance(guard.global_position, player.global_position)
 	assert_between(distance, 1.0, BALANCE.guard_reach_m, "he has stopped at striking distance")
-	var hammer: Node3D = guard.get_node("Body/Trunk/HammerArm/Hammer")
+	var body: GuardBody = guard.get_node("Body")
 	assert_eq(_hits_on_her, 0)
 	await ticks(roundi(BALANCE.enemy_windup_s * 0.6 / TICK_S))
-	assert_gt(hammer.global_position.y, 1.75, "the hammer is above his head")
+	assert_gt(body.get_hammer_grip().y, 1.75, "the hammer is above his head")
 	assert_eq(_hits_on_her, 0, "not before the wind-up is over")
 	await ticks(roundi(BALANCE.enemy_windup_s * 0.4 / TICK_S) + 2)
 	assert_eq(_hits_on_her, 1)
 	assert_signal_emitted_with_parameters(guard, "strike_fell", [true])
 	await ticks(12)
-	assert_lt(hammer.global_position.y, 1.1, "and then it is down")
+	assert_lt(body.get_hammer_grip().y, 1.1, "and then it is down")
 	await ticks(roundi((BALANCE.enemy_recover_s + BALANCE.enemy_windup_s) / TICK_S))
 	assert_eq(_hits_on_her, 2, "the next blow comes after the pause")
 	assert_almost_eq(_level_distance(guard.global_position, player.global_position), distance, 0.01, "he does not push her")
@@ -481,7 +481,7 @@ func test_his_blow_does_not_land_when_the_dam_cracks() -> void:
 	await ticks(roundi(BALANCE.enemy_windup_s / TICK_S) - 3)
 	assert_eq(_hits_on_her, 0)
 	QuestState.begin_stage(5)
-	var hammer: Node3D = guard.get_node("Body/Trunk/HammerArm/Hammer")
+	var body: GuardBody = guard.get_node("Body")
 	for times: int in 60:
 		# He would see her, and somebody calls him as well.
 		guard.notice(player.global_position)
@@ -490,7 +490,7 @@ func test_his_blow_does_not_land_when_the_dam_cracks() -> void:
 	assert_signal_emit_count(guard, "strike_began", 1)
 	assert_signal_not_emitted(guard, "strike_fell")
 	assert_eq(guard.get_state(), Enemy.State.IDLE)
-	assert_lt(hammer.global_position.y, 1.5, "his arm is down")
+	assert_lt(body.get_hammer_grip().y, 1.5, "his arm is down")
 
 
 ## He runs past a wall that hides him. She looks on from the other side of it.

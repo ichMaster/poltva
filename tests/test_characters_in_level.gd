@@ -389,8 +389,8 @@ func test_the_guard_stops_her_and_sends_her_back_to_the_marks() -> void:
 			[&"myroslava_mark_03", &"guard_wrong_01", &"myroslava_mark_05", &"guard_mark_03"])
 	assert_false(QuestState.knows(ANSWERED))
 	VoicePlayer.choose(2)
-	await _assert_way([_silence()] as Array[WalkStep],
-			[&"myroslava_mark_02", &"guard_right_01", &"myroslava_bridge_01", &"guard_right_02"])
+	await _assert_way([WalkStep.wait_until(QuestState.knows.bind(ANSWERED), 60.0).named("hear the mission"), _silence()] as Array[WalkStep],
+			([&"myroslava_mark_02", &"guard_right_01"] as Array[StringName]) + _lines_of([&"guard_mission", &"guard_way"]))
 	await wait_physics_frames(2)
 	assert_true(QuestState.knows(ANSWERED))
 

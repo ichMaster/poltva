@@ -3,7 +3,23 @@ extends Node3D
 ## One lamp of the station: the hanging model, its glowing glass and its light. It only
 ## shows what LightGrid asks for. Brightness 1 is the normal light of the working state.
 
-enum Mount { DECK, WALL, VAULT }
+enum Mount {
+	## A hook in the boards or bricks right above the lamp.
+	DECK,
+	## An arm that reaches out from a wall.
+	WALL,
+	## Without its shade on a rope from the vault of the hall.
+	VAULT,
+	## On a rope of any length.
+	ROPE,
+	## Without its shade on a hook close to a wall, where the way is narrow.
+	NAIL,
+}
+
+## Energy of an ordinary lamp at brightness 1.
+const ENERGY: float = 4.0
+## The light is so far below the hanger.
+const LIGHT_DROP_M: float = 0.43
 
 ## Below this brightness the light is switched off and costs nothing.
 const DARK: float = 0.004
@@ -20,7 +36,6 @@ const GLOW_PARAMETER: StringName = &"glow"
 @export var peak_color: Color = Color(1.0, 0.76, 0.5)
 
 var _brightness: float = -1.0
-var _full_energy: float = 0.0
 var _glass: MeshInstance3D
 var _glass_material: StandardMaterial3D
 var _glass_full_energy: float = 0.0
@@ -30,7 +45,7 @@ var _glass_full_energy: float = 0.0
 
 
 func _ready() -> void:
-	_full_energy = light.light_energy
+	prepare(light)
 	strengthen(1.0)
 	MaterialLibrary.apply(_model)
 	_prepare_glass()
@@ -39,19 +54,47 @@ func _ready() -> void:
 		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Shows the parts that belong to the place where the lamp hangs. A wall lamp has the
+## How the light of every lamp falls off and casts its shadow.
+static func prepare(of_lamp: OmniLight3D) -> void:
+	of_lamp.omni_attenuation = 1.4
+	of_lamp.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+	of_lamp.shadow_bias = 0.06
+	of_lamp.shadow_normal_bias = 1.2
+	of_lamp.shadow_blur = 1.2
+
+
+## Shows the parts that belong to the place where the lamp hangs. A lamp at a wall has the
 ## wall behind it, along its own -Z.
-func set_mount(mount: Mount) -> void:
+func set_mount(mount: Mount, rope_m: float = 1.0) -> void:
 	_part("LampHook").visible = mount == Mount.DECK
 	_part("LampBracket").visible = mount == Mount.WALL
 	_part("LampSuspension").visible = mount == Mount.VAULT
-	_part("LampShade").visible = mount != Mount.VAULT
+	_part("LampNail").visible = mount == Mount.NAIL
+	for part: String in ["LampEye", "LampRope", "LampRose"]:
+		_part(part).visible = mount == Mount.ROPE
+	_part("LampRope").scale.y = rope_m
+	_part("LampRose").position.y = rope_m
+	_part("LampShade").visible = mount not in [Mount.VAULT, Mount.NAIL]
+
+
+## Hangs the lamp around a light that a zone has already.
+func hang_around(zone_lamp: ZoneLamp) -> void:
+	light.free()
+	light = zone_lamp
+	global_position = zone_lamp.global_position + zone_lamp.hanger
+	rotation.y = zone_lamp.turn
+	set_mount(zone_lamp.mount, zone_lamp.rope_m)
 
 
 ## Makes the light stronger than an ordinary one at the same brightness. The lamps under
 ## the vault hang higher, have no shade and must also reach the brickwork.
 func strengthen(factor: float) -> void:
-	light.light_energy = _full_energy * PEAK * factor
+	light.light_energy = energy_of(factor)
+
+
+## The energy that a light has all the time. Its colour does the rest, see set_brightness().
+static func energy_of(strength: float) -> float:
+	return ENERGY * PEAK * strength
 
 
 ## Changes the colour of the light and leaves its energy alone. The Mobile renderer chooses
@@ -63,9 +106,7 @@ func set_brightness(value: float) -> void:
 	_brightness = value
 	light.visible = value > DARK
 	var color: Color = _color_at(value)
-	var dimmed: Color = color.srgb_to_linear() * (value / PEAK)
-	dimmed.a = 1.0
-	light.light_color = dimmed.linear_to_srgb()
+	light.light_color = dimmed(color, value)
 	if _glass_material != null:
 		_glass_material.emission_energy_multiplier = _glass_full_energy * value
 		_glass_material.emission = color
@@ -73,21 +114,15 @@ func set_brightness(value: float) -> void:
 		_glass.set_instance_shader_parameter(GLOW_PARAMETER, value)
 
 
+## The colour of a light with the energy of energy_of() that shines with this brightness.
+static func dimmed(color: Color, brightness: float) -> Color:
+	var linear: Color = color.srgb_to_linear() * (brightness / PEAK)
+	linear.a = 1.0
+	return linear.linear_to_srgb()
+
+
 func get_brightness() -> float:
 	return maxf(_brightness, 0.0)
-
-
-func casts_shadow() -> bool:
-	return light.shadow_enabled
-
-
-## Zero switches the shadow off; anything above draws it with that strength.
-func set_shadow(strength: float) -> void:
-	# Setting shadow_enabled makes the engine draw the shadow map again, even if it is not new.
-	if light.shadow_enabled != (strength > 0.0):
-		light.shadow_enabled = strength > 0.0
-	if light.shadow_opacity != strength:
-		light.shadow_opacity = strength
 
 
 func _color_at(value: float) -> Color:

@@ -130,7 +130,7 @@ func before_each() -> void:
 	is_lost = false
 	credits = 0
 	_play_clock.speed_up()
-	QuestState.save_file = "user://test_playthrough_%d.json" % OS.get_process_id()
+	QuestState.save_file = ScratchFiles.path_of("playthrough.json")
 	QuestState.delete_save()
 	QuestState.prepare_new_game()
 	open_game()

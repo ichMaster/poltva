@@ -1,0 +1,163 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://bloyej25jy20m"
+path="res://.godot/imported/zone_5.glb-c61ac196d5ab7cc223b528f89d6ffa19.scn"
+
+[deps]
+
+source_file="res://models/zone_5.glb"
+dest_files=["res://.godot/imported/zone_5.glb-c61ac196d5ab7cc223b528f89d6ffa19.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"nodes": {
+"PATH:Brickwork": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 24.0
+},
+"PATH:BrickworkFar": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_begin": 24.0
+},
+"PATH:BrickworkShadow": {
+"mesh_instance/cast_shadow": 3
+},
+"PATH:CagesInHall": {
+"mesh_instance/visibility_range_end": 45.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Passage1": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Passage2": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Passage3": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Passage4": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Passage5": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Things1": {
+"mesh_instance/visibility_range_end": 40.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Things2": {
+"mesh_instance/visibility_range_end": 40.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Things3": {
+"mesh_instance/visibility_range_end": 40.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Things4": {
+"mesh_instance/visibility_range_end": 40.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Things5": {
+"mesh_instance/visibility_range_end": 40.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Tracks1": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 20.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Tracks2": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 20.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Tracks3": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 20.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Tracks4": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 20.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Tracks5": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 20.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Vault1": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Vault2": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Vault3": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Vault4": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:Vault5": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 62.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+},
+"PATH:WayOut": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 32.0,
+"mesh_instance/visibility_range_end_margin": 4.0
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

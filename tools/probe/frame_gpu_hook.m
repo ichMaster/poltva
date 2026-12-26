@@ -11,7 +11,13 @@
 //
 // Each line of the file named by FRAME_SHOWN_LOG holds the Unix time in seconds at which a
 // picture appeared on the screen. A picture that never appeared has no line.
+//
+// Each line of the file named by FRAME_USE_LOG, two per second, holds three times in seconds:
+//   <Unix time> <time the GPU worked for this app> <time it worked for all other programs>
+// The last two are counted from the start of the app. They are the sums that macOS keeps for
+// every program, which the command "ioreg -c AGXDeviceUserClient" shows as accumulatedGPUTime.
 
+#import <IOKit/IOKitLib.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -24,6 +30,9 @@ static FILE *shown;
 static IMP original_commit;
 static IMP original_next_drawable;
 static pthread_mutex_t output_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static FILE *use;
+static dispatch_source_t use_timer;
 
 static double unix_time(void) {
 	struct timeval now;
@@ -70,8 +79,75 @@ static void install_shown(void) {
 	}
 }
 
+// Nanoseconds of the GPU for one program, or for one of its connections to the driver.
+static double used_by(io_registry_entry_t client) {
+	NSArray *queues = CFBridgingRelease(
+		IORegistryEntryCreateCFProperty(client, CFSTR("AppUsage"), kCFAllocatorDefault, 0));
+	double sum = 0.0;
+	if ([queues isKindOfClass:[NSArray class]]) {
+		for (NSDictionary *queue in queues) {
+			sum += [queue[@"accumulatedGPUTime"] doubleValue];
+		}
+	}
+	return sum;
+}
+
+static BOOL is_own(io_registry_entry_t client) {
+	NSString *creator = CFBridgingRelease(IORegistryEntryCreateCFProperty(
+		client, CFSTR("IOUserClientCreator"), kCFAllocatorDefault, 0));
+	return [creator hasPrefix:[NSString stringWithFormat:@"pid %d,", getpid()]];
+}
+
+// Adds what every connection has used since it was last seen. One that is new since the first
+// time counts from zero. What a program used just before it ended is lost.
+static void record_use(NSMutableDictionary<NSNumber *, NSNumber *> *seen, double *own, double *others) {
+	BOOL is_first = seen.count == 0;
+	io_iterator_t gpus = 0;
+	if (IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &gpus) != KERN_SUCCESS) {
+		return;
+	}
+	for (io_service_t gpu; (gpu = IOIteratorNext(gpus)); IOObjectRelease(gpu)) {
+		io_iterator_t clients = 0;
+		if (IORegistryEntryGetChildIterator(gpu, kIOServicePlane, &clients) != KERN_SUCCESS) {
+			continue;
+		}
+		for (io_registry_entry_t client; (client = IOIteratorNext(clients)); IOObjectRelease(client)) {
+			double sum = used_by(client);
+			uint64_t number = 0;
+			IORegistryEntryGetRegistryEntryID(client, &number);
+			double before = is_first ? sum : [seen[@(number)] doubleValue];
+			seen[@(number)] = @(sum);
+			*(is_own(client) ? own : others) += MAX(sum - before, 0.0) / 1e9;
+		}
+		IOObjectRelease(clients);
+	}
+	IOObjectRelease(gpus);
+	fprintf(use, "%.6f %.6f %.6f\n", unix_time(), *own, *others);
+}
+
+static void install_use(void) {
+	use = open_log("FRAME_USE_LOG");
+	if (use == NULL) {
+		return;
+	}
+	NSMutableDictionary<NSNumber *, NSNumber *> *seen = [NSMutableDictionary dictionary];
+	__block double own = 0.0;
+	__block double others = 0.0;
+	dispatch_queue_t queue = dispatch_queue_create("frame_use", dispatch_queue_attr_make_with_qos_class(
+		DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
+	use_timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, queue);
+	dispatch_source_set_timer(use_timer, DISPATCH_TIME_NOW, NSEC_PER_SEC / 2, NSEC_PER_SEC / 100);
+	dispatch_source_set_event_handler(use_timer, ^{
+		@autoreleasepool {
+			record_use(seen, &own, &others);
+		}
+	});
+	dispatch_resume(use_timer);
+}
+
 __attribute__((constructor)) static void install(void) {
 	install_shown();
+	install_use();
 	output = open_log("FRAME_GPU_LOG");
 	if (output == NULL) {
 		return;

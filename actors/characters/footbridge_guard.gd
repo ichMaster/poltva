@@ -1,14 +1,19 @@
 class_name FootbridgeGuard
 extends Character
 ## The guard before the gate of the footbridge. He speaks first and asks for the colour of
-## today's water mark. The right answer teaches &"water_mark_answered", which opens the gate.
-## After a wrong one he does not ask again until she has been at the marks on the tunnel wall.
+## today's water mark. After the right answer he gives her the mission: what troubles the station,
+## what she has to find out and whom to ask first. Then he opens the gate with
+## &"water_mark_answered". Whoever leaves in the middle hears it when she comes back, without the
+## question. After a wrong answer he does not ask again until she has been at the marks on the
+## tunnel wall.
 ## Whoever comes with a weapon in the hands is told once to put it away, and is asked then.
 ##
 ## In a surge the footbridge is flooded, and he waits high up in the tunnel. There he asks
 ## nothing and speaks only of the water, also while it falls.
 
 const ANSWERED: StringName = &"water_mark_answered"
+## She has named the right colour, and the mission follows.
+const NAMED: StringName = &"mark_was_named"
 const SENDS_BACK: StringName = &"guard_wrong"
 const TO_A_WEAPON: StringName = &"guard_weapon_01"
 const MARKS_GROUP: StringName = &"water_marks"
@@ -65,9 +70,9 @@ func choose_talk() -> Talks.Talk:
 	return Talks.find(SENDS_BACK) if _has_to_look and not talk.answers.is_empty() else talk
 
 
-## He never asks up in the tunnel.
+## His question, or the mission after the right answer. He begins neither up in the tunnel.
 func _wants_to_ask() -> bool:
-	return not _is_up and not _has_to_look and not choose_talk().answers.is_empty()
+	return not _is_up and not _has_to_look and (QuestState.knows(NAMED) or not choose_talk().answers.is_empty())
 
 
 func _has_looked(her: Target) -> bool:
@@ -76,7 +81,7 @@ func _has_looked(her: Target) -> bool:
 
 
 func _on_answer_given(answer: Talks.Answer) -> void:
-	_has_to_look = not ANSWERED in Talks.find(answer.then).get_facts()
+	_has_to_look = not NAMED in Talks.find(answer.then).get_facts()
 
 
 func _set_places() -> void:

@@ -11,12 +11,14 @@ FOLDER = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(FOLDER))
 import numpy as np  # noqa: E402
 
+import ambience  # noqa: E402
 import body  # noqa: E402
 import creatures  # noqa: E402
 import equipment  # noqa: E402
 import places  # noqa: E402
 import story  # noqa: E402
 import synth  # noqa: E402
+import works  # noqa: E402
 
 EFFECTS = FOLDER.parents[1] / "audio" / "effects"
 HIGHEST_PEAK_DB = -3.0
@@ -46,16 +48,16 @@ SOUNDS = {
     "crank": Sound(equipment.crank, LOOP, -29.0),
     "gun_draw": Sound(equipment.gun_draw, 1, -28.0),
     "gun_holster": Sound(equipment.gun_holster, 1, -28.0),
-    "gun_shot": Sound(equipment.gun_shot, 2, -14.5),
+    "gun_shot": Sound(equipment.gun_shot, 2, -15.0),
     "gun_reload": Sound(equipment.gun_reload, 1, -25.0),
     "gun_empty": Sound(equipment.gun_empty, 2, -27.0),
     "gun_misfire": Sound(equipment.gun_misfire, 2, -25.0),
     "gun_drip": Sound(equipment.gun_drip, 4, -34.0),
     "gun_dry": Sound(equipment.gun_dry, 1, -30.0),
-    "harpoon_wall": Sound(equipment.harpoon_wall, 3, -19.0),
+    "harpoon_wall": Sound(equipment.harpoon_wall, 3, -20.5),
     "harpoon_body": Sound(equipment.harpoon_body, 2, -22.0),
     "wrench_swing": Sound(equipment.wrench_swing, 3, -28.0),
-    "wrench_wall": Sound(equipment.wrench_wall, 3, -21.0),
+    "wrench_wall": Sound(equipment.wrench_wall, 3, -22.0),
     "wrench_body": Sound(equipment.wrench_body, 2, -22.0),
     "pickup": Sound(equipment.pickup, 2, -28.0),
     "hurt": Sound(body.hurt, 3, -24.0),
@@ -72,15 +74,54 @@ SOUNDS = {
     "guard_hurt": Sound(body.guard_hurt, 3, -22.0),
     "stove": Sound(places.stove, LOOP, -34.0),
     "dam_crack": Sound(story.dam_crack, 1, -14.5),
-    "dam_flood": Sound(story.dam_flood, LOOP, -30.0),
+    "dam_flood": Sound(story.dam_flood, LOOP, -31.0),
     "gates_jam": Sound(story.gates_jam, 1, -21.0),
-    "gates_shut": Sound(story.gates_shut, 1, -16.0),
+    "gates_shut": Sound(story.gates_shut, 1, -18.5),
     "gangway_break": Sound(story.gangway_break, 1, -18.0),
     "tier_break": Sound(story.tier_break, 1, -16.0),
-    "cable_pull": Sound(story.cable_pull, 1, -25.0),
+    "cable_pull": Sound(story.cable_pull, 1, -26.5),
     "menu_move": Sound(story.menu_move, 1, -37.0),
     "menu_choose": Sound(story.menu_choose, 1, -34.0),
     "chalk_line": Sound(story.chalk_line, 1, -27.0),
+    "ambience_canal": Sound(ambience.canal, LOOP, -34.0),
+    "ambience_trickle": Sound(ambience.trickle, LOOP, -34.0),
+    "ambience_rush": Sound(ambience.rush, LOOP, -28.0),
+    "ambience_gurgle": Sound(ambience.gurgle, 3, -30.0),
+    "ambience_drop_water": Sound(ambience.drop_water, 5, -33.0),
+    "ambience_drop_stone": Sound(ambience.drop_stone, 4, -38.0),
+    "ambience_wind": Sound(ambience.wind, LOOP, -34.0),
+    "ambience_rain": Sound(ambience.rain, LOOP, -34.0),
+    "ambience_crowd": Sound(ambience.crowd, LOOP, -34.0),
+    "ambience_call": Sound(ambience.call, 4, -30.0),
+    "ambience_cough": Sound(ambience.cough, 3, -33.0),
+    "ambience_shuffle": Sound(ambience.shuffle, 3, -34.0),
+    "ambience_creak": Sound(ambience.creak, 4, -33.0),
+    "ambience_chain": Sound(ambience.chain, 3, -32.0),
+    "ambience_hammer": Sound(ambience.hammer, 2, -32.0),
+    "ambience_pot": Sound(ambience.pot, 3, -33.0),
+    "ambience_paddle": Sound(ambience.paddle, 3, -31.0),
+    "bars_slide": Sound(works.bars_slide, 1, -24.0),
+    "bars_stop": Sound(works.bars_stop, 1, -20.0),
+    "door_open": Sound(works.door_open, 1, -21.0),
+    "gate_wheel": Sound(works.gate_wheel, 1, -23.0),
+    "gate_run": Sound(works.gate_run, LOOP, -27.0),
+    "gate_stop": Sound(works.gate_stop, 1, -20.0),
+    "winch": Sound(works.winch, LOOP, -27.0),
+    "tier_lifts": Sound(works.tier_lifts, 1, -21.0),
+    "tier_land": Sound(works.tier_land, 1, -22.5),
+    "lid_shut": Sound(works.lid_shut, 2, -22.0),
+    "lid_open": Sound(works.lid_open, 2, -23.0),
+    "ferry_start": Sound(works.ferry_start, 1, -25.0),
+    "ferry_run": Sound(works.ferry_run, LOOP, -29.0),
+    "ferry_land": Sound(works.ferry_land, 1, -22.0),
+    "crawl": Sound(works.crawl, 2, -28.0),
+    "gangway_creak": Sound(works.gangway_creak, 3, -26.0),
+    "lamp_crackle": Sound(works.lamp_crackle, 3, -25.0),
+    "lamp_out": Sound(works.lamp_out, 2, -26.0),
+    "map_unfold": Sound(works.map_unfold, 1, -28.0),
+    "map_fold": Sound(works.map_fold, 1, -29.0),
+    "matches_take": Sound(works.matches_take, 1, -29.0),
+    "matches_pay": Sound(works.matches_pay, 1, -29.0),
 }
 
 

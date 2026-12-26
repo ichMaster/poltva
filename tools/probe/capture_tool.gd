@@ -2,6 +2,9 @@ class_name CaptureTool
 extends Node
 ## Saves a picture of every viewpoint and quits, when the app is started with
 ##   -- --capture=<absolute folder> [--capture-states=working,drought,surge]
+##      [--capture-views=z5,z6_dam]   the viewpoints of the other zones whose names begin with one
+##                                    of these words, instead of the five of the hall. Without
+##                                    states each is taken in all states in which one can be there.
 ## Exit code 0, or 1 if a picture could not be saved. Without --capture it does nothing.
 
 const PICTURE_SIZE: Vector2i = Vector2i(1920, 1080)
@@ -23,9 +26,31 @@ var _capturing: bool = false
 
 class Request:
 	var folder: String = ""
-	var states: PackedStringArray = ["working"]
+	## Empty: the working state in the hall, and all possible ones in the other zones.
+	var states: PackedStringArray = []
+	## Beginnings of names of viewpoints. Empty: the five of the hall.
+	var views: PackedStringArray = []
 	## Not empty if the arguments cannot be carried out.
 	var error: String = ""
+
+	## The viewpoints to take in each state, by the name of the state.
+	func pictures() -> Dictionary[String, Array]:
+		var result: Dictionary[String, Array] = {}
+		var is_hall: bool = views.is_empty()
+		var wanted: PackedStringArray = states
+		if wanted.is_empty():
+			wanted = PackedStringArray(["working"]) if is_hall else PackedStringArray(STATES.keys())
+		for state: String in wanted:
+			var found: Array[Dictionary] = HallLayout.viewpoints()
+			if not is_hall:
+				found = HallLayout.zone_viewpoints().filter(
+					func(viewpoint: Dictionary) -> bool:
+						var fits: Callable = func(word: String) -> bool: return String(viewpoint["name"]).begins_with(word)
+						return Array(views).any(fits) and state in (viewpoint["water"] as Array)
+				)
+			if not found.is_empty():
+				result[state] = found
+		return result
 
 
 func _ready() -> void:
@@ -51,12 +76,20 @@ static func parse_arguments(arguments: PackedStringArray) -> Request:
 			request.folder = value
 		elif argument.begins_with("--capture-states="):
 			request.states = value.split(",", false)
+			if request.states.is_empty():
+				request.error = "no water state is given"
+		elif argument.begins_with("--capture-views="):
+			request.views = value.split(",", false)
 	if not asked:
 		return null
 	if not request.folder.is_absolute_path():
 		request.error = "the folder must be an absolute path, not \"%s\"" % request.folder
-	elif request.states.is_empty():
-		request.error = "no water state is given"
+	elif request.pictures().is_empty() and request.error.is_empty():
+		request.error = "no viewpoint fits %s" % ", ".join(request.views)
+	for view: String in request.views:
+		if not HallLayout.zone_viewpoints().any(func(viewpoint: Dictionary) -> bool:
+				return String(viewpoint["name"]).begins_with(view)):
+			request.error = "no viewpoint fits %s" % view
 	for state: String in request.states:
 		if not STATES.has(state):
 			request.error = "unknown water state \"%s\"" % state
@@ -78,8 +111,9 @@ func capture(request: Request) -> int:
 	get_tree().call_group("probe_ui", "hide")
 	get_tree().call_group("probe_camera", "set_controls_enabled", false)
 	_set_picture_size()
-	for state: String in request.states:
-		for viewpoint: Dictionary in HallLayout.viewpoints():
+	var pictures: Dictionary[String, Array] = request.pictures()
+	for state: String in pictures:
+		for viewpoint: Dictionary in pictures[state]:
 			await _settle(_set_water(STATES[state]), viewpoint)
 			var path: String = request.folder.path_join("%s_%s.png" % [state, viewpoint["name"]])
 			var error: String = _save(_take_picture(), path)

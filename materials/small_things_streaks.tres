@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="1"]
+
+[resource]
+render_priority = -1
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.42, 0.2, 0.09, 1)
+albedo_texture = ExtResource("1")
+metallic_specular = 0.25
+roughness = 0.8
+uv1_scale = Vector3(1.9, 0.45, 1.9)
+uv1_triplanar = true
+uv1_world_triplanar = true

@@ -2,47 +2,16 @@
 
 [ext_resource type="Script" path="res://level/matches.gd" id="matches"]
 [ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
-
-[sub_resource type="StandardMaterial3D" id="tin"]
-albedo_color = Color(0.86, 0.78, 0.6, 1)
-metallic = 0.55
-metallic_specular = 1.0
-roughness = 0.22
-
-[sub_resource type="StandardMaterial3D" id="wax"]
-albedo_color = Color(0.62, 0.09, 0.06, 1)
-roughness = 0.45
-
-[sub_resource type="CylinderMesh" id="tube"]
-material = SubResource("tin")
-top_radius = 0.022
-bottom_radius = 0.022
-height = 0.13
-radial_segments = 12
-rings = 1
-
-[sub_resource type="CylinderMesh" id="seal"]
-material = SubResource("wax")
-top_radius = 0.018
-bottom_radius = 0.0245
-height = 0.03
-radial_segments = 12
-rings = 1
+[ext_resource type="Script" path="res://level/small_thing.gd" id="small_thing"]
 
 [node name="Matches" type="Node3D"]
 script = ExtResource("matches")
 
 [node name="Tube" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.022, 0)
 cast_shadow = 0
-visibility_range_end = 25.0
-mesh = SubResource("tube")
-
-[node name="Seal" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.075, 0.022, 0)
-cast_shadow = 0
-visibility_range_end = 25.0
-mesh = SubResource("seal")
+visibility_range_end = 14.0
+script = ExtResource("small_thing")
+thing = &"MatchTube"
 
 [node name="Interactable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)

@@ -12,7 +12,11 @@ extends Control
 @export var fast_speed: float = 700.0
 ## One step of the mouse wheel, pixels.
 @export var wheel_step: float = 90.0
+## Where the picture comes out of the dark, as shares of the width. The text is wider than the
+## entries of the main menu, so the dark reaches further here.
+@export var dark_until: Vector2 = Vector2(0.4, 0.85)
 
+@onready var _picture: CanvasItem = $Backdrop/Picture
 @onready var _roll: Control = %Roll
 @onready var _licence: Label = %Licence
 @onready var _bar: Control = %Bar
@@ -25,6 +29,7 @@ extends Control
 
 func _ready() -> void:
 	MousePointer.set_caught(false)
+	(_picture.material as ShaderMaterial).set_shader_parameter(&"dark_until", dark_until)
 	_licence.text = Engine.get_license_text().strip_edges()
 	_roll.position.y = size.y
 	_to_licences.pressed.connect(_open_licences)

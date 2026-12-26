@@ -1,14 +1,16 @@
 class_name FrameRecorder
 extends Node
-## Measures the probe scene and says whether it keeps the limits of phase 0. Does nothing
-## unless the app starts with --measure=<file> after "--"; see FrameOptions for the rest.
+## Measures the level and says whether it keeps the limits. It goes through the viewpoints of the
+## hall, through viewpoints in all zones, or runs along a way through them. Does nothing unless
+## the app starts with --measure=<file> after "--"; see FrameOptions for the rest.
 ## Start it with tools/measure.sh, which also supplies the GPU times and the memory.
 ## Exit code 0: everything passes. 2: a limit is missed. 1: an error, a missing value, or a
 ## run that does not count for the criteria.
 ##
 ## One run cannot judge everything; FrameReport explains why. A run in a window leaves the
 ## graphics open. A run with GODOT_MTL_OFF_SCREEN=1, which Godot's Metal driver reads,
-## measures only the graphics, and with --measure-window=<file> it completes that result.
+## measures only the graphics, and with --measure-window=<file> it completes that result. A walk
+## needs only the run in a window: it looks for single long frames, not for the average cost.
 ##
 ## How the time of a frame is divided (Godot 4.7.2, Main::iteration and SceneTree):
 ##   physics_frame signal   scripts of a tick start
@@ -30,9 +32,20 @@ const ENEMIES_MONITOR: StringName = &"poltva/enemies_usec"
 const CHARACTERS_MONITOR: StringName = &"poltva/characters_usec"
 const PLAYER_LAMP: PackedScene = preload("res://player/player_lamp.tscn")
 const LIGHT_GRID_GROUP: StringName = &"light_grid"
+const RESIDENTS_GROUP: StringName = &"figures"
 const HOLD_BRIGHT: StringName = &"hold_bright_phase"
 ## Left out after each move of the camera, but its longest frame is reported.
 const SETTLE_SECONDS: float = 1.0
+## The same if the water is put at another level as well: lamps, mist and people follow it.
+const SETTLE_SECONDS_AFTER_WATER: float = 4.0
+## How many pipelines the engine has compiled, by what asked for them. Those that it compiles in
+## the background to replace a slower one hold nothing up and are left out.
+const PIPELINE_COUNTERS: Array[RenderingServer.RenderingInfo] = [
+	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS,
+	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH,
+	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
+	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW,
+]
 ## Every change between two water states, from the working state that the scene starts in.
 const WATER_ROUTE: Array[WaterSystem.State] = [
 	WaterSystem.State.DROUGHT, WaterSystem.State.SURGE, WaterSystem.State.WORKING,
@@ -77,11 +90,13 @@ var _phase_index: int = -1
 var _phase_end_usec: int = 0
 var _viewport_rid: RID
 var _tweens: Array[Tween] = []
+## The light of the player's lamp at the camera, or null if no part of the run needs it.
+var _lamp: SpotLight3D
 var _measuring: bool = false
 var _recording: bool = false
-var _has_crowd_monitor: bool = false
-var _has_enemies_monitor: bool = false
-var _has_characters_monitor: bool = false
+## Those of the monitors above that the level has.
+var _crowd_monitors: Array[StringName] = []
+var _others_monitors: Array[StringName] = []
 var _grew: bool = false
 
 # The frame that is being recorded.
@@ -102,11 +117,17 @@ var _tick_servers_usec: int = 0
 var _navigation_usec: int = 0
 var _draw_usec: int = 0
 var _recorder_usec: int = 0
-var _crowd_after_process_usec: int = -1
-var _enemies_usec: int = 0
-var _characters_usec: int = 0
+var _crowd_in_frame_usec: int = 0
+var _crowd_in_ticks_usec: int = 0
+var _others_in_frame_usec: int = 0
+var _others_in_ticks_usec: int = 0
+## What the monitors showed when they were read last.
+var _crowd_total_usec: int = 0
+var _others_total_usec: int = 0
 var _draw_calls: int = 0
 var _primitives: int = 0
+var _pipelines: int = 0
+var _pipelines_before: int = 0
 var _render_cpu_ms: float = 0.0
 var _engine_gpu_ms: float = 0.0
 
@@ -154,6 +175,25 @@ static func plan(options: FrameOptions, viewpoint_count: int) -> Array[Phase]:
 	return phases
 
 
+## The steps of a run through the zones. The camera settles, and the water changes, outside the
+## counted time. Along a way the camera runs on into the next leg without a pause if it can.
+static func plan_by_zone(stops: Array[FrameStop], warmup_seconds: float) -> Array[Phase]:
+	var phases: Array[Phase] = [Phase.new(Phase.Kind.WARMUP, 0, warmup_seconds)]
+	phases[0].water = FrameOptions.WATER_STATES[stops[0].water]
+	for index: int in stops.size():
+		var stop: FrameStop = stops[index]
+		if index > 0:
+			var before: FrameStop = stops[index - 1]
+			if stop.water != before.water:
+				phases.append(Phase.new(Phase.Kind.SETTLE, index, SETTLE_SECONDS_AFTER_WATER))
+				phases[-1].water = FrameOptions.WATER_STATES[stop.water]
+			elif not stop.goes_on_from(before):
+				phases.append(Phase.new(Phase.Kind.SETTLE, index, SETTLE_SECONDS))
+		phases.append(Phase.new(Phase.Kind.COUNT, index, stop.seconds))
+	phases.append(Phase.new(Phase.Kind.GPU_FINISH, stops.size() - 1, GPU_FINISH_SECONDS))
+	return phases
+
+
 static func _change_water(phase: Phase, rounds: int, round_index: int, applies: bool) -> void:
 	if applies and rounds > 1:
 		phase.water = WATER_ROUTE[round_index]
@@ -173,9 +213,19 @@ func _start(options: FrameOptions) -> void:
 	if not options.error.is_empty():
 		_fail(options.error)
 		return
-	for viewpoint: Dictionary in HallLayout.viewpoints():
-		_run.viewpoint_names.append(viewpoint["name"])
-	_phases = plan(options, _run.viewpoint_names.size())
+	if options.walk:
+		_run.stops = FrameStop.on_the_walk(options.zones)
+	elif options.by_zone():
+		_run.stops = FrameStop.in_zones(options.zones, options.seconds)
+	else:
+		_run.stops = FrameStop.in_hall()
+	for stop: FrameStop in _run.stops:
+		_run.viewpoint_names.append(stop.name)
+	if options.by_zone():
+		_phases = plan_by_zone(_run.stops, options.warmup_seconds)
+		_run.lamps_held_bright = put_water(_phases[0].water as WaterSystem.State)
+	else:
+		_phases = plan(options, _run.stops.size())
 	_set_up_view()
 	if FrameOptions.WATER_STATES.has(options.water):
 		_run.lamps_held_bright = put_water(FrameOptions.WATER_STATES[options.water])
@@ -244,7 +294,7 @@ func _set_up_view() -> void:
 		window.scaling_3d_scale = 1.0
 	if _run.options.empty:
 		get_viewport().get_camera_3d().cull_mask = 0
-	if _run.options.lamp:
+	if _run.options.lamp or _run.stops.any(func(stop: FrameStop) -> bool: return stop.lamp):
 		_add_lamp()
 	Engine.max_fps = 0
 	OS.low_processor_usage_mode = false
@@ -260,6 +310,7 @@ func _add_lamp() -> void:
 	light.owner = null
 	light.reparent(get_viewport().get_camera_3d(), false)
 	light.show()
+	_lamp = light
 	lamp.free()
 
 
@@ -267,11 +318,13 @@ func _hide_interface() -> void:
 	get_tree().call_group("probe_ui", "hide")
 
 
-func _place_camera(viewpoint: int) -> void:
-	var place: Dictionary = HallLayout.viewpoints()[viewpoint]
-	var from: Vector3 = HallLayout.vector(place["position"])
-	from.y = maxf(from.y, WaterSystem.get_height() + HEIGHT_ABOVE_WATER_M)
-	get_viewport().get_camera_3d().look_at_from_position(from, HallLayout.vector(place["target"]))
+func _place_camera(viewpoint: int, elapsed_s: float = 0.0) -> void:
+	var stop: FrameStop = _run.stops[viewpoint]
+	get_viewport().get_camera_3d().global_transform = stop.view_at(
+		elapsed_s, WaterSystem.get_height() + HEIGHT_ABOVE_WATER_M
+	)
+	if _lamp != null:
+		_lamp.visible = stop.lamp or _run.options.lamp
 
 
 func _on_first_frame_drawn() -> void:
@@ -304,9 +357,13 @@ func _begin() -> void:
 
 
 func _find_monitors() -> void:
-	_has_crowd_monitor = Performance.has_custom_monitor(CROWD_MONITOR)
-	_has_enemies_monitor = Performance.has_custom_monitor(ENEMIES_MONITOR)
-	_has_characters_monitor = Performance.has_custom_monitor(CHARACTERS_MONITOR)
+	_crowd_monitors = _present([CROWD_MONITOR])
+	_others_monitors = _present([ENEMIES_MONITOR, CHARACTERS_MONITOR])
+	_read_people()
+
+
+func _present(monitors: Array[StringName]) -> Array[StringName]:
+	return monitors.filter(Performance.has_custom_monitor)
 
 
 ## Tweens run after all scripts and timers. This one is older than most, and what runs
@@ -328,12 +385,13 @@ func _on_physics_frame() -> void:
 
 
 func _on_tick_scripts_done(_progress: float) -> void:
+	var now: int = Time.get_ticks_usec()
+	_tick_scripts_usec += now - _tick_start_usec
+	var used: Vector2i = _read_people()
+	_crowd_in_ticks_usec += used.x
+	_others_in_ticks_usec += used.y
 	_tick_scripts_end_usec = Time.get_ticks_usec()
-	_tick_scripts_usec += _tick_scripts_end_usec - _tick_start_usec
-	if _has_enemies_monitor:
-		_enemies_usec += int(Performance.get_custom_monitor(ENEMIES_MONITOR))
-	if _has_characters_monitor:
-		_characters_usec += int(Performance.get_custom_monitor(CHARACTERS_MONITOR))
+	_recorder_usec += _tick_scripts_end_usec - now
 
 
 func _close_tick(now: int) -> void:
@@ -350,8 +408,10 @@ func _on_process_frame() -> void:
 	_frame_start_usec = now
 	_frame_start_unix_s = Time.get_unix_time_from_system()
 	_ticks = 0
-	_enemies_usec = 0
-	_characters_usec = 0
+	_crowd_in_frame_usec = 0
+	_crowd_in_ticks_usec = 0
+	_others_in_frame_usec = 0
+	_others_in_ticks_usec = 0
 	_tick_scripts_usec = 0
 	_tick_servers_usec = 0
 	_drawn = false
@@ -361,8 +421,18 @@ func _on_process_frame() -> void:
 	_recorder_usec = 0
 	if now >= _phase_end_usec:
 		_next_phase(now)
+	elif _recording:
+		_run_on(now)
 	_scripts_start_usec = Time.get_ticks_usec()
 	_recorder_usec = _scripts_start_usec - now
+
+
+## Moves the camera if this part of the run has a way. While it settles before a leg it stands
+## where that begins.
+func _run_on(now: int) -> void:
+	var phase: Phase = _phases[_phase_index]
+	if phase.kind == Phase.Kind.COUNT and _run.stops[phase.viewpoint].way != null:
+		_place_camera(phase.viewpoint, phase.seconds - (_phase_end_usec - now) / 1e6)
 
 
 func _on_process_tween(_progress: float) -> void:
@@ -370,8 +440,13 @@ func _on_process_tween(_progress: float) -> void:
 
 
 func _on_scripts_done() -> void:
+	var now: int = Time.get_ticks_usec()
+	_process_usec = now - _scripts_start_usec
+	var used: Vector2i = _read_people()
+	_crowd_in_frame_usec = used.x
+	_others_in_frame_usec = used.y
 	_scripts_end_usec = Time.get_ticks_usec()
-	_process_usec = _scripts_end_usec - _scripts_start_usec
+	_recorder_usec += _scripts_end_usec - now
 
 
 func _on_pre_draw() -> void:
@@ -384,7 +459,6 @@ func _on_post_draw() -> void:
 	var now: int = Time.get_ticks_usec()
 	_drawn = true
 	_draw_usec = now - _draw_start_usec
-	_crowd_after_process_usec = _read_crowd()
 	_render_cpu_ms = (
 		RenderingServer.viewport_get_measured_render_time_cpu(_viewport_rid)
 		+ RenderingServer.get_frame_setup_time_cpu()
@@ -396,11 +470,30 @@ func _on_post_draw() -> void:
 	_primitives = RenderingServer.get_rendering_info(
 		RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME
 	)
+	var compiled: int = 0
+	for counter: RenderingServer.RenderingInfo in PIPELINE_COUNTERS:
+		compiled += RenderingServer.get_rendering_info(counter)
+	_pipelines = compiled - _pipelines_before
+	_pipelines_before = compiled
 	_recorder_usec += Time.get_ticks_usec() - now
 
 
-func _read_crowd() -> int:
-	return int(Performance.get_custom_monitor(CROWD_MONITOR)) if _has_crowd_monitor else -1
+## What the crowd, and the enemies with the characters, have used since the last call. They work in
+## the frames and in the ticks, so this is read at the end of both.
+func _read_people() -> Vector2i:
+	var crowd: int = _total_of(_crowd_monitors)
+	var others: int = _total_of(_others_monitors)
+	var used: Vector2i = Vector2i(crowd - _crowd_total_usec, others - _others_total_usec)
+	_crowd_total_usec = crowd
+	_others_total_usec = others
+	return used
+
+
+func _total_of(monitors: Array[StringName]) -> int:
+	var total: int = 0
+	for monitor: StringName in monitors:
+		total += int(Performance.get_custom_monitor(monitor))
+	return total
 
 
 func _store_frame(now: int) -> void:
@@ -416,12 +509,13 @@ func _store_frame(now: int) -> void:
 	_samples.navigation_usec[row] = _navigation_usec
 	_samples.draw_usec[row] = _draw_usec
 	_samples.recorder_usec[row] = _recorder_usec
-	_samples.crowd_after_process_usec[row] = _crowd_after_process_usec
-	_samples.crowd_after_ticks_usec[row] = _read_crowd()
-	_samples.enemies_usec[row] = _enemies_usec
-	_samples.characters_usec[row] = _characters_usec
+	_samples.crowd_in_frame_usec[row] = _crowd_in_frame_usec
+	_samples.crowd_in_ticks_usec[row] = _crowd_in_ticks_usec
+	_samples.others_in_frame_usec[row] = _others_in_frame_usec
+	_samples.others_in_ticks_usec[row] = _others_in_ticks_usec
 	_samples.draw_calls[row] = _draw_calls
 	_samples.primitives[row] = _primitives
+	_samples.pipelines[row] = _pipelines
 	_samples.render_cpu_ms[row] = _render_cpu_ms
 	_samples.gpu_span_ms[row] = _engine_gpu_ms
 	_samples.count = row + 1
@@ -440,16 +534,25 @@ func _next_phase(now: int) -> void:
 	_phase_end_usec = now + roundi(phase.seconds * 1e6)
 	_recording = phase.kind in [Phase.Kind.SETTLE, Phase.Kind.COUNT]
 	_label = phase.viewpoint if phase.kind == Phase.Kind.COUNT else FrameSamples.SETTLING
-	if phase.water != NO_CHANGE:
-		_move_water(phase.water as WaterSystem.State)
+	# _start() has put the water of the warm-up there already.
+	if phase.water != NO_CHANGE and phase.kind != Phase.Kind.WARMUP:
+		if _run.options.by_zone():
+			_run.lamps_held_bright = put_water(phase.water as WaterSystem.State) or _run.lamps_held_bright
+		else:
+			_move_water(phase.water as WaterSystem.State)
+	if _phase_index == 1:
+		_run.pipelines_at_start = _pipelines_before
 	if phase.kind == Phase.Kind.SETTLE:
 		_hide_interface()
 		_place_camera(phase.viewpoint)
+	else:
+		_run_on(now)
 
 
 func _end_phase() -> void:
 	if _phase_index < 0 or _phases[_phase_index].kind != Phase.Kind.COUNT:
 		return
+	_run.water_at[_phases[_phase_index].viewpoint] = _water()
 	_note_video_memory("total", RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 	_note_video_memory("textures", RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
 	_note_video_memory("buffers", RenderingServer.RENDERING_INFO_BUFFER_MEM_USED)
@@ -477,8 +580,11 @@ func _finish() -> void:
 	_stop_recording()
 	if _grew:
 		_run.warnings.append("more frames than expected; some frames include growing the arrays")
+	_run.residents = get_tree().get_node_count_in_group(RESIDENTS_GROUP)
 	_run.ticks_per_second = Engine.physics_ticks_per_second
 	_run.water = _run.options.water if _run.options.water == FrameOptions.WATER_ALL else _water()
+	if _run.options.by_zone():
+		_run.water = FrameReport.WATER_BY_ZONE
 	_run.vsync_on = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	var picture: Image = get_viewport().get_texture().get_image()
 	_run.rendered_size = Vector2i((
@@ -492,6 +598,7 @@ func _finish() -> void:
 	_collect_memory()
 	_collect_gpu_times()
 	_collect_shown_pictures()
+	_collect_gpu_use()
 	_deliver()
 
 
@@ -577,6 +684,21 @@ func _collect_shown_pictures() -> void:
 		var rows: PackedInt32Array = _samples.rows_of(viewpoint)
 		if not rows.is_empty():
 			_run.on_screen_at[viewpoint] = FrameShown.summary(times, starts[rows[0]], starts[rows[-1]])
+
+
+func _collect_gpu_use() -> void:
+	if not FileAccess.file_exists(_run.options.gpu_use_log_path) or _samples.count == 0:
+		return
+	var use: FrameGpuUse = FrameGpuUse.parse(
+		FileAccess.get_file_as_string(_run.options.gpu_use_log_path)
+	)
+	var starts: PackedFloat64Array = _samples.frame_starts()
+	_run.gpu_use_log = use
+	_run.gpu_use = use.between(starts[0], starts[-1], _samples.count)
+	for viewpoint: int in _run.viewpoint_names.size():
+		var rows: PackedInt32Array = _samples.rows_of(viewpoint)
+		if not rows.is_empty():
+			_run.gpu_use_at[viewpoint] = use.between(starts[rows[0]], starts[rows[-1] + 1], rows.size())
 
 
 ## Writes the file under another name first, so that a result is always complete.

@@ -40,7 +40,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if is_node_ready():
-			open()
+			_stop()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -58,7 +58,7 @@ func _physics_process(_delta: float) -> void:
 	if _ticks_until_focus_check <= 0:
 		set_physics_process(false)
 		if not get_window().has_focus():
-			open()
+			_stop()
 
 
 ## Only while the game is about to go on and while the picture comes back.
@@ -76,11 +76,19 @@ func is_open() -> bool:
 	return _screen.visible
 
 
-## Not during the final shot: then there is nothing left to stop or to go back to.
+## Not during the final shots, where the same key held down leaves out the rest.
 func open() -> void:
-	if is_open() or QuestState.is_ended():
+	if not QuestState.is_ended():
+		_stop()
+
+
+## Whoever turns to another window must not miss the words of the final shots, so they wait as well.
+## There is no way back to the checkpoint from there.
+func _stop() -> void:
+	if is_open():
 		return
 	_is_closing = false
+	_restart.visible = not QuestState.is_ended()
 	get_tree().paused = true
 	MousePointer.set_caught(false)
 	_screen.show()

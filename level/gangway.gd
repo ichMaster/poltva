@@ -24,23 +24,18 @@ const CHANNEL_HALF_M: float = 3.0
 ## The part over the channel falls in so many pieces.
 const PIECES: int = 6
 const WIDTH_M: float = 0.9
-const BOARD_M: float = 0.24
-const BOARD_GAP_M: float = 0.015
 ## Planks and beams together.
 const DECK_M: float = 0.2
 const RAIL_M: float = 0.06
-## The middles of the bars of the rails above the planks, and the most between two posts.
-const RAIL_HEIGHTS: Array[float] = [0.54, 1.04]
-const POST_SPACING_M: float = 1.1
-## The cable runs outside the rail on the side of the dam and ends with a handle at the loft.
-const CABLE_M: float = 0.04
+## The middles of the rope and of the pole of the rails, above the planks.
+const LOW_RAIL_Y: float = 0.54
+const TOP_RAIL_Y: float = 1.04
+## The cable runs outside the rail on the side of the dam and ends with a handle at the loft. This
+## and the numbers above are also read by tools/blender/sluice/gangway.py.
 const CABLE_Y: float = 0.86
 const CABLE_Z: float = -0.54
 const CABLE_END_X: float = -7.6
-## Braces hold the way from the back of the two piers of the gates.
-const PIERS_X: Array[float] = [-1.1, 1.1]
-const PIER_BACK_Z: float = 1.35
-const BRACE_FOOT_Y: float = -0.95
+const PARTS: PackedScene = preload("res://models/sluice_works_gangway.glb")
 
 ## The moments of the sound gangway_break: the cable snaps, and between the other two the pieces
 ## hit the water one after another, from the middle of the channel to its sides. Each piece begins
@@ -71,6 +66,9 @@ var _since_break_s: float = 0.0
 var _cable: MeshInstance3D
 ## The end of the cable that hangs from the part that stays.
 var _torn_end: MeshInstance3D
+## Broken wood and rope at the same end. The piece at the loft hides the place until it falls.
+var _torn_deck: MeshInstance3D
+var _at_loft: Piece
 
 @onready var _sound: AudioStreamPlayer3D = $Sound
 
@@ -101,12 +99,15 @@ func _ready() -> void:
 		# The end toward the middle of the channel dips first.
 		piece.tilts = Vector2(0.5 if index % 2 == 0 else -0.4, signf(middle_x) * 1.3)
 		_pieces.append(piece)
-	_cable = _add_mesh(self, {
-		Block.Kind.SOFT: [_box(Vector3(2.0 * CHANNEL_HALF_M, CABLE_M, CABLE_M), Vector3(0.0, CABLE_Y, CABLE_Z))],
-	})
-	_torn_end = _add_mesh(self, {
-		Block.Kind.SOFT: [_box(Vector3(CABLE_M, 1.3, CABLE_M), Vector3(-CHANNEL_HALF_M + 0.02, CABLE_Y - 0.6, CABLE_Z - 0.03))],
-	})
+	var cables: Dictionary[String, MeshInstance3D] = SluiceParts.take(PARTS, ["Cable", "TornEnd", "TornDeck"], false)
+	_cable = cables["Cable"]
+	_torn_end = cables["TornEnd"]
+	add_child(_cable)
+	_torn_deck = cables["TornDeck"]
+	add_child(_torn_end)
+	_torn_end.add_child(_torn_deck)
+	_torn_deck.hide()
+	_at_loft = _pieces[0]
 	QuestState.choice_made.connect(_on_choice_made)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	_settle()
@@ -132,6 +133,7 @@ func _physics_process(delta: float) -> void:
 		if _since_break_s >= piece.falls_at_s and _let_fall(piece, delta):
 			piece.body.queue_free()
 			_pieces.erase(piece)
+	_torn_deck.visible = _at_loft.speed_m_s > 0.0
 	set_physics_process(not _pieces.is_empty() or _cable.visible)
 
 
@@ -169,6 +171,7 @@ func _settle() -> void:
 	if not _is_broken:
 		return
 	_sound.stop()
+	_torn_deck.show()
 	for piece: Piece in _pieces:
 		piece.body.collision_layer = 0
 		piece.body.hide()
@@ -203,9 +206,10 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 # The parts
 
 
-## The way between two places along x, with everything that belongs to it. It has a rail on both
-## sides: nobody gets out of the water behind the gates while the planks cover the rungs, and
-## whoever runs from the loft to the platform must not fall to the far bank, which the surge covers.
+## The way between two places along x. It has a rail on both sides: nobody gets out of the water
+## behind the gates while the planks cover the rungs, and whoever runs from the loft to the platform
+## must not fall to the far bank, which the surge covers. Planks and bars are solid, and what is seen
+## comes from the model.
 func _add_part(from_x: float, to_x: float, over_channel: bool) -> StaticBody3D:
 	var length: float = to_x - from_x
 	var body: StaticBody3D = StaticBody3D.new()
@@ -216,83 +220,19 @@ func _add_part(from_x: float, to_x: float, over_channel: bool) -> StaticBody3D:
 	body.add_to_group(NOT_IN_NAVIGATION)
 	body.add_to_group(Block.SURFACES[Block.Kind.WOOD])
 	add_child(body)
-
-	var wood: Array[Transform3D] = []
-	var metal: Array[Transform3D] = []
-	_add_solid(body, _box(Vector3(length, DECK_M, WIDTH_M), Vector3.DOWN * DECK_M * 0.5))
-	var boards: int = roundi(length / (BOARD_M + BOARD_GAP_M))
-	for index: int in boards:
-		var x: float = (index + 0.5) * length / boards - length * 0.5
-		wood.append(_box(Vector3(length / boards - BOARD_GAP_M, 0.06, WIDTH_M), Vector3(x, -0.03, 0.0)))
+	_add_solid(body, Vector3(length, DECK_M, WIDTH_M), Vector3.DOWN * DECK_M * 0.5)
 	for side: float in [-1.0, 1.0]:
-		wood.append(_box(Vector3(length, DECK_M - 0.06, 0.1), Vector3(0.0, -(DECK_M + 0.06) * 0.5, side * 0.36)))
-		metal.append_array(_add_rail(body, length, side * (WIDTH_M + RAIL_M) * 0.5))
-	for pier_x: float in PIERS_X:
-		if over_channel and pier_x > from_x and pier_x < to_x:
-			wood.append_array(_brace(pier_x - body.position.x))
-	var kinds: Dictionary[Block.Kind, Array] = {Block.Kind.WOOD: wood, Block.Kind.METAL: metal}
-	if not over_channel:
-		var end_x: float = CABLE_END_X - body.position.x
-		var cable_m: float = to_x - CABLE_END_X
-		kinds[Block.Kind.SOFT] = [
-			_box(Vector3(cable_m, CABLE_M, CABLE_M), Vector3(end_x + cable_m * 0.5, CABLE_Y, CABLE_Z))]
-		wood.append(_box(Vector3(0.1, 0.1, 0.4), Vector3(end_x, CABLE_Y, CABLE_Z)))
-	_add_mesh(body, kinds)
+		for height: float in [LOW_RAIL_Y, TOP_RAIL_Y]:
+			_add_solid(body, Vector3(length, RAIL_M, RAIL_M), Vector3(0.0, height, side * (WIDTH_M + RAIL_M) * 0.5))
+	var title: String = body.name
+	body.add_child(SluiceParts.take(PARTS, [title], over_channel)[title])
 	return body
 
 
-## The bars are solid, the posts between them need not be.
-func _add_rail(body: StaticBody3D, length: float, z: float) -> Array[Transform3D]:
-	var result: Array[Transform3D] = []
-	for height: float in RAIL_HEIGHTS:
-		var bar: Transform3D = _box(Vector3(length, RAIL_M, RAIL_M), Vector3(0.0, height, z))
-		_add_solid(body, bar)
-		result.append(bar)
-	var top: float = RAIL_HEIGHTS[-1]
-	var posts: int = ceili(length / POST_SPACING_M)
-	for index: int in posts:
-		var x: float = (index + 0.5) * length / posts - length * 0.5
-		result.append(_box(Vector3(RAIL_M, top + DECK_M, RAIL_M), Vector3(x, (top - DECK_M) * 0.5, z)))
-	return result
-
-
-## An arm from the back of a pier below the planks, and a strut from farther down that carries it.
-func _brace(x: float) -> Array[Transform3D]:
-	var end_z: float = -WIDTH_M * 0.5
-	var arm: Transform3D = _box(
-		Vector3(0.12, 0.1, PIER_BACK_Z - end_z), Vector3(x, -DECK_M - 0.05, (PIER_BACK_Z + end_z) * 0.5)
-	)
-	var foot: Vector3 = Vector3(x, BRACE_FOOT_Y, PIER_BACK_Z)
-	var head: Vector3 = Vector3(x, -DECK_M - 0.1, end_z + 0.25)
-	var strut: Transform3D = Transform3D(Basis.looking_at(head - foot), (foot + head) * 0.5)
-	return [arm, strut.scaled_local(Vector3(0.1, 0.1, foot.distance_to(head)))]
-
-
-## A box as the transform that makes it out of a box of one metre.
-static func _box(size: Vector3, middle: Vector3) -> Transform3D:
-	return Transform3D(Basis.from_scale(size), middle)
-
-
-static func _add_solid(body: StaticBody3D, box: Transform3D) -> void:
+static func _add_solid(body: StaticBody3D, size: Vector3, middle: Vector3) -> void:
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var solid: BoxShape3D = BoxShape3D.new()
-	solid.size = box.basis.get_scale()
+	solid.size = size
 	shape.shape = solid
-	shape.position = box.origin
+	shape.position = middle
 	body.add_child(shape)
-
-
-## All boxes as one mesh, with one surface for each kind.
-static func _add_mesh(parent: Node3D, boxes: Dictionary[Block.Kind, Array]) -> MeshInstance3D:
-	var mesh: ArrayMesh = ArrayMesh.new()
-	for kind: Block.Kind in boxes:
-		var tool: SurfaceTool = SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for box: Transform3D in boxes[kind]:
-			tool.append_from(BoxMesh.new(), 0, box)
-		tool.set_material(Block.material_of(kind))
-		tool.commit(mesh)
-	var view: MeshInstance3D = MeshInstance3D.new()
-	view.mesh = mesh
-	parent.add_child(view)
-	return view

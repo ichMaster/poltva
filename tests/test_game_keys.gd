@@ -48,6 +48,8 @@ func test_esc_stops_the_whole_game() -> void:
 ## error if a pause ends in the middle of its tick, and GUT counts that as a failure.
 func test_the_pause_does_no_harm_to_what_moves_with_the_water() -> void:
 	var pause: PauseMenu = game.get_node("PauseMenu")
+	# Otherwise the water has arrived before the last pause, if the computer is busy.
+	pictures_often()
 	press(KEY_F1)
 	release(KEY_F1)
 	await ticks(60)

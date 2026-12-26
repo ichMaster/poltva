@@ -7,7 +7,7 @@ import random
 import common
 
 from . import cloth, furniture as fu
-from .geo import Frame, beam, box, disc, grid, lathe, lerp, mix, rope, shade, spread, tint, tube
+from .geo import Batch, Frame, beam, box, disc, grid, lathe, lerp, mix, rope, shade, spread, tint, tube
 from .homes import chunk_of
 
 HALL = common.LAYOUT["hall"]
@@ -89,11 +89,15 @@ def _stall(kit, f, rng, length, goods):
 def _goods(kit, f, rng, length, depth, goods):
     half = length / 2
     if goods == "food":
-        x = -half + 0.3
+        x, scratch = -half + 0.3, fu.Kit(Batch(), "Unused")
         for colours, size in ((((0.86, 0.74, 0.62), (0.76, 0.52, 0.58)), 0.085), (((0.78, 0.58, 0.36),), 0.10), (((0.60, 0.50, 0.36),), 0.07),
                               (((0.82, 0.78, 0.66), (0.72, 0.70, 0.52)), 0.08)):
             fu.basket(kit, f.moved(x, 0, 0.12), rng, 0.22, 0.13)
-            fu.lumps(kit, "paint", f.moved(x, 0.05, 0.12), rng, 0.17, 13, size, colours)
+            # The third basket holds rolled rags. What lay there before still takes its random numbers,
+            # so that everything after it stays where its solid form is.
+            fu.lumps(scratch if size == 0.07 else kit, "paint", f.moved(x, 0.05, 0.12), rng, 0.17, 13, size, colours, sides=8)
+            if size == 0.07:
+                _oiled_rags(kit, f, x, half)
             x += (length - 0.6) / 3
         fu.jars(kit, f.moved(0, 0, -0.25), rng, length - 0.5, 9, 0.02)
         _scales(kit, f.moved(half - 0.55, 0, -0.18), rng)
@@ -140,6 +144,42 @@ def _goods(kit, f, rng, length, depth, goods):
             p = f(-half + 0.5 + i * 0.42, 1.12, 0.41)
             tube(kit("iron"), [(p[0], p[1] + 0.02, p[2]), (p[0], p[1] - 0.08, p[2])], 0.004, 4, fu.iron(rng))
             fu.pot(kit, Frame((p[0], p[1] - 0.28, p[2]), f.yaw), rng, 0.085)
+
+
+def _oiled_rags(kit, f, x, half):
+    """What the rag seller lives on: rags soaked in oil, rolled in a basket, folded on the counter
+    and hung up to drip, with the oil in a can beside them. They keep a gun dry."""
+    rng, part = random.Random(901), kit("sailcloth")
+    amber = [(0.27, 0.20, 0.12), (0.22, 0.16, 0.10), (0.33, 0.26, 0.17), (0.20, 0.18, 0.14)]
+    for k in range(9):
+        a, d = 2.4 * k, 0.15 * math.sqrt((k + 0.4) / 9)
+        g = f.moved(x + d * math.cos(a), 0.075 + 0.045 * (1 - d / 0.15), 0.12 + d * math.sin(a), rng.uniform(0, 6))
+        c = tint(rng, rng.choice(amber), 0.12)
+        tube(part, [g(-0.055, 0, 0), g(0.0, 0.006, 0), g(0.055, 0, 0)], [0.021, 0.025, 0.021], 7, [shade(c, 0.6 + 0.4 * (j % 2)) for j in range(21)])
+        tube(kit("rope"), [g(-0.004, 0.006, 0), g(0.004, 0.006, 0)], 0.0265, 7, fu.cord(rng), caps=False)
+    # Folded ones and the can stand at the edge of the counter, between the baskets.
+    for k in range(6):
+        g = f.moved(x - 0.283 + rng.uniform(-0.006, 0.006), 0.019 * k, 0.305, rng.uniform(-0.08, 0.08))
+        cloth.cushion(part, g, 0.150, 0.027, 0.165, tint(rng, rng.choice(amber), 0.16))
+    can, metal = f.moved(x + 0.283, 0, 0.305, 0.9), kit("lamp_metal")
+    tin = (0.62, 0.56, 0.44)
+    lathe(metal, can, [(0.050, 0.0), (0.052, 0.006), (0.052, 0.110), (0.048, 0.118), (0.014, 0.150), (0.012, 0.172), (0.0, 0.172)], 12, lambda i, j: shade(tin, 0.6 if i == 3 else 1.0))
+    tube(metal, [can(0.036, 0.122, 0), can(0.090, 0.165, 0), can(0.125, 0.205, 0)], [0.009, 0.006, 0.004], 6, shade(tin, 1.1))
+    tube(metal, [can(-0.050, 0.095, 0), can(-0.088, 0.085, 0), can(-0.086, 0.035, 0), can(-0.051, 0.025, 0)], 0.005, 5, shade(tin, 0.9), caps=False)
+    at = fu.hanging_line(kit, f(0.06, 1.04, 0.37), f(half - 0.05, 1.04, 0.37), rng, 0.03)
+    for k in range(5):
+        t, wide, long, ph = (k + 0.7) / 5.4, rng.uniform(0.062, 0.080), rng.uniform(0.17, 0.25), rng.uniform(0, 6)
+        c, middle = tint(rng, rng.choice(amber), 0.12), at(t)
+        # x along the line, from the lower edge behind it, over it, to the lower edge in front.
+        g = Frame(middle, f.yaw)
+
+        def rag(u, v, g=g, wide=wide, long=long, ph=ph, c=c):
+            s, back = abs(v), v < 0
+            w = (u - 0.5) * 2 * wide * (1 - 0.22 * s)
+            y = 0.008 - (0.6 if back else 1.0) * long * s - (0.018 * math.sin(3 * u + ph) * s if s == 1 else 0.0)
+            z = (-1 if back else 1) * 0.009 + 0.010 * s * math.sin(6.5 * u + ph)
+            return g(w, y, z if s else 0.0), shade(c, 0.72 + 0.28 * math.sin(6.5 * u + ph) - 0.12 * s)
+        grid(part, rag, spread(0, 1, 5), [-1.0, -0.35, 0.0, 0.25, 0.6, 1.0])
 
 
 def coil(kit, f, rng, r=0.15, turns=4):
@@ -217,13 +257,15 @@ def _cress(kit, f, rng, length):
                 box(timber, tray, (0, 0.05, z * (sz / 2 - 0.01)), (sx, 0.10, 0.02), tint(rng, c, 0.08))
             for x in (-1, 1):
                 box(timber, tray, (x * (sx / 2 - 0.01), 0.05, 0), (0.02, 0.10, sz - 0.042), tint(rng, c, 0.08))
-            _greens(kit("cress"), tray.moved(0, 0.075, 0), rng, sx - 0.05, sz - 0.05)
+            _greens(kit("cress"), tray.moved(0, 0.075, 0), rng, sx - 0.05, sz - 0.05, y == levels[1])
     fu.bucket(kit, f.moved(-half - 0.28, 0, 0.05), rng)
     fu.bucket(kit, f.moved(half + 0.3, 0, -0.1, 1.0), rng, 0.14, 0.25, "wood")
 
 
-def _greens(part, f, rng, sx, sz):
-    """A bed of cress: an uneven mat with sprigs standing out of it and over the edge."""
+def _greens(part, f, rng, sx, sz, round_leaves):
+    """A bed of cress: an uneven mat with sprigs standing out of it and over the edge. On the shelf
+    that people look down on the leaves are round and folded along the middle. The lowest shelf is far
+    from the eyes and the highest is seen from its edge, so there they have four corners."""
     ph = [rng.uniform(0, 6) for _ in range(4)]
 
     def mat(u, v):
@@ -238,11 +280,19 @@ def _greens(part, f, rng, sx, sz):
         y = 0.055 + rng.uniform(0.0, 0.05)
         c, s = math.cos(a), math.sin(a)
         base = len(vertices)
-        for u, w in ((-1, 0), (0, -0.8), (1.1, 0), (0, 0.8)):
+        # The stem, one side, the tip, the other side.
+        tones = [tint(rng, (0.88, 1.0, 0.70), 0.15) for _ in range(4)]
+        if round_leaves:
+            outline = [(-1, 0, 0), (-0.35, -0.72, 1), (0.62, -0.66, 1), (1.05, 0, 2), (0.62, 0.66, 3), (-0.35, 0.72, 3)]
+            corners = [(0, 3, 2, 1), (0, 5, 4, 3)]
+        else:
+            outline, corners = [(-1, 0, 0), (0, -0.8, 1), (1.1, 0, 2), (0, 0.8, 3)], [(0, 3, 2, 1)]
+        for u, w, k in outline:
             px, pz = u * size, w * size
-            vertices.append(f(x + px * c - pz * s, y + px * lean * 0.6, z + px * s + pz * c))
-            colours.append(tint(rng, (0.88, 1.0, 0.70), 0.15))
-        faces.append((base, base + 3, base + 2, base + 1))
+            fold = 0.30 * abs(pz) if round_leaves else 0.0
+            vertices.append(f(x + px * c - pz * s, y + px * lean * 0.6 + fold, z + px * s + pz * c))
+            colours.append(shade(tones[k], 0.72 if round_leaves and w == 0 else 1.0))
+        faces += [tuple(base + k for k in corner) for corner in corners]
     part.add(vertices, faces, colours)
 
 
@@ -254,11 +304,7 @@ def _stove(batch, rng):
     iron, c = kit("iron"), (0.52, 0.48, 0.45)
     for a in (0.8, 2.36, 3.93, 5.5):
         beam(iron, f(0.26 * math.cos(a), 0.13, 0.26 * math.sin(a)), f(0.22 * math.cos(a), 0.36, 0.22 * math.sin(a)), 0.045, 0.045, c)
-    lathe(iron, f, [(0.0, 0.33), (0.30, 0.33), (0.33, 0.36), (0.33, 0.62), (0.345, 0.63), (0.345, 0.66), (0.33, 0.67), (0.33, 1.08),
-                    (0.36, 1.09), (0.36, 1.13), (0.13, 1.17), (0.12, 1.20)], 18, lambda i, j: shade(c, 1.15 if i in (4, 5, 8, 9) else 1.0), False)
-    # The fire door faces the people sitting by the wall side.
-    box(iron, f, (0, 0.74, 0.325), (0.27, 0.22, 0.05), shade(c, 1.2), 0.012)
-    box(iron, f, (0.10, 0.74, 0.36), (0.02, 0.10, 0.03), (0.7, 0.62, 0.5))
+    _stove_drum(kit, f, c)
     box(kit("darkness"), f, (0, 0.475, 0.322), (0.22, 0.07, 0.03))
     for k in range(5):
         box(iron, f, (-0.08 + 0.04 * k, 0.475, 0.342), (0.012, 0.075, 0.012), c)
@@ -279,6 +325,60 @@ def _stove(batch, rng):
             y, w = 0.055 + row * 0.092, -0.95 + 0.105 * k + 0.05 * row
             p = f.moved(w - 0.1, y, -1.75 + rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05))
             tube(kit("wood"), [p(0, 0, -0.25), p(0, 0, 0.25)], 0.05 * rng.uniform(0.85, 1.1), 6, tint(rng, (0.80, 0.70, 0.56), 0.18), smooth=False)
+
+
+def _stove_drum(kit, f, c):
+    """The drum with its open fire door, which faces the people sitting by the wall side. The fire
+    itself is in small_things.py: the opening is as wide as two of the twenty sides."""
+    iron, sides = kit("iron"), 20
+    r, low, high = 0.33, 0.60, 0.86
+    lathe(iron, f, [(0.0, 0.33), (0.30, 0.33), (r, 0.36), (r, low)], sides, lambda i, j: shade(c, 0.85 if i < 2 else 1.0), False)
+    lathe(iron, f, [(r, high), (r, 1.08), (0.36, 1.09), (0.36, 1.13), (0.13, 1.17), (0.12, 1.20)], sides, lambda i, j: shade(c, 1.15 if i in (2, 3) else 1.0), False)
+    # Around the opening the sheet is burnt: darker toward its upper edge.
+    grid(iron, lambda u, v: (f(r * math.cos(u), v, r * math.sin(u)), shade(c, 1.0 if v == low else 0.8)),
+         [math.tau * k / sides for k in range(6, 25)], [low, high], False)
+    for y in (0.572, 0.888):
+        lathe(iron, f, [(r, y - 0.014), (0.343, y - 0.009), (0.343, y + 0.009), (r, y + 0.014)], sides, shade(c, 1.2), False)
+    # The firebox is seen from inside, black with soot.
+    x, back, front, soot = 0.156, -0.07, 0.30, (0.13, 0.12, 0.115)
+    y0, y1 = low - 0.026, high + 0.036
+    inside = [f(a, y, b) for y in (y0, y1) for a, b in ((-x, front), (x, front), (x, back), (-x, back))]
+    iron.add(inside, [(0, 1, 2, 3), (7, 6, 5, 4), (3, 2, 6, 7), (0, 3, 7, 4), (2, 1, 5, 6)], soot)
+    # The frame of the opening, and the door on its hinges, thrown wide open.
+    for side in (-1, 1):
+        box(iron, f, (side * 0.113, (low + high) / 2, 0.318), (0.030, high - low + 0.05, 0.036), shade(c, 1.25), 0.005)
+    for y in (low - 0.010, high + 0.010):
+        box(iron, f, (0, y, 0.322), (0.250, 0.030, 0.040), shade(c, 1.25), 0.005)
+    g = f.moved(-0.132, 0, 0.345, -math.radians(140))
+    middle = (low + high) / 2
+    box(iron, g, (0.118, middle, 0), (0.212, 0.270, 0.010), shade(c, 0.8), 0.003)
+    # Its inner side is toward us: a raised rim and the plate that keeps the heat off.
+    for y in (middle - 0.128, middle + 0.128):
+        box(iron, g, (0.118, y, -0.009), (0.212, 0.014, 0.012), shade(c, 1.15), 0.003)
+    for a in (0.019, 0.217):
+        box(iron, g, (a, middle, -0.009), (0.014, 0.242, 0.012), shade(c, 1.15), 0.003)
+    box(iron, g, (0.118, middle, -0.010), (0.142, 0.186, 0.005), (0.30, 0.26, 0.24), 0.002)
+    for a, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        tube(iron, [g(0.118 + a * 0.058, middle + y * 0.080, -0.011), g(0.118 + a * 0.058, middle + y * 0.080, -0.017)], [0.007, 0.004], 6, shade(c, 1.3), smooth=False)
+    for y in (middle - 0.080, middle + 0.080):
+        tube(iron, [f(-0.132, y - 0.022, 0.345), f(-0.132, y + 0.022, 0.345)], 0.010, 7, shade(c, 1.35))
+    # The latch: a hook on the door, and the catch it falls into.
+    tube(iron, [g(0.196, middle, 0.004), g(0.196, middle, 0.030), g(0.200, middle - 0.055, 0.038)], [0.006, 0.006, 0.008], 6, (0.70, 0.62, 0.50))
+    box(iron, f, (0.128, middle, 0.342), (0.014, 0.040, 0.018), (0.70, 0.62, 0.50), 0.003)
+    # A rail to dry things on, with a cloth over it.
+    for a in (-0.20, 0.20):
+        tube(iron, [f(a, 0.985, 0.26), f(a, 0.990, 0.405)], 0.006, 5, shade(c, 1.1))
+    tube(iron, [f(-0.225, 0.992, 0.402), f(0.225, 0.992, 0.402)], 0.0065, 6, (0.66, 0.60, 0.52))
+
+    def drying(u, v):
+        # From the lower edge at the back, over the rail, to the lower edge in front.
+        t = (v - 0.42) / (0.42 if v < 0.42 else 0.58)
+        way, down = (-1, 0.080) if t < 0 else (1, 0.105)
+        t = abs(t)
+        fold = 0.008 * math.sin(2.6 * math.tau * u) * t
+        return f(lerp(0.035, 0.175, u) + 0.008 * t * math.sin(5 * u), 1.001 - down * t ** 1.15, 0.402 + way * (0.0085 + 0.004 * t) + fold), \
+            shade((0.66, 0.52, 0.40), 0.78 + 0.22 * math.sin(2.6 * math.tau * u + 1.0) - 0.16 * t)
+    grid(kit("sailcloth"), drying, spread(0, 1, 8), [0.0, 0.2, 0.36, 0.42, 0.48, 0.65, 0.82, 1.0])
 
 
 def _lamp_table(kit, f, rng):
@@ -338,9 +438,19 @@ def _soap(batch, rng):
           lambda i, j: c if i < 7 else shade(c, 0.6))
     ph = rng.uniform(0, 6)
 
-    def foam(i, j):
-        return shade((0.86, 0.80, 0.62), 0.88 + 0.12 * math.sin(2.3 * j + ph + i))
-    lathe(kit("paint"), f, [(0.462, 0.852), (0.3, 0.868), (0.12, 0.855), (0.0, 0.862)], 20, foam)
+    # Thick soap that boils: lumps of foam at the rim, darker lye where it wells up.
+    own = random.Random(733)
+
+    def boil(u, v):
+        r, a = 0.462 * v, math.tau * u
+        x, z = r * math.cos(a), r * math.sin(a)
+        swell = math.sin(13 * x + ph) * math.sin(11 * z + 1.7) + 0.6 * math.sin(23 * x - 17 * z + ph)
+        crust = min(1.0, max(0.0, 0.35 + 0.45 * swell + 0.5 * v * v))
+        return f(x, 0.852 + 0.010 * swell * (1 - v ** 6), z), mix((0.44, 0.34, 0.20), (0.92, 0.86, 0.70), crust)
+    grid(kit("paint"), boil, spread(0, 1, 18), [1.0, 0.86, 0.66, 0.44, 0.22, 0.0])
+    for k in range(14):
+        a, d, s = 2.4 * k + ph + own.uniform(-0.5, 0.5), 0.43 * math.sqrt((k + 1.5) / 15.5), own.uniform(0.010, 0.036)
+        lathe(kit("paint"), f.moved(d * math.cos(a), 0.853, d * math.sin(a), k), [(s, 0.0), (0.72 * s, 0.55 * s), (0.0, 0.80 * s)], 7, tint(own, (0.80, 0.72, 0.54), 0.08))
     for x in (-1, 1):
         tube(pot, [f(x * 0.52, 0.80, -0.07), f(x * 0.60, 0.80, -0.06), f(x * 0.60, 0.80, 0.06), f(x * 0.52, 0.80, 0.07)], 0.014, 5, c, False)
     tube(kit("wood"), [f(0.12, 0.62, 0.05), f(-0.42, 1.55, -0.30)], 0.021, 6, fu.wood(rng))
@@ -363,7 +473,8 @@ def _soap(batch, rng):
             for k in range(4):
                 if rng.random() < 0.88:
                     s = g.moved(-length / 2 + 0.13 + i * 0.158, y + 0.009, -depth / 2 + 0.08 + k * 0.133, rng.uniform(-0.12, 0.12))
-                    box(kit("paint"), s, (0, 0.027, 0), (0.115, 0.054, 0.07), tint(rng, batch_colour, 0.08), 0.007 if y > 1.3 else 0.0)
+                    chamfer, hide = (0.007, ()) if y > 1.3 else (0.0, ("-y",))
+                    box(kit("paint"), s, (0, 0.027, 0), (0.115, 0.054, 0.07), tint(rng, batch_colour, 0.08), chamfer, hide=hide)
     fu.crate(kit, g.moved(-1.35, 0, 0.0, 0.1), rng, 0.55, 0.34, 0.4)
     # Cloth for straining, over a rail.
     a, b = g(-length / 2, 1.53, depth / 2), g(length / 2, 1.53, depth / 2)

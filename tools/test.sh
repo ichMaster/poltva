@@ -10,6 +10,18 @@ cd "$(dirname "$0")/.."
 LOGS=$(mktemp -d)
 trap 'rm -rf "$LOGS"' EXIT
 LIMIT_S=${LIMIT_S:-900}
+JOBS=
+
+# The shell starts what runs side by side with Ctrl-C switched off, so all of it is ended here.
+stop() {
+	trap - INT TERM HUP
+	for JOB in $JOBS; do
+		pkill -TERM -P "$JOB"
+		kill "$JOB"
+	done 2>/dev/null
+	exit 130
+}
+trap stop INT TERM HUP
 
 run_file() { # name of the file without test_ and .gd, and part of a test name
 	# The alarm stays set when Perl becomes Godot. macOS has no command "timeout".
@@ -44,6 +56,7 @@ else
 	for FILE in tests/test_*.gd; do
 		NAME=${FILE#tests/test_}
 		run_file "${NAME%.gd}" &
+		JOBS="$JOBS $!"
 	done
 	wait
 	if [ "$(ls tests/test_*.gd | wc -l)" -ne "$(ls "$LOGS"/*.result | wc -l)" ]; then

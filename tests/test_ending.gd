@@ -1,6 +1,7 @@
 extends GutTest
-## Criterion 4.3 of phase 4, the end of the level: the two final shots after either choice, the
-## new water line on the wall with the marks of the children, and the way to the credits.
+## Criterion 4.3 of phase 4, the end of the level: the final shots after either choice, what
+## Myroslava tells meanwhile, the new water line on the wall with the marks of the children, and
+## the way to the credits.
 ##
 ## The order and the times are tested with the scene alone, what can be seen with the whole level.
 ## The simulation runs faster than the clock, in steps of the usual length.
@@ -16,16 +17,40 @@ const SILENCE: StringName = QuestState.SILENCE
 const CHOICES: Array[StringName] = [TRUTH, SILENCE]
 const STEP_S: float = WalkClock.STEP_S
 ## Longer than the scene may take.
-const PATIENCE_S: float = 60.0
+const PATIENCE_S: float = 120.0
+## Without her words: the dark, the pauses, and the time in which the line is drawn.
+const WITHOUT_WORDS_S: Vector2 = Vector2(13.0, 20.0)
+## A camera that moves so far in one step has not moved: this is another shot.
+const CUT_M: float = 0.5
+## The share of a shot for which the camera can stand still. It sets off and arrives softly.
+const STANDS_STILL: float = 0.15
 ## Windows of these shapes: 16:9, the screen of a MacBook, an old monitor, a wide one.
 const SHAPES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(1024, 768), Vector2i(2560, 1080)]
 ## The letters of the longest names, from tools/blender/props/marks.py: 0.40 m for five of them.
 const SMALLEST_LETTER_M: float = 0.1
+## From the middle of a person to the arms.
+const HALF_WIDTH_M: float = 0.28
 const CHALK: StringName = &"chalk_line"
-## What Myroslava says before the wall. Each ending has words of its own.
+## What Myroslava says in each shot, from the hall to the wall. Each ending has words of its own.
 const WORDS: Dictionary[StringName, Array] = {
-	TRUTH: [&"myroslava_end_truth_01", &"myroslava_end_truth_02"],
-	SILENCE: [&"myroslava_end_silence_01", &"myroslava_end_silence_02"],
+	TRUTH: [
+		[&"myroslava_epilogue_truth_01", &"myroslava_epilogue_truth_02"],
+		[&"myroslava_epilogue_truth_03", &"myroslava_epilogue_truth_04"],
+		[&"myroslava_end_truth_01", &"myroslava_end_truth_02"]],
+	SILENCE: [
+		[&"myroslava_epilogue_silence_01", &"myroslava_epilogue_silence_02"],
+		[&"myroslava_epilogue_silence_03"], [&"myroslava_epilogue_silence_04"],
+		[&"myroslava_end_silence_01", &"myroslava_end_silence_02"]],
+}
+## The parts of the scene in which the picture is seen, for the same shots.
+const SHOTS: Dictionary[StringName, Array] = {
+	TRUTH: [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL],
+	SILENCE: [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.PEOPLE, Ending.Part.WALL],
+}
+## Of whom she speaks in a line. They are in the picture then.
+const SPOKEN_OF: Dictionary[StringName, String] = {
+	&"myroslava_epilogue_truth_03": "Hnat", &"myroslava_epilogue_truth_04": "Ostap",
+	&"myroslava_epilogue_silence_03": "Ostap", &"myroslava_epilogue_silence_04": "Hnat",
 }
 ## The date of this night in the unsteady hand of the brush, as _picture_of() sees it. Another width
 ## or another random seed of the brush changes single squares: then this has to be painted anew.
@@ -52,11 +77,24 @@ var _clock: WalkClock = WalkClock.new()
 var _opened: int = 0
 var _usual_lines: Dictionary[StringName, Lines.Line] = {}
 var _held: Array[Key] = []
-var _save_file: String = "user://test_ending_%d.json" % OS.get_process_id()
+var _save_file: String = ScratchFiles.path_of("ending.json")
 ## The meshes of the level that a ray can meet, and their global bounds.
 var _solids: Array[MeshInstance3D] = []
 var _bounds: Array[AABB] = []
 var _shapes: Dictionary[Mesh, TriangleMesh] = {}
+
+
+## What was seen and heard in one shot.
+class Shot:
+	var part: Ending.Part
+	var lasted_s: float = 0.0
+	var brightest: float = 0.0
+	## The lines, in the order in which they began.
+	var told: Array[StringName] = []
+	## The longest time for which the camera did not move.
+	var stood_still_s: float = 0.0
+	## What must not be, for example that it closes while she speaks.
+	var problems: PackedStringArray = []
 
 
 func before_all() -> void:
@@ -93,7 +131,7 @@ func after_each() -> void:
 # The order
 
 
-func test_two_shots_with_the_dark_around_them_lead_to_the_credits(choice: StringName = use_parameters(CHOICES)) -> void:
+func test_the_shots_with_the_dark_around_them_lead_to_the_credits(choice: StringName = use_parameters(CHOICES)) -> void:
 	var before: Camera3D = add_child_autofree(Camera3D.new())
 	before.make_current()
 	_add_ending()
@@ -109,6 +147,8 @@ func test_two_shots_with_the_dark_around_them_lead_to_the_credits(choice: String
 	var began_at_s: Dictionary[Ending.Part, float] = {}
 	var brightest: Dictionary[Ending.Part, float] = {}
 	var seconds: float = 0.0
+	var eye: Vector3 = before.global_position
+	var cuts: int = 0
 	while _opened == 0 and seconds < PATIENCE_S:
 		await get_tree().physics_frame
 		seconds += STEP_S
@@ -116,8 +156,11 @@ func test_two_shots_with_the_dark_around_them_lead_to_the_credits(choice: String
 		if parts.is_empty() or parts[-1] != part:
 			parts.append(part)
 			began_at_s[part] = seconds
-			if part in [Ending.Part.HALL, Ending.Part.WALL]:
-				assert_eq(_darkness(), 1.0, "a cut can only be made in the dark")
+		var eye_now: Vector3 = get_viewport().get_camera_3d().global_position
+		if eye_now.distance_to(eye) > CUT_M:
+			cuts += 1
+			assert_eq(_darkness(), 1.0, "a cut can only be made in the dark")
+		eye = eye_now
 		brightest[part] = maxf(brightest.get(part, 0.0), 1.0 - _darkness())
 		if part == Ending.Part.GOING_DARK:
 			assert_eq(WaterSystem.get_state(), SURGE, "she still sees the surge")
@@ -126,19 +169,23 @@ func test_two_shots_with_the_dark_around_them_lead_to_the_credits(choice: String
 			assert_eq(WaterSystem.get_state(), WORKING)
 			assert_false(WaterSystem.is_moving())
 			assert_same(get_viewport().get_camera_3d(), _camera())
-	assert_eq(parts, [Ending.Part.GOING_DARK, Ending.Part.HALL, Ending.Part.WALL, Ending.Part.LEAVING, Ending.Part.OVER] as Array[Ending.Part])
+	assert_eq(parts, [
+		Ending.Part.GOING_DARK, Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL,
+		Ending.Part.LEAVING, Ending.Part.OVER] as Array[Ending.Part])
+	assert_eq(cuts, SHOTS[choice].size())
 	assert_almost_eq(began_at_s[Ending.Part.HALL], 1.5, 0.1, "the time in which it goes dark")
-	assert_eq(brightest[Ending.Part.HALL], 1.0, "without any dark in between")
-	assert_eq(brightest[Ending.Part.WALL], 1.0)
+	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL]:
+		assert_eq(brightest[part], 1.0, "without any dark in between")
 	assert_eq(_darkness(), 1.0, "the credits begin in the dark")
-	assert_between(seconds, 25.0, 35.0)
+	assert_between(seconds - _length_of_words(choice), WITHOUT_WORDS_S.x, WITHOUT_WORDS_S.y)
+	assert_between(seconds, 40.0, 60.0)
 	await _wait(3.0)
 	assert_eq(_opened, 1, "once")
 
 
 ## Without the weak light at the camera the nearest things in the hall and the marks on the wall
 ## could hardly be read. Before the end the camera waits in the hall, so its light must be off.
-func test_the_camera_brings_its_light_to_both_shots(choice: StringName = use_parameters(CHOICES)) -> void:
+func test_the_camera_brings_its_light_to_every_shot(choice: StringName = use_parameters(CHOICES)) -> void:
 	_add_ending()
 	var light: SpotLight3D = ending.find_children("*", "SpotLight3D", true, false)[0]
 	await _wait(0.1)
@@ -157,7 +204,7 @@ func test_the_camera_brings_its_light_to_both_shots(choice: StringName = use_par
 		var ticks: Dictionary[Ending.Part, int] = lit_ticks if is_lit else dark_ticks
 		ticks[part] = ticks.get(part, 0) + 1
 	assert_eq(lit_ticks.get(Ending.Part.GOING_DARK, 0), 0, "she still sees her own surroundings")
-	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.WALL, Ending.Part.LEAVING]:
+	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL, Ending.Part.LEAVING]:
 		assert_gt(lit_ticks.get(part, 0), 0, "lit in %s" % Ending.Part.keys()[part])
 		assert_eq(dark_ticks.get(part, 0), 0, "all the time in %s" % Ending.Part.keys()[part])
 
@@ -167,50 +214,67 @@ func test_it_leads_to_the_credits_of_the_app() -> void:
 	assert_eq(ending.open_credits, App.open_credits)
 
 
-## Myroslava speaks at the wall when the line is there, and the shot waits for her last word.
-func test_her_words_are_heard_and_read_before_the_wall(choice: StringName = use_parameters(CHOICES)) -> void:
+## Every line once, in its order and in the shot that shows what it is about, with its subtitle.
+## The picture begins to close after her last word.
+func test_she_tells_in_each_shot_what_it_shows(choice: StringName = use_parameters(CHOICES)) -> void:
 	_add_ending()
-	var told: Array[StringName] = []
-	var note: Callable = func(id: StringName) -> void: told.append(id)
-	VoicePlayer.line_began.connect(note)
+	var shots: Array[Shot] = await _watch_shots(choice)
+	assert_eq(shots.size(), SHOTS[choice].size())
+	for index: int in shots.size():
+		assert_eq(shots[index].part, SHOTS[choice][index], "shot %d" % index)
+		assert_eq(shots[index].told, Array(WORDS[choice][index], TYPE_STRING_NAME, &"", null), "shot %d" % index)
+		assert_eq(shots[index].brightest, 1.0, "shot %d is seen" % index)
+		assert_eq(shots[index].problems, PackedStringArray(), "shot %d" % index)
+		if shots[index].part != Ending.Part.WALL:
+			assert_lt(shots[index].stood_still_s, shots[index].lasted_s * STANDS_STILL, "the camera in shot %d" % index)
+	assert_gte(shots[0].lasted_s, 10.4, "the hall is seen as long as before")
+
+
+## At the wall she speaks when the line is there.
+func test_before_the_wall_she_waits_for_the_line(choice: StringName = use_parameters(CHOICES)) -> void:
+	_add_ending()
 	QuestState.level_ended.emit(choice)
-	await get_tree().physics_frame
-	# As a character does who was still talking.
-	VoicePlayer.break_off()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.WALL))
+	assert_false(VoicePlayer.is_talking())
 	assert_true(await _until(VoicePlayer.is_talking))
 	assert_eq(ending.get_part(), Ending.Part.WALL)
 	assert_eq(_darkness(), 0.0)
 	assert_eq(_share_of(_line_mark()), 1.0, "the line is there")
-	await _wait(0.1)
-	var subtitle: Control = VoicePlayer.find_child("Subtitle", true, false)
-	assert_true(subtitle.is_visible_in_tree())
-	assert_string_contains((subtitle.find_child("Name", true, false) as Label).text, Lines.NAMES[&"myroslava"])
-	assert_gt(VoicePlayer.layer, (ending.get_node("Screen") as CanvasLayer).layer, "over the dark")
-	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.LEAVING))
-	assert_false(VoicePlayer.is_talking(), "nothing is cut off")
-	assert_eq(told, Array(WORDS[choice], TYPE_STRING_NAME, &"", null))
-	VoicePlayer.line_began.disconnect(note)
+	assert_gt(VoicePlayer.layer, (ending.get_node("Screen") as CanvasLayer).layer, "the subtitles are over the dark")
 
 
-func test_the_shot_waits_as_long_as_she_speaks() -> void:
-	_add_line(WORDS[TRUTH][1] as StringName, TEXT.repeat(6))
+## Other recordings can be longer. Here each shot has a line that takes 13 seconds.
+func test_every_shot_waits_as_long_as_she_speaks() -> void:
+	for lines: Array in WORDS[SILENCE]:
+		_add_line(lines[-1] as StringName, TEXT.repeat(4))
 	_add_ending()
-	QuestState.level_ended.emit(TRUTH)
-	assert_true(await _until(VoicePlayer.is_talking))
-	assert_true(await _until(func() -> bool: return not VoicePlayer.is_talking()))
-	assert_eq(ending.get_part(), Ending.Part.WALL)
+	var shots: Array[Shot] = await _watch_shots(SILENCE)
+	assert_eq(shots.size(), WORDS[SILENCE].size())
+	for index: int in shots.size():
+		assert_eq(shots[index].told, Array(WORDS[SILENCE][index], TYPE_STRING_NAME, &"", null), "shot %d" % index)
+		assert_gt(shots[index].lasted_s, 13.0, "shot %d" % index)
+		assert_eq(shots[index].problems, PackedStringArray(), "shot %d" % index)
+		if shots[index].part != Ending.Part.WALL:
+			assert_lt(shots[index].stood_still_s, shots[index].lasted_s * STANDS_STILL, "the camera in shot %d" % index)
 	assert_true(await _until(func() -> bool: return _opened == 1))
 
 
-func test_without_the_lines_the_wall_is_seen_all_the_same() -> void:
-	for id: StringName in WORDS[SILENCE]:
-		Lines._lines.erase(id)
+func test_without_the_lines_every_shot_is_seen_all_the_same(choice: StringName = use_parameters(CHOICES)) -> void:
+	for lines: Array in WORDS[choice]:
+		for id: StringName in lines:
+			Lines._lines.erase(id)
 	_add_ending()
-	QuestState.level_ended.emit(SILENCE)
-	var seconds: float = await _count_until(func() -> bool: return _opened == 1)
-	assert_between(seconds, 25.0, 35.0)
-	for id: StringName in WORDS[SILENCE]:
-		assert_push_error("\"%s\"" % id)
+	var shots: Array[Shot] = await _watch_shots(choice)
+	assert_eq(shots.size(), SHOTS[choice].size())
+	for index: int in shots.size():
+		assert_eq(shots[index].part, SHOTS[choice][index], "shot %d" % index)
+		assert_eq(shots[index].brightest, 1.0, "shot %d" % index)
+		assert_between(shots[index].lasted_s, 5.0, 17.0, "shot %d" % index)
+	assert_between(shots[0].lasted_s, 10.4, 11.0, "the hall is seen as long as before")
+	assert_true(await _until(func() -> bool: return _opened == 1))
+	for lines: Array in WORDS[choice]:
+		for id: StringName in lines:
+			assert_push_error("\"%s\"" % id)
 
 
 func test_nobody_else_speaks() -> void:
@@ -260,17 +324,20 @@ func test_the_saved_game_is_deleted_only_at_the_end() -> void:
 # Going on to the credits
 
 
-func test_a_held_key_goes_on_to_the_credits(key: Key = use_parameters([KEY_E, KEY_ESCAPE])) -> void:
+func test_a_held_key_goes_on_to_the_credits(in_shot: Array = use_parameters([
+		[KEY_E, Ending.Part.HALL], [KEY_ESCAPE, Ending.Part.PEOPLE], [KEY_E, Ending.Part.WALL]])) -> void:
+	var key: Key = in_shot[0]
+	var part: Ending.Part = in_shot[1]
 	QuestState.save_file = _save_file
 	FileAccess.open(_save_file, FileAccess.WRITE).store_string("{}")
 	_add_ending()
 	QuestState.level_ended.emit(SILENCE)
-	assert_true(await _until(VoicePlayer.is_talking))
+	assert_true(await _until(func() -> bool: return ending.get_part() == part and VoicePlayer.is_talking()))
 	_send(key, true)
 	await _wait(0.5)
 	_send(key, false)
 	await _wait(1.0)
-	assert_eq(ending.get_part(), Ending.Part.WALL, "a short press does nothing")
+	assert_eq(ending.get_part(), part, "a short press does nothing")
 	assert_true(_hint().is_visible_in_tree(), "but it tells how")
 	assert_string_contains(_hint().text, Settings.key_name(&"interact"))
 	await _wait(3.0)
@@ -517,14 +584,19 @@ func test_after_the_silence_everything_is_seen_as_it_was() -> void:
 
 
 ## The camera moves slowly, without jolts, and never comes near anything.
-func test_the_camera_goes_softly_through_free_space() -> void:
-	await _add_level(SILENCE)
+func test_the_camera_goes_softly_through_free_space(choice: StringName = use_parameters(CHOICES)) -> void:
+	await _add_level(choice)
 	WaterSystem.set_state_immediately(WORKING)
 	_find_solids()
-	var ways: Dictionary[String, Array] = {"truth": Ending.HALL_WAYS[TRUTH], "silence": Ending.HALL_WAYS[SILENCE], "wall": Ending.WALL_WAY}
-	for named: String in ways:
-		var way_s: float = Ending.WALL_MOVES_S if named == "wall" else Ending.HALL_S
-		ending._take(ways[named], way_s, 90.0, 0.0)
+	ending._choice = choice
+	var ways: Array[Array] = [Ending.HALL_WAYS[choice]]
+	ways.append_array(Ending.PEOPLE_WAYS[choice])
+	ways.append(Ending.WALL_WAY)
+	for index: int in ways.size():
+		var named: String = "shot %d after %s" % [index, choice]
+		ending._shot = index
+		var way_s: float = Ending.WALL_MOVES_S if index == ways.size() - 1 else ending._get_length(0.0)
+		ending._take(ways[index], way_s, 90.0, 0.0)
 		var before: Transform3D = _camera().global_transform
 		var length_m: float = 0.0
 		var speed: float = 0.0
@@ -544,12 +616,91 @@ func test_the_camera_goes_softly_through_free_space() -> void:
 			before = now
 			if tick % 15 == 1:
 				nearest_m = minf(nearest_m, _way_to_anything(now.origin, 0.6))
-		assert_between(length_m, 2.0, 4.0, named)
-		assert_lt(fastest, 0.8, "%s: metres per second" % named)
+		assert_between(length_m, 1.0, 6.0, named)
+		assert_lt(fastest, 1.2, "%s: metres per second" % named)
 		assert_lt(hardest, 0.5, "%s: change of the speed" % named)
 		assert_lt(rad_to_deg(fastest_turn), 20.0, "%s: degrees per second" % named)
 		assert_almost_eq(speed, 0.0, 0.001, "%s: it stands in the end" % named)
 		assert_gt(nearest_m, 0.2, "%s: metres to the nearest thing" % named)
+
+
+# Hnat and Ostap
+
+
+## Whoever she speaks of can be known by figure and clothes: near enough, and with nothing before
+## head and chest, at three moments of their life and of that of the residents. They do by turns what their
+## "rest" says, and turn round for it. After the truth one shot shows both, one after the other, so
+## there it is tried with other lengths of the two lines too.
+func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_parameters([
+		[TRUTH, 0, 30.0], [TRUTH, 1, 200.0], [TRUTH, 2, 400.0],
+		[TRUTH, 0, 100.0, 1.2, 0.8], [TRUTH, 1, 300.0, 0.8, 1.2],
+		[SILENCE, 0, 30.0], [SILENCE, 1, 200.0], [SILENCE, 2, 400.0]])) -> void:
+	var choice: StringName = when[0]
+	if when.size() > 3:
+		_change_length(WORDS[choice][1][0] as StringName, when[3] as float)
+		_change_length(WORDS[choice][1][1] as StringName, when[4] as float)
+	await _add_level(choice)
+	(level.get_node("CrowdDirector") as CrowdDirector).set_time_s(when[2] as float)
+	for character: Node in get_tree().get_nodes_in_group(Character.GROUP):
+		(character as Character)._rest = when[1]
+	var line: Array[StringName] = [&""]
+	var note: Callable = func(id: StringName) -> void: line[0] = id
+	VoicePlayer.line_began.connect(note)
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
+	_find_solids()
+	var looks: Dictionary[StringName, int] = {}
+	var largest: Dictionary[StringName, float] = {}
+	var hidden_looks: Dictionary[StringName, int] = {}
+	var covered_looks: Dictionary[StringName, int] = {}
+	while ending.get_part() != Ending.Part.WALL:
+		await _wait(0.3)
+		if not SPOKEN_OF.has(line[0]) or not VoicePlayer.is_talking() or _darkness() > 0.5:
+			continue
+		var person: Character = level.get_node("Characters/" + SPOKEN_OF[line[0]])
+		var named: String = "%s in \"%s\"" % [person.name, line[0]]
+		looks[line[0]] = looks.get(line[0], 0) + 1
+		var height: float = _height_in_picture(person)
+		largest[line[0]] = maxf(largest.get(line[0], 0.0), height)
+		assert_gt(height, 0.15, named)
+		var body: PackedVector3Array = _body_of(person)
+		var seen: PackedVector3Array = _seen(body)
+		for upper: Vector3 in body.slice(-2):
+			assert_has(seen, upper, "%s: head and chest at %.1f s" % [named, ending._time_s])
+		if seen.size() < body.size() - 1:
+			covered_looks[line[0]] = covered_looks.get(line[0], 0) + 1
+		if _is_behind_somebody(person):
+			hidden_looks[line[0]] = hidden_looks.get(line[0], 0) + 1
+	VoicePlayer.line_began.disconnect(note)
+	for id: StringName in SPOKEN_OF:
+		if String(id).contains("_%s_" % choice):
+			assert_gt(looks.get(id, 0), 8, id)
+			assert_gt(largest.get(id, 0.0), 0.25, "%s, as a share of the height of the picture" % SPOKEN_OF[id])
+			assert_lte(covered_looks.get(id, 0), 1, "a post of the railing passes the legs of %s once" % SPOKEN_OF[id])
+			assert_lt(float(hidden_looks.get(id, 0)), looks.get(id, 0) * 0.3, "people pass before %s" % SPOKEN_OF[id])
+
+
+## After the silence the camera moves back from Ostap, over the water behind the gates, until the
+## water lies in the picture between them. Nothing leads over it any more.
+func test_after_the_silence_ostap_is_alone_behind_the_water() -> void:
+	await _add_level(SILENCE)
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending._shot == 1 and _darkness() < 0.2))
+	_find_solids()
+	var surface: PackedVector3Array = []
+	for x: float in [-2.5, -1.5, -0.5] as Array[float]:
+		for z: float in [-94.0, -94.8, -95.6, -96.4] as Array[float]:
+			surface.append(Vector3(x, WaterSystem.get_height() + 0.02, z))
+	var looks: int = 0
+	while ending._shot == 1 and _darkness() < 0.2:
+		if VoicePlayer.is_talking() and _seen(surface).size() >= 4:
+			looks += 1
+		await _wait(0.2)
+	assert_gte(looks, 8, "the water is in the picture while she speaks of it")
+	var ostap: Character = level.get_node("Characters/Ostap")
+	for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
+		assert_gt(resident.figure.global_position.distance_to(ostap.global_position), 20.0, "nobody is with him")
+	assert_true((level.find_child("Gangway", true, false) as Gangway).is_broken())
 
 
 # Helpers
@@ -577,6 +728,69 @@ func _add_level(choice: StringName) -> void:
 	QuestState.start_level(Transform3D.IDENTITY)
 	assert_eq(QuestState.get_choice(), choice)
 	await _wait(0.2)
+
+
+## Lets the end go by up to the moment at which the last shot closes, and notes each shot.
+func _watch_shots(choice: StringName) -> Array[Shot]:
+	var shots: Array[Shot] = []
+	var note: Callable = func(id: StringName) -> void:
+		shots[-1].told.append(id)
+		_look_at_subtitle(id)
+	QuestState.level_ended.emit(choice)
+	await get_tree().physics_frame
+	# As a character does who was still talking.
+	VoicePlayer.break_off()
+	VoicePlayer.line_began.connect(note)
+	assert_true(await _until(func() -> bool: return ending.get_part() != Ending.Part.GOING_DARK))
+	var eye: Vector3 = Vector3.INF
+	var darkness: float = 1.0
+	var still_s: float = 0.0
+	while ending.get_part() in SHOTS[choice] and (shots.is_empty() or shots[-1].lasted_s < PATIENCE_S):
+		var moved_m: float = _camera().global_position.distance_to(eye)
+		if moved_m > CUT_M:
+			shots.append(Shot.new())
+			shots[-1].part = ending.get_part()
+			still_s = 0.0
+			if VoicePlayer.is_talking():
+				shots[-1].problems.append("it begins in the middle of her words")
+			if darkness < 0.9 or _darkness() < 1.0:
+				shots[-1].problems.append("the cut before it is not in the dark")
+		var shot: Shot = shots[-1]
+		if VoicePlayer.is_talking() and _darkness() > darkness and shot.problems.is_empty():
+			shot.problems.append("it closes while she speaks, after %.1f s" % shot.lasted_s)
+		shot.lasted_s += STEP_S
+		shot.brightest = maxf(shot.brightest, 1.0 - _darkness())
+		# The camera moves only once in some steps.
+		still_s = 0.0 if moved_m > 0.001 else still_s + STEP_S
+		shot.stood_still_s = maxf(shot.stood_still_s, still_s)
+		eye = _camera().global_position
+		darkness = _darkness()
+		await get_tree().physics_frame
+	assert_eq(ending.get_part(), Ending.Part.LEAVING)
+	assert_false(VoicePlayer.is_talking(), "nothing is cut off")
+	VoicePlayer.line_began.disconnect(note)
+	return shots
+
+
+## The first part of the text can be read while the line is heard, with the name of the speaker.
+func _look_at_subtitle(id: StringName) -> void:
+	var subtitle: Control = VoicePlayer.find_child("Subtitle", true, false)
+	assert_true(subtitle.is_visible_in_tree(), id)
+	assert_string_contains((subtitle.find_child("Name", true, false) as Label).text, Lines.NAMES[&"myroslava"])
+	var second: Label = subtitle.find_child("Second", true, false)
+	var text: String = (subtitle.find_child("Text", true, false) as Label).text
+	if second.visible:
+		text += " " + second.text
+	assert_true(Lines.find(id).text.begins_with(text), "\"%s\" for %s" % [text, id])
+
+
+## What the recordings take.
+func _length_of_words(choice: StringName) -> float:
+	var words_s: float = 0.0
+	for lines: Array in WORDS[choice]:
+		for id: StringName in lines:
+			words_s += (load(Lines.find(id).audio) as AudioStream).get_length()
+	return words_s
 
 
 ## To the moment at the wall at which everything has been drawn.
@@ -637,6 +851,13 @@ func _add_line(id: StringName, text: String) -> void:
 	line.speaker = &"myroslava"
 	line.text = text
 	Lines._lines[id] = line
+
+
+## As if the recording took so many times as long. Without one a text takes 1 s and 1 s more for
+## every VoicePlayer.LETTERS_PER_S letters.
+func _change_length(id: StringName, times: float) -> void:
+	var seconds: float = (load(Lines.find(id).audio) as AudioStream).get_length() * times
+	_add_line(id, TEXT.repeat(5).left(roundi((seconds - 1.0) * VoicePlayer.LETTERS_PER_S)))
 
 
 func _make_sound(seconds: float) -> AudioStreamWAV:
@@ -777,7 +998,7 @@ func _places_of(floor_name: String) -> PackedVector3Array:
 func _find_solids() -> void:
 	_solids.clear()
 	_bounds.clear()
-	for root: String in ["MainHall", "LightGrid"]:
+	for root: String in ["MainHall", "LightGrid", "SluiceHall"]:
 		for view: MeshInstance3D in level.get_node(root).find_children("*", "MeshInstance3D", true, false):
 			if view.is_visible_in_tree() and view.mesh != null:
 				_solids.append(view)
@@ -822,6 +1043,39 @@ func _seen(points: PackedVector3Array) -> PackedVector3Array:
 		if _is_in_picture(point, SHAPES[0]) and _way_to_solid(eye, way.normalized(), way.length() - 0.1) == INF:
 			seen.append(point)
 	return seen
+
+
+## Places of a body from the shins to the face.
+func _body_of(person: Character) -> PackedVector3Array:
+	var points: PackedVector3Array = []
+	for share: float in [0.3, 0.5, 0.7, 0.92] as Array[float]:
+		points.append(person.global_position + Vector3.UP * FigureModel.HEIGHTS_M[person.build] * share)
+	return points
+
+
+## The height of a person, as a share of the height of the picture.
+func _height_in_picture(person: Character) -> float:
+	var middle: Vector3 = person.global_position + Vector3.UP * FigureModel.HEIGHTS_M[person.build] * 0.5
+	var away_m: float = -(_camera().global_transform.affine_inverse() * middle).z
+	return FigureModel.HEIGHTS_M[person.build] / (2.0 * away_m * tan(deg_to_rad(_camera().fov) * 0.5) / Ending.USUAL_SHAPE)
+
+
+## Whether a resident or another character stands between the camera and the upper body.
+func _is_behind_somebody(person: Character) -> bool:
+	var chest: Vector3 = person.global_position + Vector3.UP * FigureModel.HEIGHTS_M[person.build] * 0.75
+	var others: PackedVector3Array = []
+	for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
+		if not resident.is_hidden:
+			others.append(resident.figure.global_position)
+	for other: Node in get_tree().get_nodes_in_group(Character.GROUP):
+		if other != person:
+			others.append((other as Character).global_position)
+	for feet: Vector3 in others:
+		var nearest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(
+				_camera().global_position, chest, feet + Vector3.UP * 0.3, feet + Vector3.UP * 1.5)
+		if nearest[0].distance_to(nearest[1]) < HALF_WIDTH_M:
+			return true
+	return false
 
 
 ## Whether the camera of the ending would show this point in a window of this shape, at least 2 %

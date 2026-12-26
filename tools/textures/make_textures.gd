@@ -1,12 +1,11 @@
 extends SceneTree
 ## Makes every tiling texture of the surface shaders, always the same from fixed seeds:
-##   godot --headless --path . -s res://tools/textures/make_textures.gd
-##   godot --headless --path . --import
-## Add "-- brick" (or slab, tones, wood, cloth, noise, relief) to make only one of them.
+##   tools/make_textures.sh          all of them, and those of the water
+##   tools/make_textures.sh brick    only one: brick, slab, wood, cloth, noise, relief, trickle,
+##                                   stains, runs or water
 ## Lengths are in millimetres. Row 0 of a picture is the bottom of the pattern.
 
 const FOLDER: String = "res://materials/textures/"
-const TONE_BRICKS: int = 64
 
 
 ## Noise that repeats exactly over the tile. The edges of the tile are cross-faded with
@@ -45,11 +44,15 @@ class TiledNoise:
 				/ sqrt(up * up + (1.0 - up) * (1.0 - up))
 
 
-## One laid pattern: running bond of worn blocks with joints between them.
+## One laid pattern: running bond of worn blocks with joints between them. The shader takes
+## every block of a wall from a block of the pattern that it picks by chance, so nothing may
+## go on from one block into the next one, and rows are picked in pairs, even with even.
 class Masonry:
 	var pixels: Vector2i
 	var tile: Vector2
 	var block: Vector2
+	## From this course on every block is cut into two headers, bricks that show their short side.
+	var headers_from: int
 	var joint: float
 	var size_spread: Vector2
 	var turn: float
@@ -61,26 +64,57 @@ class Masonry:
 	var chip: float
 	var chip_feature: float
 	var roughness: float
-	var eroded_share: float
-	var eroded_depth: float
+	var grain: float
+	## How pitted the blocks are, from 0 to 1. Every block has its own share of it.
+	var pitted: float
+	## Shares of the blocks whose face has come off, that have lost a corner, that stand out of
+	## the wall, that mortar covers in part, and that are cracked.
+	var spalled: float
+	var broken: float
+	var proud: float
+	var smeared: float
+	var cracked: float
+	var spall_depth: float
+	var proud_height: float
 	var joint_depth: float
 	var lost_joint_depth: float
 	var cavity_depth: float
+
+
+## Heights in millimetres that the blue channel of a masonry relief can hold, for joints from 0
+## to 0.4 and for blocks from 0.5 to 1. surface_masonry.gdshader reads them back.
+const JOINT_LOWEST: float = -18.0
+const JOINT_HIGHEST: float = -3.0
+const BLOCK_LOWEST: float = -10.0
+const BLOCK_HIGHEST: float = 14.0
+## The alpha channel holds the shade of a place up to this value; 1 is a clean, even face.
+const BRIGHTEST_SHADE: float = 1.6
+## Where a brick is missing. In the texture it is 0, which nothing else is.
+const HOLE_HEIGHT: float = -60.0
+
+
+var _has_failed: bool = false
 
 
 func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	var makers: Dictionary[String, Callable] = {
-		"brick": _make_brick, "slab": _make_slab, "tones": _make_tones, "wood": _make_wood,
-		"cloth": _make_cloth, "noise": _make_noise, "relief": _make_relief,
+		"brick": _make_brick, "slab": _make_slab, "wood": _make_wood, "cloth": _make_cloth,
+		"noise": _make_noise, "relief": _make_relief,
+		"trickle": _make_trickle, "stains": _make_stains, "runs": _make_runs,
 	}
+	for key: String in only:
+		if not makers.has(key):
+			printerr("make_textures.gd: there is no texture ", key)
+			quit(1)
+			return
 	for key: String in makers:
 		if only.is_empty() or only.has(key):
 			var start_ms: int = Time.get_ticks_msec()
 			makers[key].call()
 			print("[poltva] made %s in %d ms" % [key, Time.get_ticks_msec() - start_ms])
-	quit()
+	quit(1 if _has_failed else 0)
 
 
 func _make_brick() -> void:
@@ -88,163 +122,306 @@ func _make_brick() -> void:
 	spec.pixels = Vector2i(2048, 2048)
 	spec.tile = Vector2(2080, 2100)
 	spec.block = Vector2(260, 75)
-	spec.joint = 10.0
-	spec.size_spread = Vector2(8.0, 4.0)
-	spec.turn = 0.014
-	spec.corner = 9.0
-	spec.edge_width = 11.0
-	spec.edge_depth = 6.5
-	spec.depth_spread = 3.0
-	spec.tilt = Vector2(0.022, 0.075)
-	spec.chip = 26.0
-	spec.chip_feature = 38.0
+	spec.headers_from = 24
+	spec.joint = 11.0
+	spec.size_spread = Vector2(9.0, 4.5)
+	spec.turn = 0.016
+	spec.corner = 8.0
+	spec.edge_width = 9.0
+	spec.edge_depth = 5.0
+	spec.depth_spread = 2.6
+	spec.tilt = Vector2(0.02, 0.06)
+	spec.chip = 24.0
+	spec.chip_feature = 34.0
 	spec.roughness = 1.0
-	spec.eroded_share = 0.1
-	spec.eroded_depth = 5.2
-	spec.joint_depth = 6.0
-	spec.lost_joint_depth = 15.0
-	spec.cavity_depth = 11.0
+	spec.grain = 0.34
+	spec.pitted = 0.75
+	spec.spalled = 0.13
+	spec.broken = 0.12
+	spec.proud = 0.07
+	spec.smeared = 0.18
+	spec.cracked = 0.07
+	spec.spall_depth = 5.0
+	spec.proud_height = 9.0
+	spec.joint_depth = 8.5
+	spec.lost_joint_depth = 16.0
+	spec.cavity_depth = 12.0
 	_make_masonry("brick", spec, 11)
 
 
 func _make_slab() -> void:
 	var spec: Masonry = Masonry.new()
-	spec.pixels = Vector2i(1024, 1024)
+	spec.pixels = Vector2i(2048, 2048)
 	spec.tile = Vector2(3600, 3600)
 	spec.block = Vector2(900, 600)
-	spec.joint = 11.0
-	spec.size_spread = Vector2(8.0, 8.0)
+	spec.headers_from = 6
+	spec.joint = 12.0
+	spec.size_spread = Vector2(10.0, 10.0)
 	spec.turn = 0.004
-	spec.corner = 16.0
-	spec.edge_width = 34.0
-	spec.edge_depth = 9.0
-	spec.depth_spread = 3.0
-	spec.tilt = Vector2(0.006, 0.01)
-	spec.chip = 60.0
-	spec.chip_feature = 120.0
-	spec.roughness = 2.6
-	spec.eroded_share = 0.12
-	spec.eroded_depth = 1.5
-	spec.joint_depth = 12.0
-	spec.lost_joint_depth = 22.0
-	spec.cavity_depth = 22.0
+	spec.corner = 14.0
+	spec.edge_width = 26.0
+	spec.edge_depth = 6.0
+	spec.depth_spread = 2.0
+	spec.tilt = Vector2(0.004, 0.006)
+	spec.chip = 55.0
+	spec.chip_feature = 110.0
+	spec.roughness = 2.0
+	spec.grain = 0.4
+	spec.pitted = 0.15
+	spec.spalled = 0.0
+	spec.broken = 0.2
+	spec.proud = 0.0
+	spec.smeared = 0.0
+	spec.cracked = 0.12
+	spec.spall_depth = 2.0
+	spec.proud_height = 0.0
+	spec.joint_depth = 9.0
+	spec.lost_joint_depth = 16.0
+	spec.cavity_depth = 15.0
 	_make_masonry("slab", spec, 211)
 
 
-## <name>_relief.png: normal in RG, cavity in B, 1 on a block and 0 in a joint in A.
-## <name>_detail.png: grain in R, places where salts and dirt settle in G, height in B.
+## <name>_relief.png: normal in RG, height in B, with joints below 0.45 and blocks above it,
+## shade of grain and hollows in A.
 func _make_masonry(name: String, spec: Masonry, first_seed: int) -> void:
 	var columns: int = roundi(spec.tile.x / spec.block.x)
 	var courses: int = roundi(spec.tile.y / spec.block.y)
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = first_seed
 	var traits: PackedFloat32Array = PackedFloat32Array()
-	const TRAITS: int = 10
-	for block: int in columns * courses:
+	const TRAITS: int = 12
+	# The missing brick is the first one of the last pair of courses that is not cut into headers.
+	var gap_course: int = spec.headers_from - 2 if spec.headers_from < courses else -1
+	for block: int in columns * 2 * courses:
 		for value: int in TRAITS:
 			traits.append(random.randf())
 	var warp_x: TiledNoise = TiledNoise.new(first_seed + 1, spec.edge_width * 3.0, spec.tile, 3)
 	var warp_y: TiledNoise = TiledNoise.new(first_seed + 2, spec.edge_width * 3.0, spec.tile, 3)
-	var chips: TiledNoise = TiledNoise.new(first_seed + 3, spec.chip_feature, spec.tile, 2)
-	var face: TiledNoise = TiledNoise.new(first_seed + 4, spec.edge_width * 3.5, spec.tile, 4)
-	var creases: TiledNoise = TiledNoise.new(first_seed + 5, spec.edge_width * 1.6, spec.tile, 2, Vector2(5.0, 1.0))
-	var pores: TiledNoise = TiledNoise.new(first_seed + 6, spec.edge_width * 0.55, spec.tile, 2)
-	var lost: TiledNoise = TiledNoise.new(first_seed + 7, spec.block.x * 0.7, spec.tile, 2)
-	var mortar: TiledNoise = TiledNoise.new(first_seed + 8, spec.edge_width * 1.8, spec.tile, 3)
-	var cracks: TiledNoise = TiledNoise.new(first_seed + 10, spec.block.y * 1.3, spec.tile, 4)
-	var stain: TiledNoise = TiledNoise.new(first_seed + 9, spec.block.x * 0.33, spec.tile, 4)
+	var chips: TiledNoise = TiledNoise.new(first_seed + 3, spec.chip_feature, spec.tile, 3)
+	var face: TiledNoise = TiledNoise.new(first_seed + 4, spec.edge_width * 4.0, spec.tile, 5)
+	var creases: TiledNoise = TiledNoise.new(first_seed + 5, spec.edge_width * 1.3, spec.tile, 3, Vector2(6.0, 1.0))
+	var sand: TiledNoise = TiledNoise.new(first_seed + 6, spec.tile.x / spec.pixels.x * 3.4, spec.tile, 2)
+	var pits: TiledNoise = TiledNoise.new(first_seed + 7, spec.edge_width * 1.1, spec.tile, 2)
+	var lost: TiledNoise = TiledNoise.new(first_seed + 8, spec.block.x * 0.45, spec.tile, 2)
+	var mortar: TiledNoise = TiledNoise.new(first_seed + 9, spec.edge_width * 1.6, spec.tile, 4)
+	var cracks: TiledNoise = TiledNoise.new(first_seed + 10, spec.block.y * 1.5, spec.tile, 5)
+	var stain: TiledNoise = TiledNoise.new(first_seed + 11, spec.block.x * 0.4, spec.tile, 4)
 	var heights: Array[PackedFloat32Array] = _rows(spec.pixels)
 	var faces: Array[PackedFloat32Array] = _rows(spec.pixels)
 	var grains: Array[PackedFloat32Array] = _rows(spec.pixels)
-	var deposits: Array[PackedFloat32Array] = _rows(spec.pixels)
 	var step: Vector2 = spec.tile / Vector2(spec.pixels)
 	var line: Callable = func(row: int) -> void:
 		var height_line: PackedFloat32Array = _line(spec.pixels.x)
 		var face_line: PackedFloat32Array = _line(spec.pixels.x)
 		var grain_line: PackedFloat32Array = _line(spec.pixels.x)
-		var deposit_line: PackedFloat32Array = _line(spec.pixels.x)
 		var y: float = (row + 0.5) * step.y
 		var course: int = int(y / spec.block.y)
 		var shift: float = spec.block.x * 0.5 if course % 2 == 1 else 0.0
+		var length: float = spec.block.x * (0.5 if course >= spec.headers_from else 1.0)
+		var in_course: int = roundi(spec.tile.x / length)
 		var local_y: float = y - (course + 0.5) * spec.block.y
 		for pixel: int in spec.pixels.x:
 			var x: float = (pixel + 0.5) * step.x
-			var column: int = int((x + shift) / spec.block.x)
-			var local_x: float = x + shift - (column + 0.5) * spec.block.x
-			var base: int = (course * columns + column % columns) * TRAITS
-			var eroded: float = 1.0 if traits[base + 6] < spec.eroded_share else 0.0
+			var column: int = int((x + shift) / length)
+			var local_x: float = x + shift - (column + 0.5) * length
+			var base: int = (course * columns * 2 + column % in_course) * TRAITS
+			var kind: float = traits[base + 6]
+			var is_spalled: bool = kind < spec.spalled
+			kind -= spec.spalled
+			var is_broken: bool = kind >= 0.0 and kind < spec.broken
+			kind -= spec.broken
+			var is_proud: bool = kind >= 0.0 and kind < spec.proud
+			kind -= spec.proud
+			var is_smeared: bool = kind >= 0.0 and kind < spec.smeared
+			kind -= spec.smeared
+			var is_cracked: bool = kind >= 0.0 and kind < spec.cracked
 			# Outline of the block: moved, turned, frayed and chipped.
 			var angle: float = (traits[base] - 0.5) * 2.0 * spec.turn
 			var px: float = local_x + local_y * angle + (traits[base + 1] - 0.5) * spec.size_spread.x
 			var py: float = local_y - local_x * angle + (traits[base + 2] - 0.5) * spec.size_spread.y * 0.6
-			px += warp_x.at(x, y) * spec.edge_width * 0.32
-			py += warp_y.at(x, y) * spec.edge_width * 0.28
-			var half_x: float = (spec.block.x - spec.joint - traits[base + 3] * spec.size_spread.x) * 0.5
+			px += warp_x.at(x, y) * spec.edge_width * 0.34
+			py += warp_y.at(x, y) * spec.edge_width * 0.3
+			var half_x: float = (length - spec.joint - traits[base + 3] * spec.size_spread.x) * 0.5
 			var half_y: float = (spec.block.y - spec.joint - traits[base + 4] * spec.size_spread.y) * 0.5
 			var qx: float = absf(px) - half_x + spec.corner
 			var qy: float = absf(py) - half_y + spec.corner
 			var outside: float = sqrt(maxf(qx, 0.0) ** 2 + maxf(qy, 0.0) ** 2) + minf(maxf(qx, qy), 0.0) - spec.corner
-			outside += maxf(chips.at(x, y) - 0.36, 0.0) * spec.chip * (1.0 + eroded)
+			var chipped: float = chips.at(x, y)
+			outside += maxf(chipped - 0.34, 0.0) * spec.chip * (1.6 if is_spalled else 1.0)
 			# Height of the block's face, rounded toward its edge.
-			var inward: float = clampf(-outside / spec.edge_width, 0.0, 1.0)
+			var inward: float = clampf(-outside / (spec.edge_width * (0.6 + 1.3 * traits[base + 11] ** 2)), 0.0, 1.0)
 			var round_off: float = 1.0 - sqrt(maxf(1.0 - (1.0 - inward) * (1.0 - inward), 0.0))
-			var loss: float = lost.at(x, y)
-			var fine: float = pores.at(x, y)
-			var pore: float = maxf(fine - 0.45 + loss * 0.25, 0.0)
-			var crack: float = 1.0 - smoothstep(0.0, spec.edge_width * 0.0045, absf(cracks.at(x, y) + (traits[base + 9] - 0.5)))
-			crack *= float(traits[base + 6] > 0.72)
 			var rough: float = face.at(x, y)
 			var crease: float = creases.at(x, y)
-			var block_height: float = (traits[base + 5] - 0.6) * 2.0 * spec.depth_spread \
+			var grit: float = sand.at(x, y)
+			var loss: float = lost.at(x, y)
+			# Most blocks have a few pits, some are full of them.
+			var pit_from: float = 1.0 - spec.pitted * (0.25 + 0.4 * traits[base + 8] ** 3) + rough * 0.2
+			var pit: float = smoothstep(pit_from, pit_from + 0.3, pits.at(x, y) + grit * 0.12)
+			var block_height: float = (traits[base + 5] - 0.55) * 2.0 * spec.depth_spread \
 					+ px * (traits[base + 7] - 0.5) * 2.0 * spec.tilt.x + py * (traits[base + 8] - 0.5) * 2.0 * spec.tilt.y \
-					+ (rough * (0.9 + 2.2 * eroded) + crease * 0.6 - pore * 2.2 - crack * 2.0) * spec.roughness \
-					- eroded * spec.eroded_depth \
+					+ (rough * 0.9 + crease * 0.45 - pit * 1.7) * spec.roughness + grit * spec.grain \
 					- round_off * spec.edge_depth - maxf(outside, 0.0) * 2.5
-			# Height of the joint: rough mortar, washed out in places, smeared in others.
+			var worn: float = 0.0
+			if is_spalled:
+				# The face has flaked off in layers and left an edge standing here and there.
+				var left: float = smoothstep(0.12, 0.2, rough * 0.6 + chipped * 0.5 - inward * 0.25 + 0.1)
+				worn = 1.0 - left
+				block_height -= worn * (spec.spall_depth + absf(crease) * 2.4 * spec.roughness - rough * 2.6 * spec.roughness)
+			elif is_broken:
+				# A corner has gone along an uneven line.
+				var side: float = signf(traits[base + 10] - 0.5)
+				var up: float = signf(traits[base + 11] - 0.5)
+				var beyond: float = px * side / half_x + py * up / half_y - (1.05 + 0.3 * traits[base + 9]) + rough * 0.35
+				worn = smoothstep(0.0, 0.05, beyond)
+				block_height -= worn * (4.0 + 5.0 * clampf(beyond, 0.0, 1.0)) + worn * absf(crease) * 1.5
+			elif is_proud:
+				block_height += spec.proud_height * (0.75 + 0.5 * traits[base + 9])
+			if is_cracked:
+				var gap: float = 1.0 - smoothstep(0.0, 0.035, absf(cracks.at(x, y) + (px / half_x) * 0.55 * signf(traits[base + 10] - 0.5) + (traits[base + 9] - 0.5) * 0.6))
+				block_height -= gap * 4.0
+				worn = maxf(worn, gap)
+			# Whatever its shape, no block reaches the next one: the shader may put any other there.
+			var to_next: float = minf(length * 0.5 - absf(local_x), spec.block.y * 0.5 - absf(local_y))
+			block_height -= smoothstep(3.0, 1.0, to_next) * 40.0
+			# Height of the joint: coarse mortar, washed out in places.
 			var bed: float = mortar.at(x, y)
-			var joint_height: float = -spec.joint_depth + bed * spec.joint_depth * 0.4 - pore * 2.0 \
-					+ maxf(-loss - 0.35, 0.0) * spec.joint_depth * 1.6
-			joint_height = lerpf(joint_height, -spec.lost_joint_depth + bed * 3.0, smoothstep(0.3, 0.45, loss))
+			var joint_height: float = -spec.joint_depth + bed * spec.joint_depth * 0.3 + grit * spec.grain * 1.6
+			joint_height = lerpf(joint_height, -spec.lost_joint_depth + bed * 2.0, smoothstep(0.2, 0.42, loss))
+			if is_smeared:
+				# Mortar wiped over the block at a repair. It ends before the next block.
+				var inner: float = smoothstep(0.0, 0.3, minf(0.5 - absf(local_x) / length, 0.5 - absf(local_y) / spec.block.y) * 4.0)
+				var cover: float = smoothstep(-0.05, 0.12, loss + rough * 0.35 + 0.16) * inner
+				joint_height = lerpf(joint_height, 1.0 + bed * 2.2 + grit * spec.grain, cover)
 			var above: float = block_height - joint_height
 			height_line[pixel] = maxf(block_height, joint_height)
-			var on_block: float = smoothstep(-0.8, 1.6, above)
+			var on_block: float = smoothstep(-0.8, 1.4, above)
 			face_line[pixel] = on_block
-			grain_line[pixel] = 0.5 + 0.2 * rough + 0.14 * crease + 0.2 * fine - pore * 0.6 - crack * 0.35
-			var settle: float = stain.at(x, y) * 0.7 + 0.45 * (1.0 - inward) * on_block + 0.3 * (1.0 - on_block)
-			deposit_line[pixel] = clampf(settle + 0.25 + fine * 0.35, 0.0, 1.0)
+			if course == gap_course and column % in_course == 0 and on_block > 0.5:
+				height_line[pixel] = HOLE_HEIGHT
+				face_line[pixel] = 0.0
+			var soiled: float = stain.at(x, y)
+			var on_face: float = 0.5 + 0.16 * rough + 0.1 * crease + 0.15 * grit - 0.3 * pit + 0.14 * soiled - 0.2 * worn * (1.0 - absf(rough))
+			var in_joint: float = 0.5 + 0.17 * bed + 0.24 * grit + 0.1 * soiled
+			grain_line[pixel] = lerpf(in_joint, on_face, on_block)
 		heights[row] = height_line
 		faces[row] = face_line
 		grains[row] = grain_line
-		deposits[row] = deposit_line
 	_each_row(spec.pixels.y, line)
-	var coarse: Array[PackedFloat32Array] = _shrink(heights, maxi(roundi(spec.edge_width * 1.6 / step.x), 2))
+	var coarse: Array[PackedFloat32Array] = _shrink(heights, maxi(roundi(spec.edge_width * 1.8 / step.x), 2))
 	var relief: Callable = func(row: int, pixel: int) -> Color:
-		var slope: Vector3 = _normal(heights, row, pixel, step)
 		var level: float = heights[row][pixel]
+		if level <= HOLE_HEIGHT:
+			return Color(0.5, 0.5, 0.0, 0.05)
+		var slope: Vector3 = _normal(heights, row, pixel, step)
 		var around: float = _smooth_at(coarse, float(pixel) / spec.pixels.x, float(row) / spec.pixels.y)
-		var cavity: float = clampf(1.0 + (level - around) / spec.cavity_depth, 0.0, 1.0)
-		return Color(slope.x * 0.5 + 0.5, slope.y * 0.5 + 0.5, cavity, faces[row][pixel])
+		var open: float = clampf(1.0 + (level - around) / spec.cavity_depth, 0.0, 1.08)
+		var shade: float = open * open * (0.4 + 1.2 * grains[row][pixel])
+		var in_joint: float = 0.4 * clampf(inverse_lerp(JOINT_LOWEST, JOINT_HIGHEST, level), 0.15, 1.0)
+		var on_block: float = 0.5 + 0.5 * clampf(inverse_lerp(BLOCK_LOWEST, BLOCK_HIGHEST, level), 0.0, 1.0)
+		return Color(slope.x * 0.5 + 0.5, slope.y * 0.5 + 0.5, lerpf(in_joint, on_block, faces[row][pixel]), shade / BRIGHTEST_SHADE)
 	_save(name + "_relief", spec.pixels, Image.FORMAT_RGBA8, relief)
-	var range_mm: float = spec.lost_joint_depth + spec.depth_spread
-	var detail: Callable = func(row: int, pixel: int) -> Color:
-		return Color(grains[row][pixel], deposits[row][pixel], (heights[row][pixel] + spec.lost_joint_depth) / range_mm)
-	_save(name + "_detail", spec.pixels, Image.FORMAT_RGB8, detail, spec.pixels / 2)
 
 
-## One value set per block, two pixels wide so that odd courses can shift by half a block.
-## Tone in R, hue in G, how burnt the block is in B, how smooth it is in A.
-func _make_tones() -> void:
+## What the damp leaves on a wall in large patches, 8.8 m to a tile. How high the damp rises
+## from the water in R, places where it seeps through in G, the salts around them in B, and in A
+## where the film of water is thick enough to shine.
+func _make_stains() -> void:
+	var pixels: Vector2i = Vector2i(1024, 1024)
+	var tile: Vector2 = Vector2(8800, 8800)
+	var broad: TiledNoise = TiledNoise.new(1001, 2300.0, tile, 6)
+	var leaks: TiledNoise = TiledNoise.new(1002, 1500.0, tile, 7)
+	var fine: TiledNoise = TiledNoise.new(1003, 230.0, tile, 5)
+	var crystals: TiledNoise = TiledNoise.new(1004, 60.0, tile, 3)
+	var step: Vector2 = tile / Vector2(pixels)
+	var paint: Callable = func(row: int, pixel: int) -> Color:
+		var x: float = (pixel + 0.5) * step.x
+		var y: float = (row + 0.5) * step.y
+		var level: float = broad.at(x, y)
+		var leak: float = leaks.at(x, y)
+		var grain: float = fine.at(x, y)
+		var seep: float = smoothstep(0.02, 0.36, leak + grain * 0.07)
+		# Thick where the patch ends, thin and spotted further out.
+		var rim: float = exp(-(((leak + grain * 0.1 + 0.03) / 0.085) ** 2))
+		var spots: float = smoothstep(0.1, 0.6, grain * 0.7 + crystals.at(x, y) * 0.7 + rim * 0.55 - 0.12)
+		var salt: float = clampf(rim * 0.75 + smoothstep(-0.3, 0.0, leak) * 0.35, 0.0, 1.0) * spots * smoothstep(-0.25, 0.3, level)
+		var shine: float = 0.85 * smoothstep(-0.3, 0.42, grain * 0.55 + leak * 0.45 + crystals.at(y, x) * 0.2)
+		return Color(0.5 + level * 0.62, seep, salt, shine)
+	_save("wall_stains", pixels, Image.FORMAT_RGBA8, paint)
+
+
+## What has run down a wall, 3.7 x 8.6 m to a tile. Grime in R, lime in G, water in B, a fine
+## grain in A.
+func _make_runs() -> void:
+	var pixels: Vector2i = Vector2i(512, 1024)
+	var tile: Vector2 = Vector2(3700, 8600)
+	var sheets: TiledNoise = TiledNoise.new(1101, 700.0, tile, 6, Vector2(1.0, 2.2))
+	var threads: TiledNoise = TiledNoise.new(1102, 95.0, tile, 4, Vector2(1.0, 24.0))
+	var white: TiledNoise = TiledNoise.new(1103, 120.0, tile, 4, Vector2(1.0, 20.0))
+	var reach: TiledNoise = TiledNoise.new(1104, 420.0, tile, 3, Vector2(1.0, 2.6))
+	var limy: TiledNoise = TiledNoise.new(1105, 900.0, tile, 3, Vector2(1.0, 1.5))
+	var fine: TiledNoise = TiledNoise.new(1106, 110.0, tile, 5)
+	var step: Vector2 = tile / Vector2(pixels)
+	var paint: Callable = func(row: int, pixel: int) -> Color:
+		var x: float = (pixel + 0.5) * step.x
+		var y: float = (row + 0.5) * step.y
+		var grain: float = fine.at(x, y)
+		var across: float = x + grain * 14.0
+		var thread: float = threads.at(across, y)
+		var length: float = reach.at(x, y)
+		var grime: float = clampf(0.5 + sheets.at(x, y) * 0.95 + thread * 0.3 + grain * 0.2, 0.0, 1.0)
+		var lime: float = smoothstep(0.2, 0.75, white.at(across, y) + grain * 0.3) * smoothstep(0.12, 0.5, limy.at(x, y)) * smoothstep(-0.2, 0.3, length)
+		var water: float = smoothstep(0.02, 0.62, thread) * smoothstep(-0.15, 0.45, length)
+		return Color(grime, lime * 0.8, water, 0.5 + grain * 0.6)
+	_save("wall_runs", pixels, Image.FORMAT_RGBA8, paint)
+
+
+## Water that runs down a wall in thin threads with drops on them. Normal in RG, thickness of
+## the water in B, and in A the same threads without drops.
+func _make_trickle() -> void:
+	var pixels: Vector2i = Vector2i(512, 1024)
+	var tile: Vector2 = Vector2(pixels)
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = 5
-	var image: Image = Image.create_empty(TONE_BRICKS * 2, TONE_BRICKS, false, Image.FORMAT_RGBA8)
-	for course: int in TONE_BRICKS:
-		for column: int in TONE_BRICKS:
-			var burnt: float = random.randf_range(0.55, 1.0) if random.randf() < 0.16 else random.randf() * 0.25
-			var tone: Color = Color(clampf(random.randfn(0.5, 0.2), 0.0, 1.0), random.randf(), burnt, random.randf())
-			var left: int = column * 2 - course % 2
-			image.set_pixel(posmod(left, TONE_BRICKS * 2), course, tone)
-			image.set_pixel(posmod(left + 1, TONE_BRICKS * 2), course, tone)
-	_write(image, "brick_tones")
+	random.seed = 90
+	const THREADS: int = 26
+	const DROPS: int = 7
+	var bend: TiledNoise = TiledNoise.new(901, 120.0, tile, 3, Vector2(1.0, 1.6))
+	var swell: TiledNoise = TiledNoise.new(902, 26.0, tile, 3, Vector2(1.0, 3.0))
+	# Place across, half width, and the place and length of every drop.
+	var threads: Array[PackedFloat32Array] = []
+	for thread: int in THREADS:
+		var values: PackedFloat32Array = [(thread + random.randf()) / THREADS * tile.x, random.randf_range(2.2, 5.5)]
+		for drop: int in DROPS:
+			values.append_array([random.randf() * tile.y, random.randf_range(40.0, 190.0)])
+		threads.append(values)
+	var heights: Array[PackedFloat32Array] = _rows(pixels)
+	var beds: Array[PackedFloat32Array] = _rows(pixels)
+	var line: Callable = func(row: int) -> void:
+		for pixel: int in pixels.x:
+			var thick: float = 0.0
+			var bed: float = 0.0
+			var x: float = pixel + bend.at(pixel, row) * 9.0
+			for thread: PackedFloat32Array in threads:
+				var off: float = absf(wrapf(x - thread[0], -tile.x * 0.5, tile.x * 0.5))
+				if off > thread[1] * 3.0:
+					continue
+				var drops: float = 0.0
+				for drop: int in DROPS:
+					# A drop is thickest at its lower end and thins out above it.
+					var above: float = fposmod(row - thread[2 + drop * 2], tile.y) / thread[3 + drop * 2]
+					drops = maxf(drops, smoothstep(0.0, 0.06, above) * exp(-above * 2.6))
+				var width: float = thread[1] * (0.65 + 0.75 * drops)
+				var across: float = sqrt(maxf(1.0 - (off / width) ** 2, 0.0))
+				thick = maxf(thick, across * (0.22 + 0.78 * drops))
+				bed = maxf(bed, exp(-((off / (thread[1] * 1.3)) ** 2)))
+			thick *= clampf(0.85 + swell.at(pixel, row) * 0.6, 0.0, 1.0)
+			heights[row][pixel] = thick * 3.2
+			beds[row][pixel] = bed
+	_each_row(pixels.y, line)
+	var paint: Callable = func(row: int, pixel: int) -> Color:
+		var slope: Vector3 = _normal(heights, row, pixel, Vector2.ONE)
+		return Color(slope.x * 0.5 + 0.5, slope.y * 0.5 + 0.5, clampf(heights[row][pixel] / 3.2, 0.0, 1.0), beds[row][pixel])
+	_save("water_trickle", pixels, Image.FORMAT_RGBA8, paint)
 
 
 ## Grain runs along X. Normal in RG, tone in B, 1 on sound wood and 0 in a crack in A.
@@ -451,5 +628,6 @@ func _save(name: String, pixels: Vector2i, format: Image.Format, paint: Callable
 
 
 func _write(image: Image, name: String) -> void:
-	var error: Error = image.save_png(FOLDER + name + ".png")
-	assert(error == OK, "Cannot write " + name)
+	if image.save_png(FOLDER + name + ".png") != OK:
+		printerr("make_textures.gd: cannot write ", name)
+		_has_failed = true

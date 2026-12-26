@@ -1,13 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/zones/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://level/zone_lamp.gd" id="zone_lamp"]
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://level/blocks/route_link.gd" id="link"]
 [ext_resource type="Script" path="res://level/blocks/rungs.gd" id="rungs"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
+[ext_resource type="PackedScene" path="res://models/zone_5.glb" id="passage"]
 
 [node name="WalledUpPassage" type="Node3D"]
 script = ExtResource("zone")
 number = 5
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("model")
+
+[node name="Passage" parent="Model" instance=ExtResource("passage")]
 
 [node name="Floor" type="Node3D" parent="."]
 
@@ -15,62 +23,82 @@ number = 5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, -31.25)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 9.5)
+kind = 6
+heard_as = 0
 
 [node name="Middle" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, -49.5)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 13)
+kind = 6
+heard_as = 0
 
 [node name="SluiceEnd" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, -69.75)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 13.5)
+kind = 6
+heard_as = 0
 
 [node name="PoolALedge" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -2.175, -39.5)
 script = ExtResource("block")
 size = Vector3(0.9, 1.45, 7)
+kind = 6
+heard_as = 0
 
 [node name="PoolABottom" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, -2.75, -39.5)
 script = ExtResource("block")
 size = Vector3(2.1, 0.3, 7)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="PoolASlopeHallSide" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.45, -2.025, -37)
 script = ExtResource("block")
 size = Vector3(2.1, 1.15, 2)
 form = 1
+kind = 6
+heard_as = 0
 
 [node name="PoolASlopeSluiceSide" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, -2.025, -42)
 script = ExtResource("block")
 size = Vector3(2.1, 1.15, 2)
 form = 1
+kind = 6
+heard_as = 0
 
 [node name="PoolBLedge" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -2.175, -59.5)
 script = ExtResource("block")
 size = Vector3(0.9, 1.45, 7)
+kind = 6
+heard_as = 0
 
 [node name="PoolBBottom" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -2.75, -59.5)
 script = ExtResource("block")
 size = Vector3(2.1, 0.3, 7)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="PoolBSlopeHallSide" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.45, -2.025, -57)
 script = ExtResource("block")
 size = Vector3(2.1, 1.15, 2)
 form = 1
+kind = 6
+heard_as = 0
 
 [node name="PoolBSlopeSluiceSide" type="StaticBody3D" parent="Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -2.025, -62)
 script = ExtResource("block")
 size = Vector3(2.1, 1.15, 2)
 form = 1
+kind = 6
+heard_as = 0
 
 [node name="Walls" type="Node3D" parent="."]
 
@@ -78,85 +106,99 @@ form = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.625, 0.85, -26.625)
 script = ExtResource("block")
 size = Vector3(2.35, 4.7, 0.25)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="BrickworkRight" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.625, 0.85, -26.625)
 script = ExtResource("block")
 size = Vector3(2.35, 4.7, 0.25)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="BrickworkOverGap" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.425, -26.625)
 script = ExtResource("block")
 size = Vector3(0.9, 3.55, 0.25)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="Left1" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.05, -34.875)
 script = ExtResource("block")
 size = Vector3(0.3, 5.7, 16.25)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Right1" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.5, -34.875)
 script = ExtResource("block")
 size = Vector3(0.3, 4.8, 16.25)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Left2" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.5, -51.5)
 script = ExtResource("block")
 size = Vector3(0.3, 4.8, 17)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Right2" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.5, -51.5)
 script = ExtResource("block")
 size = Vector3(0.3, 4.8, 17)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Left3" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.5, -68.25)
 script = ExtResource("block")
 size = Vector3(0.3, 4.8, 16.5)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Right3" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.5, -68.25)
 script = ExtResource("block")
 size = Vector3(0.3, 4.8, 16.5)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="CeilingBeforeShaft" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -27.125)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 0.75)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="CeilingBesideShaft" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.75, -28)
 script = ExtResource("block")
 size = Vector3(2, 0.3, 1)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Ceiling1" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -35.75)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 14.5)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Ceiling2" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -51.5)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 17)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Ceiling3" type="StaticBody3D" parent="Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -68.25)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 16.5)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Props" type="Node3D" parent="."]
 
@@ -164,129 +206,160 @@ kind = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, -1.38, -27.075)
 script = ExtResource("block")
 size = Vector3(0.3, 0.14, 0.15)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="LooseBrick2" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.875, -1.38, -27.5)
 script = ExtResource("block")
 size = Vector3(0.15, 0.14, 0.3)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="LooseBrick3" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -1.38, -27.025)
 script = ExtResource("block")
 size = Vector3(0.3, 0.14, 0.15)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="LooseBrick4" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, -1.38, -26.175)
 script = ExtResource("block")
 size = Vector3(0.3, 0.14, 0.15)
-kind = 2
+kind = 6
+heard_as = 2
 
 [node name="FishCageHallLeft" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, -1.05, -25.85)
 script = ExtResource("block")
 size = Vector3(1, 0.8, 1.1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="FishCageHallRight" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -1.05, -25.85)
 script = ExtResource("block")
 size = Vector3(1.1, 0.8, 1.1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="FishCage" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -1.05, -29.9)
 script = ExtResource("block")
 size = Vector3(0.8, 0.8, 1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="Crates1" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.9, -33)
 script = ExtResource("block")
 size = Vector3(1, 1.1, 1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="Crates2" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.9, -46)
 script = ExtResource("block")
 size = Vector3(1, 1.1, 1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="Crates3" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.9, -52.5)
 script = ExtResource("block")
 size = Vector3(1, 1.1, 1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="Pipes" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, -0.9, -68)
 script = ExtResource("block")
 size = Vector3(0.7, 1.1, 4)
-kind = 4
+kind = 6
+heard_as = 4
 
 [node name="Crates4" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -0.9, -72.5)
 script = ExtResource("block")
 size = Vector3(0.9, 1.1, 1)
-kind = 3
+kind = 6
+heard_as = 3
 
 [node name="TrackFromGap" type="StaticBody3D" parent="Props"]
 transform = Transform3D(0.9936, 0, -0.1134, 0, 1, 0, 0.1134, 0, 0.9936, 0.525, -1.44, -31.4)
 script = ExtResource("block")
 size = Vector3(0.4, 0.02, 9.2597)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="TrackToRungs" type="StaticBody3D" parent="Props"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.7, -1.44, -28)
 script = ExtResource("block")
 size = Vector3(0.4, 0.02, 1.4)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="TrackLedgeA" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.44, -39.5)
 script = ExtResource("block")
 size = Vector3(0.4, 0.02, 7)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="TrackMiddle" type="StaticBody3D" parent="Props"]
 transform = Transform3D(0.9872, 0, 0.1595, 0, 1, 0, -0.1595, 0, 0.9872, 0, -1.44, -49.5)
 script = ExtResource("block")
 size = Vector3(0.4, 0.02, 13.1685)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="TrackLedgeB" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.44, -59.5)
 script = ExtResource("block")
 size = Vector3(0.4, 0.02, 7)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="TrackToSluice" type="StaticBody3D" parent="Props"]
 transform = Transform3D(0.997, 0, -0.0775, 0, 1, 0, 0.0775, 0, 0.997, -0.525, -1.44, -69.75)
 script = ExtResource("block")
 size = Vector3(0.4, 0.02, 13.5408)
-kind = 5
+kind = 6
+heard_as = 5
 
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="InShaft" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.9, -28)
-light_color = Color(1, 0.8, 0.52, 1)
-light_energy = 1.2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 2.05, -28.2)
+light_color = Color(1, 0.7, 0.38, 1)
+light_energy = 0.7
 omni_range = 5.5
+script = ExtResource("zone_lamp")
+mount = 4
+hanger = Vector3(0.23, 0.43, 0)
+turn = -1.5707964
+halo_m = 0.8
 
 [node name="WayOut" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 4.7, -27.6)
-light_color = Color(1, 0.8, 0.52, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 4.45, -27.6)
+light_color = Color(1, 0.7, 0.38, 1)
 light_energy = 0.8
 omni_range = 6.5
+script = ExtResource("zone_lamp")
+mount = 4
+hanger = Vector3(-0.28, 0.43, 0)
+turn = 1.5707964
+survives = true
+halo_m = 0.9
 
 [node name="Middle" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -49.5)
-light_color = Color(1, 0.8, 0.52, 1)
-light_energy = 0.6
-omni_range = 6.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -49.5)
+light_color = Color(1, 0.7, 0.38, 1)
+light_energy = 0.7
+omni_range = 6
+script = ExtResource("zone_lamp")
+halo_m = 1.5
 
 [node name="Connections" type="Node3D" parent="."]
 
@@ -303,34 +376,42 @@ closed_in = 6
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.5, -1.45, -28)
 script = ExtResource("rungs")
 height = 4.55
+shown = false
 
 [node name="ShaftSideHall" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.5, -27.3)
 script = ExtResource("block")
 size = Vector3(1, 3.2, 0.4)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="ShaftSideSluice" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.5, -28.7)
 script = ExtResource("block")
 size = Vector3(1, 3.2, 0.4)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="ShaftSideRight" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 3.5, -28)
 script = ExtResource("block")
 size = Vector3(0.3, 3.2, 1.8)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="Floor" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 2.95, -28)
 script = ExtResource("block")
 size = Vector3(6.5, 0.3, 1.8)
+kind = 6
+heard_as = 0
 
 [node name="CorridorFloor" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 2.95, -25.175)
 script = ExtResource("block")
 size = Vector3(1.2, 0.3, 3.85)
+kind = 6
+heard_as = 0
 
 [node name="CorridorFloorInWall" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 2.95, -22.835)
@@ -342,19 +423,22 @@ kind = 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.95, -26.95)
 script = ExtResource("block")
 size = Vector3(5.6, 2.3, 0.3)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallSluice" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.95, -29.05)
 script = ExtResource("block")
 size = Vector3(6.8, 2.3, 0.3)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallLeft" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 3.95, -26.225)
 script = ExtResource("block")
 size = Vector3(0.3, 2.3, 5.95)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="WallLeftInWall" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 3.95, -22.835)
@@ -366,7 +450,8 @@ kind = 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 3.95, -25.025)
 script = ExtResource("block")
 size = Vector3(0.3, 2.3, 3.55)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="CorridorWallRightInWall" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 3.95, -22.835)
@@ -378,13 +463,15 @@ kind = 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 5.25, -28)
 script = ExtResource("block")
 size = Vector3(8.1, 0.3, 2.4)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="CorridorCeiling" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 5.25, -25.025)
 script = ExtResource("block")
 size = Vector3(1.8, 0.3, 3.55)
-kind = 1
+kind = 6
+heard_as = 1
 
 [node name="CorridorCeilingInWall" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 5.25, -22.835)

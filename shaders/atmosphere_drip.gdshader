@@ -2,8 +2,9 @@ shader_type particles;
 render_mode disable_velocity, disable_force;
 // Water dripping from the vault and from the decks. Every particle is one wet place that lets a
 // drop go once in a lifetime. Where the drop lands follows from the shape of the hall.
-// CUSTOM: x speed of the fall in m/s, y age in seconds, z progress of the splash from 0 to 1 or
-// -1 while there is none, w 1 if the drop landed on water. COLOR: size of the ring.
+// CUSTOM and COLOR are described in atmosphere_fall.gdshaderinc.
+
+#include "res://shaders/atmosphere_fall.gdshaderinc"
 
 uniform int places = 160;
 uniform float water_height = 0.0;
@@ -19,16 +20,6 @@ uniform float deck_thickness = 0.15;
 uniform vec2 deck_x = vec2(1.5, 6.5);
 uniform float bridge_z = 11.0;
 uniform float bridge_half_width = 0.75;
-uniform float longest_wait_s = 1.4;
-uniform float splash_s = 0.6;
-
-const float GRAVITY = 9.8;
-
-float hash(uint n) {
-	n = (n << 13U) ^ n;
-	n = n * (n * n * 15731U + 789221U) + 1376312589U;
-	return float(n & 0x7fffffffU) / 2147483647.0;
-}
 
 void start() {
 	TRANSFORM = mat4(1.0);
@@ -74,19 +65,10 @@ void process() {
 		floor_y = tier > 0 ? deck_y[tier - 1] : (abs(x) < canal_half_width ? canal_bed_y : quay_y);
 	}
 
-	float land_y = max(floor_y, water_height);
-	float drop_height = top - land_y;
 	CUSTOM.y += DELTA;
-	float falling = CUSTOM.y - longest_wait_s * hash(NUMBER * 3U + 11U);
-	float fall_time = sqrt(2.0 * max(drop_height, 0.0) / GRAVITY);
-	float splash = (falling - fall_time) / splash_s;
-
-	bool in_air = falling > 0.0 && splash < 0.0 && drop_height > 0.3;
-	bool landed = splash >= 0.0 && splash < 1.0 && drop_height > 0.3;
-	CUSTOM.x = in_air ? GRAVITY * falling : 0.0;
-	CUSTOM.z = landed ? splash : -1.0;
-	CUSTOM.w = water_height >= floor_y ? 1.0 : 0.0;
+	float y;
+	CUSTOM = let_fall(top, floor_y, water_height, CUSTOM.y, NUMBER, y);
 	COLOR = vec4(vec3(mix(0.55, 1.0, hash(place + 4U))), 1.0);
 	TRANSFORM = mat4(1.0);
-	TRANSFORM[3].xyz = vec3(x, in_air ? top - 0.5 * GRAVITY * falling * falling : land_y, z);
+	TRANSFORM[3].xyz = vec3(x, y, z);
 }

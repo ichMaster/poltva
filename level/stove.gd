@@ -6,13 +6,14 @@ extends Node3D
 ##
 ## The fire is out as soon as the water reaches it. Once the water has gone, the people who live
 ## there light it again after a while. What is below the node Fire is seen only while it burns:
-## meshes glow and lights flicker together. The node itself stands at the lower edge of the
-## opening.
+## embers, flames, their light on the floor and lamps flicker together. The node itself stands at
+## the lower edge of the opening.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 
 @export_group("Look")
-@export var glow_energy: float = 2.5
+## How bright the embers and the flames are, compared with the colours in the model.
+@export var glow_energy: float = 1.6
 ## By which share the fire gets brighter and darker.
 @export_range(0.0, 1.0) var flicker_share: float = 0.22
 ## How long a fire that has just been lit grows.
@@ -22,7 +23,9 @@ var _burns: bool = false
 var _cold_left_s: float = 0.0
 var _strength: float = 1.0
 var _flicker_time_s: float = 0.0
-var _glow: StandardMaterial3D
+## Each stove has its own, because each fire has its own strength.
+var _embers: Array[StandardMaterial3D] = []
+var _flames: Array[ShaderMaterial] = []
 var _lights: Dictionary[Light3D, Color] = {}
 
 @onready var _fire: Node3D = $Fire
@@ -31,9 +34,8 @@ var _lights: Dictionary[Light3D, Color] = {}
 
 
 func _ready() -> void:
-	_glow = ($Fire/Embers as MeshInstance3D).material_override
 	for part: Node in _fire.find_children("*", "MeshInstance3D"):
-		(part as MeshInstance3D).material_override = _glow
+		_own_materials(part as MeshInstance3D)
 	for light: Node in _fire.find_children("*", "Light3D"):
 		_lights[light as Light3D] = (light as Light3D).light_color
 	_sound.stream = Sounds.of(&"stove")
@@ -60,6 +62,16 @@ func _physics_process(delta: float) -> void:
 
 func is_burning() -> bool:
 	return _burns
+
+
+func _own_materials(part: MeshInstance3D) -> void:
+	for surface: int in part.get_surface_override_material_count():
+		var material: Material = part.get_active_material(surface).duplicate() as Material
+		part.set_surface_override_material(surface, material)
+		if material is ShaderMaterial:
+			_flames.append(material as ShaderMaterial)
+		elif material is StandardMaterial3D:
+			_embers.append(material as StandardMaterial3D)
 
 
 ## The water goes on for some ticks after the level has left the tree, before it is freed.
@@ -106,6 +118,10 @@ func _set_burning(burns: bool) -> void:
 ## A light gets darker by its colour and keeps its energy. The renderer takes only the
 ## strongest lights for a mesh, and a changing energy would push others on and off.
 func _show_strength(strength: float) -> void:
-	_glow.emission_energy_multiplier = glow_energy * strength
+	var bright: float = glow_energy * strength
+	for material: StandardMaterial3D in _embers:
+		material.albedo_color = Color(bright, bright, bright)
+	for material: ShaderMaterial in _flames:
+		material.set_shader_parameter(&"strength", strength)
 	for light: Light3D in _lights:
 		light.light_color = _lights[light] * strength

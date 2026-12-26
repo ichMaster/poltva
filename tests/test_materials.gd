@@ -5,12 +5,28 @@ const FOLDER: String = "res://materials/"
 const NAMES: PackedStringArray = [
 	"brick", "stone", "silt", "wood", "wood_dark", "iron", "chain", "sailcloth", "raincoat",
 	"laundry", "rope", "paint", "cress", "lamp_glass", "lamp_metal", "coat", "skin", "darkness",
+	"brick_wall", "brick_arch", "brick_fresh", "iron_painted", "rust", "brass", "cable", "paper",
+	"clay", "moss", "plaster",
 ]
+const MASONRY: PackedStringArray = ["brick", "brick_wall", "brick_arch", "brick_fresh", "stone"]
+## In the blue channel of a masonry relief joints lie below this and blocks above.
+const JOINT_TOP: float = 0.45
+## The hole of a missing brick lies below this.
+const HOLE_TOP: float = 0.04
+## A pattern with more courses is one of bricks. The same number as in surface_masonry.gdshaderinc.
+const BRICK_COURSES: float = 20.0
 const CLOTHS: PackedStringArray = ["sailcloth", "raincoat", "laundry"]
 
 
 func _material(name: String) -> Material:
 	return load(FOLDER + name + ".tres") as Material
+
+
+## The relief of a masonry material, to read from.
+func _pattern(material: ShaderMaterial) -> Image:
+	var pattern: Image = (material.get_shader_parameter("relief_map") as Texture2D).get_image()
+	pattern.decompress()
+	return pattern
 
 
 ## A mesh of boxes given as [centre, size], all in one surface with a named slot.
@@ -160,7 +176,75 @@ func test_only_single_bricks_lose_their_joints() -> void:
 		AABB(Vector3.ZERO, Vector3(6.0, 3.0, 0.5)), AABB(Vector3(10, 0, 0), Vector3(0.25, 0.065, 0.12)),
 	]), false)
 	assert_eq(codes[0], MaterialLibrary.UNKNOWN, "a wall keeps its pattern")
-	assert_eq(codes[24], 0, "a brick of its own")
+	assert_lt(codes[24], MaterialLibrary.BRICK_VARIANTS, "a brick of its own")
+	assert_eq(codes.slice(24).count(codes[24]), 24, "has one tone all over")
+	assert_lt(MaterialLibrary.BRICK_VARIANTS, 0.6 * 255.0, "below the limit in surface_masonry.gdshaderinc")
+
+
+func test_single_bricks_side_by_side_differ() -> void:
+	var bricks: Array[AABB] = []
+	for index: int in 12:
+		bricks.append(AABB(Vector3(index * 0.3, 0, 0), Vector3(0.25, 0.065, 0.12)))
+	var codes: PackedByteArray = _find_pieces(_model("brick", bricks), false)
+	var tones: Dictionary[int, bool] = {}
+	for index: int in bricks.size():
+		tones[codes[index * 24]] = true
+	assert_gt(tones.size(), 8)
+
+
+## The shader puts any block of the pattern beside any other. That only works if each ends in a
+## joint on all its sides.
+func test_every_block_of_a_masonry_pattern_ends_in_joints() -> void:
+	for name: String in ["brick", "stone"]:
+		var material: ShaderMaterial = _material(name) as ShaderMaterial
+		var pattern: Image = _pattern(material)
+		var tile: Vector2 = material.get_shader_parameter("blocks_in_tile")
+		var cell: Vector2 = Vector2(pattern.get_size()) / tile
+		var on_blocks: int = 0
+		var places: int = 0
+		for course: int in int(tile.y):
+			for step: int in int(tile.x) * 16:
+				var height: float = pattern.get_pixel(int((step + 0.5) / 16.0 * cell.x), int(course * cell.y)).b
+				on_blocks += int(height > JOINT_TOP)
+				places += 1
+			for column: int in int(tile.x):
+				var edge: float = (column + (0.5 if course % 2 == 1 else 0.0)) * cell.x
+				for step: int in 4:
+					var height: float = pattern.get_pixel(int(edge), int((course + 0.2 + step * 0.2) * cell.y)).b
+					on_blocks += int(height > JOINT_TOP)
+					places += 1
+		assert_lt(float(on_blocks) / places, 0.02, name)
+
+
+func test_pattern_has_an_even_number_of_courses() -> void:
+	# Every other course is shifted by half a block, so the shader picks them in pairs.
+	for name: String in MASONRY:
+		var tile: Vector2 = (_material(name) as ShaderMaterial).get_shader_parameter("blocks_in_tile")
+		assert_eq(int(tile.y) % 2, 0, name)
+		assert_eq(tile.y > BRICK_COURSES, name != "stone", name + ": bricks end in headers and a gap, slabs do not")
+
+
+## The hole of a missing brick has to be where the shader finds it: in the pair of courses before
+## the two pairs of headers, which only walls with gaps show.
+func test_only_one_brick_of_the_pattern_is_missing() -> void:
+	var material: ShaderMaterial = _material("brick") as ShaderMaterial
+	var pattern: Image = _pattern(material)
+	var tile: Vector2 = material.get_shader_parameter("blocks_in_tile")
+	var cell: Vector2 = Vector2(pattern.get_size()) / tile
+	var holes: Array[Vector2i] = []
+	for course: int in int(tile.y):
+		for column: int in int(tile.x):
+			var deep: int = 0
+			for place: int in 25:
+				# Odd courses are shifted, so their blocks begin in the middle of a cell.
+				var inside: Vector2 = Vector2(0.3 + 0.1 * (place % 5) + 0.5 * (course % 2), 0.3 + 0.1 * (place / 5))
+				var at: Vector2i = Vector2i((Vector2(column, course) + inside) * cell)
+				deep += int(pattern.get_pixel(at.x % pattern.get_width(), at.y).b < HOLE_TOP)
+			if deep > 12:
+				holes.append(Vector2i(column, course))
+	assert_eq(holes, [Vector2i(0, int(tile.y) - 6)] as Array[Vector2i], "one block, away from the headers")
+	assert_true((_material("brick_wall") as ShaderMaterial).get_shader_parameter("gaps") as bool, "old walls have gaps")
+	assert_null((_material("brick_fresh") as ShaderMaterial).get_shader_parameter("gaps"), "new ones do not")
 
 
 func test_applying_twice_changes_nothing() -> void:

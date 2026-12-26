@@ -4,10 +4,10 @@ import struct
 
 import numpy as np
 
-BITRATE = 80000
+BITRATE = 80000  # enough for the drafts
 
 
-def write(path, sound, rate, serial):
+def write(path, sound, rate, serial, bitrate=BITRATE):
     """One channel. The packer gives every file a random serial number; here it gets a fixed one,
     so that equal sounds give equal files."""
     import aud
@@ -15,7 +15,7 @@ def write(path, sound, rate, serial):
     draft = path.with_suffix(".part.ogg")
     data = np.ascontiguousarray(sound, dtype=np.float32).reshape(-1, 1)
     aud.Sound.buffer(data, rate).write(
-        str(draft), rate, aud.CHANNELS_MONO, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, BITRATE
+        str(draft), rate, aud.CHANNELS_MONO, aud.FORMAT_S16, aud.CONTAINER_OGG, aud.CODEC_VORBIS, bitrate
     )
     path.write_bytes(with_serial(draft.read_bytes(), serial))
     draft.unlink()

@@ -60,15 +60,29 @@ const SAVED_MOMENTS: Array[Array] = [
 ]
 
 var pause: PauseMenu
+var _level_files: PackedScene
 var _window_size: Vector2i
 var _failures: Array[StringName] = []
+
+
+## Without a window the engine keeps the meshes in a store without a lock (RID_Owner<DummyMesh>), so
+## a level read on another thread now and then comes with a broken mesh. Its files stay in memory
+## here, read by this thread. The real renderer has the lock, and test_loading reads as the app does.
+func before_all() -> void:
+	super()
+	_level_files = load(App.GAME)
+
+
+func after_all() -> void:
+	_level_files = null
+	super()
 
 
 func before_each() -> void:
 	_window_size = get_tree().root.size
 	# The size of the window in which the pictures are made. Without a window it is tiny.
 	get_tree().root.size = Vector2i(1920, 1080)
-	QuestState.save_file = "user://test_menus_%d.json" % OS.get_process_id()
+	QuestState.save_file = ScratchFiles.path_of("menus.json")
 	QuestState.delete_save()
 
 
@@ -78,6 +92,12 @@ func after_each() -> void:
 	if get_tree().current_scene != null:
 		get_tree().unload_current_scene()
 		await ticks(2)
+	# Nothing of this loading may be left when the next one begins: without a window the engine mixes
+	# materials and meshes up if it lets go of some while another thread makes new ones.
+	for curtain: Node in get_tree().root.find_children("*", "LoadingCurtain", true, false):
+		curtain.free()
+	if ResourceLoader.load_threaded_get_status(App.GAME) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_get(App.GAME)
 	VoicePlayer.break_off()
 	Settings.reset()
 	Settings.save()
@@ -392,25 +412,109 @@ func test_the_mouse_is_free_in_the_main_menu_and_in_the_credits() -> void:
 # From the menu to the game and back
 
 
-func test_nothing_of_the_level_is_there_while_it_loads() -> void:
+## While the files are read nothing of the level exists. Then it stands behind the picture, which
+## goes on moving, but nothing of it runs or sounds, and no time of the game passes.
+func test_nothing_of_the_level_runs_while_it_loads() -> void:
 	App.open_menu(get_tree())
 	await until_scene(MainMenu)
+	pictures_often()
 	strike(KEY_ENTER)
 	await until_scene(LoadingScreen)
 	var word: Label = scene().get_node("%Word")
+	var picture: Control = scene().get_node("%Curtain/Picture")
 	var letters: Dictionary[int, bool] = {}
-	var is_level_there: bool = false
+	var found: Dictionary[String, bool] = {}
+	var pictures_behind: int = 0
 	while scene() is LoadingScreen:
 		letters[word.visible_characters] = true
-		is_level_there = is_level_there or not get_tree().get_nodes_in_group(Zone.GROUP).is_empty()
+		if not get_tree().get_nodes_in_group(Zone.GROUP).is_empty():
+			pictures_behind += 1
+			found["the tree goes on"] = found.get("the tree goes on", false) or not get_tree().paused
+			found["it is seen"] = found.get("it is seen", false) or picture.modulate.a < 1.0 or not picture.is_visible_in_tree()
+			found["time passes"] = found.get("time passes", false) or QuestState.get_played_s() > 0.0
+			found["somebody speaks"] = found.get("somebody speaks", false) or VoicePlayer.is_busy()
+			found["something sounds"] = found.get("something sounds", false) or _is_anything_heard()
 		await get_tree().process_frame
-	assert_false(is_level_there)
+	assert_gt(pictures_behind, 1, "the level is drawn behind the picture before it is seen")
+	assert_eq(found.keys().filter(func(what: String) -> bool: return found[what]), [])
 	assert_gt(letters.size(), 1, "the word moves")
 	assert_true(await until(func() -> bool: return scene() != null, 60.0))
 	assert_eq(scene().scene_file_path, App.GAME)
 	assert_eq(get_tree().get_nodes_in_group(Zone.GROUP).size(), 7)
 	assert_eq(QuestState.get_stage(), 1)
 	assert_false(get_tree().paused)
+	var is_over: Callable = func() -> bool:
+		return get_tree().root.find_children("*", "LoadingCurtain", true, false).is_empty()
+	assert_false(is_over.call(), "it fades")
+	assert_true(await until(is_over, 10.0), "the picture gives way")
+	assert_eq(get_tree().root.find_children("*", "FirstDraw", true, false).size(), 0, "nothing stays before her eyes")
+
+
+## Whether a sound of the level can be heard. The music belongs to no scene and may go on.
+func _is_anything_heard() -> bool:
+	for zone: Node in get_tree().get_nodes_in_group(Zone.GROUP).slice(0, 1):
+		var game: Node = zone.owner.get_parent() if zone.owner != null else zone.get_parent().get_parent()
+		for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+			for node: Node in game.find_children("*", kind, true, false):
+				if node.get("playing") and not node.get("stream_paused") and node.can_process():
+					return true
+	return false
+
+
+## The window can lose the focus while the level already stands behind the picture.
+func test_the_game_waits_if_the_window_has_lost_the_focus_while_it_loaded() -> void:
+	App.open_new_game(get_tree())
+	await until_scene(LoadingScreen)
+	while scene() is LoadingScreen and get_tree().get_nodes_in_group(Zone.GROUP).is_empty():
+		await get_tree().process_frame
+	get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game is there")
+	pause = scene().get_node("PauseMenu")
+	assert_true(pause.is_open())
+	assert_true(get_tree().paused, "and stands still")
+	strike(KEY_ESCAPE)
+	await until_play()
+	assert_false(get_tree().paused)
+	pause = null
+
+
+## The level stands behind the picture of the loading screen then. Esc twice would open and close
+## its pause menu, and it would go on unseen.
+func test_keys_do_not_reach_the_level_before_it_is_seen() -> void:
+	App.open_new_game(get_tree())
+	await until_scene(LoadingScreen)
+	while scene() is LoadingScreen and get_tree().get_nodes_in_group(Zone.GROUP).is_empty():
+		await get_tree().process_frame
+	assert_true(scene() is LoadingScreen)
+	var hidden: PauseMenu = get_tree().root.find_children("*", "PauseMenu", true, false)[0]
+	strike(KEY_ESCAPE)
+	assert_false(hidden.is_open())
+	assert_true(get_tree().paused)
+	# As when the window has lost the focus.
+	hidden.open()
+	strike(KEY_ESCAPE)
+	assert_true(hidden.is_open(), "nor does it close")
+	assert_true(get_tree().paused)
+	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game is there")
+	strike(KEY_ESCAPE)
+	await until_play()
+	assert_false(hidden.is_open(), "now the key counts")
+
+
+## Out of the loading screen before its end, in each of its steps.
+func test_the_loading_can_be_left(step: int = use_parameters([0, 1, 2])) -> void:
+	App.open_new_game(get_tree())
+	await until_scene(LoadingScreen)
+	while scene() is LoadingScreen and (scene() as LoadingScreen).get_step() < step:
+		await get_tree().process_frame
+	assert_true(scene() is LoadingScreen)
+	App.open_menu(get_tree())
+	await until_scene(MainMenu)
+	await ticks(30)
+	assert_false(get_tree().paused)
+	assert_false(get_viewport().disable_3d)
+	assert_eq(get_tree().get_nodes_in_group(Zone.GROUP).size(), 0, "the level is gone")
+	assert_eq(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), 0.0)
 
 
 ## The engine writes an error for every file that it has to break off, so the app waits.
@@ -441,6 +545,7 @@ func test_closing_the_window_ends_the_app_at_once_when_the_game_runs() -> void:
 func test_a_saved_game_goes_on_where_it_was() -> void:
 	App.open_new_game(get_tree())
 	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game runs")
+	QuestState.end_intro()
 	await ticks(90)
 	player = scene().get_node("Player")
 	var beginning: Vector3 = player.global_position
@@ -581,6 +686,7 @@ func test_the_way_round_leaves_nothing_behind() -> void:
 	for round_number: int in 3:
 		App.open_new_game(get_tree())
 		assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game runs")
+		QuestState.end_intro()
 		await ticks(5)
 		assert_eq(WaterSystem.get_state(), WORKING)
 		assert_eq(QuestState.get_stage(), 1)
@@ -610,7 +716,10 @@ func test_the_way_round_leaves_nothing_behind() -> void:
 		assert_false(WaterSystem.is_moving())
 		assert_eq(focused(), "Continue", "the saved game can go on")
 		await ticks(30)
-		nodes.append(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
+		# The music keeps a piece that gave way, to go on with it later, and drops it in a new level.
+		var pieces: int = MusicPlayer.get_child_count()
+		assert_lt(pieces, 6, "players of the music after round %d" % round_number)
+		nodes.append(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - pieces)
 		links.append(_count_links())
 	assert_eq(nodes[2], nodes[0], "nodes in the menu after each round: %s" % str(nodes))
 	assert_eq(links[2], links[0], "who listens to the autoloads after each round: %s" % str(links))
@@ -772,15 +881,24 @@ func test_the_game_stops_soon_after_the_start_if_the_window_has_no_focus() -> vo
 	assert_false(MousePointer.is_caught())
 
 
-func test_there_is_no_pause_after_the_end() -> void:
+## Esc belongs to the final shots then, but they wait while the player is at another window.
+func test_after_the_end_only_a_lost_focus_stops_the_game() -> void:
 	await play()
 	QuestState.begin_stage(5)
 	assert_true(QuestState.choose(QuestState.TRUTH))
 	QuestState.end_level()
 	strike(KEY_ESCAPE)
-	get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await ticks(3)
 	assert_false(pause.is_open())
+	assert_false(get_tree().paused)
+	get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_true(pause.is_open())
+	assert_true(get_tree().paused)
+	assert_false(entry(pause, "Restart").is_visible_in_tree(), "there is no way back any more")
+	strike(KEY_DOWN)
+	assert_eq(focused(), "Settings", "the next one that is seen")
+	strike(KEY_ESCAPE)
+	await until_play()
 	assert_false(get_tree().paused)
 
 
@@ -789,6 +907,7 @@ func test_there_is_no_pause_after_the_end() -> void:
 func test_the_end_of_the_level_leads_to_the_credits_and_to_a_menu_without_a_saved_game() -> void:
 	App.open_new_game(get_tree())
 	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game runs")
+	QuestState.end_intro()
 	await ticks(5)
 	QuestState.begin_stage(5)
 	assert_true(QuestState.choose(QuestState.TRUTH))
@@ -832,6 +951,7 @@ func test_the_way_back_to_the_checkpoint_asks_first() -> void:
 	assert_true(pause.is_open(), "Esc answers the question and does not close the menu")
 	assert_eq(focused(), "Restart")
 	assert_signal_not_emitted(QuestState.checkpoint_restored)
+	pictures_often()
 	strike(KEY_ENTER)
 	strike(KEY_UP)
 	strike(KEY_ENTER)
@@ -917,6 +1037,7 @@ func _speed_of(roll: Control) -> float:
 func test_esc_leaves_the_credits() -> void:
 	App.open_credits(get_tree())
 	await until_scene(Credits)
+	pictures_often()
 	strike(KEY_ESCAPE)
 	await until_scene(MainMenu, 1.0)
 

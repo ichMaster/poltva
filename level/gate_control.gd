@@ -14,18 +14,24 @@ const CLOSED_TEXT: String = "Засуви закрито"
 const SHUT_SOUND: StringName = &"gates_shut"
 const JAM_SOUND: StringName = &"gates_jam"
 const BALANCE: Balance = preload("res://data/balance.tres")
+const PARTS: PackedScene = preload("res://models/sluice_works_gates.glb")
 ## The size of the plate, and how far below the drought and above the surge level it reaches.
 const PLATE_SIZE: Vector2 = Vector2(0.34, 0.5)
 const PLATE_MARGIN_M: float = 0.6
-const BOARD_COLOR: Color = Color(0.05, 0.05, 0.05)
-const WATER_COLOR: Color = Color(0.2, 0.5, 0.7)
-const MARK_COLOR: Color = Color(0.9, 0.88, 0.75)
+const ENAMEL: StandardMaterial3D = preload("res://materials/sluice_works_enamel.tres")
+const WATER_COLOR: Color = Color(0.06, 0.3, 0.62)
+## The small gear wheel pulls the rack on the back of the leaf and turns the big one behind it.
+const PINION_RADIUS_M: float = 0.23
+const PINION_TEETH: int = 18
+const SPUR_TEETH: int = 30
 
 @export var state: WaterSystem.State = WaterSystem.State.WORKING
 ## What the control does, in Ukrainian.
 @export var prompt: String = ""
 ## The leaf stands in the scene where it is when it is down.
 @export var leaf: Block
+## The place of the gear wheels over the leaf. The axle runs through its middle, along x.
+@export var gear: Block
 @export var leaf_lift_m: float = 1.7
 ## Radians per second.
 @export var wheel_speed: float = 1.6
@@ -54,6 +60,9 @@ var _since_shut_s: float = 0.0
 var _since_jerk_s: float = INF
 ## The angle by which the jerk has turned the wheel now.
 var _jerked_rad: float = 0.0
+## The two gear wheels.
+var _pinion: MeshInstance3D
+var _spur: MeshInstance3D
 
 @onready var _wheel: Node3D = $Wheel
 @onready var _interactable: Interactable = $Interactable
@@ -63,11 +72,7 @@ var _jerked_rad: float = 0.0
 func _ready() -> void:
 	Sounds.load_early([SHUT_SOUND, JAM_SOUND])
 	_interactable.used.connect(_on_used)
-	_add_plate($PlatePlace as Node3D, 1.0)
-	var on_leaf: Marker3D = Marker3D.new()
-	on_leaf.position = Vector3(0.0, leaf.size.y * 0.5 - 0.65, leaf.size.z * 0.5)
-	leaf.add_child(on_leaf)
-	_add_plate(on_leaf, 2.0)
+	_add_parts()
 	_leaf_down_y = leaf.position.y
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 	QuestState.stage_changed.connect(func(_stage: int) -> void: _show_offer())
@@ -86,10 +91,11 @@ func move_parts(delta: float) -> void:
 	if _is_shutting:
 		_shut(delta)
 		return
-	var rises: bool = _lift < _wanted_lift()
-	var sinks: bool = _lift > _wanted_lift()
+	var wanted: float = _wanted_lift()
+	var rises: bool = _lift < wanted
+	var sinks: bool = _lift > wanted
 	if rises or sinks:
-		_put_leaf(move_toward(_lift, _wanted_lift(), delta / BALANCE.gate_move_s))
+		_put_leaf(move_toward(_lift, wanted, delta / BALANCE.gate_move_s))
 	var works: bool = rises
 	if not _has_dam_cracked():
 		works = WaterSystem.is_moving() and WaterSystem.get_state() == state
@@ -155,9 +161,13 @@ func _show_offer() -> void:
 		_interactable.prompt = CLOSE_TEXT
 
 
+## The gear wheels stand as the rack on the leaf has turned them, wherever it is.
 func _put_leaf(lift: float) -> void:
 	_lift = lift
 	leaf.position.y = _leaf_down_y + leaf_lift_m * lift
+	var turned: float = leaf_lift_m * lift / PINION_RADIUS_M
+	_pinion.rotation.x = -turned
+	_spur.rotation.x = turned * PINION_TEETH / SPUR_TEETH
 
 
 func _on_used(_user: Node3D) -> void:
@@ -185,22 +195,52 @@ func _on_water_state_changed(_state: WaterSystem.State) -> void:
 		_put_leaf(_wanted_lift())
 
 
-## A gauge without text: marks at the three levels of the water, and water up to the level
-## of this control.
-func _add_plate(place: Node3D, enlarged: float) -> void:
+# The parts
+
+
+## What is seen of the leaf, of its gear wheels and of the control itself.
+func _add_parts() -> void:
+	var title: String = String(WaterSystem.State.keys()[state]).capitalize()
+	var gauge: String = "Gauge" + title
+	var moving: Dictionary[String, MeshInstance3D] = SluiceParts.take(
+		PARTS, ["Leaf" + title, "Pinion", "Spur", "HandWheel"], true)
+	leaf.add_child(moving["Leaf" + title])
+	_pinion = moving["Pinion"]
+	_spur = moving["Spur"]
+	gear.add_child(_pinion)
+	gear.add_child(_spur)
+	_wheel.add_child(moving["HandWheel"])
+	var still: Dictionary[String, MeshInstance3D] = SluiceParts.take(PARTS, ["Stand", gauge], false)
+	add_child(still["Stand"])
+	var on_leaf: Marker3D = Marker3D.new()
+	on_leaf.position = Vector3(0.0, leaf.size.y * 0.5 - 0.65, leaf.size.z * 0.5)
+	leaf.add_child(on_leaf)
+	var moving_gauge: MeshInstance3D = still[gauge].duplicate() as MeshInstance3D
+	MaterialLibrary.let_move(moving_gauge)
+	_add_plate(on_leaf, moving_gauge, 2.0)
+	_add_plate($PlatePlace as Node3D, still[gauge], 1.0)
+
+
+## A gauge without text: marks at the three levels of the water, and water up to the level of this
+## control. The model holds the board and the marks.
+func _add_plate(place: Node3D, gauge: MeshInstance3D, enlarged: float) -> void:
 	var plate: Node3D = Node3D.new()
 	plate.name = "Plate"
 	plate.scale = Vector3.ONE * enlarged
 	place.add_child(plate)
-	_add_box(plate, Vector3(PLATE_SIZE.x, PLATE_SIZE.y, 0.02), Vector3(0.0, 0.0, 0.01), BOARD_COLOR)
 	var top: float = _on_plate(WaterSystem.level_of(state))
 	var bottom: float = -PLATE_SIZE.y * 0.5
-	var inner: float = PLATE_SIZE.x - 0.04
-	_add_box(plate, Vector3(inner, top - bottom, 0.01), Vector3(0.0, (top + bottom) * 0.5, 0.025), WATER_COLOR)
-	for level: WaterSystem.State in WaterSystem.State.values():
-		var up: float = _on_plate(WaterSystem.level_of(level))
-		var length: float = inner if level == state else inner * 0.3
-		_add_box(plate, Vector3(length, 0.02, 0.01), Vector3((length - inner) * 0.5, up, 0.035), MARK_COLOR)
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = Vector3(PLATE_SIZE.x - 0.04, top - bottom, 0.01)
+	var enamel: StandardMaterial3D = ENAMEL.duplicate() as StandardMaterial3D
+	enamel.albedo_color = WATER_COLOR
+	enamel.emission = WATER_COLOR
+	var water: MeshInstance3D = MeshInstance3D.new()
+	water.mesh = mesh
+	water.material_override = enamel
+	water.position = Vector3(0.0, (top + bottom) * 0.5, 0.025)
+	plate.add_child(water)
+	plate.add_child(gauge)
 
 
 ## The height on the plate that stands for a height of the water.
@@ -208,20 +248,3 @@ func _on_plate(height: float) -> float:
 	var lowest: float = WaterSystem.level_of(WaterSystem.State.DROUGHT) - PLATE_MARGIN_M
 	var highest: float = WaterSystem.level_of(WaterSystem.State.SURGE) + PLATE_MARGIN_M
 	return (inverse_lerp(lowest, highest, height) - 0.5) * PLATE_SIZE.y
-
-
-func _add_box(parent: Node3D, size: Vector3, place: Vector3, color: Color) -> void:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 1.0
-	# A little light of its own, so that the plate can be read in a drought too.
-	material.emission_enabled = true
-	material.emission = color
-	material.emission_energy_multiplier = 0.25
-	var view: MeshInstance3D = MeshInstance3D.new()
-	view.mesh = mesh
-	view.material_override = material
-	view.position = place
-	parent.add_child(view)

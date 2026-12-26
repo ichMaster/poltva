@@ -8,14 +8,7 @@
 [ext_resource type="PackedScene" path="res://actors/characters/yurchyk.tscn" id="yurchyk"]
 [ext_resource type="PackedScene" path="res://actors/characters/ostap.tscn" id="ostap"]
 [ext_resource type="PackedScene" path="res://actors/characters/footbridge_guard.tscn" id="footbridge_guard"]
-
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.3, 0.2, 0.12, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="stool"]
-material = SubResource("wood")
-size = Vector3(0.36, 0.42, 0.34)
+[ext_resource type="PackedScene" path="res://actors/characters/stool.tscn" id="stool"]
 
 [node name="Characters" type="Node3D"]
 script = ExtResource("script")
@@ -159,6 +152,5 @@ before_door = NodePath("../Ways/WayOutOfOstap/BeforeDoor")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5, 0.3, 30.55)
 way = [NodePath("../Ways/WayOfFootbridgeGuard/Deck"), NodePath("../Ways/WayOfFootbridgeGuard/TunnelFoot"), NodePath("../Ways/WayOfFootbridgeGuard/Place")]
 
-[node name="StoolOfOstap" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.40364, 0, 0.91492, 0, 1, 0, -0.91492, 0, -0.40364, -7.366, 0.51, -90.67)
-mesh = SubResource("stool")
+[node name="StoolOfOstap" parent="." instance=ExtResource("stool")]
+transform = Transform3D(-0.40364, 0, 0.91492, 0, 1, 0, -0.91492, 0, -0.40364, -7.366, 0.3, -90.67)

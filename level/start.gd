@@ -5,6 +5,8 @@ extends Node
 ##   -- --capture=<folder> ...   pictures from the viewpoints, see CaptureTool
 ##   -- --measure=<file> ...     a measurement, see FrameOptions
 ##   -- --probe                  nothing but the free camera
+## With --debug-keys, alone or with --game, the level has the keys of DebugKeys. The "--" before
+## the arguments may be left out: open build/Poltva.app --args --debug-keys
 
 const MENU: String = "res://menu/main_menu.tscn"
 const GAME: String = "res://level/game.tscn"
@@ -16,12 +18,16 @@ const TOOL_PREFIXES: PackedStringArray = ["--capture", "--measure", "--probe"]
 
 
 func _ready() -> void:
-	var scene: String = scene_for(OS.get_cmdline_user_args())
+	var arguments: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	DebugKeys.are_on = DebugKeys.ARGUMENT in arguments
+	var scene: String = scene_for(arguments)
 	if scene == MENU:
 		# Only the app itself reads and writes the files of the player, no tool and no test.
 		QuestState.save_file = QuestState.SAVE_FILE
 		Settings.file = Settings.SETTINGS_FILE
 		Settings.load_file()
+	elif scene == GAME:
+		QuestState.prepare_new_game(true)
 	# The tree is still busy with adding this scene.
 	_go_on.call_deferred(scene)
 

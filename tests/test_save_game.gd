@@ -13,7 +13,7 @@ const NO_FLAG: Array = [null, "true", 1, 0, [], {}]
 const NO_WATER: Array = ["flood", "", "DROUGHT", 0, true, [], {}]
 const NO_NAMES: Array = [null, "a", 1, {}, [1], ["a", null], [["a"]]]
 
-var _file: String = "user://test_save_game_%d.json" % OS.get_process_id()
+var _file: String = ScratchFiles.path_of("save_game.json")
 var _log: Log = Log.new()
 
 

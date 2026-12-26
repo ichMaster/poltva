@@ -44,8 +44,8 @@ func test_the_gate_is_shut_until_the_answer_and_then_stays_open() -> void:
 	result = await walker.walk([WalkStep.wait_until(gate.is_open, 10.0)])
 	assert_true(result.is_ok(), result.describe())
 	assert_between(result.seconds, 1.0, 2.5, "it takes about two seconds")
-	assert_same(sound(&"Rolling").stream, Sounds.of(&"crank"))
-	assert_same(sound(&"Stop").stream, Sounds.of(&"wrench_wall"))
+	assert_same(sound(&"Rolling").stream, Sounds.of(&"bars_slide"))
+	assert_same(sound(&"Stop").stream, Sounds.of(&"bars_stop"))
 	result = await walker.walk([
 		WalkStep.to(BEHIND), WalkStep.to(END_BRIDGE), WalkStep.wait(30.0), WalkStep.to(BEFORE), WalkStep.to(BEHIND)])
 	assert_true(result.is_ok(), result.describe())
@@ -251,8 +251,7 @@ func test_the_colours_of_the_marks_fit_the_answers_of_the_guard() -> void:
 				if looks[answer.text].call(WaterMarks.COLORS[state]):
 					marks.append(state)
 			assert_eq(marks.size(), 1, "one mark is %s" % answer.text)
-			var is_right: bool = FACT in Talks.find(answer.then).get_facts()
-			assert_eq(is_right, WORKING in marks, "%s: %s" % [id, answer.text])
+			assert_eq(opens_the_gate(answer), WORKING in marks, "%s: %s" % [id, answer.text])
 
 
 ## Read from the paint itself: the line of each colour goes across the shaft at the level of its
@@ -385,8 +384,9 @@ func test_the_arrival_with_the_guard() -> void:
 	assert_true(result.is_ok(), result.describe())
 	assert_true(await is_asked(), "the question again")
 	await answer(&"guard_question_again", true)
-	assert_true(QuestState.knows(FACT))
-	result = await walker.walk([WalkStep.wait_until(gate.is_open, 10.0), WalkStep.to(BEHIND), WalkStep.to(END_BRIDGE)])
+	result = await walker.walk([
+		WalkStep.wait_until(QuestState.knows.bind(FACT), 60.0).named("hear the mission"),
+		WalkStep.wait_until(gate.is_open, 10.0), WalkStep.to(BEHIND), WalkStep.to(END_BRIDGE)])
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(QuestState.get_stage(), 2, "the checkpoint behind the gate")
 
@@ -404,12 +404,22 @@ func is_asked() -> bool:
 func answer(id: StringName, is_right: bool) -> void:
 	var answers: Array[Talks.Answer] = Talks.find(id).answers
 	for index: int in answers.size():
-		if (FACT in Talks.find(answers[index].then).get_facts()) == is_right:
+		if opens_the_gate(answers[index]) == is_right:
 			VoicePlayer.choose(index)
 			break
 	var result: WalkResult = await walker.walk([WalkStep.wait(1.0),
 		WalkStep.wait_until(func() -> bool: return not VoicePlayer.is_talking(), 40.0), WalkStep.wait(0.5)])
 	assert_true(result.is_ok(), result.describe())
+
+
+## Whether the talks that follow this answer end with the open gate.
+func opens_the_gate(given: Talks.Answer) -> bool:
+	var talk: Talks.Talk = Talks.find(given.then)
+	while not FACT in talk.get_facts():
+		if talk.leads_to == &"":
+			return false
+		talk = Talks.find(talk.leads_to)
+	return true
 
 
 ## The prompt of the guard: the one for talking that is nearest to his place.

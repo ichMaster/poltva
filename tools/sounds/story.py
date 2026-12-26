@@ -7,31 +7,24 @@ mostly below 700 Hz, where a voice needs little.
 import numpy as np
 
 from synth import (
-    RATE, Track, bubble, bubbles, fall, filtered, grains, hiss, high, joined, knock, low, moving_band, plate,
-    ringing, rod, rough, samples, shape, spread, times, unit, varied, vault, wander,
+    RATE, Track, bubble, bubbles, contacts, fall, filtered, grains, hiss, high, joined, knock, low, modes, moving_band,
+    plate, ringing, rod, rough, samples, shape, spread, times, unit, varied, wander,
 )
 
-# Partials: frequency, time to fall by 60 dB, weight.
+# What stands in the level is always the same, so its partials are drawn once.
+THINGS = np.random.default_rng(1932)
 # Blocks of stone as large as a person, wedged into each other.
-STONE = [
-    (52.0, 0.34, 1.0), (78.0, 0.30, 0.95), (117.0, 0.24, 0.85), (176.0, 0.18, 0.75), (262.0, 0.13, 0.65), (405.0, 0.09, 0.55),
-    (640.0, 0.06, 0.45), (1010.0, 0.04, 0.35), (1650.0, 0.025, 0.25), (2700.0, 0.015, 0.15),
-]
+STONE = modes(THINGS, 48.0, 3600.0, 46, 13.0, 0.42, 0.15, 0.34)
 # The spindle, the wheel and the frame of a gate: thick iron that is bolted to a wall.
-IRON = [
-    (86.0, 0.20, 0.8), (137.0, 0.24, 0.9), (216.0, 0.26, 1.0), (343.0, 0.25, 0.9), (528.0, 0.22, 0.8), (815.0, 0.18, 0.7),
-    (1290.0, 0.14, 0.5), (2040.0, 0.10, 0.35), (3260.0, 0.06, 0.2), (4900.0, 0.03, 0.12),
-]
+IRON = modes(THINGS, 82.0, 6200.0, 62, 85.0, 0.18, 0.25, 0.24)
 # A plank of the length of a person, nailed at its ends.
-PLANK = [
-    (148.0, 0.10, 0.9), (262.0, 0.09, 1.0), (418.0, 0.075, 0.9), (655.0, 0.06, 0.8), (980.0, 0.045, 0.65), (1480.0, 0.03, 0.5),
-    (2260.0, 0.02, 0.35), (3400.0, 0.012, 0.2),
-]
+PLANK = modes(THINGS, 142.0, 4400.0, 44, 15.0, 0.32, 0.25, 0.10)
 # The beams of a floor that thirty people live on.
-BEAM = [
-    (64.0, 0.20, 0.8), (103.0, 0.18, 1.0), (161.0, 0.15, 1.0), (247.0, 0.12, 0.85), (372.0, 0.10, 0.7), (566.0, 0.075, 0.55),
-    (870.0, 0.05, 0.4), (1340.0, 0.035, 0.25), (2100.0, 0.02, 0.15),
-]
+BEAM = modes(THINGS, 61.0, 2900.0, 44, 16.0, 0.45, 0.2, 0.20)
+
+
+def _above(partials, hertz):
+    return [partial for partial in partials if partial[0] >= hertz]
 
 
 def _slips(rng, length, rate, strength, width, uneven=0.12):
@@ -75,7 +68,10 @@ def _break(rng, length, partials, width, splinters, lowest, highest):
     while at < 0.045:
         force.add(rough(rng, width), at, rng.uniform(0.35, 1.0) * np.exp(-at / 0.022))
         at += rng.exponential(0.006) + 0.0008
-    body = unit(ringing(force.data, varied(rng, partials, 0.06), length))
+    # What still holds is torn through by and by.
+    torn = shape(length, (0.0, 1.0), (0.05, 0.35), (0.16, 0.0), (length, 0.0))
+    force.data += 0.02 * contacts(rng, length, 1500.0 * torn, 0.6 * width)
+    body = unit(ringing(force.data, varied(rng, partials, 0.06, 0.6), length))
     tear = filtered(hiss(rng, length), joined(high(lowest), low(highest), low(1.7 * highest)))
     tear *= fall(length, 0.0008, 0.07) * np.maximum(1.0 + 0.8 * wander(rng, length, 130.0), 0.0)
     loose = shape(length, (0.0, 420.0), (0.10, 170.0), (min(0.6, 0.98 * length), 0.0), (length, 0.0))
@@ -91,11 +87,11 @@ def dam_crack(rng, _variant):
     ground = ringing(knock(0.012), [(33.0, 0.7, 1.0), (47.0, 0.6, 0.9), (68.0, 0.45, 0.6)], 0.9)
     # Most of its strength lies between 100 and 700 Hz: small speakers play nothing below.
     burst = filtered(hiss(rng, 0.9), joined(high(110.0), low(420.0), low(900.0))) * fall(0.9, 0.002, 0.42)
-    crack = 0.8 * unit(_break(rng, 0.9, STONE[2:], 0.0016, 0.10, 260.0, 1900.0)) + 0.9 * unit(burst) + 0.22 * unit(ground)
+    crack = 0.8 * unit(_break(rng, 0.9, _above(STONE, 110.0), 0.0016, 0.10, 260.0, 1900.0)) + 0.9 * unit(burst) + 0.22 * unit(ground)
     # So loud that the ear no longer follows it.
     out.add(np.tanh(3.0 * crack), 0.004, 1.0)
     for at, strength in ((0.15, 0.32), (0.24, 0.20), (0.49, 0.36), (0.76, 0.20), (0.99, 0.26)):
-        out.add(unit(_break(rng, 0.7, STONE[1:], spread(rng, 0.0016, 0.25), 0.12, 300.0, 1900.0)), at, strength)
+        out.add(unit(_break(rng, 0.7, _above(STONE, 75.0), spread(rng, 0.0016, 0.25), 0.12, 300.0, 1900.0)), at, strength)
     # Blocks that move against each other under their load.
     grinding = moving_band(rng, length, 170.0 * 2.0 ** (0.35 * wander(rng, length, 5.0)), 2.0)
     grinding *= np.maximum(0.6 + 0.55 * wander(rng, length, 24.0), 0.0)
@@ -105,12 +101,12 @@ def dam_crack(rng, _variant):
     out.add(unit(grains(rng, length, gravel, 420.0, 2600.0, 0.014)), 0.0, 0.11)
     for at, size in ((1.12, 0.6), (1.55, 1.0), (2.02, 0.8), (2.38, 0.35)):
         # A block knocks against another one on its way down.
-        out.add(unit(ringing(knock(0.003), varied(rng, STONE[2:], 0.08), 0.4)), at - rng.uniform(0.10, 0.16), 0.20 * size)
+        out.add(unit(ringing(knock(0.003), varied(rng, _above(STONE, 110.0), 0.08), 0.4)), at - rng.uniform(0.10, 0.16), 0.20 * size)
         out.add(unit(_splash(rng, length - at, size)), at, 0.36 * size ** 0.5)
     pressure = filtered(hiss(rng, length), joined(high(40.0), low(130.0), low(260.0)))
     pressure *= shape(length, (0.0, 0.0), (0.3, 0.7), (1.8, 1.0), (3.0, 0.5), (length, 0.0))
     out.add(unit(pressure), 0.0, 0.16)
-    return vault(out.data, 0.24, length, size=6.0, decay=1.4)
+    return out.data
 
 
 def dam_flood(rng, _variant):
@@ -126,9 +122,7 @@ def dam_flood(rng, _variant):
     spray = filtered(hiss(rng, length), joined(high(2600.0), low(6000.0)), loop=True)
     air = bubbles(rng, length, np.full(samples(length), 420.0), 3.0, 20.0, 0.7, loop=True, rise=0.2)
     out = _level(mass) + 0.80 * _level(roar) + 0.26 * _level(wash) + 0.05 * _level(spray) + 0.42 * _level(air)
-    # The echo of the end is heard at the start.
-    echo = vault(np.concatenate((out, np.zeros(samples(1.6)))), 0.5, size=6.0, decay=1.4)
-    return Track(length, loop=True).add(echo).data
+    return out
 
 
 def _level(sound):
@@ -141,21 +135,21 @@ def gates_jam(rng, _variant):
     and then the iron stops dead."""
     length = 1.1
     out = Track(length)
-    out.add(unit(ringing(rough(rng, 0.0012), varied(rng, IRON[3:], 0.05), 0.2)), 0.015, 0.28)
+    out.add(unit(ringing(rough(rng, 0.0012), varied(rng, _above(IRON, 330.0), 0.05), 0.2)), 0.015, 0.28)
     part = 0.42
     rate = shape(part, (0.0, 46.0), (0.22, 78.0), (part, 40.0))
     force = _slips(rng, part, rate, shape(part, (0.0, 0.15), (0.10, 0.6), (0.36, 1.0), (part, 0.7)), 0.0015)
-    out.add(unit(ringing(force, varied(rng, IRON[1:], 0.04), 0.7)), 0.07, 0.26)
+    out.add(unit(ringing(force, varied(rng, _above(IRON, 130.0), 0.04), 0.7)), 0.07, 0.26)
     stop = 0.49
     # Teeth hit teeth, and the whole frame takes the blow.
     teeth = filtered(hiss(rng, 0.2), joined(high(900.0), low(4200.0))) * fall(0.2, 0.0004, 0.045)
     out.add(unit(teeth), stop, 0.60)
     out.add(unit(ringing(rough(rng, 0.0008), varied(rng, IRON, 0.03), 0.6)), stop, 1.0)
-    out.add(unit(ringing(knock(0.007), [(94.0, 0.14, 0.9), (148.0, 0.12, 1.0), (231.0, 0.10, 0.6)], 0.4)), stop, 0.60)
-    out.add(unit(ringing(rough(rng, 0.0012), varied(rng, IRON[2:], 0.04), 0.4)), stop + 0.052, 0.22)
+    out.add(unit(ringing(knock(0.007), modes(rng, 88.0, 420.0, 12, 8.0, 0.5), 0.4)), stop, 0.60)
+    out.add(unit(ringing(rough(rng, 0.0012), varied(rng, _above(IRON, 210.0), 0.04), 0.4)), stop + 0.052, 0.22)
     rust = shape(length, (0.0, 0.0), (stop, 0.0), (stop + 0.04, 130.0), (0.95, 0.0), (length, 0.0))
     out.add(unit(grains(rng, length, rust, 1500.0, 5000.0, 0.008)), 0.0, 0.05)
-    return vault(out.data, 0.24, length, size=5.0, decay=0.9)
+    return out.data
 
 
 # When each of the three leaves is down, and how hard it hits.
@@ -172,20 +166,20 @@ def gates_shut(rng, _variant):
         t = times(way)
         faster = (t / way) ** 1.6
         force = _slips(rng, way, 24.0 + 130.0 * faster, 0.1 + 0.9 * faster, 0.0011, 0.35)
-        rails = unit(ringing(force, varied(rng, IRON[3:], 0.06), way))
+        rails = unit(ringing(force, varied(rng, _above(IRON, 330.0), 0.06), way))
         scrape = unit(moving_band(rng, way, 420.0 + 700.0 * faster, 1.5) * faster)
         out.add(rails, down - way, 0.10 * strength)
         out.add(scrape, down - way, 0.05 * strength)
         # Each leaf has a tone of its own, and the water on both sides swallows it.
-        leaf = plate(rng, 61.0 * (1.0, 1.12, 0.92)[number], 34, 1.25, 0.95, 5.0)
-        hit = 0.60 * unit(ringing(rough(rng, 0.0009), leaf, 1.4))
-        hit += Track(1.4).add(unit(ringing(rough(rng, 0.0007), varied(rng, IRON, 0.05), 0.6)), 0.0, 0.55).data
-        hit += 0.60 * unit(ringing(knock(0.009), [(44.0, 0.36, 0.6), (67.0, 0.32, 0.8), (101.0, 0.26, 1.0), (158.0, 0.18, 0.7)], 1.4))
+        leaf = plate(rng, 61.0 * (1.0, 1.12, 0.92)[number], 90, 1.25, 0.95, 5.0)
+        hit = 0.60 * unit(ringing(rough(rng, 0.0013), leaf, 1.4))
+        hit += Track(1.4).add(unit(ringing(rough(rng, 0.0013), varied(rng, IRON, 0.05), 0.6)), 0.0, 0.45).data
+        hit += 0.45 * unit(ringing(knock(0.009), [(44.0, 0.36, 0.6), (67.0, 0.32, 0.8), (101.0, 0.26, 1.0), (158.0, 0.18, 0.7)], 1.4))
         out.add(np.tanh(2.4 * hit), down, strength)
         out.add(unit(_splash(rng, length - down, 0.7)), down + 0.01, 0.11 * strength)
     settle = shape(length, (0.0, 0.0), (1.9, 0.0), (2.1, 90.0), (2.7, 14.0), (2.95, 0.0), (length, 0.0))
     out.add(unit(bubbles(rng, length, settle, 4.0, 18.0, 0.8, rise=0.2)), 0.0, 0.10)
-    return vault(out.data, 0.24, length, size=6.0, decay=1.4)
+    return out.data
 
 
 def gangway_break(rng, _variant):
@@ -219,7 +213,7 @@ def gangway_break(rng, _variant):
         # A plank lies flat when it falls: the wood is heard before the water.
         out.add(unit(ringing(knock(0.0018), varied(rng, PLANK, 0.08), 0.4)), at, 0.34 * size ** 0.5)
         out.add(unit(_splash(rng, length - at, size)), at + 0.004, 0.40 * size ** 0.5)
-    return vault(np.tanh(1.5 * out.data), 0.22, length, size=6.0, decay=1.3)
+    return np.tanh(1.5 * out.data)
 
 
 # When the mass of the floor hits the water.
@@ -229,7 +223,7 @@ TIER_HITS = 2.05
 def _chains(rng, length, density, lowest=520.0, highest=3400.0):
     """Links that run over each other and over an edge."""
     track = Track(length)
-    links = [varied(rng, rod(spread(rng, 410.0, 0.2), 0.09, 6.0, 0.3), 0.05) for _ in range(6)]
+    links = [varied(rng, rod(spread(rng, 410.0, 0.2), 0.09, 6.0, 0.3), 0.05) + modes(rng, 480.0, 5200.0, 14, 60.0, 0.3, 0.4, 0.09) for _ in range(6)]
     links = [[part for part in link if lowest * 0.7 < part[0] < highest] for link in links]
     sounds = [unit(ringing(rough(rng, spread(rng, 0.0007, 0.4)), link, 0.13)) for link in links for _ in range(3)]
     for place in np.flatnonzero(rng.random(samples(length)) < density / RATE):
@@ -247,7 +241,7 @@ def tier_break(rng, _variant):
         creak = _slips(rng, part, shape(part, (0.0, slow), (part, fast)), load, 0.0032, 0.25)
         out.add(unit(ringing(creak, varied(rng, BEAM, 0.08), part + 0.25)), at, strength)
     for at, strength in ((0.58, 0.40), (1.02, 0.55), (1.38, 0.75), (1.55, 0.60), (1.70, 0.70)):
-        jerk = unit(ringing(rough(rng, 0.0014), varied(rng, IRON[1:], 0.07), 0.6))
+        jerk = unit(ringing(rough(rng, 0.0014), varied(rng, _above(IRON, 130.0), 0.07), 0.6))
         out.add(jerk, at, 0.36 * strength)
         out.add(unit(_break(rng, 0.6, BEAM, 0.0020, 0.12, 320.0, 2100.0)), at + rng.uniform(0.01, 0.04), 0.42 * strength)
     running = shape(length, (0.0, 0.0), (0.5, 8.0), (1.0, 26.0), (1.4, 120.0), (1.95, 170.0), (2.6, 24.0), (4.0, 5.0), (length, 0.0))
@@ -256,26 +250,26 @@ def tier_break(rng, _variant):
     mass = ringing(knock(0.022), [(29.0, 0.9, 0.7), (41.0, 0.8, 0.9), (60.0, 0.6, 1.0), (88.0, 0.42, 0.8), (131.0, 0.30, 0.6), (197.0, 0.2, 0.4)], 1.6)
     hit = Track(left).add(unit(mass), 0.0, 0.7).add(unit(_splash(rng, left, 3.2)), 0.0, 0.9)
     for at in (0.0, 0.03):
-        hit.add(unit(ringing(knock(0.0024), varied(rng, BEAM[1:], 0.09), 0.5)), at, 0.55)
+        hit.add(unit(ringing(knock(0.0024), varied(rng, _above(BEAM, 98.0), 0.09), 0.5)), at, 0.55)
     out.add(np.tanh(2.0 * hit.data * shape(left, (0.0, 1.0), (0.10, 1.0), (0.45, 0.42), (left, 0.42))), TIER_HITS, 1.0)
     # The floor was tilted: its other end comes down a little later.
     out.add(unit(_splash(rng, left - 0.27, 2.0)), TIER_HITS + 0.27, 0.42)
-    out.add(unit(ringing(knock(0.0030), varied(rng, BEAM[1:], 0.09), 0.5)), TIER_HITS + 0.28, 0.25)
+    out.add(unit(ringing(knock(0.0030), varied(rng, _above(BEAM, 98.0), 0.09), 0.5)), TIER_HITS + 0.28, 0.25)
     # What was thrown up falls back, and a wave goes along the walls.
     wave = moving_band(rng, left, shape(left, (0.0, 520.0), (0.6, 760.0), (left, 330.0)), 2.0)
     wave *= shape(left, (0.0, 0.0), (0.45, 1.0), (1.2, 0.55), (2.6, 0.16), (left, 0.0))
     out.add(unit(wave), TIER_HITS, 0.20)
     # Beams that float knock against each other.
     for at, strength in ((3.18, 0.8), (3.44, 0.45), (3.95, 0.6), (4.42, 0.35)):
-        out.add(unit(ringing(knock(0.0035), varied(rng, BEAM[1:], 0.08), 0.5)), at, 0.12 * strength)
-    return vault(out.data, 0.26, length, size=14.0, decay=2.0)
+        out.add(unit(ringing(knock(0.0035), varied(rng, _above(BEAM, 98.0), 0.08), 0.5)), at, 0.12 * strength)
+    return out.data
 
 
 def cable_pull(rng, _variant):
     """She hangs her weight on the cable: rope runs over a wheel, tightens and creaks."""
     length = 1.05
     out = Track(length)
-    handle = [(410.0, 0.035, 0.9), (690.0, 0.03, 1.0), (1130.0, 0.022, 0.7), (1840.0, 0.015, 0.4)]
+    handle = modes(rng, 380.0, 3600.0, 22, 9.0, 0.3)
     out.add(unit(ringing(knock(0.0020), varied(rng, handle, 0.05), 0.15)), 0.012, 0.35)
     part = 0.50
     speed = shape(part, (0.0, 0.0), (0.12, 1.0), (0.32, 0.8), (part, 0.0))
@@ -284,23 +278,23 @@ def cable_pull(rng, _variant):
     out.add(unit(fibres), 0.04, 0.40)
     # The wheel wants oil: a thin tone that is not steady.
     pitch = 940.0 * 2.0 ** (0.16 * speed + 0.03 * wander(rng, part, 18.0))
-    tone = 2.0 * np.pi * np.cumsum(pitch) / RATE
-    squeak = (np.sin(tone) + 0.5 * np.sin(2.0 * tone + 1.0) + 0.25 * np.sin(3.0 * tone)) * speed ** 2
-    out.add(unit(squeak * np.maximum(0.6 + 0.5 * wander(rng, part, 40.0), 0.0)), 0.04, 0.12)
+    pull = speed ** 2 * np.maximum(0.6 + 0.5 * wander(rng, part, 40.0), 0.0)
+    squeak = ringing(_slips(rng, part, pitch, pull, 0.0003, 0.06), modes(rng, 700.0, 5600.0, 24, 26.0, 0.3), part)
+    out.add(unit(squeak), 0.04, 0.10)
     part = 0.46
     rate = shape(part, (0.0, 24.0), (0.26, 74.0), (part, 58.0))
     strain = _slips(rng, part, rate, shape(part, (0.0, 0.15), (0.28, 1.0), (part, 0.25)), 0.0013, 0.2)
-    rope = [(235.0, 0.05, 0.7), (372.0, 0.05, 1.0), (590.0, 0.045, 1.0), (905.0, 0.035, 0.8), (1420.0, 0.025, 0.5), (2300.0, 0.015, 0.25)]
+    rope = modes(rng, 215.0, 3400.0, 34, 16.0, 0.35, 0.25, 0.06)
     out.add(unit(ringing(strain, varied(rng, rope, 0.05), 0.6)), 0.34, 0.80)
-    out.add(unit(ringing(knock(0.0060), [(104.0, 0.12, 1.0), (171.0, 0.10, 0.8), (290.0, 0.07, 0.5)], 0.3)), 0.62, 0.45)
-    return vault(out.data, 0.16, length)
+    out.add(unit(ringing(knock(0.0060), modes(rng, 98.0, 460.0, 12, 7.0, 0.5), 0.3)), 0.62, 0.45)
+    return out.data
 
 
 # A small block of hard wood that is held between two fingers.
 CLICK = [
     (820.0, 0.060, 0.45), (1310.0, 0.052, 1.0), (2060.0, 0.036, 0.75), (2840.0, 0.024, 0.45), (3900.0, 0.014, 0.25),
     (5300.0, 0.008, 0.12),
-]
+] + [(f, 0.4 * d, 0.22 * w) for f, d, w in modes(THINGS, 640.0, 7400.0, 20, 45.0, 0.2, 0.4)]
 
 
 def menu_move(rng, _variant):
@@ -328,7 +322,7 @@ def chalk_line(rng, _variant):
     stroke = (0.75 * _level(dust) + 0.30 * _level(wall)) * np.maximum(speed, 0.0) ** 1.2
     out = Track(length)
     joints = Track(length)
-    chalk = [(930.0, 0.012, 0.6), (1740.0, 0.010, 1.0), (2900.0, 0.008, 0.8), (4600.0, 0.005, 0.5)]
+    chalk = modes(rng, 860.0, 6800.0, 24, 9.0, 0.1, 0.4)
     gaps = np.ones(samples(length))
     at = start + 0.17
     while at < end - 0.12:
@@ -342,4 +336,4 @@ def chalk_line(rng, _variant):
     out.add(unit(ringing(knock(0.0010), varied(rng, chalk, 0.05), 0.06)), start - 0.012, 0.42)
     crumbs = grains(rng, length, 26.0 * np.maximum(speed, 0.0), 2600.0, 6500.0, 0.006)
     out.add(unit(crumbs), 0.0, 0.10)
-    return vault(out.data, 0.10, length)
+    return out.data

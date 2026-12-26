@@ -120,39 +120,56 @@ def _boat(batch, rng):
     without turning. Its origin lies at the water line, so it can follow the water. Between the two
     thwarts the floor is free for the people it carries."""
     batch.set_origin("Boat", BERTHS[0])
-    kit = fu.Kit(batch, "Boat")
+    kit, own = fu.Kit(batch, "Boat"), random.Random(77)
     f = Frame(BERTHS[0])
     hull, base = kit("wood_dark"), (0.80, 0.72, 0.62)
+
+    # Three planks on each side, each with a dark seam below it.
+    planks = [[own.uniform(0.86, 1.10) for _ in range(3)] for _ in range(4)]
+
+    def plank(row, side, u, v):
+        k = 3 * min(max(v, 0.0), 0.999)
+        return planks[row + (side > 0)][int(k)] * (0.45 if k - int(k) < 0.07 and k > 0.5 else 1.0) * (1 + 0.06 * math.sin(7 * u + 5 * int(k)))
 
     def outside(side):
         def surface(u, v):
             _, _, y0, y1 = _section(u)
             y = lerp(y0, y1, v)
-            planks = 1.0 + 0.10 * math.sin(37 * v) + 0.05 * math.sin(9 * u + 4 * v)
-            return f(side * _half_width(u, y), y, u * HALF_LENGTH), shade(base, planks * (0.62 if y < 0.03 else 1.0))
+            wet = mix(shade(base, 0.50), MOSS, 0.35) if y < 0.045 else base
+            return f(side * _half_width(u, y), y, u * HALF_LENGTH), shade(wet, plank(0, side, u, v))
         return surface
 
     # The floorboards lie above the water line, so the water plane never shows inside the boat.
     def inside(side):
         def surface(u, v):
             y = lerp(max(FLOOR, _section(u)[2] + PLANK), _section(u)[3], v)
-            return f(side * (_half_width(u, y) - PLANK), y, u * HALF_LENGTH), shade(base, 0.8)
+            return f(side * (_half_width(u, y) - PLANK), y, u * HALF_LENGTH), shade(base, plank(2, side, u, v) * lerp(0.62, 1.05, v))
         return surface
 
     def bottom(u, v):
         return f(v * _section(u)[0], _section(u)[2], u * HALF_LENGTH), shade(base, 0.5)
 
+    # Five floorboards, worn pale along the middle where people stand.
+    tones = [own.uniform(0.88, 1.08) for _ in range(5)]
+    edges = sorted(e for k in range(5) for e in (-1 + 0.4 * k + 0.014, -1 + 0.4 * (k + 1) - 0.014))
+
     def boards(u, v):
         y = max(FLOOR, _section(u)[2] + PLANK)
-        return f(v * (_half_width(u, y) - PLANK), y, u * HALF_LENGTH), shade(base, 0.72 + 0.10 * math.sin(40 * v))
-    rows = [1.0, 0.68, 0.66, 0.34, 0.32, 0.0]
+        k = min(range(10), key=lambda i: abs(edges[i] - v))
+        worn = (1 - u * u) * (0.75 if abs(v) < 0.65 else 0.35)
+        return f(v * (_half_width(u, y) - PLANK), y, u * HALF_LENGTH), shade(mix(base, (0.98, 0.90, 0.78), worn), 0.85 * tones[k // 2])
+    rows = [1.0, 0.69, 0.665, 0.355, 0.33, 0.0]
     back = STATIONS[::-1]
     grid(hull, outside(1), back, rows, False)
     grid(hull, outside(-1), STATIONS, rows, False)
-    grid(hull, inside(1), STATIONS, [1.0, 0.0], False)
-    grid(hull, inside(-1), back, [1.0, 0.0], False)
+    grid(hull, inside(1), STATIONS, rows, False)
+    grid(hull, inside(-1), back, rows, False)
     grid(hull, bottom, STATIONS, [-1, 1], False)
-    grid(hull, boards, back, spread(-1, 1, 5), False)
+    # Each board is a strip of its own, and the gaps between them are dark strips.
+    for a, b in zip(edges[::2], edges[1::2]):
+        grid(hull, boards, back, [a, b], False)
+    for a, b in zip(edges[1::2], edges[2::2]):
+        grid(hull, lambda u, v: (boards(u, v)[0], shade(base, 0.12)), back, [a, b], False)
     for s in (-1, 1):
         low, wide, y0, y1 = _section(s)
         z = s * HALF_LENGTH
@@ -164,6 +181,19 @@ def _boat(batch, rng):
         rail = [f(side * (_section(u)[1] - 0.005), _section(u)[3] + RAIL_TOP - 0.014, u * HALF_LENGTH) for u in STATIONS]
         for a, b in zip(rail, rail[1:]):
             beam(kit("wood"), a, b, 0.055, 0.028, (0.86, 0.76, 0.62))
+    # Ribs hold the planks together. The middle, where people stand, has them, too: they are flat.
+    for u in (-0.76, -0.34, -0.02, 0.30, 0.72):
+        for side in (-1, 1):
+            y0, y1 = max(FLOOR, _section(u)[2] + PLANK), _section(u)[3]
+            a, b = ((side * (_half_width(u, y) - PLANK - 0.007), y, u * HALF_LENGTH) for y in (y0, y1 - 0.004))
+            beam(kit("wood"), f(*a), f(*b), 0.042, 0.018, tint(own, (0.62, 0.50, 0.38), 0.1), up=(side, 0.0, 0.0), ends=False)
+    # Iron keeps the ends together: a band around each corner, and a plate where the boat runs aground.
+    for s in (-1, 1):
+        low, wide, y0, y1 = _section(s)
+        z = s * (HALF_LENGTH - 0.004)
+        for t in (0.30, 0.72):
+            x, y = lerp(low, wide, t), lerp(y0, y1, t)
+            box(kit("iron"), f, (0, y, z), (2 * x - 0.01, 0.030, 0.014), (0.50, 0.42, 0.36))
     for u in (-0.55, 0.55):
         y = _section(u)[3] - 0.07
         box(kit("wood"), f, (0, y, u * HALF_LENGTH), (2 * _half_width(u, y) - 0.06, 0.03, 0.24), fu.wood(rng))
@@ -291,6 +321,7 @@ def _wheel(batch, rng):
     batch.set_origin("WaterWheel", (cx, cy, cz))
     timber, iron = batch.part("WaterWheel", "wood_dark"), batch.part("WaterWheel", "iron")
     r, half, blades = _wheel_radius(), 0.72, 14
+    own = random.Random(303)
 
     def at(x, radius, a):
         return (cx + x, cy + radius * math.cos(a), cz + radius * math.sin(a))
@@ -308,10 +339,19 @@ def _wheel(batch, rng):
         a = 2 * math.pi * i / blades
         c = mix(tint(rng, (0.72, 0.66, 0.56), 0.12), MOSS, rng.uniform(0.15, 0.5))
         lean = 0.10
+        # Two boards make a paddle. The outer one is worn by the water, and one has been replaced.
         p, q = at(0, r - 0.40, a + lean), at(0, r - 0.012, a - 0.02)
-        beam(timber, p, q, 0.034, 2 * half - 0.01, c, 0.0, (1.0, 0.0, 0.0))
+        for t0, t1, wide in ((0.0, 0.48, 0.01), (0.51, 1.0, own.uniform(0.02, 0.07))):
+            board = shade(c, own.uniform(0.80, 1.12) * (0.82 if t0 else 1.0))
+            if i == 5 and t0:
+                board = (1.0, 0.88, 0.70)
+            beam(timber, mix(p, q, t0), mix(p, q, t1), 0.034, 2 * half - wide, board, 0.0, (1.0, 0.0, 0.0))
         for side in (-1, 1):
             box(iron, Frame(at(side * (half - 0.04), r - 0.265, a)), (0, 0, 0), (0.085, 0.05, 0.05), fu.iron(rng))
+            # A flat iron across the joint of two pieces of the rim, bent a little to follow it.
+            x = side * (half - 0.0005)
+            for a0, a1 in ((a - 0.085, a), (a, a + 0.085)):
+                beam(iron, at(x, r - 0.265, a0), at(x, r - 0.265, a1), 0.062, 0.008, shade(fu.iron(own), 0.85), up=(side, 0.0, 0.0), ends=False)
     axle = [(cx - 1.42, cy, cz), (cx + 1.42, cy, cz)]
     tube(iron, axle, 0.055, 10, (0.6, 0.58, 0.56), smooth=False)
     # The pulley that drives the belt sits on the axle and turns with it.
@@ -320,6 +360,16 @@ def _wheel(batch, rng):
         for side in ((0,) if w > 0.05 else (-1, 1)):
             m = x + side * 0.055
             tube(iron, [(m - w / 2, cy, cz), (m + w / 2, cy, cz)], k, 18, (0.72, 0.68, 0.64), smooth=False)
+    _pulley_face(iron, x + 0.061, 1, cy, cz, 0.33)
+
+
+def _pulley_face(part, x, side, y, z, r):
+    """The cast side of a pulley that looks along side: a hub on the axle and round holes around it."""
+    tube(part, [(x, y, z), (x + side * 0.022, y, z)], r * 0.24, 9, (0.50, 0.46, 0.42), smooth=False)
+    for k in range(5):
+        a = 0.3 + math.tau * k / 5
+        p = (y + 0.60 * r * math.cos(a), z + 0.60 * r * math.sin(a))
+        tube(part, [(x - side * 0.004, *p), (x + side * 0.002, *p)], r * 0.17, 7, (0.05, 0.045, 0.04), smooth=False)
 
 
 def _felloe(part, at, x, thick, r0, r1, a, b, colour):
@@ -383,6 +433,11 @@ def _wheel_frame(batch, rng):
     for k in (-0.34, -0.12, 0.12, 0.34):
         tube(iron, [(dx + k - 0.02, dy, dz), (dx + k + 0.02, dy, dz)], 0.325, 18, (0.42, 0.44, 0.40), smooth=False)
     box(iron, f, (0, 0.50, 0), (0.62, 0.14, 0.6), (0.45, 0.46, 0.42), 0.02)
+    # Bolts hold it to its base, and the cables leave it through a box with a lid.
+    for bx in (-0.26, 0.26):
+        tube(iron, [f(bx, 0.44, 0.335), f(bx, 0.475, 0.335)], 0.022, 6, (0.62, 0.52, 0.44), smooth=False)
+    box(iron, f, (0.12, 0.86 + 0.26, 0.05), (0.20, 0.09, 0.14), (0.34, 0.35, 0.32), 0.008)
+    _pulley_face(iron, dx - 0.52, -1, dy, dz, 0.15)
     tube(iron, [(dx - 0.52, dy, dz), (dx - 0.34, dy, dz)], 0.03, 8, (0.7, 0.68, 0.66))
     tube(iron, [(dx - 0.52, dy, dz), (dx - 0.44, dy, dz)], 0.15, 14, fu.iron(rng), smooth=False)
     tube(iron, [(dx - 0.52, y, z), (dx - 0.44, y, z)], 0.20, 14, fu.iron(rng), smooth=False)
@@ -404,7 +459,7 @@ def _belt(part, x, low, high, width):
     steps = 14
     path = [(y0 + r0 * math.cos(direction + a), z0 + r0 * math.sin(direction + a)) for a in spread(turn, 2 * math.pi - turn, steps)]
     path += [(y1 + r1 * math.cos(direction + a), z1 + r1 * math.sin(direction + a)) for a in spread(-turn, turn, steps)]
-    n, c = len(path), (0.34, 0.26, 0.19)
+    n, c = len(path), (0.13, 0.092, 0.066)
     for lift, flip in ((0.0, True), (0.008, False)):
         vertices = []
         for i, (y, z) in enumerate(path):

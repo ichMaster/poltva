@@ -1,6 +1,7 @@
 class_name DebugKeys
 extends CanvasLayer
-## Keys for whoever checks the level. They work in the release build too:
+## Keys for whoever checks the level. They work only in an app that was started with --debug-keys;
+## otherwise Start switches them off, and this node does nothing and shows nothing:
 ##   F1, F2, F3     ask WaterSystem for the drought, the working level and the surge; with
 ##                  Shift the water is there at once
 ##   F4             the great surge begins: she stands at the gates, and the dam cracks. After the
@@ -15,8 +16,10 @@ extends CanvasLayer
 ## end of the level the text is gone and no debug key works, so nothing disturbs the last pictures.
 ## Keys are read by their place on the keyboard, so a Ukrainian layout works as well. The probe
 ## camera has the keys for the water and the zones too and takes them from the static functions
-## here.
+## here, which always work.
 
+## With this argument the app has the debug keys.
+const ARGUMENT: String = "--debug-keys"
 const PLAYER_GROUP: StringName = &"player"
 const WATER_KEYS: Dictionary[Key, WaterSystem.State] = {
 	KEY_F1: WaterSystem.State.DROUGHT,
@@ -40,6 +43,9 @@ const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
 	WaterSystem.State.SURGE: "приплив",
 }
 
+## Start sets this before any level is loaded. Tests and scenes that are run alone have the keys.
+static var are_on: bool = true
+
 @export var status_interval_s: float = 0.25
 
 var _status_age_s: float = 0.0
@@ -49,6 +55,11 @@ var _status_age_s: float = 0.0
 
 
 func _ready() -> void:
+	if not are_on:
+		visible = false
+		set_process(false)
+		set_process_unhandled_key_input(false)
+		return
 	QuestState.level_ended.connect(_on_level_ended)
 	_show_status()
 

@@ -487,21 +487,21 @@ func test_the_monitor_shows_the_time_of_all_enemies() -> void:
 	var enemies: Enemies = Enemies.new()
 	add_child(enemies)
 	assert_true(Performance.has_custom_monitor(Enemies.MONITOR))
-	Enemy.take_used_usec()
+	var before: int = int(Performance.get_custom_monitor(Enemies.MONITOR))
 	Enemy.add_used_usec(Time.get_ticks_usec() - 5000)
-	await ticks(1)
-	assert_between(int(Performance.get_custom_monitor(Enemies.MONITOR)), 5000, 50000)
+	var after: int = int(Performance.get_custom_monitor(Enemies.MONITOR))
+	assert_between(after - before, 5000, 50000)
 	await ticks(2)
-	assert_eq(int(Performance.get_custom_monitor(Enemies.MONITOR)), 0, "only the last tick counts")
+	assert_eq(int(Performance.get_custom_monitor(Enemies.MONITOR)), after, "nobody is there")
 	enemies.free()
 	assert_false(Performance.has_custom_monitor(Enemies.MONITOR))
 
 
 func test_the_time_of_an_enemy_is_measured() -> void:
 	await start_enemy()
-	Enemy.take_used_usec()
+	var before: int = Enemy.get_used_usec()
 	await ticks(10)
-	assert_gt(Enemy.take_used_usec(), 0)
+	assert_gt(Enemy.get_used_usec(), before)
 
 
 # Helpers

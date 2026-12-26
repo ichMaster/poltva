@@ -6,7 +6,11 @@ extends GutTest
 const BALANCE: Balance = preload("res://data/balance.tres")
 const RATE: int = 44100
 const STEPS: Array[StringName] = [&"step_stone", &"step_wood", &"step_metal", &"step_soft", &"step_water"]
-const LOOPS: Array[StringName] = [&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood"]
+const LOOPS: Array[StringName] = [
+	&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood", &"gate_run", &"winch", &"ferry_run",
+]
+## The files of the sounds that never stop have a table and tests of their own.
+const AMBIENCE: String = "ambience_"
 ## All names of the plan, with the least number of variants.
 const LEAST: Dictionary[StringName, int] = {
 	&"step_stone": 4, &"step_wood": 4, &"step_metal": 4, &"step_soft": 4, &"step_water": 4,
@@ -18,13 +22,19 @@ const LEAST: Dictionary[StringName, int] = {
 	&"feeler_die": 1, &"guard_alert": 1, &"guard_strike": 1, &"guard_hurt": 1, &"stove": 1,
 	&"dam_crack": 1, &"dam_flood": 1, &"gates_jam": 1, &"gates_shut": 1, &"gangway_break": 1,
 	&"tier_break": 1, &"cable_pull": 1, &"chalk_line": 1, &"menu_move": 1, &"menu_choose": 1,
+	&"bars_slide": 1, &"bars_stop": 1, &"door_open": 1, &"gate_wheel": 1, &"gate_run": 1, &"gate_stop": 1,
+	&"winch": 1, &"tier_lifts": 1, &"tier_land": 1, &"lid_shut": 2, &"lid_open": 2, &"ferry_start": 1,
+	&"ferry_run": 1, &"ferry_land": 1, &"crawl": 2, &"gangway_creak": 3, &"lamp_crackle": 3, &"lamp_out": 2,
+	&"map_unfold": 1, &"map_fold": 1, &"matches_take": 1, &"matches_pay": 1,
 }
 ## The least and the greatest length in seconds, for sounds that belong to a movement.
 const LENGTHS: Dictionary[StringName, Vector2] = {
 	&"dam_crack": Vector2(3.5, 4.5), &"dam_flood": Vector2(5.5, 6.1), &"gates_jam": Vector2(0.8, 1.2),
 	&"gates_shut": Vector2(2.5, 3.5), &"gangway_break": Vector2(2.5, 3.5), &"tier_break": Vector2(4.5, 5.5),
 	&"cable_pull": Vector2(0.8, 1.2), &"chalk_line": Vector2(1.8, 2.2), &"menu_move": Vector2(0.05, 0.12),
-	&"menu_choose": Vector2(0.05, 0.12),
+	&"menu_choose": Vector2(0.05, 0.12), &"door_open": Vector2(1.9, 2.6), &"gate_wheel": Vector2(1.1, 1.6),
+	&"crawl": Vector2(1.2, 1.8), &"lamp_crackle": Vector2(0.15, 0.45), &"map_unfold": Vector2(0.5, 0.9),
+	&"map_fold": Vector2(0.5, 0.9), &"matches_pay": Vector2(0.6, 1.0),
 }
 ## What can be heard while somebody speaks, with the least share of the speech that must come
 ## through, on average and in the worst third of a second.
@@ -56,7 +66,7 @@ func test_every_name_has_its_sounds_and_every_file_a_name() -> void:
 		for file: AudioStreamWAV in files:
 			known.append(file.resource_path)
 	for file: String in DirAccess.get_files_at(Sounds.FOLDER):
-		if file.ends_with(".wav"):
+		if file.ends_with(".wav") and not file.begins_with(AMBIENCE):
 			assert_has(known, Sounds.FOLDER + file)
 	assert_null(Sounds.of(&"no_such_sound"))
 
@@ -86,11 +96,13 @@ func test_format_and_length() -> void:
 				assert_lt(length, BALANCE.harpoon_reload_s, name)
 			elif name == &"bell":
 				assert_between(length, BALANCE.bell_mask_s + 3.0, 0.5 * BALANCE.bell_interval_s, name)
+			elif name == &"bars_slide":
+				assert_almost_eq(length, BALANCE.door_open_s, 0.1, "as long as the leaf of bars rolls")
 			elif LENGTHS.has(name):
 				assert_between(length, LENGTHS[name].x, LENGTHS[name].y, name)
 			else:
 				assert_between(length, 0.05, 6.1, name)
-	assert_lt(bytes / 1048576.0, 9.0, "megabytes of all sounds")
+	assert_lt(bytes / 1048576.0, 13.5, "megabytes of all sounds")
 
 
 func test_levels() -> void:
@@ -184,6 +196,12 @@ func test_the_moments_inside_the_sounds() -> void:
 	var stop: int = int(0.49 * RATE)
 	assert_lt(_level(wheel, stop + RATE / 5, stop + 3 * RATE / 10),
 			_level(wheel, stop, stop + RATE / 10) - 12.0, "a hard stop")
+	assert_almost_eq(_loudest_at(_samples(_files(&"door_open")[0])), BALANCE.door_open_s, 0.06, "the door meets its post")
+	for file: AudioStreamWAV in _files(&"lid_open"):
+		assert_almost_eq(_loudest_at(_samples(file)), 0.80, 0.06, "the lid meets the rail")
+	for name: StringName in [&"bars_stop", &"gate_stop", &"tier_land", &"lid_shut", &"ferry_land"]:
+		for file: AudioStreamWAV in _files(name):
+			assert_almost_eq(_loudest_at(_samples(file)), 0.0, 0.06, "%s begins with its blow" % name)
 
 
 ## Ostap speaks while the dam breaks, the water runs and the gates shut.
@@ -270,6 +288,29 @@ func test_the_bell_has_the_partials_of_a_church_bell() -> void:
 		assert_between(found[2] / found[1], 1.17, 1.26, "a minor third above the prime")
 		assert_between(found[3] / found[1], 1.45, 1.58, "a fifth above the prime")
 		assert_between(found[4] / found[1], 1.95, 2.12, "nominal to prime")
+
+
+## The two halves of each partial of a cracked bell are far apart, so what remains after the last
+## blow swells again and again. The ringing of a whole bell would only fade.
+func test_the_bell_is_cracked() -> void:
+	var bell: PackedFloat32Array = _samples(_files(&"bell")[0])
+	var nominal: float = 590.0
+	var wide: int = RATE / 10
+	var swells: int = 0
+	var lowest: float = INF
+	var is_rising: bool = false
+	for from: int in range(5 * RATE, 9 * RATE, wide):
+		var level: float = _tone(bell, from, wide, nominal)
+		if not is_rising and level > lowest + 2.0:
+			swells += 1
+			is_rising = true
+			lowest = level
+		elif is_rising:
+			is_rising = level >= lowest
+			lowest = level
+		else:
+			lowest = minf(lowest, level)
+	assert_gte(swells, 3, "swells of the nominal within four seconds")
 
 
 ## The step that sounds most like a given one is always a step on the same ground.
@@ -461,6 +502,17 @@ func _change(sound: PackedFloat32Array, at: int) -> float:
 	for octave: int in before.size():
 		sum += absf(10.0 * log(after[octave] / before[octave]) / log(10.0))
 	return sum / before.size()
+
+
+## How strong one frequency is in a part, in decibels.
+func _tone(sound: PackedFloat32Array, from: int, wide: int, hertz: float) -> float:
+	var real: float = 0.0
+	var imaginary: float = 0.0
+	for at: int in wide:
+		var weight: float = sound[from + at] * (0.5 - 0.5 * cos(TAU * at / wide))
+		real += weight * cos(TAU * hertz * at / RATE)
+		imaginary += weight * sin(TAU * hertz * at / RATE)
+	return linear_to_db(sqrt(real * real + imaginary * imaginary) / wide + 1e-9)
 
 
 func _bend(heard: PackedVector2Array, at: int) -> float:

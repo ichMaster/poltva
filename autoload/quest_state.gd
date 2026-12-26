@@ -27,6 +27,10 @@ signal fact_learned(fact: StringName)
 signal choice_made(choice: StringName)
 ## The time for the choice is over. The player fails.
 signal choice_missed
+## A new game opens with the introduction, which tells what this place is. It has a camera of its
+## own: until intro_ended nothing in the level waits for the player or speaks to her.
+signal intro_began
+signal intro_ended
 ## The player has seen what her choice has changed, and the final shot begins.
 signal level_ended(choice: StringName)
 ## The game is being saved. Whoever keeps something that the file holds writes it into "save"
@@ -67,6 +71,9 @@ var _choice_left_s: float = 0.0
 var _rings_left: int = 0
 var _until_next_ring_s: float = 0.0
 var _is_ended: bool = false
+## A new game has been prepared, and its introduction has not begun yet.
+var _intro_is_due: bool = false
+var _is_in_intro: bool = false
 var _played_s: float = 0.0
 var _until_ring_s: float = BALANCE.bell_interval_s
 ## What the player knows. A failure does not take it away.
@@ -84,7 +91,10 @@ func _ready() -> void:
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 
 
+## The clocks of the level wait for the end of the introduction.
 func _physics_process(delta: float) -> void:
+	if _is_in_intro:
+		return
 	_played_s += delta
 	_go_on_ringing(delta)
 	_go_on_choosing(delta)
@@ -171,6 +181,29 @@ func is_ended() -> bool:
 	return _is_ended
 
 
+## The scene of the introduction asks this once when the level begins, after start_level. True if a
+## new game has been prepared with it: then the introduction begins now, and end_intro has to follow. A
+## saved game, a test or a tool that opens the level goes on without it.
+func begin_intro() -> bool:
+	if not _intro_is_due:
+		return false
+	_intro_is_due = false
+	_is_in_intro = true
+	intro_began.emit()
+	return true
+
+
+func end_intro() -> void:
+	if not _is_in_intro:
+		return
+	_is_in_intro = false
+	intro_ended.emit()
+
+
+func is_in_intro() -> bool:
+	return _is_in_intro
+
+
 func _begin_stage() -> void:
 	if _stage == LAST_STAGE and _choice.is_empty():
 		_choice_left_s = BALANCE.choice_time_s
@@ -207,6 +240,7 @@ func _forget() -> void:
 	_choice_left_s = 0.0
 	_rings_left = 0
 	_is_ended = false
+	_is_in_intro = false
 	_played_s = 0.0
 	_until_ring_s = BALANCE.bell_interval_s
 	_facts.clear()
@@ -329,8 +363,9 @@ func has_save() -> bool:
 
 
 ## Prepares a new game: the level that is loaded next begins from the beginning.
-func prepare_new_game() -> void:
+func prepare_new_game(with_intro: bool = false) -> void:
 	_prepare(WaterSystem.State.WORKING)
+	_intro_is_due = with_intro
 
 
 ## Prepares the saved game: the level that is loaded next goes on with it. False if the file is
@@ -371,6 +406,7 @@ func delete_save() -> void:
 ## before the level starts. So nothing of another game may be left by then.
 func _prepare(water: WaterSystem.State) -> void:
 	_forget()
+	_intro_is_due = false
 	_places.clear()
 	_put_water_back(water)
 

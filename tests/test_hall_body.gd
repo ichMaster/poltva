@@ -824,7 +824,12 @@ func test_lids_are_floors_only_when_shut() -> void:
 	assert_eq(get_tree().get_node_count_in_group(StairLid.GROUP), 6, "and the three ladders from the quay, shut with them")
 	for lid: StairLid in lids:
 		assert_true(String(lid.name) in ["Lid_1", "Lid_2", "Lid_3"], lid.name)
-		assert_false(lid.is_shut() or lid.visible, "open at first")
+		assert_false(lid.is_shut(), "open at first")
+		# It is seen standing upright at one end, and the way through the opening stays free.
+		var view: MeshInstance3D = lid.find_children("*", "MeshInstance3D", true, false)[0]
+		var seen: AABB = view.global_transform * view.get_aabb()
+		assert_lt(seen.size.z, 0.15, "upright")
+		assert_gt(absf(seen.get_center().z - lid.global_position.z), 0.45, "at the end of the opening")
 		assert_true(is_nan(_solid_below(lid.global_position + Vector3(0.0, 0.3, 0.55), 0.35)), "open: no floor")
 	get_tree().call_group(StairLid.GROUP, &"set_shut", true)
 	await wait_physics_frames(2)

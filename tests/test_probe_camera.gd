@@ -5,7 +5,7 @@ extends GutTest
 const CAMERA: PackedScene = preload("res://level/probe_camera.tscn")
 const CAPTURE_TOOL: PackedScene = preload("res://tools/probe/capture_tool.tscn")
 ## The number keeps two copies of the project that are tested at the same time apart.
-static var _folder: String = "user://test_probe_camera_%d" % OS.get_process_id()
+static var _folder: String = ScratchFiles.path_of("probe_camera")
 const HELD_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E, KEY_SHIFT]
 
 var _camera: ProbeCamera
@@ -250,7 +250,8 @@ func test_arguments_are_read() -> void:
 	var request: CaptureTool.Request = CaptureTool.parse_arguments(["--capture=/a b/c=d"])
 	assert_eq(request.error, "")
 	assert_eq(request.folder, "/a b/c=d")
-	assert_eq(request.states, PackedStringArray(["working"]))
+	assert_eq(request.pictures().keys(), ["working"])
+	assert_eq(request.pictures()["working"].size(), HallLayout.viewpoints().size())
 
 	request = CaptureTool.parse_arguments(
 		["--unknown", "--capture-states=surge,drought", "--capture=/a"]
@@ -426,6 +427,6 @@ func _capture_tool() -> BlankCaptureTool:
 
 func _request(states: PackedStringArray) -> CaptureTool.Request:
 	var request: CaptureTool.Request = CaptureTool.Request.new()
-	request.folder = ProjectSettings.globalize_path(_folder)
+	request.folder = _folder
 	request.states = states
 	return request

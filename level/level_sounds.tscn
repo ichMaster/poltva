@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/level_sounds.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="gangway"]
+size = Vector3(10.3, 1.4, 0.9)
+
+[sub_resource type="BoxShape3D" id="hole"]
+size = Vector3(1.6, 1.4, 1.7)
+
+[node name="LevelSounds" type="Node3D" groups=["level_sounds"]]
+script = ExtResource("1")
+
+[node name="GateWheel" type="AudioStreamPlayer3D" parent="."]
+unit_size = 5.0
+max_distance = 40.0
+bus = &"World"
+
+[node name="GatesRun" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -93.3)
+unit_size = 7.0
+max_distance = 60.0
+bus = &"World"
+
+[node name="GatesStop" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -93)
+unit_size = 9.0
+max_distance = 70.0
+bus = &"World"
+
+[node name="Winches" type="Node3D" parent="."]
+
+[node name="Winch1" type="AudioStreamPlayer3D" parent="Winches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 3.4, -20.62)
+unit_size = 4.0
+max_distance = 45.0
+bus = &"World"
+
+[node name="Winch2" type="AudioStreamPlayer3D" parent="Winches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 3.4, 20.62)
+unit_size = 4.0
+max_distance = 45.0
+bus = &"World"
+
+[node name="Winch3" type="AudioStreamPlayer3D" parent="Winches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.4, -20.62)
+unit_size = 4.0
+max_distance = 45.0
+bus = &"World"
+
+[node name="Winch4" type="AudioStreamPlayer3D" parent="Winches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.4, 20.62)
+unit_size = 4.0
+max_distance = 45.0
+bus = &"World"
+
+[node name="Tier" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+unit_size = 12.0
+max_distance = 70.0
+bus = &"World"
+
+[node name="Lid" type="AudioStreamPlayer3D" parent="."]
+unit_size = 5.0
+max_distance = 40.0
+bus = &"World"
+
+[node name="Door" type="AudioStreamPlayer3D" parent="."]
+unit_size = 5.0
+max_distance = 35.0
+bus = &"World"
+
+[node name="Ferry" type="AudioStreamPlayer3D" parent="."]
+unit_size = 5.0
+max_distance = 35.0
+bus = &"World"
+
+[node name="FerryRun" type="AudioStreamPlayer3D" parent="."]
+unit_size = 4.0
+max_distance = 28.0
+bus = &"World"
+
+[node name="UnderPlayer" type="AudioStreamPlayer3D" parent="."]
+attenuation_model = 3
+volume_db = -6.0
+attenuation_filter_cutoff_hz = 20500.0
+bus = &"World"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="AudioStreamPlayer3D" parent="Lamps"]
+unit_size = 2.5
+max_distance = 16.0
+bus = &"World"
+
+[node name="Lamp2" type="AudioStreamPlayer3D" parent="Lamps"]
+unit_size = 2.5
+max_distance = 16.0
+bus = &"World"
+
+[node name="Lamp3" type="AudioStreamPlayer3D" parent="Lamps"]
+unit_size = 2.5
+max_distance = 16.0
+bus = &"World"
+
+[node name="Gangway" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 3.75, -94.85)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Gangway"]
+shape = SubResource("gangway")
+
+[node name="Hole" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -26.65)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Hole"]
+shape = SubResource("hole")

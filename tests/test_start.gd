@@ -4,18 +4,26 @@ extends GutTest
 
 const Start: GDScript = preload("res://level/start.gd")
 const MENU: String = "res://menu/main_menu.tscn"
+const LOADING: String = "res://menu/loading.tscn"
 const GAME: String = "res://level/game.tscn"
 const PROBE: String = "res://level/probe.tscn"
 ## How many of each the game holds. The tests of these scenes load them alone, so only this one
 ## notices that one is not in the game.
-const PEOPLE_AND_GOODS: Dictionary[String, int] = {
-	"Character": 5, "Matches": 5, "MapOffer": 1, "RagOffer": 1, "CrowdDirector": 1, "Rumours": 1,
-	"PauseMenu": 1,
+const HELD_BY_THE_GAME: Dictionary[String, int] = {
+	# People, beasts and goods.
+	"Character": 5, "MasonGuard": 3, "Feeler": 4, "CrowdDirector": 1, "Rumours": 1, "Matches": 5, "HarpoonPickup": 8,
+	"MapOffer": 1, "RagOffer": 1,
+	# What moves or can be used.
+	"Bell": 1, "Dam": 1, "Ferry": 1, "Gangway": 1, "LowestTier": 1, "Stove": 2, "Checkpoint": 4, "LevelNavigation": 1,
+	# Light, air, water on the walls, and sound.
+	"LightGrid": 1, "ZoneAir": 1, "WetWalls": 1, "LevelSounds": 1, "Ambience": 1, "ZoneEcho": 1,
+	# The story and the screen.
+	"Story": 1, "Ending": 1, "Intro": 1, "Captions": 1, "PauseMenu": 1,
 }
 ## What an earlier start has left: L is the key of the lamp, and there are no subtitles.
 const SETTINGS_LEFT: String = "[values]\nsubtitles_on=false\n[keys]\nlamp=\"key 76\"\n"
-## Opens the first scene in another process as the app does, says which files are in use and what
-## was loaded, and saves the settings and the game. It stops at once if the folder is not the one
+## Opens the first scene in another process as the app does, says which files are in use, what was
+## loaded and whether there are debug keys, and saves the settings and the game. It stops at once if the folder is not the one
 ## of this test. The menu is waited for; the other scenes would take long to load.
 const LOOK_AT_FILES: String = """extends SceneTree
 func _initialize() -> void:
@@ -35,19 +43,67 @@ func _run() -> void:
 		print("SCENE ", current_scene.scene_file_path)
 	else:
 		start.free()
+	print("DEBUG KEYS ", (load("res://level/debug_keys.gd") as GDScript).get("are_on"))
 	print("FILES [", quest.save_file, "] [", settings.file, "] ", settings.key_name(&"lamp"), " ", settings.subtitles_on)
 	settings.brightness = 1.2
 	settings.save()
 	quest.save_game()
 	quit()
 """
+## Goes from the first scene to the running game in another process, as the app does: through the
+## main menu with Enter, or straight on with --game. Says which scenes have run, whether the
+## introduction has begun and whether the game is saved. It gives up after two minutes.
+const PLAY: String = """extends SceneTree
+var path: String = ""
+func _initialize() -> void:
+	_run.call_deferred()
+func _process(_delta: float) -> bool:
+	var is_too_late: bool = Time.get_ticks_msec() > 120000
+	if is_too_late:
+		var share: Array = []
+		var status: int = ResourceLoader.load_threaded_get_status("res://level/game.tscn", share)
+		print("STANDS STILL in ", path, ", status of the loading ", status, " ", share)
+	return is_too_late
+func _run() -> void:
+	if OS.get_user_data_dir() != "%s":
+		print("WRONG FOLDER ", OS.get_user_data_dir())
+		quit()
+		return
+	change_scene_to_file("res://level/start.tscn")
+	while path != "res://level/game.tscn":
+		await process_frame
+		if current_scene == null or current_scene.scene_file_path == path:
+			continue
+		path = current_scene.scene_file_path
+		print("SCENE ", path)
+		if path == "res://menu/main_menu.tscn":
+			await process_frame
+			for pressed: bool in [true, false]:
+				var event: InputEventKey = InputEventKey.new()
+				event.keycode = KEY_ENTER
+				event.physical_keycode = KEY_ENTER
+				event.pressed = pressed
+				Input.parse_input_event(event)
+	for tick: int in 30:
+		await physics_frame
+	var quest: Node = root.get_node("QuestState")
+	print("INTRODUCTION ", quest.is_in_intro(), ", SAVED ", quest.has_save(), ", PAUSED ", paused)
+	print("QUITS")
+	quit()
+"""
+## The renderer without a window keeps its meshes in a store without a lock, and the loading screen
+## reads the level on other threads. About one of two hundred loadings meets a mesh that is not
+## finished, and then the engine writes one of these. The real renderer has the lock.
+const UNFINISHED_MESH: PackedStringArray = [
+	"unimplemented base type encountered in renderer scene cull", "Parameter \"m\" is null",
+]
 ## The folder that the started app takes for the home of the user, so that it finds neither the
 ## saved game nor the settings of the player.
 var _home: String
 
 
 func before_each() -> void:
-	_home = OS.get_temp_dir().path_join("poltva_test_start_%d" % OS.get_process_id())
+	_home = ScratchFiles.path_of("start")
 	DirAccess.make_dir_recursive_absolute(_home)
 
 
@@ -74,6 +130,8 @@ func test_the_game_starts_without_the_menu_if_it_is_asked_for() -> void:
 	assert_eq(Start.scene_for(PackedStringArray(["--game"])), GAME)
 	assert_eq(Start.scene_for(PackedStringArray(["--unknown", "--game"])), GAME)
 	assert_eq(Start.scene_for(PackedStringArray(["--game", "--probe"])), PROBE, "the tools go first")
+	assert_eq(Start.scene_for(PackedStringArray(["--debug-keys", "--game"])), GAME)
+	assert_eq(Start.scene_for(PackedStringArray(["--debug-keys"])), MENU, "the keys say nothing about the scene")
 
 
 func test_every_argument_of_the_tools_leads_to_the_probe() -> void:
@@ -115,12 +173,45 @@ func test_the_app_reads_and_writes_the_files_of_the_player() -> void:
 	_leave_settings()
 	var said: String = _look_at_files([])
 	assert_string_contains(said, "SCENE " + MENU)
+	assert_string_contains(said, "DEBUG KEYS false")
 	assert_string_contains(said, "FILES [user://save.json] [user://settings.cfg] L false")
 	var settings: ConfigFile = ConfigFile.new()
 	assert_eq(settings.load(_user_folder() + "/settings.cfg"), OK)
 	assert_eq(settings.get_value("values", "brightness"), 1.2, "written")
 	assert_eq(settings.get_value("keys", "lamp"), "key 76", "with what was there before")
 	assert_not_null(SaveGame.read_from(_user_folder() + "/save.json"), "the game is saved")
+
+
+func test_the_debug_keys_are_there_if_they_are_asked_for() -> void:
+	assert_string_contains(_look_at_files(["--game", "--debug-keys"]), "DEBUG KEYS true")
+	# This is how the arguments of "open build/Poltva.app --args --debug-keys" arrive: without "--".
+	var said: String = _look_at_files([], ["--debug-keys"])
+	assert_string_contains(said, "DEBUG KEYS true")
+	assert_string_contains(said, "SCENE " + MENU)
+
+
+## The only test that reads the level as the loading screen does in the app: on other threads, and
+## nothing of it is there before. The other ones have read it beforehand.
+func test_a_new_game_from_the_menu_runs_without_an_error() -> void:
+	var said: String = _play([])
+	if _tells_only_of_unfinished_meshes(said):
+		# In this case, and in no other, it may be tried once more: see UNFINISHED_MESH.
+		gut.p("A mesh was not finished, which happens only without a window. Once more.")
+		# Without the game that has been saved, which the menu would offer first.
+		_remove(_user_folder())
+		said = _play([])
+	assert_eq(_errors_in(said), PackedStringArray(), "nothing is reported")
+	assert_eq(_scenes_of(said), PackedStringArray([MENU, LOADING, GAME]))
+	assert_string_contains(said, "INTRODUCTION true, SAVED true, PAUSED false")
+	assert_string_contains(said, "ENDED WITH 0")
+
+
+func test_the_game_without_the_menu_begins_with_the_introduction() -> void:
+	var said: String = _play(["--game"])
+	assert_eq(_errors_in(said), PackedStringArray())
+	assert_eq(_scenes_of(said), PackedStringArray([GAME]))
+	assert_string_contains(said, "INTRODUCTION true, SAVED false, PAUSED false")
+	assert_string_contains(said, "ENDED WITH 0")
 
 
 ## That a game without the menu leaves them alone is seen above, where the whole game is loaded.
@@ -136,8 +227,9 @@ func test_the_game_holds_the_level_the_player_and_the_debug_keys() -> void:
 	assert_eq(_zone_numbers(game), [1, 2, 3, 4, 5, 6, 7])
 	assert_eq(game.find_children("*", "WorldEnvironment", true, false).size(), 1)
 	assert_not_null(game.get_node_or_null("DebugKeys") as DebugKeys)
-	for type: String in PEOPLE_AND_GOODS:
-		assert_eq(game.find_children("*", type, true, false).size(), PEOPLE_AND_GOODS[type], type)
+	for type: String in HELD_BY_THE_GAME:
+		assert_eq(game.find_children("*", type, true, false).size(), HELD_BY_THE_GAME[type], type)
+	assert_not_null(game.get_node_or_null("DryFord/WaterSurface"), "the water")
 	var players: Array[Node] = game.find_children("*", "CharacterBody3D", true, false)
 	assert_eq(players.size(), 1)
 	var player: Player = players[0]
@@ -159,23 +251,58 @@ func _run_app(arguments: PackedStringArray) -> String:
 	return _run_godot(["--verbose", "--quit-after", "5"], arguments)
 
 
-## Starts LOOK_AT_FILES with the arguments of the app and returns what it writes.
-func _look_at_files(arguments: PackedStringArray) -> String:
+## Starts LOOK_AT_FILES with the arguments of the app and returns what it writes. The arguments
+## before the "--" are among those of the engine.
+func _look_at_files(arguments: PackedStringArray, before: PackedStringArray = PackedStringArray()) -> String:
 	var script: String = _home.path_join("look_at_files.gd")
 	FileAccess.open(script, FileAccess.WRITE).store_string(LOOK_AT_FILES % _user_folder())
-	return _run_godot(["-s", script], arguments)
+	return _run_godot(PackedStringArray(["-s", script]) + before, arguments)
 
 
-## Another process with the home folder of this test.
+## Starts PLAY with the arguments of the app and returns what it writes, and with which code it ends.
+func _play(arguments: PackedStringArray) -> String:
+	var script: String = _home.path_join("play.gd")
+	FileAccess.open(script, FileAccess.WRITE).store_string(PLAY % _user_folder())
+	var output: Array[String] = []
+	var code: int = _execute(["-s", script], arguments, output)
+	return output[0] + "ENDED WITH %d" % code
+
+
+## Runs Godot like _execute, without a mistake, and returns what it writes.
 func _run_godot(options: PackedStringArray, arguments: PackedStringArray) -> String:
 	var output: Array[String] = []
-	var code: int = OS.execute("/usr/bin/env", PackedStringArray([
+	assert_eq(_execute(options, arguments, output), 0)
+	assert_false(output[0].contains("SCRIPT ERROR"), "no errors with %s" % str(arguments))
+	return output[0]
+
+
+## Another process with the home folder of this test. Returns its exit code.
+func _execute(options: PackedStringArray, arguments: PackedStringArray, output: Array[String]) -> int:
+	return OS.execute("/usr/bin/env", PackedStringArray([
 		"HOME=" + _home, OS.get_executable_path(),
 		"--headless", "--path", ProjectSettings.globalize_path("res://"),
 	]) + options + PackedStringArray(["--"]) + arguments, output, true)
-	assert_eq(code, 0)
-	assert_false(output[0].contains("SCRIPT ERROR"), "no errors with %s" % str(arguments))
-	return output[0]
+
+
+## Every line in which the engine or a script reports an error while PLAY goes on. When it quits in the
+## middle of the level, the engine reports the sounds that are still heard.
+func _errors_in(output: String) -> PackedStringArray:
+	return PackedStringArray(Array(output.get_slice("QUITS", 0).split("\n")).filter(
+			func(line: String) -> bool: return line.contains("ERROR")))
+
+
+func _tells_only_of_unfinished_meshes(output: String) -> bool:
+	var errors: Array = Array(_errors_in(output))
+	return not errors.is_empty() and errors.all(func(line: String) -> bool:
+		return Array(UNFINISHED_MESH).any(func(known: String) -> bool: return line.contains(known)))
+
+
+## The scenes that PLAY has told of, in their order.
+func _scenes_of(output: String) -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for found: RegExMatch in RegEx.create_from_string("(?m)^SCENE (\\S+)$").search_all(output):
+		result.append(found.get_string(1))
+	return result
 
 
 func _leave_settings() -> void:

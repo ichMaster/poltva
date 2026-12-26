@@ -4,7 +4,8 @@ extends Node
 ## them from things that she uses, by Interactable.gives. A failure takes nothing away.
 ##
 ## No number stays on the screen. A short note at the edge shows what has changed, as the number
-## of harpoons does.
+## of harpoons does. The note keeps its width, so that it never reaches the subtitles: what is too
+## long for it, such as the name of a mouse button, goes on in another row above the edge.
 
 signal matches_changed(count: int)
 ## She has bought a map, the first one or a new one.
@@ -141,7 +142,7 @@ func _on_used(thing: Interactable) -> void:
 			_show_note([_describe_matches(), _describe_rags()], &"interact" if _can_wipe() else &"")
 		_:
 			return
-	Sounds.play(_pickup_sound, &"pickup")
+	Sounds.play(_pickup_sound, &"matches_take" if thing.gives == &"matches" else &"matches_pay")
 
 
 ## The key is told each time the wet gun comes out, because she seldom needs it.

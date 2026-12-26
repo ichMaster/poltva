@@ -1,14 +1,14 @@
 class_name FrameLimits
 extends RefCounted
-## The limits that decide whether the technical probe passes, and the verdicts on them.
-## The numbers come from "How frame time is measured", criteria 0.2, 0.3 and 0.5 in
+## The limits that decide whether the game is fast enough, and the verdicts on them.
+## The numbers come from "How frame time is measured", criteria 0.2, 0.3, 0.5 and 5.4 in
 ## specification/Roadmap.md and "Performance budget" in specification/Architecture.md.
 
 ## How many of the pictures of a viewpoint may stay on the screen for longer than 1/60 s, as
 ## FrameShown counts them, with vertical sync on.
 const LATE_PICTURES_PERCENT: float = 1.0
 ## GPU time by chip, from the start of a frame's first command buffer to the end of its last,
-## as the average over the viewpoints. A run on a chip that is not listed does not count, and is
+## as the average over the viewpoints of the hall, or of each zone. A run on a chip that is not listed does not count, and is
 ## compared with the limit of the target.
 const GRAPHICS_MS: Dictionary[String, float] = {
 	"Apple M1": 9.0,
@@ -29,6 +29,12 @@ const UNSEEN_MS: float = 1000.0
 const FULL_SECONDS: float = 60.0
 const FULL_WARMUP_SECONDS: float = 5.0
 const FULL_WATER: String = "working"
+const FULL_RESIDENTS: int = 30
+## How long a viewpoint is measured at least in the measurement of all zones (criterion 5.4). At
+## 60 pictures per second 1 % of them is then 6 pictures, so a single one decides nothing.
+const FULL_SECONDS_IN_ZONES: float = 10.0
+## If other programs use more of the GPU than this during a run, the report says so.
+const OTHERS_ON_GPU_SHARE: float = 0.25
 
 const EXIT_PASSED: int = 0
 const EXIT_ERROR: int = 1

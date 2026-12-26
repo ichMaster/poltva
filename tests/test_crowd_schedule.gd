@@ -9,7 +9,6 @@ const ZONE: PackedScene = preload("res://level/zones/zone_3_hall.tscn")
 const WALKWAY: PackedScene = preload("res://level/zones/zone_7_walkway.tscn")
 const NAVIGATION: PackedScene = preload("res://level/level_navigation.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
-const BROKEN_FILE: String = "user://test_crowd_schedule.json"
 
 const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
@@ -64,6 +63,7 @@ const HEEL_BEHIND_M: float = 0.3
 const CHARACTERS: PackedScene = preload("res://actors/characters/characters.tscn")
 const CHARACTER_ROOM_M: float = 1.5
 
+var _broken_file: String = ScratchFiles.path_of("crowd_schedule.json")
 var _level: Node3D
 var _zone: Zone
 var _navigation: LevelNavigation
@@ -89,7 +89,8 @@ func after_each() -> void:
 
 func after_all() -> void:
 	_level.free()
-	DirAccess.remove_absolute(BROKEN_FILE)
+	DirAccess.remove_absolute(_broken_file)
+	assert_false(FileAccess.file_exists(_broken_file), "nothing is left behind")
 
 
 # --- Helpers ------------------------------------------------------------------------------
@@ -549,10 +550,10 @@ func _data() -> Dictionary:
 
 
 func _read_text(text: String) -> CrowdSchedule:
-	var file: FileAccess = FileAccess.open(BROKEN_FILE, FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(_broken_file, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
-	return CrowdSchedule.new(BROKEN_FILE)
+	return CrowdSchedule.new(_broken_file)
 
 
 func _read(data: Dictionary) -> CrowdSchedule:

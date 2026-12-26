@@ -1108,12 +1108,15 @@ func test_the_monitor_counts_the_rumours() -> void:
 	_add_director(SmallSchedule.new())
 	_director.set_physics_process(false)
 	_director.get_node("Rumours").set_physics_process(false)
-	await wait_process_frames(3)
-	assert_lt(_director.get_used_usec(), 3000, "without the rumours")
-	_director.add_child(SlowRumours.new())
-	await wait_physics_frames(3)
+	# Only while the crowd draws: this takes much less than one step of the slow rumours.
+	var before: int = _director.get_used_usec()
 	await wait_process_frames(1)
-	assert_gte(_director.get_used_usec(), 3000, "with them")
+	assert_lt(_director.get_used_usec() - before, 3000, "without the rumours")
+	var slow: SlowRumours = SlowRumours.new()
+	_director.add_child(slow)
+	before = _director.get_used_usec()
+	slow._physics_process(1.0 / 60.0)
+	assert_gte(_director.get_used_usec() - before, 3000, "with them")
 
 
 func test_nothing_stays_in_memory_after_the_crowd() -> void:

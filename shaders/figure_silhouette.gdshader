@@ -10,13 +10,13 @@ const float GLOW = 2.5;
 uniform vec3 silhouette_color : source_color = vec3(0.045, 0.042, 0.038);
 
 void vertex() {
-	VERTEX = (vec4(VERTEX, 1.0) * posed_bone(BONE_INDICES.x)).xyz;
+	VERTEX = is_worn(UV2) ? (vec4(with_measures(VERTEX), 1.0) * posed_bone(BONE_INDICES.x)).xyz : vec3(0.0);
 }
 
 void fragment() {
 	ALBEDO = silhouette_color;
 	// The lantern of a guard is seen from afar too.
-	EMISSION = COLOR.rgb * (1.0 - COLOR.a) * GLOW;
+	EMISSION = COLOR.rgb * max(0.92 - COLOR.a, 0.0) / 0.92 * GLOW;
 	ROUGHNESS = 1.0;
 	NORMAL = VIEW;
 }

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Measures the release build build/Poltva.app against the limits of phase 0.
+# Measures the release build build/Poltva.app against the limits of specification/Roadmap.md: the
+# hall (criteria 0.2, 0.3 and 0.5), all zones (criterion 5.4), and long runs (criterion C-3).
 #   tools/measure.sh [--seconds N] [--viewpoint 1-5|tour] [--water drought|working|surge]
 #                    [--warmup N] [--out file] [--first-start] [--lamp]
 #       Runs the app twice, each time for the full time and through the same viewpoints:
@@ -28,13 +29,35 @@
 #       With --first-start it removes the shader caches of the app before run 1, so that the
 #       loading time is the one of a Mac that has never run this build. The report says next
 #       to the loading time whether it was measured like this.
+#       The report also says how much of the GPU other programs used during the runs, and how long
+#       the GPU worked for this app per frame. It comes from the sums that macOS keeps for every
+#       program and is not judged: the limit applies to the time from start to end, which other
+#       programs make longer.
 #       With --lamp the camera carries the lit lamp of the player, which takes the place of one
 #       shadow of the station. This does not count for the criteria either.
+#   tools/measure.sh --zones [1,2,...] [--seconds N] [--warmup N] [--out file] [--first-start]
+#       The same two runs through viewpoints in all zones, each in a state of the water in which
+#       a player is there. Which ones is in "measured" of level/zone_viewpoints.json. Each is
+#       measured for --seconds, 10 if it is not given. The water changes at once between them, with
+#       4 s to settle. In zones 1 and 5 the lamp of the player is lit. The limits of the late
+#       pictures and of the graphics apply to each zone in each state. The result is in
+#       build/zones.json. With numbers behind --zones only these zones are measured, for a quick
+#       look, which does not count. The whole measurement takes about 8 minutes.
+#   tools/measure.sh --walk [--zones 1,2,...] [--warmup N] [--out file] [--first-start]
+#       One run in a window in which the camera runs along the way of the story through all zones,
+#       "walk" in level/zone_viewpoints.json, in about 3 minutes. It finds what standing pictures
+#       do not show: the stutter when something appears, is loaded or needs a new shader. At most
+#       1 % of the pictures of a zone may be late, and the report names the longest frames and
+#       where they happened. A long frame that comes back at the same place in another run
+#       belongs to the game. With --first-start the shaders are not in the cache of macOS yet. The
+#       result is in build/walk.json.
+#       Exit codes for --zones and --walk are as above. With --debug they use the installed Godot
+#       and the project instead of the build, to try out the tool itself; that never counts.
 #   tools/measure.sh --frames [--no-vsync] [--empty] [--seconds N] [--viewpoint ...] [--water ...]
-#       Only run 1, for a closer look. It never counts for the criteria, so the exit code is 1.
-#       With --empty the camera draws nothing. With --no-vsync the app does not wait for the
-#       screen. It then draws faster than macOS takes its pictures and waits for a free one, so
-#       an empty picture has long frames too. The result is in build/frames.json.
+#       Only run 1, for a closer look, also with --zones. It never counts for the criteria, so
+#       the exit code is 1. With --empty the camera draws nothing. With --no-vsync the app does
+#       not wait for the screen. It then draws faster than macOS takes its pictures and waits for
+#       a free one, so an empty picture has long frames too. The result is in build/frames.json.
 #   tools/measure.sh --soak minutes [--debug] [--out file]
 #       One run of that length in a window with vertical sync, through all viewpoints and
 #       water states. It fails if the log holds an error or a warning (criterion C-3). The
@@ -45,6 +68,7 @@
 #       Exit code 0: passed. 2: failed. 1: an error, or a run that proves nothing: less than
 #       5 minutes, frames that were not drawn, or a build that is older than its sources.
 set -u
+CALLER=$PWD
 cd "$(dirname "$0")/.."
 
 . tools/common.sh
@@ -55,7 +79,7 @@ fail() {
 }
 
 APP=build/Poltva.app
-SECONDS_TO_MEASURE=60
+SECONDS_TO_MEASURE=
 WARMUP=5
 VIEWPOINT=tour
 WATER=
@@ -67,6 +91,8 @@ FRAMES=
 NO_VSYNC=
 EMPTY=
 LAMP=
+ZONES=
+WALK=
 while [ $# -gt 0 ]; do
 	if [ "$1" = --debug ]; then
 		DEBUG=1
@@ -76,6 +102,22 @@ while [ $# -gt 0 ]; do
 	if [ "$1" = --lamp ]; then
 		LAMP=1
 		shift
+		continue
+	fi
+	if [ "$1" = --walk ]; then
+		WALK=1
+		shift
+		continue
+	fi
+	if [ "$1" = --zones ]; then
+		ZONES=all
+		shift
+		case ${1:-} in
+			[!-]*)
+				ZONES=$1
+				shift
+				;;
+		esac
 		continue
 	fi
 	if [ "$1" = --first-start ]; then
@@ -100,21 +142,33 @@ while [ $# -gt 0 ]; do
 		--warmup) WARMUP=$2 ;;
 		--viewpoint) VIEWPOINT=$2 ;;
 		--water) WATER=$2 ;;
-		--out) OUT=$2 ;;
+		--out) case $2 in /*) OUT=$2 ;; *) OUT=$CALLER/$2 ;; esac ;;
 		--soak) SOAK=$2 ;;
 		*) fail "unknown option $1" ;;
 	esac
 	shift 2
 done
+if [ -n "$ZONES$WALK" ]; then
+	echo "${ZONES:-all}" | grep -qE '^(all|[1-7](,[1-7])*)$' ||
+		fail "--zones takes numbers from 1 to 7, such as 5,6, not $ZONES"
+	[ "$VIEWPOINT$WATER$SOAK$EMPTY" = tour ] ||
+		fail "--zones and --walk have viewpoints and water of their own, so --viewpoint, --water, --soak and --empty do not fit"
+	[ -z "$WALK" ] || [ -z "$SECONDS_TO_MEASURE$FRAMES" ] ||
+		fail "--walk is one run in a window whose time comes from the way, so --seconds and --frames do not fit"
+fi
 if [ -n "$SOAK" ]; then
 	SECONDS_TO_MEASURE=$(awk -v m="$SOAK" 'BEGIN { print m * 60 }')
 	WATER=all
 	[ "$VIEWPOINT" = tour ] || fail "a soak run goes through all viewpoints"
 fi
+# In --zones this is the time of each viewpoint.
+[ -n "$SECONDS_TO_MEASURE" ] || SECONDS_TO_MEASURE=$([ -n "$ZONES" ] && echo 10 || echo 60)
 [ -n "$FRAMES" ] || [ -z "$NO_VSYNC$EMPTY" ] || fail "--no-vsync and --empty need --frames"
 [ -z "$FRAMES" ] || [ -z "$SOAK$DEBUG" ] || fail "--frames cannot be a soak run"
 if [ -z "$OUT" ]; then
 	OUT=build/measure.json
+	[ -z "$ZONES" ] || OUT=build/zones.json
+	[ -z "$WALK" ] || OUT=build/walk.json
 	[ -z "$FRAMES" ] || OUT=build/frames.json
 	[ -z "$SOAK" ] || OUT=build/soak${DEBUG:+.debug}.json
 fi
@@ -154,7 +208,7 @@ OUT=$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")
 FILES=${OUT%.json}
 # An older result must not look like the result of a run that broke off.
 for RUN in "$FILES" "$FILES.window" "$FILES.graphics"; do
-	rm -f "$RUN.json" "$RUN.log" "$RUN.memory" "$RUN.gpu" "$RUN.shown"
+	rm -f "$RUN.json" "$RUN.log" "$RUN.memory" "$RUN.gpu" "$RUN.shown" "$RUN.use"
 done
 rm -f "$OUT" "$FILES.invalid.json"
 
@@ -174,7 +228,7 @@ if [ -z "$SOAK" ]; then
 	HOOK=build/frame_gpu_hook.dylib
 	if xcode-select -p >/dev/null 2>&1 && [ ! "$HOOK" -nt tools/probe/frame_gpu_hook.m ]; then
 		clang -dynamiclib -fobjc-arc -O2 -arch arm64 -framework Foundation -framework Metal \
-			-framework QuartzCore \
+			-framework QuartzCore -framework IOKit \
 			-o "$HOOK" tools/probe/frame_gpu_hook.m || fail "cannot build $HOOK"
 	fi
 	if [ "$HOOK" -nt tools/probe/frame_gpu_hook.m ]; then
@@ -185,7 +239,7 @@ if [ -z "$SOAK" ]; then
 fi
 
 PID=
-trap 'kill $PID 2>/dev/null; exit 1' INT TERM
+trap 'kill $PID 2>/dev/null; exit 1' INT TERM HUP
 
 # Runs the app once and waits for its end. $1 is the path of the log and the samples of this
 # run without an extension, $2 the result, $3 the value of GODOT_MTL_OFF_SCREEN, and the rest
@@ -195,17 +249,20 @@ run_app() {
 	LOG=$1.log
 	MEMORY=$1.memory
 	GPU_LOG=$1.gpu
+	USE_LOG=$1.use
 	RESULT=$2
 	OFF_SCREEN=$3
 	SHOWN_LOG=
 	[ -z "$INSERT" ] || [ "$OFF_SCREEN" = 1 ] || SHOWN_LOG=$1.shown
 	shift 3
-	set -- "--measure=$RESULT" "--measure-seconds=$SECONDS_TO_MEASURE" \
-		"--measure-warmup=$WARMUP" "--measure-viewpoint=$VIEWPOINT" \
+	[ -n "$WALK" ] || set -- "$@" "--measure-seconds=$SECONDS_TO_MEASURE"
+	[ -z "$ZONES" ] || set -- "$@" "--measure-zones=$ZONES"
+	[ -z "$WALK" ] || set -- "$@" --measure-walk=1
+	set -- "--measure=$RESULT" "--measure-warmup=$WARMUP" "--measure-viewpoint=$VIEWPOINT" \
 		"--measure-memory=$MEMORY" "--measure-revision=$REVISION" "$@"
 	[ -z "$WATER" ] || set -- "$@" "--measure-water=$WATER"
 	[ -z "$LAMP" ] || set -- "$@" --measure-lamp=1
-	[ -z "$INSERT" ] || set -- "$@" "--measure-gpu-log=$GPU_LOG"
+	[ -z "$INSERT" ] || set -- "$@" "--measure-gpu-log=$GPU_LOG" "--measure-gpu-use-log=$USE_LOG"
 	[ -z "$SHOWN_LOG" ] || set -- "$@" "--measure-shown-log=$SHOWN_LOG"
 	[ -z "$OLD" ] || set -- "$@" "--measure-invalid=$OLD"
 	# Other programs on the GPU make its times longer, and the load averages do not show them.
@@ -220,15 +277,16 @@ run_app() {
 
 	# Taken before the start, so the time of loading is never too short.
 	LAUNCHED=$(perl -MTime::HiRes=time -e 'printf "%.3f", time')
-	GODOT_MTL_OFF_SCREEN=$OFF_SCREEN FRAME_GPU_LOG=$GPU_LOG \
+	GODOT_MTL_OFF_SCREEN=$OFF_SCREEN FRAME_GPU_LOG=$GPU_LOG FRAME_USE_LOG=$USE_LOG \
 		FRAME_SHOWN_LOG=$SHOWN_LOG DYLD_INSERT_LIBRARIES=$INSERT \
 		"$BINARY" "$@" "--measure-launched=$LAUNCHED" >"$LOG" 2>&1 &
 	PID=$!
 	# The display must stay on, or macOS draws nothing.
 	caffeinate -d -i -w $PID &
-	# Settling after moves and reading the results take time as well.
-	LONGEST=$(awk -v s="$SECONDS_TO_MEASURE" -v w="$WARMUP" \
-		'BEGIN { printf "%d", s * 1.2 + w + 120 }')
+	# Settling after moves and reading the results take time as well. There is room for 30
+	# viewpoints in the zones, and for a walk of 5 minutes.
+	LONGEST=$(awk -v s="$SECONDS_TO_MEASURE" -v w="$WARMUP" -v zones="$ZONES" -v walk="$WALK" \
+		'BEGIN { printf "%d", (walk ? 300 : zones ? (s + 2) * 30 : s) * 1.2 + w + 120 }')
 	WAITED=0
 	while kill -0 $PID 2>/dev/null; do
 		ps -o rss= -p $PID >>"$MEMORY"
@@ -284,7 +342,15 @@ if [ -n "$FRAMES" ]; then
 	run_app "$FILES" "$OUT" 0 ${FIRST_START:+--measure-first-start=1} \
 		"--measure-vsync=$VSYNC" ${EMPTY:+--measure-empty=1} \
 		"--measure-invalid=only the run in a window was made"
-	tail -n 80 "$LOG"
+	tail -n 200 "$LOG"
+	check_log
+	exit $STATUS
+fi
+
+if [ -n "$WALK" ]; then
+	echo "One run in a window: the camera runs through the level"
+	run_app "$FILES" "$OUT" 0 --measure-vsync=1 ${FIRST_START:+--measure-first-start=1}
+	tail -n 100 "$LOG"
 	check_log
 	exit $STATUS
 fi
@@ -297,6 +363,6 @@ check_log
 sleep 3
 echo "Run 2 of 2, without presenting: the graphics"
 run_app "$FILES.graphics" "$OUT" 1 "--measure-window=$FILES.window.json"
-tail -n 80 "$LOG"
+tail -n 200 "$LOG"
 check_log
 exit $STATUS

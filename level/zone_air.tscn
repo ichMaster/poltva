@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/zone_air.gd" id="script"]
+[ext_resource type="Script" path="res://level/environments/zone_look.gd" id="look"]
+[ext_resource type="Texture2D" path="res://level/environments/mist_noise.tres" id="noise"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_mist.gdshader" id="mist"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_halo.gdshader" id="halo"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_zone_drip.gdshader" id="drip"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_drop.gdshader" id="drop"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_ring.gdshader" id="ring"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_motes.gdshader" id="motes"]
+[ext_resource type="Shader" path="res://shaders/atmosphere_steam.gdshader" id="steam"]
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("look")
+zone = 1
+ambient = 0.8
+density = 0.75
+haze = 0.5
+lamp_haze = 0.5
+mist_density = 0.8
+mist_thickness = 0.6
+mist_area = Rect2(-3, 26.8, 6, 68)
+drip_count = 44
+drip_areas = Array[Vector4]([Vector4(-1.2, 1.2, 36.8, 92.4), Vector4(-1.2, 1.2, 92.6, 96.3)])
+drip_heights = Array[Vector4]([Vector4(3.3, 6.1, 0.3, 3.1), Vector4(6.1, 6.1, 3.1, 3.1)])
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("look")
+zone = 2
+ambient = 0.75
+density = 1
+haze = 0.9
+lamp_haze = 0.8
+mist_density = 1
+mist_thickness = 0.6
+mist_area = Rect2(-3, 26.8, 6, 68)
+drip_count = 22
+drip_areas = Array[Vector4]([Vector4(-2.8, -1.3, 29.3, 36.3), Vector4(1.3, 2.8, 31.3, 36.3), Vector4(-1, 1, 29.8, 36.3)])
+drip_heights = Array[Vector4]([Vector4(4, 4, -1.45, -1.45), Vector4(4, 4, -1.45, -1.45), Vector4(4, 4, 0.3, 0.3)])
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("look")
+zone = 4
+ambient = 1.1
+density = 0.9
+haze = 0.8
+lamp_haze = 0.8
+
+[sub_resource type="Resource" id="zone_5"]
+script = ExtResource("look")
+zone = 5
+ambient = 0.85
+density = 1
+haze = 0.6
+lamp_haze = 0.6
+mist_density = 1.6
+mist_thickness = 0.35
+mist_area = Rect2(-1.5, -76, 3, 49.4)
+drip_count = 48
+drip_areas = Array[Vector4]([Vector4(-1.4, 1.4, -35.9, -28.7), Vector4(-1.4, 0.5, -42.9, -36.1), Vector4(-1.4, 1.4, -55.9, -43.1), Vector4(-0.5, 1.4, -62.9, -56.1), Vector4(-1.4, 1.4, -75.9, -63.1)])
+drip_heights = Array[Vector4]([Vector4(1.6, 1.6, -1.45, -1.45), Vector4(1.6, 1.6, -2.6, -2.6), Vector4(1.6, 1.6, -1.45, -1.45), Vector4(1.6, 1.6, -2.6, -2.6), Vector4(1.6, 1.6, -1.45, -1.45)])
+
+[sub_resource type="Resource" id="zone_6"]
+script = ExtResource("look")
+zone = 6
+ambient = 1.1
+density = 1
+haze = 1
+lamp_haze = 1
+mist_density = 1.3
+mist_thickness = 1
+mist_area = Rect2(-10, -101.5, 20, 25)
+drip_count = 56
+drip_areas = Array[Vector4]([Vector4(-2.8, 2.8, -81.9, -76.6), Vector4(-2, 2.8, -87.5, -82.1), Vector4(-2.8, 2.8, -92.4, -87.7), Vector4(3.2, 9.8, -101.2, -76.7), Vector4(-6.8, -3.2, -99, -76.7)])
+drip_heights = Array[Vector4]([Vector4(8, 8, -1.45, -1.45), Vector4(8, 8, -2.6, -2.6), Vector4(8, 8, -1.45, -1.45), Vector4(8, 8, 3, 3), Vector4(8, 8, 0.3, 0.3)])
+
+[sub_resource type="Resource" id="zone_7"]
+script = ExtResource("look")
+zone = 7
+ambient = 1.05
+density = 1
+haze = 0.9
+lamp_haze = 0.8
+mist_density = 1.3
+mist_thickness = 0.8
+mist_area = Rect2(3.7, -64.2, 3, 40)
+drip_count = 44
+drip_areas = Array[Vector4]([Vector4(1.9, 3.6, -64, -24.8), Vector4(3.9, 6.6, -64, -24.8)])
+drip_heights = Array[Vector4]([Vector4(8.2, 8.2, 5.6, 5.6), Vector4(8.2, 8.2, -1.45, -1.45)])
+
+[sub_resource type="ShaderMaterial" id="mist_material"]
+render_priority = 1
+shader = ExtResource("mist")
+shader_parameter/noise_texture = ExtResource("noise")
+
+[sub_resource type="BoxMesh" id="mist_box"]
+
+; The decks that end the lit air in the hall are nowhere here.
+[sub_resource type="ShaderMaterial" id="halo_material"]
+render_priority = 2
+shader = ExtResource("halo")
+shader_parameter/deck_x = Vector2(1000, 1000)
+
+[sub_resource type="QuadMesh" id="halo_quad"]
+
+[sub_resource type="MultiMesh" id="halos"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("halo_quad")
+
+[sub_resource type="ShaderMaterial" id="drip_process"]
+shader = ExtResource("drip")
+
+[sub_resource type="ShaderMaterial" id="drop_material"]
+render_priority = 3
+shader = ExtResource("drop")
+
+[sub_resource type="QuadMesh" id="drop_quad"]
+material = SubResource("drop_material")
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+render_priority = 3
+shader = ExtResource("ring")
+
+[sub_resource type="PlaneMesh" id="ring_quad"]
+material = SubResource("ring_material")
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="mote_material"]
+render_priority = 3
+shader = ExtResource("motes")
+
+[sub_resource type="QuadMesh" id="mote_quad"]
+material = SubResource("mote_material")
+
+[sub_resource type="MultiMesh" id="motes"]
+transform_format = 1
+mesh = SubResource("mote_quad")
+
+[sub_resource type="ParticleProcessMaterial" id="spray_process"]
+emission_shape = 3
+emission_box_extents = Vector3(2.7, 0.05, 0.2)
+direction = Vector3(0, 0.55, 1)
+spread = 22.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.3
+gravity = Vector3(0, -0.12, 0)
+damping_min = 0.3
+damping_max = 0.5
+
+[sub_resource type="ShaderMaterial" id="spray_material"]
+render_priority = 2
+shader = ExtResource("steam")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/brightness = 2.2
+shader_parameter/opacity = 0.42
+shader_parameter/young_size = 0.5
+shader_parameter/old_size = 2.4
+
+[sub_resource type="QuadMesh" id="spray_quad"]
+material = SubResource("spray_material")
+
+[node name="ZoneAir" type="Node3D"]
+script = ExtResource("script")
+looks = Array[ExtResource("look")]([SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7")])
+
+[node name="LampHalos" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("halo_material")
+custom_aabb = AABB(-12, -4, -104, 24, 20, 204)
+cast_shadow = 0
+multimesh = SubResource("halos")
+
+[node name="Motes" type="MultiMeshInstance3D" parent="."]
+custom_aabb = AABB(-12, -4, -104, 24, 20, 204)
+cast_shadow = 0
+multimesh = SubResource("motes")
+
+[node name="Mist" type="MeshInstance3D" parent="."]
+material_override = SubResource("mist_material")
+cast_shadow = 0
+mesh = SubResource("mist_box")
+
+[node name="Spray" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -92.35)
+cast_shadow = 0
+amount = 32
+lifetime = 3.4
+preprocess = 3.4
+visibility_aabb = AABB(-5, -2, -2, 10, 6, 8)
+process_material = SubResource("spray_process")
+draw_pass_1 = SubResource("spray_quad")
+
+; The pattern for the emitters of the zones, see ZoneAir.
+[node name="Drips" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 40
+lifetime = 4.0
+preprocess = 4.0
+fixed_fps = 0
+process_material = SubResource("drip_process")
+draw_passes = 2
+draw_pass_1 = SubResource("drop_quad")
+draw_pass_2 = SubResource("ring_quad")

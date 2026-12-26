@@ -18,7 +18,17 @@ const OTHER_KEYS: Array[Key] = [
 	KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CTRL, KEY_ALT, KEY_SPACE, KEY_L, KEY_ENTER,
 	KEY_KP_0, KEY_KP_ENTER, KEY_COMMA, KEY_TAB, KEY_F5, KEY_BACKSPACE, KEY_META,
 ]
-const BUSES: Array[StringName] = [&"Master", &"Ears", &"World", &"Own", &"Voice", &"EchoHall", &"EchoSmall"]
+const BUSES: Array[StringName] = [
+	&"Master", &"Ears", &"World", &"Own", &"Voice", &"EchoTunnel", &"EchoSmall", &"EchoHall", &"EchoBellRoom",
+	&"EchoPassage", &"EchoSluice", &"EchoWalkway", &"Music",
+]
+## Every volume slider of the menu and the buses that it turns down. The others lie below these.
+const VOLUMES: Dictionary[StringName, Array] = {
+	&"volume_master": [&"Master"], &"volume_voice": [&"Voice"], &"volume_effects": [&"World", &"Own"],
+	&"volume_music": [&"Music"],
+}
+## What a volume makes of the loudness of its buses: half the way is a quarter of the pressure.
+const QUIETER_DB: Dictionary[float, float] = {0.25: -24.08, 0.5: -12.04, 1.0: 0.0}
 ## What a second process of the game does: it reads the file and says what it finds.
 const SECOND_START: String = """extends SceneTree
 func _initialize() -> void:
@@ -40,7 +50,7 @@ func _run() -> void:
 	quit()
 """
 
-var _file: String = "user://test_settings_%d.cfg" % OS.get_process_id()
+var _file: String = ScratchFiles.path_of("settings.cfg")
 
 
 func before_each() -> void:
@@ -210,7 +220,7 @@ func test_values_survive_a_restart() -> void:
 	var values: Dictionary[StringName, Variant] = {
 		&"mouse_sensitivity": 1.7, &"invert_y": true, &"run_press": Settings.Press.TOGGLE,
 		&"crouch_press": Settings.Press.HOLD, &"volume_master": 0.35, &"volume_voice": 0.0,
-		&"volume_effects": 0.7, &"subtitles_on": false, &"text_scale": 1.25, &"fullscreen": true,
+		&"volume_effects": 0.7, &"volume_music": 0.45, &"captions_on": true, &"subtitles_on": false, &"text_scale": 1.25, &"fullscreen": true,
 		&"brightness": 1.15, &"head_bob": false,
 	}
 	assert_eq(values.size(), Settings.VALUES.size(), "all of them")
@@ -245,12 +255,12 @@ func test_the_next_start_of_the_game_finds_the_settings() -> void:
 	Settings.subtitles_on = false
 	Settings.text_scale = 1.5
 	Settings.save()
-	var script: String = "user://test_settings_%d.gd" % OS.get_process_id()
+	var script: String = ScratchFiles.path_of("settings.gd")
 	FileAccess.open(script, FileAccess.WRITE).store_string(SECOND_START)
 	var output: Array[String] = []
 	var code: int = OS.execute(OS.get_executable_path(), [
 		"--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"-s", ProjectSettings.globalize_path(script), "--", _file,
+		"-s", script, "--", _file,
 	], output, true)
 	DirAccess.remove_absolute(script)
 	assert_eq(code, 0)
@@ -364,20 +374,28 @@ func test_two_actions_never_share_a_key_whatever_the_file_says() -> void:
 # Sound
 
 
-func test_the_volumes_reach_their_buses() -> void:
+func test_every_volume_turns_its_own_buses_down_and_off() -> void:
+	assert_eq(BUSES.size(), AudioServer.bus_count, "every bus is looked at")
+	var volumes: Array = Settings.VALUES.filter(func(value: StringName) -> bool: return value.begins_with("volume_"))
+	assert_eq(volumes.size(), VOLUMES.size())
 	var usual: Dictionary[StringName, float] = _loudness()
-	Settings.volume_effects = 0.5
-	Settings.save()
-	_assert_quieter(usual, [&"World", &"Own"])
-	Settings.reset()
-	assert_eq(_loudness(), usual)
-	Settings.volume_voice = 0.5
-	Settings.save()
-	_assert_quieter(usual, [&"Voice"])
-	Settings.reset()
-	Settings.volume_master = 0.5
-	Settings.save()
-	_assert_quieter(usual, [&"Master"])
+	for volume: StringName in volumes:
+		var its_buses: Array = VOLUMES.get(volume, [])
+		assert_gt(its_buses.size(), 0, "%s has a bus" % volume)
+		for value: float in QUIETER_DB:
+			Settings.set(volume, value)
+			Settings.save()
+			var now: Dictionary[StringName, float] = _loudness()
+			for bus: StringName in BUSES:
+				var change_db: float = QUIETER_DB[value] if bus in its_buses else 0.0
+				assert_almost_eq(now[bus] - usual[bus], change_db, 0.01, "%s at %.2f: %s" % [volume, value, bus])
+				assert_false(_is_mute(bus), "%s at %.2f: %s" % [volume, value, bus])
+		Settings.set(volume, 0.0)
+		Settings.save()
+		for bus: StringName in BUSES:
+			assert_eq(_is_mute(bus), bus in its_buses, "%s at 0 silences %s" % [volume, bus])
+		Settings.reset()
+		assert_eq(_loudness(), usual)
 
 
 func test_a_smaller_volume_is_always_quieter_and_nothing_is_silence() -> void:
@@ -405,7 +423,7 @@ func test_the_volumes_of_the_file_count_as_soon_as_it_is_loaded() -> void:
 	assert_almost_eq(now[&"Master"], usual[&"Master"] - 12.04, 0.01, "a quarter of the pressure")
 	assert_almost_eq(now[&"Voice"], usual[&"Voice"] - 24.08, 0.01, "a sixteenth of it")
 	for bus: StringName in BUSES:
-		assert_eq(AudioServer.is_bus_mute(AudioServer.get_bus_index(bus)), bus in [&"World", &"Own"], bus)
+		assert_eq(_is_mute(bus), bus in [&"World", &"Own"], bus)
 
 
 ## A bus that the project makes quieter stays so in relation to the others.
@@ -466,19 +484,14 @@ func _assert_usual(text: String) -> void:
 		if Settings.key_name(ACTIONS[index]) != USUAL_NAMES[index]:
 			fail_test("%s has %s after: %s" % [ACTIONS[index], Settings.key_name(ACTIONS[index]), text])
 	assert_eq([Settings.mouse_sensitivity, Settings.invert_y, Settings.run_press, Settings.crouch_press,
-			Settings.volume_master, Settings.volume_voice, Settings.volume_effects, Settings.subtitles_on,
-			Settings.text_scale, Settings.fullscreen, Settings.brightness, Settings.head_bob],
-			[1.0, false, Settings.Press.HOLD, Settings.Press.TOGGLE, 1.0, 1.0, 1.0, true, 1.0, false, 1.0, true], text)
+			Settings.volume_master, Settings.volume_voice, Settings.volume_effects, Settings.volume_music,
+			Settings.subtitles_on, Settings.captions_on, Settings.text_scale, Settings.fullscreen, Settings.brightness, Settings.head_bob],
+			[1.0, false, Settings.Press.HOLD, Settings.Press.TOGGLE, 1.0, 1.0, 1.0, 1.0, true, false, 1.0, false, 1.0, true], text)
 	assert_eq(Settings.file, _file)
 
 
-func _assert_quieter(usual: Dictionary[StringName, float], buses: Array[StringName]) -> void:
-	var now: Dictionary[StringName, float] = _loudness()
-	for bus: StringName in BUSES:
-		if bus in buses:
-			assert_between(now[bus], usual[bus] - 15.0, usual[bus] - 6.0, bus)
-		else:
-			assert_eq(now[bus], usual[bus], bus)
+func _is_mute(bus: StringName) -> bool:
+	return AudioServer.is_bus_mute(AudioServer.get_bus_index(bus))
 
 
 func _loudness() -> Dictionary[StringName, float]:

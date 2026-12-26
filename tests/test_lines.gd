@@ -1,7 +1,8 @@
 extends GutTest
-## Proves criterion 3.8, that every line in lines.json has all fields and a draft recording, and
-## the half of 3.6 that lies in the data: the rumours, of which each can be heard. Also that every
-## character always has something to say and that nothing in the files leads nowhere.
+## Proves criterion 5.2, that every line has a final recording and a subtitle, criterion 3.8, that
+## every line in lines.json has all fields and a recording of the right format, and the half of 3.6
+## that lies in the data: the rumours, of which each can be heard. Also that every character always
+## has something to say and that nothing in the files leads nowhere.
 ##
 ## For the story (criterion 4.8): the lines of all events are there, Ostap tells everything before
 ## the choice whatever the water does, and after it everybody first says how it has ended.
@@ -22,6 +23,9 @@ const TIER_IS_LOST: StringName = LowestTier.LOST_FACT
 ## The lines that Story and Ending play, with the stage to which their event belongs, from the
 ## plan of Phase 4.
 const EVENTS: Dictionary[StringName, int] = {
+	&"myroslava_intro_01": 1, &"myroslava_intro_02": 1, &"myroslava_intro_03": 1,
+	&"myroslava_intro_04": 1, &"myroslava_intro_05": 1, &"myroslava_intro_06": 1,
+	&"myroslava_intro_07": 1,
 	&"myroslava_arrival_01": 1,
 	&"myroslava_alone_01": 2, &"teofila_alone_01": 2,
 	&"myroslava_drought_01": 3, &"myroslava_bricks_01": 3,
@@ -29,6 +33,10 @@ const EVENTS: Dictionary[StringName, int] = {
 	&"ostap_crack_01": 5, &"myroslava_crack_01": 5, &"ostap_hurry_01": 5, &"ostap_hurry_02": 5,
 	&"ostap_truth_01": 5, &"myroslava_truth_01": 5, &"ostap_came_01": 5,
 	&"ostap_silence_01": 5, &"myroslava_silence_01": 5,
+	&"myroslava_epilogue_truth_01": 5, &"myroslava_epilogue_truth_02": 5,
+	&"myroslava_epilogue_truth_03": 5, &"myroslava_epilogue_truth_04": 5,
+	&"myroslava_epilogue_silence_01": 5, &"myroslava_epilogue_silence_02": 5,
+	&"myroslava_epilogue_silence_03": 5, &"myroslava_epilogue_silence_04": 5,
 	&"myroslava_end_truth_01": 5, &"myroslava_end_truth_02": 5,
 	&"myroslava_end_silence_01": 5, &"myroslava_end_silence_02": 5,
 }
@@ -63,16 +71,33 @@ const SHORT_LETTERS: int = 25
 const FASTEST: float = 18.0
 ## Said by those who sell something, and by the guard to a drawn weapon, not in a talk.
 const OUTSIDE_TALKS: String = "^((yurchyk|resident_2)_(sold|poor)|guard_weapon)_"
-## What each draft recording was made from: its text and the checksum of the file.
+## How each recording was made, the text it says and the checksum of the file.
 const BUILT: String = "res://tools/voices/built.json"
+## Made with the designed voices, or by a person and noted with tools/make_voices.sh --by-hand.
+## Whatever else is there, a computed draft above all, is not final.
+const FINAL: Array[String] = ["voice", "by hand"]
+## What was heard in each recording when it was made, with tabs between the columns.
+const HEARD: String = "res://tools/voices/recordings_check.tsv"
+## The part of the letters that must agree. Rare words and names are heard with a letter wrong.
+const AGREES: float = 0.9
+## The descriptions from which the voices were designed, and the request that makes them speak.
+const CAST: String = "res://tools/voices/cast.py"
+const REQUESTS: String = "res://tools/voices/eleven.py"
+## The owner's wish of Dec 26, 2026: everybody speaks Ukrainian, and nobody with an accent.
+const NATIVE: Array[String] = [
+	"Native Ukrainian speaker", "speaks only Ukrainian", "clear standard Ukrainian pronunciation",
+	"no foreign accent", "no English or Russian accent"]
 ## The end of a talk, where most facts are learned.
 const AT_THE_END: StringName = &""
 ## Who tells what in the story: for each fact the talks in which somebody says it, and with
 ## which line she knows it. Written by hand from what is said, so that a fact in the wrong talk
 ## is noticed. It would give the story away or shut the talk that belongs to it.
 const TOLD_IN: Dictionary[StringName, Dictionary] = {
-	# The guard lets her pass, or sends her back to the marks.
-	&"water_mark_answered": {&"guard_right": &"guard_right_01"},
+	# The guard hears the right colour, gives her the mission and lets her pass, or sends her back
+	# to the marks.
+	&"mark_was_named": {&"guard_right": AT_THE_END},
+	&"mission_was_given": {&"guard_mission": AT_THE_END},
+	&"water_mark_answered": {&"guard_way": &"guard_story_06"},
 	&"guard_sent_back": {&"guard_wrong": AT_THE_END, &"guard_wrong_again": AT_THE_END},
 	# "Old things talk by themselves", says Teofila. That people say so is known from Ostap too.
 	&"bell_rings_by_itself": {&"teofila_bell": AT_THE_END, &"ostap_bell": AT_THE_END},
@@ -245,6 +270,33 @@ func _entries(file: String) -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string(file))
 
 
+## Why a line has no final recording of its present text, or an empty text.
+func _why_not_final(entry: Dictionary, built: Dictionary) -> String:
+	var path: String = "res://" + (entry["audio"] as String)
+	if not FileAccess.file_exists(path):
+		return "the recording is missing"
+	if not built.has(entry["id"]):
+		return "nobody has noted how the file was made"
+	var known: Dictionary = built[entry["id"]]
+	if known["file"] != FileAccess.get_sha256(path).left(20):
+		return "this is not the file that was recorded"
+	if known["made_by"] not in FINAL:
+		return "the recording is only a draft"
+	if known["text"] != entry["spoken_uk"]:
+		return "the text has changed since the recording"
+	return ""
+
+
+## What stands between double quotes in the lines of a Python file that are not comments, as one text.
+func _quoted(python: String) -> String:
+	var text: String = ""
+	for row: String in python.split("\n"):
+		if not row.strip_edges().begins_with("#"):
+			for found: RegExMatch in RegEx.create_from_string("\"([^\"]*)\"").search_all(row):
+				text += found.get_string(1)
+	return text
+
+
 func test_every_line_has_all_fields() -> void:
 	var ids: Array[String] = []
 	for entry: Dictionary in _entries(Lines.FILE):
@@ -296,24 +348,86 @@ func test_no_recording_is_cut_off_or_stretched() -> void:
 				"%s: %d letters in %.2f s" % [id, letters, length_s])
 
 
-## The draft of a line whose text has changed since would say something else than the subtitle.
-## A file that did not come from tools/voices/ is a recording of an actor, and nobody but a
-## listener can tell what it says.
-func test_a_draft_recording_says_the_text_of_its_line() -> void:
+## Criterion 5.2. What a recording says is compared with its subtitle when it is made
+## (tools/voices/recordings_check.tsv); here it must be that recording and still that text.
+func test_every_line_has_its_final_recording() -> void:
 	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
-	var line_of: Dictionary[String, String] = {}
-	for id: String in built:
-		line_of[built[id]["file"]] = id
-	var drafts: int = 0
+	var lines: int = 0
 	for entry: Dictionary in _entries(Lines.FILE):
-		var checksum: String = FileAccess.get_sha256("res://" + (entry["audio"] as String)).left(20)
-		if not line_of.has(checksum):
+		lines += 1
+		assert_ne((entry["text_uk"] as String).strip_edges(), "", "%s: subtitle" % entry["id"])
+		assert_eq(_why_not_final(entry, built), "", "%s: tools/make_voices.sh records it" % entry["id"])
+	assert_gt(lines, 100, "the file was read")
+
+
+## Whether the words are really the same is for a listener to say (criterion 5.3).
+func test_every_recording_was_heard_and_says_its_line() -> void:
+	var rows: PackedStringArray = FileAccess.get_file_as_string(HEARD).strip_edges().split("\n")
+	var columns: PackedStringArray = rows[0].split("\t")
+	var heard: Dictionary[String, PackedStringArray] = {}
+	for row: String in rows.slice(1):
+		var fields: PackedStringArray = row.split("\t")
+		heard[fields[columns.find("id")]] = fields
+	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
+	for entry: Dictionary in _entries(Lines.FILE):
+		var id: String = entry["id"]
+		if built.has(id) and built[id]["made_by"] != "voice":
 			continue
-		drafts += 1
-		assert_eq(line_of[checksum], entry["id"], "%s: the recording of this line" % entry["id"])
-		assert_eq(built[line_of[checksum]]["text"], entry["spoken_uk"],
-				"%s: tools/make_voices.sh makes the recording again" % entry["id"])
-	assert_gt(drafts, 0, "no draft is left, and this test can go")
+		assert_true(heard.has(id), "%s was heard" % id)
+		if heard.has(id):
+			assert_eq(heard[id][columns.find("text")], entry["text_uk"], "%s: heard with this text" % id)
+			assert_gte(heard[id][columns.find("agreement")].to_float(), AGREES,
+					"%s: heard as \"%s\"" % [id, heard[id][columns.find("transcript")]])
+
+
+func test_a_recording_that_is_not_final_is_found() -> void:
+	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
+	var entry: Dictionary = _entries(Lines.FILE)[0]
+	var id: String = entry["id"]
+	var changed: Dictionary = entry.duplicate()
+	changed["spoken_uk"] = (entry["spoken_uk"] as String) + " Так."
+	assert_eq(_why_not_final(changed, built), "the text has changed since the recording")
+	var draft: Dictionary = built.duplicate(true)
+	draft[id]["made_by"] = "draft"
+	assert_eq(_why_not_final(entry, draft), "the recording is only a draft")
+	var missing: Dictionary = entry.duplicate()
+	missing["audio"] = "audio/voice/nobody_has_recorded_this.ogg"
+	assert_eq(_why_not_final(missing, built), "the recording is missing")
+	var unknown: Dictionary = built.duplicate(true)
+	unknown.erase(id)
+	assert_eq(_why_not_final(entry, unknown), "nobody has noted how the file was made")
+	var other: Dictionary = entry.duplicate()
+	other["audio"] = _entries(Lines.FILE)[1]["audio"]
+	assert_eq(_why_not_final(other, built), "this is not the file that was recorded")
+
+
+## Whether a voice really has no accent is for a listener to say (criterion 5.3).
+func test_every_voice_is_designed_as_a_native_speaker_without_an_accent() -> void:
+	var cast: String = FileAccess.get_file_as_string(CAST)
+	var native: String = _quoted(cast.get_slice("\n_NATIVE = (", 1).get_slice("\n)", 0))
+	for words: String in NATIVE:
+		assert_string_contains(native, words)
+	var speakers: Dictionary[String, bool] = {}
+	for entry: Dictionary in _entries(Lines.FILE):
+		speakers[entry["speaker"]] = true
+	assert_eq(speakers.size(), 10)
+	var voices: String = cast.get_slice("\nVOICES = {", 1).get_slice("\n}", 0)
+	assert_eq(voices.count(": Voice("), speakers.size(), "a voice for every speaker")
+	for speaker: String in speakers:
+		var begins: RegEx = RegEx.create_from_string(
+				"\"%s\": Voice\\(\\s*(\"[^\"]*\", ){4}[0-9., ]+\\s*f\"\\{_NATIVE\\} " % speaker)
+		assert_not_null(begins.search(voices), "%s: the description begins with that sentence" % speaker)
+	# Nor does anything else that goes to the model speak of an accent or of another language.
+	var rest: String = _quoted(cast.get_slice("\n_NATIVE = (", 1)).replace(native, "").to_lower()
+	assert_gt(rest.length(), 1000, "the descriptions and the directions were read")
+	for word: String in ["accent", "dialect", "foreign", "russian", "english", "polish"]:
+		assert_false(rest.contains(word), "\"%s\" stands only in that sentence" % word)
+
+
+func test_the_request_for_speech_names_ukrainian() -> void:
+	var speak: String = FileAccess.get_file_as_string(REQUESTS).get_slice("\ndef speak(", 1).get_slice("\ndef ", 0)
+	assert_string_contains(speak, "\"language_code\": \"uk\"")
+	assert_eq(speak.count("language_code"), 1, "and no other language")
 
 
 func test_no_recording_is_without_a_line() -> void:

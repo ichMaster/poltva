@@ -98,11 +98,9 @@ static func add_used_usec(started: int) -> void:
 	_used_usec += Time.get_ticks_usec() - started
 
 
-## The time that all enemies used since the last call.
-static func take_used_usec() -> int:
-	var used: int = _used_usec
-	_used_usec = 0
-	return used
+## The time that all enemies have used since the start of the app.
+static func get_used_usec() -> int:
+	return _used_usec
 
 
 ## One tick of its life.

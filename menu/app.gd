@@ -9,10 +9,10 @@ const GAME: String = "res://level/game.tscn"
 const CREDITS: String = "res://menu/credits.tscn"
 
 
-## Starts the level from the beginning.
+## Starts the level from the beginning, with the introduction.
 static func open_new_game(tree: SceneTree) -> void:
 	_go_to(tree, LOADING)
-	QuestState.prepare_new_game()
+	QuestState.prepare_new_game(true)
 
 
 ## Goes on with the saved game. False if the file is missing or broken: then nothing happens.

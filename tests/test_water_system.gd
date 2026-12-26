@@ -8,7 +8,7 @@ const WaterSystemScript: GDScript = preload("res://autoload/water_system.gd")
 const TICK_S: float = 1.0 / 60.0
 
 var _water: Node
-var _file: String = "user://test_water_system_%d.json" % OS.get_process_id()
+var _file: String = ScratchFiles.path_of("water_system.json")
 
 
 func before_each() -> void:

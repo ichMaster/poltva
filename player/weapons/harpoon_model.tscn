@@ -1,59 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://player/weapons/steel.tres" id="steel"]
-[ext_resource type="Material" path="res://player/weapons/brass.tres" id="brass"]
-
-[sub_resource type="CylinderMesh" id="shaft"]
-material = ExtResource("steel")
-top_radius = 0.009
-bottom_radius = 0.009
-height = 0.62
-radial_segments = 8
-rings = 0
-
-[sub_resource type="CylinderMesh" id="tip"]
-material = ExtResource("steel")
-top_radius = 0.0
-bottom_radius = 0.02
-height = 0.09
-radial_segments = 6
-rings = 0
-
-[sub_resource type="BoxMesh" id="barb"]
-material = ExtResource("steel")
-size = Vector3(0.008, 0.075, 0.005)
-
-[sub_resource type="CylinderMesh" id="collar"]
-material = ExtResource("brass")
-top_radius = 0.016
-bottom_radius = 0.016
-height = 0.035
-radial_segments = 8
-rings = 0
+[ext_resource type="Script" path="res://player/weapons/player_thing.gd" id="thing"]
+[ext_resource type="Material" path="res://materials/hands_harpoon.tres" id="steel"]
 
 [node name="Harpoon" type="Node3D"]
 
-[node name="Tip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.045)
-cast_shadow = 0
-mesh = SubResource("tip")
-
-[node name="Shaft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.39)
-cast_shadow = 0
-mesh = SubResource("shaft")
-
-[node name="BarbLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.91, -0.42, 0, 0, 0, -1, 0.42, 0.91, 0, -0.022, 0, 0.125)
-cast_shadow = 0
-mesh = SubResource("barb")
-
-[node name="BarbRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.91, 0.42, 0, 0, 0, -1, -0.42, 0.91, 0, 0.022, 0, 0.125)
-cast_shadow = 0
-mesh = SubResource("barb")
-
-[node name="Collar" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.64)
-cast_shadow = 0
-mesh = SubResource("collar")
+[node name="Shape" type="MeshInstance3D" parent="."]
+material_override = ExtResource("steel")
+script = ExtResource("thing")
+part = &"Harpoon"

@@ -24,41 +24,58 @@ const JET_BEGINS_S: float = 0.5
 const JET_GROWS_S: float = 1.4
 const CRACK_S: float = 2.6
 const CRACK_SOUND: StringName = &"dam_crack"
+const PARTS: PackedScene = preload("res://models/sluice_works_dam.glb")
+## The torn brickwork behind the stones, which the model keeps apart from them.
+const HOLE: String = "Hole"
+## Some stones have brickwork of their own in the model, under their name with this ending.
+const BRICKS: String = "Bricks"
 
 @export_group("Jet")
-## The hole at the top of the dam: its middle, half its width and its height.
+## The hole that the stones at the top leave: its middle, half its width and its height. The
+## torn brickwork around it lies there from the crack on, behind the stones that still move.
 @export var hole: Vector3 = Vector3(0.0, 3.55, -101.4)
 @export var hole_half_width_m: float = 2.3
 @export var hole_height_m: float = 1.2
 ## How fast the water leaves the hole, and down to which height the jet is made: the bed.
 @export var jet_m_s: float = 4.0
 @export var jet_ends_y: float = -2.6
-## How fast the streaks of the jet move, in lengths of the texture per second.
-@export var streaks_per_s: float = 0.9
-
-const GRAVITY_M_S2: float = 9.8
-const JET_STEPS: int = 12
+## How fast the streaks of the jet and of the foam run.
+@export var streaks_m_s: float = 5.5
+@export var foam_m_s: float = 1.3
+## Half the width and the depth of the foam, and how high it boils up.
+@export var foam_half: Vector2 = Vector2(2.75, 1.25)
+@export var foam_ridge_m: float = 0.32
 
 ## Seconds since the crack, or less than zero while the dam is whole.
 var _since_crack_s: float = -1.0
-## Where everything that moves lies in the whole dam. The fragments are inside the stones then.
+## Seconds that the jet has been drawn.
+var _runs_s: float = 0.0
+## Where everything that moves lies in the whole dam.
 var _whole: Dictionary[String, Transform3D] = {}
+var _torn: MeshInstance3D
 
-@onready var _hole: MeshInstance3D = $Hole
 @onready var _jet: MeshInstance3D = $Jet
-## The white water where the jet meets the surface.
+## The white water where the jet meets the surface, with the drops and the mist over it.
 @onready var _foam: MeshInstance3D = $Foam
-@onready var _streaks: StandardMaterial3D = _jet.material_override
+@onready var _drops: MultiMeshInstance3D = $Foam/Drops
+@onready var _mist: MultiMeshInstance3D = $Foam/Mist
+@onready var _streaks: ShaderMaterial = _jet.material_override
+@onready var _boiling: ShaderMaterial = _foam.material_override
+@onready var _drop_material: ShaderMaterial = _drops.material_override
+@onready var _mist_material: ShaderMaterial = _mist.material_override
 @onready var _crack_sound: AudioStreamPlayer3D = $CrackSound
 @onready var _flood_sound: AudioStreamPlayer3D = $FloodSound
 
 
 func _ready() -> void:
+	_add_parts()
 	for part: String in MOVES:
 		_whole[part] = (get_node(part) as Node3D).transform
 	_jet.position = hole
-	_jet.mesh = _make_jet()
-	_hole.position = hole + Vector3.BACK * 0.02
+	_jet.mesh = DamWater.make_jet(hole, Vector2(hole_half_width_m, hole_height_m * 0.5), jet_m_s, jet_ends_y)
+	_foam.mesh = DamWater.make_foam(foam_half, foam_ridge_m)
+	DamWater.scatter_drops(_drops.multimesh, foam_half)
+	DamWater.scatter_mist(_mist.multimesh, foam_half)
 	_flood_sound.stream = Sounds.of(&"dam_flood")
 	Sounds.load_early([CRACK_SOUND])
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
@@ -84,7 +101,11 @@ func _physics_process(delta: float) -> void:
 
 ## The water runs down the jet. Runs only while there is one.
 func _process(delta: float) -> void:
-	_streaks.uv1_offset.y = fposmod(_streaks.uv1_offset.y - streaks_per_s * delta, 1.0)
+	_runs_s += delta
+	_streaks.set_shader_parameter(&"flow", _runs_s * streaks_m_s)
+	_boiling.set_shader_parameter(&"flow", _runs_s * foam_m_s)
+	_drop_material.set_shader_parameter(&"passed_s", _runs_s)
+	_mist_material.set_shader_parameter(&"passed_s", _runs_s)
 
 
 func _on_stage_changed(stage: int) -> void:
@@ -120,10 +141,14 @@ func _place_parts() -> void:
 		var turned: Basis = Basis(Vector3.RIGHT, deg_to_rad(float(move[3])) * share)
 		# It falls as things fall: slowly at first.
 		var place: Vector3 = from.origin + Vector3(way.x * share, way.y * share * share, way.z * share)
-		(get_node(part) as Node3D).transform = Transform3D(turned * from.basis, place)
+		var body: Node3D = get_node(part)
+		body.transform = Transform3D(turned * from.basis, place)
+		# The fragments lie inside the stones before.
+		if body is MeshInstance3D:
+			body.visible = share > 0.0
 	var strength: float = smoothstep(0.0, 1.0, clampf((_since_crack_s - JET_BEGINS_S) / JET_GROWS_S, 0.0, 1.0))
+	_torn.visible = is_broken()
 	_jet.visible = strength > 0.0
-	_hole.visible = is_broken()
 	_foam.visible = strength > 0.9
 	# It grows out of the hole.
 	_jet.scale = Vector3.ONE * maxf(strength, 0.01)
@@ -133,7 +158,7 @@ func _place_parts() -> void:
 ## Where the middle of the jet meets the surface.
 func _place_foam() -> void:
 	var fall_m: float = maxf(hole.y - WaterSystem.get_height(), 0.0)
-	_foam.position = Vector3(hole.x, WaterSystem.get_height(), hole.z + jet_m_s * sqrt(2.0 * fall_m / GRAVITY_M_S2))
+	_foam.position = Vector3(hole.x, WaterSystem.get_height(), hole.z + jet_m_s * sqrt(2.0 * fall_m / DamWater.GRAVITY_M_S2))
 
 
 func _on_water_level_changed(_height: float) -> void:
@@ -141,33 +166,24 @@ func _on_water_level_changed(_height: float) -> void:
 		_place_foam()
 
 
-## A thick sheet that falls in a curve, from the hole down to the bed. The water of the level
-## covers the lower part of it, more of it the higher it stands.
-func _make_jet() -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lasts_s: float = sqrt(2.0 * (hole.y + hole_height_m * 0.5 - jet_ends_y) / GRAVITY_M_S2)
-	var half: Vector2 = Vector2(hole_half_width_m, hole_height_m * 0.5)
-	# Once round the sheet: over it, down the side, under it and up the other side.
-	var outline: Array[Vector2] = [
-		Vector2(-half.x, half.y * 0.6), Vector2(-half.x * 0.8, half.y), Vector2(half.x * 0.8, half.y),
-		Vector2(half.x, half.y * 0.6), Vector2(half.x, -half.y), Vector2(-half.x, -half.y),
-	]
-	for step: int in JET_STEPS + 1:
-		var passed_s: float = lasts_s * step / JET_STEPS
-		var middle: Vector3 = Vector3(0.0, -0.5 * GRAVITY_M_S2 * passed_s * passed_s, jet_m_s * passed_s)
-		var along: float = 0.0
-		for corner: int in outline.size() + 1:
-			var at: Vector2 = outline[corner % outline.size()]
-			if corner > 0:
-				along += at.distance_to(outline[corner - 1])
-			tool.set_uv(Vector2(along * 0.35, passed_s * jet_m_s * 0.25))
-			tool.add_vertex(middle + Vector3(at.x, at.y, 0.0))
-	var around: int = outline.size() + 1
-	for step: int in JET_STEPS:
-		for corner: int in outline.size():
-			var first: int = step * around + corner
-			for index: int in [first, first + 1, first + around, first + 1, first + around + 1, first + around]:
-				tool.add_index(index)
-	tool.generate_normals()
-	return tool.commit()
+## What is seen of the stones, the hole and the fragments.
+func _add_parts() -> void:
+	var names: Array[String] = []
+	for stone: Node in find_children("Stone*", "StaticBody3D", false):
+		names.append(stone.name)
+	for part: String in ["Stone4", "Stone6", "Stone7"]:
+		names.append(part + BRICKS)
+	var parts: Dictionary[String, MeshInstance3D] = SluiceParts.take(PARTS, names, true)
+	for part: String in parts:
+		# The model has the stones where they lie in the dam.
+		parts[part].transform = Transform3D.IDENTITY
+		get_node(part.trim_suffix(BRICKS)).add_child(parts[part])
+	_torn = SluiceParts.take(PARTS, [HOLE], false)[HOLE]
+	add_child(_torn)
+	var fragments: Dictionary[String, MeshInstance3D] = SluiceParts.take(PARTS, ["Fragment1", "Fragment2"], true)
+	for part: String in fragments:
+		var fragment: MeshInstance3D = get_node(part)
+		fragment.mesh = fragments[part].mesh
+		for surface: int in fragment.mesh.get_surface_count():
+			fragment.set_surface_override_material(surface, fragments[part].get_active_material(surface))
+		fragments[part].free()

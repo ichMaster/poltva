@@ -101,7 +101,6 @@ var _probe: BodyProbe
 @onready var _camera: PlayerView = %Camera
 @onready var _shape: CollisionShape3D = $Body
 @onready var _reach: PlayerReach = %Reach
-@onready var _tint: ColorRect = %UnderWater
 @onready var _target: Target = $Target
 @onready var _purse: PlayerPurse = $Purse
 @onready var _map: PlayerMap = $Map
@@ -121,6 +120,8 @@ func _ready() -> void:
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	QuestState.stage_changed.connect(_on_stage_changed)
 	QuestState.level_ended.connect(_on_level_ended)
+	QuestState.intro_began.connect(_on_intro_began)
+	QuestState.intro_ended.connect(_on_intro_ended)
 	QuestState.start_level(global_transform)
 	_show_to_others()
 
@@ -133,10 +134,7 @@ func _exit_tree() -> void:
 ## goes on, but not as a new press.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED and is_node_ready():
-		_interact_was_down = _is_down(&"interact")
-		_run_was_down = _is_down(&"run")
-		# Longer than any short press.
-		_crouch_held_s = INF if _is_down(&"crouch") else 0.0
+		_note_held_keys()
 
 
 func _physics_process(delta: float) -> void:
@@ -162,10 +160,9 @@ func _physics_process(delta: float) -> void:
 		_shape.position.y = _top * 0.5
 	var walked_m: float = _level_velocity.length() * delta if is_on_ground() else 0.0
 	_camera.follow(_feet, _eye_height(), walked_m, delta)
-	_tint.visible = is_under_water()
 	_show_to_others()
 	# Neither a ladder nor an unfolded map leaves her a free hand.
-	if _motion == Motion.CLIMB or _edge_step != null or _map.is_unfolded() or _has_ended:
+	if _motion == Motion.CLIMB or _edge_step != null or _map.is_unfolded() or _has_ended or QuestState.is_in_intro():
 		_reach.look_away()
 		return
 	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless, _purse.get_matches())
@@ -255,7 +252,7 @@ func set_held(is_held: bool) -> void:
 
 ## Whether her keys and mouse buttons do anything now.
 func takes_keys() -> bool:
-	return not _is_held and not _has_ended
+	return not _is_held and not _has_ended and not QuestState.is_in_intro()
 
 
 ## Puts her somewhere at once, standing, for tools, tests and checkpoints.
@@ -277,7 +274,6 @@ func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	_floats_at_once = true
 	turn_to(yaw)
 	_camera.jump_to(_feet, _eye_height())
-	_tint.visible = is_under_water()
 	reset_physics_interpolation()
 
 
@@ -303,6 +299,18 @@ func _on_checkpoint_restored(_stage: int, place: Transform3D) -> void:
 func _on_stage_changed(stage: int) -> void:
 	if is_inside_tree() and stage == QuestState.LAST_STAGE and QuestState.get_choice().is_empty():
 		_camera.shake(1.0 / (1.0 + global_position.distance_to(DAM) / SHAKES_HALF_AT_M))
+
+
+## The introduction has its own camera. She stands where the level begins, and nobody sees, hears or
+## hurts her until it is over. Nothing can have happened to her yet, so there is nothing to put away.
+func _on_intro_began() -> void:
+	_target.is_active = false
+
+
+## The key that has cut it short may still be held, and is no new press for her.
+func _on_intro_ended() -> void:
+	_target.is_active = not _has_ended
+	_note_held_keys()
 
 
 ## The final shot has its own camera. She stays where she is, but nobody sees, hears or hurts her
@@ -337,6 +345,14 @@ func _on_water_level_changed(height: float) -> void:
 
 
 # Keys
+
+
+## What is down now goes on, but not as a new press.
+func _note_held_keys() -> void:
+	_interact_was_down = _is_down(&"interact")
+	_run_was_down = _is_down(&"run")
+	# Longer than any short press.
+	_crouch_held_s = INF if _is_down(&"crouch") else 0.0
 
 
 ## True in the tick in which E goes down.

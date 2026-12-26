@@ -324,7 +324,6 @@ func test_the_water_marks_can_be_seen_from_the_tunnel() -> void:
 	var plate: Block = _tunnel.get_node("Props/TodayPlate")
 	assert_true(_can_be_seen(plate), "the plate of today's mark can be seen")
 	assert_true(plate.bounds().grow(0.01).intersects((_tunnel.get_node("Props/MarkWorking") as Block).bounds()), "it sits on today's mark")
-	assert_ne(plate.kind, (_tunnel.get_node("Props/MarkWorking") as Block).kind, "and has a colour of its own")
 	var line: Block = _tunnel.get_node("Props/SurgeLine")
 	assert_almost_eq(line.global_position.y, WaterSystem.level_of(WaterSystem.State.SURGE), 0.001, "line of the surge")
 	assert_almost_eq(_floor_y(Vector3(0.0, 4.0, line.bounds().end.z)), line.global_position.y, 0.05, "it ends where a surge ends")

@@ -12,7 +12,7 @@ const FIRST_DANGER_Z: float = -36.0
 ## From and to along z, and the zone.
 const POOLS: Array[Vector2] = [Vector2(-43.0, -36.0), Vector2(-63.0, -56.0), Vector2(-87.6, -82.0)]
 
-var _file: String = "user://test_pickups_%d.json" % OS.get_process_id()
+var _file: String = ScratchFiles.path_of("pickups.json")
 ## What the player got, in order.
 var _got: Array[StringName] = []
 ## The prompt on the screen at the moment of each use.

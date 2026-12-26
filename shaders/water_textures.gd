@@ -5,7 +5,7 @@ extends SceneTree
 ## water_ripples.png  RG: slope of the ripples, B: squared slope, A: height.
 ##   The squared slope survives in the mipmaps, so the shader can turn the ripples that are
 ##   too small to see from far away into roughness.
-## water_scum.png     R: drifting film, G: foam bubbles, B: broad patches.
+## water_scum.png     R: threads of film, G: lace of foam, B: broad patches, A: single bubbles.
 
 const SIZE: int = 512
 const WAVES: int = 110
@@ -16,14 +16,21 @@ const FREQUENCY_MAX: float = 46.0
 const SLOPE_RANGE: float = 4.0
 const SQUARED_RANGE: float = 8.0
 const SEED: int = 1941
+## Bubbles per tile, and their radius in pixels.
+const BUBBLES: int = 1500
+const BUBBLE_MIN: float = 1.3
+const BUBBLE_MAX: float = 6.5
 
 var _waves: Array[Vector4] = []
 var _rows: Array[PackedFloat32Array] = []
 
 
 func _initialize() -> void:
-	_bake_ripples().save_png("res://shaders/water_ripples.png")
-	_bake_scum().save_png("res://shaders/water_scum.png")
+	if (_bake_ripples().save_png("res://shaders/water_ripples.png") != OK
+			or _bake_scum().save_png("res://shaders/water_scum.png") != OK):
+		printerr("water_textures.gd: cannot write the pictures")
+		quit(1)
+		return
 	print("[water] baked water_ripples.png and water_scum.png")
 	quit()
 
@@ -93,12 +100,39 @@ func _bake_scum() -> Image:
 	var film_image: Image = film.get_seamless_image(SIZE, SIZE)
 	var foam_image: Image = foam.get_seamless_image(SIZE, SIZE)
 	var patches_image: Image = patches.get_seamless_image(SIZE, SIZE)
-	var image: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGB8)
+	var bubbles: PackedFloat32Array = _bake_bubbles(film_image)
+	var image: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	for y: int in SIZE:
 		for x: int in SIZE:
 			image.set_pixel(x, y, Color(film_image.get_pixel(x, y).r,
-					1.0 - foam_image.get_pixel(x, y).r, patches_image.get_pixel(x, y).r))
+					1.0 - foam_image.get_pixel(x, y).r, patches_image.get_pixel(x, y).r,
+					bubbles[y * SIZE + x]))
 	return image
+
+
+## Bubbles seen from above: a bright rim, a dim skin, and a point of light. Most are small, and
+## they gather where the film is thick.
+func _bake_bubbles(film: Image) -> PackedFloat32Array:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = SEED
+	var result: PackedFloat32Array = PackedFloat32Array()
+	result.resize(SIZE * SIZE)
+	for index: int in BUBBLES:
+		var middle: Vector2 = Vector2(random.randf(), random.randf()) * SIZE
+		var radius: float = BUBBLE_MIN + (BUBBLE_MAX - BUBBLE_MIN) * pow(random.randf(), 4.0)
+		var thick: float = film.get_pixel(int(middle.x) % SIZE, int(middle.y) % SIZE).r
+		if random.randf() > smoothstep(0.5, 0.9, thick):
+			continue
+		var reach: int = ceili(radius) + 1
+		for y: int in range(int(middle.y) - reach, int(middle.y) + reach + 1):
+			for x: int in range(int(middle.x) - reach, int(middle.x) + reach + 1):
+				var away: Vector2 = Vector2(x, y) + Vector2(0.5, 0.5) - middle
+				var inside: float = clampf(radius + 0.5 - away.length(), 0.0, 1.0)
+				var rim: float = clampf(1.0 - absf(away.length() - radius + 0.6), 0.0, 1.0)
+				var spark: float = clampf(1.5 - away.distance_to(Vector2(-0.35, -0.35) * radius), 0.0, 1.0)
+				var place: int = posmod(y, SIZE) * SIZE + posmod(x, SIZE)
+				result[place] = maxf(result[place], inside * clampf(0.25 + rim * 0.75 + spark * 0.5, 0.0, 1.0))
+	return result
 
 
 func _noise(offset: int, frequency: float, type: FastNoiseLite.NoiseType) -> FastNoiseLite:

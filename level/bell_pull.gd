@@ -9,10 +9,16 @@ extends Node3D
 ## joins Gangway.cable_torn to tear().
 
 const NAME_TEXT: String = "Трос дзвона"
-const RING_TEXT: String = "Вдарити в дзвін"
+const RING_TEXT: String = "Ударити в дзвін"
 const RUNG_TEXT: String = "Дзвін уже бив"
 const TORN_TEXT: String = "Трос обірвано"
 const PULL_SOUND: StringName = &"cable_pull"
+const PARTS: PackedScene = preload("res://models/sluice_works_pull.glb")
+## The parts of the model, and the nodes below which they hang.
+const PLACES: Dictionary[String, NodePath] = {
+	"HandleCable": ^"Hanging", "Handle": ^"Hanging/Handle", "Run": ^"Run",
+	"TornEnds": ^"TornEnds", "FloorHandle": ^"OnFloor/Handle", "FloorCable": ^"OnFloor/Handle",
+}
 
 @export_group("Look")
 ## A use before the crack swings the handle to and fro by this angle, and it calms down.
@@ -46,6 +52,9 @@ var _fall_left_s: float = 0.0
 
 func _ready() -> void:
 	Sounds.load_early([PULL_SOUND])
+	var parts: Dictionary[String, MeshInstance3D] = SluiceParts.take(PARTS, PLACES.keys(), true)
+	for part: String in PLACES:
+		get_node(PLACES[part]).add_child(parts[part])
 	_interactable.used.connect(_on_used)
 	QuestState.bell_rang.connect(_on_bell_rang)
 	QuestState.stage_changed.connect(func(_stage: int) -> void: _show_offer())

@@ -28,6 +28,8 @@ const TURNS: float = 3.0
 const TURN_EASE: float = 4.5
 ## Turned away less than this they do what they do here. In between they step on the spot.
 const FACES_RAD: float = 0.06
+## Whoever comes this near is looked at, also without a word.
+const WATCHES_M: float = 3.5
 ## After a conversation they look at her for so long.
 const LOOKS_AFTER_S: float = 1.5
 ## A silhouette changes its pose once in this many frames, and beyond this distance never.
@@ -66,6 +68,10 @@ const STILL_BEYOND_M: float = 60.0
 static var _used_usec: int = 0
 
 var _figure: Figure
+## A lantern at the belt, where it hangs at rest, and the bone it hangs on.
+var _lantern: Node3D
+var _lantern_at_rest: Transform3D
+var _hips: int = 0
 var _way: CharacterWay
 ## Where they look when nothing else is going on, here and at the higher place.
 var _headings: Array[float] = []
@@ -132,11 +138,9 @@ static func add_used_usec(started: int) -> void:
 	_used_usec += Time.get_ticks_usec() - started
 
 
-## The time that all characters used since the last call.
-static func take_used_usec() -> int:
-	var used: int = _used_usec
-	_used_usec = 0
-	return used
+## The time that all characters have used since the start of the app.
+static func get_used_usec() -> int:
+	return _used_usec
 
 
 ## One tick of their life.
@@ -162,6 +166,7 @@ func _animate(delta: float) -> void:
 	_figure.look_from(camera.global_position)
 	if _figure.detail == Figure.Detail.NEAR:
 		_show(delta)
+		_show_face(delta)
 	elif _frame % SILHOUETTE_EVERY_FRAMES == 0 \
 			and camera.global_position.distance_to(global_position) < STILL_BEYOND_M:
 		_show(delta * SILHOUETTE_EVERY_FRAMES)
@@ -258,9 +263,11 @@ func _dress() -> void:
 	add_child(_figure)
 	_figure.dress_as(FigureModel.shared(), build, _random.randf())
 	# A lantern, or only the light of one that the body holds, turns with it.
-	var lantern: Node = get_node_or_null(^"Lantern")
-	if lantern != null:
-		lantern.reparent(_figure, false)
+	_lantern = get_node_or_null(^"Lantern") as Node3D
+	if _lantern != null:
+		_lantern.reparent(_figure, false)
+		_lantern_at_rest = _lantern.transform
+		_hips = FigureModel.shared().find_bone("pelvis")
 
 
 func _show(delta: float) -> void:
@@ -271,6 +278,20 @@ func _show(delta: float) -> void:
 		_figure.animate_as(clip, _way.speed, delta)
 	else:
 		_figure.animate(_way.speed if is_on_the_way() else absf(_turn_speed) * 0.2, delta)
+
+
+## The head and the eyes follow her while she is near or spoken to, and the mouth moves with the
+## voice. A lantern at the belt goes with the hips.
+func _show_face(delta: float) -> void:
+	if _lantern != null and _lantern.visible:
+		_lantern.transform = _figure.get_bone_pose(_hips) * _lantern_at_rest
+	if not _figure.is_close:
+		return
+	var her: Target = Target.find_player(get_tree())
+	var is_wanted: bool = her != null and not is_on_the_way() and not _hears_bell() \
+			and (_talk.is_going_on() or _attention_s > 0.0 or her.global_position.distance_to(global_position) < WATCHES_M)
+	_figure.watch(her.eyes if is_wanted else Vector3.ZERO, delta, is_wanted)
+	_figure.speak(_talk.is_speaking(), delta)
 
 
 func _wanted_heading(her: Target) -> float:
@@ -413,6 +434,5 @@ func _stay_at(place: PlaceAfterChoice) -> void:
 	rest_clips = place.clips
 	rest_turns_deg = place.turns_deg
 	place.show()
-	var lantern: Node3D = _figure.get_node_or_null(^"Lantern")
-	if lantern != null and place.without_lantern:
-		lantern.hide()
+	if _lantern != null and place.without_lantern:
+		_lantern.hide()

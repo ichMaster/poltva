@@ -141,7 +141,10 @@ func test_the_pieces_tilt_sink_and_are_gone_under_water() -> void:
 
 ## The ladders are tied to its edge. No lamp hangs on it or below it, so none goes out.
 func test_the_ladders_from_the_quay_go_with_it_and_no_lamps() -> void:
-	var lamps: Array[Node] = level.find_children("*", "StationLamp", true, false)
+	# Those of the hall. LightGrid holds the lamps of the other zones as well.
+	var half_length: float = HallLayout.section("hall")["length"] / 2.0
+	var lamps: Array[Node] = level.get_node("LightGrid").find_children("*", "StationLamp", true, false)
+	lamps = lamps.filter(func(lamp: StationLamp) -> bool: return absf(lamp.global_position.z) < half_length)
 	assert_gt(lamps.size(), 20)
 	for lamp: StationLamp in lamps:
 		var at: Vector3 = lamp.global_position

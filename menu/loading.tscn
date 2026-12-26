@@ -2,28 +2,58 @@
 
 [ext_resource type="Theme" path="res://menu/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://menu/loading.gd" id="script"]
-[ext_resource type="PackedScene" path="res://menu/backdrop.tscn" id="backdrop"]
+[ext_resource type="Script" path="res://menu/loading_curtain.gd" id="curtain"]
+[ext_resource type="Shader" path="res://menu/rising_water.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("shader")
 
 [node name="LoadingScreen" type="Control"]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
-layout_mode = 1
-
-[node name="Word" type="Label" parent="."]
+[node name="Curtain" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
-anchor_top = 1.0
+process_mode = 3
+layer = 128
+script = ExtResource("curtain")
+
+[node name="Picture" type="Control" parent="Curtain"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Water" type="ColorRect" parent="Curtain/Picture"]
+unique_name_in_owner = true
+material = SubResource("water")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.018, 1)
+
+[node name="Word" type="Label" parent="Curtain/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 0.6
+anchor_bottom = 0.6
 offset_left = 200.0
-offset_top = -220.0
-offset_bottom = -160.0
+offset_top = -30.0
+offset_bottom = 30.0
 theme_override_font_sizes/font_size = 38
-text = "Завантаження..."
+text = "Завантаження…"
 visible_characters_behavior = 1

@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface_matter.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_relief.png" id="2"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color = Color(0.13, 0.12, 0.11, 1)
+shader_parameter/noise_map = ExtResource("3")
+shader_parameter/relief_map = ExtResource("2")
+shader_parameter/relief_strength = 0.35
+shader_parameter/roughness_high = 0.75
+shader_parameter/roughness_low = 0.5
+shader_parameter/specular = 0.5
+shader_parameter/strands = 45.0
+shader_parameter/tile = 0.08
+shader_parameter/worn_color = Color(0.2, 0.13, 0.085, 1)

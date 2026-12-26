@@ -53,17 +53,6 @@ is_player = true
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
-[node name="UnderWater" type="ColorRect" parent="Screen"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.05, 0.16, 0.13, 0.55)
-
 [node name="Reach" type="Label" parent="Screen"]
 unique_name_in_owner = true
 visible = false

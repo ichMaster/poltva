@@ -7,7 +7,7 @@ const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
 const CONTROLS: Array[String] = ["ControlDrought", "ControlWorking", "ControlSurge"]
 const LEAVES: Array[String] = ["LeafDrought", "LeafWorking", "LeafSurge"]
-const RING: String = "E – Вдарити в дзвін"
+const RING: String = "E – Ударити в дзвін"
 const CLOSE: String = "E – Закрити засуви"
 ## Where one stands before the handle and before the wheel in the middle.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
@@ -565,12 +565,19 @@ func _assert_cable_whole() -> void:
 
 
 ## What is seen of the cable at the gangway beside the part over the far bank, which keeps its own
-## piece of it: all meshes that belong to no piece of the way.
+## piece of it: all meshes that belong to no piece of the way. The zone is not drawn while she is
+## where walls hide it, so it is shown for this look.
 func _cables_over_channel() -> Array[AABB]:
 	var result: Array[AABB] = []
+	var zone: Node = _gangway()
+	while not zone is Zone:
+		zone = zone.get_parent()
+	var is_drawn: bool = (zone as Zone).visible
+	(zone as Zone).show()
 	for view: MeshInstance3D in _gangway().find_children("*", "MeshInstance3D", false, false):
 		if view.is_visible_in_tree():
 			result.append(view.global_transform * view.get_aabb())
+	(zone as Zone).visible = is_drawn
 	return result
 
 

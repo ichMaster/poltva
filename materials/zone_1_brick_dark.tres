@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface_masonry.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/brick_relief.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/block_color_a = Color(0.27, 0.225, 0.205, 1)
+shader_parameter/block_color_b = Color(0.235, 0.21, 0.2, 1)
+shader_parameter/block_color_burnt = Color(0.14, 0.13, 0.14, 1)
+shader_parameter/joint_color = Color(0.31, 0.3, 0.27, 1)
+shader_parameter/laid_by_uv = true
+shader_parameter/relief_map = ExtResource("2")
+shader_parameter/roughness_wet = 0.4

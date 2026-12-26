@@ -1,6 +1,8 @@
 extends GutTest
 ## The lamps follow the water and share six shadows with the lights of others. Time is moved by
 ## hand, so that the water and the lamps go through a transition at once.
+##
+## This grid is not the one of the level: what level/dry_ford.tscn sets is in test_lamps_in_level.
 
 const GRID: PackedScene = preload("res://level/light_grid.tscn")
 const TICK_S: float = 1.0 / 30.0
@@ -162,6 +164,29 @@ func _bright_lamps() -> Array[int]:
 	var result: Array[int] = []
 	result.assign(seen.keys())
 	return result
+
+
+## In the game the lamps change in two halves, one in each frame.
+func test_no_lamp_lags_behind_in_the_frames_of_the_game() -> void:
+	_add_grid()
+	_grid.set_process(false)
+	WaterSystem.request_state(WaterSystem.State.DROUGHT)
+	var at_once: LightGrid = GRID.instantiate()
+	add_child_autofree(at_once)
+	at_once.set_process(false)
+	var others: Array[Node] = at_once.find_children("*", "StationLamp", true, false)
+	var lamps: Array[Node] = _grid.find_children("*", "StationLamp", true, false)
+	assert_eq(others.size(), lamps.size())
+	var steps: int = 0
+	while WaterSystem.is_moving() or steps % 600 != 0:
+		WaterSystem.advance(1.0 / 60.0)
+		_grid._process(1.0 / 60.0)
+		at_once.advance(1.0 / 60.0)
+		steps += 1
+		if steps % 50 == 0:
+			for index: int in lamps.size():
+				var shown: float = (lamps[index] as StationLamp).get_brightness()
+				assert_almost_eq(shown, (others[index] as StationLamp).get_brightness(), 0.03, lamps[index].name)
 
 
 func test_a_state_set_at_once_shows_its_settled_look_at_once() -> void:

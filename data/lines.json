@@ -71,8 +71,8 @@
     "id": "guard_right_01",
     "speaker": "guard",
     "kind": "talk",
-    "text_uk": "Так. Проходь. Зброю сховай: у залі люди.",
-    "spoken_uk": "Так. Прохо́дь. Збро́ю схова́й: у за́лі лю́ди.",
+    "text_uk": "Так, помаранчева. То ти не сліпа. Хто така?",
+    "spoken_uk": "Так, помара́нчева. То ти не сліпа́. Хто така́?",
     "audio": "audio/voice/guard_right_01.ogg",
     "stage": 1,
     "water": "any",
@@ -85,6 +85,83 @@
     "text_uk": "Тобі вистачить. Тримайся поруччя.",
     "spoken_uk": "Тобі́ ви́стачить. Трима́йся пору́ччя.",
     "audio": "audio/voice/guard_right_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_story_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Обхідниця? Тоді є для тебе робота.",
+    "spoken_uk": "Обхі́дниця? Тоді́ є для те́бе робо́та.",
+    "audio": "audio/voice/guard_story_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_story_02",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Ночами б’є дзвін, а хто дзвонить, ніхто не бачив. Люди не сплять.",
+    "spoken_uk": "Ноча́ми б’є дзвін, а хто дзво́нить, ніхто́ не ба́чив. Лю́ди не сплять.",
+    "audio": "audio/voice/guard_story_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_story_03",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "І вода здуріла: то сохне, то лізе на помости. Дізнайся, хто дзвонить і чому.",
+    "spoken_uk": "І вода́ здурі́ла: то со́хне, то лі́зе на помо́сти. Дізна́йся, хто дзво́нить і чому́.",
+    "audio": "audio/voice/guard_story_03.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_story_04",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Дзвін на середньому ярусі, праворуч. Там Теофіла, дзвонарка: питай її.",
+    "spoken_uk": "Дзвін на сере́дньому я́русі, право́руч. Там Теофі́ла, дзвона́рка: пита́й її́.",
+    "audio": "audio/voice/guard_story_04.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_story_05",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Потім іди до Гната, нашого старшини. Він на лівому березі й за відповідь платить.",
+    "spoken_uk": "По́тім іди́ до Гна́та, на́шого старшини́. Він на лі́вому бе́резі й за ві́дповідь пла́тить.",
+    "audio": "audio/voice/guard_story_05.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_story_06",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Проходь. Зброю сховай: у залі люди.",
+    "spoken_uk": "Прохо́дь. Збро́ю схова́й: у за́лі лю́ди.",
+    "audio": "audio/voice/guard_story_06.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "guard_reminds_01",
+    "speaker": "guard",
+    "kind": "talk",
+    "text_uk": "Забула? Теофіла біля дзвона, праворуч нагорі. Гнат на лівому березі.",
+    "spoken_uk": "Забу́ла? Теофі́ла бі́ля дзво́на, право́руч нагорі́. Гнат на лі́вому бе́резі.",
+    "audio": "audio/voice/guard_reminds_01.ogg",
     "stage": 1,
     "water": "any",
     "requires": []
@@ -1868,6 +1945,28 @@
     "requires": []
   },
   {
+    "id": "myroslava_story_01",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Мирослава, обхідниця. Іду на дзвін.",
+    "spoken_uk": "Миросла́ва, обхі́дниця. Іду́ на дзвін.",
+    "audio": "audio/voice/myroslava_story_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_story_02",
+    "speaker": "myroslava",
+    "kind": "talk",
+    "text_uk": "Для цього я й прийшла. З кого почати?",
+    "spoken_uk": "Для цьо́го я й прийшла́. З ко́го поча́ти?",
+    "audio": "audio/voice/myroslava_story_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
     "id": "myroslava_bridge_01",
     "speaker": "myroslava",
     "kind": "talk",
@@ -2325,6 +2424,83 @@
     "requires": []
   },
   {
+    "id": "myroslava_intro_01",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Дві тисячі дев’яносто перший рік. Шістдесят років тому у Львові згасло світло.",
+    "spoken_uk": "Дві ти́сячі дев’яно́сто пе́рший рік. Шістдеся́т ро́ків тому́ у Льво́ві зга́сло сві́тло.",
+    "audio": "audio/voice/myroslava_intro_01.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_intro_02",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Спершу чекали день, потім зиму. Світло не повернулося.",
+    "spoken_uk": "Спе́ршу чека́ли день, по́тім зи́му. Сві́тло не поверну́лося.",
+    "audio": "audio/voice/myroslava_intro_02.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_intro_03",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Хто міг, той виїхав. Решта пішла вниз, до Полтви, річки, яку місто сховало під камінь.",
+    "spoken_uk": "Хто міг, той ви́їхав. Ре́шта пішла́ вниз, до По́лтви, рі́чки, яку́ мі́сто схова́ло під ка́мінь.",
+    "audio": "audio/voice/myroslava_intro_03.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_intro_04",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Вода крутить колесо, колесо дає світло. Так під містом з’явився Сухий Брід.",
+    "spoken_uk": "Вода́ кру́тить ко́лесо, ко́лесо дає́ сві́тло. Так під мі́стом з’яви́вся Сухи́й Брід.",
+    "audio": "audio/voice/myroslava_intro_04.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_intro_05",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Двісті людей на помостах над каналом. Платять сірниками, бояться великої води.",
+    "spoken_uk": "Дві́сті люде́й на помо́стах над кана́лом. Пла́тять сірника́ми, боя́ться вели́кої води́.",
+    "audio": "audio/voice/myroslava_intro_05.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_intro_06",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Я Мирослава, обхідниця. Ходжу старими стоками, хоч і сама боюся глибокої води.",
+    "spoken_uk": "Я Миросла́ва, обхі́дниця. Ходжу́ стари́ми сто́ками, хоч і сама́ бою́ся глибо́кої води́.",
+    "audio": "audio/voice/myroslava_intro_06.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
+    "id": "myroslava_intro_07",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Цього року вода встає частіше. І ночами там б’є дзвін.",
+    "spoken_uk": "Цього́ ро́ку вода́ встає́ часті́ше. І ноча́ми там б’є дзвін.",
+    "audio": "audio/voice/myroslava_intro_07.ogg",
+    "stage": 1,
+    "water": "any",
+    "requires": []
+  },
+  {
     "id": "myroslava_arrival_01",
     "speaker": "myroslava",
     "kind": "event",
@@ -2408,6 +2584,58 @@
     ]
   },
   {
+    "id": "myroslava_epilogue_truth_01",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Я вдарила у дзвін, і всі встигли нагору. Вода забрала тільки нижній ярус.",
+    "spoken_uk": "Я вда́рила у дзвін, і всі всти́гли наго́ру. Вода́ забра́ла ті́льки ни́жній я́рус.",
+    "audio": "audio/voice/myroslava_epilogue_truth_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_truth_02",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Дзвонив Остап, доглядач шлюзу: попереджав, що гребля мулярів от-от упаде.",
+    "spoken_uk": "Дзвони́в Оста́п, догляда́ч шлю́зу: попереджа́в, що гре́бля му́лярів от-о́т упаде́.",
+    "audio": "audio/voice/myroslava_epilogue_truth_02.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_truth_03",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Гнат про це знав і записав його до мертвих. Тепер громада забрала в Гната ключі.",
+    "spoken_uk": "Гнат про це знав і записа́в його́ до ме́ртвих. Тепе́р грома́да забра́ла в Гна́та ключі́.",
+    "audio": "audio/voice/myroslava_epilogue_truth_03.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_truth_04",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Остап повернувся до людей. А вода знову має куди йти.",
+    "spoken_uk": "Оста́п поверну́вся до люде́й. А вода́ зно́ву ма́є куди́ йти.",
+    "audio": "audio/voice/myroslava_epilogue_truth_04.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
     "id": "myroslava_end_truth_01",
     "speaker": "myroslava",
     "kind": "event",
@@ -2431,6 +2659,58 @@
     "water": "any",
     "requires": [
       "bell_was_rung"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_01",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Я закрила засуви. Ярус цілий, а громада так і не дізналася, що було тієї ночі.",
+    "spoken_uk": "Я закри́ла за́суви. Я́рус ці́лий, а грома́да так і не дізна́лася, що було́ тіє́ї но́чі.",
+    "audio": "audio/voice/myroslava_epilogue_silence_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_02",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Дзвонив Остап, доглядач шлюзу: попереджав, що гребля мулярів от-от упаде.",
+    "spoken_uk": "Дзвони́в Оста́п, догляда́ч шлю́зу: попереджа́в, що гре́бля му́лярів от-о́т упаде́.",
+    "audio": "audio/voice/myroslava_epilogue_silence_02.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_03",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Тепер він сам за глибокою водою, без містка і без дзвона. У книзі він і далі мертвий.",
+    "spoken_uk": "Тепе́р він сам за глибо́кою водо́ю, без містка́ і без дзво́на. У кни́зі він і да́лі ме́ртвий.",
+    "audio": "audio/voice/myroslava_epilogue_silence_03.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_04",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Гнат знав усе і лишився старшиною. Греблю він мурує знову, ще вищу.",
+    "spoken_uk": "Гнат знав усе́ і лиши́вся старшино́ю. Гре́блю він муру́є зно́ву, ще ви́щу.",
+    "audio": "audio/voice/myroslava_epilogue_silence_04.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
     ]
   },
   {

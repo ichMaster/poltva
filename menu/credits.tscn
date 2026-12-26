@@ -2,13 +2,31 @@
 
 [ext_resource type="Theme" path="res://menu/theme.tres" id="theme"]
 [ext_resource type="Script" path="res://menu/credits.gd" id="script"]
+[ext_resource type="PackedScene" path="res://menu/backdrop.tscn" id="backdrop"]
 
-[sub_resource type="StyleBoxFlat" id="bar"]
+[sub_resource type="StyleBoxEmpty" id="bar"]
 content_margin_left = 40.0
 content_margin_top = 14.0
 content_margin_right = 40.0
 content_margin_bottom = 14.0
-bg_color = Color(0.02, 0.02, 0.018, 1)
+
+[sub_resource type="Gradient" id="to_dark"]
+interpolation_mode = 2
+colors = PackedColorArray(0.02, 0.02, 0.018, 1, 0.02, 0.02, 0.018, 0)
+
+[sub_resource type="GradientTexture2D" id="upper_edge"]
+gradient = SubResource("to_dark")
+width = 4
+height = 128
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="GradientTexture2D" id="lower_edge"]
+gradient = SubResource("to_dark")
+width = 4
+height = 128
+fill_from = Vector2(0, 0.55)
+fill_to = Vector2(0, 0)
 
 [node name="Credits" type="Control"]
 layout_mode = 3
@@ -20,20 +38,14 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="Dark" type="ColorRect" parent="."]
+[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.02, 0.02, 0.018, 1)
 
 [node name="Roll" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
-anchor_right = 1.0
+offset_left = 200.0
 offset_top = 1080.0
+offset_right = 1160.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
@@ -41,17 +53,15 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_font_sizes/font_size = 132
 text = "Полтва"
-horizontal_alignment = 1
 
 [node name="Level" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
 theme_override_font_sizes/font_size = 46
-text = "Рівень «Сухий Брід»"
-horizontal_alignment = 1
+text = "Сухий Брід"
 
 [node name="Space1" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 mouse_filter = 2
 
@@ -60,79 +70,115 @@ layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
 text = "Гру зроблено за допомогою"
-horizontal_alignment = 1
 
 [node name="Space2" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Engine" type="Label" parent="Roll"]
+[node name="Tools" type="GridContainer" parent="Roll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Godot Engine – рушій гри"
-horizontal_alignment = 1
+mouse_filter = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 14
+columns = 2
 
-[node name="Blender" type="Label" parent="Roll"]
+[node name="EnginePart" type="Label" parent="Roll/Tools"]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Blender – моделі"
-horizontal_alignment = 1
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 30
+text = "Рушій гри"
 
-[node name="Gut" type="Label" parent="Roll"]
+[node name="Engine" type="Label" parent="Roll/Tools"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "GUT – автоматичні перевірки"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 34
+text = "Godot Engine"
+
+[node name="BlenderPart" type="Label" parent="Roll/Tools"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 30
+text = "Моделі"
+
+[node name="Blender" type="Label" parent="Roll/Tools"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Blender"
+
+[node name="PythonPart" type="Label" parent="Roll/Tools"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 30
+text = "Скрипти моделей і звуків"
+
+[node name="Python" type="Label" parent="Roll/Tools"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Python"
+
+[node name="GutPart" type="Label" parent="Roll/Tools"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 30
+text = "Автоматичні перевірки"
+
+[node name="Gut" type="Label" parent="Roll/Tools"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "GUT"
 
 [node name="Space3" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="SoundHeading" type="Label" parent="Roll"]
+[node name="VoicesHeading" type="Label" parent="Roll"]
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Звуки й голоси"
-horizontal_alignment = 1
+text = "Голоси й музика"
 
 [node name="Space4" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Sounds" type="Label" parent="Roll"]
+[node name="Voices" type="Label" parent="Roll"]
+custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Усі звуки й голоси створили скрипти цього проєкту."
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+text = "Голоси персонажів синтезовано, а музику згенеровано в ElevenLabs."
+autowrap_mode = 3
 
 [node name="Space5" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PicturesHeading" type="Label" parent="Roll"]
+[node name="MadeHeading" type="Label" parent="Roll"]
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Моделі й текстури"
-horizontal_alignment = 1
+text = "Моделі, текстури й звуки"
 
 [node name="Space6" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Pictures" type="Label" parent="Roll"]
+[node name="Made" type="Label" parent="Roll"]
+custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Їх теж створили скрипти цього проєкту."
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+text = "Усе інше, що видно й чути, створили скрипти цього проєкту. Чужих моделей, текстур і записів у грі немає."
+autowrap_mode = 3
 
 [node name="Space7" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 mouse_filter = 2
 
@@ -141,22 +187,22 @@ layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
 text = "Ліцензія Godot Engine"
-horizontal_alignment = 1
 
 [node name="Space8" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Licence" type="Label" parent="Roll"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = ""
-horizontal_alignment = 1
+theme_type_variation = &"MenuNote"
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
 
 [node name="Space9" type="Control" parent="Roll"]
-custom_minimum_size = Vector2(0, 300)
+custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
 mouse_filter = 2
 
@@ -165,12 +211,34 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
 theme_override_font_sizes/font_size = 46
 text = "Дякуємо за гру"
-horizontal_alignment = 1
 
 [node name="Space10" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 420)
 layout_mode = 2
 mouse_filter = 2
+
+[node name="UpperEdge" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 150.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("upper_edge")
+expand_mode = 1
+
+[node name="LowerEdge" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -210.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("lower_edge")
+expand_mode = 1
 
 [node name="Bar" type="PanelContainer" parent="."]
 unique_name_in_owner = true

@@ -1,0 +1,43 @@
+{
+	"_comment": "Places in the zones for pictures and measurements. \"viewpoints\" are those in the zones other than the hall. The five of the hall are in hall_layout.json. Coordinates as there: x across the canal, y up from the working water level, z along the canal. \"water\" holds the states in which a player can stand there.",
+	"viewpoints": [
+		{"name": "z1_tunnel_start", "zone": 1, "water": ["working", "surge", "drought"], "position": [0.4, 4.7, 94.8], "target": [-0.2, 1.8, 62.0]},
+		{"name": "z1_tunnel_middle", "zone": 1, "water": ["working", "drought"], "position": [-0.6, 3.1, 63.5], "target": [0.4, 1.3, 38.0]},
+		{"name": "z1_tunnel_marks", "zone": 1, "water": ["working", "drought"], "position": [-1.1, 1.95, 41.2], "target": [2.6, 0.9, 38.7]},
+		{"name": "z2_footbridge_from_tunnel", "zone": 2, "water": ["working", "drought"], "position": [0.4, 1.95, 36.2], "target": [0.1, 1.5, 28.0]},
+		{"name": "z2_footbridge_to_hall", "zone": 2, "water": ["working", "drought"], "position": [0.3, 1.95, 28.0], "target": [0.0, 2.4, 12.0]},
+		{"name": "z4_bell_room", "zone": 4, "water": ["working", "drought", "surge"], "position": [0.4, 7.2, 24.2], "target": [3.8, 7.2, 28.4]},
+		{"name": "z4_bell_table", "zone": 4, "water": ["working", "drought", "surge"], "position": [3.6, 7.2, 25.2], "target": [5.4, 6.3, 27.2]},
+		{"name": "z5_brickwork", "zone": 5, "water": ["drought"], "position": [0.4, 0.15, -21.6], "target": [0.0, -0.4, -27.0]},
+		{"name": "z5_pool_a", "zone": 5, "water": ["drought"], "position": [0.7, 0.15, -32.4], "target": [-0.2, -1.2, -41.0]},
+		{"name": "z5_pool_b", "zone": 5, "water": ["drought"], "position": [-0.6, 0.15, -53.5], "target": [0.3, -1.2, -63.0]},
+		{"name": "z5_corridor", "zone": 5, "water": ["drought", "working", "surge"], "position": [-1.9, 4.7, -28.0], "target": [-7.6, 4.2, -27.6]},
+		{"name": "z6_entry", "zone": 6, "water": ["drought"], "position": [0.3, 0.15, -77.2], "target": [-0.6, 1.6, -93.0]},
+		{"name": "z6_platform", "zone": 6, "water": ["drought", "working", "surge"], "position": [8.6, 4.7, -79.2], "target": [-2.0, 1.4, -94.0]},
+		{"name": "z6_hideout", "zone": 6, "water": ["drought", "working"], "position": [-4.4, 1.95, -81.4], "target": [-9.2, 1.4, -91.5]},
+		{"name": "z6_dam", "zone": 6, "water": ["drought", "working", "surge"], "position": [3.9, 4.7, -96.2], "target": [-1.2, 0.6, -101.5]},
+		{"name": "z7_walkway", "zone": 7, "water": ["surge", "working", "drought"], "position": [2.6, 7.2, -62.4], "target": [3.3, 6.5, -36.0]},
+		{"name": "z7_shaft", "zone": 7, "water": ["surge", "working", "drought"], "position": [3.3, 7.2, -46.5], "target": [5.6, 1.2, -37.0]}
+	],
+	"_measured": "What tools/measure.sh --zones measures, in this order: the state of the water, and the viewpoints it is measured from, those of the hall as well. The great surge comes last, so that the people have climbed to the upper tiers when the hall is measured, as when the player comes back to it.",
+	"measured": [
+		{"water": "working", "viewpoints": ["z1_tunnel_start", "z1_tunnel_middle", "z2_footbridge_from_tunnel", "z2_footbridge_to_hall", "1_arrival", "3_lowest_tier", "4_top_tier", "z4_bell_room"]},
+		{"water": "drought", "viewpoints": ["z5_brickwork", "z5_pool_a", "z5_pool_b", "z6_entry"]},
+		{"water": "surge", "viewpoints": ["z6_platform", "z6_dam", "z7_walkway", "z7_shaft", "1_arrival", "3_lowest_tier", "4_top_tier"]}
+	],
+	"_lamp_zones": "The zones that are seen by the light of the player's lamp, so the lamp is lit there during a measurement.",
+	"lamp_zones": [1, 5],
+	"_walk": "The way of the camera for tools/measure.sh --walk: that of the story, from the entrance back to the hall. Each point is a place of the eyes, 1.65 m above the ground. A leg begins where the one before it ends, which is a place in the zone of the new leg, and has the water that the story has there.",
+	"walk": [
+		{"zone": 1, "water": "working", "points": [[0.0, 4.75, 95.0], [0.0, 4.75, 92.5], [1.0, 2.05, 39.0], [0.0, 1.95, 35.6]]},
+		{"zone": 2, "water": "working", "points": [[0.0, 1.95, 31.8], [0.0, 1.95, 21.9]]},
+		{"zone": 3, "water": "working", "points": [[-4.3, 1.95, 21.7], [-4.1, 1.95, 20.2], [-3.7, 1.95, 12.0], [-3.7, 1.95, -10.0], [-4.6, 1.95, -17.6], [-4.2, 1.95, -20.6], [-3.4, 1.95, -21.8], [-3.4, 7.25, -21.8], [-2.7, 7.25, -19.5], [-2.7, 7.25, 11.0], [2.7, 7.25, 11.0], [2.7, 7.25, 24.0]]},
+		{"zone": 4, "water": "working", "points": [[2.7, 7.25, 25.5], [3.6, 7.25, 26.2], [2.7, 7.25, 25.5], [2.7, 7.25, 21.9]]},
+		{"zone": 3, "water": "drought", "points": [[2.7, 7.25, 11.0], [-2.7, 7.25, 11.0], [-2.7, 7.25, 19.5], [-3.4, 7.25, 21.8], [-3.4, 1.95, 21.8], [0.0, 1.95, 21.4], [3.6, 1.95, 21.4], [3.6, 1.95, 3.75], [2.58, 1.8, 3.75], [2.58, 0.2, 0.4], [0.65, 0.2, -3.0], [0.0, 0.2, -16.5], [-1.9, 0.2, -18.3], [-1.9, 0.2, -23.2], [0.0, 0.2, -24.7], [0.0, -0.65, -25.2], [0.0, -0.65, -27.0]]},
+		{"zone": 5, "water": "drought", "points": [[0.1, 0.2, -29.0], [0.1, 0.2, -33.0], [1.05, 0.2, -35.5], [1.05, 0.2, -43.5], [0.0, 0.2, -52.8], [-1.05, 0.2, -55.5], [-1.05, 0.2, -63.5], [0.1, 0.2, -66.0], [0.1, 0.2, -77.2]]},
+		{"zone": 6, "water": "drought", "points": [[-1.5, 0.2, -79.5], [-2.4, 0.2, -80.0], [-2.4, 1.95, -80.0], [-5.2, 1.95, -80.2], [-5.4, 1.95, -88.0], [-8.2, 1.95, -89.5]]},
+		{"zone": 6, "water": "surge", "points": [[-5.4, 1.95, -90.2], [-5.6, 1.95, -92.6], [-6.9, 1.95, -93.7], [-6.9, 4.65, -93.7], [-8.2, 4.65, -94.3], [-6.8, 4.65, -94.85], [5.0, 4.65, -94.85], [4.6, 4.65, -91.5], [5.1, 4.65, -84.0], [4.1, 4.65, -77.6], [4.1, 7.25, -71.0], [2.7, 7.25, -67.5], [2.7, 7.25, -63.5]]},
+		{"zone": 7, "water": "surge", "points": [[2.7, 7.25, -21.9]]},
+		{"zone": 3, "water": "surge", "points": [[2.7, 7.25, -18.0], [2.7, 7.25, 11.0], [-2.7, 7.25, 11.0], [-2.7, 7.25, -19.0]]}
+	]
+}

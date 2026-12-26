@@ -20,18 +20,20 @@ shape = SubResource("leaf")
 
 [node name="Bars" type="MeshInstance3D" parent="Leaf"]
 
+[node name="WheelLeft" type="MeshInstance3D" parent="Leaf"]
+
+[node name="WheelRight" type="MeshInstance3D" parent="Leaf"]
+
 [node name="Rolling" type="AudioStreamPlayer3D" parent="Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 unit_size = 5.0
 max_distance = 30.0
-pitch_scale = 0.6
 bus = &"World"
 
 [node name="Stop" type="AudioStreamPlayer3D" parent="Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 unit_size = 5.0
 max_distance = 30.0
-pitch_scale = 0.7
 bus = &"World"
 
 [node name="Rails" type="MeshInstance3D" parent="."]

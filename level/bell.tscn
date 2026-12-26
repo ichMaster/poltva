@@ -1,9 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/bell.gd" id="1"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
+[ext_resource type="PackedScene" path="res://models/zone_4_bell.glb" id="bell"]
 
 [node name="Bell" type="Node3D"]
 script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("model")
+
+[node name="Bell" parent="Model" instance=ExtResource("bell")]
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 8.3, 26.5)

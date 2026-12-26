@@ -2,182 +2,93 @@
 
 [ext_resource type="Script" path="res://player/player_weapons.gd" id="script"]
 [ext_resource type="Script" path="res://player/weapons/weapon_view.gd" id="view"]
-[ext_resource type="PackedScene" path="res://player/weapons/harpoon_model.tscn" id="harpoon"]
-[ext_resource type="Material" path="res://player/weapons/brass.tres" id="brass"]
-[ext_resource type="Material" path="res://player/weapons/steel.tres" id="steel"]
-[ext_resource type="Material" path="res://player/weapons/iron.tres" id="iron"]
-[ext_resource type="Material" path="res://player/weapons/wood.tres" id="wood"]
+[ext_resource type="Script" path="res://player/weapons/player_thing.gd" id="thing"]
+[ext_resource type="Script" path="res://player/weapons/player_hand.gd" id="hand"]
+[ext_resource type="PackedScene" path="res://models/player_hand_right.glb" id="right"]
+[ext_resource type="PackedScene" path="res://models/player_hand_left.glb" id="left"]
+[ext_resource type="PackedScene" path="res://player/harpoon.tscn" id="harpoon"]
 [ext_resource type="Material" path="res://player/weapons/water_drop.tres" id="water"]
-
-[sub_resource type="CylinderMesh" id="barrel"]
-material = ExtResource("brass")
-top_radius = 0.021
-bottom_radius = 0.021
-height = 0.56
-radial_segments = 12
-rings = 0
-
-[sub_resource type="CylinderMesh" id="ring"]
-material = ExtResource("iron")
-top_radius = 0.029
-bottom_radius = 0.029
-height = 0.03
-radial_segments = 12
-rings = 0
-
-[sub_resource type="CylinderMesh" id="tank"]
-material = ExtResource("iron")
-top_radius = 0.036
-bottom_radius = 0.036
-height = 0.27
-radial_segments = 12
-rings = 0
-
-[sub_resource type="CylinderMesh" id="tank_cap"]
-material = ExtResource("brass")
-top_radius = 0.018
-bottom_radius = 0.034
-height = 0.03
-radial_segments = 12
-rings = 0
-
-[sub_resource type="BoxMesh" id="body"]
-material = ExtResource("iron")
-size = Vector3(0.05, 0.075, 0.15)
-
-[sub_resource type="BoxMesh" id="grip"]
-material = ExtResource("wood")
-size = Vector3(0.036, 0.14, 0.05)
-
-[sub_resource type="BoxMesh" id="stock"]
-material = ExtResource("wood")
-size = Vector3(0.04, 0.06, 0.1)
-
-[sub_resource type="CylinderMesh" id="gauge"]
-material = ExtResource("brass")
-top_radius = 0.024
-bottom_radius = 0.024
-height = 0.018
-radial_segments = 12
-rings = 0
-
-[sub_resource type="CylinderMesh" id="dial"]
-material = ExtResource("steel")
-top_radius = 0.018
-bottom_radius = 0.018
-height = 0.004
-radial_segments = 12
-rings = 0
-
-[sub_resource type="BoxMesh" id="lever"]
-material = ExtResource("steel")
-size = Vector3(0.008, 0.05, 0.012)
+[ext_resource type="Material" path="res://materials/hands_steam.tres" id="steam"]
 
 [sub_resource type="SphereMesh" id="drop"]
 material = ExtResource("water")
-radius = 0.006
-height = 0.022
+radius = 0.0045
+height = 0.018
 radial_segments = 6
 rings = 3
 
-[sub_resource type="BoxMesh" id="handle"]
-material = ExtResource("iron")
-size = Vector3(0.03, 0.3, 0.014)
+[sub_resource type="QuadMesh" id="puff"]
+material = ExtResource("steam")
+size = Vector2(0.09, 0.09)
 
-[sub_resource type="BoxMesh" id="neck"]
-material = ExtResource("steel")
-size = Vector3(0.046, 0.06, 0.024)
+[sub_resource type="Curve" id="grows"]
+_data = [Vector2(0, 0.25), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
 
-[sub_resource type="BoxMesh" id="jaw"]
-material = ExtResource("steel")
-size = Vector3(0.03, 0.085, 0.03)
-
-[sub_resource type="BoxMesh" id="jaw_slides"]
-material = ExtResource("steel")
-size = Vector3(0.03, 0.06, 0.026)
-
-[sub_resource type="CylinderMesh" id="screw"]
-material = ExtResource("brass")
-top_radius = 0.013
-bottom_radius = 0.013
-height = 0.03
-radial_segments = 8
-rings = 0
+[sub_resource type="Gradient" id="fades"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [node name="Weapons" type="Node3D"]
 script = ExtResource("script")
+harpoon_scene = ExtResource("harpoon")
 
 [node name="View" type="Node3D" parent="."]
 transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, 0, 0, 0)
 script = ExtResource("view")
 
 [node name="Gun" type="Node3D" parent="View"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.27, -0.42)
-
-[node name="Barrel" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.05, -0.3)
-cast_shadow = 0
-mesh = SubResource("barrel")
-
-[node name="RingFront" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.05, -0.53)
-cast_shadow = 0
-mesh = SubResource("ring")
-
-[node name="RingBack" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.05, -0.13)
-cast_shadow = 0
-mesh = SubResource("ring")
-
-[node name="Tank" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.012, -0.27)
-cast_shadow = 0
-mesh = SubResource("tank")
-
-[node name="TankCap" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.012, -0.42)
-cast_shadow = 0
-mesh = SubResource("tank_cap")
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, 0.195, -0.225, -0.43)
 
 [node name="Body" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.02)
-cast_shadow = 0
-mesh = SubResource("body")
+script = ExtResource("thing")
+part = &"Gun"
 
-[node name="Grip" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, -0.065, 0.03)
-cast_shadow = 0
-mesh = SubResource("grip")
+[node name="Pump" type="MeshInstance3D" parent="View/Gun"]
+script = ExtResource("thing")
+part = &"Pump"
 
-[node name="Stock" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.1)
-cast_shadow = 0
-mesh = SubResource("stock")
+[node name="Trigger" type="MeshInstance3D" parent="View/Gun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, -0.018)
+script = ExtResource("thing")
+part = &"Trigger"
 
-[node name="Gauge" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.036, 0.082, 0.03)
-cast_shadow = 0
-mesh = SubResource("gauge")
+[node name="Valve" type="MeshInstance3D" parent="View/Gun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0215, 0.052, -0.052)
+script = ExtResource("thing")
+part = &"Valve"
 
-[node name="Dial" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.036, 0.082, 0.041)
-cast_shadow = 0
-mesh = SubResource("dial")
+[node name="Dial" type="Node3D" parent="View/Gun"]
+transform = Transform3D(0.9442, 0.13792, -0.2991, 0, 0.9081, 0.41875, 0.32937, -0.39538, 0.85743, -0.03066, 0.10392, 0.00189)
 
-[node name="Lever" type="MeshInstance3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0.032, 0.06, 0.02)
-cast_shadow = 0
-mesh = SubResource("lever")
+[node name="Needle" type="MeshInstance3D" parent="View/Gun/Dial"]
+script = ExtResource("thing")
+part = &"Needle"
 
-[node name="Harpoon" parent="View/Gun" instance=ExtResource("harpoon")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.083, -0.78)
+[node name="Harpoon" type="MeshInstance3D" parent="View/Gun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.78)
+script = ExtResource("thing")
+part = &"Harpoon"
+
+[node name="NewHarpoon" type="MeshInstance3D" parent="View/Gun"]
+visible = false
+script = ExtResource("thing")
+part = &"Harpoon"
+
+[node name="RightHand" type="Node3D" parent="View/Gun"]
+script = ExtResource("hand")
+model = ExtResource("right")
+
+[node name="LeftHand" type="Node3D" parent="View/Gun"]
+script = ExtResource("hand")
+model = ExtResource("left")
+arm_from = Vector3(-0.3, -0.55, -0.1)
 
 [node name="Muzzle" type="Marker3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.083, -0.78)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.78)
 
 [node name="Drops" type="CPUParticles3D" parent="View/Gun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, -0.26)
-layers = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, -0.3)
 cast_shadow = 0
 emitting = false
 amount = 4
@@ -186,38 +97,43 @@ randomness = 0.8
 local_coords = true
 mesh = SubResource("drop")
 emission_shape = 3
-emission_box_extents = Vector3(0.01, 0.002, 0.15)
+emission_box_extents = Vector3(0.008, 0.002, 0.15)
 direction = Vector3(0, -1, 0)
 spread = 0.0
 gravity = Vector3(0, -6, 0)
 scale_amount_min = 0.7
 
+[node name="Steam" type="CPUParticles3D" parent="View/Gun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.3)
+cast_shadow = 0
+emitting = false
+amount = 7
+lifetime = 0.9
+randomness = 0.5
+local_coords = true
+mesh = SubResource("puff")
+emission_shape = 3
+emission_box_extents = Vector3(0.02, 0.03, 0.16)
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.03
+initial_velocity_max = 0.1
+scale_amount_min = 0.6
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("grows")
+color_ramp = SubResource("fades")
+
 [node name="Wrench" type="Node3D" parent="View"]
 
-[node name="Handle" type="MeshInstance3D" parent="View/Wrench"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-cast_shadow = 0
-mesh = SubResource("handle")
+[node name="Body" type="MeshInstance3D" parent="View/Wrench"]
+script = ExtResource("thing")
+part = &"Wrench"
 
-[node name="Neck" type="MeshInstance3D" parent="View/Wrench"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-cast_shadow = 0
-mesh = SubResource("neck")
-
-[node name="Jaw" type="MeshInstance3D" parent="View/Wrench"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.032, 0.365, 0)
-cast_shadow = 0
-mesh = SubResource("jaw")
-
-[node name="SlidingJaw" type="MeshInstance3D" parent="View/Wrench"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.35, 0)
-cast_shadow = 0
-mesh = SubResource("jaw_slides")
-
-[node name="Screw" type="MeshInstance3D" parent="View/Wrench"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.012, 0.3, 0.012)
-cast_shadow = 0
-mesh = SubResource("screw")
+[node name="Hand" type="Node3D" parent="View/Wrench"]
+script = ExtResource("hand")
+model = ExtResource("right")
+arm_from = Vector3(0.42, -0.6, 0)
 
 [node name="Screen" type="CanvasLayer" parent="."]
 

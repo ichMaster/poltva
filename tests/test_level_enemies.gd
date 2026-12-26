@@ -515,10 +515,11 @@ func test_a_guard_who_hunts_does_not_follow_her_over_the_rungs_to_the_hall() -> 
 ## shader that finds its lamps itself.
 func test_no_wall_behind_the_brickwork_gets_more_lamps_than_the_renderer_can_show() -> void:
 	var walls: Array[MeshInstance3D] = []
-	for node: Node in level.find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = node as MeshInstance3D
-		if mesh.get_parent() is Block and mesh.global_position.z < -25.0:
-			walls.append(mesh)
+	for zone: Zone in get_tree().get_nodes_in_group(Zone.GROUP):
+		if zone.number >= 5:
+			for node: Node in zone.find_children("*", "MeshInstance3D", true, false):
+				if (node as MeshInstance3D).mesh != null and (node as MeshInstance3D).is_visible_in_tree():
+					walls.append(node)
 	assert_gt(walls.size(), 100)
 	var most: Dictionary[String, int] = {}
 	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE] as Array[WaterSystem.State]:
@@ -526,7 +527,7 @@ func test_no_wall_behind_the_brickwork_gets_more_lamps_than_the_renderer_can_sho
 		for second: int in 45:
 			await ticks(60)
 			count_lamps(walls, most)
-	assert_eq(most, {} as Dictionary[String, int], "blocks with more than 8")
+	assert_eq(most, {} as Dictionary[String, int], "meshes with more than 8")
 	# When the dam has cracked, all three run up the stairs, one behind the other, and she sees it.
 	await set_water(DROUGHT)
 	QuestState.begin_stage(5)
@@ -542,7 +543,7 @@ func test_no_wall_behind_the_brickwork_gets_more_lamps_than_the_renderer_can_sho
 		way_m += BALANCE.guard_run_m_s * 15.0 * TICK_S
 		count_lamps(walls, most)
 	assert_between(way_m, 40.0, 70.0, "they ran along the whole walkway")
-	assert_eq(most, {} as Dictionary[String, int], "blocks with more than 8 while they flee")
+	assert_eq(most, {} as Dictionary[String, int], "meshes with more than 8 while they flee")
 
 
 ## Notes the walls that more than 8 lamps reach now, and how many it are at most.

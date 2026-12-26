@@ -5,7 +5,7 @@ extends Node3D
 ##   Floor        blocks whose outline in plan is the size of the zone in Design.md
 ##   Walls        walls and ceilings
 ##   Props        what stands in the zone
-##   Lights       lights without shadows
+##   Lights       the lamps, see ZoneLamp. LightGrid lets those near the camera cast shadows
 ##   Connections  what joins the zone to others: thresholds, stairs, rungs, doors, links
 ##   Markers      Entry, where the route enters the zone. EntryDrought, EntryWorking or
 ##                EntrySurge replace it in that water state. ExitTo<number>, a place on a
@@ -16,6 +16,10 @@ const GROUP: StringName = &"zones"
 const STATION: Array[int] = [2, 3, 4]
 
 @export_range(1, 7) var number: int = 1
+## The zones from which walls hide this one from eyes below a height. ZoneAir does not draw it
+## while the camera is there.
+@export var hidden_from: Array[int] = []
+@export var hidden_below_y: float = 0.0
 
 var _floor_bounds: AABB = AABB()
 
@@ -50,6 +54,11 @@ func get_floor_bounds() -> AABB:
 		if block != null:
 			result = block.bounds() if result.size == Vector3.ZERO else result.merge(block.bounds())
 	return result
+
+
+## Whether walls hide everything in this zone from eyes at a place in another one.
+func is_hidden_from(zone: int, eye: Vector3) -> bool:
+	return zone in hidden_from and eye.y < hidden_below_y
 
 
 ## The number of the zone whose floor lies below a place, or 0. Where floors of several zones
