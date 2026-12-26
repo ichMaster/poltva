@@ -21,7 +21,7 @@ The first level, Dry Ford, is one inhabited underground settlement and 15–20 m
 
 Dry Ford is the brick hall of an old storm drain where about two hundred people live above a canal. The water in the canal rises and falls, and the settlement depends on it: a water wheel powers the lamps, residents winch the lowest tier of decking up when the water rises, and they farm fish in cages in the canal.
 
-The year is 2091 *(proposed)*. Sixty years earlier the electric light went out in Lviv and never came back. Whoever could left the city, and the rest went down to the Poltva, because its water turns a wheel and the wheel gives light *(proposed)*.
+The year is 2091. In 2028 a nuclear war began in Ukraine and destroyed the cities. Nobody remembers any more why it began or who began it: those who remembered died of radiation long ago. In Lviv people went down into the collectors of the old river Poltva and began to live simply, as they once had in the city. There has been no light above for 63 years, but down here the water turns a wheel and the wheel gives light. Who else has survived on the surface is unknown, because nobody has gone up there for many years. Now there are rumours of a new threat that lives in the river.
 
 Two communities read the water differently. The Counters record the surges and believe the water has a language of its own. The Masons want to wall up the canal for good.
 

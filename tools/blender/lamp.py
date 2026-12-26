@@ -375,7 +375,7 @@ def slot_bars():
 
 
 def slot_sky():
-    """What is seen between the bars: the grey of the street, and leaves that lie on them."""
+    """What is seen between the bars: the grey of the street, and dirt that lies on them."""
     rng = random.Random(29)
     vertices, faces, colours = [], [], []
     rows, columns = 12, 5

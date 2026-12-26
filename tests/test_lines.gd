@@ -25,7 +25,9 @@ const TIER_IS_LOST: StringName = LowestTier.LOST_FACT
 const EVENTS: Dictionary[StringName, int] = {
 	&"myroslava_intro_01": 1, &"myroslava_intro_02": 1, &"myroslava_intro_03": 1,
 	&"myroslava_intro_04": 1, &"myroslava_intro_05": 1, &"myroslava_intro_06": 1,
-	&"myroslava_intro_07": 1,
+	&"myroslava_intro_07": 1, &"myroslava_intro_08": 1, &"myroslava_intro_09": 1,
+	&"myroslava_intro_10": 1, &"myroslava_intro_11": 1, &"myroslava_intro_12": 1,
+	&"myroslava_intro_13": 1, &"myroslava_intro_14": 1,
 	&"myroslava_arrival_01": 1,
 	&"myroslava_alone_01": 2, &"teofila_alone_01": 2,
 	&"myroslava_drought_01": 3, &"myroslava_bricks_01": 3,

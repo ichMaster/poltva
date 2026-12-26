@@ -76,6 +76,7 @@ HATCH = (1, 41.6, 0.95, 0.33)       # a square iron door, rusted shut
 # Holes in the crown under the gratings of the street: z, half a side.
 GRATINGS = [(95.6, 0.4), (66.0, 0.3)]
 GRATING_RISE = 1.5
+SKY_M = 18.0                        # from the street up to where the sky is drawn
 RUNGS_Z = 80.6                      # iron rungs under a closed crown
 TIMBER_Z = (81.6, 83.4)             # beams and boards under a sagging crown
 PLASTER = [(1, 95.4, 1.5, 1.2, 0.9), (-1, 94.3, 1.0, 1.0, 1.1), (0, 86.9, -1.5, 1.3, 0.7), (1, 86.6, 1.45, 0.9, 0.5),
@@ -834,12 +835,12 @@ def build_gratings(batch, sheets):
                       (-0.05, 0.018 + rng.uniform(-0.009, 0.009)), 0.006,
                       geo.shade(near_wall(z + za, CROWN_V + va, rng, 0.3), 0.8))
         build_grating(batch, name, z, half, top, rng)
-        build_street(batch, f"Sky{number + 1}", z, half, top, rng, 18 if half > 0.35 else 26)
+        build_street(batch, f"Sky{number + 1}", z, half, top, rng)
 
 
 def build_street_shaft(sheet, z, half, top):
-    """The four sides of the shaft. They are green and pale at the top, where the rain and the
-    light come in, and dark below."""
+    """The four sides of the shaft. They are pale at the top, where the rain and the light come in,
+    and dark below."""
     crown = floor_y(z) + HEIGHT
     corners = [(-half, -half), (half, -half), (half, half), (-half, half)]
     # The bricks begin where the shader has no gap between two runs of water, 3.7 m from each other.
@@ -853,11 +854,11 @@ def build_street_shaft(sheet, z, half, top):
                 into = 0.06 * t * (1 - t) * perlin(x * 2, y, away * 2 + side, 2.0) * smoothstep(crown, crown + 0.2, y)
                 points.append((x + inwards[0] * into, y, z + away + inwards[2] * into))
                 up = smoothstep(crown, top, y)
-                tint = np.array([0.5, 0.52, 0.5]) * lerp(0.7, 1.55, up)
+                tint = np.array([0.52, 0.51, 0.49]) * lerp(0.7, 1.55, up)
                 tint = tint * (0.9 + 0.35 * perlin(x * 3, y, away * 3, 1.2))
-                # Water runs down from the grating, and moss grows where it runs.
+                # Water runs down from the grating, and leaves soot where it runs.
                 run = smoothstep(-0.35, 0.4, perlin(t * 2.6 + side * 7, y * 0.35, z, 1.0))
-                tint = tint * (1 - run * np.array([0.6, 0.42, 0.62]) * lerp(0.5, 1.0, up))
+                tint = tint * (1 - run * np.array([0.5, 0.52, 0.55]) * lerp(0.5, 1.0, up))
                 tints.append(np.clip(tint, 0.03, 1.0))
                 uvs.append((side * 3.7 + 0.2 + t * 2 * half, y - crown))
         lines = 14
@@ -867,7 +868,7 @@ def build_street_shaft(sheet, z, half, top):
 
 
 def build_grating(batch, name, z, half, top, rng):
-    """Four kerb stones, an iron frame, flat bars on edge, and roots along the sides of the shaft."""
+    """Four kerb stones, an iron frame, flat bars on edge, and splinters that lie on them."""
     stone, iron, rust = (batch.part(name, k) for k in ("stone", "iron", "rust"))
     below = lambda p: (0.0, -1.0, 0.0)
     for turn in range(4):
@@ -880,7 +881,7 @@ def build_grating(batch, name, z, half, top, rng):
         for a0, a1 in ((-half - 0.02, middle), (middle, half + 0.02)):
             solid(stone, place, (a0 + 0.003, a1 - 0.003), (top - 0.17 + rng.uniform(-0.01, 0.01), top - 0.03),
                   (-0.03, 0.035 + rng.uniform(-0.006, 0.006)),
-                  0.014, on_part((0.42, 0.46, 0.42)))
+                  0.014, on_part((0.44, 0.43, 0.41)))
         solid(iron, place, (-half, half), (top - 0.03, top + 0.03), (-0.02, 0.05), 0.004, (0.55, 0.6, 0.62))
     inner, dull = half - 0.05, (0.5, 0.52, 0.54)
     bars = round(2 * inner / 0.075)
@@ -900,74 +901,136 @@ def build_grating(batch, name, z, half, top, rng):
     for a in (-0.36 * inner, 0.36 * inner):
         geo.tube(rust, [(-inner, top - 0.012, z + a), (inner, top - 0.012, z + a)], 0.011, 6, geo.shade(dull, 0.9),
                  caps=False)
-    for _ in range(26):
-        # Leaves lie on the bars, most of them along the frame.
+    for _ in range(round(60 * half)):
+        # Splinters of plaster and slate lie on the bars, most of them along the frame. The light comes
+        # from behind them.
         a, b = (rng.choice((-1, 1)) * inner * (1 - 0.8 * rng.random() ** 2),
                 rng.uniform(-inner, inner))[::rng.choice((-1, 1))]
-        length, turn, y = rng.uniform(0.025, 0.05), rng.uniform(0, 6.3), top + 0.024 + rng.uniform(0, 0.01)
-        rim = []
-        for k in range(10):
-            t = 2 * math.pi * k / 10
-            u, w = length * math.cos(t), length * 0.55 * math.sin(t) * (1 - 0.45 * math.cos(t))
-            w *= 1.0 if k % 2 else 0.8
-            rim.append((a + u * math.cos(turn) - w * math.sin(turn), y + 0.3 * abs(w),
-                        z + b + u * math.sin(turn) + w * math.cos(turn)))
-        add_facing(batch.part(name, "silt"), rim, [tuple(range(10))], below,
-                   geo.shade((0.62, 0.45, 0.28), rng.uniform(0.3, 0.8)))
-    for _ in range(round(30 * half)):
-        # Fine roots have come in between the stones and hang along the bricks.
-        a, side = rng.uniform(-half + 0.05, half - 0.05), rng.randrange(4)
-        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[side]
-        length, off, points = rng.uniform(0.35, 1.35), 0.05, []
-        steps = 9
-        for k in range(steps + 1):
-            a = min(max(a + rng.gauss(0, 0.018), -half + 0.03), half - 0.03)
-            off = min(max(off + rng.gauss(0, 0.012), 0.022), 0.09)
-            points.append((a * c - (half - off) * s, top - 0.15 - length * k / steps, z + a * s + (half - off) * c))
-        thick = rng.uniform(0.003, 0.0085)
-        geo.tube(batch.part(name, "rope"), points, [thick * (1 - 0.75 * k / steps) for k in range(steps + 1)], 4,
-                 geo.shade((0.36, 0.33, 0.3), rng.uniform(0.6, 1.1)), caps=False)
+        size, turn, y = rng.uniform(0.025, 0.06), rng.uniform(0, 6.3), top + 0.024 + rng.uniform(0, 0.01)
+        corners = sorted(rng.uniform(0, 2 * math.pi) for _ in range(rng.randint(4, 6)))
+        rim = [(a + size * math.cos(t + turn), y, z + b + 0.7 * size * math.sin(t + turn)) for t in corners]
+        add_facing(batch.part(name, "zone_1_daylight"), rim, [tuple(range(len(rim)))], below,
+                   on_part(np.array([0.07, 0.066, 0.062]) * rng.uniform(0.5, 1.6)))
 
 
-def build_street(batch, name, z, half, top, rng, blades):
-    """What is seen of the city through the bars: a grey sky, the broken eaves of a house and the
-    grass at the kerb. The way of the light ends here: it is drawn without any shading."""
+def build_street(batch, name, z, half, top, rng):
+    """What is seen of the city through the bars: a dull sky, over the first grating the front of a
+    house that has burnt out, over the second only bare stones. Nothing lives there. The way of
+    the light ends here: it is drawn without any shading."""
     part, below = batch.part(name, "zone_1_daylight"), lambda p: (0.0, -1.0, 0.0)
-    high, reach = top + 5.0, half + 5.0 * 2 * half / GRATING_RISE + 0.2
-    rows = [[(x, high, z + a) for x in geo.spread(-reach, reach, 14)] for a in geo.spread(-reach, reach, 14)]
+    high = top + SKY_M
+    reach = half + SKY_M * 2 * half / GRATING_RISE + 0.2
+    rows = [[(x, high, z + a) for x in geo.spread(-reach, reach, 10)] for a in geo.spread(-reach, reach, 10)]
     rows_of(part, rows, below,
-            lambda p: on_part(np.array([0.62, 0.66, 0.7])
-                              * (1 + 0.55 * perlin(p[0], 0, p[2], 0.45) + 0.25 * perlin(p[0], 5, p[2], 1.3))))
-    # The eaves: boards with gaps, and the tails of the rafters.
-    house, dark = top + 3.4, on_part((0.17, 0.155, 0.14))
-    a = z - reach
-    while a < z + reach:
-        width = rng.uniform(0.16, 0.24)
-        edge = 0.42 * half + 0.25 * perlin(a, 0, 0, 0.8) + rng.uniform(-0.06, 0.06)
-        edge += 0.5 if rng.random() < 0.18 else 0.0
-        add_facing(part, [(edge, house, a), (reach, house, a), (reach, house, a + width),
-                          (edge + rng.uniform(-0.04, 0.04), house, a + width)],
-                   [(0, 1, 2, 3)], below, geo.shade(dark, rng.uniform(0.7, 1.2)))
-        a += width
-    for a in geo.spread(z - reach, z + reach, round(2 * reach / 0.55)):
-        out = 0.42 * half - rng.uniform(0.1, 0.28)
-        add_facing(part, [(out, house - 0.05, a), (reach, house - 0.05, a), (reach, house - 0.05, a + 0.1),
-                          (out, house - 0.05, a + 0.1)],
-                   [(0, 1, 2, 3)], below, geo.shade(dark, 0.6))
-    for _ in range(blades):
-        # Blades of grass lean over the kerb from outside.
-        turn = rng.uniform(0, 2 * math.pi)
-        c, s = math.cos(turn), math.sin(turn)
-        root = (half + 0.05) / max(abs(c), abs(s))
-        length, lean, width = rng.uniform(0.12, 0.34), rng.gauss(0, 0.5), rng.uniform(0.003, 0.007)
-        left, right = [], []
-        for t in (0.0, 0.35, 0.7, 1.0):
-            r, aside = root - length * t, lean * length * t * t
-            x, b, y = r * c - aside * s, r * s + aside * c, top + 0.05 + 0.5 * length * math.sin(2.6 * t)
-            w = width * (1 - t) + 0.0004
-            left.append((x - w * s, y, z + b + w * c))
-            right.append((x + w * s, y, z + b - w * c))
-        rows_of(part, [left, right], below, on_part((0.075, 0.1, 0.085)), smooth=False)
+            lambda p: on_part(np.array([0.5, 0.49, 0.47])
+                              * (1 + 0.55 * perlin(p[0], 0, p[2], 0.2) + 0.25 * perlin(p[0], 5, p[2], 0.55))))
+    if z == GRATINGS[0][0]:
+        build_ruin(part, half + 2.2, z, top, half, rng)
+    else:
+        build_stones(part, z, half, top, rng)
+
+
+def build_ruin(part, x, z, top, half, rng):
+    """The front of a house across the pavement, as whoever looks up through the bars sees it: the sky
+    in the windows, no roof, a ragged edge, soot over each window, and what is left of the balconies."""
+    cell, thick, storey, pitch, window = 0.35, 0.2, 3.5, 2.1, 1.05
+    reach = half + 0.3 + 0.6 * SKY_M
+    columns, seed = round(2 * reach / cell), 23.0
+    # A window stands before the grating, so that the sky is seen in it.
+    first = z - pitch * math.ceil(reach / pitch) - 0.5 * window
+
+    def edge(a):
+        """How high the wall still stands at a place along the street: on one side to the last floor,
+        on the other it has come down in steps."""
+        fallen = 8.5 * smoothstep(-0.5, 2.6, a - z) + 2.5 * smoothstep(-2.2, -4.5, a - z)
+        return SKY_M - 1.6 - fallen + 1.2 * perlin(a, seed, 7, 0.8) + 0.7 * perlin(a, seed, 3, 1.9)
+
+    def stands(column, row):
+        a, up = z - reach + (column + 0.5) * cell, (row + 0.5) * cell
+        along, high = (a - first) % pitch, up % storey
+        return 0 <= column < columns and 0 <= row and up < edge(a) and not (along < window and 0.7 < high < 2.8)
+
+    def colour(a, up, k=1.0):
+        # Soot over the window below, and plaster where it has not fallen off.
+        along, high = (a - first) % pitch - 0.5 * window, up % storey
+        soot = smoothstep(1.0, 0.4, abs(along)) * (smoothstep(2.4, 2.9, high) + smoothstep(0.9, 0.0, high))
+        plaster = smoothstep(-0.05, 0.08, perlin(a, up, seed, 0.6))
+        tint = np.array([0.24, 0.19, 0.165]) * (1 - plaster) + np.array([0.42, 0.42, 0.39]) * plaster
+        return on_part(tint * (1 + 0.4 * perlin(a, up, seed + 9, 1.6)) * (1 - 0.8 * min(soot, 1.0)) * k)
+
+    for column in range(columns):
+        for row in range(round(SKY_M / cell)):
+            a0, b0 = z - reach + column * cell, top + row * cell
+            # What no eye below the bars can see is left out.
+            hidden = b0 - top < 1.6 or abs(a0 + cell / 2 - z) > half + 0.3 + 0.6 * (b0 - top)
+            if hidden or not stands(column, row):
+                continue
+            face = [(x, b0, a0), (x, b0, a0 + cell), (x, b0 + cell, a0 + cell), (x, b0 + cell, a0)]
+            add_facing(part, face, [(0, 1, 2, 3)], lambda p: (-1.0, 0.0, 0.0),
+                       [colour(p[2], p[1] - top) for p in face], True)
+            for other, (p, q), out in (((column, row - 1), (0, 1), (0.0, -1.0, 0.0)),
+                                       ((column - 1, row), (0, 3), (0.0, 0.0, -1.0)),
+                                       ((column + 1, row), (1, 2), (0.0, 0.0, 1.0))):
+                # The thickness of the wall is seen from below and in the windows.
+                if not stands(*other):
+                    ring = [face[p], face[q]] + [(x + thick, c[1], c[2]) for c in (face[q], face[p])]
+                    add_facing(part, ring, [(0, 1, 2, 3)], lambda _, out=out: out,
+                               colour(face[p][2], face[p][1] - top, 0.45 if out[1] else 0.7))
+    # Two iron girders of each balcony; the slab has broken away, or hangs from them.
+    iron = on_part((0.05, 0.045, 0.042))
+    for level in range(1, 4):
+        for number in range(math.ceil(2 * reach / pitch)):
+            a, y = first + pitch * number + 0.5 * window, top + level * storey + 0.35
+            if (number + level) % 2 or abs(a - z) > half + 0.6 * (y - top) or y > top + edge(a) - 0.3:
+                continue
+            for side in (-0.5, 0.5):
+                out, down = rng.uniform(0.7, 1.15), rng.choice((0.0, 0.05, 0.4))
+                geo.beam(part, (x + 0.05, y, a + side), (x - out, y - down, a + side + rng.uniform(-0.15, 0.15)),
+                         0.09, 0.14, iron)
+            if rng.random() < 0.5:
+                geo.beam(part, (x - 0.02, y + 0.08, a - 0.2), (x - 0.75, y - 0.1, a - 0.35), 0.75, 0.09,
+                         on_part((0.16, 0.155, 0.15)))
+    # The torn wire of the tram hangs from the wall across the street.
+    points = [(x - 5.0 * t, top + 7.4 - 3.4 * math.sin(0.62 * math.pi * t) - 1.4 * t * t, z - 2.2 + 3.2 * t)
+              for t in geo.spread(0.0, 1.0, 14)]
+    geo.tube(part, points, 0.02, 4, iron, caps=False)
+
+
+def build_stones(part, z, half, top, rng):
+    """Bare stones lie heaped around the grating, and some of them on its bars."""
+
+    def stone(middle, size):
+        turn, flat = rng.uniform(0, 2 * math.pi), rng.uniform(0.55, 0.8)
+        tone, sides = rng.uniform(0.75, 1.2), 7
+        rings = [[(0.0, -flat, 0.0)]]
+        for level, wide in ((-0.55, 0.8), (0.1, 1.0), (0.65, 0.65)):
+            rings.append([(wide * math.cos(turn + 2 * math.pi * k / sides) * rng.uniform(0.8, 1.15),
+                           flat * level + rng.uniform(-0.1, 0.1),
+                           0.8 * wide * math.sin(turn + 2 * math.pi * k / sides) * rng.uniform(0.8, 1.15))
+                          for k in range(sides)])
+        for low, high in zip(rings, rings[1:]):
+            for k in range(sides):
+                m = (k + 1) % sides
+                corners = [low[0], high[k], high[m]] if len(low) == 1 else [low[k], low[m], high[m], high[k]]
+                normal = geo.norm(geo.cross(geo.sub(corners[1], corners[0]), geo.sub(corners[2], corners[0])))
+                centre = tuple(sum(c[i] for c in corners) / len(corners) for i in range(3))
+                if geo.dot(normal, centre) < 0:
+                    normal = geo.mul(normal, -1.0)
+                # The sky lights them from above; what looks down to the bars is dark.
+                light = 0.05 + 0.2 * smoothstep(-0.75, 0.7, normal[1]) + 0.045 * normal[0]
+                add_facing(part, [geo.add(middle, geo.mul(c, size)) for c in corners], [tuple(range(len(corners)))],
+                           lambda _, normal=normal: normal,
+                           on_part(np.array([1.0, 0.97, 0.92]) * max(light, 0.025) * tone))
+
+    for x, a, size in ((-0.13, 0.12, 0.085), (0.17, 0.16, 0.06), (0.03, 0.2, 0.05), (-0.19, -0.05, 0.05),
+                       (0.15, -0.19, 0.07)):
+        stone((x, top + 0.02 + 0.7 * size, z + a), size)
+    for number in range(26):
+        # The heap is higher the farther it is from the opening, so that it frames the sky.
+        turn, out = 2 * math.pi * (number + rng.uniform(0.0, 0.9)) / 26, rng.uniform(0.0, 1.0)
+        size = rng.uniform(0.13, 0.26) * (1 + 0.7 * out)
+        away = half + 0.8 * size + 0.55 * out
+        stone((away * math.cos(turn), top + 0.12 + 0.95 * out + rng.uniform(0.0, 0.15), z + away * math.sin(turn)), size)
 
 
 def build_timber(batch):
@@ -1130,7 +1193,8 @@ def build_grate(batch):
 
 
 def build_way_behind(batch):
-    """Behind the grate a few steps lead up to a door. It is the way she came, and it is shut."""
+    """Behind the grate a few steps lead up to a door into the next drain. It is the way she came, and
+    it is shut."""
     rng = random.Random(31)
     foot, rise, tread, count = 98.3, 0.17, 0.42, 4
     stone, brick = batch.part("Grate", "stone"), batch.part("Grate", "brick_wall")
@@ -1452,29 +1516,6 @@ def build_growth(batch, openings):
         # Lime where water runs down a wall.
         flowstone(batch.part(part_name("Growth", z), "zone_1_calcite"), frames[side], z, h, length, 0.09, 6,
                   geo.shade(lime, 0.5), rng)
-    for z, count, longest in ((95.6, 7, 0.8), (91.2, 6, 0.55), (87.4, 5, 0.6), (79.0, 7, 0.7), (66.0, 6, 0.7),
-                              (62.6, 4, 0.4)):
-        # Roots that have found their way through the vault. Over the way they stay above the heads.
-        near_grating = min(abs(z - at) for at, _ in GRATINGS) < 0.1
-        for _ in range(count):
-            a = z + rng.gauss(0, 0.3 if near_grating else 0.18)
-            b = CROWN_V + rng.gauss(0, 0.35 if near_grating else 0.9)
-            p = shell(a, b, -0.03)
-            if near_grating and overlaps([(a, b), (a, b)], openings.holes[1:3], -0.02):
-                b = CROWN_V + math.copysign(0.42 if z > 90 else 0.32, rng.uniform(-1, 1))
-                p = shell(a, b, -0.03)
-            room = p[1] - floor_y(a) - 2.25
-            length = min(rng.uniform(0.3, 1.0) * longest, max(room, 0.1))
-            if abs(p[0]) < LIGHT_LINE_X and z < 70:
-                length = min(length, 0.08)
-            points, at = [p], p
-            for _ in range(5):
-                at = geo.add(at, (rng.gauss(0, 0.022), -length / 5, rng.gauss(0, 0.022)))
-                points.append(at)
-            thick = rng.uniform(0.002, 0.007)
-            geo.tube(batch.part(part_name("Growth", z), "rope"), points,
-                     [thick * k for k in (1.3, 1.1, 0.9, 0.7, 0.5, 0.25)], 4,
-                     geo.shade((0.34, 0.31, 0.28), rng.uniform(0.5, 1.1)), caps=False)
 
 
 def build_plaster(batch, openings):

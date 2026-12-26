@@ -67,6 +67,10 @@ const CHANGED_IN_COPIES: Dictionary[String, PackedStringArray] = {
 	"res://materials/feeler_ring.tres": [
 		"shader_parameter/rings", "shader_parameter/now", "shader_parameter/water_height",
 	],
+	# StirredWater: the rings on the black water in the introduction.
+	"res://materials/stirred_water.tres": [
+		"shader_parameter/rings", "shader_parameter/now", "shader_parameter/water_height",
+	],
 }
 ## Shaders written for one thing alone. Their materials stand in the scene of that thing.
 const OWN_SHADERS: Dictionary[String, String] = {

@@ -305,7 +305,7 @@ DIRECTIONS = {
     "resident_4_quiet_01": "anxious",
 }
 DIRECTIONS |= {
-    f"myroslava_intro_{at:02d}": "calm narration, conversational pace, close to the listener" for at in range(1, 8)
+    f"myroslava_intro_{at:02d}": "calm narration, conversational pace, close to the listener" for at in range(1, 15)
 }
 
 # Words that the model reads wrongly in a line in spite of the stress sign, in the letters of the

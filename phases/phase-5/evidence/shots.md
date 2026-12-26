@@ -33,10 +33,10 @@ The player's lamp is on in none of these pictures. In a drought only the narrow 
 
 # The introduction and the endings
 
-Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The sheets are a few hours older than the others: since then the lamps have lost the glow that the engine added (D52), so they are a little sharper in the game.
+Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The sheet of the introduction shows the new one of Dec 26 (D4, D40). The two of the endings are a few hours older than the others: since then the lamps have lost the glow that the engine added (D52), so they are a little sharper in the game.
 
 | Sheet | Pictures |
 | --- | --- |
-| [Introduction](introduction.jpg) | The grating to the street with the year, the same with the first line, the shaft from further below, the canal with the marks wall, the water wheel, the homes on a tier, the tunnel, the bell room, and the tunnel as the player sees it when the game begins |
+| [Introduction](introduction.jpg) | The nine shots in their order: the street grating with the ruin above it, the locked grate and the old door, the river under the vault, the second grating with the bare stones, the water wheel, the people on the middle tier, the black water with the rings, the dark tunnel, Teofila under the bell |
 | [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the residents on the middle tier, Hnat without his keys, Ostap among the people, the new mark above all others, the last line |
 | [Ending "silence"](ending_silence.jpg) | The hall with all tiers, Ostap alone at the sluice, the same from above, Hnat on the quay, the new mark level with the old one, the last line |

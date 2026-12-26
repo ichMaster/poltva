@@ -1,6 +1,6 @@
 # Poltva
 
-Poltva is a first-person game set in the storm drains under Lviv. Its first level, Dry Ford, is a brick hall where about two hundred people live above a canal. The water rises and falls, and at night a bell rings that nobody admits to ringing. Myroslava, who is afraid of deep water, finds out who rings it and decides whether the people learn the truth. The level takes 15 to 20 minutes, has two endings and can be finished without a single fight.
+Poltva is a first-person game set in the storm drains under Lviv. It is 2091, and 63 years have passed since a nuclear war destroyed the cities. The first level, Dry Ford, is a brick hall where about two hundred people live above a canal. The water rises and falls, and at night a bell rings that nobody admits to ringing. Myroslava, who is afraid of deep water, finds out who rings it and decides whether the people learn the truth. The level takes 15 to 20 minutes, has two endings and can be finished without a single fight.
 
 The game speaks Ukrainian: voices, subtitles and menus. It runs on Macs with Apple Silicon and macOS 14 or later.
 

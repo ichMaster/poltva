@@ -159,7 +159,7 @@ func test_the_sky_is_seen_through_the_upper_grating() -> void:
 	var all: int = 0
 	for x: int in range(-7, 8):
 		for z: int in range(-7, 8):
-			var hit: Dictionary = _look(eye, eye.lerp(Vector3(x * 0.045, 7.57, GRATINGS_Z[0] + z * 0.045), 5.0))
+			var hit: Dictionary = _look(eye, eye.lerp(Vector3(x * 0.045, 7.57, GRATINGS_Z[0] + z * 0.045), 10.0))
 			assert_false(hit.is_empty(), "nothing at %d, %d" % [x, z])
 			all += 1
 			sky += int(not hit.is_empty() and (hit["collider"] as Node).name.begins_with("Sky"))

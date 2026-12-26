@@ -115,6 +115,25 @@ Result: every limit is kept in every zone that was measured
 
 In every zone at least 99.5 % of the pictures come in time for 60 fps, and the graphics take 3.27 to 4.44 ms, with a limit of 4.5 ms on the M1 Pro that stands for 9 ms on an M1. The view from the entrance of the hall during the surge takes 4.96 ms by itself. No M1 was at hand.
 
+### Again after the new introduction
+
+Dec 26, 2026, 14:02, the build with the new background story, whose models of zones 1 and 5 have changed. Screen unlocked, no agents or builds running, the same command, exit code 0, "every limit is kept in every zone that was measured".
+
+```
+                              GPU, ms   median      own others, %  busy, %  late, %  longest  crowd  physics  logic draw calls  primitives
+zone 1, working                  3.89     3.67     2.92        13       95     0.08            0.49     0.04   0.34   ok
+zone 2, working                  4.40     4.03     3.45         9       99     0.17            0.59     0.04   0.32   ok
+zone 3, working                  4.50     3.93     3.20        18       99     0.08            0.60     0.04   0.33   ok
+zone 3, surge                    4.31     3.94     3.51         6       99     0.43            0.53     0.04   0.32   ok
+zone 4, working                  4.47     3.81     2.18        42       91     0.00            0.84     0.05   0.40   ok
+zone 5, drought                  3.70     3.23     2.30        28       98     0.17            0.79     0.04   0.39   ok
+zone 6, drought                  4.12     3.74     2.69        26       98     0.08            0.73     0.04   0.35   ok
+zone 6, surge                    4.13     3.55     2.67        25       98     0.17            0.72     0.04   0.38   ok
+zone 7, surge                    3.95     3.71     3.25         6       98     0.25            0.63     0.04   0.31   ok
+```
+
+Other programs used more of the GPU than in the morning: 59 % before the start, and up to 42 % in zone 4 during the run. So the times from start to end are higher, while the time that the GPU worked for this app ("own") is about the same or lower. The hall with working water has 4.497 ms and keeps the limit of 4.5 ms only just; its models have not changed since the morning. Two viewpoints are above it by themselves: the top tier with 4.84 ms and the entrance of the hall during the surge with 4.97 ms.
+
 ## Criterion 5.4: on the way
 
 The same morning at 07:51, `tools/measure.sh --walk`, exit code 0: the camera runs through all zones.
@@ -233,3 +252,5 @@ Criterion C-3, Dec 26, 2026, 08:00, `tools/measure.sh --soak 5` with the build a
 | --- | --- |
 | The build | Exit code 0: "Soak run passed: 5 minutes without errors or warnings". No line of the log holds the word "error" or "warning" |
 | The debug version | Exit code 0: the same |
+
+Both ran again on Dec 26 at 14:12 with the new background story, again with exit code 0 and without errors or warnings.

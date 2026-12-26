@@ -52,7 +52,6 @@ SLAB_LONG, SLAB_WIDE = 0.9, 0.6  # the same of the material stone
 SPRING, RISE = 1.12, 0.58
 ROUND = 0.8                    # 1 is an ellipse, less is flatter in the middle
 WORKING, DROUGHT = 0.0, -1.5   # levels of the water
-REACH = BED + 2.2              # nobody walks into what hangs higher
 RIB_HALF, RIB_OUT = 0.13, 0.04
 RIBS = [-30.8 - 5.1 * i for i in range(9)]
 # The meshes are divided at ribs, which hide the seams.
@@ -1090,55 +1089,6 @@ def build_growth(batch, rng):
                        (-side, 0.0, 0), 0.05, rng, 1.4)
 
 
-def root(part, start, direction, length, thick, rng, colour, limit=None, wall=None):
-    """A root that winds down from the masonry. With a wall it creeps over its face."""
-    steps = max(4, round(length / 0.09))
-    p, d, points = start, direction, [start]
-    for _ in range(steps):
-        d = unit(add(d, (rng.gauss(0, 0.28), rng.uniform(-0.35, 0.0), rng.gauss(0, 0.28))))
-        p = add(p, mul(d, length / steps))
-        if wall is not None:
-            p = wall_point(wall, p[2], p[1], 0.006)
-        if limit is not None and p[1] < limit:
-            break
-        points.append(p)
-    if len(points) < 3:
-        return points
-    tube(part, points, [thick * (1 - 0.85 * i / (len(points) - 1)) for i in range(len(points))],
-         4, colour, False)
-    return points
-
-
-def build_roots(batch, rng):
-    """Roots of the trees above have found the joints of the vault."""
-    for z in (-29.6, -33.9, -37.7, -40.3, -43.6, -45.0, -49.2, -53.9, -55.1, -59.7, -62.8, -65.2,
-              -69.0, -73.3, -75.4):
-        angle = rng.uniform(0.35, 0.65) * math.pi
-        part = batch.part(f"Things{section(z)}", "zone_5_root")
-        x, y, _ = vault_point(angle, z)
-        for _ in range(rng.randrange(5, 10)):
-            start = (x + rng.gauss(0, 0.12), 0.0, z + rng.gauss(0, 0.12))
-            start = (start[0], vault_height(start[0]) + 0.02, start[2])
-            colour = tint(rng, (0.9, 0.85, 0.75), 0.18)
-            points = root(part, start, (0, -1, 0), rng.uniform(0.25, 0.85),
-                          rng.uniform(0.004, 0.012), rng, colour, REACH + 0.03)
-            for _ in range(rng.randrange(1, 4)):
-                fork = rng.choice(points)
-                root(part, fork, (rng.uniform(-1, 1), -0.6, rng.uniform(-1, 1)),
-                     rng.uniform(0.1, 0.3), 0.003, rng, colour, REACH + 0.03)
-    for side, z in ((1, -36.9), (-1, -37.8), (-1, -48.6), (1, -52.0), (-1, -61.9), (1, -65.5),
-                    (1, -73.0)):
-        part = batch.part(f"Things{section(z)}", "zone_5_root")
-        for _ in range(3):
-            colour = tint(rng, (0.85, 0.8, 0.7), 0.15)
-            start = wall_point(side, z + rng.gauss(0, 0.1), SPRING - 0.02, 0.006)
-            points = root(part, start, (0, -1, rng.uniform(-0.5, 0.5)), rng.uniform(0.8, 2.0),
-                          rng.uniform(0.008, 0.016), rng, colour, None, side)
-            for _ in range(3):
-                root(part, rng.choice(points), (0, -0.7, rng.uniform(-1, 1)),
-                     rng.uniform(0.2, 0.6), 0.005, rng, colour, None, side)
-
-
 # --- Things ------------------------------------------------------------------------------
 
 WET_WOOD = [(0.80, 0.76, 0.62), (0.70, 0.68, 0.56), (0.78, 0.70, 0.56), (0.66, 0.68, 0.54)]
@@ -1697,7 +1647,6 @@ def build():
     build_tracks(batch, random.Random(504))
     build_brickwork(batch, random.Random(505))
     build_growth(batch, random.Random(506))
-    build_roots(batch, random.Random(507))
     bones(batch, random.Random(508))
     build_way_out(batch, vaults, random.Random(509))
     build_end(batch, random.Random(510))

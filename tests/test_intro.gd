@@ -14,12 +14,15 @@ const PAUSE_MENU: PackedScene = preload("res://menu/pause_menu.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 const WORDS: Array[StringName] = [
 	&"myroslava_intro_01", &"myroslava_intro_02", &"myroslava_intro_03", &"myroslava_intro_04",
-	&"myroslava_intro_05", &"myroslava_intro_06", &"myroslava_intro_07",
+	&"myroslava_intro_05", &"myroslava_intro_06", &"myroslava_intro_07", &"myroslava_intro_08",
+	&"myroslava_intro_09", &"myroslava_intro_10", &"myroslava_intro_11", &"myroslava_intro_12",
+	&"myroslava_intro_13", &"myroslava_intro_14",
 ]
+const RUMOUR: StringName = &"myroslava_intro_12"
 const ARRIVAL: StringName = &"myroslava_arrival_01"
 const STEP_S: float = WalkClock.STEP_S
 ## Longer than the scene may take.
-const PATIENCE_S: float = 90.0
+const PATIENCE_S: float = 120.0
 ## What the keys of UX.md do to the player, and the debug keys. E and Esc cut the scene short.
 const KEYS: Array[Key] = [
 	KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_E, KEY_F, KEY_R, KEY_Q, KEY_M, KEY_1, KEY_2,
@@ -155,7 +158,7 @@ func test_the_game_holds_it_and_the_probe_does_not() -> void:
 func test_the_words_the_shots_and_the_dark_between_them() -> void:
 	_add_intro()
 	var shots: Array[Intro.Shot] = intro.get_shots()
-	assert_between(shots.size(), 4, 6)
+	assert_between(shots.size(), 6, 9)
 	var said: Array[StringName] = []
 	for shot: Intro.Shot in shots:
 		assert_between(shot.lines.size(), 1, 2, "lines of a shot")
@@ -187,7 +190,7 @@ func test_the_words_the_shots_and_the_dark_between_them() -> void:
 	assert_lt(unread, WORDS.size() * 3, "ticks in which she speaks without a subtitle")
 	for index: int in shots.size():
 		assert_eq(brightest[index], 1.0, "shot %d is seen without any dark over it" % (index + 1))
-	assert_between(seconds, 40.0, 60.0)
+	assert_between(seconds, 75.0, 95.0)
 	gut.p("the introduction takes %.1f s" % seconds)
 	assert_gt(darkness, 0.9, "the last one ends in the dark too")
 	assert_eq(_darkness(), 1.0)
@@ -233,6 +236,38 @@ func test_a_shot_waits_as_long_as_she_speaks() -> void:
 	assert_true(await _until(func() -> bool: return intro.get_number() == number + 1, 3.0))
 
 
+## The rumour speaks of a threat in the river. Dark water with rings is seen meanwhile, and nothing
+## that lives there: the first feeler is a surprise.
+func test_the_threat_is_told_and_not_seen() -> void:
+	await _add_game()
+	var water: StirredWater = intro.get_node("StirredWater")
+	var feelers: Array[Node] = game.find_children("*", "Feeler", true, false)
+	assert_eq(feelers.size(), 4)
+	assert_true(RUMOUR in intro.get_shots()[Intro.STIRRED_SHOT].lines)
+	var ticks: int = 0
+	var stirred: int = 0
+	while QuestState.is_in_intro() and ticks < PATIENCE_S / STEP_S:
+		var named: String = "shot %d" % (intro.get_number() + 1)
+		if intro.get_number() == Intro.STIRRED_SHOT:
+			stirred += 1
+			_expect(water.is_visible_in_tree(), "the water is stirred")
+		else:
+			_expect(not water.visible, "%s has no rings" % named)
+		for feeler: Feeler in feelers:
+			if feeler.global_position.distance_to(_camera().global_position) > 25.0:
+				continue
+			# Its head and its whiskers reach so far from its middle.
+			for away: Vector3 in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+				_expect(not _camera().is_position_in_frustum(feeler.global_position + away * 1.8), "%s shows a feeler" % named)
+		ticks += 1
+		await get_tree().physics_frame
+	assert_gt(stirred, roundi(5.0 / STEP_S))
+	for ring: Vector4 in water.get_rings():
+		assert_gt(ring.z, 0.0, "it is quiet at first")
+		assert_true(_camera_sees_in_shot(Vector3(ring.x, 0.0, ring.y), Intro.STIRRED_SHOT), "the ring at %s is in the picture" % ring)
+	assert_false(water.visible)
+
+
 func test_a_missing_line_does_not_stop_it() -> void:
 	Lines._lines.erase(WORDS[2])
 	Lines._lines.erase(WORDS[6])
@@ -250,7 +285,7 @@ func test_without_any_words_the_pictures_are_seen_all_the_same() -> void:
 	for id: StringName in WORDS:
 		Lines._lines.erase(id)
 	_add_intro()
-	assert_between(await _count_until(func() -> bool: return not QuestState.is_in_intro()), 20.0, 60.0)
+	assert_between(await _count_until(func() -> bool: return not QuestState.is_in_intro()), 30.0, 60.0)
 	for id: StringName in WORDS:
 		assert_push_error("\"%s\"" % id)
 
@@ -817,6 +852,14 @@ func _add_line(id: StringName, text: String) -> void:
 	line.speaker = &"myroslava"
 	line.text = text
 	Lines._lines[id] = line
+
+
+## Whether a place is in the picture at the end of a shot.
+func _camera_sees_in_shot(place: Vector3, number: int) -> bool:
+	intro._number = number
+	intro._look_as_wide_as(intro.get_shots()[number].view_deg, Vector2(1920.0, 1080.0))
+	intro._place_camera(intro._way_s)
+	return _camera().is_position_in_frustum(place)
 
 
 func _camera() -> Camera3D:

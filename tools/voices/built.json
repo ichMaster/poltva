@@ -617,47 +617,108 @@
  },
  "myroslava_intro_01": {
   "made_by": "voice",
-  "text": "Дві ти́сячі дев’яно́сто пе́рший рік. Шістдеся́т ро́ків тому́ у Льво́ві зга́сло сві́тло.",
-  "file": "37f23ec053de7af18d97",
-  "source": "9150d95bf7cb0358d1ee",
-  "take": 6
+  "text": "У дві ти́сячі два́дцять во́сьмому ро́ці в Украї́ні почала́ся я́дерна війна́.",
+  "file": "9d84ee39c9fb8e01fd90",
+  "source": "2a90dd111bde547358bf",
+  "take": 0,
+  "tried": 0
  },
  "myroslava_intro_02": {
   "made_by": "voice",
-  "text": "Спе́ршу чека́ли день, по́тім зи́му. Сві́тло не поверну́лося.",
-  "file": "f918a9084b0bfc267fb1",
-  "source": "a97b1b7fdf5c592b6f57",
-  "take": 5
+  "text": "Вона́ зни́щила міста́.",
+  "file": "03ea05cee40699cf5ece",
+  "source": "2767b185406f0d7e48dd",
+  "take": 0,
+  "tried": 0
  },
  "myroslava_intro_03": {
   "made_by": "voice",
-  "text": "Хто міг, той ви́їхав. Ре́шта пішла́ вниз, до По́лтви, рі́чки, яку́ мі́сто схова́ло під ка́мінь.",
-  "file": "c236bd54acbe9267637b",
-  "source": "61ba43e149c8e4ab841f",
-  "take": 4
+  "text": "Чому́ вона́ почала́ся і хто її́ поча́в, ніхто́ вже не пам’ята́є.",
+  "file": "7c650438533f835b2b61",
+  "source": "d82b20017e3994b761ed",
+  "take": 0,
+  "tried": 0
  },
  "myroslava_intro_04": {
   "made_by": "voice",
-  "text": "Вода́ кру́тить ко́лесо, ко́лесо дає́ сві́тло. Так під мі́стом з’яви́вся Сухи́й Брід.",
-  "file": "c79418e3eeadbe46af8b",
-  "source": "e7a104564f1a815ea69f",
-  "take": 4
+  "text": "Ті, хто пам’ята́в, давно́ поме́рли від радіа́ції.",
+  "file": "f19d6173059c04a52392",
+  "source": "2c302948a9077372c7af",
+  "take": 0,
+  "tried": 0
  },
  "myroslava_intro_05": {
   "made_by": "voice",
-  "text": "Дві́сті люде́й на помо́стах над кана́лом. Пла́тять сірника́ми, боя́ться вели́кої води́.",
-  "file": "ec0cc93dea51989e74be",
-  "source": "129e50ef74514a9323be",
-  "take": 8
+  "text": "Лю́ди спусти́лися під зе́млю, у коле́ктори старо́ї рі́чки По́лтви.",
+  "file": "3312c27af3761f473377",
+  "source": "ba4ea113d93ef59e6ee4",
+  "take": 0,
+  "tried": 0
  },
  "myroslava_intro_06": {
+  "made_by": "voice",
+  "text": "І почали́ жи́ти про́сто, як коли́сь у Льво́ві.",
+  "file": "f6dd47e37dc3b6005409",
+  "source": "d50037df8ba1deb3fa8e",
+  "take": 0,
+  "tried": 0
+ },
+ "myroslava_intro_07": {
+  "made_by": "voice",
+  "text": "Хто ще ви́жив на землі́, невідо́мо. Туди́ вже бага́то ро́ків ніхто́ не підніма́ється.",
+  "file": "bb6e66158a4f0a66e772",
+  "source": "4bd1fd4393fee8d6db80",
+  "take": 5,
+  "tried": 5
+ },
+ "myroslava_intro_08": {
+  "made_by": "voice",
+  "text": "Сві́тла там нема́є вже шістдеся́т три ро́ки.",
+  "file": "127db90d76435d86aada",
+  "source": "b6592171b152863add41",
+  "take": 0,
+  "tried": 0
+ },
+ "myroslava_intro_09": {
+  "made_by": "voice",
+  "text": "А тут вода́ кру́тить ко́лесо, і ко́лесо дає́ сві́тло.",
+  "file": "6de57f275d6e05ec5975",
+  "source": "cbea4db2bb2a4aca95b0",
+  "take": 0,
+  "tried": 0
+ },
+ "myroslava_intro_10": {
+  "made_by": "voice",
+  "text": "Так з’яви́вся Сухи́й Брід: дві́сті люде́й на помо́стах над кана́лом.",
+  "file": "10f2a3329585735a1fc2",
+  "source": "333ec49e889b8ceeb092",
+  "take": 0,
+  "tried": 0
+ },
+ "myroslava_intro_11": {
+  "made_by": "voice",
+  "text": "Пла́тять сірника́ми, боя́ться вели́кої води́.",
+  "file": "0f32f60f544787b92f1e",
+  "source": "a54f8ee6ff09aefcd9bd",
+  "take": 0,
+  "tried": 0
+ },
+ "myroslava_intro_12": {
+  "made_by": "voice",
+  "text": "Та тепе́р хо́дять чутки́ про нову́ загро́зу. Ка́жуть, вона́ живе́ в рі́чці.",
+  "file": "af357864cf5aa3124c90",
+  "source": "26df69cbc41b93b4f363",
+  "take": 0,
+  "tried": 0
+ },
+ "myroslava_intro_13": {
   "made_by": "voice",
   "text": "Я Миросла́ва, обхі́дниця. Ходжу́ стари́ми сто́ками, хоч і сама́ бою́ся глибо́кої води́.",
   "file": "a9375b0c49e1af55d7e3",
   "source": "9e938c62bb2deff96e4f",
   "take": 4
  },
- "myroslava_intro_07": {
+ "myroslava_intro_14": {
   "made_by": "voice",
   "text": "Цього́ ро́ку вода́ встає́ часті́ше. І ноча́ми там б’є дзвін.",
   "file": "e5bb5a82b36af848adbd",
@@ -1674,10 +1735,11 @@
  },
  "teofila_truth_03": {
   "made_by": "voice",
-  "text": "Шістдеся́т ро́ків пишу́, а з ме́ртвих викре́слюю впе́рше.",
-  "file": "bf28af0cecdcb19bbca8",
-  "source": "b87f3caae39f86021cf1",
-  "take": 2
+  "text": "Шістдеся́т ро́ків цій кни́зі, а з ме́ртвих викре́слюю впе́рше.",
+  "file": "e92ba0260aa3f9291a0a",
+  "source": "2c578fb548150e3037b6",
+  "take": 3,
+  "tried": 3
  },
  "teofila_truth_04": {
   "made_by": "voice",

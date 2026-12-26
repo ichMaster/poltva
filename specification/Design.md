@@ -10,7 +10,11 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two hundred people live above a canal.
 
-**Time and reason.** The year is 2091 *(proposed)*. Sixty years earlier the electric light went out in Lviv and did not come back *(proposed)*. Those who could left; the others went down to the Poltva, the river that the city had hidden under stone, because its water turns a wheel and the wheel gives light *(proposed)*. The surge ledger is as old as the settlement. There is no light in the city above, so only daylight and rain come down through the shafts. The heroine comes in the evening of the third night with the bell.
+**Time and reason.** The year is 2091. In 2028 a nuclear war began in Ukraine and destroyed the cities. Why it began and who began it nobody remembers any more: those who remembered died of radiation long ago. In Lviv people went down into the collectors of the Poltva, the old river that the city had hidden under stone, and began to live simply, as they once had in the city. There has been no light above for 63 years. Down here the water turns a wheel and the wheel gives light, and so Dry Ford came to be. The surge ledger was begun three years after the war and is sixty years old; Teofila keeps it, but she was not the first.
+
+**The surface.** Everything there has died: no grass, no leaf, no light in a window. Who else has survived is unknown, and nobody has gone up for many years. Only a dull daylight and rain come down through the gratings of the street. Through the one at the start of the tunnel one sees the burnt-out front of a house without a roof, and over the second one lie only bare stones. People move from one settlement to another through the drains: the shut door behind the locked grate, where the level begins, leads into the next one, and the heroine has come from there in the evening of the third night with the bell.
+
+**The threat.** For a short time there have been rumours of something new that lives in the river: the feelers. The introduction speaks of it without a name and shows only rings on black water, so that the first feeler is a surprise.
 
 **Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall. Then he gives her the task.
 
@@ -117,7 +121,7 @@ The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five s
 
 How one stage leads to the next:
 
-- **Introduction.** A new game opens with pictures of the station, over which Myroslava says what time this is, why people live down here and what this place is. The clocks of the level begin after it.
+- **Introduction.** A new game opens with pictures of the station, over which Myroslava tells of the war of 2028, why people live down here, what this place is and what is said about the river. The clocks of the level begin after it.
 - **The mission.** After the right answer the guard asks who she is and gives her the task: the bell rings at night, nobody has seen who rings it, and the water comes and goes as it likes. He sends her to Teofila by the bell first and then to Hnat, who pays for an answer. Only then does the gate open. If she walks away in the middle, he begins that part again when she comes back, and until she has talked to one of the two she can ask him once more where to go.
 - **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. It is silent while he talks with her, because it drowns out every word, and rings again 4 seconds later at the earliest. The checkpoint behind the gate begins stage 2.
 - **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.

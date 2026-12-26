@@ -18,7 +18,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 | Stage | Minutes | What the player should feel | What carries it |
 | --- | --- | --- | --- |
-| Introduction | 1 | Knowing where and when this is | Quiet pictures and Myroslava's voice |
+| Introduction | 1.5 | Knowing where and when this is | Quiet pictures and Myroslava's voice |
 | 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
 | 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
 | 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
@@ -27,7 +27,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 ## Arrival as the tutorial
 
-A new game opens with an introduction of about a minute. Over pictures from the station Myroslava says what time this is, why people live underground and what this place is. It gives the context and no task, and it does not show the wide view of the hall, which the player is to see first with her own eyes. E or Esc held for a second skips it. A saved game goes on without it. It begins in the dark after the loading screen, with the caption «Львів, 2091», and ends in the tunnel, where the bell, the clocks and the key hints begin. Any key shows how to skip it. If the window loses the focus, the game stops and the introduction goes on afterwards.
+A new game opens with an introduction of about a minute and a half. Over nine quiet pictures Myroslava tells of the war that destroyed the cities, why people live underground, what this place is and that something new is said to live in the river. While she speaks of this threat, only rings are seen on black water: what swims there stays a surprise. It gives the context and no task, and it does not show the wide view of the hall, which the player is to see first with her own eyes. E or Esc held for a second skips it. A saved game goes on without it. It begins in the dark after the loading screen, with the caption «Львів, 2091», and ends in the tunnel, where the bell, the clocks and the key hints begin. Any key shows how to skip it. If the window loses the focus, the game stops and the introduction goes on afterwards.
 
 Zone 1 teaches movement, light and listening, and the guard footbridge tests attention.
 
