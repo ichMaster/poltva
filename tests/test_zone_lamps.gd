@@ -284,7 +284,7 @@ func _on_wheel() -> Array[ZoneLamp]:
 ## The lamps that the grid has hung in the zones.
 func _models() -> Array[StationLamp]:
 	var found: Array[StationLamp] = []
-	found.assign(_grid.get_children().filter(func(node: Node) -> bool: return (node as StationLamp).light is ZoneLamp))
+	found.assign(_grid.get_children().filter(func(node: Node) -> bool: return node is StationLamp and (node as StationLamp).light is ZoneLamp))
 	return found
 
 

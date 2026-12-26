@@ -17,7 +17,7 @@ const LEAST: Dictionary[StringName, int] = {
 	&"step_stone": 4, &"step_wood": 4, &"step_metal": 4, &"step_soft": 4, &"step_water": 4,
 	&"swim": 3, &"land": 1, &"lamp_click": 1, &"crank": 1, &"gun_draw": 1, &"gun_holster": 1,
 	&"gun_shot": 1, &"gun_reload": 1, &"gun_empty": 1, &"gun_misfire": 1, &"gun_drip": 3, &"gun_dry": 1,
-	&"harpoon_wall": 1, &"harpoon_body": 1, &"wrench_swing": 1, &"wrench_wall": 1,
+	&"harpoon_wall": 1, &"harpoon_iron": 1, &"harpoon_water": 1, &"harpoon_body": 1, &"harpoon_out": 1, &"wrench_swing": 1, &"wrench_wall": 1,
 	&"wrench_body": 1, &"pickup": 1, &"hurt": 1, &"breath_strained": 1, &"breath_gasp": 1,
 	&"bell": 1, &"feeler_idle": 1, &"feeler_alert": 1, &"feeler_strike": 1, &"feeler_hurt": 1,
 	&"feeler_die": 1, &"guard_alert": 1, &"guard_strike": 1, &"guard_hurt": 1, &"stove": 1,
@@ -27,6 +27,7 @@ const LEAST: Dictionary[StringName, int] = {
 	&"bars_slide": 1, &"bars_stop": 1, &"door_open": 1, &"gate_wheel": 1, &"gate_run": 1, &"gate_stop": 1,
 	&"winch": 1, &"tier_lifts": 1, &"tier_land": 1, &"lid_shut": 2, &"lid_open": 2, &"ferry_start": 1,
 	&"ferry_run": 1, &"ferry_land": 1, &"crawl": 2, &"gangway_creak": 3, &"lamp_crackle": 3, &"lamp_out": 2,
+	&"lamp_break": 2, &"rope_creak": 2, &"load_falls": 1, &"load_splash": 1,
 	&"map_unfold": 1, &"map_fold": 1, &"matches_take": 1, &"matches_pay": 1, &"outlet_draw": 1,
 }
 ## The least and the greatest length in seconds, for sounds that belong to a movement.

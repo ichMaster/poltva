@@ -77,6 +77,11 @@ func set_mount(mount: Mount, rope_m: float = 1.0) -> void:
 	_part("LampShade").visible = mount not in [Mount.VAULT, Mount.NAIL]
 
 
+## A lamp whose glass is broken has only its holder left.
+func show_glass(is_whole: bool) -> void:
+	_glass.visible = is_whole
+
+
 ## Hangs the lamp around a light that a zone has already.
 func hang_around(zone_lamp: ZoneLamp) -> void:
 	light.free()

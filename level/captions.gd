@@ -53,6 +53,7 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"gates_shut": ["засуви падають", -28.0],
 	&"gangway_breaks": ["місток ламається", -28.0],
 	&"tier_breaks": ["нижній ярус ламається", -28.0],
+	&"load_falls": ["вантаж падає", -28.0],
 	&"guard_steps": ["кроки охоронця", -20.0],
 	&"feeler_near": ["мацак поруч", -14.0],
 	&"feeler_dies": ["мацак конає", -28.0],
@@ -61,11 +62,14 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"lamps_fail": ["лампи потріскують і гаснуть", -26.0],
 	&"water_falls": ["вода спадає", 0.0],
 	&"gates_move": ["засуви рухаються", -18.0],
+	&"lamp_breaks": ["лампа розбивається", -26.0],
 	&"misfire": ["осічка", -20.0],
+	&"own_strike": ["удар гарпуна чути далеко", 0.0],
 	&"own_shot": ["ваш постріл чути далеко", 0.0],
 	&"own_water": ["ваш плескіт чути далеко", 0.0],
 	&"own_run": ["ваші кроки чути далеко", 0.0],
 	&"own_crank": ["ручку лампи чути далеко", 0.0],
+	&"rope_creaks": ["мотузка скрипить", -12.0],
 }
 
 ## Whose sounds have captions: a node group, and the names in audio/effects/ with their captions.
@@ -85,12 +89,16 @@ const SOUNDS: Dictionary[StringName, Dictionary] = {
 		&"gate_run": &"gates_move", &"gate_stop": &"gates_move", &"lamp_crackle": &"lamps_fail",
 		&"lamp_out": &"lamps_fail",
 	},
+	&"light_grid": {&"lamp_break": &"lamp_breaks"},
+	&"hanging_loads": {
+		&"load_falls": &"load_falls", &"load_splash": &"load_falls", &"rope_creak": &"rope_creaks",
+	},
 	&"player": {&"breath_strained": &"breathless", &"gun_misfire": &"misfire"},
 }
 ## Her own noise, by the source that NoiseBus tells.
 const OWN: Dictionary[StringName, StringName] = {
 	&"player_shot": &"own_shot", &"player_water": &"own_water", &"player_run": &"own_run",
-	&"player_crank": &"own_crank",
+	&"player_crank": &"own_crank", &"harpoon_strike": &"own_strike",
 }
 
 ## Their texts go in the moment in which the sound is over: after the bell every step can be heard

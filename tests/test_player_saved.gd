@@ -109,7 +109,7 @@ func test_what_she_has_got_in_the_game_is_there_in_the_next_level() -> void:
 	await ticks(300)
 	weapons.set_damp(true)
 	var before: Dictionary[String, Variant] = _hers()
-	assert_eq([before["harpoons"], before["matches"], before["rags"]], [BALANCE.harpoon_start_count + 1, 3, 3])
+	assert_eq([before["harpoons"], before["matches"], before["rags"]], [BALANCE.harpoon_start_count + 3, 3, 3])
 	assert_eq([before["map"], before["map water"]], [true, WORKING])
 	assert_lt(float(before["lamp"]), BALANCE.lamp_start_charge_s - 4.0)
 	var save: SaveGame = _save_now()
@@ -219,6 +219,7 @@ func _offer_map() -> Interactable:
 	return offer
 
 
+## With one exception: she never has fewer harpoons than at the last checkpoint.
 func test_a_failure_does_not_bring_back_what_the_file_held() -> void:
 	_start_level(_rich_save())
 	await ticks(3)
@@ -230,6 +231,7 @@ func test_a_failure_does_not_bring_back_what_the_file_held() -> void:
 	var before: Dictionary[String, Variant] = _hers()
 	QuestState.report_failure(&"hits")
 	await ticks(3)
+	before["harpoons"] = 5
 	assert_eq(_hers(), before)
 
 

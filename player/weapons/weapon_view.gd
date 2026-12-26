@@ -39,39 +39,39 @@ const HELD_BACK: Array[Array] = [
 ]
 
 ## The moments of the sound "gun_reload", in seconds: see tools/sounds/README.md.
-const HARPOON_SLIDES: Vector2 = Vector2(0.24, 0.77)
-const PUMP_STROKES: Array[Vector2] = [Vector2(1.06, 1.46), Vector2(1.62, 2.02)]
-const VALVE_CLOSES_S: float = 2.31
+const HARPOON_SLIDES: Vector2 = Vector2(0.17, 0.52)
+const PUMP_STROKES: Array[Vector2] = [Vector2(0.71, 0.98), Vector2(1.09, 1.36)]
+const VALVE_CLOSES_S: float = 1.55
 ## How far the handle of the pump goes, and how long it takes to go back.
 const PUMP_WAY_M: float = 0.092
-const PUMP_BACK_S: float = 0.14
+const PUMP_BACK_S: float = 0.09
 ## Where the gun is while she loads: first upright, with its mouth as near as her arm needs it, then on its
 ## side, so that she sees the pump and the manometer.
 const LOADING: Array[Array] = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.20, Vector3(-0.173, -0.535, 0.234), Vector3(62.0, 10.0, 0.0)],
-	[0.79, Vector3(-0.173, -0.550, 0.234), Vector3(62.0, 10.0, 0.0)],
-	[1.03, Vector3(-0.08, -0.035, 0.03), Vector3(11.0, 11.0, 17.0)],
-	[2.34, Vector3(-0.08, -0.035, 0.03), Vector3(11.0, 11.0, 17.0)],
-	[2.80, Vector3.ZERO, Vector3.ZERO],
+	[0.14, Vector3(-0.173, -0.535, 0.234), Vector3(62.0, 10.0, 0.0)],
+	[0.53, Vector3(-0.173, -0.550, 0.234), Vector3(62.0, 10.0, 0.0)],
+	[0.69, Vector3(-0.08, -0.035, 0.03), Vector3(11.0, 11.0, 17.0)],
+	[1.57, Vector3(-0.08, -0.035, 0.03), Vector3(11.0, 11.0, 17.0)],
+	[1.87, Vector3.ZERO, Vector3.ZERO],
 ]
 ## The tip of the new harpoon in the space of the gun. It comes from the quiver on her belt.
 const NEW_HARPOON: Array[Array] = [
-	[0.05, Vector3(-0.46, -0.32, -0.01), Vector3(50.0, 10.0, 0.0)],
-	[0.12, Vector3(-0.22, 0.17, -0.65), Vector3(20.0, 12.0, 0.0)],
-	[0.16, Vector3(-0.06, 0.075, -1.07), Vector3(8.0, 5.0, 0.0)],
-	[0.20, Vector3(0.0, 0.05, -1.245), Vector3.ZERO],
-	[0.24, Vector3(0.0, 0.05, -1.245), Vector3.ZERO],
-	[0.77, Vector3(0.0, 0.05, -0.78), Vector3.ZERO],
+	[0.03, Vector3(-0.46, -0.32, -0.01), Vector3(50.0, 10.0, 0.0)],
+	[0.08, Vector3(-0.22, 0.17, -0.65), Vector3(20.0, 12.0, 0.0)],
+	[0.11, Vector3(-0.06, 0.075, -1.07), Vector3(8.0, 5.0, 0.0)],
+	[0.14, Vector3(0.0, 0.05, -1.245), Vector3.ZERO],
+	[0.17, Vector3(0.0, 0.05, -1.245), Vector3.ZERO],
+	[0.52, Vector3(0.0, 0.05, -0.78), Vector3.ZERO],
 ]
 ## Where her left hand is while it holds nothing that is seen, in the space of the gun.
 const BELT: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-0.42, -0.80, -0.15))
 ## What the left hand holds from which moment on. In between it is on its way.
 const LEFT_HAND: Array[Array] = [
-	[0.05, 0.72, &"harpoon"],
-	[1.00, 2.10, &"pump"],
-	[2.22, 2.40, &"valve"],
-	[2.72, INF, &"pump"],
+	[0.03, 0.48, &"harpoon"],
+	[0.67, 1.41, &"pump"],
+	[1.49, 1.61, &"valve"],
+	[1.82, INF, &"pump"],
 ]
 
 ## The needle of the manometer, in degrees from straight up: without air and with all of it.
@@ -156,6 +156,7 @@ var _steams_left_s: float = 0.0
 @onready var _gun: Node3D = $Gun
 @onready var _harpoon: Node3D = $Gun/Harpoon
 @onready var _new_harpoon: Node3D = $Gun/NewHarpoon
+@onready var _spares: Array[Node] = $Gun/Spares.get_children()
 @onready var _pump: Node3D = $Gun/Pump
 @onready var _tap: Node3D = $Gun/Valve
 @onready var _trigger_part: Node3D = $Gun/Trigger
@@ -219,6 +220,12 @@ func set_loaded(is_loaded: bool) -> void:
 	_is_loaded = is_loaded
 	_harpoon.visible = is_loaded
 	_pressure = 1.0 if is_loaded else PRESSURE_LEFT
+
+
+## The harpoons beside the one in the barrel. As many are seen on the gun as there are clips.
+func set_spares(count: int) -> void:
+	for index: int in _spares.size():
+		_spares[index].visible = index < count
 
 
 func set_dripping(drips: bool) -> void:
@@ -399,7 +406,7 @@ func _pressure_at(time: float) -> float:
 	var pressure: float = PRESSURE_LEFT
 	for index: int in PUMP_STROKES.size():
 		var stroke: Vector2 = PUMP_STROKES[index]
-		pressure = lerpf(pressure, PRESSURE_OF_STROKES[index], smoothstep(stroke.x + 0.1, stroke.y, time))
+		pressure = lerpf(pressure, PRESSURE_OF_STROKES[index], smoothstep(lerpf(stroke.x, stroke.y, 0.25), stroke.y, time))
 	return pressure
 
 
@@ -446,7 +453,7 @@ func _space_of(grip: StringName) -> Transform3D:
 	match grip:
 		&"harpoon":
 			# At the end the hand slips ahead, or it would meet the mouth of the gun.
-			var slip: float = smoothstep(0.5, HARPOON_SLIDES.y, _reload_s) * 0.03
+			var slip: float = smoothstep(lerpf(HARPOON_SLIDES.x, HARPOON_SLIDES.y, 0.5), HARPOON_SLIDES.y, _reload_s) * 0.03
 			return ViewPath.transform_at(NEW_HARPOON, _reload_s) * Transform3D(Basis.IDENTITY, Vector3.FORWARD * slip)
 		&"pump":
 			return _pump_space()

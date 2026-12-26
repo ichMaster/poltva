@@ -137,33 +137,33 @@ def gun_shot(rng, _variant):
 
 def gun_reload(rng, _variant):
     """A new harpoon goes into the barrel, two strokes of the pump, the valve closes."""
-    length = 2.7
+    length = 1.8
     out = Track(length)
     shaft = thin(rod(SHAFT, 0.16, 4.0, 0.0), 1300.0)
-    cloth = rustle(rng, length, shape(length, (0.0, 0.6), (0.2, 0.7), (0.5, 0.1), (0.95, 0.6), (1.5, 0.25), (2.2, 0.5), (length, 0.0)), 450.0, 3000.0)
+    cloth = rustle(rng, length, shape(length, (0.0, 0.6), (0.14, 0.7), (0.34, 0.1), (0.63, 0.6), (1.03, 0.25), (1.48, 0.5), (length, 0.0)), 450.0, 3000.0)
     out.add(unit(cloth), 0.0, 0.07)
     # The tip looks for the mouth of the barrel.
-    for at, gain in ((0.12, 0.35), (0.19, 0.5), (0.215, 0.18)):
+    for at, gain in ((0.08, 0.35), (0.13, 0.5), (0.15, 0.18)):
         out.add(unit(ringing(rough(rng, 0.0004), varied(rng, shaft + STEEL_PART, 0.04, 0.6), 0.25)), at, gain)
-    part = 0.52
-    moves = shape(part, (0.0, 0.0), (0.06, 0.6), (0.42, 1.0), (part, 0.0)) * np.maximum(0.70 + 0.4 * wander(rng, part, 26.0), 0.05)
+    part = 0.345
+    moves = shape(part, (0.0, 0.0), (0.04, 0.6), (0.28, 1.0), (part, 0.0)) * np.maximum(0.70 + 0.4 * wander(rng, part, 26.0), 0.05)
     rubbing = contacts(rng, part, 6500.0 * moves, 0.00022)
     # The free end gets shorter, so its tones climb.
     scrape = unit(ringing(rubbing, varied(rng, shaft, 0.03) + GUN[16:], part)) + 0.8 * unit(moving_band(rng, part, shape(part, (0.0, 1500.0), (part, 3300.0)), 1.0) * moves)
-    out.add(unit(scrape), 0.24, 0.20)
-    out.add(unit(_click(rng, 0.35, 0.0, 0.0013, GUN + shaft[3:])), 0.77, 0.9)
-    for at in (1.06, 1.62):
-        part = spread(rng, 0.40, 0.05)
-        pressed = shape(part, (0.0, 0.0), (0.05, 0.6), (0.8 * part, 1.0), (part, 0.0))
+    out.add(unit(scrape), 0.17, 0.20)
+    out.add(unit(_click(rng, 0.35, 0.0, 0.0013, GUN + shaft[3:])), 0.52, 0.9)
+    for at in (0.71, 1.09):
+        part = spread(rng, 0.27, 0.05)
+        pressed = shape(part, (0.0, 0.0), (0.04, 0.6), (0.8 * part, 1.0), (part, 0.0))
         rubbing = contacts(rng, part, 4200.0 * pressed * np.maximum(0.8 + 0.3 * wander(rng, part, 30.0), 0.1), 0.0007)
         piston = unit(ringing(rubbing, GUN, part)) + 0.8 * unit(filtered(hiss(rng, part), joined(high(220.0), band(620.0, 0.7), low(1800.0))) * pressed)
-        air = moving_band(rng, part, shape(part, (0.0, 1500.0), (0.7 * part, 2900.0), (part, 4600.0)), 0.8) * shape(part, (0.0, 0.0), (0.1, 0.35), (0.85 * part, 1.0), (part, 0.0))
+        air = moving_band(rng, part, shape(part, (0.0, 1500.0), (0.7 * part, 2900.0), (part, 4600.0)), 0.8) * shape(part, (0.0, 0.0), (0.07, 0.35), (0.85 * part, 1.0), (part, 0.0))
         out.add(unit(_click(rng, 0.2, 0.0, 0.0011, GUN[6:] + STEEL_PART[:10])), at - 0.012, 0.16)
         out.add(unit(piston), at, 0.28)
         out.add(unit(air), at, 0.11)
         out.add(unit(_click(rng, 0.3, 0.0, 0.0026, GUN)), at + part - 0.01, 0.65)
-    out.add(unit(_click(rng, 0.2, 0.0, 0.0005, STEEL_PART + GUN[10:])), 2.24, 0.45)
-    out.add(unit(_click(rng, 0.3, 0.0, 0.0008, STEEL_PART + GUN[5:])), 2.31, 0.85)
+    out.add(unit(_click(rng, 0.2, 0.0, 0.0005, STEEL_PART + GUN[10:])), 1.50, 0.45)
+    out.add(unit(_click(rng, 0.3, 0.0, 0.0008, STEEL_PART + GUN[5:])), 1.55, 0.85)
     return out.data
 
 
@@ -245,6 +245,41 @@ def harpoon_wall(rng, _variant):
     ring = unit(ringing(rough(rng, 0.00022), shaft, length))
     hit = _brick(rng, length, 0.0005) + 0.62 * ring + 0.13 * unit(_chips(rng, length, 0.05))
     return np.tanh(1.5 * unit(hit))
+
+
+def harpoon_iron(rng, _variant):
+    """The steel tip hits a sheet of iron: the sheet rings for longer than the shaft, and its pitch is
+    lower."""
+    length = 1.1
+    sheet = modes(rng, 205.0, 5200.0, 46, 620.0, 0.15, 0.4, 1.1)
+    shaft = varied(rng, thin(rod(spread(rng, SHAFT, 0.06), 0.60, 1.0, 0.05), 1100.0), 0.012, 0.6)
+    # The tip jumps back once before it holds.
+    force = Track(length).add(rough(rng, 0.00035)).add(rough(rng, 0.0003), rng.uniform(0.012, 0.022), 0.3)
+    ring = 1.6 * unit(ringing(force.data, sheet, length)) + 0.45 * unit(ringing(rough(rng, 0.00022), shaft, length))
+    return np.tanh(1.5 * unit(ring + 0.25 * _brick(rng, length, 0.0006)))
+
+
+def harpoon_water(rng, _variant):
+    """A thin rod goes into the water at great speed: a hard slap, a hole that closes, bubbles."""
+    length = 0.8
+    slap = filtered(hiss(rng, length), joined(high(420.0), low(5200.0), low(6000.0))) * fall(length, 0.0008, 0.045)
+    closes = unit(ringing(np.concatenate((np.zeros(samples(0.045)), knock(0.006))), modes(rng, 150.0, 900.0, 14, 6.0, 0.4), length))
+    air = bubbles(rng, length, shape(length, (0.0, 0.0), (0.04, 900.0), (0.2, 260.0), (0.55, 25.0), (length, 0.0)), 0.8, 5.5, 0.6, rise=0.25)
+    drops = Track(length)
+    for _ in range(4):
+        drops.add(bubble(rng.uniform(1.2, 2.6), 0.4), rng.uniform(0.22, 0.60), rng.uniform(0.3, 1.0))
+    return 0.75 * unit(slap) + 0.45 * closes + 0.60 * unit(air) + 0.15 * unit(drops.data)
+
+
+def harpoon_out(rng, _variant):
+    """She pulls the harpoon out of the bricks: the tip grinds, comes free, and the shaft rings in her
+    hand."""
+    length = 0.55
+    pulled = shape(length, (0.0, 0.0), (0.03, 0.7), (0.20, 1.0), (0.24, 0.0), (length, 0.0)) * np.maximum(0.7 + 0.5 * wander(rng, length, 24.0), 0.05)
+    shaft = thin(rod(SHAFT, 0.14, 3.0, 0.0), 1000.0)
+    scrape = unit(ringing(contacts(rng, length, 5200.0 * pulled, 0.0004), varied(rng, WALL + shaft, 0.03), length))
+    free = Track(length).add(unit(ringing(rough(rng, 0.0004), varied(rng, shaft, 0.03, 0.6), 0.3)), 0.235)
+    return 0.7 * scrape + 0.55 * free.data + 0.18 * unit(_chips(rng, length, 0.20, 0.5))
 
 
 def harpoon_body(rng, _variant):

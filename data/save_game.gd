@@ -38,7 +38,8 @@ var lines_heard: Array[StringName] = []
 var facts_known: Array[StringName] = []
 ## &"truth", &"silence", or empty.
 var choice: StringName = &""
-## The harpoons and tubes of matches that lie on the level no more, by name_of().
+## What is not on the level any more as it was at the beginning, by name_of(): harpoons and tubes of
+## matches that she has taken, lamps that she has shot out, and hanging loads that have come down.
 var things_taken: Array[StringName] = []
 ## The door from the upper walkway to the hall.
 var door_is_open: bool = false

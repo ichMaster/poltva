@@ -250,9 +250,10 @@ func _can_see(player: Target) -> bool:
 func _sight_of(player: Target) -> float:
 	if player.lamp_is_on:
 		return BALANCE.guard_sees_lamp_m
+	var sight_m: float = BALANCE.guard_sees_crouching_m if player.is_crouching else BALANCE.guard_sees_walking_m
 	if player.velocity.length() < BALANCE.guard_still_m_s:
-		return BALANCE.guard_sees_still_m
-	return BALANCE.guard_sees_crouching_m if player.is_crouching else BALANCE.guard_sees_walking_m
+		sight_m = BALANCE.guard_sees_still_m
+	return minf(sight_m, BALANCE.guard_sees_in_dark_m) if player.is_in_dark else sight_m
 
 
 ## Whether nothing solid is between his eyes and her, or her if she were this far from there.

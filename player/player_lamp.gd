@@ -45,6 +45,10 @@ const NEAREST_LAMP_M: float = 2.0
 ## A place with less light than this from lamps is dark. In the measure of get_light_at().
 @export var dark_below: float = 0.1
 @export var dark_check_interval_s: float = 0.5
+## Where a lamp has been shot out, this much of its light has to be missing for the place to count as
+## dark. In the same measure, and looked at this often.
+@export var missing_light: float = 0.04
+@export var missing_check_interval_s: float = 0.1
 ## After so much cranking she needs no hint for it.
 @export var crank_known_after_s: float = 1.0
 
@@ -69,6 +73,7 @@ var _hint_action: StringName = &""
 var _hint_left_s: float = 0.0
 var _dark_s: float = 0.0
 var _until_dark_check_s: float = 0.0
+var _until_missing_check_s: float = 0.0
 var _zone_lamps: Array[OmniLight3D] = []
 
 @onready var _player: Player = owner as Player
@@ -105,6 +110,7 @@ func _physics_process(delta: float) -> void:
 		_charge_s = maxf(_charge_s - delta, 0.0)
 	_shine(delta)
 	_player.get_target_body().lamp_is_on = is_lit()
+	_look_for_missing_light(delta)
 	_update_hints(delta)
 
 
@@ -305,19 +311,46 @@ func get_light_at(place: Vector3) -> float:
 	var sum: float = 0.0
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	for lamp: OmniLight3D in _find_lamps():
-		var distance: float = maxf(place.distance_to(lamp.global_position), NEAREST_LAMP_M)
-		if distance >= lamp.omni_range or not lamp.is_visible_in_tree():
-			continue
-		var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-			place, lamp.global_position, BodyProbe.GROUND_LAYERS
-		)
-		if not space.intersect_ray(ray).is_empty():
-			continue
-		# How the engine weakens a light with the distance.
-		var rest: float = 1.0 - pow(distance / lamp.omni_range, 4.0)
-		var strength: float = lamp.light_color.srgb_to_linear().get_luminance() * lamp.light_energy
-		sum += strength * rest * rest * pow(distance, -lamp.omni_attenuation)
+		if lamp.is_visible_in_tree():
+			sum += _light_from(lamp, lamp.light_color, place, space)
 	return sum
+
+
+## Whether the lamps that she has shot out would give a place more light than it still has from all
+## the others. A drought makes the whole station dim, but not dark in this sense.
+func is_light_missing_at(place: Vector3) -> bool:
+	var missing: float = 0.0
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	for lamp: OmniLight3D in _find_lamps():
+		var of_zone: ZoneLamp = lamp as ZoneLamp
+		if of_zone != null and of_zone.is_broken():
+			missing += _light_from(lamp, of_zone.get_full_color(), place, space)
+	return missing > missing_light and get_light_at(place) < missing
+
+
+func _look_for_missing_light(delta: float) -> void:
+	_until_missing_check_s -= delta
+	if _until_missing_check_s <= 0.0:
+		_until_missing_check_s = missing_check_interval_s
+		var target: Target = _player.get_target_body()
+		target.is_in_dark = is_light_missing_at(target.get_middle())
+
+
+## What a lamp of this colour gives at a place, or 0 behind a wall.
+func _light_from(
+	lamp: OmniLight3D, color: Color, place: Vector3, space: PhysicsDirectSpaceState3D
+) -> float:
+	var distance: float = maxf(place.distance_to(lamp.global_position), NEAREST_LAMP_M)
+	if distance >= lamp.omni_range:
+		return 0.0
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		place, lamp.global_position, BodyProbe.GROUND_LAYERS
+	)
+	if not space.intersect_ray(ray).is_empty():
+		return 0.0
+	# How the engine weakens a light with the distance.
+	var rest: float = 1.0 - pow(distance / lamp.omni_range, 4.0)
+	return color.srgb_to_linear().get_luminance() * lamp.light_energy * rest * rest * pow(distance, -lamp.omni_attenuation)
 
 
 func _find_lamps() -> Array[OmniLight3D]:

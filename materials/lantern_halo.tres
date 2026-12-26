@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://player/weapons/textures/puff.tres" id="1"]
+
+[resource]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.26, 0.34)
+albedo_texture = ExtResource("1")
+disable_receive_shadows = true
+disable_fog = true
+billboard_mode = 1

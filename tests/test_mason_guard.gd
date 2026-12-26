@@ -129,10 +129,13 @@ func _time_until(condition: Callable, limit_s: float) -> float:
 
 ## Whether he notices her at this place while she does something: walks or crouches to the
 ## side with the real keys, or keeps still.
-func _is_seen(place: Vector3, keys: Array[Key], lamp: bool = false) -> bool:
+func _is_seen(place: Vector3, keys: Array[Key], lamp: bool = false, in_dark: bool = false) -> bool:
 	await _add_guard([Vector3.ZERO])
 	# Out of his sight until she does what she shall do.
 	await _start_her(place + Vector3.UP * 50.0)
+	# She does not look for a broken lamp again, there is none here.
+	(player.get_node("Camera/Lamp") as PlayerLamp).missing_check_interval_s = 1000.0
+	await ticks(8)
 	player.set_physics_process(false)
 	var body: Target = player.get_target_body()
 	_switch_lamp(lamp)
@@ -145,6 +148,7 @@ func _is_seen(place: Vector3, keys: Array[Key], lamp: bool = false) -> bool:
 	if KEY_D in keys:
 		press(KEY_D)
 	await ticks(8)
+	body.is_in_dark = in_dark
 	body.is_active = true
 	await ticks(GLANCE_TICKS)
 	var seen: bool = guard.get_state() != Enemy.State.IDLE
@@ -175,6 +179,22 @@ func test_sees_her_as_far_as_her_behaviour_allows() -> void:
 		assert_eq(await _is_seen(Vector3.FORWARD * (BALANCE.guard_sees_still_m + off), stands), near, "still, " + side)
 		assert_eq(await _is_seen(Vector3.FORWARD * (BALANCE.guard_sees_still_m + off), crouches), near, "still and crouched, " + side)
 		assert_eq(await _is_seen(Vector3.FORWARD * (BALANCE.guard_sees_lamp_m + off), stands, true), near, "with her lamp, " + side)
+
+
+## Where a lamp has been shot out, whatever she does. Only her own lamp gives her away there as before.
+func test_sees_her_in_the_dark_only_from_near() -> void:
+	_add_floor()
+	await _bake()
+	var walks: Array[Key] = [KEY_D]
+	var stands: Array[Key] = []
+	assert_lt(BALANCE.guard_sees_in_dark_m, BALANCE.guard_sees_crouching_m)
+	for near: bool in [true, false]:
+		var place: Vector3 = Vector3.FORWARD * (BALANCE.guard_sees_in_dark_m + (-0.5 if near else 0.5))
+		var side: String = "0.5 m inside" if near else "0.5 m outside"
+		assert_eq(await _is_seen(place, stands, false, true), near, "still, " + side)
+		assert_eq(await _is_seen(place, walks, false, true), near, "walking, " + side)
+		place = Vector3.FORWARD * (BALANCE.guard_sees_lamp_m + (-0.5 if near else 0.5))
+		assert_eq(await _is_seen(place, stands, true, true), near, "with her lamp, " + side)
 
 
 func test_sees_only_what_is_before_him() -> void:

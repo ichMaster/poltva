@@ -1,15 +1,29 @@
 class_name HarpoonPickup
 extends Node3D
-## A harpoon that lies or leans somewhere on the level. The player takes it with E, and then it
-## is gone for good, also after a failure and in a loaded game. What she does with it is up to
-## her: "gives" of the Interactable tells her what she got.
+## A harpoon that lies or leans somewhere on the level, or two or three side by side. The player takes
+## them all at once with E, and then they are gone for good, also after a failure and in a loaded
+## game. What she does with them is up to her: "gives" and "amount" of the Interactable tell her what
+## she got.
 ##
-## The harpoon lies along z with its point at -z, and the origin is in the middle of it.
+## The harpoon lies along z with its point at -z, and the origin is in the middle of it. The others
+## lie beside it along x.
+
+## What the player reads, by the number of harpoons.
+const PROMPTS: Dictionary[int, String] = {
+	1: "Узяти гарпун", 2: "Узяти 2 гарпуни", 3: "Узяти 3 гарпуни",
+}
+
+@export_range(1, 3) var amount: int = 1
 
 @onready var _interactable: Interactable = $Interactable
+@onready var _harpoons: Array[Node] = $Harpoons.get_children()
 
 
 func _ready() -> void:
+	_interactable.amount = amount
+	_interactable.prompt = PROMPTS[amount]
+	for index: int in _harpoons.size():
+		_harpoons[index].visible = index < amount
 	_interactable.used.connect(_on_used)
 	QuestState.saving.connect(_on_saving)
 	QuestState.loaded.connect(_on_loaded)

@@ -19,8 +19,9 @@ enum Blow { NONE, STRIKE, HELD_BACK }
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const SHOT_NOISE: StringName = &"player_shot"
-## So many harpoons are seen at most, flying or in the walls. The next shot takes the oldest.
-const MOST_HARPOONS_SEEN: int = 6
+## So many harpoons are in the level at most, flying or in the walls. The next shot takes the oldest.
+## She can never own as many, so none disappears that she could still fetch: test_pickups counts them.
+const MOST_HARPOONS_OUT: int = 32
 
 ## Not preloaded: see "Loading" in Architecture.md.
 @export var harpoon_scene: PackedScene
@@ -58,9 +59,10 @@ var _zone: int = 0
 var _until_zone_check_s: float = 0.0
 var _count_left_s: float = 0.0
 var _until_drip_s: float = 0.0
-var _harpoons_seen: Array[Harpoon] = []
-## The oldest one, once there are as many as there can be.
-var _next_harpoon: int = 0
+## All that have been shot, the oldest first. Those that are not in the level any more are used again.
+var _shot: Array[Harpoon] = []
+## How many she had at the last checkpoint.
+var _harpoons_at_checkpoint: int = 0
 
 @onready var _player: Player = owner as Player
 @onready var _view: WeaponView = $View
@@ -79,8 +81,11 @@ func _ready() -> void:
 	_player.used.connect(_on_used)
 	QuestState.saving.connect(_on_saving)
 	QuestState.loaded.connect(_on_loaded)
+	QuestState.checkpoint_reached.connect(_on_checkpoint_reached)
+	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	QuestState.level_ended.connect(_on_level_ended)
 	set_harpoons(BALANCE.harpoon_start_count)
+	_harpoons_at_checkpoint = _harpoons
 	set_damp(false)
 
 
@@ -186,8 +191,9 @@ func _tell_if_drawn() -> void:
 		_player.get_target_body().holds_weapon = _was_drawn
 
 
+## The game is also saved between two checkpoints, and what sticks in the walls is not in the file.
 func _on_saving(save: SaveGame) -> void:
-	save.harpoons = _harpoons
+	save.harpoons = maxi(_harpoons, _harpoons_at_checkpoint)
 	save.has_wrench = _has_wrench
 	save.gun_is_damp = _is_damp
 
@@ -197,6 +203,22 @@ func _on_loaded(save: SaveGame) -> void:
 	set_harpoons(save.harpoons)
 	set_damp(save.gun_is_damp)
 	_has_wrench = save.has_wrench
+	_harpoons_at_checkpoint = _harpoons
+
+
+func _on_checkpoint_reached(_stage: int) -> void:
+	_harpoons_at_checkpoint = _harpoons
+
+
+## She has at least as many as at the checkpoint. What she gets back must not stick in a wall as
+## well, so the last ones that she has shot are gone from there.
+func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
+	var given_back: int = maxi(_harpoons_at_checkpoint - _harpoons, 0)
+	for index: int in range(_shot.size() - 1, -1, -1):
+		if given_back > 0 and _shot[index].is_out():
+			_shot[index].vanish()
+			given_back -= 1
+	set_harpoons(maxi(_harpoons, _harpoons_at_checkpoint))
 
 
 ## Her hands are gone from the picture, and nobody is afraid of a weapon any more.
@@ -232,6 +254,7 @@ func _shoot() -> void:
 func _fire() -> void:
 	_loaded -= 1
 	_harpoons -= 1
+	_note_count()
 	_take_harpoon().launch(_player.get_eyes(), _view_direction(), _view.get_muzzle())
 	_show_count()
 	_view.set_loaded(is_loaded())
@@ -278,18 +301,25 @@ func _load() -> void:
 	_loaded = mini(_harpoons, BALANCE.harpoon_capacity)
 	_view.set_reloading(false)
 	_view.set_loaded(is_loaded())
+	_note_count()
 
 
+## One that is not in the level now, or a new one. It is the last one in the row from now on.
 func _take_harpoon() -> Harpoon:
-	if _harpoons_seen.size() < MOST_HARPOONS_SEEN:
-		var harpoon: Harpoon = harpoon_scene.instantiate()
+	var harpoon: Harpoon = null
+	for shot: Harpoon in _shot:
+		if not shot.is_out():
+			harpoon = shot
+			break
+	if harpoon == null and _shot.size() < MOST_HARPOONS_OUT:
+		harpoon = harpoon_scene.instantiate()
 		harpoon.sounded.connect(sounded.emit)
 		add_child(harpoon)
-		_harpoons_seen.append(harpoon)
-		return harpoon
-	var oldest: Harpoon = _harpoons_seen[_next_harpoon]
-	_next_harpoon = (_next_harpoon + 1) % MOST_HARPOONS_SEEN
-	return oldest
+	elif harpoon == null:
+		harpoon = _shot[0]
+	_shot.erase(harpoon)
+	_shot.append(harpoon)
+	return harpoon
 
 
 # The wrench
@@ -374,7 +404,8 @@ func _note_zone(delta: float) -> void:
 func _on_used(thing: Interactable) -> void:
 	match thing.gives:
 		&"harpoon":
-			_harpoons += 1
+			_harpoons += thing.amount
+			_note_count()
 			_play(_pickup_sound, &"pickup")
 			_show_count()
 		&"dry_gun":
@@ -408,6 +439,11 @@ func _land_on_work() -> void:
 
 
 # What she sees and hears
+
+
+## The clips of the gun hold the harpoons beside the one that is in the barrel or in her hand.
+func _note_count() -> void:
+	_view.set_spares(_harpoons - 1)
 
 
 func _show_count() -> void:

@@ -7,7 +7,23 @@
 [node name="HarpoonPickup" type="Node3D"]
 script = ExtResource("pickup")
 
-[node name="Harpoon" type="MeshInstance3D" parent="."]
+[node name="Harpoons" type="Node3D" parent="."]
+
+[node name="First" type="MeshInstance3D" parent="Harpoons"]
+cast_shadow = 0
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"Harpoon"
+
+[node name="Second" type="MeshInstance3D" parent="Harpoons"]
+transform = Transform3D(0.99255, 0, -0.12187, 0, 1, 0, 0.12187, 0, 0.99255, 0.085, 0, 0.02)
+cast_shadow = 0
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"Harpoon"
+
+[node name="Third" type="MeshInstance3D" parent="Harpoons"]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -0.075, 0, -0.015)
 cast_shadow = 0
 visibility_range_end = 25.0
 script = ExtResource("small_thing")
@@ -17,5 +33,4 @@ thing = &"Harpoon"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 script = ExtResource("interactable")
 size = Vector3(0.4, 0.3, 0.8)
-prompt = "Узяти гарпун"
 gives = &"harpoon"

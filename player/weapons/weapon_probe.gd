@@ -1,6 +1,6 @@
 class_name WeaponProbe
 extends RefCounted
-## Answers whom a harpoon or the wrench would strike. A wall always protects whoever is behind
+## Answers whom or what a harpoon or the wrench would strike. A wall always protects whoever is behind
 ## it, and nothing finds the player herself or a target that is not active.
 
 const WALL_LAYERS: int = BodyProbe.GROUND_LAYERS
@@ -31,6 +31,29 @@ static func find_on_way(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vec
 		passed.append(hit["rid"])
 		ray.exclude = passed
 	return null
+
+
+## The things that break and that a harpoon meets on the way, the nearest first: what
+## intersect_ray() returns for each. The last one is the first that does not let it through.
+static func find_shootables(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Array[Dictionary]:
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, Shootable.PHYSICS_LAYER)
+	ray.collide_with_areas = true
+	ray.collide_with_bodies = false
+	ray.hit_from_inside = true
+	var found: Array[Dictionary] = []
+	var passed: Array[RID] = []
+	while true:
+		var hit: Dictionary = space.intersect_ray(ray)
+		if hit.is_empty():
+			break
+		var thing: Shootable = hit["collider"] as Shootable
+		if thing != null and thing.enabled:
+			found.append(hit)
+			if not thing.lets_through:
+				break
+		passed.append(hit["rid"])
+		ray.exclude = passed
+	return found
 
 
 ## The nearest enemy that something as thick as "side_m" on every side meets on its way from

@@ -18,12 +18,29 @@ transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, -1
 
 [node name="PassagePipes" parent="." instance=ExtResource("harpoon")]
 transform = Transform3D(0.989, 0.0501, 0.13917, -0.14792, 0.33497, 0.93055, 0, -0.9409, 0.33869, 1.24175, -1.15884, -70.12161)
+amount = 2
 
 [node name="FarBank" parent="." instance=ExtResource("harpoon")]
-transform = Transform3D(0.98871, -0.05559, -0.13917, 0.14987, 0.36677, 0.91816, 0, -0.92865, 0.37096, -7.44175, 0.58745, -91.43129)
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -6.7, 0.32, -93.4)
+amount = 2
 
 [node name="Platform" parent="." instance=ExtResource("harpoon")]
 transform = Transform3D(1, 0, 0, 0, 0.34202, 0.93969, 0, -0.93969, 0.34202, 3.24, 3.29391, -93.62261)
 
 [node name="Walkway" parent="." instance=ExtResource("harpoon")]
 transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 1.84, 5.62, -50.75)
+
+[node name="PassageDoorway" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -0.7, -1.43, -34.2)
+amount = 2
+
+[node name="PassageBetween" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -0.8, -1.43, -51.6)
+
+[node name="PlatformStairs" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 5.9, 3.02, -83.4)
+amount = 3
+
+[node name="WalkwayEnd" parent="." instance=ExtResource("harpoon")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 1.85, 5.62, -35.5)
+amount = 2

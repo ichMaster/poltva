@@ -128,10 +128,10 @@ func test_q_takes_the_gun_out_and_puts_it_away() -> void:
 func test_the_first_click_only_takes_the_gun_out() -> void:
 	await begin_on_floor()
 	await take_gun_out()
-	assert_eq(weapons.get_harpoons(), 1)
+	assert_eq(weapons.get_harpoons(), BALANCE.harpoon_start_count)
 	assert_eq(_noises.size(), 0)
 	await push(LEFT)
-	assert_eq(weapons.get_harpoons(), 0)
+	assert_eq(weapons.get_harpoons(), BALANCE.harpoon_start_count - 1)
 	assert_false(weapons.is_loaded())
 	assert_eq(_noises.size(), 1, "a shot is heard by others")
 	assert_true(&"gun_shot" in _sounds)
@@ -223,12 +223,12 @@ func test_putting_the_gun_away_interrupts_the_reload() -> void:
 	weapons.set_harpoons(2)
 	await take_gun_out()
 	await push(LEFT)
-	await ticks(150)
+	await ticks(90)
 	await tap(KEY_Q)
 	await ticks(300)
 	assert_false(weapons.is_loaded(), "nothing happens while it is away")
 	await tap(KEY_Q)
-	await ticks(150)
+	await ticks(90)
 	assert_false(weapons.is_loaded(), "the reload begins anew")
 	await ticks(40)
 	assert_true(weapons.is_loaded())
@@ -293,7 +293,11 @@ func test_a_harpoon_ends_at_its_range() -> void:
 	await push(LEFT)
 	await ticks(90)
 	assert_eq(hits_on(near), 1)
-	assert_eq(seen_harpoons().size(), 0)
+	assert_eq(seen_harpoons().size(), 1, "it is not lost")
+	var harpoon: Harpoon = seen_harpoons()[0]
+	assert_true(harpoon.is_stuck())
+	assert_almost_eq(harpoon.global_position, Vector3(0.0, 0.0, eyes.z - BALANCE.harpoon_range_m), Vector3.ONE * 0.05, "it lies on the ground there")
+	assert_almost_eq(absf(harpoon.global_basis.z.y), 0.0, 0.01, "level")
 
 
 ## The wall is thinner than a hundredth of the way of a tick, and stands at many distances.
@@ -312,7 +316,7 @@ func test_a_harpoon_does_not_pass_through_a_wall() -> void:
 		await ticks(45)
 		assert_eq(_sounds.back(), &"harpoon_wall", "at %.2f m" % distance)
 	assert_eq(hits_on(target), 0)
-	assert_between(seen_harpoons().size(), 1, 6, "only some of them stay in the wall")
+	assert_eq(seen_harpoons().size(), 12, "all of them stay in the wall, where she can take them")
 
 
 func test_a_harpoon_moves_with_the_wall_it_is_in() -> void:
@@ -349,6 +353,8 @@ func test_water_stops_a_harpoon() -> void:
 	await push(LEFT)
 	await ticks(60)
 	assert_eq(hits_on(target), 1, "deep in the water")
+	assert_eq(seen_harpoons().size(), 1, "it sinks")
+	assert_true(await until(func() -> bool: return seen_harpoons().is_empty(), 60.0), "and there is no ground here")
 
 
 func test_nothing_strikes_the_player_or_a_target_that_is_not_active() -> void:
@@ -503,6 +509,7 @@ func test_dries_at_a_thing_that_dries_the_gun() -> void:
 
 func test_finds_a_harpoon_and_sees_the_number_for_a_moment() -> void:
 	await begin_on_floor()
+	weapons.set_harpoons(1)
 	var count: Label = weapons.get_node("Screen/Count")
 	assert_false(count.visible)
 	await take_gun_out()
@@ -522,12 +529,23 @@ func test_finds_a_harpoon_and_sees_the_number_for_a_moment() -> void:
 	assert_true(&"pickup" in _sounds)
 	assert_true(count.visible)
 	assert_eq(count.text, "1")
-	await ticks(130)
-	assert_false(count.visible)
+	await ticks(100)
 	assert_false(weapons.is_loaded())
-	await ticks(60)
+	await ticks(30)
 	assert_true(weapons.is_loaded(), "it goes into the empty gun")
 	assert_true(count.visible, "and the number is seen again")
+	await ticks(130)
+	assert_false(count.visible)
+
+
+## Three of them lie together, and one use takes them all.
+func test_finds_several_harpoons_at_once() -> void:
+	await begin_on_floor()
+	add_thing(&"harpoon").amount = 3
+	await ticks(2)
+	await tap(KEY_E)
+	assert_eq(weapons.get_harpoons(), BALANCE.harpoon_start_count + 3)
+	assert_eq((weapons.get_node("Screen/Count") as Label).text, "%d" % (BALANCE.harpoon_start_count + 3))
 
 
 # The wrench
@@ -693,7 +711,7 @@ func test_the_rule_holds_from_the_first_step_into_the_station() -> void:
 		await push(LEFT)
 		await ticks(2)
 		release(KEY_W)
-		assert_eq(weapons.get_harpoons(), 1 if goes_in else 0, "in zone %d" % zone)
+		assert_eq(weapons.get_harpoons(), BALANCE.harpoon_start_count - (0 if goes_in else 1), "in zone %d" % zone)
 		player.free()
 
 

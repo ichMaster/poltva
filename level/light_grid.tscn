@@ -1,8 +1,65 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/light_grid.gd" id="1"]
 [ext_resource type="PackedScene" path="res://level/station_lamp.tscn" id="2"]
+[ext_resource type="Material" path="res://materials/spark.tres" id="3"]
+[ext_resource type="Material" path="res://materials/glass_splinter.tres" id="4"]
+
+[sub_resource type="BoxMesh" id="spark"]
+material = ExtResource("3")
+size = Vector3(0.006, 0.05, 0.006)
+
+[sub_resource type="PrismMesh" id="splinter"]
+material = ExtResource("4")
+size = Vector3(0.028, 0.034, 0.003)
+
+[sub_resource type="Curve" id="goes_out"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
 
 [node name="LightGrid" type="Node3D" groups=["light_grid"]]
 script = ExtResource("1")
 lamp_scene = ExtResource("2")
+
+[node name="Break" type="Node3D" parent="."]
+
+[node name="Sparks" type="CPUParticles3D" parent="Break"]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.75
+randomness = 0.6
+mesh = SubResource("spark")
+particle_flag_align_y = true
+direction = Vector3(0, -1, 0)
+spread = 110.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 4.2
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("goes_out")
+
+[node name="Splinters" type="CPUParticles3D" parent="Break"]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("splinter")
+particle_flag_rotate_y = true
+direction = Vector3(0, -1, 0)
+spread = 120.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 2.2
+angle_max = 360.0
+angular_velocity_max = 720.0
+scale_amount_min = 0.4
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Break"]
+unit_size = 6.0
+max_distance = 40.0
+bus = &"World"

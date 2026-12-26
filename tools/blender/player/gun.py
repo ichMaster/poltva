@@ -195,3 +195,19 @@ def build_harpoon():
     washer = [(0.0134, 0.651), (0.0142, 0.653), (0.0142, 0.657), (0.0126, 0.660), (0.0050, 0.6585), (0.0002, 0.6585)]
     harpoon.turned(place((0, 0, 0)), washer, 12, LEATHER)
     return harpoon
+
+
+def build_spare():
+    """A harpoon that she carries on the side of the gun, with few faces: it is thin, half of it lies
+    behind the bottle, and there are up to three."""
+    spare = Thing("SpareHarpoon")
+    bright = (0.34, 0.335, 0.32)
+    head = [(0.0002, 0.0), (0.0070, 0.032), (0.0100, 0.060), (0.0074, 0.084)]
+    spare.turned(place((0, 0, 0)), head, 4, STEEL, bright, 0.72, wear=[1.0, 1.0, 0.7, 0.3], turn=math.pi / 4, flat=True)
+    spare.turned(place((0, 0, 0)), [(0.0074, 0.080), (0.0074, 0.645)], 5, STEEL, (0.21, 0.20, 0.19), wear=[0.5, 0.5])
+    for side in (-1, 1):
+        flat = [(side * 0.0060, 0.066), (side * 0.0285, 0.1300), (side * 0.0050, 0.092)]
+        if side > 0:
+            flat.reverse()
+        spare.cut(Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))), flat, 0.0050, STEEL, bright, 0.0, 0.8)
+    return spare

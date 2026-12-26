@@ -2,7 +2,8 @@ class_name LightGrid
 extends Node3D
 ## Hangs a lamp at every lamp position of the hall and at the lights of the other zones, and
 ## drives them all from the water: a water wheel makes their current. Lights that do not hang on
-## it, such as an oil lantern, burn the same all the time. Also decides which lights cast shadows.
+## it, such as an oil lantern, burn the same all the time. A lamp that a harpoon has broken stays dark.
+## Also decides which lights cast shadows.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 ## Lights of other modules that cast a shadow while they are visible.
@@ -96,6 +97,10 @@ class LampRecord:
 		else:
 			of_zone.set_brightness(value)
 
+	## Whether a harpoon has shot it out.
+	func is_broken() -> bool:
+		return of_zone != null and of_zone.is_broken()
+
 	func casts_shadow() -> bool:
 		return light.shadow_enabled
 
@@ -127,6 +132,10 @@ var _camera_position: Vector3 = Vector3.INF
 var _places_taken: int = 0
 ## Whether a shadow has still to fade in or out.
 var _is_fading: bool = false
+
+## The sparks, the splinters and the sound of the lamp that has been shot out last.
+@onready var _break: Node3D = $Break
+@onready var _break_sound: AudioStreamPlayer3D = $Break/Sound
 
 
 func _ready() -> void:
@@ -244,7 +253,23 @@ func _hang_lamps_of_zones() -> void:
 			add_child(record.lamp)
 			record.lamp.hang_around(light)
 			record.glass_y = record.lamp.global_position.y - StationLamp.LIGHT_DROP_M
+			light.glass_changed.connect(_on_glass_changed.bind(record))
 		_records.append(record)
+
+
+## The light goes out at once, not as slowly as a filament cools: there is none any more.
+func _on_glass_changed(is_broken: bool, is_new: bool, record: LampRecord) -> void:
+	var was_lit: bool = record.shown > StationLamp.DARK
+	record.lamp.show_glass(not is_broken)
+	if is_broken:
+		record.set_brightness(0.0)
+	if is_new:
+		_break.global_position = record.of_zone.get_flame()
+		($Break/Splinters as CPUParticles3D).restart()
+		if was_lit:
+			($Break/Sparks as CPUParticles3D).restart()
+		Sounds.play_at(_break_sound, &"lamp_break")
+	_until_choice_s = 0.0
 
 
 ## Spreads the surviving lamps over the hall: from the lamps that stay above the water,
@@ -330,7 +355,9 @@ func _update_brightness(delta: float, first: int = 0, step: int = 1) -> void:
 	for index: int in range(first, _records.size(), step):
 		var record: LampRecord = _records[index]
 		var target: float = 0.0
-		if record.lamp == null:
+		if record.is_broken():
+			target = 0.0
+		elif record.lamp == null:
 			target = 0.0 if record.under_water else _steady_brightness(record, index)
 		elif not record.under_water:
 			var full: float = _current * record.strength * pulse * _dip(index)
@@ -367,7 +394,7 @@ func _health(record: LampRecord, index: int) -> float:
 
 
 func _is_out(record: LampRecord) -> bool:
-	if record.under_water:
+	if record.under_water or record.is_broken():
 		return true
 	return record.lamp != null and not record.survives and _failure_progress(record) >= 1.0
 

@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://level/level_navigation.tscn" id="nav"]
 [ext_resource type="PackedScene" path="res://level/checkpoints.tscn" id="checkpoints"]
 [ext_resource type="PackedScene" path="res://level/pickups.tscn" id="pickups"]
+[ext_resource type="PackedScene" path="res://level/hanging_loads.tscn" id="loads"]
 [ext_resource type="PackedScene" path="res://level/matches_in_level.tscn" id="matches"]
 [ext_resource type="PackedScene" path="res://level/stoves.tscn" id="stoves"]
 [ext_resource type="PackedScene" path="res://level/bell.tscn" id="bell"]
@@ -58,6 +59,8 @@ script = ExtResource("wet")
 [node name="Checkpoints" parent="." instance=ExtResource("checkpoints")]
 
 [node name="Pickups" parent="." instance=ExtResource("pickups")]
+
+[node name="HangingLoads" parent="." instance=ExtResource("loads")]
 
 [node name="Matches" parent="." instance=ExtResource("matches")]
 

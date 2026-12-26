@@ -40,7 +40,7 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 
 - **Steps:** `step_stone` 5, `step_wood` 5, `step_metal` 5, `step_soft` 5, `step_water` 5, `swim` 3, `land` 3
 - **Lamp:** `lamp_click` 2, `crank` loop
-- **Gun:** `gun_draw`, `gun_holster`, `gun_shot` 2, `gun_reload`, `gun_empty` 2, `gun_misfire` 2, `gun_drip` 4, `gun_dry`, `harpoon_wall` 3, `harpoon_body` 2, `pickup` 2
+- **Gun:** `gun_draw`, `gun_holster`, `gun_shot` 2, `gun_reload`, `gun_empty` 2, `gun_misfire` 2, `gun_drip` 4, `gun_dry`, `harpoon_wall` 3, `harpoon_iron` 2, `harpoon_water` 2, `harpoon_body` 2, `harpoon_out`, `pickup` 2
 - **Wrench:** `wrench_swing` 3, `wrench_wall` 3, `wrench_body` 2
 - **Her body:** `hurt` 3, `breath_strained` loop, `breath_gasp` 2
 - **Level:** `bell`, `stove` loop, `outlet_draw` loop (the canal in the bars of its outlet; `level/outlet_sound.tscn` plays it at half its speed)
@@ -48,6 +48,7 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 - **Lowest tier:** `winch` loop, `tier_lifts`, `tier_land`, `lid_shut` 2, `lid_open` 2
 - **Ferry:** `ferry_start`, `ferry_run` loop, `ferry_land`
 - **Ways and lamps:** `crawl` 2, `gangway_creak` 3, `lamp_crackle` 3, `lamp_out` 2
+- **What a harpoon breaks:** `lamp_break` 2, `rope_creak` 2, `load_falls`, `load_splash`
 - **In her hands:** `map_unfold`, `map_fold`, `matches_take`, `matches_pay`
 - **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `gates_shut`, `gangway_break`, `tier_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
 - **Menu:** `menu_move`, `menu_choose`
@@ -57,7 +58,9 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 Moments inside a sound that a movement can follow, in seconds:
 
 - `bell`: the clapper hits at 0, 1.50, 3.04 and 4.62. It is loud for 6 seconds and gone after 11.6, but the level fades it out when the ring ends for the game, after `bell_mask_s`.
-- `gun_reload`: the harpoon slides in from 0.24 to 0.77, the pump goes from 1.06 to 1.46 and from 1.62 to 2.02, the valve closes at 2.31.
+- `gun_reload`: the harpoon slides in from 0.17 to 0.52, the pump goes from 0.71 to 0.98 and from 1.09 to 1.36, the valve closes at 1.55.
+- `harpoon_out`: the tip grinds from 0 and comes free at 0.24.
+- `lamp_break`: the glass bursts at 0, sparks until 0.24, splinters meet the ground from 0.26. `load_falls` and `load_splash` begin with the blow.
 - `wrench_swing`: fastest at about 0.21. `guard_strike`: at about 0.23. `feeler_strike`: the whisker hits the water at about 0.13.
 - `dam_crack`: the crack at 0, smaller ones until 1.0. Stones fall into the water at 1.12, 1.55, 2.02 and 2.38.
 - `gates_jam`: the wheel gives a little from 0.07 and stops dead at 0.49.

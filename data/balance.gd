@@ -88,6 +88,11 @@ extends Resource
 @export var crouch_noise_radius_m: float
 ## A shot of the harpoon gun.
 @export var shot_noise_radius_m: float
+## Where a harpoon strikes stone, wood or water, and where it strikes iron.
+@export var harpoon_strike_noise_radius_m: float
+@export var harpoon_iron_noise_radius_m: float
+## A hanging load that comes down.
+@export var load_noise_radius_m: float
 ## The way between two footsteps, and between two sounds of water.
 @export var step_length_m: float
 @export var run_step_length_m: float
@@ -130,6 +135,8 @@ extends Resource
 @export var player_max_hits: int
 @export var guard_hits_to_retreat: int
 @export var feeler_hits_to_die: int
+## How many hits a falling load is for an enemy under it. For the player it is one.
+@export var load_hits: int
 @export var air_s: float
 ## For this long after a hit another one does not count.
 @export var hit_pause_s: float
@@ -167,6 +174,8 @@ extends Resource
 @export var guard_sees_walking_m: float
 @export var guard_sees_crouching_m: float
 @export var guard_sees_still_m: float
+## The most that he sees of her in the darkness of a lamp that she has shot out.
+@export var guard_sees_in_dark_m: float
 ## Whoever is slower than this keeps still.
 @export var guard_still_m_s: float
 ## While he searches and attacks he turns his head this far to both sides, once to and fro in

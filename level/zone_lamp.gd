@@ -8,6 +8,10 @@ extends OmniLight3D
 ## meshes. LightGrid turns it into the energy of the light. The node must not be turned, because
 ## the engine compares the box around its range with the boxes of the meshes.
 
+## The glass has been shot out, or it is whole again after a failure. "is_new" is true for a harpoon
+## that has struck just now, and false for what a checkpoint or a saved game brings back.
+signal glass_changed(is_broken: bool, is_new: bool)
+
 enum Source {
 	## The current of the water wheel, like the lamps of the hall.
 	WHEEL,
@@ -21,6 +25,11 @@ enum Source {
 ## of them have no shadow, so their light would go through the end walls, and each would take one of the
 ## 8 places that a mesh has for its lamps, see "Light" in specification/Architecture.md.
 const HALL_SHELL_LAYER: int = 1 << 3
+## The zones in which nobody lives. Only there a harpoon breaks a lamp, and only one that does not
+## show the way in a surge: see "survives".
+const BREAKABLE_IN: Array[int] = [5, 6, 7]
+## A harpoon that passes the middle of the glass within half of this breaks it.
+const GLASS_M: float = 0.44
 
 @export var source: Source = Source.WHEEL
 
@@ -34,7 +43,8 @@ const HALL_SHELL_LAYER: int = 1 << 3
 @export_range(-180.0, 180.0, 1.0, "radians_as_degrees") var turn: float = 0.0
 ## Length of the rope from the hanger to the ceiling, for the mount ROPE.
 @export_range(0.05, 8.0, 0.01, "suffix:m") var rope_m: float = 1.0
-## Keeps glowing weakly after the lamps have failed in a surge, so that the way can be found.
+## Keeps glowing weakly after the lamps have failed in a surge, so that the way can be found. No
+## harpoon breaks such a lamp.
 @export var survives: bool = false
 
 @export_group("Air")
@@ -48,6 +58,8 @@ const HALL_SHELL_LAYER: int = 1 << 3
 var strength: float = 0.0
 
 var _own_color: Color
+## Only of a lamp that can break.
+var _glass: LevelChange
 
 
 ## The falloff and the shadow are those of every lamp of the station.
@@ -59,6 +71,9 @@ func _init() -> void:
 func _ready() -> void:
 	strength = light_energy
 	_own_color = light_color
+	if can_break():
+		_glass = LevelChange.new(self, _on_glass_brought_back)
+		_add_glass()
 
 
 ## Where one sees it burn: the glass of its lamp or the panes of its lantern.
@@ -69,6 +84,40 @@ func get_flame() -> Vector3:
 		Source.OIL:
 			return global_position + hanger
 	return global_position
+
+
+func can_break() -> bool:
+	var zone: Zone = get_node_or_null("../..") as Zone
+	return zone != null and zone.number in BREAKABLE_IN and source == Source.WHEEL and not survives
+
+
+## Whether a harpoon has shot it out. Then it stays dark in every state of the water.
+func is_broken() -> bool:
+	return _glass != null and _glass.is_done
+
+
+## The brightness of this light at the brightness 1, in the measure of light_color.
+func get_full_color() -> Color:
+	return StationLamp.dimmed(_own_color, 1.0)
+
+
+func _add_glass() -> void:
+	var glass: Shootable = Shootable.new()
+	glass.name = "Glass"
+	glass.size = Vector3.ONE * GLASS_M
+	glass.position = get_flame() - global_position
+	glass.was_struck.connect(_on_glass_struck)
+	add_child(glass)
+
+
+func _on_glass_struck(_from: Vector3) -> void:
+	if not _glass.is_done:
+		_glass.is_done = true
+		glass_changed.emit(true, true)
+
+
+func _on_glass_brought_back(is_gone: bool) -> void:
+	glass_changed.emit(is_gone, false)
 
 
 ## For a light without a StationLamp. Like it, it dims through its colour and never its energy.

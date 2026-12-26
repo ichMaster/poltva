@@ -28,6 +28,8 @@ var is_active: bool = true
 var velocity: Vector3 = Vector3.ZERO
 var is_crouching: bool = false
 var lamp_is_on: bool = false
+## Whether the owner is where a lamp has been shot out and no other one gives as much light.
+var is_in_dark: bool = false
 ## Whether a weapon is in the hands.
 var holds_weapon: bool = false
 ## The water above the feet, or 0.

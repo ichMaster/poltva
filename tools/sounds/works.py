@@ -505,3 +505,63 @@ def matches_pay(rng, _variant):
             out.add(tap, at + later, 0.60 * gain * rng.uniform(0.7, 1.0))
     cloth = rustle(rng, length, shape(length, (0.0, 0.8), (0.18, 0.4), (0.5, 0.35), (0.8, 0.7), (length, 0.0)), 420.0, 3000.0)
     return out.data + 0.14 * unit(cloth)
+
+
+# What a harpoon breaks: lamps, and loads that hang on a rope.
+
+
+def lamp_break(rng, _variant):
+    """The glass of a lamp bursts, a spark jumps, and splinters fall on stone."""
+    length = 0.95
+    glass = modes(rng, 1900.0, 11500.0, 60, 90.0, 0.05, 0.6, 0.10)
+    force = Track(length).add(rough(rng, 0.0003))
+    for _ in range(9):
+        force.add(rough(rng, 0.0002), rng.uniform(0.001, 0.045), rng.uniform(0.2, 0.7))
+    burst = unit(ringing(force.data, glass, length))
+    # The bulb is empty inside, so the air falls into it.
+    air = filtered(hiss(rng, length), joined(high(300.0), low(3200.0))) * fall(length, 0.001, 0.05)
+    spark = contacts(rng, length, 1500.0 * shape(length, (0.0, 0.0), (0.03, 1.0), (0.16, 0.5), (0.24, 0.0), (length, 0.0)), 0.00012)
+    spark = filtered(spark, joined(high(1500.0), low(9000.0)))
+    falling = shape(length, (0.0, 0.0), (0.26, 0.0), (0.34, 150.0), (0.55, 45.0), (0.88, 0.0), (length, 0.0))
+    return burst + 0.35 * unit(air) + 0.30 * unit(spark) + 0.42 * unit(grains(rng, length, falling, 2600.0, 10500.0, 0.022))
+
+
+def rope_creak(rng, _variant):
+    """A heavy net turns on its rope: hemp under load, and the hook in its ring."""
+    length = 1.4
+    out = Track(length)
+    out.add(creak(rng, length, 0.03, rng.uniform(0.75, 0.95), 22.0, 54.0), 0.0, 0.75)
+    strain = shape(length, (0.0, 0.0), (0.35, 1.0), (0.9, 0.3), (1.2, 0.0), (length, 0.0))
+    hemp = contacts(rng, length, 1300.0 * strain * np.maximum(0.6 + 0.6 * wander(rng, length, 9.0), 0.0), 0.0009)
+    out.add(unit(ringing(hemp, modes(rng, 240.0, 3000.0, 34, 7.0, 0.2, 0.3), length)), 0.0, 0.40)
+    out.add(_clack(rng, RAIL[8:], 0.0012, 0.4), rng.uniform(0.85, 0.95), 0.16)
+    return out.data
+
+
+def load_falls(rng, _variant):
+    """The rope snaps. Stones in a net meet the ground, one on another, and roll apart."""
+    length = 2.1
+    out = Track(length)
+    stones = modes(rng, 62.0, 4200.0, 56, 9.0, 0.30, 0.2, 0.22)
+    out.add(unit(ringing(knock(0.012), modes(rng, 42.0, 260.0, 12, 5.0, 0.5), 0.8)), 0.0, 0.95)
+    for number in range(11):
+        at = 0.0 if number == 0 else rng.uniform(0.01, 0.30) * (1.0 + 0.18 * number)
+        out.add(_clack(rng, varied(rng, stones, 0.12), rng.uniform(0.0012, 0.0034), 0.4), at, 0.85 * 0.86 ** number)
+    rolls = shape(length, (0.0, 0.0), (0.12, 1.0), (0.5, 0.5), (1.3, 0.0), (length, 0.0))
+    out.add(unit(ringing(contacts(rng, length, 420.0 * rolls, 0.0022), stones, length)), 0.0, 0.36)
+    grit = shape(length, (0.0, 260.0), (0.4, 200.0), (1.6, 8.0), (length, 0.0))
+    out.add(unit(grains(rng, length, grit, 900.0, 5200.0, 0.008)), 0.0, 0.11)
+    # So loud that the ear no longer follows it.
+    return np.tanh(3.2 * unit(out.data))
+
+
+def load_splash(rng, _variant):
+    """The same weight falls into water: a slap, the column that comes down again, long bubbling."""
+    length = 2.2
+    slap = filtered(hiss(rng, length), joined(high(160.0), low(2600.0), low(4200.0))) * fall(length, 0.002, 0.16)
+    blow = unit(ringing(knock(0.014), modes(rng, 46.0, 420.0, 16, 5.0, 0.45), length))
+    down = shape(length, (0.0, 0.0), (0.38, 0.0), (0.52, 1.0), (0.95, 0.25), (1.6, 0.0), (length, 0.0))
+    column = moving_band(rng, length, 1500.0 + 1500.0 * down, 2.4) * down
+    rising = shape(length, (0.0, 0.0), (0.05, 950.0), (0.45, 620.0), (1.1, 170.0), (1.9, 10.0), (length, 0.0))
+    air = bubbles(rng, length, rising, 1.2, 9.0, 0.7, rise=0.2)
+    return np.tanh(1.4 * (0.8 * unit(slap) + 0.7 * blow + 0.45 * unit(column) + 0.75 * unit(air)))

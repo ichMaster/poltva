@@ -293,6 +293,9 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `wade_noise_radius_m` | 14 | How far moving through water is heard |
 | `crouch_noise_radius_m` | 1.5 | How far a footstep is heard when she walks crouched |
 | `shot_noise_radius_m` | 10 | How far a shot is heard |
+| `harpoon_strike_noise_radius_m` | 12 | How far a harpoon is heard where it strikes stone, wood or water |
+| `harpoon_iron_noise_radius_m` | 18 | The same where it strikes iron |
+| `load_noise_radius_m` | 20 | How far a hanging load is heard when it comes down |
 | `step_length_m` | 0.75 | Way between two footsteps, walking |
 | `run_step_length_m` | 1.2 | The same, running |
 | `rung_step_length_m` | 0.5 | The same on rungs |
@@ -301,9 +304,9 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `bell_interval_s` | 45 | Time between Ostap's rings in stages 3 and 4 |
 | `damp_misfire_chance` | 0.25 | Misfire chance of a wet harpoon gun |
 | `harpoon_capacity` | 1 | Shots per load |
-| `harpoon_reload_s` | 3 | Reload time |
+| `harpoon_reload_s` | 2 | Reload time |
 | `stove_relight_s` | 20 | How long after a flood a stove is lit again |
-| `harpoon_start_count` | 1 | Harpoons she has at the start, one of them in the gun |
+| `harpoon_start_count` | 5 | Harpoons she has at the start, one of them in the gun |
 | `harpoon_speed_m_s` | 40 | Speed of a harpoon |
 | `harpoon_range_m` | 25 | How far a harpoon flies |
 | `harpoon_water_drag` | 10 | How strongly water slows a harpoon; with 10 it flies about 4 metres in it |
@@ -318,6 +321,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `player_max_hits` | 3 | The hit that sends the player back to the checkpoint |
 | `guard_hits_to_retreat` | 1 | Hits after which a guard retreats |
 | `feeler_hits_to_die` | 2 | Hits that kill a feeler |
+| `load_hits` | 2 | How many hits a falling load is for an enemy under it; for the player it is one |
 | `air_s` | 20 | Time the player survives under water |
 | `hit_pause_s` | 1 | Time after a hit in which another one does not count |
 | `air_recovery_s` | 3 | Time above water after which her air is full again |
@@ -342,6 +346,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `guard_sees_walking_m` | 9 | The same without the lamp, while she walks or runs |
 | `guard_sees_crouching_m` | 5 | The same, while she moves crouched |
 | `guard_sees_still_m` | 2.5 | The same, while she keeps still |
+| `guard_sees_in_dark_m` | 2.5 | The most that he sees of her without the lamp in the darkness of a lamp that she has shot out, however she moves |
 | `guard_still_m_s` | 0.2 | Below this speed the player keeps still |
 | `guard_look_deg` | 100 | How far he turns his head to both sides while searching and attacking, degrees |
 | `guard_look_s` | 2.8 | Time for one turn of the head to and fro |

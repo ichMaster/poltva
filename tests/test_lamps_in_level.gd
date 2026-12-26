@@ -44,6 +44,9 @@ const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"Enemies/GuardPassage/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
 	"Enemies/GuardChannel/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
 	"Enemies/GuardPlatform/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
+	"HangingLoads/PassagePool/Lamp": "the small lantern on the rope of a hanging load; it goes out with the load and under water",
+	"HangingLoads/SluicePool/Lamp": "the small lantern on the rope of a hanging load; it goes out with the load and under water",
+	"HangingLoads/SluiceGates/Lamp": "the small lantern on the rope of a hanging load; it goes out with the load and under water",
 	"Ending/Camera/Light": "the weak light at the camera of the final shots, dark until then",
 }
 

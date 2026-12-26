@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://level/hanging_load.tscn" id="load"]
+
+[node name="HangingLoads" type="Node3D"]
+
+[node name="PassagePool" parent="." instance=ExtResource("load")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.5, -39.5)
+rope_m = 0.3
+load_size = 0.78
+falls_to_y = -2.6
+
+[node name="SluicePool" parent="." instance=ExtResource("load")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 8, -84.8)
+rope_m = 3.7
+falls_to_y = -2.6
+
+[node name="SluiceGates" parent="." instance=ExtResource("load")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 8, -91.6)
+kind = 1
+rope_m = 3.9
+falls_to_y = -1.45

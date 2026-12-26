@@ -34,7 +34,7 @@ func test_the_numbers_of_the_criteria() -> void:
 	assert_eq(BALANCE.enemy_lose_s, 5.0)
 	assert_eq(BALANCE.guard_hits_to_retreat, 1)
 	assert_eq(BALANCE.feeler_hits_to_die, 2)
-	assert_eq(BALANCE.harpoon_reload_s, 3.0)
+	assert_eq(BALANCE.harpoon_reload_s, 2.0)
 	assert_eq(BALANCE.damp_misfire_chance, 0.25)
 	assert_eq(BALANCE.player_max_hits, 3)
 	assert_eq(BALANCE.air_s, 20.0)

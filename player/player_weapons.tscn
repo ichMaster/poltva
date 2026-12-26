@@ -75,6 +75,26 @@ visible = false
 script = ExtResource("thing")
 part = &"Harpoon"
 
+[node name="Spares" type="Node3D" parent="View/Gun"]
+
+[node name="Spare1" type="MeshInstance3D" parent="View/Gun/Spares"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027, 0.036, -0.7)
+visible = false
+script = ExtResource("thing")
+part = &"SpareHarpoon"
+
+[node name="Spare2" type="MeshInstance3D" parent="View/Gun/Spares"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.031, 0.018, -0.7)
+visible = false
+script = ExtResource("thing")
+part = &"SpareHarpoon"
+
+[node name="Spare3" type="MeshInstance3D" parent="View/Gun/Spares"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.027, 0.036, -0.7)
+visible = false
+script = ExtResource("thing")
+part = &"SpareHarpoon"
+
 [node name="RightHand" type="Node3D" parent="View/Gun"]
 script = ExtResource("hand")
 model = ExtResource("right")

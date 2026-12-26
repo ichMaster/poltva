@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/hanging_load.gd" id="load"]
+[ext_resource type="Script" path="res://level/blocks/shootable.gd" id="shootable"]
+[ext_resource type="Material" path="res://player/weapons/water_drop.tres" id="water"]
+[ext_resource type="Material" path="res://materials/dust_cloud.tres" id="cloud"]
+[ext_resource type="Material" path="res://materials/lantern_halo.tres" id="halo"]
+
+[sub_resource type="CylinderShape3D" id="heap"]
+height = 0.26
+radius = 0.5
+
+[sub_resource type="SphereMesh" id="drop"]
+material = ExtResource("water")
+radius = 0.009
+height = 0.05
+radial_segments = 6
+rings = 3
+
+[sub_resource type="QuadMesh" id="puff"]
+material = ExtResource("cloud")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="QuadMesh" id="halo"]
+material = ExtResource("halo")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="Curve" id="grows"]
+_data = [Vector2(0, 0.3), 0.0, 1.8, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="fades"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[node name="HangingLoad" type="Node3D" groups=["hanging_loads"]]
+script = ExtResource("load")
+
+[node name="Hook" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="RopeEnd" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 6.0
+omni_range = 2.2
+omni_attenuation = 1.2
+
+[node name="Swing" type="Node3D" parent="."]
+
+[node name="Load" type="Node3D" parent="Swing"]
+
+[node name="Body" type="MeshInstance3D" parent="Swing/Load"]
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="Rope" type="MeshInstance3D" parent="Swing/Load"]
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="Lantern" type="MeshInstance3D" parent="Swing/Load"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.24, 0)
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="Glass" type="MeshInstance3D" parent="Swing/Load"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.24, 0)
+cast_shadow = 0
+visibility_range_end = 45.0
+
+[node name="Halo" type="MeshInstance3D" parent="Swing/Load/Glass"]
+cast_shadow = 0
+visibility_range_end = 45.0
+mesh = SubResource("halo")
+
+[node name="BodyArea" type="Area3D" parent="Swing/Load"]
+script = ExtResource("shootable")
+lets_through = false
+
+[node name="RopeArea" type="Area3D" parent="Swing/Load"]
+script = ExtResource("shootable")
+
+[node name="Creak" type="AudioStreamPlayer3D" parent="Swing/Load"]
+unit_size = 3.0
+max_distance = 16.0
+bus = &"World"
+
+[node name="Heap" type="Node3D" parent="."]
+visible = false
+
+[node name="Model" type="MeshInstance3D" parent="Heap"]
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="Ground" type="StaticBody3D" parent="Heap" groups=["not_in_navigation", "surface_stone"]]
+
+[node name="Shape" type="CollisionShape3D" parent="Heap/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+shape = SubResource("heap")
+disabled = true
+
+[node name="Drops" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 110
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.85
+randomness = 0.6
+mesh = SubResource("drop")
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 32.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 5.2
+scale_amount_min = 0.4
+scale_amount_max = 1.3
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.9
+randomness = 0.5
+mesh = SubResource("puff")
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 0.6, 0)
+spread = 85.0
+gravity = Vector3(0, 0.2, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+damping_min = 0.8
+damping_max = 1.6
+scale_amount_min = 0.7
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("grows")
+color_ramp = SubResource("fades")
+
+[node name="Crash" type="AudioStreamPlayer3D" parent="."]
+unit_size = 14.0
+max_distance = 80.0
+bus = &"World"
