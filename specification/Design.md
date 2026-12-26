@@ -115,13 +115,13 @@ The player finds out who rings the bell at night and decides whether the communi
 
 | Stage | Minutes | Water | What happens |
 | --- | --- | --- | --- |
-| 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard, who gives her the task: to find out who rings the bell at night, and why. |
-| 2. Station | 5 | Working | A voice calls her from a dark corner: Sych, a strange man, sells her a map and is afraid to speak about the abandoned tunnels on it. She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. His offer leads to the drought. |
+| 1. Entrance | 3 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard, who gives her the task: to find out who rings the bell at night, and why. |
+| 2. Station | 8 | Working | A voice calls her from a dark corner: Sych, a strange man, sells her a map and is afraid to speak about the abandoned tunnels on it. She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. His offer leads to the drought. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim, and the people at the rails whisper that it leaves. Nobody says that one can walk over the canal bed. Behind the fish cages the player finds fresh brickwork and a passage. |
-| 4. Sluice | 4 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
-| 5. Great surge | 3 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
+| 4. Sluice | 12 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
+| 5. Great surge | 4 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
 
-The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five stages.
+The stages add up to 31 minutes for somebody who does not know the way. A simulated player who knows it and stops nowhere needs 13 to 17 minutes, without the introduction. Checkpoints sit at the boundaries of the five stages.
 
 How one stage leads to the next:
 

@@ -8,7 +8,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 ## Experience goals
 
-1. A new player finishes the level in 15–20 minutes without outside help.
+1. A new player finishes the level in 25–40 minutes without outside help.
 2. The player learns by looking and listening, not by reading instructions *(proposed)*.
 3. The player always knows what the water is doing and has time to react to it: a transition takes 40 seconds.
 4. The player can finish the level without killing anyone, and the game never forces a fight.
@@ -19,11 +19,11 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | Stage | Minutes | What the player should feel | What carries it |
 | --- | --- | --- | --- |
 | Introduction | 1.5 | Knowing where and when this is | Quiet pictures and Myroslava's voice |
-| 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
-| 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
+| 1. Entrance | 3 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
+| 2. Station | 8 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
 | 3. Drought | 4 | Tension | The hall falls silent and whispers, station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
-| 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the dam |
-| 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the old rusty wheel |
+| 4. Sluice | 12 | Discovery | Ostap's hideout and the truth about the dam |
+| 5. Great surge | 4 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the old rusty wheel |
 
 ## Arrival as the tutorial
 

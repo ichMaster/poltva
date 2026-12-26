@@ -173,6 +173,8 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 | 2.10 | Zones 5 and 6 can be passed without any enemy attacking and without a shot | Scripted route | Test |
 | 2.11 | Sneaking is tense but fair, and moving under the bell can be learned without a hint | Play zones 5 and 6 | Owner |
 
+The owner changed two of these on Dec 26, 2026, in Phase 5: in a drought feelers also crawl out of the water after her (2.5), and she begins with 5 harpoons, reloads in 2 s and finds 18 more (2.6). The tests check the new numbers.
+
 ## Phase 3: station life
 
 **Goal.** Make the station feel inhabited.
@@ -264,7 +266,7 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 - **Release build.** The signed `.app`, from [Build](Architecture.md#build).
 - **Trial with new players** and the fixes that follow from it.
 
-**Not in this phase.** New mechanics, zones, characters or story events.
+**Not in this phase.** New mechanics, zones, characters or story events. On Dec 26, 2026 the owner asked for some of them while validating: they are the answers 12 to 34 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
 **Settled before the start.** The voices and the music are made with ElevenLabs, music plays on the whole level, and 60 fps are checked on the M1 Pro with its stricter limit for graphics: see the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
@@ -279,13 +281,13 @@ Vertical sync stays on because without it an app on macOS draws faster than the 
 | 5.5 | Station lamps barely glow in drought, are normal in the working state, and in the surge burn bright and then fail | Read lamp brightness in each state | Test |
 | 5.6 | Voices echo more in the hall than in the passages | Compare the reverb of the zones, then listen | Agent |
 | 5.7 | Shots from the five viewpoints match the station description | Same comparison as 0.7 | Agent |
-| 5.8 | Three people who have not seen the level finish it in 15–20 minutes without help | Watch them play | Owner |
+| 5.8 | Three people who have not seen the level finish it in 25–40 minutes without help | Watch them play | Owner |
 
 ## Definition of done
 
 The level is done when every condition is met. The criteria that prove each one are in brackets.
 
-- [ ] A new player finishes the level in 15–20 minutes without outside help (5.8).
+- [ ] A new player finishes the level in 25–40 minutes without outside help (5.8).
 - [x] Both endings are reachable, and their consequences are visible in the hall (4.2, 4.3).
 - [x] The level can be completed without a single kill (4.4).
 - [x] A water change never traps the player without an exit (1.3, 1.4).

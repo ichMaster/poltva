@@ -157,6 +157,7 @@ Sound effects are not made with ElevenLabs. Its terms forbid offering its sound 
 | D86 | **She has five matches from the start, and a map costs three.** She can buy it without talking to him first. Yurchyk still sells the same maps | Low: numbers in the balance | Open |
 | D87 | **Whoever is blocked in an alarm gives way.** Residents had blocked each other at the fish shelves and at one ladder. Now the last one is up after 26.6 s at the latest instead of 35.1 s | Low | Open |
 | D88 | **Wading crouched is quieter**: it is heard at 4 m instead of 14. Before, crouching did not help in the ford at all, so only waiting, distracting and running did. Swimming stays as loud as it was | Low, `crouch_wade_noise_radius_m` | Open |
+| D89 | **A playthrough takes 25 to 40 minutes instead of 15 to 20**, and criterion 5.8 asks for this. The owner wants a longer game. A simulated player who knows the way and stops nowhere needs 13 to 17 minutes and hears the introduction of 94 s before; new players are assumed to need about twice as long. Nobody has measured this with people yet | Low: only texts | Open |
 
 ## Code review
 

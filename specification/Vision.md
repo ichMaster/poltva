@@ -15,7 +15,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Poltva is an original first-person 3D shooter set in the storm drains beneath Lviv. It takes its name from the river that runs under the city in a covered channel.
 
-The first level, Dry Ford, is one inhabited underground settlement and 15–20 minutes of play. The player is Myroslava, a young storm-drain walker, haughty, sarcastic and quick with her tongue, who is afraid of deep water. She arrives at the settlement, is given the task to find out who rings the bell at night and why the water has changed, and decides whether the community learns the truth.
+The first level, Dry Ford, is one inhabited underground settlement and 25–40 minutes of play. The player is Myroslava, a young storm-drain walker, haughty, sarcastic and quick with her tongue, who is afraid of deep water. She arrives at the settlement, is given the task to find out who rings the bell at night and why the water has changed, and decides whether the community learns the truth.
 
 ## The place
 
@@ -50,7 +50,7 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 | Item | Amount |
 | --- | --- |
 | Levels | 1 (Dry Ford) |
-| Play time | 15–20 minutes |
+| Play time | 25–40 minutes |
 | Zones | 7 |
 | Named characters | 5 |
 | Residents | 30 |
