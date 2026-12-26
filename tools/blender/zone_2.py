@@ -2,12 +2,17 @@
 
 Shallow brick arches between iron beams carry its ceiling. A wall with the opening of the gate cuts
 it in two, and a round arch leads into the tunnel stub of the hall. Over the canal lies the timber
-deck of the residents, with the platform of the guard and his things.
+deck of the residents, with the platform of the guard and his things. The canal ends below the mouth
+of the entrance tunnel at a wall of ashlar, and its water leaves through the left side wall: under a
+brick arch and between iron bars into a round drain that bends away into the dark.
+
+The script also works out how the water runs there and writes it to level/outlet_current.json.
 
 All sizes come from the blocks of the zone, which stay as the solid ground. Whatever stands out
 from a block by more than a few centimetres lies where no body gets: above 2.2 m, over the bench of
 the guard, or in the narrow gaps beside it."""
 
+import json
 import math
 import pathlib
 import random
@@ -21,6 +26,7 @@ import common  # noqa: E402
 import zone_blocks  # noqa: E402
 from hall_structure import (Part, arch_outline, circle_outline, grid_triangles, inside, perlin,  # noqa: E402
                             pieces, polygon, sheet, smoothstep, spread, strip, triangulate, tube, unit)
+from outlet.current import Current  # noqa: E402
 from props import cloth, furniture, geo  # noqa: E402
 
 ZONE = zone_blocks.read("zone_2_footbridge")
@@ -32,7 +38,7 @@ BLOCKS = ZONE.blocks
 HALF = float(BLOCKS["Walls/WallRight"].low[0])
 CEILING_Y = float(BLOCKS["Walls/Ceiling"].low[1])
 BED_Y = float(BLOCKS["Floor/Bed"].high[1])
-FOOT_Y = BED_Y - 0.15        # walls start below the silt
+FOOT_Y = BED_Y - 0.55        # walls start below the silt and the stream in it
 TOP_Y = CEILING_Y + 0.03     # and end behind the brick arches of the ceiling
 START_Z = float(BLOCKS["Walls/TunnelEndLeft"].low[2])
 GATE_Z0, GATE_Z1 = (float(BLOCKS["Walls/GateLintel"].low[2]), float(BLOCKS["Walls/GateLintel"].high[2]))
@@ -74,7 +80,26 @@ COURSE_Y = (0.12, 0.33)      # stone course above the water line
 FALLEN = [(-1, 31.0, 2.35, 0.9, 0.5), (-1, 35.7, 1.1, 0.7, 0.6), (-1, 27.8, 1.9, 0.6, 0.7),
           (1, 32.0, 2.75, 0.8, 0.4), (1, 35.5, 2.2, 0.6, 0.7), (1, 27.6, 1.0, 0.7, 0.5)]
 FALLEN_DEPTH = 0.07
-PIPE = (-1, 0.7, 0.1)      # the pipe in the left bricked-up arch: side, y, radius
+PIPE = (1, 0.7, 0.1)       # the pipe in the bricked-up arch: side, y, radius
+
+# The outlet of the canal: the arch in the other side wall, opposite to the pipe. The solid block of
+# the wall stays, so all of it lies behind the face of the wall.
+OUTLET = -1
+SILL_Y = FOOT_Y + 0.05       # its opening goes down to below the silt
+BARS_OUT = -0.2              # the middle of the bars, behind the face of the wall
+BAR, BAR_GAP = 0.048, 0.2    # thickness of the bars, and the distance of their middles
+JAMBS = (0.24, 0.36)         # widths of the short and the long stones beside the opening
+# The drain: a straight piece, then a bend toward the way that the canal had, so far around that
+# nobody sees its end from the chamber. Radius and angle.
+DRAIN_STRAIGHT, DRAIN_BEND, DRAIN_ANGLE = 0.9, 2.7, math.radians(118)
+DRAIN_LENGTH = DRAIN_STRAIGHT + DRAIN_BEND * DRAIN_ANGLE
+DRAIN_INVERT = -1.98
+DRAIN_SILT = -1.74
+# The stream of a drought comes out under the deck and winds to the outlet: x, z. In front of the
+# gate wall it lies as a pool.
+STREAM = [(0.0, 26.9), (-0.9, 27.3), (-1.55, 28.2), (-0.9, 28.9), (-0.2, 29.3), (-0.85, 30.2), (-1.75, 31.1), (-2.05, 32.1),
+          (-2.3, 33.1), (-2.75, 33.6), (-3.3, 33.7), (-4.0, 33.7)]
+STREAM_DEPTH, STREAM_HALF = 0.27, 0.62
 # What stays free of rubble: x, z, radius. Matches lie at the first, the others are below rungs.
 CLEAR = [(2.5, 27.25, 0.6), (1.6, 28.4, 0.5), (-1.6, 28.4, 0.5), (1.6, 33.5, 0.5), (-1.6, 33.5, 0.5)]
 
@@ -122,7 +147,8 @@ START_WALL = cross_wall(START_Z - 0.012, -1, lambda x, y: 0.0)
 
 # Rust that has run down a wall: point at the top, half width, length.
 STREAKS = [((side * HALF, SPRING_Y - 0.1, z), 0.16, 1.5) for z in BEAMS for side in (-1, 1)] + \
-          [((PIPE[0] * HALF, PIPE[1], BLIND_Z), 0.17, 1.2)]
+          [((PIPE[0] * HALF, PIPE[1], BLIND_Z), 0.17, 1.2)] + \
+          [((OUTLET * HALF, 0.35, BLIND_Z + s * (BLIND_R + 0.05)), 0.1, 0.9) for s in (-1, 1)]
 
 
 def look(p):
@@ -329,7 +355,10 @@ def build_side_walls(part):
     rng = random.Random(21)
     for side in (-1, 1):
         frame = side_wall(side)
-        niche = arch_outline(BLIND_Z, COURSE_Y[1] - 0.05, BLIND_Y, BLIND_R, 0.15)
+        is_open = side == OUTLET
+        niche = arch_outline(BLIND_Z, SILL_Y if is_open else COURSE_Y[1] - 0.05, BLIND_Y, BLIND_R, 0.15)
+        if is_open:
+            niche = dense(niche, 0.22)
         holes = [niche]
         for where, z, y, width, height in FALLEN:
             if where == side:
@@ -338,10 +367,16 @@ def build_side_walls(part):
                 broken_place(part, frame, hole)
         wall_sheet(part, frame, [(ARCH_Z1 - 0.1, FOOT_Y), (START_Z + 0.02, FOOT_Y), (START_Z + 0.02, TOP_Y),
                                  (ARCH_Z1 - 0.1, TOP_Y)], holes)
-        blind_arch(part, side, frame, niche, rng)
-        stone_course(part, frame, ARCH_Z1 - 0.05, START_Z + 0.01,
-                     [(-0.03, COURSE_Y[0]), (0.018, COURSE_Y[0] + 0.012), (0.03, COURSE_Y[0] + 0.05),
-                      (0.03, COURSE_Y[1] - 0.05), (0.02, COURSE_Y[1] - 0.035), (-0.03, COURSE_Y[1])], STONE, rng)
+        stretches = [(ARCH_Z1 - 0.05, START_Z + 0.01)]
+        if is_open:
+            outlet_mouth(part, frame, rng)
+            stretches = [(stretches[0][0], BLIND_Z - BLIND_R - 0.1), (BLIND_Z + BLIND_R + 0.1, stretches[0][1])]
+        else:
+            blind_arch(part, side, frame, niche, rng)
+        for z0, z1 in stretches:
+            stone_course(part, frame, z0, z1,
+                         [(-0.03, COURSE_Y[0]), (0.018, COURSE_Y[0] + 0.012), (0.03, COURSE_Y[0] + 0.05),
+                          (0.03, COURSE_Y[1] - 0.05), (0.02, COURSE_Y[1] - 0.035), (-0.03, COURSE_Y[1])], STONE, rng)
         # Two courses of bricks step out under the beams, with teeth of single bricks below.
         for out, low in ((0.035, BEAM_Y - 3 * COURSE), (0.075, BEAM_Y - 2 * COURSE)):
             stone_course(part, frame, ARCH_Z1 - 0.05, START_Z + 0.01,
@@ -357,15 +392,16 @@ def build_side_walls(part):
             if rng.random() < 0.55:
                 def ledge(a, b, out, s=side):
                     return s * (HALF - 0.012 - b), COURSE_Y[1] - 0.018 + out, a
-                moss(part, ledge, z + rng.uniform(-0.08, 0.08), rng.uniform(-0.01, 0.025), rng.uniform(0.03, 0.09), rng)
+                if not (is_open and abs(z - BLIND_Z) < BLIND_R + 0.2):
+                    moss(part, ledge, z + rng.uniform(-0.08, 0.08), rng.uniform(-0.01, 0.025), rng.uniform(0.03, 0.09), rng)
         for _ in range(26):
             z, y = rng.uniform(ARCH_Z1 + 0.1, START_Z - 0.1), rng.gauss(0.0, 0.09)
-            if y < COURSE_Y[0] - 0.02:
+            if y < COURSE_Y[0] - 0.02 and not (is_open and abs(z - BLIND_Z) < BLIND_R + 0.15):
                 moss(part, frame, z, y, rng.uniform(0.04, 0.12), rng)
 
 
 def blind_arch(part, side, frame, niche, rng):
-    """An old side drain, closed with rough brickwork long ago. A pipe still comes out of the left."""
+    """An old side drain, closed with rough brickwork long ago. A pipe still comes out of it."""
     rim(part, frame, niche + niche[:1], -BLIND_DEPTH - 0.04, 0.75)
     arch_ring(part, frame, BLIND_Z, BLIND_Y, BLIND_R + 0.012, 0.022, -0.03, rng)
     for s in (-1, 1):
@@ -387,6 +423,189 @@ def blind_arch(part, side, frame, niche, rng):
                                   (0.13, r - 0.012), (-0.05, r - 0.012)], "iron", 14, lambda _p: np.array(DARK_IRON))
         polygon(part, [filling(z, y, -0.04) for z, y in circle_outline(BLIND_Z, PIPE[1], r, 14)], "darkness", axis,
                 lambda _p: np.ones(3))
+
+
+def outlet_mouth(part, frame, rng):
+    """The stones beside the opening and two rings of bricks on edge over it."""
+    arch_ring(part, frame, BLIND_Z, BLIND_Y, BLIND_R + 0.012, 0.03, -0.12, rng, level=0.98)
+    arch_ring(part, frame, BLIND_Z, BLIND_Y, BLIND_R + RING + 0.02, 0.016, -0.03, rng, height=0.12, level=0.86)
+    for s in (-1, 1):
+        def jamb(a, b, out, turn=s):
+            return frame(BLIND_Z + turn * (BLIND_R + a), b, out)
+
+        cuts = pieces(SILL_Y, BLIND_Y - 0.17, 0.28, 0.36, rng)
+        for i, (y0, y1) in enumerate(zip(cuts, cuts[1:])):
+            block(part, jamb, (-0.012, JAMBS[i % 2]), (y0 + 0.004, y1 - 0.004), (-0.12, 0.028), STONE, mottled(rng, 0.98), 0.012,
+                  closed=True)
+        block(part, jamb, (-0.03, RING + 0.06), (BLIND_Y - 0.17, BLIND_Y), (-0.13, 0.042), STONE, mottled(rng, 1.0), 0.014, closed=True)
+
+
+def drain_place(along, aside, y):
+    """A point in the drain: metres along its middle from the face of the wall, and to the side
+    of the end wall of the canal."""
+    x, z = OUTLET * HALF, BLIND_Z
+    straight = min(along, DRAIN_STRAIGHT)
+    angle = max(along - DRAIN_STRAIGHT, 0.0) / DRAIN_BEND
+    r = DRAIN_BEND - aside
+    return x + OUTLET * (straight + r * math.sin(angle)), y, z + DRAIN_BEND - r * math.cos(angle)
+
+
+def drain_half(along, y):
+    """Half the width of the drain at a height: upright sides at the mouth, narrower toward the
+    bottom further in."""
+    deep = min(max((BLIND_Y - y) / (BLIND_Y - DRAIN_INVERT), 0.0), 1.0)
+    return BLIND_R * (1 - 0.62 * smoothstep(0.1, 0.9, along) * deep ** 2.4)
+
+
+def drain_light(along):
+    """What the light of the chamber leaves of the brightness of things so far in the drain. The
+    lantern shines into it as far as the bend."""
+    return math.exp(-max(along - 1.2, 0.0) / 1.5) * smoothstep(DRAIN_LENGTH - 0.1, DRAIN_LENGTH * 0.55, along)
+
+
+def build_drain(part, bed):
+    """The lining of the drain behind the mouth, its silt, and the darkness at its end."""
+    rows = []
+    head = [(BLIND_R * math.cos(t), BLIND_Y + BLIND_R * math.sin(t)) for t in spread(0, math.pi, 0.14)]
+    levels = [float(y) for y in spread(SILL_Y, BLIND_Y, 0.2)][:-1]
+    stations = [0.0, 0.12] + [float(a) for a in spread(0.3, DRAIN_LENGTH, 0.2)]
+    of_station = {}
+    for along in stations:
+        settled = smoothstep(0.0, 0.5, along)
+        low = SILL_Y + (DRAIN_INVERT - SILL_Y) * settled
+        ring = [(0.0, low)]
+        ring += [(drain_half(along, y), y) for y in levels] + head
+        ring += [(-drain_half(along, y), y) for y in levels[::-1]] + [(0.0, low)]
+        row = []
+        for a, y in ring:
+            x, y, z = drain_place(along, a, y)
+            bump = 0.03 * settled * perlin(x, y, z, 0.8) + 0.012 * settled * perlin(x, y, z, 2.4)
+            middle = np.array(drain_place(along, 0.0, min(max(y, -0.6), BLIND_Y)))
+            p = np.array([x, y, z]) + unit(middle - (x, y, z)) * bump
+            # The first ring is the edge of the hole in the wall.
+            p = np.array(side_wall(OUTLET)(z, y, 0.0)) if along == 0.0 else p
+            of_station[tuple(map(float, p))] = along
+            row.append(tuple(map(float, p)))
+        rows.append(row)
+
+    def lining(p):
+        x, y, z = map(float, p)
+        along = of_station[tuple(map(float, p))]
+        shade = 0.95 + 0.2 * perlin(x, y, z, 0.6) + 0.12 * perlin(x, y, z, 1.9)
+        # Wet up to where the water stands, and black from slime where it always runs.
+        shade *= 1 - 0.3 * smoothstep(0.35, -0.1, y)
+        return np.array([1.0, 0.97, 0.88]) * shade * drain_light(along)
+
+    middle = np.array(drain_place(DRAIN_LENGTH / 2, 0.0, 0.0))
+    strip(part, rows, "brick_wall", lambda p: middle - p, lining)
+    end = rows[-1][:-1]
+    polygon(part, end, "darkness", np.array(rows[-3][0]) - rows[-1][0], lambda _p: np.ones(3))
+    silt = []
+    for along in [0.0, 0.15] + [float(a) for a in spread(0.35, DRAIN_LENGTH, 0.35)]:
+        row = []
+        for a in spread(-1, 1, 0.17):
+            x, _, z = drain_place(along, float(a) * (BLIND_R + 0.05), 0.0)
+            level = DRAIN_SILT + 0.05 * perlin(x, 0, z, 1.3) + 0.12 * abs(float(a)) ** 3
+            y = level + (bed_height(OUTLET * HALF, z) - level) * smoothstep(0.7, 0.0, along)
+            of_station[(x, y, z)] = along
+            row.append((x, y, z))
+        silt.append(row)
+
+    def dark(p):
+        return np.full(3, 0.8 * drain_light(of_station[tuple(map(float, p))]))
+
+    strip(bed, silt, "silt", lambda _p: np.array([0, 1.0, 0]), dark)
+
+
+def build_bars(batch):
+    """Heavy upright bars in the mouth of the outlet, one of them bent, on two flat irons."""
+    rng = random.Random(71)
+    iron = batch.part("Iron", "iron")
+    x = OUTLET * (HALF - BARS_OUT)
+    count = int((2 * BLIND_R - 0.1) / BAR_GAP)
+    for i in range(count):
+        a = (i - (count - 1) / 2) * BAR_GAP + rng.uniform(-0.008, 0.008)
+        top = BLIND_Y + math.sqrt(BLIND_R ** 2 - a ** 2) + 0.03
+        tone = geo.tint(rng, (1.0, 0.86, 0.74), 0.12)
+        z = BLIND_Z + a
+        if i == count // 2 + 2:
+            # A beam in a surge has hit this one once.
+            points = [(x, SILL_Y, z), (x, -0.5, z), (x + OUTLET * 0.05, 0.1, z + 0.035), (x + OUTLET * 0.09, 0.6, z + 0.05),
+                      (x + OUTLET * 0.03, 1.2, z + 0.02), (x, top, z)]
+            geo.tube(iron, points, BAR * 0.62, 7, tone, False)
+        else:
+            geo.beam(iron, (x, SILL_Y, z), (x, top, z), BAR, BAR, tone, 0.008, ends=False)
+    for y in (-0.75, 1.02):
+        reach = drain_half(0.0, y) + 0.05
+        geo.beam(iron, (x + OUTLET * (BAR / 2 + 0.008), y, BLIND_Z - reach), (x + OUTLET * (BAR / 2 + 0.008), y, BLIND_Z + reach),
+                 0.016, 0.07, geo.tint(rng, (0.95, 0.8, 0.68), 0.08), 0.004)
+    build_rubbish(batch)
+
+
+def build_rubbish(batch):
+    """What the water has carried against the bars: broken boards, cord, rags and tins. One heap
+    hangs where the water usually stands, the other lies on the bottom. All of it is the station's:
+    above there is nothing left that could float down."""
+    rng = random.Random(73)
+    wood, dark = batch.part("Rails", "wood"), batch.part("Iron", "wood_dark")
+    iron, cord, rag = batch.part("Iron", "iron"), batch.part("Rails", "rope"), batch.part("Guard", "coat")
+    front, back = HALF, HALF - BARS_OUT - BAR / 2     # between the face of the wall and the bars
+
+    def at(a, y, deep):
+        return (OUTLET * (front + (back - front) * deep), y, BLIND_Z + a)
+
+    def broken(a0, y0, a1, y1, deep, wide, tone):
+        """A board that leans on the bars. Its upper end has broken off along the grain."""
+        low, high = np.array(at(a0, y0, deep)), np.array(at(a1, y1, deep + 0.12))
+        thick, way = rng.uniform(0.02, 0.03), (high - low) / np.linalg.norm(high - low)
+        geo.beam(wood, tuple(low), tuple(high), wide, thick, tone, 0.003, up=(1.0, 0.0, 0.0))
+        aside = np.cross(way, (1.0, 0.0, 0.0))
+        for share in (-0.32, 0.02, 0.33):
+            foot = high + aside * wide * share - way * 0.02
+            geo.tube(wood, [tuple(foot), tuple(foot + way * rng.uniform(0.05, 0.16))], [0.3 * thick + 0.12 * wide, 0.002], 4,
+                     geo.shade(tone, 1.25), False, False)
+
+    pale = [geo.tint(rng, (0.98, 0.9, 0.76), 0.06) for _ in range(5)]
+    broken(-0.98, -0.42, -0.5, 0.52, 0.45, 0.15, pale[0])
+    broken(-0.2, -0.3, -0.62, 0.3, 0.62, 0.1, pale[1])
+    broken(0.98, -0.5, 0.42, 0.26, 0.5, 0.17, pale[2])
+    broken(0.1, -0.2, 0.86, 0.14, 0.3, 0.12, pale[3])
+    broken(0.9, -1.6, 0.35, -0.98, 0.5, 0.14, pale[4])
+    # The hoop and two staves of a barrel.
+    turns = geo.spread(0, 2 * math.pi * 0.86, 15)
+    geo.tube(iron, [at(0.16 + 0.27 * math.cos(s), 0.12 + 0.25 * math.sin(s), 0.62 + 0.2 * math.sin(s)) for s in turns], 0.011, 5,
+             geo.tint(rng, (1.0, 0.8, 0.62), 0.06), False)
+    for a, lean in ((0.05, 0.1), (0.3, -0.07)):
+        stave = [at(a + lean * (k - 2) * 0.5, -0.22 + 0.16 * k, 0.75 - 0.05 * (k - 2) ** 2) for k in range(5)]
+        for b, c in zip(stave, stave[1:]):
+            geo.beam(wood, b, c, 0.085, 0.018, pale[3], 0.0, up=(1.0, 0.0, 0.0), ends=False)
+    for level, spread_y, count in ((0.0, 0.08, 14), (-1.42, 0.1, 9)):
+        for i in range(count):
+            half = rng.uniform(0.14, 0.42)
+            a = rng.uniform(-BLIND_R + half + 0.04, BLIND_R - half - 0.04)
+            y, lean, deep = level + rng.gauss(0, spread_y), rng.uniform(-0.12, 0.12), rng.uniform(0.35, 0.9)
+            tone = geo.shade(geo.tint(rng, rng.choice(furniture.OLD_WOOD), 0.15), rng.uniform(0.75, 1.3))
+            geo.beam(rng.choice((wood, wood, dark)), at(a - half, y - lean, deep), at(a + half, y + lean, deep + rng.uniform(-0.15, 0.1)),
+                     rng.uniform(0.014, 0.026), rng.uniform(0.04, 0.12), tone, 0.003, up=(rng.uniform(-0.5, 0.5), 1.0, 0.0))
+        for _ in range(4):
+            a, y = rng.uniform(-0.9, 0.7), level + rng.uniform(-0.05, 0.12)
+            points = [at(a + 0.09 * k + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.08, 0.06), rng.uniform(0.3, 0.7)) for k in range(6)]
+            geo.tube(cord, points, rng.uniform(0.007, 0.012), 5, furniture.cord(rng), False)
+        for _ in range(2):
+            frame = geo.Frame(at(rng.uniform(-0.8, 0.8), level + rng.uniform(-0.03, 0.05), 0.4), rng.uniform(0, 3))
+            geo.tube(iron, [frame(-0.05, 0, 0), frame(0.05, 0.012, 0)], 0.036, 10, geo.tint(rng, (0.9, 0.78, 0.66), 0.1))
+    # Rags that a surge has left hanging over the flat iron and around the bars.
+    for a, top, drop, wide, colour in ((-0.72, 1.07, 0.62, 0.17, (0.62, 0.52, 0.42)), (0.16, 1.07, 0.38, 0.12, (0.42, 0.44, 0.42)),
+                                       (0.52, 0.34, 0.5, 0.2, (0.6, 0.42, 0.34)), (-0.3, 0.12, 0.35, 0.22, (0.5, 0.5, 0.44))):
+        phase = rng.uniform(0, 6)
+
+        def hanging(u, v, a=a, top=top, drop=drop, wide=wide, colour=colour, phase=phase):
+            narrow = 1 - 0.45 * v + 0.12 * math.sin(7 * v + phase)
+            p = at(a + (u - 0.5) * wide * 2 * narrow + 0.05 * v * math.sin(phase),
+                   top - drop * v * (0.8 + 0.2 * math.sin(5 * u + phase)), 0.72 + 0.14 * math.sin(9 * u + 3 * v + phase))
+            return p, geo.shade(colour, 0.55 + 0.35 * (0.5 + 0.5 * math.sin(9 * u + 3 * v + phase)) * (1 - 0.4 * v))
+
+        geo.grid(rag, hanging, geo.spread(0, 1, 7), geo.spread(0, 1, 6))
 
 
 def build_gate_wall(part):
@@ -484,6 +703,13 @@ def build_start_wall(part):
     for x0, x1 in zip(cuts, cuts[1:]):
         block(part, START_WALL, (x0 + 0.004, x1 - 0.004), (DECK_Y - 0.16, DECK_Y - 0.003), (-0.03, 0.05), STONE,
               mottled(rng, 0.9), 0.012)
+    # Below it the canal ends: large stones laid close from wall to wall, down to the silt.
+    courses = [float(y) for y in np.linspace(FOOT_Y + 0.1, DECK_Y - 0.16, 7)]
+    for y0, y1 in zip(courses, courses[1:]):
+        cuts = pieces(-HALF - 0.02, HALF + 0.02, 0.55, 0.95, rng)
+        for x0, x1 in zip(cuts, cuts[1:]):
+            block(part, START_WALL, (x0 + 0.004, x1 - 0.004), (y0 + 0.004, y1 - 0.004), (-0.03, 0.026), STONE,
+                  mottled(rng, 1.1, 0.1), 0.012)
 
 
 def build_piers(part):
@@ -558,7 +784,23 @@ def bed_height(x, z):
     hollow = 0.1 * smoothstep(0.22, 0.45, perlin(x, 4, z, 0.55))
     # Even below the matches too, which lie on the solid bed.
     even = smoothstep(0.2, 0.75, math.hypot(x - CLEAR[0][0], z - CLEAR[0][1]))
-    return BED_Y + (bank + waves - hollow) * smoothstep(ARCH_Z0, ARCH_Z0 + 0.5, z) * even
+    level = (bank + waves - hollow) * smoothstep(ARCH_Z0, ARCH_Z0 + 0.5, z) * even
+    return BED_Y + level - (STREAM_DEPTH + level) * stream(x, z)
+
+
+def stream(x, z):
+    """1 in the middle of the stream of a drought, 0 beside it."""
+    away = min(math.dist((x, z), closest((x, z), a, b)) for a, b in zip(STREAM, STREAM[1:]))
+    half = STREAM_HALF * (1 + 0.35 * perlin(x, 7, z, 0.9))
+    return smoothstep(half, half * 0.35, away)
+
+
+def closest(p, a, b):
+    """The point of the line from a to b that is nearest to p."""
+    way = (b[0] - a[0], b[1] - a[1])
+    t = ((p[0] - a[0]) * way[0] + (p[1] - a[1]) * way[1]) / (way[0] ** 2 + way[1] ** 2)
+    t = min(max(t, 0.0), 1.0)
+    return a[0] + way[0] * t, a[1] + way[1] * t
 
 
 def build_bed(part, stones):
@@ -576,7 +818,8 @@ def build_bed(part, stones):
     for _ in range(64):
         x = rng.choice((-1, 1)) * (HALF - 0.1 - abs(rng.gauss(0, 0.45)))
         z = rng.uniform(ARCH_Z1 + 0.15, START_Z - 0.15)
-        if abs(x) < 1.35 or any(math.hypot(x - a, z - b) < r for a, b, r in CLEAR) or GATE_Z0 - 0.15 < z < GATE_Z1 + 0.15:
+        if abs(x) < 1.35 or any(math.hypot(x - a, z - b) < r for a, b, r in CLEAR) or GATE_Z0 - 0.15 < z < GATE_Z1 + 0.15 \
+                or stream(x, z) > 0.05:
             continue
         loose_brick(stones, x, bed_height(x, z), z, rng)
     for _ in range(330):
@@ -1014,6 +1257,63 @@ def keys(iron, rng):
         geo.beam(iron, tuple(map(float, tooth)), tuple(map(float, tooth + side * 0.026)), 0.006, 0.022, tone)
 
 
+# --- How the water runs to the outlet ----------------------------------------------------
+
+# The corners of the mesh of the water lie on every half metre, in level/water_surface.tscn.
+CORNER = 0.5
+CURRENT_FILE = common.ROOT / "level" / "outlet_current.json"
+# An eddy turns slowly in the corner between the outlet and the end wall: x, z, how far it reaches,
+# turns in a second.
+EDDY = (-2.2, 35.5, 0.75, 0.06)
+
+
+def write_current():
+    """For every corner of the water around the outlet, see outlet/current.py: how far its line lies
+    beside it and how far its water is behind, the direction in which it runs, how much the water
+    drops there, how much foam it has, how much light reaches it, and how calm it is. And the eddy."""
+    middle = [drain_place(float(a), 0.0, 0.0)[::2] for a in spread(0.0, DRAIN_LENGTH, 0.35)]
+    current = Current(HALF, ARCH_Z1 + 0.2, START_Z, middle, BLIND_R * 0.95)
+    first = np.floor(np.array([current.corner[0], ARCH_Z1 + 0.2]) / CORNER) * CORNER
+    last = np.array([HALF, START_Z + CORNER])
+    columns, rows = (int(n) + 1 for n in np.round((last - first) / CORNER))
+    cells = []
+    for row in range(rows):
+        for column in range(columns):
+            place = first + np.array([column, row]) * CORNER
+            cells.append([round(float(v), 4) + 0.0 for v in current_at(current, place)])
+    text = json.dumps({
+        "_comment": "Written by tools/blender/zone_2.py: how the water runs to the outlet of the canal. Each cell is a corner of "
+                    "the mesh of the water, row by row along x: x and z of its line beside it, x and z of its direction, "
+                    "how far it drops, its foam, its light, how calm it is. The eddy: x, z, how far it reaches, turns in a second.",
+        "eddy": EDDY,
+        "corner": [float(v) for v in first], "step": CORNER, "columns": columns, "cells": cells,
+    }, indent=None)
+    CURRENT_FILE.write_text(text.replace("[[", "[\n[").replace("], [", "],\n[") + "\n")
+    print(f"[poltva] wrote level/{CURRENT_FILE.name}")
+
+
+def current_at(current, place):
+    along, aside = current.on_path(place[None])
+    along = float(along[0]) if place[0] < -HALF else 0.0
+    if place[0] < -HALF and aside[0] > BLIND_R + CORNER * 1.5:
+        return [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+    line, way, calm = current.at_corner(place)
+    # Upstream the bend begins without a seam.
+    share = smoothstep(ARCH_Z1 + 0.2, GATE_Z1 + 0.6, place[1])
+    line = (line - place) * share
+    way = unit(np.array([0.0, 1.0]) * (1 - share) + way * share)
+    in_mouth = smoothstep(BLIND_R + 0.6, BLIND_R - 0.3, abs(place[1] - BLIND_Z)) if place[0] >= -HALF else 1.0
+    before = -HALF - place[0]
+    drop = 0.13 * smoothstep(-0.8, 1.2, before) * in_mouth
+    foam = smoothstep(-1.5, -0.1, before) * smoothstep(1.9, 0.5, before) * in_mouth
+    # Water full of air is paler. That shows the way into the outlet from far away too.
+    pale = 1 + 0.9 * math.exp(-(max(math.dist(place, (-HALF, BLIND_Z)) - 0.6, 0.0) / 1.3) ** 2) if place[0] >= -HALF - CORNER else 1.9
+    # The eddy is drawn where the water is calm, so all corners of the meshes that it touches are.
+    away, reach = math.dist(place, EDDY[:2]), EDDY[2]
+    still = max(calm * share, smoothstep(reach + CORNER * 1.5, reach * 0.6, away)) if place[0] >= -HALF - CORNER else 0.0
+    return [*line, *way, drop, foam, drain_light(along) * pale, still]
+
+
 # --- Everything --------------------------------------------------------------------------
 
 class ArchPart(Part):
@@ -1041,6 +1341,7 @@ def build():
     build_side_walls(shell)
     build_start_wall(shell)
     build_ceiling(shell, arches)
+    build_drain(shell, bed)
     build_bed(bed, shell)
     build_gate_wall(masonry)
     build_hall_arch(masonry)
@@ -1056,6 +1357,7 @@ def build():
     build_rails(batch)
     build_ironwork(batch)
     build_guard_place(batch)
+    build_bars(batch)
     batch.build()
     for name, triangles in sorted(batch.triangles().items()):
         total += triangles
@@ -1063,6 +1365,7 @@ def build():
     print(f"[poltva] zone_2: {total} triangles")
     common.split_for_lamps(ZONE.lamps(TUNNEL, BELL_ROOM))
     common.export("zone_2.glb")
+    write_current()
 
 
 common.run(build)

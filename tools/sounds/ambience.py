@@ -158,6 +158,28 @@ def rush(rng, _variant):
     return _packed(_echoing(out + 0.07 * _level(spray), 0.45, 6.0, 1.3), 1.6)
 
 
+def outlet_draw(rng, _variant):
+    """The canal is drawn through the bars of its outlet: an even pull, threads of water that break
+    behind the iron, and now and then a gulp of air that goes down with it. It lies low, below what a
+    voice needs. The bus gives it the echo of its place."""
+    length = 11.6
+    pull = moving_band(rng, length, 250.0 * 2.0 ** (0.16 * wander(rng, length, 0.9, loop=True)), 1.7, loop=True)
+    pull *= np.exp(0.16 * wander(rng, length, 1.3, loop=True))
+    wash = moving_band(rng, length, 640.0 * 2.0 ** (0.25 * wander(rng, length, 1.7, loop=True)), 1.3, loop=True)
+    wash *= np.exp(0.45 * wander(rng, length, 1.6, loop=True) + 0.2 * wander(rng, length, 7.0, loop=True))
+    behind = bubbles(rng, length, 55.0 * np.exp(0.5 * wander(rng, length, 1.4, loop=True)), 2.4, 11.0, 0.8, loop=True, rise=0.2)
+    gulps = Track(length, loop=True)
+    for at in _moments(rng, length, 1.3, 1.6):
+        radius, gap, own = rng.uniform(8.0, 14.0), rng.uniform(0.05, 0.11), rng.uniform(0.25, 1.0)
+        for _ in range(rng.integers(2, 7)):
+            # A bubble that is pulled down under the weight of the water sounds higher, not lower.
+            gulps.add(unit(bubble(spread(rng, radius, 0.2), rng.uniform(0.2, 0.6))), at, own * rng.uniform(0.5, 1.0))
+            at += spread(rng, gap, 0.4)
+            radius *= 0.95
+    out = 0.75 * _level(pull) + 0.38 * _level(wash) + 0.55 * _level(behind) + 0.50 * _level(gulps.data)
+    return _packed(out, 2.0)
+
+
 def gurgle(rng, _variant):
     """The canal runs empty: air is pulled into the drain in gulps, each larger than the last."""
     length = 1.25

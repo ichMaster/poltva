@@ -28,6 +28,12 @@ const MAX_TRIANGLES: int = 150_000
 const MAX_LAMPS: int = 8
 ## These meshes throw no shadow, which saves time in every lamp of the zone.
 const SHADOWLESS: PackedStringArray = ["Shell", "Ceiling", "Bed"]
+## The outlet of the canal in the wall at x < 0: the middle of its arch, half its width, the height
+## where the round begins, and how far its bars stand behind the face of the wall.
+const OUTLET_Z: float = 33.7
+const OUTLET_HALF: float = 1.1
+const OUTLET_SPRING_Y: float = 1.05
+const BARS_M: float = 0.2
 ## The meshes that close the chamber. The beams of the ceiling hide the gaps between its arches.
 const SHELL: PackedStringArray = ["Shell", "Ceiling", "Bed", "Masonry", "Iron"]
 
@@ -46,6 +52,8 @@ var _stub: Surface
 ## Triangles that a ray can meet.
 class Surface:
 	var faces: PackedVector3Array = PackedVector3Array()
+	## The numbers of the triangles in the material darkness.
+	var black: Dictionary[int, bool] = {}
 	var mesh: TriangleMesh = TriangleMesh.new()
 
 	func _init(root: Node, only: PackedStringArray = [], without_slot: String = "") -> void:
@@ -58,6 +66,8 @@ class Surface:
 				var arrays: Array = view.mesh.surface_get_arrays(surface)
 				var points: PackedVector3Array = view.global_transform * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 				for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+					if view.mesh.surface_get_material(surface).resource_name == "darkness":
+						black[faces.size() / 3] = true
 					faces.append(points[index])
 		mesh.create_from_faces(faces)
 
@@ -200,8 +210,8 @@ func test_the_ceiling_leaves_headroom() -> void:
 			assert_between(top, DECK_Y + BALANCE.stand_height_m + 1.0, CEILING_Y + 0.001, "ceiling over %s, %s" % [x, z])
 
 
-## Whoever swims along a wall touches the brickwork where the block is. Only the old side drains and
-## the fallen bricks lie deeper.
+## Whoever swims along a wall touches the brickwork where the block is. Only the bricked-up arch and
+## the fallen bricks lie deeper, and the outlet, which is open between its bars.
 func test_the_side_walls_lie_on_their_blocks() -> void:
 	var wrong: PackedStringArray = PackedStringArray()
 	for side: float in [-1.0, 1.0]:
@@ -213,7 +223,8 @@ func test_the_side_walls_lie_on_their_blocks() -> void:
 				var y: float = -1.2 + row * 0.12
 				var at: Vector3 = _drawn.hit(Vector3(side * 1.6, y, z), Vector3(side, 0.0, 0.0))
 				var stands_out: float = HALF_WIDTH - absf(at.x)
-				if stands_out > (STANDS_OUT_M if y < HEADROOM_M else 0.2) or stands_out < -0.2:
+				var is_outlet: bool = _is_in_the_outlet(side, y, z)
+				if stands_out > (STANDS_OUT_M if y < HEADROOM_M else 0.2) or stands_out < -0.2 and not is_outlet:
 					wrong.append("%.3f m at %s" % [stands_out, Vector3(side * HALF_WIDTH, y, z)])
 	assert_eq(wrong.size(), 0, "\n".join(wrong.slice(0, 5)))
 
@@ -227,7 +238,9 @@ func test_the_silt_lies_on_the_bed() -> void:
 				if from.z > GATE_BACK_Z - 0.05 and from.z < GATE_FRONT_Z + 0.05:
 					continue
 				var ground: float = _drawn.hit(from, Vector3.DOWN).y
-				assert_between(ground, BED_Y - 0.13, BED_Y + 0.2, "bed at %s" % from)
+				# In a drought the stream runs in a bed of its own to the outlet.
+				var deepest: float = 0.3 if side < 0.0 else 0.13
+				assert_between(ground, BED_Y - deepest, BED_Y + 0.2, "bed at %s" % from)
 				stones += int(ground > BED_Y + 0.12)
 	assert_lt(stones, 12, "places covered by rubble")
 
@@ -282,6 +295,111 @@ func test_the_chamber_has_no_holes() -> void:
 	assert_eq(holes.size(), 0, "\n".join(holes.slice(0, 6)))
 
 
+## The canal leaves the station here: a barred arch from the bed to above the working water. What the
+## bars leave free leads on, as far as the bend of the drain.
+func test_the_outlet_is_open_between_its_bars() -> void:
+	var bars: int = 0
+	var open: int = 0
+	var was_iron: bool = false
+	var ends: PackedVector3Array = PackedVector3Array()
+	for step: int in 211:
+		var z: float = OUTLET_Z - 1.05 + step * 0.01
+		# Above the rubbish and below the flat iron that joins the bars.
+		var at: Vector3 = _drawn.hit(Vector3(-1.6, 0.93, z), Vector3.LEFT)
+		var is_iron: bool = HALF_WIDTH + at.x > -BARS_M - 0.15
+		bars += int(is_iron and not was_iron)
+		was_iron = is_iron
+		if not is_iron:
+			open += 1
+			ends.append(at)
+	assert_between(bars, 8, 12, "bars")
+	assert_gt(open, 105, "of 211 places, the water sees so many between the bars")
+	for at: Vector3 in ends:
+		assert_lt(at.x, -HALF_WIDTH - 0.6, "behind the bars at %s" % at)
+	var deepest: float = 0.0
+	for at: Vector3 in ends:
+		deepest = maxf(deepest, -HALF_WIDTH - at.x)
+	assert_gt(deepest, 2.5, "metres into the drain")
+
+
+## From the bed to the crown, and the wet floor of the drain lies lower than the water of a drought.
+func test_the_outlet_begins_below_the_water_of_a_drought() -> void:
+	var shell: Surface = Surface.new(_model, ["Shell", "Bed"])
+	for z: float in [OUTLET_Z - 0.35, OUTLET_Z, OUTLET_Z + 0.2]:
+		for y: float in [-1.45, -0.9, 0.0, 1.0, 1.7]:
+			assert_lt(shell.hit(Vector3(-2.5, y, z), Vector3.LEFT).x, -HALF_WIDTH - 1.0, "open at %.2f, %.2f" % [y, z])
+		assert_almost_eq(shell.hit(Vector3(-2.9, 2.5, z), Vector3.LEFT).x, -HALF_WIDTH, STANDS_OUT_M, "wall above the crown")
+	for into: float in [0.1, 0.4, 0.8]:
+		var floor_y: float = shell.hit(Vector3(-HALF_WIDTH - into, -1.0, OUTLET_Z), Vector3.DOWN).y
+		assert_lt(floor_y, BALANCE.water_level_drought_m - 0.1, "%.1f m into the drain" % into)
+
+
+## Nobody sees where the drain ends: the way there is around the bend.
+func test_the_end_of_the_outlet_is_not_seen() -> void:
+	var dark: Surface = Surface.new(_model, ["Shell"])
+	var seen: int = 0
+	for eye: Vector3 in [Vector3(-1.1, 1.95, 30.4), Vector3(-1.1, 1.95, 31.6), Vector3(0.3, 1.95, 34.4), Vector3(-1.1, 1.95, 36.2), Vector3(-2.2, 0.35, 31.5)]:
+		for across: int in 21:
+			for up: int in 21:
+				var through: Vector3 = Vector3(-HALF_WIDTH - BARS_M, -0.1 + up * 0.1, OUTLET_Z - 1.0 + across * 0.1)
+				var way: Vector3 = (through - eye).normalized()
+				if dark.mesh.intersect_ray(eye, way).is_empty():
+					fail_test("a hole in the drain, from %s through %s" % [eye, through])
+					return
+				var first: int = int(dark.mesh.intersect_ray(eye, way)["face_index"])
+				seen += int(first in dark.black)
+	# For comparison: from inside the bend.
+	assert_true(int(dark.mesh.intersect_ray(Vector3(-6.6, 0.2, 36.4), Vector3(0.24, 0.0, 0.97))["face_index"]) in dark.black)
+	assert_eq(seen, 0, "looks that end at it")
+
+
+## The other side drain stays bricked up, and only its pipe is open.
+func test_the_other_arch_is_bricked_up() -> void:
+	for step: int in 200:
+		var place: Vector3 = Vector3(1.6, 0.35 + (step / 20) * 0.16, OUTLET_Z - 1.0 + (step % 20) * 0.105)
+		if Vector2(place.z - OUTLET_Z, maxf(place.y - OUTLET_SPRING_Y, 0.0)).length() < OUTLET_HALF:
+			assert_between(_drawn.hit(place, Vector3.RIGHT).x, HALF_WIDTH - 0.2, HALF_WIDTH + 0.2, "behind %s" % place)
+
+
+## What is behind the bars is only looked at. The wall is as solid as before, and no body gets nearer
+## to the bars than its own radius.
+func test_nobody_gets_into_the_outlet() -> void:
+	var wall: Block = _zone.get_node("Walls/WallLeft")
+	assert_eq(wall.size, Vector3(0.3, 6.05, 10.3))
+	assert_almost_eq(wall.global_position, Vector3(-3.15, 1.275, 31.65), Vector3.ONE * 0.0001)
+	for y: float in [-1.4, -0.5, 0.0, 0.8, 1.6, 2.1]:
+		for across: int in 11:
+			var from: Vector3 = Vector3(-1.6, y, OUTLET_Z - 1.0 + across * 0.2)
+			var found: Dictionary = _space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.LEFT * 4.0, 1))
+			assert_eq(found.get("collider"), wall, "solid at %s" % from)
+			assert_almost_eq((found.get("position", Vector3.INF) as Vector3).x, -HALF_WIDTH, 0.001)
+
+
+## The stream of a drought has a bed that never lies dry on the way from the deck to the outlet.
+func test_the_stream_of_a_drought_reaches_the_outlet() -> void:
+	var bed: Surface = Surface.new(_model, ["Bed"])
+	for step: int in 25:
+		var z: float = 30.0 + step * 0.15
+		var lowest: float = INF
+		for across: int in 27:
+			lowest = minf(lowest, bed.hit(Vector3(-2.95 + across * 0.1, -0.6, z), Vector3.DOWN).y)
+		assert_lt(lowest, BALANCE.water_level_drought_m - 0.08, "the bed at z = %.2f" % z)
+	for step: int in 12:
+		var x: float = -2.4 - step * 0.1
+		assert_lt(bed.hit(Vector3(x, -0.6, OUTLET_Z), Vector3.DOWN).y, BALANCE.water_level_drought_m - 0.05, "the bed at x = %.2f" % x)
+
+
+## Under the mouth of the entrance tunnel the canal ends in a wall, without any opening.
+func test_the_canal_ends_in_a_wall_below_the_entrance_tunnel() -> void:
+	for row: int in 13:
+		for column: int in 29:
+			var from: Vector3 = Vector3(-2.8 + column * 0.2, -1.35 + row * 0.12, 35.0)
+			var at: Vector3 = _drawn.hit(from, Vector3.BACK)
+			# The beams of the deck lie on it.
+			var nearest: float = 0.25 if absf(from.x) < 1.5 and from.y > -0.1 else STANDS_OUT_M
+			assert_between(at.z, TUNNEL_END_Z - nearest, TUNNEL_END_Z + 0.03, "wall behind %s" % from)
+
+
 func test_the_open_leaf_is_hidden_by_the_wall_and_its_wheels_have_rolled() -> void:
 	var gate: FootbridgeGate = _zone.get_node("Props/Gate")
 	QuestState.learn(FootbridgeGate.FACT)
@@ -303,6 +421,10 @@ func test_the_open_leaf_is_hidden_by_the_wall_and_its_wheels_have_rolled() -> vo
 
 func _views() -> Array[Node]:
 	return _model.find_children("*", "MeshInstance3D", true, false)
+
+
+func _is_in_the_outlet(side: float, y: float, z: float) -> bool:
+	return side < 0.0 and Vector2(z - OUTLET_Z, maxf(y - OUTLET_SPRING_Y, 0.0)).length() < OUTLET_HALF + 0.05
 
 
 func _can_stand(feet: Vector3) -> bool:

@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
 [ext_resource type="PackedScene" path="res://models/zone_2.glb" id="look"]
 [ext_resource type="PackedScene" path="res://models/oil_lantern.glb" id="oil_lantern"]
+[ext_resource type="PackedScene" path="res://level/outlet_sound.tscn" id="outlet_sound"]
 
 [node name="GuardFootbridge" type="Node3D"]
 script = ExtResource("zone")
@@ -204,6 +205,9 @@ cast_shadow = 0
 
 [node name="LanternPanes" parent="Props/LanternGlass" index="1"]
 cast_shadow = 0
+
+[node name="OutletSound" parent="Props" instance=ExtResource("outlet_sound")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, 33.7)
 
 [node name="PierTunnelSide" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.675, 33.5)

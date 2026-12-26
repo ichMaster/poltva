@@ -8,6 +8,7 @@ const RATE: int = 44100
 const STEPS: Array[StringName] = [&"step_stone", &"step_wood", &"step_metal", &"step_soft", &"step_water"]
 const LOOPS: Array[StringName] = [
 	&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood", &"gate_run", &"winch", &"ferry_run",
+	&"outlet_draw",
 ]
 ## The files of the sounds that never stop have a table and tests of their own.
 const AMBIENCE: String = "ambience_"
@@ -25,7 +26,7 @@ const LEAST: Dictionary[StringName, int] = {
 	&"bars_slide": 1, &"bars_stop": 1, &"door_open": 1, &"gate_wheel": 1, &"gate_run": 1, &"gate_stop": 1,
 	&"winch": 1, &"tier_lifts": 1, &"tier_land": 1, &"lid_shut": 2, &"lid_open": 2, &"ferry_start": 1,
 	&"ferry_run": 1, &"ferry_land": 1, &"crawl": 2, &"gangway_creak": 3, &"lamp_crackle": 3, &"lamp_out": 2,
-	&"map_unfold": 1, &"map_fold": 1, &"matches_take": 1, &"matches_pay": 1,
+	&"map_unfold": 1, &"map_fold": 1, &"matches_take": 1, &"matches_pay": 1, &"outlet_draw": 1,
 }
 ## The least and the greatest length in seconds, for sounds that belong to a movement.
 const LENGTHS: Dictionary[StringName, Vector2] = {

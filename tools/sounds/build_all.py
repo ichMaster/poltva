@@ -86,6 +86,7 @@ SOUNDS = {
     "ambience_canal": Sound(ambience.canal, LOOP, -34.0),
     "ambience_trickle": Sound(ambience.trickle, LOOP, -34.0),
     "ambience_rush": Sound(ambience.rush, LOOP, -28.0),
+    "outlet_draw": Sound(ambience.outlet_draw, LOOP, -32.0),
     "ambience_gurgle": Sound(ambience.gurgle, 3, -30.0),
     "ambience_drop_water": Sound(ambience.drop_water, 5, -33.0),
     "ambience_drop_stone": Sound(ambience.drop_stone, 4, -38.0),

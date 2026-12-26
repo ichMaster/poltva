@@ -43,7 +43,7 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 - **Gun:** `gun_draw`, `gun_holster`, `gun_shot` 2, `gun_reload`, `gun_empty` 2, `gun_misfire` 2, `gun_drip` 4, `gun_dry`, `harpoon_wall` 3, `harpoon_body` 2, `pickup` 2
 - **Wrench:** `wrench_swing` 3, `wrench_wall` 3, `wrench_body` 2
 - **Her body:** `hurt` 3, `breath_strained` loop, `breath_gasp` 2
-- **Level:** `bell`, `stove` loop
+- **Level:** `bell`, `stove` loop, `outlet_draw` loop (the canal in the bars of its outlet; `level/outlet_sound.tscn` plays it at half its speed)
 - **Gates and doors:** `bars_slide`, `bars_stop`, `door_open`, `gate_wheel`, `gate_run` loop, `gate_stop`
 - **Lowest tier:** `winch` loop, `tier_lifts`, `tier_land`, `lid_shut` 2, `lid_open` 2
 - **Ferry:** `ferry_start`, `ferry_run` loop, `ferry_land`

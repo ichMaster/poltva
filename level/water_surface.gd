@@ -1,8 +1,12 @@
 extends MeshInstance3D
 ## The water of the whole level: a plane that WaterSystem raises and lowers. The look is in
 ## shaders/water.gdshader; this script feeds it the current, the unrest and the lamps. The child
-## Below shows the water to eyes under the surface.
+## Below shows the water to eyes under the surface. At its end the canal turns aside into its outlet in
+## zone 2, as CURRENT_FILE tells.
 
+## How the water runs around the outlet, for the corners of the mesh there. tools/blender/zone_2.py
+## writes it together with the model of the outlet.
+const CURRENT_FILE: String = "res://level/outlet_current.json"
 const LAMP_GROUP: StringName = &"station_lamps"
 ## The player's lamp is the only spot light in this group. The shader has room for one.
 const SPOT_GROUP: StringName = &"shadow_lights"
@@ -94,10 +98,29 @@ var _chosen_from: Vector3 = Vector3.INF
 func _ready() -> void:
 	_material = material_override
 	_material.set_shader_parameter(&"hall_ends", hall_ends)
+	_show_the_outlet()
 	# After the player's camera has moved. Otherwise the light of her lamp would lag behind.
 	process_priority = 1
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
 	_on_water_level_changed(WaterSystem.get_height())
+
+
+## Two texels for each corner of the mesh, as the shader reads them.
+func _show_the_outlet() -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CURRENT_FILE))
+	var cells: Array = table["cells"]
+	var columns: int = int(table["columns"])
+	var rows: int = cells.size() / columns
+	var values: PackedFloat32Array = PackedFloat32Array()
+	for cell: Array in cells:
+		values.append_array(PackedFloat32Array(cell))
+	var picture: Image = Image.create_from_data(columns * 2, rows, false, Image.FORMAT_RGBAF, values.to_byte_array())
+	var corner: Array = table["corner"]
+	_material.set_shader_parameter(&"outlet_current", ImageTexture.create_from_image(picture))
+	_material.set_shader_parameter(&"outlet_corner", Vector3(float(corner[0]), float(corner[1]), 1.0 / float(table["step"])))
+	_material.set_shader_parameter(&"outlet_size", Vector2i(columns, rows))
+	var eddy: Array = table["eddy"]
+	_material.set_shader_parameter(&"outlet_eddy", Vector4(eddy[0], eddy[1], eddy[2], eddy[3]))
 
 
 func _process(delta: float) -> void:

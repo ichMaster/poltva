@@ -1,6 +1,6 @@
 // Surface of the canal: murky green water that flows toward +z and mirrors the lamps.
 //
-// Ripples, foam and leaves are carried by flow_distance, which WaterSurface advances. Behind the
+// Ripples, foam and rubbish are carried by flow_distance, which WaterSurface advances. Behind the
 // brickwork pool_distance carries them, because the pools of a drought stand still while the
 // stream in the hall runs on. The hall's reflection is traced through the depth buffer. Lamps
 // are too small for that trace and hang too high for their light range to reach the water, so
@@ -14,6 +14,10 @@
 // The lamp that the player carries lights the water of all zones, with the cone and the fading
 // that the engine gives it on everything else, but without its shadow. It is so near the eyes
 // that they see hardly any of the places it does not reach.
+//
+// At its end the canal turns aside into its outlet, a drain in the side wall of zone 2. A small table
+// tells for the corners of the mesh there how the water runs, so that everything it carries follows
+// the bend. A corner reads it once, and a pixel takes a few numbers more from its corners.
 //
 // From below the surface is not drawn at all; water_below.gdshader shows it then.
 shader_type spatial;
@@ -36,6 +40,14 @@ uniform float agitation : hint_range(0.0, 1.0) = 0.0;
 uniform float flood : hint_range(0.0, 1.0) = 0.0;
 /** 0 = no lower than the working level, 1 = the level of the drought: a stream and pools. */
 uniform float drought : hint_range(0.0, 1.0) = 0.0;
+/** How the water runs around the outlet of the canal, from level/outlet_current.json. Two texels for
+	each corner of the mesh, side by side: how far its line lies beside it and how far its water is
+	behind, and the direction in which it runs; how far it drops, its foam, its light and its calm. */
+uniform sampler2D outlet_current : filter_nearest, repeat_disable, hint_default_black;
+/** The first corner of that table, x and z, and how many corners there are in a metre. */
+uniform vec3 outlet_corner = vec3(0.0, 0.0, 2.0);
+/** Columns and rows of the table. Without them the water runs straight on everywhere. */
+uniform ivec2 outlet_size = ivec2(0);
 /** Where the player stands in the water, x and z, and how strongly she stirs it. */
 uniform vec3 wader = vec3(0.0);
 /** Position of each lamp in the world, and its energy. The station lamps come first, and the
@@ -112,13 +124,22 @@ uniform float foam_amount : hint_range(0.0, 1.0) = 0.6;
 uniform float edge_width = 0.07;
 /** Foam behind posts and chains that stand in the current. */
 uniform float wake_amount : hint_range(0.0, 2.0) = 0.7;
-/** The share of the places of 1.7 metres along each side that hold a leaf. */
-uniform float leaf_amount : hint_range(0.0, 1.0) = 0.35;
+/** The share of the places of 1.7 metres along each side that hold a piece of rubbish. */
+uniform float rubbish_amount : hint_range(0.0, 1.0) = 0.35;
+/** Foam where the water is drawn through the bars of the outlet. */
+uniform float outlet_foam : hint_range(0.0, 1.0) = 0.85;
+/** The eddy in the corner beside the outlet: its middle, x and z, how far it reaches, and its turns
+	in a second. It is drawn only where the table says that the water is calm. */
+uniform vec4 outlet_eddy = vec4(0.0, 0.0, 1.0, 0.0);
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 
 varying vec3 world_position;
+/** The place from which the current has carried the water that is here, had it run straight on. */
+varying vec2 upstream;
+/** The direction of the current in xy, foam of the outlet in z, how calm the water is in w. */
+varying vec4 current;
 /** Slope of the long waves in xy, broad patches in z, 0 to 1. */
 varying vec3 broad;
 /** Light of all lamps in the water here. */
@@ -152,9 +173,23 @@ void vertex() {
 	bool in_hall = place.y > hall_ends.x && place.y < hall_ends.y;
 	float carried = place.y > hall_ends.x ? flow_distance : pool_distance;
 	vec3 wave = long_waves(place);
+	upstream = place;
+	current = vec4(0.0, 1.0, 0.0, 0.0);
+	float daylight = 1.0;
+	ivec2 cell = ivec2(round((place - outlet_corner.xy) * outlet_corner.z));
+	if (all(greaterThanEqual(cell, ivec2(0))) && all(lessThan(cell, outlet_size))) {
+		// A flood covers the outlet, and its surface runs on into the entrance tunnel.
+		float shown = 1.0 - smoothstep(0.05, 0.6, flood);
+		vec4 line = texelFetch(outlet_current, ivec2(cell.x * 2, cell.y), 0);
+		vec4 look = texelFetch(outlet_current, ivec2(cell.x * 2 + 1, cell.y), 0);
+		upstream += line.xy * shown;
+		current = vec4(mix(vec2(0.0, 1.0), line.zw, shown), look.yw * shown);
+		wave.z -= look.x * shown;
+		daylight = look.z;
+	}
 	VERTEX.y += wave.z;
 	world_position.y += wave.z;
-	broad = vec3(wave.xy, textureLod(scum_texture, vec2(place.x, place.y - carried * 0.8) * vec2(0.11, 0.06), 1.0).b);
+	broad = vec3(wave.xy, textureLod(scum_texture, vec2(upstream.x, upstream.y - carried * 0.8) * vec2(0.11, 0.06), 1.0).b);
 
 	vec3 to_eye = CAMERA_POSITION_WORLD - world_position;
 	float eye_distance = max(length(to_eye), 0.01);
@@ -164,7 +199,7 @@ void vertex() {
 	near_glints = 0u;
 	float haze = 0.0;
 	first_lamp = in_hall ? 0 : MAX_LAMPS;
-	int count = in_hall ? lamp_count : zone_lamp_count;
+	int count = in_hall ? lamp_count : (daylight < 0.5 ? 0 : zone_lamp_count);
 	for (int i = 0; i < count; i++) {
 		vec3 way = lamps[first_lamp + i].xyz - world_position;
 		float energy = lamps[first_lamp + i].w;
@@ -175,8 +210,8 @@ void vertex() {
 			near_glints |= 1u << uint(i);
 		}
 	}
-	light = in_hall ? base_light + lamp_color * haze * lamp_haze
-			: zone_base_light + zone_lamp_color * haze * lamp_haze;
+	light = (in_hall ? base_light + lamp_color * haze * lamp_haze
+			: zone_base_light + zone_lamp_color * haze * lamp_haze) * daylight;
 }
 
 
@@ -257,13 +292,14 @@ float glint(vec3 to_lamp, vec3 to_eye, vec2 slope, float sharpness) {
 /** Whether something stands in the current just before this place: 1 at the thing, 0 where its
 	foam ends. It is looked for in the depth buffer, a hand above the water, at three places.
 	uneven tears the foam, or it would show the outline of the thing three times. */
-float wake(vec3 view_position, mat3 view, mat4 projection, vec2 uneven) {
+float wake(vec3 view_position, mat3 view, mat4 projection, vec2 uneven, vec2 ahead) {
 	const float LENGTH = 1.5;
 	vec2 scale = vec2(projection[0][0], projection[1][1]) * 0.5;
 	float found = 0.0;
 	for (int i = 0; i < 3; i++) {
 		float back = (float(i) + 0.55 + 0.45 * uneven.y) * LENGTH / 3.0;
-		vec3 point = view_position + view * vec3((float(i) - 1.0 + uneven.x) * back * 0.13, 0.06, -back);
+		vec2 aside = vec2(ahead.y, -ahead.x) * ((float(i) - 1.0 + uneven.x) * back * 0.13);
+		vec3 point = view_position + view * vec3(aside.x - ahead.x * back, 0.06, aside.y - ahead.y * back);
 		vec2 uv = point.xy * scale / -point.z + 0.5;
 		float gap = abs(-point.z - scene_distance(uv, projection));
 		// Nothing is known of what lies outside the picture or behind the eyes.
@@ -281,14 +317,31 @@ float random(vec2 cell) {
 }
 
 
-/** A leaf that drifts with the current: its colour, and how much of the pixel it covers.
-	place is in metres on the moving surface, pixel is the size of a pixel there. */
-vec4 leaf(vec2 place, float pixel) {
+/** The slow eddy beside the outlet: the slope of its hollow in xy, and in z how much foam winds in it. */
+vec3 eddy(vec2 place) {
+	vec2 away = place - outlet_eddy.xy;
+	float reach = length(away) / outlet_eddy.z;
+	if (reach >= 1.0) {
+		return vec3(0.0);
+	}
+	float strength = (1.0 - max(drought, flood)) * smoothstep(1.0, 0.7, reach);
+	// The threads of film wound into a spiral. Around the middle the pattern fits a whole number of times.
+	float turn = atan(away.y, away.x) / TAU + seconds * outlet_eddy.w;
+	float inward = log(max(reach, 0.06));
+	float thread = textureLod(scum_texture, vec2(inward * 0.8 + turn, turn), 1.0).r;
+	return vec3(away * (-0.5 * strength * smoothstep(0.6, 0.0, reach)), thread * strength * smoothstep(0.03, 0.3, reach));
+}
+
+
+/** A piece of rubbish that drifts with the current, a splinter of a board or a scrap of rag: its
+	colour, and how much of the pixel it covers. place is in metres on the moving surface, pixel is the
+	size of a pixel there. */
+vec4 rubbish(vec2 place, float pixel) {
 	const float CELL = 1.7;
 	vec2 cell = floor(place / CELL);
 	float kind = random(cell);
-	float size = 0.03 + 0.03 * fract(kind * 71.0);
-	size *= smoothstep(0.0, 0.05, leaf_amount - fract(kind * 7.0));
+	float size = 0.03 + 0.035 * fract(kind * 71.0);
+	size *= smoothstep(0.0, 0.05, rubbish_amount - fract(kind * 7.0));
 	if (size < 0.01) {
 		return vec4(0.0);
 	}
@@ -296,13 +349,13 @@ vec4 leaf(vec2 place, float pixel) {
 	float angle = kind * 40.0 + seconds * 0.12 * (fract(kind * 17.0) - 0.5);
 	vec2 away = place - cell * CELL - middle;
 	vec2 local = vec2(dot(away, vec2(cos(angle), sin(angle))), dot(away, vec2(-sin(angle), cos(angle)))) / size;
-	// The blade is as wide as a parabola on each side of the midrib, which is a little bent.
-	local.y += local.x * local.x * (fract(kind * 23.0) - 0.5) * 0.5;
-	float blade = (0.5 - 0.12 * local.x) * (1.0 - local.x * local.x);
-	float cover = clamp((blade - abs(local.y)) * size / pixel + 0.5, 0.0, 1.0) * step(abs(local.x), 1.2);
-	vec3 color = mix(vec3(0.115, 0.066, 0.024), vec3(0.14, 0.12, 0.042), fract(kind * 53.0));
-	color *= 1.0 - 0.45 * smoothstep(0.09, 0.02, abs(local.y));
-	return vec4(color, cover);
+	// Four edges, each askew by another angle. A splinter is narrow and pale, a rag wide and dark.
+	float wide = mix(0.16, 0.62, step(0.5, fract(kind * 23.0)));
+	vec2 askew = vec2(fract(kind * 37.0), fract(kind * 43.0)) - 0.5;
+	vec2 inside = vec2(1.0 + askew.y * local.y, wide + askew.x * 0.3 * local.x) - abs(local);
+	float cover = clamp(min(inside.x, inside.y) * size / pixel + 0.5, 0.0, 1.0);
+	vec3 color = mix(vec3(0.16, 0.115, 0.07), vec3(0.075, 0.07, 0.06), step(0.4, wide));
+	return vec4(color * (0.7 + 0.6 * fract(kind * 53.0)), cover);
 }
 
 
@@ -331,6 +384,7 @@ void fragment() {
 	vec2 place = world_position.xz;
 	bool in_pools = place.y < hall_ends.x;
 	vec2 drift = vec2(0.0, in_pools ? pool_distance : flow_distance);
+	float calm = current.w;
 	float pool = in_pools ? drought : 0.0;
 	float stream = in_pools ? 0.0 : drought;
 	float rough = roughness();
@@ -341,14 +395,22 @@ void fragment() {
 	// look frozen.
 	vec3 waves = vec3(0.0);
 	float variance = 0.0;
-	add_ripples(waves, variance, (place - drift + vec2(0.021, 0.014) * seconds) / 1.9, vec2(1.0, 0.0), 0.62);
-	add_ripples(waves, variance, (place - drift * 0.72 - vec2(0.026, 0.017) * seconds) / 1.23, vec2(0.796, 0.605), 0.5);
-	add_ripples(waves, variance, (place - drift * 0.86 + vec2(-0.03, 0.02) * seconds) / 6.7, vec2(0.921, -0.389), 0.6);
+	add_ripples(waves, variance, (upstream - drift + vec2(0.021, 0.014) * seconds) / 1.9, vec2(1.0, 0.0), 0.62);
+	add_ripples(waves, variance, (upstream - drift * 0.72 - vec2(0.026, 0.017) * seconds) / 1.23, vec2(0.796, 0.605), 0.5);
+	add_ripples(waves, variance, (upstream - drift * 0.86 + vec2(-0.03, 0.02) * seconds) / 6.7, vec2(0.921, -0.389), 0.6);
 	float strength = mix(ripple_slope, ripple_slope_agitated, rough)
 			* mix(0.45, 1.5, smoothstep(0.3, 0.7, broad.z)) * (1.0 - 0.6 * boil)
 			* mix(1.0, pool_ripples, pool)
 			* mix(0.15, 1.0, smoothstep(0.0, mix(still_depth, still_depth_stream, stream), depth));
-	vec2 slope = waves.xy * strength + broad.xy;
+	strength *= 1.0 - 0.6 * calm;
+	// The ripples lie as the current has turned them.
+	vec2 slope = vec2(waves.x * current.y + waves.y * current.x, waves.y * current.y - waves.x * current.x) * strength
+			+ broad.xy;
+	vec3 winding = vec3(0.0);
+	if (calm > 0.01) {
+		winding = eddy(place);
+		slope += winding.xy;
+	}
 	variance = variance * strength * strength + 0.0004;
 
 	// Small waves that run toward walls and posts, and rings around the player.
@@ -410,7 +472,7 @@ void fragment() {
 			* reflection_strength + color * (glints * gather);
 
 	// Clouds of silt, seen a little below the surface.
-	vec2 sunk = place - to_eye.xz * (0.3 / max(to_eye.y, 0.3));
+	vec2 sunk = upstream - to_eye.xz * (0.3 / max(to_eye.y, 0.3));
 	float cloud = texture(scum_texture, (sunk - drift * 0.55) * vec2(0.23, 0.15)).b;
 	vec3 murk = mix(murk_color, silt_color, smoothstep(0.38, 0.78, cloud + 0.12 * rough) * silt_amount);
 	murk *= 1.0 - passed;
@@ -418,10 +480,11 @@ void fragment() {
 	// Scum: threads of film that drift with the current. Foam: lines on a flood, rings around
 	// the places where it wells up, and wherever the water touches something. How much there is
 	// decides how far the holes of its lace are closed.
-	vec2 carried = place - drift * 0.9 + slope * 0.07;
+	vec2 carried = upstream - drift * 0.9 + slope * 0.07;
 	vec3 film = texture(scum_texture, carried * vec2(0.42, 0.13)).rgb;
 	vec4 fine = texture(scum_texture, carried * 1.9);
-	float raft = smoothstep(0.70, 0.96, film.r * 0.72 + film.b * 0.42) * film_amount * smoothstep(0.02, 0.12, depth);
+	float raft = smoothstep(0.70, 0.96, film.r * 0.72 + film.b * 0.42) * film_amount * smoothstep(0.02, 0.12, depth)
+			* (1.0 - 0.8 * calm);
 	float lines = smoothstep(0.42, 0.95, film.r) * rough;
 	lines += rough * (1.0 - smoothstep(0.0, 0.07, abs(broad.z + (film.r - 0.57) * 0.15 - 0.55))) * 0.4;
 	float torn = lines * foam_amount;
@@ -430,9 +493,10 @@ void fragment() {
 	float edge = (1.0 - smoothstep(0.0, width, contact)) * smoothstep(0.004, 0.02, contact);
 	torn = max(torn, edge * mix(0.6, 1.0, rough));
 	torn = max(torn, stirred * film.r);
+	torn = max(torn, max(current.z * mix(0.3, 1.2, film.r), 0.42 * smoothstep(0.35, 0.9, winding.z)) * outlet_foam);
 	if (eye_distance < 16.0 && pool < 0.5) {
-		torn = max(torn, wake(VERTEX, mat3(VIEW_MATRIX), PROJECTION_MATRIX, vec2(film.r * 3.0 - 1.7, film.g * 3.4 - 2.6))
-				* wake_amount * mix(0.45, 1.0, rough) * smoothstep(0.05, 0.2, depth));
+		torn = max(torn, wake(VERTEX, mat3(VIEW_MATRIX), PROJECTION_MATRIX, vec2(film.r * 3.0 - 1.7, film.g * 3.4 - 2.6),
+				normalize(current.xy)) * wake_amount * mix(0.45, 1.0, rough) * smoothstep(0.05, 0.2, depth));
 	}
 	float lace = clamp(fine.g * 1.9 - 0.95, 0.0, 1.0);
 	float amount = max(raft, torn);
@@ -440,7 +504,7 @@ void fragment() {
 	cover = max(cover, fine.a * smoothstep(0.15, 0.4, amount + film.r * 0.3) * 0.7);
 	vec3 skin = mix(scum_color, foam_color, smoothstep(0.05, 0.5, torn)) * (0.55 + 0.45 * lace + 0.5 * fine.a);
 	if (eye_distance < 12.0) {
-		vec4 drifting = leaf(carried, eye_distance * 0.0012 / max(to_eye.y, 0.2));
+		vec4 drifting = rubbish(carried, eye_distance * 0.0012 / max(to_eye.y, 0.2));
 		skin = mix(skin, drifting.rgb, drifting.a);
 		cover = max(cover, drifting.a);
 	}
