@@ -293,3 +293,4 @@ Five reviewers read the merged packages: the player with the harpoon, the map an
 | The door of Ostap goes on opening when a failure comes in the same second | `level/keeper_door.gd` | Left: it ends in the right place, and the door of the walkway does the same |
 | Comments still spoke of the loft in which Ostap lived before, and the table of the signals left out two listeners | `level/gangway.gd`, `autoload/water_system.gd`, `specification/Architecture.md` | Fixed |
 | A failure at the end of the search for Ostap led back over the whole of stage 4 | `level/checkpoints.tscn`, `autoload/quest_state.gd` | Fixed: two more checkpoints (D96), with tests |
+| Found by a look at the times of a frame: hiding the parts of the sluice hall took 0.12 ms in every frame, a fifth of the limit for logic | `level/hidden_parts.gd` | Fixed: 0.005 ms, because it works only when the camera comes into another room |
