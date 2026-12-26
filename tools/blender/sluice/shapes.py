@@ -226,7 +226,7 @@ def windings(part, rng, centre, u, v, rounds, turns, wire, spacing, colour, side
 
     # As many steps in each turn, evenly along the outline. The wire is straight between them, so it has
     # to be that much looser not to go through what it holds.
-    steps, loop = max(10, round(sum(outline(1.0)[2]) / 0.026)), []
+    steps, loop = max(10, round(sum(outline(1.0)[2]) / 0.036)), []
     corners, ends, lengths = outline(1.0 / math.cos(math.pi / steps))
     for k in range(steps):
         left = sum(lengths) * k / steps

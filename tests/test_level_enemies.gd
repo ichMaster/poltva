@@ -7,14 +7,23 @@ const TICK_S: float = WalkClock.STEP_S
 const SOLID_LAYERS: int = 3
 const DEEP: int = LevelNavigation.DEEP
 const WALK: int = LevelNavigation.WALK
-const FEELERS: int = 8
+const FEELERS: int = 11
 const GUARDS: int = 3
 ## The least distance between two places that are not the same.
 const APART_M: float = 1.0
-## Where she is in the ford when the first feeler rears up before her.
-const IN_FORD: Vector3 = Vector3(0.8, FORD_Y, -50.4)
+## Where she stands when a feeler comes out of its drain and rears up before her: in the ford the first
+## one, and those of the settling chamber.
+const BEFORE_DRAINS: Dictionary[StringName, Vector3] = {
+	&"FeelerInDrain": Vector3(0.8, FORD_Y, -50.4),
+	&"FeelerSettlingNear": Vector3(-22.2, -2.0, -86.2),
+	&"FeelerSettlingMiddle": Vector3(-25.4, -2.0, -92.2),
+	&"FeelerSettlingFar": Vector3(-22.6, -2.0, -97.6)}
 ## Where the player turns up during the long patrol: the places of LevelWalkTest.PASSAGE and these.
 const SLUICE_PLACES: Array[Vector3] = [
+	Vector3(-12.0, QUAY_Y, -77.9), Vector3(-17.0, QUAY_Y, -82.8), Vector3(-17.0, QUAY_Y, -86.0),
+	Vector3(-24.0, QUAY_Y, -80.0), Vector3(-24.2, -2.0, -86.0), Vector3(-25.6, -1.0, -89.4),
+	Vector3(-24.2, -2.0, -92.2), Vector3(-24.0, -2.0, -98.4), Vector3(-18.0, PLATFORM_Y, -98.8),
+	Vector3(-16.7, PLATFORM_Y, -92.0), Vector3(-9.5, 5.3, -87.0),
 	Vector3(0.0, BED_Y, -79.0), Vector3(-2.5, BED_Y, -85.0), Vector3(1.0, BED_Y, -90.0),
 	Vector3(-6.0, QUAY_Y, -82.0), Vector3(-7.0, QUAY_Y, -88.0), Vector3(-5.0, QUAY_Y, -96.0),
 	Vector3(6.0, PLATFORM_Y, -86.0), Vector3(5.0, PLATFORM_Y, -96.0), Vector3(8.0, PLATFORM_Y, -91.0)]
@@ -55,7 +64,7 @@ func after_each() -> void:
 # Places
 
 
-func test_there_are_eight_feelers_and_three_guards_with_places_of_their_own() -> void:
+func test_there_are_eleven_feelers_and_three_guards_with_places_of_their_own() -> void:
 	assert_eq(feelers().size(), FEELERS)
 	assert_eq(guards().size(), GUARDS)
 	assert_eq(enemies().size(), FEELERS + GUARDS)
@@ -110,45 +119,47 @@ func test_the_places_of_guards_are_on_floors_that_they_can_reach() -> void:
 				"%s walks and climbs to %.2v" % [guard.name, feet])
 
 
-## The level begins at the working level, when the bed is under water.
-func test_the_guards_of_the_bed_wait_above_the_water_and_come_down_with_the_drought() -> void:
-	var on_bed: Dictionary[MasonGuard, Array] = {}
+## The level begins at the working level, when the bed is under water. The floor of the machine
+## chamber lies higher than that, so the guard there goes his rounds all the time.
+func test_the_guard_of_the_bed_waits_above_the_water_and_comes_down_with_the_drought() -> void:
+	var on_bed: Array[MasonGuard] = []
 	await set_water(DROUGHT)
 	for guard: MasonGuard in guards():
 		if guard.global_position.y < 0.0:
-			on_bed[guard] = guard.route
-	assert_eq(on_bed.size(), 2)
+			on_bed.append(guard)
+	assert_eq(on_bed, [level.get_node("Enemies/GuardChannel")] as Array[MasonGuard])
 	await set_water(WORKING)
 	# Where she neither drowns nor disturbs them.
 	player.place_at(START)
-	for guard: MasonGuard in on_bed:
-		assert_almost_eq(guard.global_position, guard.high_ground.global_position, Vector3.ONE * 0.1, guard.name)
+	var of_machines: MasonGuard = level.get_node("Enemies/GuardPassage")
+	assert_almost_eq(of_machines.global_position.y, QUAY_Y, 0.1, "he stays on his floor")
 	WaterSystem.request_state(DROUGHT)
-	await check_way_down(BALANCE.water_transition_s + 80.0)
+	await check_way_down(on_bed, 5, BALANCE.water_transition_s + 80.0)
 
 
 ## When the water has come to rest they set out at once, and by then the way has to be the one of
 ## the drought. The one of the surge leads over the edge of the platform and on over the surface.
-func test_the_guards_of_the_bed_come_down_from_a_surge_on_foot_too() -> void:
+func test_the_guards_of_the_low_floors_come_down_from_a_surge_on_foot_too() -> void:
 	player.place_at(START)
 	await set_water(SURGE)
 	WaterSystem.request_state(DROUGHT)
 	# Only the last second of the fall matters here.
 	WaterSystem.advance(BALANCE.water_transition_s - 1.0)
-	await check_way_down(80.0)
+	await check_way_down(guards_of_the_low_floors(), 9, 80.0)
 
 
-## The two climb down the rungs and come to every place of their rounds. Ends as soon as they have.
-func check_way_down(limit_s: float) -> void:
+## They climb down the rungs and come to every place of their rounds, so many in all. Ends as soon as
+## they have.
+func check_way_down(who: Array[MasonGuard], places: int, limit_s: float) -> void:
 	var watches: Array[Watch] = []
 	var to_see: Dictionary[Marker3D, String] = {}
-	for guard: MasonGuard in guards_of_the_bed():
+	for guard: MasonGuard in who:
 		assert_almost_eq(guard.global_position, guard.high_ground.global_position, Vector3.ONE * 0.1, guard.name)
 		watches.append(Watch.new(guard))
 		for place: Node in level.get_node("Enemies/Places/" + guard.name).get_children():
 			if place.name.begins_with("Route"):
 				to_see[place as Marker3D] = "%s of %s" % [place.name, guard.name]
-	assert_eq(to_see.size(), 7)
+	assert_eq(to_see.size(), places)
 	for tick: int in roundi(limit_s / TICK_S):
 		await get_tree().physics_frame
 		for watch: Watch in watches:
@@ -166,14 +177,14 @@ func check_way_down(limit_s: float) -> void:
 		assert_eq(watch.swims_at, "", "%s does not swim" % watch.enemy.name)
 
 
-## They stand right before the pool, which is 1.1 m deep in the drought. The shortest way up leads
-## through it, and there the rising water catches them.
+## They stand right before the pool, which is 1.1 m deep in the drought. One of them climbs up to the
+## platform, the other one runs up the steps to the machine chamber and climbs onto its ledge.
 func test_guards_whom_a_surge_catches_in_the_pool_swim_for_a_moment_and_get_out() -> void:
 	player.place_at(START)
 	await set_water(DROUGHT)
 	var places: Array[Vector3] = [Vector3(0.0, BED_Y, -79.5), Vector3(1.0, BED_Y, -81.5)]
 	var swum_s: Dictionary[MasonGuard, float] = {}
-	for guard: MasonGuard in guards_of_the_bed():
+	for guard: MasonGuard in guards_of_the_low_floors():
 		var marker: Marker3D = Marker3D.new()
 		level.add_child(marker)
 		marker.global_position = places[swum_s.size()]
@@ -189,7 +200,7 @@ func test_guards_whom_a_surge_catches_in_the_pool_swim_for_a_moment_and_get_out(
 			swum_s[guard] += TICK_S if swims(guard) else 0.0
 	for guard: MasonGuard in swum_s:
 		gut.p("%s swam %.1f s" % [guard.name, swum_s[guard]])
-		assert_almost_eq(guard.global_position.y, PLATFORM_Y, 0.1, "%s is on the platform" % guard.name)
+		assert_almost_eq(guard.global_position.y, PLATFORM_Y, 0.1, "%s is above the surge" % guard.name)
 		assert_lt(swum_s[guard], 3.0, "%s swims for a moment only" % guard.name)
 
 
@@ -202,7 +213,7 @@ func test_guards_whom_a_surge_catches_in_the_pool_swim_for_a_moment_and_get_out(
 func test_every_feeler_searches_attacks_hides_from_the_bell_and_comes_back() -> void:
 	(player.get_node("Condition") as PlayerCondition).free()
 	await set_water(DROUGHT)
-	await let_the_first_one_show_itself()
+	await let_all_show_themselves()
 	player.place_at(END_BRIDGE)
 	for feeler: Feeler in feelers():
 		# The bell of the level goes on ringing. When it comes in between, the same once more.
@@ -267,8 +278,29 @@ func test_the_first_feeler_waits_in_its_drain_for_her_in_the_ford() -> void:
 	var from: Vector3 = first.mouth.global_position
 	assert_false(is_solid(from - first.mouth.global_basis.z * 0.3), "before its mouth there is water")
 	assert_gt(depth_at(from - first.mouth.global_basis.z * FeelerInDrain.WAITS_AT_M), BALANCE.feeler_depth_m)
-	await let_the_first_one_show_itself()
+	await let_show_itself(first)
 	assert_false(others.any(func(feeler: Feeler) -> bool: return feeler.is_lurking()), "now all of them are seen")
+
+
+## The three of the settling chamber wait in the same way, each for the part of the water before its
+## drain. Nobody gets from the drain behind the machine chamber to the rungs without waking all of them.
+func test_the_feelers_of_the_settling_chamber_wait_in_their_drains() -> void:
+	(player.get_node("Condition") as PlayerCondition).free()
+	await set_water(DROUGHT)
+	var in_drains: Array[FeelerInDrain] = feelers_in_drains()
+	assert_eq(in_drains.size(), BEFORE_DRAINS.size())
+	player.place_at(Vector3(-24.2, -1.1, -83.5))
+	await ticks(60)
+	assert_true(in_drains.all(func(feeler: FeelerInDrain) -> bool: return feeler.is_hidden()), "nothing is seen from the shore")
+	for feeler: FeelerInDrain in in_drains:
+		var out: Vector3 = -feeler.mouth.global_basis.z
+		assert_false(is_solid(feeler.mouth.global_position + out * 0.3), "%s: before its mouth there is water" % feeler.name)
+		assert_gt(depth_at(feeler.mouth.global_position + out * FeelerInDrain.WAITS_AT_M), BALANCE.feeler_depth_m, feeler.name)
+		if feeler.zone == 6:
+			var box: AABB = feeler.wakes_in.get_box()
+			assert_true(is_solid(Vector3(box.position.x - 0.1, -1.0, box.get_center().z)), "%s: the box begins at the wall" % feeler.name)
+			assert_true(is_solid(Vector3(box.end.x + 0.1, -1.0, box.get_center().z)), "%s: and ends at the other one" % feeler.name)
+			await let_show_itself(feeler)
 
 
 ## She stands still in the dark, 2 m before one of them, so that no other one sees her.
@@ -281,7 +313,7 @@ func test_every_guard_searches_attacks_and_goes_back_to_his_rounds() -> void:
 		guard.state_changed.connect(func(state: Enemy.State) -> void: seen[guard].append(state))
 	assert_eq(seen.size(), GUARDS)
 	for guard: MasonGuard in seen:
-		player.place_at(guard.global_position + guard.get_gaze() * 2.0)
+		player.place_at(await find_place_before(guard))
 		await ticks(roundi((BALANCE.enemy_notice_s + 0.5) / TICK_S))
 		assert_eq(guard.get_state(), Enemy.State.ATTACK, "%s attacks her" % guard.name)
 	player.place_at(START)
@@ -378,11 +410,11 @@ func check_hearing(
 ## All six changes of the water, a bell in every state, and a player who turns up everywhere,
 ## with her lamp on or making noise. Her hits do not count, so that the patrol goes on.
 ## Whom she meets depends on chance, so here is only what holds whatever happens.
-func test_in_five_minutes_of_patrol_nobody_gets_where_he_must_not_be() -> void:
+func test_in_a_long_patrol_nobody_gets_where_he_must_not_be() -> void:
 	(player.get_node("Condition") as PlayerCondition).free()
 	var lamp: PlayerLamp = player.get_node("Camera/Lamp")
 	await set_water(DROUGHT)
-	await let_the_first_one_show_itself()
+	await let_all_show_themselves()
 	var closed: Array[AABB] = FeelerBounds.find(get_tree(), FeelerBounds.Kind.KEEPS_OUT)
 	assert_eq(closed.size(), 3, "the hall, the water behind the gates and the hideout")
 	var states: Array[WaterSystem.State] = [SURGE, WORKING, DROUGHT, WORKING, SURGE, DROUGHT]
@@ -392,7 +424,9 @@ func test_in_five_minutes_of_patrol_nobody_gets_where_he_must_not_be() -> void:
 	var watches: Array[Watch] = []
 	for enemy: Enemy in enemies():
 		watches.append(Watch.new(enemy))
-	var first_s: float = 120.0
+	# Feelers come out of the water only in this first part, the drought. There are many rooms in
+	# zone 6 without a pool, so it takes four minutes until she has been beside each water a few times.
+	var first_s: float = 240.0
 	var each_s: float = BALANCE.water_transition_s + 8.0
 	var noises: int = 0
 	for tick: int in roundi((first_s + each_s * states.size() + 20.0) / TICK_S):
@@ -734,10 +768,13 @@ func read_beginnings() -> Dictionary[StringName, Vector3]:
 
 
 ## After the choice the sluice hall fills far above the rest of the level. She is on the
-## platform and swims over it at last, and they hear her all the time.
+## platform and swims over it at last, and they hear her all the time. On her way to Ostap those of
+## the settling chamber have come out of their drains.
 func test_in_the_flooded_sluice_hall_feelers_keep_to_its_water_and_attack_one_at_a_time() -> void:
 	(player.get_node("Condition") as PlayerCondition).free()
 	level.get_node("Story").free()
+	await set_water(DROUGHT)
+	await let_all_show_themselves()
 	QuestState.begin_stage(5)
 	await ticks(roundi(0.5 * BALANCE.choice_time_s / TICK_S))
 	assert_true(QuestState.choose(QuestState.TRUTH))
@@ -782,7 +819,7 @@ func test_in_the_flooded_sluice_hall_feelers_keep_to_its_water_and_attack_one_at
 
 
 ## A loaded game sets the water first and then makes the level. The save says nothing of the feelers,
-## so the first one waits in its drain again.
+## so those that live in drains wait there again.
 func test_in_a_loaded_game_all_feelers_are_in_their_water() -> void:
 	# It goes on looking for the lamps of the level that is gone.
 	player.get_node("Camera/Lamp").set_physics_process(false)
@@ -793,14 +830,14 @@ func test_in_a_loaded_game_all_feelers_are_in_their_water() -> void:
 		player.place_at(START)
 		await ticks(60)
 		assert_eq(feelers().size(), FEELERS)
-		var first: FeelerInDrain = level.get_node("Enemies/FeelerInDrain")
-		assert_true(first.is_hidden(), "nobody has seen it, state %d" % state)
+		for feeler: FeelerInDrain in feelers_in_drains():
+			assert_true(feeler.is_hidden(), "nobody has seen %s, state %d" % [feeler.name, state])
 		for feeler: Feeler in feelers():
 			var title: String = "%s, state %d" % [feeler.name, state]
 			assert_eq(feeler.get_state(), Enemy.State.IDLE, title)
 			assert_false(feeler.is_ashore(), title)
 			assert_eq(feeler.is_lurking(), feeler.waits_for != null and state == DROUGHT, title)
-			if feeler != first:
+			if not feeler.is_hidden():
 				assert_gte(depth_at(feeler.global_position), BALANCE.feeler_depth_m, title)
 
 
@@ -903,8 +940,16 @@ func guards() -> Array[MasonGuard]:
 	return found
 
 
-## Those who have to go up to the platform when the water rises.
-func guards_of_the_bed() -> Array[MasonGuard]:
+func feelers_in_drains() -> Array[FeelerInDrain]:
+	var found: Array[FeelerInDrain] = []
+	for enemy: Enemy in enemies():
+		if enemy is FeelerInDrain:
+			found.append(enemy as FeelerInDrain)
+	return found
+
+
+## Those whose floors a surge takes, the machine chamber and the bed.
+func guards_of_the_low_floors() -> Array[MasonGuard]:
 	return [level.get_node("Enemies/GuardPassage"), level.get_node("Enemies/GuardChannel")]
 
 
@@ -937,18 +982,45 @@ func ticks(count: int) -> void:
 		await get_tree().physics_frame
 
 
-## She stands in the ford without a sound until the feeler has reared up before her and swims on.
-func let_the_first_one_show_itself() -> void:
-	var first: FeelerInDrain = level.get_node("Enemies/FeelerInDrain")
-	player.place_at(IN_FORD)
-	for tick: int in 300:
+## She stands before the drain without a sound until the feeler has reared up before her and swims on.
+## It waits as long as the bell of the level rings.
+func let_show_itself(feeler: FeelerInDrain) -> void:
+	player.place_at(BEFORE_DRAINS[feeler.name])
+	for tick: int in 300 + roundi(BALANCE.bell_mask_s / TICK_S):
 		await ticks(1)
-		if first.is_rearing_up():
+		if feeler.is_rearing_up():
 			break
-	assert_true(first.is_rearing_up(), "it rears up before her")
+	assert_true(feeler.is_rearing_up(), "%s rears up before her" % feeler.name)
 	player.place_at(START)
 	await ticks(roundi(BALANCE.feeler_ambush_s / TICK_S) + 5)
-	assert_false(first.is_rearing_up())
+	assert_false(feeler.is_rearing_up())
+
+
+func let_all_show_themselves() -> void:
+	for feeler: FeelerInDrain in feelers_in_drains():
+		await let_show_itself(feeler)
+
+
+## A place 2 m before a guard, as soon as he comes to where nothing stands between him and it. In
+## the machine chamber he often stands right before a wall.
+func find_place_before(guard: MasonGuard) -> Vector3:
+	for tick: int in roundi(60.0 / TICK_S):
+		var place: Vector3 = guard.global_position + guard.get_gaze() * 2.0
+		if absf(ground_below(place + Vector3.UP) - guard.global_position.y) < 0.1 and is_free_for_her(guard, place):
+			return place
+		await ticks(1)
+	fail_test("%s never has free ground before him" % guard.name)
+	return START
+
+
+## Whether she has room at a place, and nothing is between it and the eyes of the guard.
+func is_free_for_her(guard: MasonGuard, place: Vector3) -> bool:
+	for height: float in [0.5, 1.0, 1.6]:
+		for aside: Vector3 in [Vector3.ZERO, Vector3(0.4, 0.0, 0.0), Vector3(-0.4, 0.0, 0.0), Vector3(0.0, 0.0, 0.4), Vector3(0.0, 0.0, -0.4)] as Array[Vector3]:
+			if is_solid(place + aside + Vector3.UP * height):
+				return false
+	return level.get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(guard.get_eyes(), place + Vector3.UP, SOLID_LAYERS)).is_empty()
 
 
 ## In zones 5 and 6, and a guard who hunts also on the stairs that lead up from there.

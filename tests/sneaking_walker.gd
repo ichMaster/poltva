@@ -30,8 +30,9 @@ var stopped_s: float = 0.0
 var clock_s: float = 0.0
 
 var _ringing_left_s: float = 0.0
-## When she last saw each enemy, by her clock.
+## When she last saw each enemy, by her clock, and where.
 var _seen_at_s: Dictionary[Enemy, float] = {}
+var _seen_place: Dictionary[Enemy, Vector3] = {}
 ## When she last saw this enemy look in her direction.
 var _faced_at_s: Dictionary[Enemy, float] = {}
 var _until_look_s: float = 0.0
@@ -52,6 +53,7 @@ func _physics_process(delta: float) -> void:
 		for enemy: Enemy in find_enemies():
 			if sees(enemy):
 				_seen_at_s[enemy] = clock_s
+				_seen_place[enemy] = enemy.global_position
 				if not is_turned_away(enemy):
 					_faced_at_s[enemy] = clock_s
 	super(delta)
@@ -101,6 +103,11 @@ func has_just_turned_away(guard: Enemy, within_s: float) -> bool:
 ## How long ago she saw this enemy last. Never seen: INF.
 func seconds_unseen(enemy: Enemy) -> float:
 	return clock_s - _seen_at_s[enemy] if _seen_at_s.has(enemy) else INF
+
+
+## Where this enemy was when she saw it last. Never seen: INF.
+func last_seen_at(enemy: Enemy) -> Vector3:
+	return _seen_place.get(enemy, Vector3.INF)
 
 
 func distance_to(enemy: Enemy) -> float:

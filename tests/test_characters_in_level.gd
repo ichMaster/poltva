@@ -20,9 +20,9 @@ const PLACES: Array[Array] = [
 	["Sych", DROUGHT, 3, Vector3(-5.8, QUAY_Y, 20.6)],
 	["Sych", WORKING, 3, Vector3(-5.8, QUAY_Y, 20.6)],
 	["Sych", SURGE, 3, Vector3(-5.85, MIDDLE_TIER_Y, 19.2)],
-	["Ostap", DROUGHT, 6, Vector3(-8.3, QUAY_Y, -89.4)],
-	["Ostap", WORKING, 6, Vector3(-8.3, QUAY_Y, -89.4)],
-	["Ostap", SURGE, 6, Vector3(-9.2, PLATFORM_Y, -94.1)],
+	["Ostap", DROUGHT, 6, Vector3(-8.7, PLATFORM_Y, -94.85)],
+	["Ostap", WORKING, 6, Vector3(-8.7, PLATFORM_Y, -94.85)],
+	["Ostap", SURGE, 6, Vector3(-8.7, PLATFORM_Y, -94.85)],
 	["FootbridgeGuard", DROUGHT, 2, Vector3(-0.4, QUAY_Y, 30.4)],
 	["FootbridgeGuard", WORKING, 2, Vector3(-0.4, QUAY_Y, 30.4)],
 	["FootbridgeGuard", SURGE, 1, Vector3(0.0, 2.725, 85.0)],
@@ -134,7 +134,7 @@ func test_the_ways_go_up_where_the_rungs_are() -> void:
 			for point: Vector3 in [lower, upper]:
 				var on_the_line: Vector3 = nearest.climber_at(point.y - nearest.global_position.y)
 				assert_lt(point.distance_to(on_the_line), 0.03, "%s at %.2v" % [character.name, point])
-	assert_eq(ladders, 3, "one for Hnat, one for Ostap, one for Sych")
+	assert_eq(ladders, 2, "one for Hnat, one for Sych")
 
 
 func _assert_change(watch: Watch, who_moves: Array[StringName], within_s: float) -> void:
@@ -281,17 +281,14 @@ func test_hnat_is_reached_in_every_state() -> void:
 
 
 func test_ostap_is_reached_in_every_state() -> void:
+	var stair: Vector3 = Vector3(-11.0, PLATFORM_Y, -96.9)
 	var home: Array[WalkStep] = [
-		WalkStep.climb_up(rungs(Vector3(-3.0, BED_Y, -80.0))), WalkStep.to(Vector3(-5.4, QUAY_Y, -88.0)),
-		WalkStep.to(Vector3(-8.2, QUAY_Y, -89.5)), _talk_to("Ostap"), _silence()]
-	await _assert_walk(DROUGHT, Vector3(-1.5, BED_Y, -79.5), home, _lines_of([&"ostap_first"]))
+		WalkStep.to(Vector3(-11.0, PLATFORM_Y, -94.85)), WalkStep.to(BEFORE_OSTAP), _talk_to("Ostap"), _silence()]
+	await _assert_walk(DROUGHT, stair, home, _lines_of([&"ostap_first"]))
 	await wait_physics_frames(2)
 	assert_true(QuestState.knows(&"ostap_is_alive"))
-	await _assert_walk(WORKING, Vector3(-5.4, QUAY_Y, -86.0), home.slice(1), _lines_of([&"ostap_bell"]))
-	var loft: Array[WalkStep] = [
-		WalkStep.climb_up(rungs(Vector3(-7.3, QUAY_Y, -93.7))), WalkStep.to(Vector3(-9.0, PLATFORM_Y, -94.3)),
-		_talk_to("Ostap"), _silence()]
-	await _assert_walk(SURGE, Vector3(-5.0, AFLOAT_Y, -90.0), loft, _lines_of([&"ostap_water"]))
+	await _assert_walk(WORKING, stair, home, _lines_of([&"ostap_bell"]))
+	await _assert_walk(SURGE, stair, home, _lines_of([&"ostap_water"]))
 
 
 func test_in_a_surge_the_guard_waits_in_the_tunnel() -> void:

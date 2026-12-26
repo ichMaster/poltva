@@ -9,6 +9,8 @@
 [node name="MainHall" type="Node3D"]
 script = ExtResource("zone")
 number = 3
+hidden_from = Array[int]([6])
+hidden_below_y = 100.0
 
 [node name="Hall" parent="." instance=ExtResource("hall")]
 

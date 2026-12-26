@@ -156,15 +156,27 @@ func test_the_hole_is_heard_when_she_crawls_through() -> void:
 	assert_false(_is_heard("UnderPlayer"), "before the hole")
 	await _go([WalkStep.crouch_to(Vector3(0.0, BED_Y, -28.2))])
 	_assert_heard("UnderPlayer", &"crawl")
-	var shape: CollisionShape3D = sounds.get_node("Hole/Shape")
+	# And through the drain between the machine chamber and the settling chamber.
+	_forget()
+	player.place_at(Vector3(-18.9, QUAY_Y, -80.4))
+	await _let_pass(0.5)
+	assert_false(_is_heard("UnderPlayer"), "before the drain")
+	await _go([WalkStep.crouch_to(Vector3(-22.0, QUAY_Y, -80.4))])
+	_assert_heard("UnderPlayer", &"crawl")
+	var shapes: Array[Node] = []
+	for hole: Node in sounds.find_children("Hole*", "Area3D", true, false):
+		shapes.append_array(hole.find_children("*", "CollisionShape3D", true, false))
 	var holes: int = 0
 	for link: RouteLink in get_tree().get_nodes_in_group(RouteLink.GROUP):
 		if link.kind == RouteLink.Kind.CRAWL:
 			holes += 1
 			var middle: Vector3 = (link.get_from() + link.get_to()) * 0.5 + Vector3.UP * 0.5
-			var inside: AABB = AABB(-(shape.shape as BoxShape3D).size * 0.5, (shape.shape as BoxShape3D).size)
-			assert_true(inside.has_point(shape.global_transform.affine_inverse() * middle), "%.1v" % middle)
-	assert_eq(holes, 1, "holes in the level")
+			assert_true(shapes.any(func(node: Node) -> bool:
+				var shape: CollisionShape3D = node as CollisionShape3D
+				var size: Vector3 = (shape.shape as BoxShape3D).size
+				return AABB(-size * 0.5, size).has_point(shape.global_transform.affine_inverse() * middle)),
+				"she is heard in the hole at %.1v" % middle)
+	assert_eq(holes, 2, "holes in the level: in the brickwork, and the drain of the settling chamber")
 
 
 # The lamps

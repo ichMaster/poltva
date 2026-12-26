@@ -11,7 +11,7 @@ const PROBE: String = "res://level/probe.tscn"
 ## notices that one is not in the game.
 const HELD_BY_THE_GAME: Dictionary[String, int] = {
 	# People, beasts and goods.
-	"Character": 6, "MasonGuard": 3, "Feeler": 8, "CrowdDirector": 1, "Rumours": 1, "Whispers": 1, "Summons": 1, "Matches": 5,
+	"Character": 6, "MasonGuard": 3, "Feeler": 11, "CrowdDirector": 1, "Rumours": 1, "Whispers": 1, "Summons": 1, "Matches": 5,
 	"HarpoonPickup": 12,
 	"MapOffer": 2, "RagOffer": 1,
 	# What moves or can be used.

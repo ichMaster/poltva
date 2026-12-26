@@ -43,7 +43,7 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
 | 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools, and between them a ford 0.5 m deep and 13 m long with one island and no dry way round it | Stealth and the first fight |
-| 6. Sluice hall | 25 × 20 | Three gates, bell cable, the gangway to the keeper's loft, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates | Water control, main fight |
+| 6. Sluice hall | 20 × 25, and 16 × 25 for the rooms beside it | The old sluice of 1889 and its rusty wheel, three gates with one red wheel, bell cable, eleven dark rooms of the old waterworks, Ostap's room with a stove, the gangway, stairs to zone 7, a deep pool before the gates | Search, main fight, the choice |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
 The route through the zones:
@@ -69,7 +69,10 @@ The route through the zones:
 - **The outlet.** The canal flows from the sluice through the hall into the chamber of the footbridge and leaves the station there, through a barred arch in the side wall opposite the guard, into a drain that bends away into the dark. Nobody can pass the bars. Below the entrance tunnel, which is a separate dry way, the canal ends at a wall.
 - **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one.
 - **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them.
-- **The sluice hall** has a platform at 3.0 metres with the gate controls, the bell cable and the stairs. The far bank with the hideout is at 0.3 metres, so a surge floods it. Behind the stove a loft at 3.0 metres with a ladder stays dry in a surge; only the flood after the choice covers it. The gangway at the same height joins it to the platform, over the channel behind the gates, with a rail on both sides there. Under it the channel has rungs of its own, which are free once the gangway has broken.
+- **The sluice hall** is not one open space. A low vault lies over its entrance, a wall on arches stands before the gates, and another wall runs along the platform. The platform, at 3.0 metres, holds the wheels, the handle of the bell and the stairs. From the entrance she sees across the pool the leaf of the old sluice, with the words «СТАРИЙ ШЛЮЗ 1889».
+- **The rooms beside the hall** are the old waterworks in the bank: a service passage, a machine room, a drain, a settling chamber, the room of the first keepers, a store, a passage with pipes, a room for lamps, one for valves, a tank room and a stair. The way to Ostap leads through them, about 110 metres on three floors. In the settling chamber she has to wade: three feelers wait there in drains, and three islands and a rim are out of their reach.
+- **Ostap's room** is a closet of 2.5 by 2.4 metres in the masonry behind the gangway, at 3.0 metres, so a surge does not reach it; only the flood after the choice does. Its door to the gangway is bolted from inside. Ostap opens it when he has told about the dam, or she does so herself, and from then on the short way to the platform is open for good. The gangway leads over the channel behind the gates, with a rail on both sides there. Under it the channel has rungs of its own, which are free once the gangway has broken.
+- **The darkness.** At the end of zone 5, in the entrance of the hall and in all rooms beside it one sees nothing without a lamp of one's own. In the hall there is a lantern at each place that matters in the last stage: the old wheel, the handle of the bell and the foot of the stairs.
 - **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock.
 
 ## Water states
@@ -99,7 +102,7 @@ Myroslava swims only on the surface and never dives, because she fears deep wate
 
 The guard of the footbridge has no name. He is a Mason, like the three guards behind the brickwork, but attacks nobody.
 
-Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier. Sych sits with a crate of maps in the dark corner of the left quay beside the mouth of the tunnel, and Ostap by the stove of his hideout. When the water rises, Hnat climbs to the middle tier, and so does Sych, who sits down at its dark left end behind the stair; Ostap climbs to his loft, and the guard walks up the entrance tunnel.
+Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier. Sych sits with a crate of maps in the dark corner of the left quay beside the mouth of the tunnel, and Ostap by the stove of his room. When the water rises, Hnat climbs to the middle tier, and so does Sych, who sits down at its dark left end behind the stair; Ostap stays in his room, which is high enough, and the guard walks up the entrance tunnel.
 
 ## Residents
 
@@ -143,13 +146,13 @@ When the dam cracks, the player can ring the bell and tell the truth, or silentl
 
 **Why the water went away.** Ostap tells her before he speaks of the dam. A great number of feelers got into the sluice hall and swam towards the people. He saw one way to save the collector: he shut all gates with the red wheel, because without water they cannot swim. But the river went nowhere, the wheel is jammed since then, and the water stands behind the Masons' dam and presses harder every night. He calls it his mistake.
 
-The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. A narrow gangway beside the gates leads from his loft to the platform, 3 metres up, and the bell cable runs along it. After either choice the hole in the dam tears further open and takes the gangway and the cable: 23 seconds after the bell, when Ostap has crossed, or 2.4 seconds after the old sluice has opened, before he can. The player can always leave by the stairs.
+The cable and the controls stand on the same side of the channel as the stairs, and Ostap's room is on the far side. A narrow gangway beside the gates leads from its door to the platform, 3 metres up, and the bell cable runs along it. After either choice the hole in the dam tears further open and takes the gangway and the cable: 23 seconds after the bell, when Ostap has crossed, or 2.4 seconds after the old sluice has opened, before he can. The player can always leave by the stairs.
 
 The handle of the cable hangs at the foot of the stairs. The wheel of the old sluice stands apart on the platform and is turned in three jerks, about 3 seconds of holding E. What is turned stays turned. The player has about 40 seconds, while the water rises, and Ostap reminds her twice. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
 
 In the surge the water leaves the sluice hall through an overflow near the dam, whose lip is at 2.3 metres. Once the level stands, the jet of the dam is thin, about as much as leaves there. That is why the level stays where it is while the dam still leaks.
 
-After either choice only the sluice hall fills further: to 3.0 metres, the floor of the platform and the loft, after about 25 seconds, and to 5.25 metres after 60. The landing of the stairs at 5.6 metres stays dry. From then on she comes back there after a failure or in a loaded game. She returns to the hall through the boarded door, which opens from her side.
+After either choice only the sluice hall fills further: to 3.0 metres, the floor of the platform and of Ostap's room, after about 25 seconds, and to 5.25 metres after 60. The landing of the stairs at 5.6 metres stays dry. From then on she comes back there after a failure or in a loaded game. She returns to the hall through the boarded door, which opens from her side.
 
 | Ending | What happens | What the hall shows afterwards |
 | --- | --- | --- |
@@ -169,7 +172,7 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 - **Light.** The player's lamp holds 4 minutes of charge and can be recharged by hand crank. Cranking is audible at 8 metres. The station's lamps run on the water wheel and follow the water state. The guard's lantern at the footbridge burns oil and is always the same.
 - **Sound.** A footstep is heard at 4 metres, running at 10 and moving through water at 14. The bell drowns out everything for 6 seconds.
 - **Bell rhythm.** During stages 3 and 4 Ostap rings at a fixed interval, so the player can learn it and move past feelers under the sound. While she is beside him the bell is silent, because it is he who pulls the cable.
-- **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove. There are two stoves: one in the main hall and one in Ostap's hideout.
+- **Damp.** After a dunking the harpoon gun misfires one shot in four until it is dried by a stove. There are two stoves: one in the main hall and one in Ostap's room.
 
 ### Weapons
 
@@ -182,7 +185,7 @@ In zones 5, 6 and 7 she can shoot out the lamps, except those that keep glowing 
 
 | Enemy | Count | How it finds the player | Weakness |
 | --- | --- | --- | --- |
-| Feeler, a blind creature with long whiskers | 8 | By sound and ripples | Loses the trail when the bell rings |
+| Feeler, a blind creature with long whiskers | 11 | By sound and ripples | Loses the trail when the bell rings |
 | Mason guard | 3 | By light and movement | Retreats once wounded |
 
 In the drought the feelers live in the deep pools left in zones 5 and 6 and in the drains beside them. The pools are 1.1 metres deep then, and the player has to wade through their water. The first feeler rises 3.6 metres from her and only shows itself for up to 4 seconds: a noise of hers after the first moment, or stepping into its reach, ends that at once. Until then the others in the passage lie unseen and hear nothing.
@@ -191,7 +194,7 @@ A feeler that hunts her also comes out of the water: it throws itself ashore and
 
 A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
-Two feelers live in each of the two pools of zone 5, one in a drain at the ford between them, and three in the old pool of zone 6. One guard walks between the sluice end of zone 5 and the bed of zone 6, one along the dry way to the gates, one on the platform. When the water rises, the two from the bed climb to the platform. Guards hunt the player in zones 5 and 6 only and do not follow over rungs.
+Two feelers live in each of the two pools of zone 5, one in a drain at the ford between them, three in the old pool of zone 6 and three in drains of its settling chamber. One guard walks through the machine rooms beside the hall, one along the dry way to the gates, one on the platform. When the water rises, the first two climb to the floors above it. Besides, a swarm of small feelers fills the pool of the hall: they do no harm themselves, but whoever stands among them is heard by the others. Guards hunt the player in zones 5 and 6 only and do not follow over rungs.
 
 Each enemy moves through four behaviour states:
 
@@ -265,7 +268,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `dam_jet_left` | 0.08 | What is left of the thickness of the jet of the dam once the level stands at the surge: about as much water as leaves through the overflow |
 | `dam_tears_after_truth_s` | 23 | So long after the bell the hole in the dam tears further open and takes the gangway with it. Ostap has crossed it by then |
 | `dam_tears_after_silence_s` | 2.4 | The same after the old sluice has been opened |
-| `sluice_flood_deck_m` | 3 | After the choice only the sluice hall fills further. First the water reaches this height: the floor of the platform and the loft |
+| `sluice_flood_deck_m` | 3 | After the choice only the sluice hall fills further. First the water reaches this height: the floor of the platform and of Ostap's room |
 | `sluice_flood_deck_s` | 25 | So long after the choice it stands there. After a very early choice it is some seconds later, because the passage lets the water out until it is full |
 | `sluice_flood_full_m` | 5.25 | The last height of this flood, below the landing of the stairs at 5.6 m |
 | `sluice_flood_full_s` | 60 | So long after the choice it stands there, and stays for good |
@@ -459,7 +462,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `hurry_second_s` | 28 | When he does so for the second time |
 | `truth_rings` | 3 | How often the bell rings, one ring after another, when she has pulled the cable |
 | `truth_ring_pause_s` | 5 | Quiet after each of these rings before the next one, so that people can be understood |
-| `ostap_leaves_after_s` | 8 | So long after the truth Ostap leaves his loft if he has not said anything before |
+| `ostap_leaves_after_s` | 8 | So long after the truth Ostap leaves his room if he has not said anything before |
 | `ostap_leaves_m_s` | 2.1 | How fast he walks then. He is on the stairs before the water of the sluice hall is over the platform |
 | `tier_breaks_after_s` | 2 | The lowest tier breaks away so long after the surge has reached its height |
 | `ending_after_talk_s` | 15 | The final shots begin so long after somebody in the hall has told her how it has ended |

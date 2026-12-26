@@ -8,7 +8,7 @@ extends SneakingTest
 func test_a_careful_player_gets_to_zone_7_unnoticed(after_s: float = use_parameters([0.0, 18.0, 37.0, 54.0, 71.0, 90.0])) -> void:
 	var route: Array[WalkStep] = gap_to_island()
 	route.append_array(island_to_second_ledge())
-	route.append_array(behind_the_guard_to_corner())
+	route.append_array(second_ledge_to_corner())
 	route.append_array(corner_to_zone_7())
 	var result: WalkResult = await sneak(HALL_SIDE, after_s, route)
 	assert_eq(result.zones, [5, 6, 7] as Array[int])
@@ -16,7 +16,7 @@ func test_a_careful_player_gets_to_zone_7_unnoticed(after_s: float = use_paramet
 
 
 ## The harpoons of zone 5 lie in four places beside her way: before the first pool, on the island in the
-## ford, behind the second pool, and at the end. The last ones she takes behind the guard's back.
+## ford, behind the second pool, and at the end.
 func test_she_takes_the_harpoons_of_the_passage_unnoticed() -> void:
 	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
 	var harpoons: int = weapons.get_harpoons()
@@ -32,12 +32,12 @@ func test_she_takes_the_harpoons_of_the_passage_unnoticed() -> void:
 	route.append(WalkStep.use(level.get_node("Pickups/PassageCrates/Interactable") as Interactable))
 	route.append_array(island_to_second_ledge())
 	route.append(WalkStep.use(level.get_node("Pickups/PassageBetween/Interactable") as Interactable))
-	var behind: Array[WalkStep] = behind_the_guard_to_corner()
-	route.append_array(behind.slice(0, 2))
+	var on: Array[WalkStep] = second_ledge_to_corner()
+	route.append_array(on.slice(0, 1))
 	route.append_array([
 		sneak_to(Vector3(0.1, BED_Y, -70.6)),
 		WalkStep.use(level.get_node("Pickups/PassagePipes/Interactable") as Interactable)])
-	route.append_array(behind.slice(2))
+	route.append_array(on.slice(1))
 	route.append_array(corner_to_zone_7())
 	await sneak(HALL_SIDE, 0.0, route)
 	assert_eq(sneaker.alarms, PackedStringArray(), "nobody even becomes suspicious")

@@ -21,7 +21,7 @@ transform = Transform3D(0.989, 0.0501, 0.13917, -0.14792, 0.33497, 0.93055, 0, -
 amount = 2
 
 [node name="FarBank" parent="." instance=ExtResource("harpoon")]
-transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -6.7, 0.32, -93.4)
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -17.3, 0.32, -87.3)
 amount = 2
 
 [node name="Platform" parent="." instance=ExtResource("harpoon")]

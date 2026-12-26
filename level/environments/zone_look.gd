@@ -15,6 +15,16 @@ extends Resource
 @export_range(0.0, 3.0, 0.01) var haze: float = 1.0
 ## How much of its lamps' average light the haze takes on.
 @export_range(0.0, 3.0, 0.01) var lamp_haze: float = 1.0
+## Light of its water without lamps, as a share of what the shader of the water has.
+@export_range(0.0, 1.0, 0.01) var water: float = 1.0
+
+@export_group("Dark places")
+## x and z of a corner, and the size along x and z. In them one sees nothing without a lamp of one's own.
+@export var dark_areas: Array[Rect2] = []
+## What is left there of the light without lamps, of the haze and of the light in the water.
+@export_range(0.0, 1.0, 0.01) var dark_share: float = 1.0
+## So far before a dark place the light begins to go.
+@export_range(0.1, 10.0, 0.1, "suffix:m") var dark_edge_m: float = 3.0
 
 @export_group("Mist on the water")
 @export_range(0.0, 3.0, 0.01) var mist_density: float = 0.0
@@ -29,6 +39,15 @@ extends Resource
 @export var drip_areas: Array[Vector4] = []
 ## For every area the height of the ceiling at its first and at its second z, then of the floor.
 @export var drip_heights: Array[Vector4] = []
+
+
+## 0 outside of the dark places, 1 in one of them, and between them on the way there.
+func get_darkness(place: Vector3) -> float:
+	var nearest: float = INF
+	for area: Rect2 in dark_areas:
+		var plan: Vector2 = Vector2(place.x, place.z)
+		nearest = minf(nearest, plan.distance_to(plan.clamp(area.position, area.end)))
+	return 1.0 - smoothstep(0.0, dark_edge_m, nearest)
 
 
 ## Everything that can drip, as a box.

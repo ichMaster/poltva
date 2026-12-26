@@ -4,8 +4,8 @@ extends Character
 ## hall. If the bell has rung he leaves by the gangway and the upper walkway and comes to the
 ## middle tier, as soon as he has begun to say so. He talks to her again when he is there.
 ##
-## If she has opened the old sluice the gangway falls, and he stays. He lights his lantern, comes to the
-## edge of the loft and stands there quietly, looking across to her. Nobody can get to him to talk any
+## If she has opened the old sluice the gangway falls, and he stays. He lights his lantern, comes out onto
+## the part of it that is left over the bank and stands there quietly, looking across to her. Nobody can get to him to talk any
 ## more, but he calls his last words over the water while both see each other. The water that fills the
 ## hall puts out the lantern at his belt. From then on he is gone as soon as she does not look there, and
 ## at the latest when the water closes over him.
@@ -26,18 +26,18 @@ const LEAVES_WITH: StringName = &"ostap_truth_01"
 const CALLS_AFTER: StringName = &"myroslava_silence_01"
 
 @export_group("After the choice")
-## From the place in the loft to the one after the truth, and the room beside the part that ends
+## From the place in his room to the one after the truth, and the room beside the part that ends
 ## at each of these points. The last number belongs to the part that ends at the place itself.
 @export var way_out: Array[Marker3D] = []
 @export var way_out_rooms_m: Array[float] = []
 ## The one of them at which he waits until the door behind it is open.
 @export var before_door: Marker3D
-## So long after the choice he comes to the edge of the loft. The gangway is breaking then.
+## So long after the choice he comes out of his room. The gangway is breaking then.
 @export var comes_to_edge_after_s: float = 3.0
 ## He calls when nobody has said anything for so long.
 @export var calls_after_s: float = 1.0
 @export_group("")
-## Up to this distance he follows her with his eyes from the edge of the loft.
+## Up to this distance he follows her with his eyes from there.
 @export var sees_her_across_m: float = 30.0
 ## The flame of his lantern is so high above his feet.
 @export var flame_at_m: float = 0.86
@@ -94,8 +94,7 @@ func _go_at_once() -> void:
 		_stand_in_water()
 
 
-## The way goes on from the loft. If the water still rises and he is on his way up, he has it
-## before him.
+## The way goes on from the place in his room, where he stands while the water is high.
 func _set_out() -> void:
 	_has_set_out = true
 	_way.lets_others_go_first = true
@@ -105,7 +104,10 @@ func _set_out() -> void:
 			if way_out[index] == before_door:
 				_way.shut()
 	else:
+		# Through the door of his room, onto the part of the gangway that is left over the bank.
 		_lantern.show()
+		if not way_out.is_empty():
+			_way.append(way_out[0].global_position, way_out_rooms_m[0])
 	_way.append(_last_place.global_position, way_out_rooms_m[-1])
 	_headings[1] = _last_place.global_rotation.y
 
@@ -119,7 +121,7 @@ func _go_on(delta: float, her: Target) -> void:
 
 
 ## What he has to say after the truth is about the people around him. After the silence he has said his
-## last words from the loft.
+## last words from the gangway.
 func _is_free() -> bool:
 	return super() and not _stays_behind() and (_way == null or _last_place == null or _last_place != after_truth)
 

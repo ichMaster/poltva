@@ -187,7 +187,7 @@ func test_ostap_stays_behind_and_his_lantern_goes_out() -> void:
 	assert_false(ostap.can_talk(), "no talk any more")
 	await wait_physics_frames(60 * 10)
 	assert_almost_eq(ostap.global_position, _place_of("Ostap", SILENCE), Vector3.ONE * 0.01)
-	assert_lt(ostap.global_position.distance_to(Vector3(-7.3, PLATFORM_Y, ostap.global_position.z)), 0.5, "at the edge")
+	assert_between(ostap.global_position.x, -6.5, -3.5, "on the part of the gangway that is left")
 	assert_not_null(_lantern_of(ostap), "it is seen where he stands")
 	for z: float in [-91.0, -84.0] as Array[float]:
 		player.place_at(Vector3(4.6, PLATFORM_Y, z))
@@ -222,7 +222,7 @@ func test_ostap_stays_behind_and_his_lantern_goes_out() -> void:
 ## His last words come over the water by themselves, although she is far away and holds a weapon: both talks
 ## in their order, each once, and to their end. She stands at the wheel or at the foot of the stairs.
 func test_ostap_calls_his_last_words_across_the_water(place: Vector3 = use_parameters([
-		Vector3(4.6, PLATFORM_Y, -86.4), Vector3(4.6, PLATFORM_Y, -80.5)])) -> void:
+		Vector3(4.6, PLATFORM_Y, -86.4), Vector3(4.8, PLATFORM_Y, -78.0)])) -> void:
 	await _have_a_level_without_a_choice()
 	player.place_at(place)
 	var heard: Array[StringName] = []
@@ -340,13 +340,13 @@ func _follow_ostap(within_s: float) -> Watch:
 	return watch
 
 
-## She decides at once, while he still climbs to his loft, and stays on the platform.
+## She decides at once, while he still stands in his room, and stays on the platform.
 func test_ostap_finds_his_way_out_alone() -> void:
 	player.place_at(AT_HANDLE)
 	var door: OneWayDoor = level.find_child("DoorToHall", true, false) as OneWayDoor
 	_clock.speed_up()
 	await _choose(TRUTH, 3.0)
-	assert_true(_find("Ostap").is_on_the_way(), "he is on his way up")
+	assert_eq(Vector3i(_find("Ostap").global_position), Vector3i(-8, 3, -93), "he is in his room")
 	assert_false(door.is_open())
 	var watch: Watch = await _follow_ostap(90.0)
 	_clock.restore()
@@ -362,7 +362,7 @@ func test_ostap_comes_after_her_through_the_open_door() -> void:
 	player.place_at(AT_HANDLE)
 	_clock.speed_up()
 	await _choose(TRUTH, 36.0)
-	assert_false(_find("Ostap").is_on_the_way(), "he is in his loft")
+	assert_false(_find("Ostap").is_on_the_way(), "he is in his room")
 	var result: WalkResult = await walker.walk(platform_to_hall())
 	assert_true(result.is_ok(), result.describe())
 	_clock.speed_up()
@@ -453,7 +453,7 @@ func test_a_new_game_knows_nothing_of_the_last_choice() -> void:
 	assert_eq(QuestState.get_choice(), &"")
 	assert_eq(_find("Teofila").global_position, Vector3(4.5, MIDDLE_TIER_Y, 27.0))
 	assert_almost_eq(_find("Hnat").global_position.y, QUAY_Y, 0.01)
-	assert_almost_eq(_find("Ostap").global_position.y, QUAY_Y, 0.01)
+	assert_almost_eq(_find("Ostap").global_position, Vector3(-8.6, PLATFORM_Y, -93.6), Vector3.ONE * 0.01)
 
 
 ## The picture is dark while the water goes back at once.

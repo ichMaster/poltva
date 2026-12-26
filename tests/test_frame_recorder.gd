@@ -220,7 +220,7 @@ func test_every_zone_is_measured_with_the_water_that_a_player_finds_there() -> v
 		names[stop.name] = true
 		if stop.water not in states.get_or_add(stop.zone, []):
 			states[stop.zone].append(stop.water)
-		assert_eq(stop.lamp, stop.zone in [1, 5], "%s: the dark zones are seen by her lamp" % stop.name)
+		assert_eq(stop.lamp, stop.zone in [1, 5, 6], "%s: the dark zones are seen by her lamp" % stop.name)
 		for viewpoint: Dictionary in HallLayout.zone_viewpoints():
 			if stop.name.begins_with(viewpoint["name"]):
 				assert_has(viewpoint["water"], stop.water, stop.name)
@@ -349,8 +349,9 @@ func test_the_walk_goes_where_a_player_can_go() -> void:
 				var wall: Dictionary = space.intersect_ray(
 					PhysicsRayQueryParameters3D.create(before, place, SOLID)
 				)
-				# She opens this door, and here nobody does.
-				if not wall.is_empty() and (wall["collider"] as Node).owner is not OneWayDoor:
+				# She or Ostap opens these doors, and here nobody does.
+				var door: Node = (wall["collider"] as Node).owner if not wall.is_empty() else null
+				if not wall.is_empty() and door is not OneWayDoor and door is not KeeperDoor:
 					fail_test("%s: %s stands in the way at %.2v" % [
 						stop.name, (wall["collider"] as Node).get_path(), place
 					])
@@ -1205,11 +1206,11 @@ func test_a_measurement_by_zones_that_is_not_complete_does_not_count() -> void:
 	var changes: Dictionary[String, Callable] = {
 		"only a part of the zones was measured: 5, 6": func(run: FrameReport.Run) -> void: run.options.zones = [5, 6],
 		"each viewpoint was measured for only 9.0 s instead of 10.0": func(run: FrameReport.Run) -> void: run.options.seconds = 9.0,
-		"z6_dam, surge: the water was at \"working\"": func(run: FrameReport.Run) -> void:
-			run.water_at[_index(run, "z6_dam, surge")] = "working",
+		"z6_wheels, surge: the water was at \"working\"": func(run: FrameReport.Run) -> void:
+			run.water_at[_index(run, "z6_wheels, surge")] = "working",
 		"z7_shaft, surge: the water was at \"unknown\"": func(run: FrameReport.Run) -> void:
 			run.water_at[_index(run, "z7_shaft, surge")] = "",
-		"only 19 of 20 viewpoints have frames": func(run: FrameReport.Run) -> void: run.viewpoint_names.append("more"),
+		"only 20 of 21 viewpoints have frames": func(run: FrameReport.Run) -> void: run.viewpoint_names.append("more"),
 		"the lamp of the player was lit": func(run: FrameReport.Run) -> void: run.options.lamp = true,
 	}
 	for reason: String in changes:
@@ -1445,7 +1446,7 @@ func test_the_camera_runs_along_and_carries_the_lamp_only_where_it_is_needed() -
 			assert_almost_eq(camera.global_position.x, stop.way.place_at(time_s).x, 0.001)
 			assert_almost_eq(camera.global_position.z, stop.way.place_at(time_s).z, 0.001)
 			assert_gte(camera.global_position.y, WaterSystem.get_height() + 0.39, stop.name)
-		assert_eq(lamp.visible, stop.zone in [1, 5], stop.name)
+		assert_eq(lamp.visible, stop.zone in [1, 5, 6], stop.name)
 	recorder._run.options.lamp = true
 	recorder._place_camera(recorder._run.stops.size() - 1)
 	assert_true(lamp.visible, "with --lamp it is lit everywhere")

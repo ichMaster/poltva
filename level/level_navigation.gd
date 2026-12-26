@@ -8,6 +8,8 @@ extends Node3D
 ## change of the level. All of it is loaded from the start, but only the part of the active
 ## state is on the navigation map of the world, so NavigationAgent3D works with it as well.
 
+const BALANCE: Balance = preload("res://data/balance.tres")
+
 ## Navigation layers: dry floors and floors to wade through; the surface of deep water and
 ## the places to get into it and out of it; links over rungs, holes, doors and drops.
 ## Who does not swim asks for WALK, or for WALK | CLIMB.
@@ -118,7 +120,7 @@ func can_reach(from: Vector3, to: Vector3, layers: int = EVERYTHING) -> bool:
 
 func _create_part(item: NavigationData) -> Part:
 	var part: Part = Part.new()
-	part.regions.append(_create_region(item.walk, WALK))
+	part.regions.append_array(_create_floors(item.walk, WaterSystem.level_of(item.state)))
 	part.regions.append(_create_region(item.swim, SWIM))
 	if item.deep != null and item.deep.get_polygon_count() > 0:
 		part.regions.append(_create_region(item.deep, DEEP))
@@ -132,6 +134,27 @@ func _create_part(item: NavigationData) -> Part:
 		if item.link_doors[index] != "":
 			_add_door(item.link_doors[index], link, item.link_one_way[index] == 1)
 	return part
+
+
+## The floors that one wades through are a region of their own. A metre there counts as much as the way that
+## one could run meanwhile, so nobody goes through a pool if a dry way round it is quicker.
+func _create_floors(mesh: NavigationMesh, water_y: float) -> Array[RID]:
+	var dry: NavigationMesh = mesh.duplicate()
+	var wet: NavigationMesh = mesh.duplicate()
+	dry.clear_polygons()
+	wet.clear_polygons()
+	var corners: PackedVector3Array = mesh.get_vertices()
+	for index: int in mesh.get_polygon_count():
+		var polygon: PackedInt32Array = mesh.get_polygon(index)
+		var height: float = 0.0
+		for corner: int in polygon:
+			height += corners[corner].y / polygon.size()
+		(wet if water_y - height > BALANCE.wade_from_m else dry).add_polygon(polygon)
+	var regions: Array[RID] = [_create_region(dry, WALK)]
+	if wet.get_polygon_count() > 0:
+		regions.append(_create_region(wet, WALK))
+		NavigationServer3D.region_set_travel_cost(regions[-1], BALANCE.run_speed_m_s / BALANCE.wade_speed_m_s)
+	return regions
 
 
 func _create_region(mesh: NavigationMesh, layers: int) -> RID:

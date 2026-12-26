@@ -11,6 +11,9 @@ const HALL: int = 3
 const MAX_LAMPS: int = 32
 const MAX_DRIP_AREAS: int = 8
 const SPOT_GROUP: StringName = &"shadow_lights"
+const WATER_GROUP: StringName = &"water_surface"
+## The light that the water of the zones has without lamps, in shaders/water.gdshader.
+const WATER_LIGHT: StringName = &"zone_base_light"
 
 @export var looks: Array[ZoneLook] = []
 ## How long the eye needs to get used to another zone.
@@ -49,9 +52,14 @@ var _floors: Dictionary[int, AABB] = {}
 ## By the number of the zone; together they are 1.
 var _weights: PackedFloat32Array = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
 var _zone: int = HALL
+## How dark it is where the camera is, 0 to 1, and what the dark places of its zone leave.
+var _darkness: float = 0.0
 var _eye: Vector3 = Vector3.INF
 var _air: HallAir
 var _water_height: float = 0.0
+## The surface of the water, and its light without lamps as the shader has it.
+var _water: ShaderMaterial
+var _water_light: Color = Color.BLACK
 ## Drops, rings and dust, which light themselves by the list of lamps.
 var _lamp_lit: Array[ShaderMaterial] = []
 
@@ -84,8 +92,20 @@ func _ready() -> void:
 	_lamp_lit.append(_motes.multimesh.mesh.surface_get_material(0) as ShaderMaterial)
 	_make_instances()
 	_make_drips()
+	_find_surface.call_deferred()
 	WaterSystem.sluice_level_changed.connect(func(_height: float) -> void: _find_water())
 	_show_near()
+
+
+## The surface may come into the tree later than the air.
+func _find_surface() -> void:
+	for node: Node in get_tree().get_nodes_in_group(WATER_GROUP) if is_inside_tree() else [] as Array[Node]:
+		var material: ShaderMaterial = (node as MeshInstance3D).material_override as ShaderMaterial
+		var light: Variant = RenderingServer.shader_get_parameter_default(material.shader.get_rid(), WATER_LIGHT)
+		if light != null:
+			_water = material
+			_water_light = light as Color
+			_mix()
 
 
 func _make_instances() -> void:
@@ -159,6 +179,13 @@ func follow(eye: Vector3, delta: float) -> bool:
 		_weights[index] = lerpf(_weights[index], target, step)
 		if absf(_weights[index] - target) < 0.002:
 			_weights[index] = target
+	var look: ZoneLook = _look_of.get(_zone)
+	var dark: float = 0.0 if look == null else look.get_darkness(eye)
+	if _darkness != dark:
+		changed = true
+		_darkness = lerpf(_darkness, dark, step)
+		if absf(_darkness - dark) < 0.002:
+			_darkness = dark
 	if changed:
 		_mix()
 	return changed
@@ -169,19 +196,25 @@ func _mix() -> void:
 	density = 0.0
 	haze = 0.0
 	hall_lamps = 0.0
+	var water: float = 0.0
 	var sum: float = 0.0
 	for index: int in _weights.size():
 		var weight: float = _weights[index]
 		sum += weight
 		var look: ZoneLook = _look_of.get(index)
-		ambient += weight * (1.0 if look == null else look.ambient)
+		# What the dark places leave is a part of the look, so that nothing jumps at a threshold.
+		var left: float = 1.0 if look == null else lerpf(1.0, look.dark_share, _darkness)
+		ambient += weight * (1.0 if look == null else look.ambient * left)
 		density += weight * (1.0 if look == null else look.density)
-		haze += weight * (1.0 if look == null else look.haze)
+		haze += weight * (1.0 if look == null else look.haze * left)
+		water += weight * (1.0 if look == null else look.water * left)
 		hall_lamps += weight * (1.0 if look == null else 0.0)
 	ambient /= sum
 	density /= sum
 	haze /= sum
 	hall_lamps /= sum
+	if _water != null:
+		_water.set_shader_parameter(WATER_LIGHT, _water_light * (water / sum))
 
 
 ## The same rule as Zone.number_at(), which searches the whole tree and is too much for every frame.

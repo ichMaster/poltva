@@ -31,7 +31,7 @@ const BELL_ROOM: Vector3 = Vector3(2.7, 5.6, 25.5)
 const BESIDE_HNAT: Vector3 = Vector3(-4.7, 0.3, -19.0)
 const PASSAGE: Vector3 = Vector3(0.0, -1.45, -50.0)
 const PLATFORM: Vector3 = Vector3(5.5, 3.0, -84.0)
-const BESIDE_OSTAP: Vector3 = Vector3(-6.4, 0.3, -89.0)
+const BESIDE_OSTAP: Vector3 = Vector3(-8.9, 3.0, -94.9)
 const WALKWAY: Vector3 = Vector3(2.7, 5.6, -40.0)
 const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
 ## The ramp from the sluice hall up to the walkway. It belongs to neither of them.

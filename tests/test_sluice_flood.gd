@@ -15,7 +15,9 @@ const CHOICES: Array[StringName] = [QuestState.TRUTH, QuestState.SILENCE]
 ## stairs and on their landing.
 const INSIDE: Array[Vector3] = [
 	Vector3(0.0, -1.4, -90.0), Vector3(5.0, 3.0, -84.0), Vector3(-8.2, 3.0, -94.3), Vector3(0.0, 3.5, -101.2),
-	Vector3(4.1, 4.0, -75.0), Vector3(4.1, 5.6, -72.5)]
+	Vector3(4.1, 4.0, -75.0), Vector3(4.1, 5.6, -72.5),
+	# In the drain, on the slope of the settling chamber, on the stair of the valves and on the one of the porch.
+	Vector3(-20.6, 0.4, -80.4), Vector3(-24.0, -0.8, -83.1), Vector3(-19.0, 4.2, -86.3), Vector3(-13.3, 4.2, -95.1)]
 ## In the passage, on the upper walkway, in the hall of the station and in the brickwork.
 const OUTSIDE: Array[Vector3] = [
 	Vector3(0.0, -1.4, -75.8), Vector3(0.0, 1.0, -60.0), Vector3(2.7, 5.6, -67.0), Vector3(2.7, 5.6, -20.0),
@@ -29,10 +31,11 @@ const MEANS_THE_LEVEL: Dictionary[String, int] = {
 	"feeler.gd": 2,
 	# Where the guards flee to. They have fled before the choice.
 	"mason_guard.gd": 5,
-	# These draw or follow the water of the whole level, or stand in the hall of the station.
+	# These draw or follow the water of the whole level, or stand in the hall of the station. The side water, a
+	# second plane in the settling chamber, lies at its height too: the shader lifts both by the difference.
 	"ambience.gd": 3, "captions.gd": 2, "debug_keys.gd": 1, "ferry.gd": 1, "hall.gd": 1, "hall_atmosphere.gd": 1,
 	"level_navigation.gd": 4, "light_grid.gd": 2, "lowest_tier.gd": 2, "lowest_tier_break.gd": 1, "outlet_sound.gd": 1,
-	"thin_brickwork.gd": 3, "water_surface.gd": 2, "wet_walls.gd": 1, "zone_air.gd": 1,
+	"side_water.gd": 2, "thin_brickwork.gd": 3, "water_surface.gd": 2, "wet_walls.gd": 1, "zone_air.gd": 1,
 }
 
 var _zone: Zone
@@ -72,7 +75,7 @@ func test_after_the_choice_only_the_sluice_hall_fills() -> void:
 		_crack_and_choose(choice, 20.0)
 		_let_pass(BALANCE.sluice_flood_full_s + 1.0)
 		assert_almost_eq(WaterSystem.get_height(), BALANCE.water_level_surge_m, 0.001, "the station keeps the surge")
-		for place: Vector3 in INSIDE:
+		for place: Vector3 in INSIDE + _middles_of_rooms():
 			assert_almost_eq(WaterSystem.get_height_at(place), BALANCE.sluice_flood_full_m, 0.001, "%s, %.1v" % [choice, place])
 		for place: Vector3 in OUTSIDE:
 			assert_almost_eq(WaterSystem.get_height_at(place), BALANCE.water_level_surge_m, 0.001, "%s, %.1v" % [choice, place])
@@ -216,6 +219,22 @@ func test_the_water_is_drawn_at_the_height_of_the_hall_when_the_level_changes_la
 		assert_gt(WaterSystem.get_sluice_height(), WaterSystem.get_height())
 
 
+## The water of the settling chamber is a plane of its own beside the large one.
+func test_the_water_of_the_settling_chamber_is_drawn_at_the_same_height() -> void:
+	add_child_autofree((load("res://level/water_surface.tscn") as PackedScene).instantiate())
+	var side: SideWater = _zone.find_children("*", "SideWater", true, false)[0]
+	side._take_material()
+	assert_not_null(side.material_override)
+	_crack_and_choose(QuestState.SILENCE, 20.0)
+	for wait_s: float in [0.0, 20.0, 20.0, 30.0] as Array[float]:
+		_let_pass(wait_s)
+		var raised_m: float = (side.material_override as ShaderMaterial).get_shader_parameter(&"raised_m")
+		assert_almost_eq(side.global_position.y + raised_m, WaterSystem.get_sluice_height(), 0.001)
+		# The box that the camera is asked about reaches as high as the shader lifts the plane.
+		assert_gte(side.extra_cull_margin, raised_m - 0.001)
+	assert_gt(WaterSystem.get_sluice_height(), WaterSystem.get_height() + 2.0)
+
+
 func test_whoever_can_be_in_the_hall_asks_for_the_height_there() -> void:
 	for folder: String in FOLDERS:
 		for file: String in DirAccess.get_files_at(folder):
@@ -226,6 +245,14 @@ func test_whoever_can_be_in_the_hall_asks_for_the_height_there() -> void:
 
 
 # Tools of this test
+
+
+## Every room of the hall and of the tunnels, those that stay dry as well.
+func _middles_of_rooms() -> Array[Vector3]:
+	var middles: Array[Vector3] = []
+	for room: AABB in SluiceWays.ROOMS.values():
+		middles.append(room.get_center())
+	return middles
 
 
 func _crack_and_choose(choice: StringName, after_s: float) -> void:

@@ -1,6 +1,6 @@
 extends GutTest
-## The sluice hall: its size, its ways in every water state, the gates that nobody passes, the
-## gangway and the dam that cracks. Everything is measured on the scene itself. The red wheel and its
+## The sluice hall and the tunnels beside it: their size, their ways in every water state, the gates that
+## nobody passes, the gangway and the dam that cracks. Everything is measured on the scene itself. The red wheel and its
 ## gates are in test_gate_wheel.gd, the old sluice in test_old_sluice.gd, and what the choice changes
 ## is in test_choice.gd.
 
@@ -14,7 +14,7 @@ const BED_Y: float = -1.45
 const EYES_M: float = 1.58
 const TICK_S: float = 1.0 / 60.0
 const PLATFORM_Y: float = 3.0
-## The gangway, from the loft to the platform.
+## The gangway, from the room of Ostap to the platform.
 const GANGWAY_Z: float = -94.85
 const GANGWAY_HALF_M: float = 0.45
 const GANGWAY_FROM_X: float = -7.3
@@ -22,6 +22,49 @@ const GANGWAY_TO_X: float = 3.0
 ## Longer than anything at the dam moves.
 const CRACK_S: float = 2.7
 const TRUTH: StringName = QuestState.TRUTH
+## The hall without its tunnels.
+const HALL_HALF_M: float = 10.0
+## The air of the tunnels, from floor to ceiling and from wall to wall.
+const TUNNELS: Dictionary[String, AABB] = {
+	"service": AABB(Vector3(-14.1, 0.3, -78.5), Vector3(3.6, 2.6, 1.2)),
+	"machine": AABB(Vector3(-19.6, 0.3, -83.6), Vector3(5.0, 4.6, 6.6)),
+	"store": AABB(Vector3(-19.6, 0.3, -88.6), Vector3(5.0, 2.5, 4.4)),
+	"settling": AABB(Vector3(-26.4, -2.0, -101.0), Vector3(5.0, 7.6, 23.4)),
+	"keepers": AABB(Vector3(-20.9, 3.0, -101.0), Vector3(5.7, 2.6, 5.6)),
+	"pipe": AABB(Vector3(-17.4, 3.0, -95.0), Vector3(1.4, 2.6, 6.0)),
+	"lamps": AABB(Vector3(-15.5, 3.0, -91.7), Vector3(4.5, 2.6, 2.7)),
+	"valves": AABB(Vector3(-19.6, 3.0, -88.6), Vector3(5.0, 4.5, 4.4)),
+	"tank": AABB(Vector3(-19.6, 5.3, -83.6), Vector3(9.1, 2.2, 6.6)),
+	"outlet": AABB(Vector3(-11.7, 5.3, -87.2), Vector3(1.2, 2.2, 3.0)),
+	"stair": AABB(Vector3(-13.9, 5.3, -93.4), Vector3(3.4, 2.2, 1.2)),
+	"stair down": AABB(Vector3(-13.9, 3.0, -97.7), Vector3(1.2, 4.5, 4.3)),
+	"porch": AABB(Vector3(-12.4, 3.0, -97.7), Vector3(1.9, 2.6, 4.0)),
+	"porch under the lintel": AABB(Vector3(-12.4, 3.0, -93.7), Vector3(1.9, 2.3, 0.3)),
+}
+## The openings in their walls. Those at x = -10 lead into the hall.
+const OPENINGS: Dictionary[String, AABB] = {
+	"hall to service": AABB(Vector3(-10.5, 0.3, -78.5), Vector3(0.5, 2.6, 1.2)),
+	"service to machine": AABB(Vector3(-14.6, 0.3, -78.5), Vector3(0.5, 2.6, 1.2)),
+	"machine to store": AABB(Vector3(-16.2, 0.3, -84.2), Vector3(1.1, 2.5, 0.6)),
+	"drain": AABB(Vector3(-21.4, 0.3, -80.9), Vector3(1.8, 1.2, 1.0)),
+	"machine to valves": AABB(Vector3(-17.4, 2.9, -84.2), Vector3(1.4, 1.8, 0.6)),
+	"settling to keepers": AABB(Vector3(-21.4, 3.0, -100.5), Vector3(0.5, 2.6, 1.2)),
+	"keepers to pipe": AABB(Vector3(-17.4, 3.0, -95.4), Vector3(1.4, 2.6, 0.4)),
+	"pipe to lamps": AABB(Vector3(-16.0, 3.0, -90.9), Vector3(0.5, 2.6, 1.0)),
+	"pipe to valves": AABB(Vector3(-17.4, 3.0, -89.0), Vector3(1.4, 2.6, 0.4)),
+	"valves to tank": AABB(Vector3(-19.6, 5.3, -84.2), Vector3(1.2, 2.0, 0.6)),
+	"tank to outlet": AABB(Vector3(-11.7, 5.3, -84.2), Vector3(1.2, 2.0, 0.6)),
+	"outlet to gallery": AABB(Vector3(-10.5, 5.3, -87.2), Vector3(0.5, 2.1, 1.2)),
+	"gallery to stair": AABB(Vector3(-10.5, 5.3, -93.4), Vector3(0.5, 2.1, 1.2)),
+	"stair to porch": AABB(Vector3(-12.7, 3.0, -97.7), Vector3(0.3, 2.6, 0.9)),
+	"porch to Ostap": AABB(Vector3(-10.5, 3.0, -95.3), Vector3(0.5, 1.9, 0.9)),
+}
+## The rooms that a surge floods, and those that stay dry in it. The names are those of SluiceWays.
+const LOW_ROOMS: Array[StringName] = [&"service", &"machine", &"store", &"drain", &"settling landing", &"entry",
+	&"near bank", &"far bank", &"bank by the dam"]
+const DRY_ROOMS: Array[StringName] = [&"keepers", &"pipe", &"lamps", &"valves", &"tank", &"outlet", &"stair", &"porch",
+	&"end of the porch", &"ostap", &"near gallery", &"far gallery", &"platform", &"platform behind the wall",
+	&"platform behind the arch"]
 
 var _zone: Zone
 
@@ -39,17 +82,22 @@ func after_each() -> void:
 	WaterSystem.set_physics_process(true)
 
 
-func test_the_outline_of_the_floor_is_25_by_20() -> void:
+func test_the_outline_of_the_hall_is_25_by_20_and_the_tunnels_are_beside_it() -> void:
 	assert_eq(_zone.number, 6)
 	var bounds: AABB = _zone.get_floor_bounds()
 	assert_between(bounds.size.z, 25.0 * 0.95, 25.0 * 1.05, "along the channel")
-	assert_between(bounds.size.x, 20.0 * 0.95, 20.0 * 1.05, "across the channel")
-	assert_almost_eq(bounds.get_center().x, 0.0, 0.1)
+	assert_almost_eq(bounds.end.x, HALL_HALF_M, 0.1, "the wall at the platform")
+	assert_almost_eq(bounds.position.x, TUNNELS["settling"].position.x, 0.1, "the far wall of the settling chamber")
 	assert_almost_eq(bounds.end.z, -76.5, 0.1, "begins where zone 5 ends")
+	for tunnel: String in TUNNELS:
+		var box: AABB = TUNNELS[tunnel]
+		assert_lt(box.end.x, -HALL_HALF_M, "%s is on the side of the far bank" % tunnel)
+		assert_true(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z).grow(0.01).encloses(
+			Rect2(box.position.x, box.position.z, box.size.x, box.size.z)), "%s belongs to the zone" % tunnel)
 
 
-func test_floor_and_ceiling_have_no_gaps() -> void:
-	var bounds: AABB = _zone.get_floor_bounds()
+func test_floor_and_ceiling_of_the_hall_have_no_gaps() -> void:
+	var bounds: AABB = _hall()
 	var open: PackedStringArray = PackedStringArray()
 	for x: float in _steps(bounds.position.x + 0.05, bounds.end.x - 0.05, 0.25):
 		for z: float in _steps(bounds.position.z + 0.05, bounds.end.z - 0.05, 0.25):
@@ -61,15 +109,18 @@ func test_floor_and_ceiling_have_no_gaps() -> void:
 	assert_eq(open.size(), 0, ", ".join(open.slice(0, 5)))
 
 
-func test_walls_have_only_the_openings_to_zones_5_and_7() -> void:
-	var bounds: AABB = _zone.get_floor_bounds()
+func test_walls_have_only_the_openings_to_zones_5_and_7_and_to_the_tunnels() -> void:
+	var bounds: AABB = _hall()
 	var wrong: PackedStringArray = PackedStringArray()
 	for y: float in _steps(-2.5, 7.95, 0.25):
 		for z: float in _steps(bounds.position.z + 0.05, bounds.end.z - 0.05, 0.25):
 			for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
 				var from: Vector3 = Vector3(9.9 * side.x, y, z)
-				if _hit(from, from + side * 0.3).is_empty():
+				var is_open: bool = _hit(from, from + side * 0.3).is_empty()
+				if is_open and not _is_in_opening(from + side * 0.4, 0.03):
 					wrong.append("side %s" % from)
+				if not is_open and _is_in_opening(from + side * 0.4, -0.03):
+					wrong.append("closed side %s" % from)
 		for x: float in _steps(bounds.position.x + 0.05, bounds.end.x - 0.05, 0.25):
 			var far: Vector3 = Vector3(x, y, bounds.position.z + 0.1)
 			if _hit(far, far + Vector3.FORWARD * 0.3).is_empty():
@@ -85,6 +136,49 @@ func test_walls_have_only_the_openings_to_zones_5_and_7() -> void:
 			if not is_open and (in_passage or in_doorway):
 				wrong.append("closed %s" % near)
 	assert_eq(wrong.size(), 0, ", ".join(wrong.slice(0, 5)))
+
+
+## Right behind each face of the air of a tunnel is something solid, or the air of an opening or of another
+## tunnel. So nobody looks or falls out of them anywhere, and every opening is where it is written down.
+func test_the_tunnels_are_closed_in_but_for_their_openings() -> void:
+	var air: Dictionary[String, AABB] = TUNNELS.merged(OPENINGS)
+	var wrong: PackedStringArray = []
+	var looked_at: int = 0
+	for tunnel: String in air:
+		var box: AABB = air[tunnel]
+		for axis: int in 3:
+			var across: int = (axis + 1) % 3
+			var along: int = (axis + 2) % 3
+			for one: float in _steps(box.position[across] + 0.04, box.end[across] - 0.04, 0.23):
+				for other: float in _steps(box.position[along] + 0.04, box.end[along] - 0.04, 0.23):
+					for behind_m: float in [box.position[axis] - 0.08, box.end[axis] + 0.08]:
+						var place: Vector3 = Vector3.ZERO
+						place[axis] = behind_m
+						place[across] = one
+						place[along] = other
+						looked_at += 1
+						var is_known: bool = place.x > -HALL_HALF_M or air.values().any(
+							func(known: AABB) -> bool: return known.grow(0.001).has_point(place))
+						if not is_known and not _is_solid(place):
+							wrong.append("%s at %.2v" % [tunnel, place])
+	assert_gt(looked_at, 5000)
+	assert_eq(wrong.size(), 0, "%d open: %s" % [wrong.size(), ", ".join(wrong.slice(0, 8))])
+
+
+## She fits through every opening: standing, crouching through the drain, and climbing over the sill of the
+## window between the machine chamber and the valves.
+func test_the_openings_of_the_tunnels_are_free() -> void:
+	for opening: String in OPENINGS:
+		var box: AABB = OPENINGS[opening]
+		var middle: Vector3 = box.get_center()
+		var body: CapsuleShape3D = CapsuleShape3D.new()
+		body.radius = BODY_RADIUS_M
+		body.height = BALANCE.crouch_height_m if opening == "drain" else BALANCE.stand_height_m
+		var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+		query.shape = body
+		query.collision_mask = GROUND
+		query.transform.origin = Vector3(middle.x, box.position.y + body.height * 0.5 + 0.02, middle.z)
+		assert_true(_space().intersect_shape(query, 1).is_empty(), "%s is free" % opening)
 
 
 func test_the_stairs_are_closed_in_and_open_only_toward_zone_7() -> void:
@@ -110,8 +204,8 @@ func test_the_stairs_are_closed_in_and_open_only_toward_zone_7() -> void:
 func test_rungs_lead_from_floor_to_floor() -> void:
 	var all: Array[Node] = _zone.find_children("*", "Area3D", true, false).filter(
 		func(node: Node) -> bool: return node is Rungs)
-	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -77.6), Vector3(3.0, BED_Y, -88.0), Vector3(-3.0, BED_Y, -80.0),
-		Vector3(-7.3, 0.3, -93.7), Vector3(3.0, -2.6, GANGWAY_Z)]
+	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -80.6), Vector3(3.0, BED_Y, -88.2), Vector3(-3.0, BED_Y, -85.2),
+		Vector3(3.0, -2.6, GANGWAY_Z), Vector3(-21.4, -2.0, -99.9), Vector3(-24.9, 0.3, -78.7), Vector3(-17.8, 0.3, -78.2)]
 	# The planks of the gangway cover the last ones. How they open is in test_choice.gd.
 	var below_gangway: Rungs = _zone.get_node("Connections/RungsBehindGates")
 	assert_false(below_gangway.is_open())
@@ -135,15 +229,22 @@ func test_rungs_lead_from_floor_to_floor() -> void:
 			"%s hangs on a wall" % rungs.name)
 		for state: WaterSystem.State in WaterSystem.State.values():
 			assert_true(rungs == below_gangway or rungs.is_open_in(state))
-	assert_eq(all.size(), 5)
+	assert_eq(all.size(), 7)
 	assert_eq(expected.size(), 0, "missing: %s" % [expected])
 
 
 func test_platform_and_stairs_are_dry_in_every_state() -> void:
 	var lowest: float = INF
-	for z: float in _steps(-101.0, -77.0, 0.5):
-		for x: float in _steps(3.2, 9.8, 0.4):
-			lowest = minf(lowest, _ground_y(Vector3(x, 7.5, z)))
+	for z: float in _steps(-100.95, -77.05, 0.5):
+		for x: float in _steps(3.15, 9.85, 0.4):
+			var ground_y: float = _ground_y(Vector3(x, 7.5, z))
+			if ground_y == -INF:
+				# In a wall, but there may be an opening below: the arch and the two in the long wall.
+				ground_y = _ground_y(Vector3(x, 5.4, z))
+			if ground_y == -INF:
+				assert_true(_is_solid(Vector3(x, PLATFORM_Y + 0.3, z)), "a wall stands on the platform at %.1f %.1f" % [x, z])
+				continue
+			lowest = minf(lowest, ground_y)
 	for z: float in _steps(-76.9, -64.6, 0.2):
 		# Below the lintel of the doorway, and below the ceiling of the stairs.
 		lowest = minf(lowest, _ground_y(Vector3(3.5, 5.4 if z < -75.9 else 7.8, z)))
@@ -197,27 +298,49 @@ func test_nobody_gets_behind_the_gates_from_the_sides() -> void:
 	assert_eq(ways.size(), 0, ", ".join(ways.slice(0, 5)))
 
 
-## Ostap waits for the end of a surge on the loft. All else of the hideout is flooded.
-func test_a_surge_covers_the_hideout_but_not_the_loft() -> void:
-	for x: float in _steps(-9.8, -3.2, 0.4):
-		for z: float in _steps(-92.0, -77.0, 0.5):
-			var ground: float = _ground_y(Vector3(x, 0.8, z))
-			if ground == -INF:
-				continue
-			assert_gt(ground, BALANCE.water_level_working_m + 0.2)
-			assert_lt(ground, BALANCE.water_level_surge_m - BALANCE.swim_from_m)
+## Ostap waits for the end of a surge in his room, and the upper tunnels stay dry as well. All rooms at the
+## height of the banks are flooded so deep that she swims, and she can breathe in every one of them but the
+## drain, which a surge closes.
+func test_a_surge_covers_the_low_rooms_but_not_the_room_of_ostap() -> void:
+	for room: StringName in LOW_ROOMS:
+		var box: AABB = SluiceWays.ROOMS[room]
+		var seen: int = 0
+		for x: float in _steps(box.position.x + 0.2, box.end.x - 0.2, 0.4):
+			for z: float in _steps(box.position.z + 0.2, box.end.z - 0.2, 0.4):
+				var on_bank_steps: bool = x > -6.0 and x < -3.0 and z > -78.7 and z < -77.1
+				var ground: float = _ground_y(Vector3(x, 0.8, z))
+				if ground == -INF or on_bank_steps:
+					continue
+				seen += 1
+				assert_gt(ground, BALANCE.water_level_working_m + 0.2, "%s at %.1f %.1f" % [room, x, z])
+				assert_lt(ground, BALANCE.water_level_surge_m - BALANCE.swim_from_m, "%s at %.1f %.1f" % [room, x, z])
+				if room == &"drain":
+					assert_lt(box.end.y, BALANCE.water_level_surge_m, "closed")
+				else:
+					var air_y: float = BALANCE.water_level_surge_m + SluiceWays.AIR_M
+					assert_true(_hit(Vector3(x, 1.4, z), Vector3(x, air_y, z)).is_empty() or _is_solid(Vector3(x, 1.4, z)),
+						"%s: she can breathe at %.1f %.1f" % [room, x, z])
+		assert_gt(seen, 5, room)
+	for room: StringName in DRY_ROOMS:
+		var box: AABB = SluiceWays.ROOMS[room]
+		var seen: int = 0
+		for x: float in _steps(box.position.x + 0.2, box.end.x - 0.2, 0.4):
+			for z: float in _steps(box.position.z + 0.2, box.end.z - 0.2, 0.4):
+				var ground: float = _ground_y(Vector3(x, box.position.y + 0.8, z))
+				var is_broken_off: bool = room == &"far gallery" and x > -9.1 and z > -90.5
+				if ground == -INF or is_broken_off:
+					continue
+				seen += 1
+				assert_gt(ground, BALANCE.water_level_surge_m + 0.4, "%s: no feeler gets there, %.1f %.1f" % [room, x, z])
+		assert_gt(seen, 5, room)
 	for block: Block in _zone.get_node("Props/Hideout").get_children():
-		if block.name == "Loft":
-			assert_gt(block.bounds().end.y, BALANCE.water_level_surge_m + 0.4, "no feeler reaches the loft")
-			assert_gt(block.bounds().position.y, BALANCE.water_level_surge_m + 0.2, "she can breathe below it")
-		elif block.name != "StovePipe" and not block.name.begins_with("Loft"):
-			assert_lt(block.bounds().end.y, BALANCE.water_level_surge_m - BALANCE.swim_from_m + 0.01,
-				"%s: she swims over it" % block.name)
-	# From the middle of the hideout to the channel nothing is in the way.
-	assert_true(_hit(Vector3(-8.0, 0.6, -88.0), Vector3(0.0, 0.6, -88.0)).is_empty(), "open toward the channel")
+		if block.name != "StovePipe":
+			assert_true(SluiceWays.ROOMS[&"ostap"].grow(0.31).encloses(block.bounds()), "%s is in the room of Ostap" % block.name)
+	# From the middle of the near bank to the channel nothing is in the way.
+	assert_true(_hit(Vector3(-8.0, 0.6, -86.0), Vector3(0.0, 0.6, -86.0)).is_empty(), "open toward the channel")
 
 
-func test_wheels_handle_and_stairs_are_opposite_the_hideout() -> void:
+func test_wheels_handle_and_stairs_are_opposite_the_room_of_ostap() -> void:
 	for wheel: Node3D in _wheels():
 		assert_gt(wheel.global_position.x, CHANNEL_HALF_M)
 		assert_almost_eq(_ground_y(wheel.global_position + wheel.global_basis.z * 0.9 + Vector3.UP * 0.5), PLATFORM_Y, 0.01)
@@ -233,35 +356,43 @@ func test_wheels_handle_and_stairs_are_opposite_the_hideout() -> void:
 # The gangway
 
 
-func test_the_gangway_is_level_and_joins_loft_and_platform() -> void:
+## Its door is shut until somebody draws the bolt inside, or Ostap has told about the dam.
+func test_the_door_of_ostap_is_shut_and_then_open_for_good() -> void:
+	var ball: SphereShape3D = SphereShape3D.new()
+	ball.radius = BODY_RADIUS_M
+	var is_way: Callable = func() -> bool:
+		return _passes(ball, Vector3(-8.4, PLATFORM_Y + 0.8, GANGWAY_Z), Vector3(-6.6, PLATFORM_Y + 0.8, GANGWAY_Z))
+	assert_false(is_way.call(), "shut")
+	await _open_door_of_ostap()
+	assert_true(is_way.call(), "open")
+	QuestState.begin_stage(5)
+	await wait_physics_frames(3)
+	assert_true(is_way.call(), "and it stays open")
+
+
+func test_the_gangway_is_level_and_joins_the_room_of_ostap_and_the_platform() -> void:
+	await _open_door_of_ostap()
 	for x: float in _steps(GANGWAY_FROM_X - 0.5, GANGWAY_TO_X + 0.5, 0.05):
 		for side: float in [-0.4, 0.0, 0.4]:
-			# The loft ends a little before the far side of the gangway.
-			var place: Vector3 = Vector3(x, PLATFORM_Y + 0.4, maxf(GANGWAY_Z + side, -95.2))
+			var place: Vector3 = Vector3(x, PLATFORM_Y + 0.4, GANGWAY_Z + side)
 			assert_almost_eq(_ground_y(place), PLATFORM_Y, 0.01, "at %.2v" % place)
 		assert_true(_is_free(Vector3(x, PLATFORM_Y, GANGWAY_Z)), "room to stand at x %.2f" % x)
 
 
-## A body that is 0.3 m taller than the player, so that there are 2 m of air everywhere.
+## On the gangway a body that is 0.3 m taller than the player, so that there are 2 m of air everywhere. The
+## door is 1.9 m high, so through it the body is as high as she and a good hand more.
 func test_the_gangway_can_be_walked_both_ways() -> void:
-	var loft: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
+	await _open_door_of_ostap()
 	var platform: Vector3 = Vector3(5.2, PLATFORM_Y, GANGWAY_Z)
-	for z: float in [GANGWAY_Z - 0.1, GANGWAY_Z, GANGWAY_Z + 0.1]:
-		var walker: CharacterBody3D = _make_walker(BALANCE.stand_height_m + 0.3)
-		walker.global_position = loft + Vector3.UP * 0.05
-		await _walk(walker, [Vector3(-7.0, PLATFORM_Y, z), Vector3(3.3, PLATFORM_Y, z), platform])
-		assert_lt(walker.global_position.distance_to(platform), 0.3, "to the platform along z %.2f" % z)
-		await _walk(walker, [Vector3(3.3, PLATFORM_Y, z), Vector3(-7.0, PLATFORM_Y, z), loft])
-		assert_lt(walker.global_position.distance_to(loft), 0.3, "to the loft along z %.2f" % z)
-
-
-## Ostap comes over it when he leaves, and she over the rungs of the loft.
-func test_the_gangway_leaves_the_rungs_of_the_loft_free() -> void:
-	var rungs: Rungs = _zone.get_node("Connections/RungsLoft")
-	var body: AABB = AABB(rungs.climber_at(0.0), Vector3.ZERO).expand(rungs.climber_at(rungs.height)).grow(BODY_RADIUS_M)
-	for part: CollisionShape3D in _zone.get_node("Props/Gangway").find_children("*", "CollisionShape3D", true, false):
-		var size: Vector3 = (part.shape as BoxShape3D).size
-		assert_false(body.intersects(part.global_transform * AABB(-size * 0.5, size)), String(part.get_path()))
+	for ends: Array in [[Vector3(-6.95, PLATFORM_Y, GANGWAY_Z), 0.3], [Vector3(-8.4, PLATFORM_Y, -94.6), 0.17]]:
+		var start: Vector3 = ends[0]
+		for z: float in [GANGWAY_Z - 0.1, GANGWAY_Z, GANGWAY_Z + 0.1]:
+			var walker: CharacterBody3D = _make_walker(BALANCE.stand_height_m + (ends[1] as float))
+			walker.global_position = start + Vector3.UP * 0.05
+			await _walk(walker, [Vector3(-6.9, PLATFORM_Y, z), Vector3(3.3, PLATFORM_Y, z), platform])
+			assert_lt(walker.global_position.distance_to(platform), 0.3, "to the platform from %.1v along z %.2f" % [start, z])
+			await _walk(walker, [Vector3(3.3, PLATFORM_Y, z), Vector3(-6.9, PLATFORM_Y, z), start])
+			assert_lt(walker.global_position.distance_to(start), 0.3, "back to %.1v along z %.2f" % [start, z])
 
 
 func test_the_gangway_takes_no_part_in_the_navigation() -> void:
@@ -359,7 +490,10 @@ func test_the_dam_is_broken_at_once_after_the_choice() -> void:
 	_zone.free()
 	_zone = add_child_autofree(ZONE.instantiate())
 	assert_eq(_stones(), broken, "in a scene that starts then")
-	assert_true(_sees_jet())
+	# The hall is full then. The flood stands over the hole, and no jet can be seen any more.
+	assert_gt(WaterSystem.get_sluice_height(), _dam().hole.y + _dam().calm_above_m)
+	assert_false(_sees_jet(), "the hole is under water")
+	assert_true(_dam().is_torn_open(), "and torn wide open")
 	_assert_only_the_flood_sounds()
 	assert_false(_dam().is_physics_processing(), "without a movement")
 
@@ -420,12 +554,28 @@ func _jet_is_near(jet: MeshInstance3D, place: Vector3) -> bool:
 	return nearest < 0.75
 
 
+## Everywhere but in the wall across the hall. Beside the passage broad steps lead up from the bed.
 func test_a_swimmer_can_climb_out_onto_the_far_bank_everywhere() -> void:
 	for z: float in _steps(-92.1, -76.9, 0.2):
+		if z > -89.5 - BODY_RADIUS_M and z < -88.9 + BODY_RADIUS_M:
+			continue
+		if z > -78.6 - BODY_RADIUS_M and z < -77.2 + BODY_RADIUS_M:
+			continue
 		var landing: Vector3 = Vector3(-CHANNEL_HALF_M - Rungs.LANDING_M, 0.0, z)
 		landing.y = _ground_y(landing + Vector3.UP * 0.8)
 		assert_between(landing.y - BALANCE.water_level_working_m, 0.0, BALANCE.climb_out_m, "edge at z %.1f" % z)
 		assert_true(_is_free(landing), "room at z %.1f" % z)
+
+
+func test_the_steps_lead_from_the_bed_to_the_far_bank() -> void:
+	for z: float in [-78.2, -77.9, -77.6]:
+		var walker: CharacterBody3D = _make_walker(BALANCE.stand_height_m)
+		walker.global_position = Vector3(-1.5, BED_Y + 0.05, z)
+		var steepest: float = await _walk(walker, [Vector3(-6.5, 0.3, z)])
+		assert_lt(walker.global_position.distance_to(Vector3(-6.5, 0.3, z)), 0.3, "up at z %.1f" % z)
+		assert_lt(rad_to_deg(steepest), 40.0)
+		await _walk(walker, [Vector3(-1.5, BED_Y, z)])
+		assert_lt(walker.global_position.distance_to(Vector3(-1.5, BED_Y, z)), 0.3, "down at z %.1f" % z)
 
 
 func test_the_pool_leaves_a_dry_way_and_can_be_left_at_both_ends() -> void:
@@ -492,6 +642,36 @@ func _steps(from: float, to: float, step: float) -> Array[float]:
 	if result[-1] < to - 0.001:
 		result.append(to)
 	return result
+
+
+## The outline of the hall without the tunnels.
+func _hall() -> AABB:
+	var bounds: AABB = _zone.get_floor_bounds()
+	bounds.size.x = bounds.end.x + HALL_HALF_M
+	bounds.position.x = -HALL_HALF_M
+	return bounds
+
+
+## Whether a place lies in an opening between the hall and a tunnel, that much larger or smaller.
+func _is_in_opening(place: Vector3, larger_m: float) -> bool:
+	return OPENINGS.values().any(func(box: AABB) -> bool: return box.grow(larger_m).has_point(place))
+
+
+func _is_solid(place: Vector3) -> bool:
+	var query: PhysicsPointQueryParameters3D = PhysicsPointQueryParameters3D.new()
+	query.position = place
+	query.collision_mask = GROUND
+	return not _space().intersect_point(query, 1).is_empty()
+
+
+## As she does, with the thing that opens it from the side of the room.
+func _open_door_of_ostap() -> void:
+	var door: KeeperDoor = _zone.get_node("Props/KeeperDoor")
+	assert_false(door.is_open())
+	(door.get_node("OpenFromInside") as Interactable).use(null)
+	await wait_seconds(BALANCE.door_open_s + 0.3)
+	assert_true(door.is_open())
+	await wait_physics_frames(2)
 
 
 func _space() -> PhysicsDirectSpaceState3D:
@@ -562,7 +742,8 @@ func _make_walker(height: float) -> CharacterBody3D:
 	return walker
 
 
-## Walks from place to place, all steps within one physics frame. Returns the steepest floor.
+## Walks from place to place, all steps within one physics frame, and over a low kerb as she does. Returns the
+## steepest floor.
 func _walk(walker: CharacterBody3D, places: Array[Vector3]) -> float:
 	await get_tree().physics_frame
 	var steepest: float = 0.0
@@ -574,7 +755,15 @@ func _walk(walker: CharacterBody3D, places: Array[Vector3]) -> float:
 			var speed: float = minf(BALANCE.walk_speed_m_s, way.length() / TICK_S)
 			var falling: float = 0.0 if walker.is_on_floor() else walker.velocity.y - 9.8 * TICK_S
 			walker.velocity = way.normalized() * speed + Vector3.UP * falling
+			var before: Vector3 = walker.global_position
 			walker.move_and_slide()
+			# Something low stops the body: it is lifted over the edge if there is room above.
+			var onto: Vector3 = way.normalized() * (BODY_RADIUS_M + 0.05)
+			var above: Transform3D = walker.global_transform.translated(Vector3.UP * BALANCE.step_height_m)
+			var is_stopped: bool = walker.global_position.distance_to(before) < speed * TICK_S * 0.1
+			if is_stopped and walker.is_on_wall() and way.length() > BODY_RADIUS_M and not walker.test_move(above, onto):
+				walker.global_position += Vector3.UP * BALANCE.step_height_m + onto
+				walker.move_and_collide(Vector3.DOWN * BALANCE.step_height_m)
 			if walker.is_on_floor():
 				steepest = maxf(steepest, walker.get_floor_angle())
 	return steepest

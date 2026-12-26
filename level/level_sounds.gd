@@ -86,7 +86,8 @@ func _ready() -> void:
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		_listen_to(node as Interactable)
 	_add_way($Gangway as Area3D, &"gangway_creak", gangway_stride_m)
-	_add_way($Hole as Area3D, &"crawl", crawl_stride_m)
+	for hole: Area3D in [$HoleInBrickwork, $HoleOfDrain] as Array[Area3D]:
+		_add_way(hole, &"crawl", crawl_stride_m)
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	var body: Node3D = get_tree().get_first_node_in_group(TIER_BODY_GROUP) as Node3D

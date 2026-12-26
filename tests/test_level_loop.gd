@@ -7,6 +7,8 @@ const SIZES: Dictionary[int, Vector2] = {
 	1: Vector2(60.0, 4.0), 2: Vector2(10.0, 6.0), 3: Vector2(45.0, 18.0), 4: Vector2(6.0, 6.0),
 	5: Vector2(50.0, 3.0), 6: Vector2(25.0, 20.0), 7: Vector2(40.0, 2.0),
 }
+## Metres across the rooms that lie beside a zone and belong to it.
+const BESIDE: Dictionary[int, float] = {6: 16.0}
 const TOLERANCE: float = 0.05
 
 
@@ -23,7 +25,8 @@ func test_seven_zones_are_scenes_of_their_own_and_have_their_sizes() -> void:
 		var size: Vector2 = SIZES[zone.number]
 		gut.p("zone %d: %.2f x %.2f m" % [zone.number, bounds.size.z, bounds.size.x])
 		assert_almost_eq(bounds.size.z, size.x, size.x * TOLERANCE, "zone %d along the canal" % zone.number)
-		assert_almost_eq(bounds.size.x, size.y, size.y * TOLERANCE, "zone %d across it" % zone.number)
+		var across: float = size.y + BESIDE.get(zone.number, 0.0)
+		assert_almost_eq(bounds.size.x, across, across * TOLERANCE, "zone %d across it" % zone.number)
 	numbers.sort()
 	assert_eq(numbers, [1, 2, 3, 4, 5, 6, 7] as Array[int])
 	assert_eq(scenes.size(), 7, "every zone has another scene")

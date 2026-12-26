@@ -3,7 +3,8 @@ extends LevelWalkTest
 ## places that rising water closes on one side. The player stays there as long as she can: until
 ## the water stands still or covers her eyes. Only then she leaves, and has to reach a floor
 ## above the water before her air is used up. Zone 5 is left out: it floods up to its ceiling,
-## and whoever is there has the time of the transition (test_level_escape.gd).
+## and whoever is there has the time of the transition (test_level_escape.gd). The sluice hall and
+## its tunnels are in test_level_no_traps_sluice.gd.
 
 const STUB_RUNGS_X: float = 1.2
 const STUB_RUNGS_Z: float = 28.4
@@ -110,15 +111,6 @@ func test_on_the_quays_under_the_lowest_tier() -> void:
 			WalkStep.to(Vector3(-2.2 if side > 0.0 else -4.2, 0.0, 21.6 * end)).at_any_height(),
 			WalkStep.wait(1.0),
 			WalkStep.climb_up(rungs(LONG_LADDER if end > 0.0 else FAR_LONG_LADDER))])
-
-
-func test_in_the_sluice_hall() -> void:
-	var to_platform: Array[WalkStep] = [
-		WalkStep.to(Vector3(0.0, 0.0, -88.0)).at_any_height(),
-		WalkStep.climb_up(rungs(Vector3(3.0, BED_Y, -88.0)))]
-	await _leave("in the hideout", WORKING, SURGE, Vector3(-8.6, QUAY_Y, -88.0), to_platform)
-	await _leave("before the gates", DROUGHT, SURGE, Vector3(0.0, BED_Y, -91.8), to_platform)
-	await _leave("in the pool", DROUGHT, SURGE, Vector3(0.45, -2.6, -84.8), to_platform)
 
 
 ## The shaft beside the upper walkway has no way out, so nobody may get into it.

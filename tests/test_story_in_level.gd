@@ -60,7 +60,8 @@ func test_whoever_leaves_the_sluice_by_the_walkway_gets_back_to_it() -> void:
 		WalkStep.to(Vector3(0.0, BED_Y, -24.7))]
 	back.append_array(through_the_gap())
 	back.append_array(passage_to_sluice(-27.6))
-	back.append(WalkStep.to(Vector3(4.6, PLATFORM_Y, -90.0)))
+	# Round the wheel of the old sluice.
+	back.append_array([WalkStep.to(Vector3(5.5, PLATFORM_Y, -82.0)), WalkStep.to(Vector3(5.4, PLATFORM_Y, -91.0))])
 	await _go_on(back)
 	assert_eq(QuestState.get_stage(), 4)
 	assert_eq(WaterSystem.get_state(), DROUGHT)

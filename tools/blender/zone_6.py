@@ -1,77 +1,50 @@
-"""The sluice hall, zone 6, as a building: the channel with its pool, the platform, the far bank with
-the hideout of its keeper Ostap, the walls, the ceiling, and the stairs up to zone 7.
+"""The sluice hall, zone 6, as a building: the channel with its pool, the bank, the platform, the outer walls,
+the ceiling and the stairs up to zone 7. What divides the hall is in sluice_hall/shell.py, the room of its
+keeper Ostap in sluice_hall/closet.py, and the rooms behind the wall of the bank in zone_6_tunnels.py.
 
 All sizes come from the solid blocks of the scene, and what is seen lies on their faces. Only out of
-reach something stands out from them: above people's heads, over the bed and the stove. The gates,
-their controls, the rails, the dam, the gangway and the cable of the bell are another model.
+reach something stands out from them: above people's heads, over the bunk and the stove. The gates,
+their controls, the rails, the dam, the gangway, the old sluice and the cable at the handle of the bell are
+other models.
 """
 
 import math
 import pathlib
 import random
-import re
 import sys
 
-import bpy
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import common  # noqa: E402
 import zone_blocks  # noqa: E402
-from hall_structure import arch_outline, circle_outline, inside, perlin, pieces, triangulate  # noqa: E402
-from props import cloth, furniture as fu  # noqa: E402
-from props.geo import (Batch, Frame, add, beam, box, cross, disc, dot, grid, lathe, lerp, mix, mul, norm,  # noqa: E402
-                       rope, shade, smoothstep, sub, tint, tube)
+from hall_structure import arch_outline, circle_outline, inside, pieces, triangulate  # noqa: E402
+from props import furniture as fu  # noqa: E402
+from props.geo import (Batch, Frame, add, beam, box, disc, grid, lathe, lerp, mul, rope, shade, smoothstep, sub, tint, tube)  # noqa: E402
+from sluice_hall import closet, shell  # noqa: E402
+from sluice_hall.masonry import (Vaults, Wall, arc, band, brickwork, chain, coping, dyed, flat, heights, mottled, noise, patch, paving, quoins,  # noqa: E402
+                                 rubble, silt_drift, solid, steps, stone, trodden, turned, weather)
+from sluice_hall.place import (BANK_X, BANK_Y, BAY, BAYS, BED_Y, CEILING_Y, CROSS_FAR, CROSS_NEAR, DEEP_Y, DOOR, EDGE_X, END_Z, FLOOD_Y,  # noqa: E402
+                               GATES_Z, KEEPER_HIGH, KEEPER_LOW, LEFT_X, NEAR_Z, OVERFLOW, OVERFLOW_HALF, OVERHEAD, PART_RIGHT, PASSAGE, PIPE_X, PIPE_Z,
+                               PLATFORM_Y, POOL_FAR, POOL_NEAR, POOL_X, RIGHT_X, SLOPE_M, START_Z, STREAKS, THIRDS, UNDER, VAULT_HIGH, VAULT_LOW, ZONE,
+                               cuts_at_thirds, high, low, marker, streak, third)
+from sluice_hall.shell import GALLERY_DOORS, IRON, SERVICE, rivet  # noqa: E402
 
-ZONE = zone_blocks.read("zone_6_sluice")
-BLOCKS = ZONE.blocks
+# The steps out of the channel onto the bank.
+STEPS_X, STEPS_FAR, STEPS_NEAR = low("Floor/BankSteps")[0], low("Floor/BankSteps")[2], high("Floor/BankSteps")[2]
+SERVICE_Z = (SERVICE[0] + SERVICE[1]) / 2
 
-
-def low(path):
-    return tuple(float(n) for n in BLOCKS[path].low)
-
-
-def high(path):
-    return tuple(float(n) for n in BLOCKS[path].high)
-
-
-BANK_X, BANK_Y = high("Floor/FarBankNear")[:2]          # the edge of the far bank and its floor
-EDGE_X, PLATFORM_Y = low("Floor/Platform")[0], high("Floor/Platform")[1]
-LEFT_X, RIGHT_X = high("Walls/WallFarBankSide")[0], low("Walls/WallPlatformSide")[0]
-NEAR_Z, END_Z = low("Walls/WallNearMiddle")[2], high("Walls/WallEnd")[2]
-START_Z = high("Floor/BedNear")[2]                      # where the floors begin
-CEILING_Y = low("Walls/CeilingNear")[1]
-BED_Y, DEEP_Y = high("Floor/BedNear")[1], high("Floor/PoolBottom")[1]
-POOL_X = low("Floor/PoolBottom")[0]                     # between the dry way and the pool
-POOL_NEAR, POOL_FAR = high("Floor/PoolSlopeNear")[2], low("Floor/PoolSlopeFar")[2]
-SLOPE_M = high("Floor/PoolSlopeNear")[2] - low("Floor/PoolSlopeNear")[2]
-GATES_Z = low("Floor/BedAtGates")[2]                    # behind it the bed is deep
-PASSAGE = (low("Walls/WallNearOverPassage")[0], high("Walls/WallNearOverPassage")[0],
-           low("Walls/WallNearOverPassage")[1])
-DOOR = (low("Walls/WallNearOverDoorway")[0], high("Walls/WallNearOverDoorway")[0],
-        low("Walls/WallNearOverDoorway")[1])
-FLOOD_Y = float(re.search(r"water_level_surge_m = ([\d.]+)", (common.ROOT / "data" / "balance.tres").read_text())[1])
-
-UNDER = 0.06        # surfaces go on so far behind each other
-OVERHEAD = 2.2      # above a floor; higher up things may stand out
-BAYS = 6            # of the walls, between the main girders
-BAY = (NEAR_Z - END_Z) / BAYS
-THIRDS = 3          # parts of the hall along its length, so that not all of it is always drawn
-
-# The blind arches in the walls: once openings of the old overflow, most of them long since closed.
-ARCH_R, SPRING_Y, RING = 1.3, 5.5, 0.24
+# The blind arches in the walls: once openings of the old waterworks, most of them long since closed.
+ARCH_R, SPRING_Y, RING = OVERFLOW_HALF, 5.5, 0.24
 SILL_BANK, SILL_PLATFORM = 2.86, 4.0
-# From the entrance to the gates and on to the end wall.
-# Two are still open. Their lips, which the scene places, are a little lower than a surge stands.
-BANK_ARCHES = ("blind", "overflow", "alcove", "patched", "alcove", "overflow")
-PLATFORM_ARCHES = ("patched", "blind", "grate", "blind", "boards", "patched")
-ARCH_DEPTH = {"blind": 0.2, "patched": 0.11, "alcove": 0.24, "boards": 0.32, "grate": 0.62}
-OVERFLOWS = {name: tuple(float(n) for n in ZONE.nodes[f"Props/{name}"][1]) for name in ("OverflowNear", "OverflowFar", "Spillway")}
-LIP_Y = OVERFLOWS["OverflowNear"][1]
+# Behind the wall that parts the platform, from the entrance to the end wall. A pier has been set before the third.
+PLATFORM_ARCHES = ("patched", "blind", "patched", "blind", "boards", "grate")
+ARCH_DEPTH = {"blind": 0.2, "patched": 0.11, "boards": 0.32, "grate": 0.62}
+LIP_Y = OVERFLOW[1]
 # The lip is as deep as the wall. Behind it a drain leads down, and after so much of it nothing is seen.
 LIP_DEPTH, DRAIN_DEPTH, DRAIN_FALL = 0.5, 1.9, 0.8
-# The opening in the wall behind the gates, which leads the water to the far overflow.
-SPILLWAY_Z, SPILLWAY_HALF, SPILLWAY_TOP_Y = OVERFLOWS["Spillway"][2], 1.25, 3.72
+# The opening in the wall behind the gates, which leads the water to the overflow.
+SPILLWAY_Z, SPILLWAY_HALF, SPILLWAY_TOP_Y = marker("Props/Spillway")[2], 1.25, 3.72
 SHAFT_FOOT_Y, SHAFT_OUT, SHAFT_HALF = PLATFORM_Y + OVERHEAD + 0.03, 0.28, 0.35
 
 # The mouth through which the water used to come. The dam of the Masons stands in it.
@@ -82,283 +55,6 @@ GIRDER_Y = CEILING_Y - 0.4
 VAULT_SPRING_Y, VAULT_CROWN_Y = CEILING_Y - 0.31, CEILING_Y - 0.005
 MAIN_HALF, SMALL_HALF = 0.18, 0.11
 
-HIDEOUT = "Props/Hideout/"
-PIPE_X, _, PIPE_Z = (float(n) for n in BLOCKS[HIDEOUT + "StovePipe"].center)
-
-# --- Tints -------------------------------------------------------------------------------
-
-# Rust runs down from here: x, y, z, half width, length.
-STREAKS = []
-
-
-def streak(point, width, length):
-    STREAKS.append((*point, width, length))
-
-
-def slime(x, y, z):
-    """How much of the slime of the overflows lies on a place of the bank wall, 0 to 1: it hangs in
-    streaks from their lips, where the last water of every surge drips off."""
-    for _, lip_y, lip_z in (OVERFLOWS["OverflowNear"], OVERFLOWS["OverflowFar"]):
-        beside = abs(z - lip_z) - ARCH_R
-        if abs(x - LEFT_X) < 0.12 and beside < 0.25 and y < lip_y + 0.02:
-            long = 1.15 + 0.95 * noise(3, lip_z, z * 3.1, 1.0)
-            return smoothstep(0.25, -0.1, beside) * smoothstep(lip_y - long - 0.5, lip_y - long * 0.35, y) * (0.72 + 0.5 * noise(z * 5.5, y * 0.4, 8, 1.0))
-    return 0.0
-
-
-def noise(x, y, z, scale):
-    return perlin(float(x), float(y), float(z), scale)
-
-
-def weather(p):
-    """Tint of masonry: blotches, the film and the pale lines that the surges have left up to
-    FLOOD_Y, rust below iron, soot above the stove. Damp, moss and salts are in the materials."""
-    x, y, z = p
-    k = 0.93 + 0.13 * noise(x, y, z, 0.24) + 0.10 * noise(x, y, z, 0.95)
-    red, blue = 1.0, 1.0
-    if y < FLOOD_Y + 0.03:
-        k *= 0.83 + 0.05 * smoothstep(FLOOD_Y, BANK_Y, y)
-        red, blue = 0.95, 0.88
-    for height, strength in ((FLOOD_Y, 0.55), (FLOOD_Y - 0.42, 0.18), (FLOOD_Y - 1.1, 0.12)):
-        line = max(0.0, 1 - abs(y - height) / 0.055)
-        k *= 1 + strength * line * max(0.0, 0.75 + 1.1 * noise(x, height, z, 0.6))
-    k *= 1 - 0.28 * smoothstep(CEILING_Y - 1.3, CEILING_Y - 0.4, y)
-    colour = (k * red, k, k * blue)
-    for sx, sy, sz, width, length in STREAKS:
-        away = math.hypot(x - sx, z - sz)
-        if away < width and sy - length < y < sy + 0.08:
-            wander = 0.75 + 0.5 * noise(x * 6, y, z * 6, 0.8)
-            strength = min(1.0, smoothstep(width, width * 0.2, away) * smoothstep(sy - length, sy, y) * wander)
-            colour = tuple(c * (1 - s * strength) for c, s in zip(colour, (0.42, 0.64, 0.78)))
-    green = min(1.0, slime(x, y, z))
-    colour = tuple(c * (1 - s * green) for c, s in zip(colour, (0.78, 0.62, 0.80)))
-    # The smoke of the stove comes out at its door and at the joints of the pipe.
-    reach = 0.55 + 0.17 * max(y - 1.3, 0.0)
-    away = math.hypot(x - PIPE_X, (z - PIPE_Z) * (1.0 + 0.3 * noise(3, y, z, 0.8)))
-    soot = smoothstep(reach * 1.5, reach * 0.45, away) * smoothstep(0.5, 1.6, y) * (1 - 0.45 * smoothstep(3.0, 7.0, y))
-    return tuple(c * (1 - 0.72 * soot) for c in colour)
-
-
-def dyed(points, colour):
-    """Colours of points. A number or a colour is laid over the weather, a function stands alone."""
-    if callable(colour):
-        return [colour(p) for p in points]
-    k = (colour,) * 3 if isinstance(colour, (int, float)) else colour
-    return [tuple(min(1.0, max(0.0, c * f)) for c, f in zip(weather(p), k)) for p in points]
-
-
-def mottled(rng, level=1.0, amount=0.1):
-    """The factor for the tint of a single stone."""
-    k = level * (1 + rng.uniform(-amount, amount))
-    return k, k * rng.uniform(0.96, 1.0), k * rng.uniform(0.92, 1.0)
-
-
-# --- Surfaces and stones -----------------------------------------------------------------
-
-def steps(start, stop, longest):
-    count = max(1, math.ceil(abs(stop - start) / longest - 1e-6))
-    return [start + (stop - start) * i / count for i in range(count + 1)]
-
-
-def heights(start, stop, longest):
-    """Heights for the rows of a wall, close together where the surges have left their line."""
-    line = [y for y in (FLOOD_Y + d for d in (-0.11, -0.055, 0.0, 0.055, 0.11)) if start + 0.02 < y < stop - 0.02]
-    kept = [y for y in steps(start, stop, longest) if all(abs(y - other) > longest * 0.35 for other in line)]
-    return sorted({start, stop, *kept, *line})
-
-
-def turned(vertices, faces, facing):
-    """The faces with their front to the side where facing, a direction or a function of the middle
-    of a face, points to."""
-    result = []
-    for face in faces:
-        a, b, c = (vertices[i] for i in face[:3])
-        normal = cross(sub(b, a), sub(c, a))
-        if callable(facing):
-            to = facing(mul(add(add(a, b), c), 1 / 3))
-        else:
-            to = facing
-        result.append(face if dot(normal, to) >= 0 else tuple(reversed(face)))
-    return result
-
-
-def patch(part, rows, facing, colour=1.0, smooth=True):
-    """A sheet given by rows of points."""
-    width = len(rows[0])
-    points = [tuple(float(c) for c in p) for row in rows for p in row]
-    faces = [(r * width + c, r * width + c + 1, (r + 1) * width + c + 1, (r + 1) * width + c)
-             for r in range(len(rows) - 1) for c in range(width - 1)]
-    part.add(points, turned(points, faces, facing), dyed(points, colour), smooth)
-
-
-def flat(part, points, facing, colour=1.0):
-    points = [tuple(float(c) for c in p) for p in points]
-    part.add(points, turned(points, [tuple(range(len(points)))], facing), dyed(points, colour))
-
-
-def stone(part, place, a, b, c, colour=1.0, chamfer=0.012, behind=False):
-    """A dressed stone or a brick in three ranges. place maps them to a point; c grows out of the
-    wall. The side in the wall stays open, unless it is seen from `behind` as well."""
-    (a0, a1), (b0, b1), (c0, c1), h = a, b, c, chamfer
-    corners = [(a0, b0), (a1, b0), (a1, b1), (a0, b1)]
-    inner = [(a0 + h, b0 + h), (a1 - h, b0 + h), (a1 - h, b1 - h), (a0 + h, b1 - h)]
-    points = [place(*q, c0) for q in corners] + [place(*q, c1 - h) for q in corners] + [place(*q, c1) for q in inner]
-    faces = [(8, 9, 10, 11)] + ([(0, 1, 2, 3)] if behind else [])
-    for i in range(4):
-        j = (i + 1) % 4
-        faces += [(i, j, 4 + j, 4 + i), (4 + i, 4 + j, 8 + j, 8 + i)]
-    middle = mul(add(points[0], points[6]), 0.5)
-    # One shade for the whole stone, darker where it goes into the wall.
-    whole = dyed([mul(add(points[8], points[10]), 0.5)], colour)[0]
-    part.add(points, turned(points, faces, lambda p: sub(p, middle)), [shade(whole, 0.6)] * 4 + [whole] * 8)
-
-
-class Wall:
-    """An upright plane: along x or z, up y, out into the room. Old masonry is not quite even."""
-
-    def __init__(self, axis, place, facing):
-        self.axis, self.place, self.facing = axis, place, facing
-        self.normal = (float(facing), 0.0, 0.0) if axis == "z" else (0.0, 0.0, float(facing))
-
-    def __call__(self, a, b, out=0.0):
-        out += 0.009 * noise(self.place, b, a, 0.4) + 0.005 * noise(self.place, b, a, 1.3) - 0.004
-        across = self.place + self.facing * out
-        return (across, b, a) if self.axis == "z" else (a, b, across)
-
-
-def brickwork(part, wall, outline, holes=(), colour=1.0, longest=0.55, closer=()):
-    """A wall with openings. `closer` lists places (along, from, to) that need more points, because
-    rust runs down there."""
-    alongs, ups = [q[0] for q in outline], [q[1] for q in outline]
-    columns, rows = steps(min(alongs), max(alongs), longest), heights(min(ups), max(ups), longest)
-    points = [(a, b) for a in columns[1:-1] for b in rows[1:-1]
-              if not any(abs(a - c) < 0.4 and y0 < b < y1 for c, y0, y1 in closer)]
-    points += [(c + d, b) for c, y0, y1 in closer for b in heights(y0, y1, 0.3) for d in (-0.3, -0.18, -0.08, 0, 0.08, 0.18, 0.3)]
-    edge = [(q, r) for q, r in zip(outline, outline[1:] + outline[:1])]
-    points = [q for q in points if inside(outline, *q) and all(_apart(q, *e) > 0.06 for e in edge)]
-    flat_points, triangles = triangulate(_divided(outline, longest), [list(h) for h in holes], points)
-    at = [wall(a, b) for a, b in flat_points]
-    part.add(at, turned(at, triangles, wall.normal), dyed(at, colour), True)
-
-
-def _apart(q, start, stop):
-    along = np.subtract(stop, start)
-    t = np.clip(np.dot(np.subtract(q, start), along) / max(np.dot(along, along), 1e-9), 0, 1)
-    return float(np.linalg.norm(np.subtract(q, np.add(start, along * t))))
-
-
-def _divided(outline, longest):
-    """The outline with more points on its long sides, so that no triangle gets too long."""
-    result = []
-    for (a0, b0), (a1, b1) in zip(outline, outline[1:] + outline[:1]):
-        if a0 == a1:
-            middle = heights(min(b0, b1), max(b0, b1), longest)
-            result += [(a0, b) for b in (middle if b0 < b1 else middle[::-1])[:-1]]
-        else:
-            result += [(lerp(a0, a1, t), lerp(b0, b1, t)) for t in steps(0, 1, longest / math.dist((a0, b0), (a1, b1)))[:-1]]
-    return result
-
-
-def solid(part, start, stop, sides, colour=1.0, longest=0.5):
-    """The named sides of a block of masonry, such as "+x", with rows for the lines of the floods."""
-    for side in sides:
-        axis = "xyz".index(side[1])
-        u, v = [k for k in range(3) if k != axis]
-        cuts = [heights(start[k], stop[k], longest) if k == 1 else steps(start[k], stop[k], longest) for k in range(3)]
-        at = stop[axis] if side[0] == "+" else start[axis]
-        rows = []
-        for one in cuts[v]:
-            rows.append([])
-            for other in cuts[u]:
-                p = [0.0, 0.0, 0.0]
-                p[axis], p[u], p[v] = at, other, one
-                rows[-1].append(tuple(p))
-        facing = [0.0, 0.0, 0.0]
-        facing[axis] = 1.0 if side[0] == "+" else -1.0
-        patch(part, rows, tuple(facing), colour)
-
-
-def third(z):
-    """The part of the hall in which a place lies: 1 at the entrance to 3 at the dam."""
-    return min(THIRDS, max(1, 1 + int((NEAR_Z - z) / (NEAR_Z - END_Z) * THIRDS)))
-
-
-def cuts_at_thirds(start, stop):
-    """Cuts a way along z where one part of the hall ends and the next begins."""
-    inner = [NEAR_Z - (NEAR_Z - END_Z) * i / THIRDS for i in range(1, THIRDS)]
-    return [start] + [z for z in inner if stop + 0.3 < z < start - 0.3] + [stop]
-
-
-# --- The ground --------------------------------------------------------------------------
-
-def ground_y(x, y, z):
-    """Paving that has settled by up to a centimetre."""
-    return y - 0.004 + 0.008 * noise(x, 1, z, 0.45) + 0.004 * noise(x, 1, z, 1.4)
-
-
-def paving(part, x0, x1, z0, z1, y, tone, longest=0.45):
-    rows = [[(x, ground_y(x, y, z), z) for x in steps(x0, x1, longest)] for z in steps(z0, z1, longest)]
-    patch(part, rows, (0, 1, 0), tone)
-
-
-def trodden(edges, path=None, level=0.95):
-    """A tint for floors: dirt along the edges, given as (axis, place), and paler where people walk."""
-    def colour(p):
-        x, _, z = p
-        k = level + 0.13 * noise(x, 0, z, 0.33) + 0.08 * noise(x, 0, z, 1.2)
-        for axis, place, reach in edges:
-            away = abs((x if axis == "x" else z) - place)
-            k *= 1 - 0.42 * smoothstep(reach, 0.05, away + 0.25 * noise(x, 4, z, 0.9))
-        if path is not None:
-            k *= 1 + 0.16 * smoothstep(1.0, 0.2, abs(x - path(z)))
-        return k, k * 0.985, k * 0.95
-    return colour
-
-
-def coping(part_of, wall_x, facing, y, width, thick, z0, z1, rng, longest=2.3, shortest=1.4, gaps=()):
-    """The slabs along an edge, worn round by hands, ropes and boots, with a chip here and there."""
-    cuts = [-c for c in pieces(-z0, -z1, shortest, longest, rng)]
-    inward = -facing
-    for start, stop in zip(cuts, cuts[1:]):
-        if any(low_z < (start + stop) / 2 < high_z for low_z, high_z in gaps):
-            continue
-        level, lift, push = mottled(rng, 0.98, 0.12), rng.uniform(-0.006, 0.005), rng.uniform(-0.01, 0.006)
-        stations = [start, start - 0.014] + steps(start - 0.014, stop + 0.014, 0.22)[1:-1] + [stop + 0.014, stop]
-        chips = {k: rng.uniform(0.02, 0.055) for k in range(2, len(stations) - 2) if rng.random() < 0.13}
-        rows = []
-        for k, z in enumerate(stations):
-            joint = k in (0, len(stations) - 1)
-            worn = 0.035 + 0.014 * noise(wall_x, 0, z, 1.1) + chips.get(k, 0.0) + (0.015 if k in (1, len(stations) - 2) else 0)
-            top, front = (y - 0.02, wall_x - facing * 0.012) if joint else (y + lift, wall_x + facing * (0.012 + push))
-            sag = 0.0 if joint else 0.01 * math.sin(math.pi * k / (len(stations) - 1))
-            profile = [(width, 0.04), (width, 0.0), (width * 0.5, sag * 0.6), (worn * 3.0, sag), (worn * 1.5, sag + worn * 0.08),
-                       (worn * 0.45, sag + worn * 0.4), (0.0, sag + worn), (0.0, thick * 0.6), (0.0, thick - 0.012),
-                       (0.014, thick), (0.08, thick)]
-            rows.append([(front + inward * into, top - down, z) for into, down in profile])
-
-        def colour(p, k=level, ends=(start, stop)):
-            grime = 0.42 if min(abs(p[2] - ends[0]), abs(p[2] - ends[1])) < 0.004 else 1.0
-            return tuple(min(1.0, c * f * grime) for c, f in zip(weather(p), k))
-        patch(part_of((start + stop) / 2), rows, lambda p, x=wall_x - facing * 0.3: (p[0] - x, p[1] - y + thick * 0.75, 0), colour)
-
-
-def silt_drift(part, x0, x1, z0, z1, height, longest=0.3):
-    """Mud that the water has left. It lies on the ground only where height(x, z) is above it."""
-    rows = [[(x, height(x, z), z) for x in steps(x0, x1, longest)] for z in steps(z0, z1, longest)]
-
-    def colour(p):
-        k = 0.95 + 0.25 * noise(p[0], 0, p[2], 0.7)
-        return k, k * 0.98, k * 0.9
-    patch(part, rows, (0, 1, 0), colour)
-
-
-def rubble(part, x, y, z, rng, size=1.0):
-    """A piece of a broken brick, half sunk into the dirt."""
-    f = Frame((x, y, z), rng.uniform(0, math.tau))
-    half = 0.065 * size * rng.uniform(0.6, 1.2)
-    stone(part, lambda a, b, c: f(a, c, b), (-half, half), (-0.045 * size, 0.05 * size), (-0.02, 0.022 * size),
-          mottled(rng, 0.8, 0.2), 0.008)
-
 
 def build_channel(batch, rng):
     """The bed, the pool before the gates with the dry way beside it, and the deep part behind them.
@@ -368,10 +64,10 @@ def build_channel(batch, rng):
 
     under_left, under_right = BANK_X - UNDER, EDGE_X + UNDER
     dry = trodden([("x", BANK_X, 0.5), ("x", EDGE_X, 0.7)], lambda z: -1.0, 0.86)
-    for z0, z1 in ((START_Z + 0.02, POOL_NEAR), (POOL_FAR, GATES_Z)):
+    for z0, z1 in ((START_Z + 0.02, POOL_NEAR + 0.2), (POOL_FAR, GATES_Z)):
         paving(on((z0 + z1) / 2, "stone"), under_left, under_right, z0, z1, BED_Y, dry, 0.42)
     way = trodden([("x", BANK_X, 0.25)], lambda z: (BANK_X + POOL_X) / 2, 1.12)
-    paving(on(POOL_NEAR - 1, "stone"), under_left, POOL_X - 0.36, POOL_NEAR, POOL_FAR, BED_Y, way, 0.3)
+    paving(on(POOL_NEAR - 1, "stone"), under_left, POOL_X - 0.36, POOL_NEAR + 0.2, POOL_FAR, BED_Y, way, 0.3)
 
     def pool_y(z):
         share = min((POOL_NEAR - z) / SLOPE_M, (z - POOL_FAR) / SLOPE_M, 1.0)
@@ -389,8 +85,9 @@ def build_channel(batch, rng):
                lambda x, z: DEEP_Y + 0.02 + 0.03 * noise(x, 3, z, 0.8) + 0.03 * smoothstep(1.2, 0.0, min(x - POOL_X, EDGE_X - x)))
 
     # The rim: kerb stones on three sides, pale on top, green toward the water.
-    def rim(z, along, across, length, wide, facing):
-        """facing is the side of the water: +x along the dry way, and along z at the slopes."""
+    def rim(z, along, across, length, wide, facing, top=BED_Y):
+        """facing is the side of the water: +x along the dry way, and along z at the slopes. The foremost
+        row stands up out of the paving, so that a foot in the dark finds it before the water."""
         part = on(z, "zone_6_slab")
         level = mottled(rng, 1.14, 0.08)
         out = rng.uniform(-0.004, 0.012)
@@ -398,7 +95,7 @@ def build_channel(batch, rng):
 
         def place(a, b, c):
             return (across + facing * (b + out), c, z - a) if along == "z" else (across + a, c, z + facing * (b + out))
-        stone(part, place, (0.004, length - 0.004), (-wide, 0.0), (BED_Y - 0.2, BED_Y + lift), level, 0.022)
+        stone(part, place, (0.004, length - 0.004), (-wide, 0.0), (BED_Y - 0.2, top + lift), level, 0.022)
         # Moss hangs over the edge in an uneven fringe. Where it is thin it lies inside the stone.
         seed = rng.uniform(0, 50)
 
@@ -408,7 +105,7 @@ def build_channel(batch, rng):
             out, down = ((-0.02 - 0.07 * thick, 0.012 * (1 - thick) - 0.002), (-0.004, 0.012 * (1 - thick) - 0.007), (0.012 * thick - 0.004, 0.01),
                          (0.022 * thick - 0.012, 0.03 + 0.05 * thick), (0.014 * thick - 0.01, 0.04 + 0.17 * thick * (0.8 + 0.5 * noise(a, seed, 7.0, 9.0))))[v]
             k = (0.8 + 0.35 * noise(a, seed, v, 2.5)) * (1.0 if v < 3 else 0.8)
-            return place(a, out, BED_Y + lift - down), (k, k, k * 0.9)
+            return place(a, out, top + lift - down), (k, k, k * 0.9)
         columns, moss = steps(0, 1, 0.055 / length), []
         for v in range(5):
             moss.append([fringe(u, v) for u in columns])
@@ -420,9 +117,10 @@ def build_channel(batch, rng):
         on(z, "moss").add(points, turned(points, faces, away), shades, True)
     for start, stop in zip(*(lambda c: (c, c[1:]))(pieces(-POOL_NEAR - 0.38, -POOL_FAR + 0.38, 0.75, 1.15, rng))):
         rim(-start, "z", POOL_X, stop - start, 0.4, 1)
-    for z, facing in ((POOL_NEAR, -1), (POOL_FAR, 1)):
+    kerb_z, kerb_y = high("Props/PoolKerb")[2], high("Props/PoolKerb")[1]
+    for z, facing, wide, top in ((POOL_NEAR, -1, kerb_z - POOL_NEAR, kerb_y - 0.006), (POOL_FAR, 1, 0.38, BED_Y)):
         for start, stop in zip(*(lambda c: (c, c[1:]))(pieces(POOL_X + 0.01, EDGE_X, 0.7, 1.2, rng))):
-            rim(z, "x", start, stop - start, 0.38, facing)
+            rim(z, "x", start, stop - start, wide, facing, top)
 
     # Behind the gates.
     patch(on(GATES_Z - 1, "stone"), [[(x, y, GATES_Z) for x in steps(under_left, under_right, 0.6)]
@@ -435,18 +133,18 @@ def build_channel(batch, rng):
         edge = smoothstep(0.55, 0.0, 3.0 - abs(x))
         clear = smoothstep(0.0, 0.7, z - POOL_NEAR if z > (POOL_NEAR + POOL_FAR) / 2 else POOL_FAR - z)
         return BED_Y - 0.03 + (0.026 * noise(x, 7, z, 0.75) + 0.055 * edge * (0.7 + 0.6 * noise(x, 8, z, 0.6))) * clear
-    silt_drift(on(START_Z - 1, "silt"), under_left, under_right, START_Z, POOL_NEAR + 0.4, mud, 0.24)
+    silt_drift(on(START_Z - 1, "silt"), under_left, under_right, START_Z, POOL_NEAR + 0.27, mud, 0.24)
     silt_drift(on(POOL_FAR - 1, "silt"), under_left, under_right, POOL_FAR - 0.4, GATES_Z, mud, 0.24)
     for _ in range(26):
         z = rng.choice((rng.uniform(POOL_NEAR + 0.6, START_Z), rng.uniform(GATES_Z + 0.2, POOL_FAR - 0.5)))
         x = rng.choice((-1, 1)) * rng.uniform(2.72, 2.94)
         rubble(on(z, "brick_wall"), x, BED_Y + 0.01, z, rng)
-    _bones(on(POOL_NEAR, "paint"), rng)
+    bones(on(POOL_NEAR, "paint"), rng)
 
 
-def _bones(part, rng):
+def bones(part, rng):
     """What the feeler of the pool leaves on the rim: the bones of fish."""
-    for x, z, yaw, size in ((0.95, POOL_NEAR + 0.24, 0.4, 1.0), (1.45, POOL_NEAR + 0.2, 2.2, 0.7), (-0.6, POOL_NEAR + 0.3, 1.2, 0.8),
+    for x, z, yaw, size in ((0.95, POOL_NEAR + 0.46, 0.4, 1.0), (1.45, POOL_NEAR + 0.5, 2.2, 0.7), (-0.6, POOL_NEAR + 0.44, 1.2, 0.8),
                             (2.2, POOL_FAR - 0.22, -0.5, 1.0), (0.2, POOL_FAR - 0.27, 0.9, 0.75)):
         f = Frame((x, BED_Y + 0.018, z), yaw)
         spine = [f(size * (t - 0.5) * 0.34, 0.008 + 0.006 * math.sin(3 * t), size * 0.03 * math.sin(4 * t)) for t in (0, 0.25, 0.5, 0.75, 1)]
@@ -494,22 +192,28 @@ def build_channel_walls(batch, rng):
     """The brick wall below the far bank, the ashlar below the platform, and the walls behind the
     gates that stand on the far bank."""
     left, right = Wall("z", BANK_X, 1), Wall("z", EDGE_X, -1)
-    drains_left, drains_right = [(-85.2, -0.55, 0.3)], [(-80.4, -0.5, 0.36), (-90.3, -0.62, 0.3)]
-    rings_left = [(-78.3, -0.12), (-86.9, -0.1), (-90.6, -0.12)]
+    drains_left, drains_right = [(-83.4, -0.6, 0.3)], [(-83.2, -0.5, 0.36), (-90.6, -0.62, 0.3)]
+    rings_left = [(-79.6, -0.12), (-86.9, -0.1), (-90.6, -0.12)]
     rings_right = [(-79.2, 1.35), (-84.3, 1.35), (-89.6, 1.35), (-79.2, -0.3)]
     for a, b in rings_left:
         streak(left(a, b), 0.16, 0.9)
     for a, b in rings_right:
         streak(right(a, b), 0.16, 1.3)
     streak(right(-86.2, 1.95), 0.34, 2.6)
-    for z0, z1 in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(START_Z + 0.02, END_Z - UNDER))):
+    # The bank is interrupted by the steps that lead up to it.
+    stretches = [((START_Z + 0.02, STEPS_NEAR), left)]
+    stretches += [(ends, left) for ends in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(STEPS_FAR, END_Z - UNDER)))]
+    stretches += [(ends, right) for ends in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(START_Z + 0.02, END_Z - UNDER)))]
+    for (z0, z1), this in stretches:
         middle = (z0 + z1) / 2
 
-        def within(places):
+        def within(places, z0=z0, z1=z1):
             return [q for q in places if z1 < q[0] < z0]
         for wall, foot, top, drains, rings, material, owner in (
                 (left, DEEP_Y - UNDER, BANK_Y - 0.2, drains_left, rings_left, "brick_wall", "Bank"),
                 (right, DEEP_Y - UNDER, PLATFORM_Y - 0.26, drains_right, rings_right, "stone", "Platform")):
+            if wall is not this:
+                continue
             near = [(a, b - 1.2, b - 0.05) for a, b in within(rings)]
             if wall is right and z1 < -86.2 < z0:
                 near.append((-86.2, -1.4, 1.75))
@@ -531,8 +235,8 @@ def build_channel_walls(batch, rng):
     flat(batch.part("Platform_2", "darkness"), [right(a + 0.16 * math.cos(t), b + 0.16 * math.sin(t), 0.038)
                                                 for t in steps(0, math.tau, math.tau / 14)[:-1]], right.normal)
 
-    coping(lambda z: batch.part(f"Bank_{third(z)}", "zone_6_slab"), BANK_X, 1, BANK_Y, 0.62, 0.23,
-           START_Z + 0.02, high("Walls/WallBehindGatesNear")[2] - 0.03, rng, 1.9, 1.1)
+    for start, stop in ((START_Z + 0.02, STEPS_NEAR), (STEPS_FAR, CROSS_NEAR), (CROSS_FAR, high("Walls/WallBehindGatesNear")[2] - 0.03)):
+        coping(lambda z: batch.part(f"Bank_{third(z)}", "zone_6_slab"), BANK_X, 1, BANK_Y, 0.62, 0.23, start, stop, rng, 1.9, 0.6)
     coping(lambda z: batch.part(f"Platform_{third(z)}", "zone_6_slab"), EDGE_X, -1, PLATFORM_Y, 0.95, 0.3,
            START_Z + 0.02, END_Z - 0.02, rng)
 
@@ -582,23 +286,42 @@ def spillway(part_of, start, stop, rng):
 def build_far_bank(batch, rng):
     inner = BANK_X - 0.6
     walked = trodden([("x", LEFT_X, 1.3), ("z", START_Z, 0.7), ("z", END_Z, 1.6)], lambda z: -4.7)
-    for z0, z1 in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(START_Z + 0.04, END_Z - UNDER))):
-        part = batch.part(f"Bank_{third((z0 + z1) / 2)}", "stone")
-        paving(part, LEFT_X - UNDER, inner, z0, z1, BANK_Y, walked)
+    stretches = [(START_Z + 0.04, STEPS_NEAR, inner), (STEPS_NEAR, STEPS_FAR, STEPS_X)]
+    stretches += [(z0, z1, inner) for z0, z1 in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(STEPS_FAR, END_Z - UNDER)))]
+    for z0, z1, right in stretches:
+        name = f"Bank_{third((z0 + z1) / 2)}"
+        paving(batch.part(name, "stone"), LEFT_X - UNDER, right, z0, z1, BANK_Y, walked)
 
         def mud(x, z):
             away = min(x - LEFT_X, (START_Z - z) * 1.2, (z - END_Z) * 0.45)
-            return BANK_Y - 0.035 + 0.032 * noise(x, 7, z, 0.6) + 0.06 * smoothstep(0.75, 0.0, away) * (0.75 + 0.5 * noise(x, 8, z, 0.7))
-        silt_drift(batch.part(f"Bank_{third((z0 + z1) / 2)}", "silt"), LEFT_X - UNDER, inner, z0, z1, mud, 0.3)
+            # Trodden down before the service door and on the way to it.
+            path = smoothstep(0.9, 0.3, abs(z - SERVICE_Z))
+            return BANK_Y - 0.035 + (0.032 * noise(x, 7, z, 0.6) + 0.06 * smoothstep(0.75, 0.0, away) * (0.75 + 0.5 * noise(x, 8, z, 0.7))) * (1 - 0.9 * path)
+        silt_drift(batch.part(name, "silt"), LEFT_X - UNDER, right, z0, z1, mud, 0.3)
     # Behind the walls at the gates the edge has no slabs.
     start = high("Walls/WallBehindGatesNear")[2] - 0.02
-    for z0, z1 in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(start, END_Z - UNDER))):
-        paving(batch.part(f"Bank_{third((z0 + z1) / 2)}", "stone"), inner - 0.01, BANK_X + 0.01, z0, z1, BANK_Y, walked)
-    for _ in range(34):
+    paving(batch.part("Bank_3", "stone"), inner - 0.01, BANK_X + 0.01, start, END_Z - UNDER, BANK_Y, walked)
+    doors = [((-80.3, -84.5)), (SERVICE_Z + 0.8, SERVICE_Z - 0.8), (KEEPER_HIGH[2] + 0.1, KEEPER_LOW[2] - 0.1)]
+    for _ in range(26):
         z = rng.uniform(END_Z + 0.2, START_Z - 0.2)
-        if any(low(HIDEOUT + n)[2] - 0.1 < z < high(HIDEOUT + n)[2] + 0.1 for n in ("BedFrame", "Stove", "WallNear", "WallFar")):
-            continue
-        rubble(batch.part(f"Bank_{third(z)}", "brick_wall"), LEFT_X + abs(rng.gauss(0.08, 0.14)), BANK_Y + 0.008, z, rng, rng.uniform(0.6, 1.1))
+        if not any(far < z < near for near, far in doors):
+            rubble(batch.part(f"Bank_{third(z)}", "brick_wall"), LEFT_X + abs(rng.gauss(0.08, 0.14)), BANK_Y + 0.008, z, rng, rng.uniform(0.6, 1.1))
+
+
+def build_bank_steps(batch, rng):
+    """Ten steps out of the channel onto the bank, hollow in the middle."""
+    slab, count = batch.part("Bank_1", "zone_6_slab"), 10
+    rise, run = (BANK_Y - BED_Y) / count, (BANK_X - STEPS_X) / count
+    for i in range(count):
+        y, front = BED_Y + rise * (i + 1), BANK_X - run * (i + 0.5) + 0.02
+        level, back = mottled(rng, 1.0, 0.1), max(front - run - 0.07, STEPS_X - 0.015)
+        rows = []
+        for z in steps(STEPS_FAR + 0.004, STEPS_NEAR - 0.004, 0.24):
+            across = (z - STEPS_FAR) / (STEPS_NEAR - STEPS_FAR)
+            top = y + 0.012 - 0.022 * max(0.0, math.sin(math.pi * across)) ** 2 - 0.004 * noise(front, y, z, 2.0)
+            rows.append([(back, top, z), (front - 0.05, top, z), (front - 0.02, top - 0.006, z), (front, top - 0.028, z), (front - 0.006, y - rise - 0.02, z)])
+        patch(slab, rows, lambda p, m=(front - 0.3, y - 0.3): (p[0] - m[0], p[1] - m[1], 0),
+              lambda p, k=level: tuple(c * f * (0.55 if p[1] < y - rise * 0.8 else 1.0) for c, f in zip(weather(p), k)))
 
 
 def build_platform(batch, rng):
@@ -616,7 +339,7 @@ def build_platform(batch, rng):
             box(part, f, (x, 0.002, 0), (0.026, 0.011, 0.055), (0.5, 0.43, 0.38), hide=("-y",))
     # A lid of ribbed iron over a shaft, in a frame of stone level with the paving, and gutter grates
     # along the wall.
-    part, f = batch.part("Platform_2", "rust"), Frame((7.6, PLATFORM_Y, -87.0), 0.0)
+    part, f = batch.part("Platform_2", "rust"), Frame((8.3, PLATFORM_Y, -88.1), 0.0)
     kerb = batch.part("Platform_2", "zone_6_slab")
     for (a0, a1), (c0, c1) in (((-0.72, 0.72), (-0.6, -0.42)), ((-0.72, 0.72), (0.42, 0.6)), ((-0.72, -0.53), (-0.42, 0.42)), ((0.53, 0.72), (-0.42, 0.42))):
         stone(kerb, lambda a, b, c: f(a, c, b), (a0 + 0.003, a1 - 0.003), (c0 + 0.003, c1 - 0.003),
@@ -629,7 +352,7 @@ def build_platform(batch, rng):
             box(part, f, (side * 0.26, 0.014, (i - 3.5) * 0.096), (0.44, 0.007, 0.03), (0.86, 0.8, 0.74), 0.003, hide=("-y",))
         ring = [f(side * 0.42 + 0.035 * math.cos(t), 0.02, 0.035 * math.sin(t)) for t in steps(0, math.tau, math.tau / 10)]
         tube(part, ring, 0.006, 4, (0.8, 0.72, 0.65), False)
-    for i, z in enumerate(steps(-80.0, -99.0, 4.75)):
+    for z in (-79.4, -83.6, -93.4, -98.2):
         part, f = batch.part(f"Platform_{third(z)}", "rust"), Frame((9.55, PLATFORM_Y + 0.004, z), 0.0)
         flat(batch.part(f"Platform_{third(z)}", "darkness"), [f(sx * 0.16, 0.006, sz * 0.24) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (0, 1, 0))
         for k in range(8):
@@ -638,16 +361,10 @@ def build_platform(batch, rng):
             box(part, f, (x, 0.012, 0), (0.03, 0.014, 0.52), (0.6, 0.5, 0.44), hide=("-y",))
 
 
-# --- Walls -------------------------------------------------------------------------------
-
 def niche(part_of, wall, a, sill, filling, rng):
     """A blind arch: its hole is cut by the wall, this adds the sides, the ring, the sill and what
     closes it."""
     bricks = part_of("brick_wall")
-    if filling == "overflow":
-        ring_of_bricks(bricks, wall, a, rng)
-        overflow(part_of, wall, a, sill, random.Random(700 + round(-a)))
-        return
     depth = ARCH_DEPTH[filling]
     path = arch_outline(a, sill, SPRING_Y, ARCH_R)
     middle = wall(a, (sill + SPRING_Y) / 2 + 0.6, -depth / 2)
@@ -727,7 +444,7 @@ def lip(part_of, wall, a, half, y, depth, rng, back_falls=True):
         for x in steps(a - half, a + half, 0.05):
             thick = smoothstep(-0.4, 0.35, noise(x, seed, 0.0, 1.4) + 0.5 * noise(x, seed, 3.0, 5.0))
             long = 0.05 + 0.3 * thick * (0.75 + 0.6 * noise(x, seed, 7.0, 8.0))
-            for v, (out, down) in enumerate(((-0.12, -0.006 + 0.012 * (1 - thick)), (0.02, 0.006), (0.052 + 0.012 * thick, 0.05), (0.036 + 0.012 * thick, long * 0.6), (0.004, long))):
+            for v, (out, down) in enumerate(((-0.12, -0.006 + 0.012 * (1 - thick)), (0.02, 0.006), (0.047 + 0.012 * thick, 0.05), (0.036 + 0.012 * thick, long * 0.6), (0.004, long))):
                 k = (0.75 + 0.35 * noise(x, seed, v, 2.5)) * (1.0 if v < 3 else 0.8)
                 rows[v].append(wall(x, top_at(x) - down, foot + sign * out))
                 shades[v].append((k, k, k * 0.9))
@@ -815,23 +532,10 @@ def shaft(part_of, wall, a, foot, rng, half=SHAFT_HALF, top=GIRDER_Y):
     stone(slab, wall, (a - half - 0.07, a + half + 0.07), (top - 0.18, top + 0.02), (-0.05, SHAFT_OUT + 0.09), mottled(rng, 0.95), 0.02)
 
 
-def band(part_of, wall, a0, a1, b0, b1, out, rng, gaps=(), longest=1.5):
-    """A course of dressed stones."""
-    cuts = pieces(a0, a1, 0.8, longest, rng)
-    for start, stop in zip(cuts, cuts[1:]):
-        if not any(g0 < (start + stop) / 2 < g1 for g0, g1 in gaps):
-            jitter = rng.uniform(-0.005, 0.005)
-            stone(part_of((start + stop) / 2), wall, (start + 0.004, stop - 0.004), (b0 + jitter, b1 + jitter), (-0.05, out + jitter), mottled(rng, 1.0, 0.13), 0.016)
-
-
 def build_side_walls(batch, rng):
-    for wall, name, foot, sill, fillings in (
-            (Wall("z", LEFT_X, 1), "BankWall", BANK_Y, SILL_BANK, BANK_ARCHES),
-            (Wall("z", RIGHT_X, -1), "PlatformWall", PLATFORM_Y, SILL_PLATFORM, PLATFORM_ARCHES)):
+    for wall, name, foot, sill, fillings in ((Wall("z", RIGHT_X, -1), "PlatformWall", PLATFORM_Y, SILL_PLATFORM, PLATFORM_ARCHES),):
         middles = [NEAR_Z - BAY * (i + 0.5) for i in range(BAYS)]
-        sills = [LIP_Y if filling == "overflow" else sill for filling in fillings]
-        open_at = [z for z, filling in zip(middles, fillings) if filling == "overflow"]
-        assert not open_at or np.allclose(open_at, [OVERFLOWS[n][2] for n in ("OverflowNear", "OverflowFar")], atol=0.01), open_at
+        sills = [sill] * len(fillings)
         for i, z in enumerate(middles):
             if fillings[i] == "grate":
                 for off in (-0.7, 0.45):
@@ -846,7 +550,6 @@ def build_side_walls(batch, rng):
                 return batch.part(f"{name}_{n}", material)
             mine = range(i, i + BAYS // THIRDS)
             near = [(middles[k] + off, sill - 1.7, sill - 0.2) for k in mine if fillings[k] == "grate" for off in (-0.7, 0.45)]
-            near += [(middles[k] + off, LIP_Y - 1.9, LIP_Y - 0.1) for k in mine if fillings[k] == "overflow" for off in (-1.2, -0.6, 0.0, 0.6, 1.2)]
             brickwork(part_of("brick_wall"), wall, [(z0, foot - UNDER), (z0, CEILING_Y - 0.02), (z1, CEILING_Y - 0.02), (z1, foot - UNDER)],
                       [arch_outline(middles[k], sills[k], SPRING_Y, ARCH_R) for k in mine], 1.0, 0.55, [n for n in near if n[1] > foot])
             for k in mine:
@@ -858,11 +561,24 @@ def build_side_walls(batch, rng):
                     stone(part_of("zone_6_slab"), wall, tuple(sorted((start, stop))), (SPRING_Y - 0.17, SPRING_Y), (-0.06, 0.05), mottled(rng, 0.98), 0.014)
                 if k:
                     shaft(part_of, wall, NEAR_Z - BAY * k, foot, rng)
-            if name == "BankWall":
-                # The course of stones ends at the open arches.
-                ends = [z1] + sorted(z + side * ARCH_R for z in open_at if z1 < z < z0 for side in (-1, 1)) + [z0]
-                for start, stop in zip(ends[::2], ends[1::2]):
-                    band(lambda a: part_of("zone_6_slab"), wall, start, stop, 2.62, 2.84, 0.06, rng)
+
+
+def build_overflow_corner(batch, rng):
+    """The wall of the bank behind the keeper's room, with the arch of the old overflow."""
+    wall, z0, z1 = Wall("z", LEFT_X, 1), KEEPER_LOW[2] + UNDER, END_Z - UNDER
+    a, sill = OVERFLOW[2], LIP_Y
+
+    def part_of(material):
+        return batch.part("BankWall_3", material)
+    near = [(a + off, sill - 1.9, sill - 0.1) for off in (-1.2, -0.6, 0.0, 0.6, 1.2)]
+    brickwork(part_of("brick_wall"), wall, [(z0, BANK_Y - UNDER), (z0, CEILING_Y - 0.02), (z1, CEILING_Y - 0.02), (z1, BANK_Y - UNDER)],
+              [arch_outline(a, sill, SPRING_Y, ARCH_R)], 1.0, 0.55, near)
+    ring_of_bricks(part_of("brick_wall"), wall, a, rng)
+    overflow(part_of, wall, a, sill, random.Random(700 + round(-a)))
+    ends = [z1, a - ARCH_R, a + ARCH_R, z0 - UNDER]
+    for start, stop in ((ends[0], ends[1]), (ends[2], ends[3])):
+        band(lambda at: part_of("zone_6_slab"), wall, start, stop, 2.62, 2.84, 0.06, rng)
+        stone(part_of("zone_6_slab"), wall, (start, stop), (SPRING_Y - 0.17, SPRING_Y), (-0.06, 0.05), mottled(rng, 0.98), 0.014)
 
 
 def build_near_wall(batch, rng):
@@ -874,11 +590,11 @@ def build_near_wall(batch, rng):
     left, right, top = PASSAGE
     door_left, door_right, door_top = DOOR
     bottom, lid = BED_Y - UNDER, CEILING_Y - 0.02
-    niches = [(-6.9, SILL_BANK, "blind"), (7.45, SILL_PLATFORM, "blind")]
+    niches = [(7.45, SILL_PLATFORM, "blind")]
     outline = [(LEFT_X - UNDER, BANK_Y - UNDER), (BANK_X, BANK_Y - UNDER), (BANK_X - 0.02, bottom), (left, bottom), (left, top), (right, top),
                (right, bottom), (EDGE_X + 0.02, bottom), (EDGE_X, PLATFORM_Y - UNDER), (door_left, PLATFORM_Y - UNDER), (door_left, door_top),
                (door_right, door_top), (door_right, PLATFORM_Y - UNDER), (RIGHT_X + UNDER, PLATFORM_Y - UNDER), (RIGHT_X + UNDER, lid),
-               (LEFT_X - UNDER, lid)]
+               (VAULT_HIGH[0], lid), (VAULT_HIGH[0], VAULT_LOW[1] + 0.3), (LEFT_X - UNDER, VAULT_LOW[1] + 0.3)]
     for x in (-1.35, 1.05):
         streak(wall(x, top + 0.02), 0.24, 1.2)
     brickwork(part_of("brick_wall"), wall, outline, [arch_outline(a, sill, SPRING_Y, ARCH_R) for a, sill, _ in niches], 1.0, 0.5)
@@ -887,7 +603,6 @@ def build_near_wall(batch, rng):
         for side in (-1, 1):
             stone(part_of("zone_6_slab"), wall, tuple(sorted((a + side * (ARCH_R + 0.005), a + side * (ARCH_R + 0.62)))),
                   (SPRING_Y - 0.17, SPRING_Y), (-0.06, 0.05), mottled(rng, 0.98), 0.014)
-    shaft(part_of, wall, -2.75, FLOOD_Y + 0.4, rng)
     band(lambda a: part_of("zone_6_slab"), wall, LEFT_X, EDGE_X - 0.02, 2.62, 2.84, 0.06, rng)
     # The passage: a cracked lintel, and the arch that carries the wall over it.
     slab, bricks = part_of("zone_6_slab"), part_of("brick_wall")
@@ -911,16 +626,6 @@ def build_near_wall(batch, rng):
     quoins(slab, wall, [(door_left, -1)], PLATFORM_Y - UNDER, door_top, rng, 0.035, (0.29, 0.29))
 
 
-def quoins(part, wall, edges, start, stop, rng, out, widths=(0.42, 0.27), depths=(0.5, 0.5)):
-    """The stones up the sides of an opening, long and short by turns. The side is +1 where the wall
-    goes on toward greater numbers."""
-    for edge, side in edges:
-        cuts = pieces(start, stop, 0.28, 0.4, rng)
-        for i, (y0, y1) in enumerate(zip(cuts, cuts[1:])):
-            across = sorted((edge - side * 0.008, edge + side * widths[i % 2]))
-            stone(part, wall, tuple(across), (y0 + 0.004, y1 - 0.004), (-depths[i % 2], out + rng.uniform(-0.006, 0.006)), mottled(rng, 0.96, 0.12), 0.014)
-
-
 def build_end_wall(batch, rng):
     """The wall behind the gates with the great mouth of the canal. The Masons have closed it with
     their pale new bricks, and their dam stands before them."""
@@ -929,7 +634,7 @@ def build_end_wall(batch, rng):
     def part_of(material):
         return batch.part("EndWall", material)
     head = arch_outline(0, MOUTH_SPRING_Y, MOUTH_SPRING_Y, MOUTH_R)
-    lid, niches = CEILING_Y - 0.02, [(-6.9, SILL_BANK, "patched"), (6.9, SILL_PLATFORM, "blind")]
+    lid, niches = CEILING_Y - 0.02, [(-6.9, SILL_BANK, "patched")]
     outline = [(LEFT_X - UNDER, BANK_Y - UNDER), (-MOUTH_R, BANK_Y - UNDER), *head[::-1], (MOUTH_R, PLATFORM_Y - UNDER),
                (RIGHT_X + UNDER, PLATFORM_Y - UNDER), (RIGHT_X + UNDER, lid), (LEFT_X - UNDER, lid)]
     clean = [q for i, q in enumerate(outline) if math.dist(q, outline[i - 1]) > 1e-4]
@@ -964,37 +669,9 @@ def build_end_wall(batch, rng):
     bricks.add(at, turned(at, triangles, wall.normal), dyed(at, seeping), True)
 
 
-# --- Ceiling -----------------------------------------------------------------------------
-
 def girders():
     """The girders along the hall: z, and whether it is a main one with a buttress at both ends."""
     return [(NEAR_Z - BAY / 2 * i, i % 2 == 0) for i in range(2 * BAYS + 1)]
-
-
-class Vaults:
-    """Vaults have the metres along and across their courses as UV, which the material brick_arch
-    asks for. So they are objects of their own."""
-
-    def __init__(self, batch):
-        self.batch, self.metres = batch, {}
-
-    def add(self, name, rows, metres, facing, colour):
-        patch(self.batch.part(name, "brick_arch"), rows, facing, colour)
-        self.metres.setdefault(name, []).extend(m for row in metres for m in row)
-
-    def lay(self):
-        """After Batch.build(). The points of an object with one material keep their order."""
-        for name, metres in self.metres.items():
-            mesh = bpy.data.objects[name].data
-            layer = mesh.uv_layers.new(name="Metres")
-            layer.uv.foreach_set("vector", [c for loop in mesh.loops for c in metres[loop.vertex_index]])
-
-
-def arc(width, rise, count):
-    """Points (across, up, metres along the arc) of a flat arch from its foot over the crown."""
-    radius = ((width / 2) ** 2 + rise ** 2) / (2 * rise)
-    half = math.asin(width / 2 / radius)
-    return [(width / 2 + radius * math.sin(t), rise - radius + radius * math.cos(t), (t + half) * radius) for t in steps(-half, half, 2 * half / count)]
 
 
 def build_ceiling(batch, vaults, rng):
@@ -1017,19 +694,22 @@ def build_ceiling(batch, vaults, rng):
             rusty = foot * smoothstep(-0.1, 0.5, noise(p[0], 5, p[2], 0.9))
             return k, k * (1 - 0.22 * rusty), k * (1 - 0.4 * rusty)
         for n, (x0, x1) in enumerate(((LEFT_X - UNDER, BANK_X), (BANK_X, EDGE_X), (EDGE_X, RIGHT_X + UNDER))):
+            # Over the entry basin the wall goes up to the ceiling.
+            if z1 > VAULT_LOW[2] and n < 2:
+                continue
             columns = steps(x0, x1, 0.75)
             sag = 0.012 * noise(i, 0, 0, 3.7)
             rows = [[(x, VAULT_SPRING_Y + up - abs(sag) * smoothstep(0, 1, up), start - across) for x in columns] for across, up, _ in profile]
             metres = [[(x, along + 0.375 * i) for x in columns] for _, _, along in profile]
             vaults.add(f"Ceiling_{third((z0 + z1) / 2)}_{'LMR'[n]}", rows, metres, (0, -1, 0), colour)
         rods = batch.part(f"Girders_{third((z0 + z1) / 2)}", "rust")
-        for x in (-7.8, -4.3, -0.9, 2.2, 5.9, 8.4):
+        for x in (-7.8, -4.3, -0.9, 2.2, 5.9, 8.4) if z1 < VAULT_LOW[2] else (5.9, 8.4):
             tube(rods, [(x, VAULT_SPRING_Y + 0.055, z0), (x, VAULT_SPRING_Y + 0.05, z1)], 0.013, 4, (0.62, 0.5, 0.44), False)
         # Lime that the water has washed out of the joints.
         salts = batch.part(f"Girders_{third((z0 + z1) / 2)}", "paint")
         for _ in range(9):
             x, share = rng.uniform(LEFT_X + 0.3, RIGHT_X - 0.3), rng.uniform(0.1, 0.9)
-            if leak(x, lerp(start, stop, share)) < 0.1:
+            if leak(x, lerp(start, stop, share)) < 0.1 or x < EDGE_X and z1 > VAULT_LOW[2]:
                 continue
             across, up, _ = profile[round(share * (len(profile) - 1))]
             long = rng.uniform(0.04, 0.16)
@@ -1040,6 +720,8 @@ def build_ceiling(batch, vaults, rng):
         part = batch.part(f"Girders_{third(z)}", "rust")
         half, y = (MAIN_HALF, GIRDER_Y) if is_main else (SMALL_HALF, VAULT_SPRING_Y - 0.035)
         for x0, x1 in ((LEFT_X - UNDER, BANK_X), (BANK_X, EDGE_X), (EDGE_X, RIGHT_X + UNDER)):
+            if z > VAULT_LOW[2] and x0 < EDGE_X:
+                continue
             middle = Frame(((x0 + x1) / 2, 0.0, z))
             tone = tint(rng, (0.62, 0.55, 0.5), 0.08)
             box(part, middle, (0, y + 0.0175, 0), (x1 - x0, 0.035, 2 * half), tone, hide=("-x", "+x"))
@@ -1049,16 +731,7 @@ def build_ceiling(batch, vaults, rng):
             rivets = steps(LEFT_X + 0.4, RIGHT_X - 0.4, 0.26)
             for x in rivets:
                 for side in (-1, 1):
-                    _rivet(part, (x, y, z + side * half * 0.62), (0, -1, 0), 0.02)
-
-
-def _rivet(part, at, out, size, tone=(0.7, 0.62, 0.56)):
-    """A head of four faces, enough for its size."""
-    side = norm(cross(out, (0.31, 0.2, 0.93)))
-    up = cross(side, out)
-    ring = [add(at, add(mul(side, size * math.cos(t)), mul(up, size * math.sin(t)))) for t in (0, math.pi / 2, math.pi, 1.5 * math.pi)]
-    points = ring + [add(at, mul(out, size * 0.6))]
-    part.add(points, turned(points, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], out), shade(tone, 0.9), True)
+                    rivet(part, (x, y, z + side * half * 0.62), (0, -1, 0), 0.02)
 
 
 def build_ironwork(batch, rng):
@@ -1067,8 +740,8 @@ def build_ironwork(batch, rng):
     for z, is_main in girders()[2:-2]:
         if not is_main:
             continue
-        for wall_x, side in ((LEFT_X, 1), (RIGHT_X, -1)):
-            part, foot = batch.part(f"Girders_{third(z)}", "rust"), wall_x + side * SHAFT_OUT
+        for wall_x, side in ((LEFT_X, 1), (RIGHT_X, -1)) if z < KEEPER_LOW[2] else ((RIGHT_X, -1),):
+            part, foot = batch.part(f"Girders_{third(z)}", "rust"), wall_x + side * (SHAFT_OUT if side < 0 else 0.0)
             span, drop = 1.25, 1.05
             for off in (-0.045, 0.045):
                 beam(part, (foot + side * 0.02, GIRDER_Y - 0.19, z + off), (foot + side * 0.02, GIRDER_Y - drop, z + off), 0.012, 0.07, tone, up=(1.0, 0, 0))
@@ -1081,9 +754,9 @@ def build_ironwork(batch, rng):
                 tube(part, [(foot - side * 0.02, y, z), (foot + side * 0.06, y, z)], 0.026, 6, shade(tone, 1.15), smooth=False)
 
     lines = [z for z, is_main in girders() if is_main]
-    chain(batch.part("Girders_1", "chain"), (-5.6, GIRDER_Y, lines[1]), 1.5, rng, hook=batch.part("Girders_1", "rust"))
-    chain(batch.part("Girders_2", "chain"), (1.7, GIRDER_Y, lines[3]), 2.0, rng, hook=batch.part("Girders_2", "rust"))
-    chain(batch.part("Girders_2", "chain"), (1.95, GIRDER_Y, lines[3]), 1.2, rng)
+    chain(batch.part("Girders_2", "chain"), (-5.6, GIRDER_Y, lines[2]), 1.5, rng, hook=batch.part("Girders_1", "rust"))
+    chain(batch.part("Girders_2", "chain"), (-4.7, GIRDER_Y, lines[4]), 1.6, rng, hook=batch.part("Girders_2", "rust"))
+    chain(batch.part("Girders_2", "chain"), (-4.45, GIRDER_Y, lines[4]), 1.1, rng)
     chain(batch.part("Girders_3", "chain"), (7.6, GIRDER_Y, lines[4]), 1.7, rng, hook=batch.part("Girders_3", "rust"))
     # The cable of the bell goes up through this plate.
     cable = ZONE.nodes["Props/BellPull"][1]
@@ -1093,20 +766,6 @@ def build_ironwork(batch, rng):
     points = [(x, y, z) for x, y, z in (frame(0.062 * math.cos(t), 0.012, 0.062 * math.sin(t)) for t in steps(0, math.tau, math.tau / 10)[:-1])]
     flat(batch.part("Girders_2", "darkness"), points, (0, -1, 0))
 
-    # The pipe along the wall of the far bank. It has leaked at two joints for years.
-    y, x, z0, z1 = 4.92, LEFT_X + 0.17, NEAR_Z + 0.02, END_Z - 0.02
-    wall = Wall("z", LEFT_X, 1)
-    for a, b in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(z0, z1))):
-        part = batch.part(f"BankWall_{third((a + b) / 2)}", "iron_painted")
-        sagging = [(x, y - 0.02 * math.sin(math.pi * ((z - NEAR_Z) / BAY % 1)), z) for z in steps(a, b, 1.4)]
-        tube(part, sagging, 0.085, 10, (0.75, 0.75, 0.72), False)
-    for z in steps(z0 - 1.05, z1 + 1.0, 2.75):
-        part = batch.part(f"BankWall_{third(z)}", "rust")
-        tube(part, [(x, y, z - 0.045), (x, y, z + 0.045)], 0.125, 10, (0.66, 0.56, 0.5), smooth=False)
-    for i in range(1, BAYS):
-        z = NEAR_Z - BAY * i + 0.3
-        part = batch.part(f"BankWall_{third(z)}", "rust")
-        tube(part, [(LEFT_X, y - 0.1, z), (x, y - 0.1, z), (x + 0.1, y - 0.02, z), (x + 0.1, y + 0.06, z)], 0.014, 5, tone, False)
     # A cable for the lamps along the wall of the platform, on clips.
     wall = Wall("z", RIGHT_X, -1)
     clips = [NEAR_Z - 0.05] + [NEAR_Z - BAY * i + d for i in range(1, BAYS) for d in (0.5, -0.5)] + [END_Z + 0.05]
@@ -1115,6 +774,94 @@ def build_ironwork(batch, rng):
             rope(batch.part(f"PlatformWall_{third((a + b) / 2)}", "cable"), wall(a, 5.06 - off, 0.045), wall(b, 5.06 - off, 0.045), slack, 0.012, 6, 5)
     for z in clips:
         stone(batch.part(f"PlatformWall_{third(z)}", "rust"), wall, (z - 0.012, z + 0.012), (4.99, 5.09), (-0.02, 0.062), 0.7, 0.004)
+
+
+def build_waterworks(batch, rng):
+    """The air vessel of the old pumps in the back passage of the platform. Its pipe goes through the wall
+    and high over the basin to the front girder. It has leaked at its joints for years."""
+    start, stop = low("Props/AirVessel"), high("Props/AirVessel")
+    x, z = (start[0] + stop[0]) / 2, (start[2] + stop[2]) / 2
+    iron, rust = batch.part("Vessel", "iron_painted"), batch.part("Vessel", "rust")
+    tone, r = (0.62, 0.64, 0.6), 0.55
+    f = Frame((x, PLATFORM_Y, z))
+    lathe(rust, f, [(r + 0.05, 0.0), (r + 0.05, 0.07), (0.3, 0.12), (0.26, 0.3), (0.3, 0.34)], 20, shade(IRON, 0.9), False)
+    body = [(0.3, 0.34), (r - 0.06, 0.42), (r, 0.58), (r, 1.25), (r, 1.95), (r - 0.05, 2.18), (r - 0.2, 2.36), (0.12, 2.46)]
+    lathe(iron, f, body, 20, lambda i, j: shade(tone, (0.7, 0.75, 0.9, 1.0, 1.0, 0.95, 0.9, 0.85)[i] * (0.92 + 0.12 * math.sin(3 * j + i))))
+    for y in (0.6, 1.25, 1.93):
+        lathe(rust, f, [(r - 0.01, y - 0.05), (r + 0.016, y - 0.05), (r + 0.016, y + 0.05), (r - 0.01, y + 0.05)], 20, IRON, False)
+        for t in steps(0, math.tau, math.tau / 22)[:-1]:
+            out = (math.cos(t), 0.0, math.sin(t))
+            for d in (-0.028, 0.028):
+                rivet(rust, add(f(0, y + d, 0), mul(out, r + 0.016)), out, 0.012)
+    # A manometer, a small vessel on each side, and their pipes.
+    out = (-1.0, 0.0, 0.0)
+    dial = add(f(0, 1.6, 0.18), mul(out, r + 0.02))
+    tube(batch.part("Vessel", "brass"), [add(dial, (0.06, 0, 0)), add(dial, (-0.035, 0, 0))], 0.1, 16, (0.7, 0.62, 0.45), smooth=False)
+    flat(batch.part("Vessel", "paint"), [add(dial, (-0.037, 0.085 * math.sin(t), 0.085 * math.cos(t))) for t in steps(0, math.tau, math.tau / 14)[:-1]], out, lambda p: (0.7, 0.68, 0.58))
+    beam(batch.part("Vessel", "darkness"), add(dial, (-0.04, 0.0, 0.0)), add(dial, (-0.04, -0.045, 0.045)), 0.006, 0.002, ends=False)
+    for side in (-1, 1):
+        g = f.moved(0.22, 0, side * 0.72)
+        lathe(iron, g, [(0.17, 0.0), (0.17, 1.5), (0.12, 1.62), (0.0, 1.66)], 12, shade(tone, 0.85))
+        tube(rust, [g(0, 1.1, 0), g(0, 1.1, -side * 0.3)], 0.06, 8, IRON, False)
+    r, y, over_x, over_z = 0.13, 6.95, 2.45, low("Walls/WallNearMiddle")[2]
+    front = VAULT_LOW[2]
+    way = [f(0, 2.4, 0), (x, y - 0.35, z), (x - 0.1, y - 0.1, z), (x - 0.35, y, z), (over_x + 0.35, y, z), (over_x + 0.1, y, z + 0.1), (over_x, y, z + 0.35), (over_x, y, front - 0.02)]
+    for a, b in zip(way, way[1:]):
+        cuts = [tuple(lerp(p, q, t) for p, q in zip(a, b)) for t in steps(0, 1, 2.4 / max(math.dist(a, b), 0.1))]
+        for p, q in zip(cuts, cuts[1:]):
+            middle = mul(add(p, q), 0.5)
+            name = "Vessel" if middle[0] > PART_RIGHT else f"Girders_{third(middle[2])}"
+            tube(batch.part(name, "iron_painted"), [p, q], r, 12, (0.66, 0.67, 0.63), False)
+    joints = [((x, PLATFORM_Y + 2.75, z), 1), ((over_x + 1.2, y, z), 0), ((over_x + 3.6, y, z), 0)] + [((over_x, y, at), 2) for at in (-88.4, -86.0, -83.6, -81.2)]
+    for at, axis in joints:
+        half = tuple(0.04 if k == axis else 0.0 for k in range(3))
+        name = "Vessel" if at[0] > PART_RIGHT else f"Girders_{third(at[2])}"
+        tube(batch.part(name, "rust"), [sub(at, half), add(at, half)], r + 0.055, 12, (0.66, 0.56, 0.5), smooth=False)
+        if axis == 2:
+            for side in (-1, 1):
+                tube(batch.part(name, "rust"), [(over_x + side * (r + 0.01), y, at[2] - 0.35), (over_x + side * (r + 0.01), vault_y(at[2] - 0.35) + 0.03, at[2] - 0.35)], 0.011, 4, IRON, False)
+            beam(batch.part(name, "rust"), (over_x - r - 0.03, y - r - 0.012, at[2] - 0.35), (over_x + r + 0.03, y - r - 0.012, at[2] - 0.35), 0.05, 0.014, IRON)
+    # Crates and a coil beside the wall that parts the platform.
+    kit = fu.Kit(batch, "Vessel")
+    a, b = low("Props/PlatformCrates"), high("Props/PlatformCrates")
+    c = Frame((b[0] - 0.42, PLATFORM_Y, b[2] - 0.33), 0.05)
+    fu.crate(kit, c, rng, 0.78, 0.5, 0.58)
+    fu.crate(kit, c.moved(0.03, 0.5, 0.0, 0.12), rng, 0.62, 0.46, 0.5)
+    fu.crate(kit, Frame((b[0] - 0.32, PLATFORM_Y, a[2] + 0.28), -0.08), rng, 0.55, 0.42, 0.46, False)
+    for k in range(5):
+        around = [(b[0] - 0.33 + 0.17 * math.cos(t), PLATFORM_Y + 0.45 + 0.022 * k, a[2] + 0.28 + 0.17 * math.sin(t)) for t in steps(0, math.tau, math.tau / 14)]
+        tube(kit("rope"), around, 0.013, 5, (0.62, 0.53, 0.4), False)
+
+
+def build_bell_cable(batch, rng):
+    """The cable of the bell: the one bright thing in the dark, because it is still in use. It comes out of the
+    wall beside the passage, runs to the door of the machine rooms, and is seen again on the gallery."""
+    r, tone = 0.011, (0.64, 0.68, 0.72)
+    near, bank = Wall("x", NEAR_Z, -1), Wall("z", LEFT_X, 1)
+    y = 2.1
+    first = [near(PASSAGE[0] - 0.62, y + 0.06, -0.06), near(PASSAGE[0] - 0.75, y, 0.037)]
+    first += [near(x, y - 0.018 * math.sin(math.pi * ((x + 10) / 1.15 % 1)), 0.037) for x in steps(-3.3, LEFT_X + 0.12, 0.575)]
+    first += [(LEFT_X + 0.05, y, NEAR_Z - 0.09), (LEFT_X + 0.037, y, SERVICE[1] + 0.12), (LEFT_X + 0.02, y, SERVICE[1] + 0.02), (LEFT_X - 0.02, y, SERVICE[1] - 0.04)]
+    tube(batch.part("BellCable_1", "paint"), first, r, 6, tone, False)
+    lathe_ = batch.part("BellCable_1", "rust")
+    tube(lathe_, [near(PASSAGE[0] - 0.62, y + 0.06, -0.02), near(PASSAGE[0] - 0.62, y + 0.06, 0.02)], 0.06, 8, IRON, smooth=False)
+    for x in steps(-3.3, LEFT_X + 0.4, 1.15):
+        eye(lathe_, near, x, y, IRON)
+    (f0, f1, _), (n0, n1, _) = GALLERY_DOORS[1], GALLERY_DOORS[0]
+    y = 7.0
+    ends = n0 + 0.0, f1
+    second = [(LEFT_X - 0.02, y, n0 + 0.04), (LEFT_X + 0.02, y, n0 - 0.02), (LEFT_X + 0.037, y, n0 - 0.12)]
+    second += [(LEFT_X + 0.037, y - 0.02 * math.sin(math.pi * ((ends[0] - z) / 1.2 % 1)), z) for z in steps(ends[0] - 0.3, ends[1] + 0.3, 0.6)]
+    second += [(LEFT_X + 0.037, y, f1 + 0.12), (LEFT_X + 0.02, y, f1 + 0.02), (LEFT_X - 0.02, y, f1 - 0.04)]
+    tube(batch.part("Gallery", "paint"), second, r, 6, tone, False)
+    for z in steps(ends[0] - 0.3, ends[1] + 0.3, 1.2):
+        eye(batch.part("Gallery", "rust"), bank, z, y, IRON)
+
+
+def eye(part, wall, a, b, tone):
+    """An iron eye in the wall that holds the cable."""
+    tube(part, [wall(a, b, -0.03), wall(a, b, 0.014)], 0.008, 5, tone)
+    tube(part, [wall(a, b + 0.022 * math.sin(t), 0.034 + 0.022 * math.cos(t)) for t in steps(0, math.tau, math.tau / 8)], 0.005, 4, tone, False)
 
 
 def vault_y(z):
@@ -1126,25 +873,6 @@ def vault_y(z):
             return min(across, key=lambda q: abs(q[0] - z))[1]
     raise ValueError(z)
 
-
-def chain(part, top, length, rng, hook=None):
-    """Links hanging from a girder, with a hook at the end if there is a part for it."""
-    x, y, z = top
-    pitch, half, wide, wire = 0.082, 0.055, 0.03, 0.008
-    tone, turn = tint(rng, (0.7, 0.62, 0.56), 0.1), rng.uniform(0, math.pi)
-    count = int(length / pitch)
-    for i in range(count):
-        angle = turn + (i % 2) * math.pi / 2 + rng.uniform(-0.15, 0.15)
-        middle = y - 0.03 - i * pitch
-        outline = [(half * math.sin(t), wide * math.cos(t)) for t in steps(0, math.tau, math.tau / 6)]
-        tube(part, [(x + v * math.cos(angle), middle + u, z + v * math.sin(angle)) for u, v in outline], wire, 3, tone, False)
-    if hook:
-        end = y - 0.03 - count * pitch
-        bend = [(0.0, 0.0), (0.0, -0.09), (0.05, -0.14), (0.06, -0.2), (0.0, -0.25), (-0.06, -0.21), (-0.065, -0.16)]
-        tube(hook, [(x + a, end + b, z) for a, b in bend], [0.013, 0.015, 0.018, 0.019, 0.018, 0.013, 0.006], 6, tone)
-
-
-# --- Stairs and landing ------------------------------------------------------------------
 
 def build_stairs(batch, vaults, rng):
     """Stone steps between brick walls below a vault, and the landing where zone 7 begins."""
@@ -1223,479 +951,12 @@ def build_stairs(batch, vaults, rng):
         (0.6, 0.52, 0.47))
 
 
-# --- The hideout -------------------------------------------------------------------------
-
-def build_low_walls(batch, rng):
-    """Ostap has built two low walls of old bricks against the draught and the eyes of others."""
-    bricks = batch.part("Hideout", "brick_wall")
-    for name in ("WallNear", "WallFar"):
-        start, stop = low(HIDEOUT + name), high(HIDEOUT + name)
-        top = stop[1] - 0.075
-        solid(bricks, (start[0], start[1] - UNDER, start[2]), (stop[0], top, stop[2]), ["+x", "-z", "+z", "+y"], 0.9, 0.4)
-        # The course on top: bricks on edge, some of them lost.
-        x = start[0] + 0.02
-        while x < stop[0] - 0.05:
-            wide = 0.068
-            if rng.random() > 0.07:
-                stone(bricks, lambda a, b, c: (a, c, b), (x, x + wide), (start[2] + rng.uniform(0, 0.012), stop[2] - rng.uniform(0, 0.012)),
-                      (top - 0.01, stop[1] + rng.uniform(-0.012, 0.004)), mottled(rng, 0.92, 0.22), 0.007)
-            x += wide + 0.012
-    kit = fu.Kit(batch, "Hideout", "HideoutCloth")
-    # Things on the walls: nobody can stand there.
-    top = high(HIDEOUT + "WallNear")[1]
-    middle = (low(HIDEOUT + "WallNear")[2] + high(HIDEOUT + "WallNear")[2]) / 2
-    fu.jars(kit, Frame((-6.45, top, middle)), rng, 0.5, 3, 0.05)
-    candle(kit, Frame((-8.35, top, middle)), rng)
-    tin(kit, Frame((-8.75, top, middle - 0.03), 0.4), rng)
-    top = high(HIDEOUT + "WallFar")[1]
-    middle = (low(HIDEOUT + "WallFar")[2] + high(HIDEOUT + "WallFar")[2]) / 2
-    fu.bucket(kit, Frame((-9.55, top, middle), 0.5), rng, 0.12, 0.21)
-    candle(kit, Frame((-6.3, top, middle)), rng)
-    tin(kit, Frame((-6.62, top, middle + 0.04), 1.3), rng)
-
-
-def candle(kit, frame, rng):
-    """A stub on a lid. It does not burn."""
-    lathe(kit("lamp_metal"), frame, [(0.045, 0.0), (0.055, 0.012), (0.045, 0.006), (0, 0.006)], 10, (0.7, 0.66, 0.6))
-    tall = rng.uniform(0.035, 0.08)
-    lathe(kit("paint"), frame, [(0.026, 0.004), (0.019, 0.015), (0.017, tall), (0.012, tall - 0.003), (0, tall - 0.004)], 8, (0.95, 0.88, 0.68))
-    tube(kit("darkness"), [frame(0, tall - 0.004, 0), frame(0.003, tall + 0.012, 0)], 0.0015, 3)
-
-
-def tin(kit, frame, rng, r=0.045, h=0.11):
-    tone = tint(rng, rng.choice(((0.75, 0.7, 0.62), (0.6, 0.46, 0.38), (0.66, 0.66, 0.6))), 0.1)
-    lathe(kit("lamp_metal"), frame, [(r, 0.0), (r, h), (r * 0.93, h), (r * 0.92, 0.02), (0, 0.02)], 12, lambda i, j: shade(tone, 1.0 if i < 3 else 0.35))
-    for y in (h * 0.33, h * 0.66):
-        lathe(kit("lamp_metal"), frame, [(r, y - 0.004), (r + 0.002, y), (r, y + 0.004)], 12, shade(tone, 0.8))
-
-
-def book(part_paper, part_cover, frame, size, cover, thick=0.03):
-    wide, tall = size
-    box(part_cover, frame, (0, thick / 2, 0), (wide, thick, tall), cover, 0.003)
-    box(part_paper, frame, (0.006, thick / 2, 0), (wide - 0.006, thick - 0.008, tall - 0.012), (0.8, 0.74, 0.6))
-
-
-def lantern(kit, frame, rng):
-    """A storm lantern that has run dry: no flame, and soot on the glass."""
-    tone = tint(rng, (0.62, 0.56, 0.5), 0.05)
-    lathe(kit("lamp_metal"), frame, [(0.075, 0.0), (0.08, 0.015), (0.08, 0.05), (0.045, 0.066), (0.04, 0.075)], 12, tone)
-    lathe(kit("paint"), frame, [(0.038, 0.072), (0.058, 0.11), (0.052, 0.165), (0.034, 0.2)], 12, lambda i, j: (0.95 - 0.2 * i,) * 3)
-    lathe(kit("lamp_metal"), frame, [(0.036, 0.196), (0.062, 0.21), (0.045, 0.235), (0.03, 0.25), (0.0, 0.262)], 12, tone)
-    for x in (-1, 1):
-        tube(kit("lamp_metal"), [frame(x * 0.075, 0.03, 0), frame(x * 0.092, 0.12, 0), frame(x * 0.06, 0.225, 0)], 0.005, 4, tone, False)
-    loop = [frame(0.075 * math.cos(t), 0.22 + 0.1 * math.sin(t), 0.02) for t in steps(0, math.pi, 0.5)]
-    tube(kit("lamp_metal"), loop, 0.003, 4, shade(tone, 0.8), False)
-
-
-def build_bed(batch, rng):
-    kit = fu.Kit(batch, "Hideout", "HideoutCloth")
-    start, stop = low(HIDEOUT + "BedFrame"), high(HIDEOUT + "BedFrame")
-    f = Frame((LEFT_X, BANK_Y, stop[2]), math.pi / 2)
-    length, depth, top = stop[2] - start[2], stop[0] - start[0], stop[1] - BANK_Y
-    # x runs along the bed, away from the entrance, and z out from the wall. It stands on bricks.
-    for x in (0.18, length - 0.2):
-        for z in (0.15, depth - 0.15):
-            for row in range(3):
-                turn = row % 2 == 0
-                long, wide = (0.125, 0.06) if turn else (0.06, 0.125)
-                for off in (-0.064, 0.064):
-                    place = (x + (0 if turn else off), 0.0, z + (off if turn else 0))
-                    g = f.moved(*place, rng.uniform(-0.06, 0.06))
-                    stone(kit("brick_wall"), lambda a, b, c, g=g: g(a, c, b), (-long, long), (-wide, wide),
-                          (0.066 * row, 0.066 * row + 0.063), mottled(rng, 0.9, 0.18), 0.006)
-    boards = [0.0]
-    while boards[-1] < depth - 0.1:
-        boards.append(min(boards[-1] + rng.uniform(0.13, 0.2), depth))
-    for z0, z1 in zip(boards, boards[1:]):
-        box(kit("wood"), f, (length / 2, top - 0.02, (z0 + z1) / 2), (length - 0.02, 0.035, z1 - z0 - 0.008), fu.wood(rng), 0.004)
-    for x in (0.06, length - 0.06):
-        box(kit("wood_dark"), f, (x, top - 0.085, depth / 2), (0.09, 0.1, depth - 0.04), (0.6, 0.54, 0.48))
-    box(kit("wood"), f, (length / 2, top - 0.05, depth - 0.015), (length, 0.13, 0.028), fu.wood(rng), 0.006)
-    # A straw mattress in sailcloth, a pillow, two blankets.
-    cover = (0.66, 0.58, 0.44)
-    phase = rng.uniform(0, 6)
-
-    def straw(x, z):
-        """The height of the mattress above the boards. x and z are metres from its corner."""
-        edge = min(x, length - x, z, depth - z)
-        lump = 0.012 * math.sin(11 * x / length + phase) * math.sin(5 * z / depth + 1) + 0.008 * math.sin(23 * x / length + 7 * z / depth)
-        return 0.02 + (0.115 + lump) * smoothstep(0.0, 0.07, edge), lump
-
-    def ticking(u, v):
-        x, z = 0.03 + u * (length - 0.06), 0.02 + v * (depth - 0.05)
-        up, lump = straw(x, z)
-        return f(x, top + up, z), shade(cover, 0.85 + 5 * lump)
-    grid(kit("sailcloth"), ticking, steps(0, 1, 1 / 18), steps(0, 1, 1 / 10))
-    cloth.cushion(kit("laundry"), f.moved(0.27, top + 0.125, depth / 2 - 0.02, 0.12), 0.42, 0.13, 0.66, (0.62, 0.57, 0.48), 12)
-
-    ph = [rng.uniform(0, 6) for _ in range(5)]
-
-    def blanket(x0, x1, z0, over, lift, colour, skew=0.0):
-        """It lies on the mattress everywhere, in low folds, and hangs over the front by `over`. All
-        have the same folds, so that each lies on the one below it."""
-        rows = steps(z0, depth - 0.045, 0.11)
-        hang = [over * t for t in (0.06, 0.3, 0.65, 1.0)]
-
-        def fold(x, z):
-            ridge = math.sin(9 * x + 5 * z + ph[0]) + 0.7 * math.sin(17 * x - 6 * z + ph[1]) + 0.5 * math.sin(4 * x + 13 * z + ph[2])
-            return 0.022 * max(0.0, ridge * 0.55) ** 1.5
-
-        def surface(u, row):
-            if row < len(rows):
-                z = rows[row]
-                x = lerp(x0, x1, u) + skew * z / depth
-                y, d = max(straw(x, z)[0], 0.12) + lift + fold(x, z), 0.0
-            else:
-                x, d = lerp(x0, x1, u) + skew, hang[row - len(rows)]
-                wave = math.sin(8 * x + ph[3]) + 0.5 * math.sin(19 * x + ph[4])
-                z = depth + 0.006 + lift * 0.9 + 0.009 * (1 + wave) * smoothstep(0.0, 0.12, d)
-                y = 0.118 + lift + fold(x, depth) - d * (1 + 0.08 * math.sin(3 * x + ph[1]))
-            hem = 0.75 if row in (0, len(rows) + 3) or u in (0.0, 1.0) else 1.0
-            return f(x, top + y, z), shade(colour, hem * (0.82 + 14 * fold(x, z)))
-        us = steps(0, 1, 0.07 / (x1 - x0))
-        grid(kit("sailcloth"), surface, us, range(len(rows) + 4))
-    blanket(0.6, length - 0.02, 0.0, 0.3, 0.018, (0.42, 0.36, 0.29))
-    # The cover is turned down where he gets in, with its pale lining out.
-    blanket(0.56, 0.78, 0.0, 0.26, 0.032, (0.66, 0.6, 0.48))
-    blanket(1.28, 1.98, 0.14, 0.2, 0.034, (0.5, 0.26, 0.2), 0.06)
-    # Under it: his trunk and boots.
-    fu.trunk(kit, f.moved(1.1, 0.0, 0.45), rng, 0.8, 0.42, 0.24)
-    fu.boots(kit, f.moved(0.52, 0.0, 0.68, 0.1), rng)
-    for i in range(5):
-        g = f.moved(1.78, 0.05 + 0.085 * (i // 3), 0.35 + 0.1 * (i % 3) + 0.05 * (i // 3), 0.0)
-        tube(kit("wood"), [g(-0.18, 0, 0), g(0.16, 0, 0.01)], rng.uniform(0.038, 0.05), 6, tint(rng, (0.7, 0.6, 0.48), 0.18), smooth=False)
-
-
-def build_table(batch, rng):
-    kit = fu.Kit(batch, "Hideout", "HideoutCloth")
-    start, stop = low(HIDEOUT + "Table"), high(HIDEOUT + "Table")
-    middle = ((start[0] + stop[0]) / 2, BANK_Y, (start[2] + stop[2]) / 2)
-    f = Frame(middle, math.pi / 2)
-    length, depth = stop[2] - start[2], stop[0] - start[0]
-    top = fu.table(kit, f, rng, length, depth, stop[1] - BANK_Y, "wood_dark", 0.004)
-    fu.crate(kit, f.moved(-0.32, 0, 0.0), rng, 0.52, 0.34, 0.5, False)
-    fu.lumps(kit, "clay", f.moved(-0.32, 0.12, 0.0), rng, 0.2, 11, 0.13, [(0.8, 0.7, 0.5), (0.66, 0.56, 0.42)])
-    fu.bucket(kit, f.moved(0.3, 0, 0.12), rng, 0.17, 0.3)
-    on = f.moved(0, top, 0)
-    lantern(kit, on.moved(-0.5, 0, -0.2, 0.3), rng)
-    # The book in which he counts the pressure, open, with a pencil.
-    page, ink = kit("paper"), kit("paint")
-    g = on.moved(0.12, 0.0, 0.1, 0.12)
-    box(kit("wood_dark"), g, (0, 0.006, 0), (0.43, 0.01, 0.29), (0.42, 0.3, 0.24))
-    for side in (-1, 1):
-        def leaf(u, v, s=side):
-            return g(s * u * 0.2, 0.012 + 0.03 * math.sin(math.pi * min(1.0, u * 1.25 + 0.05)) ** 0.7 * (1 - 0.45 * u), (v - 0.5) * 0.27), (0.86, 0.8, 0.64)
-        grid(page, leaf if side > 0 else (lambda u, v: leaf(1 - u, v)), steps(0, 1, 1 / 7), steps(0, 1, 0.5))
-        for row in range(9):
-            for column in range(4):
-                if rng.random() < 0.82 and not (side > 0 and row > 5):
-                    u = 0.2 + 0.19 * column
-                    p = leaf(u, 0.12 + 0.088 * row)[0]
-                    q = leaf(u + rng.uniform(0.06, 0.13), 0.12 + 0.088 * row)[0]
-                    beam(ink, add(p, (0, 0.0015, 0)), add(q, (0, 0.0015, 0)), 0.004, 0.0012, ends=False)
-    tube(kit("wood"), [on(0.36, 0.006, 0.12), on(0.5, 0.006, 0.05)], 0.0045, 5, (0.8, 0.5, 0.3))
-    for x, z, r, h in ((-0.3, -0.27, 0.045, 0.11), (-0.18, -0.29, 0.04, 0.085), (0.6, -0.3, 0.05, 0.13)):
-        tin(kit, on.moved(x, 0, z, rng.uniform(0, 3)), rng, r, h)
-    candle(kit, on.moved(0.46, 0, -0.17), rng)
-    lathe(kit("paint"), on.moved(-0.17, 0, 0.24), [(0.035, 0), (0.04, 0.08), (0.036, 0.08), (0.034, 0.01), (0, 0.01)], 10, (0.44, 0.48, 0.46))
-    # Tools: a spanner, a hammer, a file.
-    iron, wood = kit("iron"), kit("wood")
-    beam(iron, on(0.16, 0.012, -0.28), on(0.4, 0.012, -0.32), 0.026, 0.012, (0.72, 0.68, 0.62), 0.003)
-    box(iron, on.moved(0.42, 0.012, -0.325, 0.16), (0, 0, 0), (0.06, 0.016, 0.062), (0.72, 0.68, 0.62), 0.004)
-    beam(wood, on(-0.62, 0.016, 0.3), on(-0.36, 0.016, 0.33), 0.022, 0.026, (0.7, 0.56, 0.4), 0.004)
-    box(iron, on.moved(-0.35, 0.02, 0.33, -0.1), (0, 0, 0), (0.035, 0.036, 0.11), (0.66, 0.6, 0.55), 0.005)
-    beam(iron, on(0.56, 0.006, 0.3), on(0.62, 0.006, 0.12), 0.016, 0.006, (0.6, 0.55, 0.5))
-
-
-def build_stove(batch, rng):
-    """A hearth of old bricks with an iron top. The door with the fire is stove.tscn, in the middle of
-    the side toward the channel; nothing here stands out there."""
-    kit = fu.Kit(batch, "Hideout", "HideoutCloth")
-    start, stop = low(HIDEOUT + "Stove"), high(HIDEOUT + "Stove")
-    middle, front = (start[2] + stop[2]) / 2, stop[0] - 0.02
-    top = stop[1] - 0.045
-    sooty = (0.86, 0.8, 0.76)
-
-    def burnt(p):
-        """Black around the door and below the plate."""
-        door = math.hypot((p[2] - middle) * 0.9, (p[1] - 0.98) * 1.2) if p[0] > front - 0.01 else 1.0
-        k = (0.95 + 0.2 * noise(*p, 1.6)) * (1 - 0.6 * smoothstep(0.5, 0.2, door)) * (1 - 0.35 * smoothstep(top - 0.2, top, p[1]))
-        return tuple(c * k for c in sooty)
-    solid(kit("zone_6_hearth"), (start[0] - 0.1, BANK_Y - UNDER, start[2]), (front, top, stop[2]), ["+x", "-z", "+z"], burnt, 0.12)
-    rust, tone = kit("rust"), (0.52, 0.45, 0.42)
-    for z in (start[2], stop[2]):
-        # Angle irons on the corners, and a strap below the plate.
-        side = 1 if z > middle else -1
-        box(rust, Frame((front, 0, z)), (0.004, (BANK_Y + top) / 2, -side * 0.028), (0.01, top - BANK_Y, 0.06), tone, hide=("-x", "-y", "+y"))
-        box(rust, Frame((front, 0, z)), (-0.028, (BANK_Y + top) / 2, side * 0.004), (0.06, top - BANK_Y, 0.01), tone, hide=("-y", "+y"))
-    box(rust, Frame((front, 0, middle)), (0.006, 1.12, 0), (0.01, 0.04, stop[2] - start[2]), tone, hide=("-x",))
-    box(rust, Frame((front, 0, middle)), (0.008, 0.41, 0), (0.018, 0.12, 0.24), shade(tone, 1.15), 0.004)
-    plate = kit("iron")
-    f = Frame(((start[0] + stop[0]) / 2, stop[1], middle), math.pi / 2)
-    box(plate, f, (0, -0.0225, 0.0), (stop[2] - start[2] + 0.03, 0.045, stop[0] - start[0] + 0.02), (0.42, 0.38, 0.36), 0.008)
-    for r in (0.15, 0.09):
-        lathe(plate, f.moved(0.2, 0.0, 0.18), [(r, 0.0), (r - 0.004, 0.005), (r - 0.014, 0.005), (r - 0.018, 0.0)], 16, (0.6, 0.52, 0.46))
-    fu.kettle(kit, f.moved(0.2, 0.004, 0.18, 2.2), rng)
-    fu.pot(kit, f.moved(-0.24, 0.0, 0.14, 0.4), rng, 0.12, True, 12)
-    tube(kit("wood"), [f(-0.38, 0.012, -0.25), f(-0.05, 0.012, -0.32)], 0.011, 5, (0.66, 0.54, 0.4))
-
-    # The pipe goes up through the vault. Its joints leak smoke.
-    foot, pipe_top = stop[1] - 0.02, vault_y(PIPE_Z)
-    joints = [foot, 2.1, 3.6, 5.1, 6.6, pipe_top + 0.05]
-    lean = {foot: 0.0, 2.1: 0.012, 3.6: -0.01, 5.1: 0.014, 6.6: 0.0, joints[-1]: 0.0}
-    for a, b in zip(joints, joints[1:]):
-        dark = 0.62 if a < 3 else 0.8
-        tube(rust, [(PIPE_X + lean[a], a, PIPE_Z), (PIPE_X + lean[b], b, PIPE_Z)], 0.082, 14, (0.66 * dark, 0.55 * dark, 0.5 * dark), False)
-        if a > foot:
-            tube(rust, [(PIPE_X + lean[a], a - 0.05, PIPE_Z), (PIPE_X + lean[a], a + 0.05, PIPE_Z)], 0.093, 14, (0.5, 0.42, 0.38), smooth=False)
-    tube(rust, [(PIPE_X, foot, PIPE_Z), (PIPE_X, foot + 0.07, PIPE_Z)], 0.115, 14, (0.4, 0.35, 0.33), smooth=False)
-    tube(rust, [(PIPE_X, pipe_top - 0.02, PIPE_Z), (PIPE_X, pipe_top + 0.04, PIPE_Z)], 0.16, 14, (0.45, 0.38, 0.35), smooth=False)
-    for y in (3.3, 6.1):
-        beam(rust, (LEFT_X - 0.02, y, PIPE_Z), (PIPE_X - 0.09, y, PIPE_Z), 0.03, 0.012, tone, ends=False)
-        tube(rust, [(PIPE_X, y - 0.02, PIPE_Z), (PIPE_X, y + 0.02, PIPE_Z)], 0.09, 14, tone, False, False)
-
-
-def tally(part, wall, a0, a1, b0, b1, count, rng, level=1.0, tall=0.1):
-    """Chalk strokes, a day each, crossed out by fives. They end in the middle of a row."""
-    a, b = a0, b1
-    for group in range(count):
-        level_here = level * rng.uniform(0.7, 1.0)
-        for i in range(5):
-            if i < 4:
-                x = a + 0.019 * i + rng.uniform(-0.003, 0.003)
-                start, stop = (x + rng.uniform(-0.006, 0.006), b - tall * rng.uniform(0.9, 1.08)), (x, b + rng.uniform(-0.01, 0.01))
-            else:
-                start, stop = (a - 0.014, b - tall * 0.78), (a + 0.071, b - tall * 0.2)
-            along = norm((stop[0] - start[0], stop[1] - start[1], 0))
-            wide = rng.uniform(0.0028, 0.0048)
-            side = (-along[1] * wide, along[0] * wide)
-            points = [wall(start[0] - side[0], start[1] - side[1], 0.004), wall(stop[0] - side[0] * 0.6, stop[1] - side[1] * 0.6, 0.004),
-                      wall(stop[0] + side[0] * 0.6, stop[1] + side[1] * 0.6, 0.004), wall(start[0] + side[0], start[1] + side[1], 0.004)]
-            flat(part, points, wall.normal, lambda p, k=level_here: (0.95 * k, 0.94 * k, 0.88 * k))
-        a += rng.uniform(0.118, 0.132)
-        if a > a1 - 0.08:
-            a, b = a0 + rng.uniform(-0.01, 0.02), b - tall - rng.uniform(0.035, 0.05)
-            if b - tall < b0:
-                return
-
-
-def build_alcove(batch, rng):
-    """What must stay dry lies in the blind arch above the bed, higher than any surge: books, tins,
-    and on the wall the map of the drains, drawn by himself."""
-    middle = NEAR_Z - BAY * 2.5
-    kit = fu.Kit(batch, "Hideout", "HideoutCloth")
-    depth = ARCH_DEPTH["alcove"]
-    # x runs away from the entrance, z out of the wall. The sill is a shelf.
-    f = Frame((LEFT_X - depth, SILL_BANK, middle), math.pi / 2)
-    covers = [(0.42, 0.24, 0.18), (0.25, 0.3, 0.28), (0.5, 0.42, 0.28), (0.24, 0.22, 0.26), (0.4, 0.3, 0.2), (0.3, 0.34, 0.24)]
-    x = -1.12
-    while x < -0.5:
-        thick, tall, wide = rng.uniform(0.022, 0.05), rng.uniform(0.19, 0.27), rng.uniform(0.13, 0.17)
-        cover = tint(rng, rng.choice(covers), 0.15)
-        box(kit("paint"), f, (x + thick / 2, tall / 2, 0.03 + wide / 2), (thick, tall, wide), cover, 0.003)
-        box(kit("paper"), f, (x + thick / 2, tall - 0.003, 0.03 + wide / 2), (thick - 0.008, 0.008, wide - 0.008), (0.75, 0.68, 0.52))
-        x += thick + 0.003
-    g = f.moved(-0.3, 0.0, 0.13, 0.25)
-    for i in range(3):
-        book(kit("paper"), kit("paint"), g.moved(0, 0.034 * i, 0, rng.uniform(-0.25, 0.25)), (0.17, 0.23), tint(rng, rng.choice(covers), 0.15))
-    fu.jars(kit, f.moved(0.12, 0, 0.13), rng, 0.45, 4, 0.02)
-    for i in range(4):
-        tin(kit, f.moved(0.46 + 0.1 * i, 0, 0.12 + 0.03 * (i % 2)), rng, 0.042, rng.uniform(0.08, 0.13))
-    lantern(kit, f.moved(0.98, 0, 0.13, 0.8), rng)
-
-    # The map: the loop of the drains as he knows it, two sheets pinned with nails.
-    wall = Wall("z", LEFT_X - depth, 1)
-
-    def at(u, v, out=0.0):
-        """u to the right as the reader sees it, v up."""
-        return wall(middle - u, 3.92 + v, out + 0.016 + 0.006 * math.sin(3 * u + 5 * v))
-    rows = [[at(u, v) for u in steps(-0.62, 0.62, 0.16)] for v in steps(-0.42, 0.42, 0.21)]
-
-    def aged(p):
-        k = 0.8 + 0.18 * noise(p[0], p[1] * 2, p[2] * 2, 1.4)
-        return k, k * 0.95, k * 0.8
-    patch(kit("paper"), rows, wall.normal, aged)
-
-    def line(points, wide, red=False):
-        # Thick enough to be a drawing from across the water.
-        part, wide = kit("paint"), wide * 1.5
-        for (u0, v0), (u1, v1) in zip(points, points[1:]):
-            along = norm((u1 - u0, v1 - v0, 0))
-            side = (-along[1] * wide / 2, along[0] * wide / 2)
-            quad = [at(u0 - side[0], v0 - side[1], 0.003), at(u1 - side[0], v1 - side[1], 0.003),
-                    at(u1 + side[0], v1 + side[1], 0.003), at(u0 + side[0], v0 + side[1], 0.003)]
-            flat(part, quad, wall.normal, lambda p: (1.0, 0.16, 0.1) if red else (0.2, 0.2, 0.24))
-
-    def room(u, v, wide, tall):
-        # Rooms are shaded with a thin brown wash.
-        flat(kit("paper"), [at(u, v, 0.0015), at(u + wide, v, 0.0015), at(u + wide, v + tall, 0.0015), at(u, v + tall, 0.0015)], wall.normal,
-             lambda p: (0.6, 0.47, 0.33))
-        line([(u, v), (u + wide, v), (u + wide, v + tall), (u, v + tall), (u, v)], 0.007)
-    room(-0.12, -0.1, 0.36, 0.17)
-    line([(0.24, -0.01), (0.4, 0.0), (0.5, 0.06), (0.58, 0.05)], 0.011)
-    line([(0.24, -0.03), (0.41, -0.02), (0.52, 0.04), (0.58, 0.03)], 0.005)
-    line([(-0.12, -0.02), (-0.3, -0.015), (-0.36, -0.02)], 0.011)
-    line([(-0.12, 0.04), (-0.2, 0.09), (-0.33, 0.085), (-0.36, 0.04)], 0.006)
-    room(-0.54, -0.1, 0.18, 0.15)
-    line([(-0.54, -0.03), (-0.6, -0.05)], 0.02, True)
-    line([(-0.1, 0.27), (0.02, 0.16), (0.06, 0.07)], 0.005)
-    line([(0.3, 0.33), (0.24, 0.2), (0.17, 0.07)], 0.005)
-    line([(0.1, -0.1), (0.13, -0.22), (0.05, -0.34)], 0.005)
-    line([(-0.45, -0.1), (-0.42, -0.24), (-0.3, -0.33)], 0.005)
-    for i in range(7):
-        line([(-0.09 + 0.05 * i, -0.02), (-0.06 + 0.05 * i, -0.012)], 0.004)
-    for t in steps(0, math.tau, math.tau / 14)[:-1]:
-        line([(-0.45 + 0.13 * math.cos(t), -0.025 + 0.12 * math.sin(t)), (-0.45 + 0.13 * math.cos(t + 0.4), -0.025 + 0.12 * math.sin(t + 0.4))], 0.007, True)
-    for u, v in ((-0.6, 0.4), (0.6, 0.4), (0.0, 0.405), (-0.59, -0.4), (0.6, -0.39)):
-        tube(kit("rust"), [at(u, v, -0.01), at(u, v, 0.014)], 0.008, 6, (0.7, 0.6, 0.5))
-
-    # His coat hangs over the bed on a nail, and beside it a bag.
-    peg = Wall("z", LEFT_X, 1)
-    for z, y in ((-85.4, 2.34), (-86.75, 2.2)):
-        tube(kit("rust"), [peg(z, y, -0.02), peg(z, y + 0.03, 0.09)], 0.007, 5, (0.6, 0.5, 0.44))
-    long_coat(kit, Frame((LEFT_X + 0.1, 2.28, -85.4), math.pi / 2), rng)
-    haversack(kit, Frame((LEFT_X + 0.02, 1.62, -86.75), math.pi / 2), 0.6)
-
-
-def long_coat(kit, f, rng):
-    """An old watchman's coat on a nail: the shoulders have sunk, the front stands open."""
-    colour, phase = (0.72, 0.62, 0.45), rng.uniform(0, 6)
-    # Rings from the collar down: height, half width, half depth.
-    rings = ((0.03, 0.055, 0.035), (-0.03, 0.09, 0.05), (-0.09, 0.15, 0.062), (-0.17, 0.195, 0.072), (-0.34, 0.19, 0.08), (-0.55, 0.182, 0.078),
-             (-0.6, 0.18, 0.076), (-0.75, 0.2, 0.082), (-0.95, 0.225, 0.088), (-1.14, 0.24, 0.092))
-    # Around the body from one edge of the front to the other. The gap between them widens downward.
-    count = 26
-
-    def cloth_at(u, i):
-        y, half, deep = rings[i]
-        gap = 0.06 + 0.2 * smoothstep(0.0, -1.1, y)
-        a = math.pi / 2 + gap + u * (math.tau - 2 * gap)
-        fold = 0.016 * math.sin(7 * a + phase) * smoothstep(-0.2, -1.1, y) + 0.007 * math.sin(11 * a + 6 * y)
-        x, z = (half + fold) * math.cos(a), (deep + fold) * math.sin(a)
-        lit = 0.86 + 9 * fold - (0.16 if i in (5, 6) else 0.0) - 0.12 * smoothstep(-0.8, -1.14, y)
-        return f(x, y - 0.35 * abs(x) * smoothstep(-0.2, 0.0, y), z), shade(colour, lit)
-    grid(kit("coat"), cloth_at, steps(0, 1, 1 / count), range(len(rings)))
-    # The dark lining seen through the open front.
-    rows = [[f(s * half * 0.6, y, deep * 0.35) for s in (-1, 0, 1)] for y, half, deep in rings[1:]]
-    points = [p for row in rows for p in row]
-    faces = [(r * 3 + c, r * 3 + c + 1, r * 3 + c + 4, r * 3 + c + 3) for r in range(len(rows) - 1) for c in (0, 1)]
-    kit("coat").add(points, turned(points, faces, (1, 0, 0)), (0.46, 0.37, 0.28))
-    # Lapels, a collar, the flaps of two pockets and the buttons that are left.
-    for side in (-1, 1):
-        lapel = [f(side * 0.02, -0.02, 0.066), f(side * 0.105, -0.05, 0.062), f(side * 0.13, -0.2, 0.088), f(side * 0.05, -0.36, 0.096)]
-        kit("coat").add(lapel, turned(lapel, [(0, 1, 2, 3)], (1, 0, 0)), shade(colour, 1.06))
-        flap = [f(side * 0.075, -0.72, 0.105), f(side * 0.185, -0.7, 0.078), f(side * 0.19, -0.76, 0.082), f(side * 0.078, -0.785, 0.11)]
-        kit("coat").add(flap, turned(flap, [(0, 1, 2, 3)], (1, 0, 0)), shade(colour, 1.08))
-        # The sleeves hang down before the sides, a little bent.
-        arm = [(side * 0.165, -0.1, 0.0, 0.05, 0.05), (side * 0.205, -0.2, 0.012, 0.062, 0.058), (side * 0.222, -0.42, 0.03, 0.058, 0.054),
-               (side * 0.215, -0.6, 0.05, 0.052, 0.05), (side * 0.2, -0.73, 0.07, 0.056, 0.048)]
-        cloth.hung_tube(kit("coat"), f, arm, 9, shade(colour, 0.94), 0.005, phase + side, 2)
-    collar = [(0.0, 0.055, 0.0, 0.075, 0.052), (0.0, 0.0, 0.006, 0.105, 0.07)]
-    cloth.hung_tube(kit("coat"), f, collar, 10, shade(colour, 0.8))
-    for y in (-0.42, -0.66, -0.84):
-        lathe(kit("lamp_metal"), Frame(f(0.075, y, 0.1)), [(0.011, -0.004), (0.011, 0.004), (0, 0.006)], 6, (0.8, 0.72, 0.5))
-
-
-def haversack(kit, f, strap):
-    """A flat bag of sailcloth with a flap and two buckles, on its strap."""
-    colour, leather = (0.5, 0.46, 0.32), (0.4, 0.26, 0.17)
-    rings = ((0.0, 0.135, 0.02), (0.012, 0.16, 0.04), (0.06, 0.168, 0.052), (0.15, 0.165, 0.048), (0.23, 0.158, 0.034), (0.262, 0.15, 0.018), (0.264, 0.0, 0.0))
-
-    def outline(u, deep, half, out=0.0):
-        a = u * math.tau
-        c, s = math.cos(a), math.sin(a)
-        return (half + out) * math.copysign(abs(c) ** 0.45, c), (deep + out) * math.copysign(abs(s) ** 0.6, s)
-
-    def body(u, i):
-        y, half, deep = rings[i]
-        x, z = outline(u, deep, half)
-        return f(x, y + 0.006 * math.sin(20 * x), z + 0.055), shade(colour, 0.8 + 0.8 * y)
-    grid(kit("sailcloth"), body, steps(0, 1, 1 / 20), range(len(rings)))
-
-    def flap(u, v):
-        x = lerp(-0.158, 0.158, u)
-        y = 0.268 - 0.17 * v * (1 - 0.18 * abs(2 * u - 1) ** 4)
-        deep = lerp(0.02, 0.056, smoothstep(0.0, 0.5, v)) * (1 - 0.45 * abs(2 * u - 1) ** 5)
-        return f(x, y, 0.055 + deep + 0.004), shade(colour, 1.08 - 0.12 * v)
-    grid(kit("sailcloth"), flap, steps(0, 1, 0.1), steps(0, 1, 0.2))
-    for x in (-0.085, 0.085):
-        beam(kit("coat"), f(x, 0.2, 0.119), f(x, 0.065, 0.117), 0.022, 0.004, leather, up=(1.0, 0, 0))
-        box(kit("lamp_metal"), f, (x, 0.092, 0.121), (0.032, 0.026, 0.005), (0.7, 0.62, 0.45))
-    for side in (-1, 1):
-        way = [f(side * 0.155, 0.2, 0.05), f(side * 0.15, 0.27, 0.05), f(side * 0.08, 0.27 + 0.6 * (strap - 0.27), 0.05), f(side * 0.004, strap, 0.05)]
-        for a, b in zip(way, way[1:]):
-            beam(kit("sailcloth"), a, b, 0.004, 0.032, shade(colour, 0.85), up=(1.0, 0, 0), ends=False)
-
-
-def build_loft(batch, rng):
-    """The boards on which he waits until the water has gone, with the days of his life here."""
-    kit = fu.Kit(batch, "Loft", "LoftCloth")
-    start, stop = low(HIDEOUT + "Loft"), high(HIDEOUT + "Loft")
-    x = start[0]
-    wood, dark = kit("wood"), kit("wood_dark")
-    while x < stop[0] - 0.03:
-        wide = min(rng.uniform(0.17, 0.25), stop[0] - x)
-        wide = stop[0] - x if stop[0] - x - wide < 0.08 else wide
-        ends = rng.uniform(0, 0.02), rng.uniform(0, 0.02)
-        box(wood, Frame((x + wide / 2, stop[1] - 0.02 + rng.uniform(-0.004, 0.003), (start[2] + stop[2]) / 2 + ends[0] - ends[1])), (0, 0, 0),
-            (wide - 0.01, 0.04, stop[2] - start[2] - ends[0] - ends[1]), fu.wood(rng), 0.004)
-        for z in (start[2] + 0.1, start[2] + 1.0, stop[2] - 1.0, stop[2] - 0.1):
-            for off in (-0.05, 0.05):
-                _rivet(kit("iron"), (x + wide / 2 + off, stop[1] - 0.001, z), (0, 1, 0), 0.007, (0.5, 0.45, 0.4))
-        x += wide
-    posts = [BLOCKS[HIDEOUT + n].center for n in ("LoftPostNear", "LoftPostFar")]
-    for z in (float(posts[0][2]), start[2] + 1.0, stop[2] - 1.0, float(posts[1][2])):
-        beam(dark, (start[0] - 0.05, stop[1] - 0.115, z), (stop[0] - 0.02, stop[1] - 0.115, z), 0.11, 0.15, tint(rng, (0.72, 0.64, 0.56), 0.1), 0.008)
-    front = float(posts[0][0])
-    beam(dark, (front, stop[1] - 0.2 - 0.05, start[2] + 0.02), (front, stop[1] - 0.25, stop[2] - 0.02), 0.13, 0.14, (0.66, 0.58, 0.5), 0.01)
-    for px, _, pz in posts:
-        beam(dark, (px, BANK_Y - 0.03, pz), (px + 0.008, stop[1] - 0.2, pz), 0.165, 0.165, tint(rng, (0.7, 0.62, 0.54), 0.08), 0.016)
-        box(kit("rust"), Frame((px, BANK_Y + 0.09, pz)), (0, 0, 0), (0.178, 0.05, 0.178), (0.6, 0.5, 0.44))
-        toward = 1 if pz < -94 else -1
-        beam(dark, (px, BANK_Y + OVERHEAD, pz + toward * 0.07), (px, stop[1] - 0.24, pz + toward * 0.36), 0.07, 0.08, (0.62, 0.54, 0.46), 0.006)
-    # The boards on which the rungs sit.
-    ladder = low(HIDEOUT + "LoftLadderBoards"), high(HIDEOUT + "LoftLadderBoards")
-    z, across = ladder[0][2], (ladder[1][2] - ladder[0][2]) / 4
-    for i in range(4):
-        box(wood, Frame((ladder[1][0] - 0.02, (ladder[0][1] + ladder[1][1]) / 2, z + across * (i + 0.5))), (0, 0, 0),
-            (0.038, ladder[1][1] - ladder[0][1] - rng.uniform(0, 0.03), across - rng.uniform(0.006, 0.014)), fu.wood(rng), 0.005)
-    for y in (0.62, 1.55, 2.45):
-        beam(dark, (ladder[0][0] + 0.03, y, z + 0.02), (ladder[0][0] + 0.03, y, ladder[1][2] - 0.02), 0.045, 0.1, (0.6, 0.52, 0.45), 0.006)
-
-    # A mat and a folded blanket, thin enough to walk over, and a tin plate.
-    f = Frame((LEFT_X + 0.08, stop[1] + 0.002, stop[2] - 0.08), math.pi / 2)
-
-    def mat(u, v):
-        edge = smoothstep(0, 0.05, min(u, 1 - u, v, 1 - v))
-        k = 0.72 + 0.22 * smoothstep(-0.2, 0.4, math.sin(22 * v)) + 0.1 * math.sin(6 * u + 3 * v)
-        return f(u * 1.75, 0.008 + 0.026 * edge + 0.005 * math.sin(9 * u + 4 * v), v * 0.72), shade((0.56, 0.47, 0.33), k)
-    grid(kit("sailcloth"), mat, steps(0, 1, 1 / 12), steps(0, 1, 1 / 20))
-    lathe(kit("lamp_metal"), f.moved(2.05, 0, 0.25), [(0.075, 0), (0.11, 0.016), (0.106, 0.018), (0.07, 0.005), (0, 0.005)], 14, (0.7, 0.66, 0.6))
-    # The strokes: the old ones in the blind arch beside the loft, the new ones on the wall by the bed.
-    middle = NEAR_Z - BAY * 4.5
-    chalk = kit("paint")
-    tally(chalk, Wall("z", LEFT_X - ARCH_DEPTH["alcove"], 1), middle + 0.12, middle + ARCH_R - 0.06, 3.2, 4.72, 80, rng)
-    tally(chalk, Wall("z", LEFT_X, 1), stop[2] + 0.28, stop[2] + 0.98, 3.25, 4.6, 48, rng, 0.9)
-    tally(batch.part("Hideout", "paint"), Wall("z", LEFT_X, 1), -88.62, -87.45, 1.25, 2.05, 37, rng, 0.8)
-    # A coil of rope hangs below the loft, over her head.
-    rope_part, tone = kit("rope"), (0.62, 0.53, 0.4)
-    for k in range(9):
-        wide, tall, off = 0.135 + rng.uniform(-0.012, 0.016), 0.115 + rng.uniform(-0.01, 0.012), rng.uniform(-0.01, 0.01)
-        tilt = rng.uniform(-0.03, 0.03)
-        loop = [(-8.7 + wide * math.cos(t) + off, 2.66 + tall * math.sin(t), -93.4 + 0.018 * (k % 5) + 0.012 * (k // 5) + tilt * math.cos(t))
-                for t in steps(0, math.tau, math.tau / 14)]
-        tube(rope_part, loop, 0.0105, 5, tint(rng, tone, 0.14), False)
-    for t in (0.35, 2.7):
-        x, y = -8.7 + 0.135 * math.cos(t), 2.66 + 0.115 * math.sin(t)
-        tube(rope_part, [(x, y, -93.425), (x, y, -93.31)], 0.032, 8, shade(tone, 0.8), smooth=False)
-
-
 def flood_debris(batch, rng):
     """Straw, twigs and rags that a surge has left where they caught, on the stones of the band."""
     wall = Wall("z", LEFT_X, 1)
     for _ in range(11):
-        z = rng.uniform(END_Z + 0.5, NEAR_Z - 0.5)
-        if -92.4 < z < -84.6 or any(abs(z - lip_z) < ARCH_R + 0.35 for _, _, lip_z in OVERFLOWS.values()):
+        z = rng.uniform(END_Z + 0.3, KEEPER_LOW[2] - 0.2)
+        if z > KEEPER_LOW[2] or abs(z - OVERFLOW[2]) < ARCH_R + 0.35:
             continue
         part = batch.part(f"BankWall_{third(z)}", "rope")
         for _ in range(rng.randint(5, 10)):
@@ -1705,7 +966,7 @@ def flood_debris(batch, rng):
             droop = rng.uniform(-0.02, 0.14)
             tube(part, [start, add(start, (0.02, 0.008 - droop * 0.2, long * 0.5 * lean + 0.05)), add(start, (0.035, -droop, long * lean + 0.08))],
                  rng.uniform(0.002, 0.005), 3, tint(rng, (0.52, 0.44, 0.3), 0.2), False)
-    for z in (-79.6, -97.8):
+    for z in (-97.4,):
         f, tone = Frame(wall(z, 2.86, 0.05), math.pi / 2), (0.42, 0.38, 0.3)
         phase = rng.uniform(0, 6)
 
@@ -1715,22 +976,28 @@ def flood_debris(batch, rng):
             return point, shade(tone, 0.8 + 0.2 * fold)
         grid(batch.part(f"BankWall_{third(z)}", "sailcloth"), rag, steps(0, 1, 1 / 8), steps(0, 1, 0.25))
 
-
 def build():
     STREAKS.clear()
     batch = Batch()
     vaults = Vaults(batch)
+
     # Each part has random numbers of its own, so that a change in one does not move the others.
+    def rng_of(number):
+        return random.Random(600 + number)
     for number, make in enumerate((build_channel, build_channel_walls, build_far_bank, build_platform, build_side_walls, build_near_wall,
-                                   build_end_wall, build_ironwork, build_low_walls, build_bed, build_table, build_stove, build_alcove,
-                                   build_loft, flood_debris)):
-        make(batch, random.Random(600 + number))
-    build_ceiling(batch, vaults, random.Random(650))
-    build_stairs(batch, vaults, random.Random(651))
+                                   build_end_wall, build_ironwork, build_bank_steps, build_overflow_corner, build_waterworks, build_bell_cable,
+                                   flood_debris)):
+        make(batch, rng_of(number))
+    shell.build(batch, vaults, lambda number: rng_of(20 + number))
+    closet.build(batch, lambda number: rng_of(30 + number))
+    build_ceiling(batch, vaults, rng_of(50))
+    build_stairs(batch, vaults, rng_of(51))
     batch.build()
     vaults.lay()
     triangles = batch.triangles()
     print(f"[poltva] zone_6: {sum(triangles.values())} triangles in {len(triangles)} objects")
+    for name, count in sorted(triangles.items()):
+        print(f"[poltva]   {name} {count}")
     common.split_for_lamps(ZONE.lamps(zone_blocks.read("zone_5_passage"), zone_blocks.read("zone_7_walkway")))
     common.export("zone_6.glb")
 

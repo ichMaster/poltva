@@ -125,6 +125,21 @@ func test_the_water_runs_through_as_far_as_the_leaf_is_up_until_the_flood_covers
 	assert_false((_sluice().get_node("Water") as Overflow).is_running())
 
 
+## In the dark one hears the sluice before one sees it.
+func test_a_trickle_is_heard_as_long_as_it_is_shut_and_no_water_stands_before_it() -> void:
+	var trickle: AudioStreamPlayer3D = _sluice().get_node("Trickle")
+	assert_true(trickle.playing, "in the drought")
+	trickle.finished.emit()
+	assert_true(trickle.playing, "again and again")
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	assert_false(trickle.playing, "in a surge one hears the water at the joints")
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	assert_true(trickle.playing, "the working water stands below the sill")
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	_turn_one_jerk()
+	assert_false(trickle.playing, "the leaf is up")
+
+
 func test_what_is_turned_is_lost_with_a_failure_and_stays_after_the_bell() -> void:
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	_turn_one_jerk()

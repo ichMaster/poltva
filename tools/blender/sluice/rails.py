@@ -14,8 +14,8 @@ SPACING = 1.15
 def build(batch, rng):
     floor = numbers.ZONE.blocks["Floor/Platform"].high[1]
     pier = numbers.works("Gates/PierPlatform")
-    posts = [numbers.works(n).center[2] for n in ("RailPost", "RailPostGapNear", "RailPostGapFar")]
-    for number, (top, middle) in enumerate((("RailTopNear", "RailMiddleNear"), ("RailTop", "RailMiddle"))):
+    posts = [numbers.works(n).center[2] for n in ("RailPostPool", "RailPostGapNear", "RailPostGapFar")]
+    for number, (top, middle) in enumerate((("RailTopNear", "RailMiddleNear"), ("RailTop", "RailMiddle"), ("RailTopPool", "RailMiddlePool"))):
         top, middle = numbers.works(top), numbers.works(middle)
         z0, z1 = top.low[2], top.high[2]
         # Not inside the pier.
@@ -56,10 +56,10 @@ def _span(batch, rng, floor, top, middle, a, b, solid):
         lean = rng.uniform(-0.012, 0.012)
         head = (x + dx, top.center[1] - 0.01 + dy, z)
         foot = (x + lean, floor - 0.02, z + rng.uniform(-0.02, 0.02))
-        tube(part, [foot, tuple((p + q) / 2 + rng.uniform(-0.004, 0.004) for p, q in zip(foot, head)), head], 0.023, 8, tint(rng, RUSTY, 0.14), False)
+        tube(part, [foot, tuple((p + q) / 2 + rng.uniform(-0.004, 0.004) for p, q in zip(foot, head)), head], 0.023, 6, tint(rng, RUSTY, 0.14), False)
         # The sleeve at the top, the flange on the floor and its bolts, of which some are gone.
-        turned(cast, add(head, (0, 0, -0.045)), Z, [(0.037, 0.0), (0.037, 0.09)], 9, tint(rng, CAST, 0.12))
-        turned(cast, (foot[0], floor, foot[2]), Y, [(0.058, 0.0), (0.056, 0.012), (0.034, 0.016), (0.031, 0.05), (0.023, 0.052)], 9, tint(rng, CAST, 0.12))
+        turned(cast, add(head, (0, 0, -0.045)), Z, [(0.037, 0.0), (0.037, 0.09)], 7, tint(rng, CAST, 0.12))
+        turned(cast, (foot[0], floor, foot[2]), Y, [(0.058, 0.0), (0.056, 0.012), (0.034, 0.016), (0.031, 0.05), (0.023, 0.052)], 7, tint(rng, CAST, 0.12))
         for k in range(3):
             if rng.random() < 0.75:
                 t = 0.5 + k * math.tau / 3

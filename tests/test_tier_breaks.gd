@@ -42,6 +42,8 @@ func _enter_level() -> void:
 	_tier = level.find_children("*", "LowestTier", true, false)[0] as LowestTier
 	_break = _tier.get_node("Break") as TierBreak
 	_hall = _tier.get_parent() as Node3D
+	# She is in the sluice hall, from where nobody sees the main hall, so it would not be drawn.
+	(level.get_node("MainHall") as Zone).hidden_from.clear()
 
 
 # --- When it breaks away ------------------------------------------------------------------

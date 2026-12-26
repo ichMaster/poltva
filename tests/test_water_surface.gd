@@ -244,6 +244,25 @@ func test_the_lamps_of_the_zones_need_no_station_lamps() -> void:
 	assert_almost_eq(Vector3(color.r, color.g, color.b), Vector3(1.0, 0.5, 0.2), Vector3.ONE * 0.005)
 
 
+## The wall between them hides the lamps, and the shader does not know it.
+func test_the_rooms_beside_the_sluice_hall_mirror_only_their_own_lamps() -> void:
+	_add_surface()
+	var camera: Camera3D = _add_camera(Vector3(0, 1, -40))
+	var side: SideWater = SideWater.new()
+	side.rooms = AABB(Vector3(-20, -5, -60), Vector3(10, 10, 30))
+	add_child_autofree(side)
+	var zone: Zone = _add_zone()
+	_add_zone_lamp(zone, Vector3(-8, 2, -40), 0.5)
+	_add_zone_lamp(zone, Vector3(-12, 2, -40), 0.7)
+	_run(STEP_S)
+	assert_eq(_parameter(&"zone_lamp_count"), 1)
+	assert_almost_eq(_zone_lamp(0), Vector4(-8, 2, -40, 0.5), Vector4.ONE * 0.001, "from the hall that of the hall")
+	camera.position.x = -15.0
+	_run(STEP_S)
+	assert_eq(_parameter(&"zone_lamp_count"), 1)
+	assert_almost_eq(_zone_lamp(0), Vector4(-12, 2, -40, 0.7), Vector4.ONE * 0.001, "from the rooms their own")
+
+
 ## The hall's look is approved, so its water must go on taking all station lamps and nothing else.
 func test_the_whole_hall_with_its_tunnel_stubs_counts_as_the_hall() -> void:
 	_add_surface()

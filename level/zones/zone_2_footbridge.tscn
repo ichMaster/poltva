@@ -13,6 +13,8 @@
 [node name="GuardFootbridge" type="Node3D"]
 script = ExtResource("zone")
 number = 2
+hidden_from = Array[int]([6])
+hidden_below_y = 100.0
 
 [node name="Model" type="Node3D" parent="."]
 script = ExtResource("model")

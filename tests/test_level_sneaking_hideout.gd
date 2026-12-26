@@ -1,19 +1,26 @@
 extends SneakingTest
-## Criterion 2.10 of phase 2, the long way: over the bed of zone 6 to the hideout on the far
-## bank, to its stove and to the harpoon behind its wall, and back to the stairs of zone 7.
+## Criterion 2.10 of phase 2, the long way: through the tunnels beside the sluice hall and the water
+## of the settling chamber to the room of Ostap, to his stove, over the gangway and to the stairs of
+## zone 7. On the way she takes the harpoons from the store behind the machine chamber.
+##
+## She goes through water only while the bell rings, so whoever begins some seconds later is at the ford
+## with the same ring. The latest beginnings meet the guards at other places of their rounds.
 
 
-func test_a_careful_player_visits_the_hideout_unnoticed(after_s: float = use_parameters([0.0, 18.0, 45.0, 72.0, 90.0])) -> void:
+func test_a_careful_player_finds_ostap_unnoticed(after_s: float = use_parameters([0.0, 18.0, 45.0, 72.0, 90.0, 135.0, 180.0])) -> void:
 	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
 	var harpoons: int = weapons.get_harpoons()
 	var route: Array[WalkStep] = gap_to_island()
 	route.append_array(island_to_second_ledge())
-	route.append_array(behind_the_guard_to_corner())
-	route.append_array(corner_to_far_bank())
-	route.append_array(through_the_hideout())
-	route.append_array(far_bank_to_corner())
-	route.append_array(corner_to_zone_7())
+	route.append_array(second_ledge_to_corner())
+	route.append_array(corner_to_tunnel())
+	route.append_array(tunnel_to_store())
+	route.append_array(store_to_drain())
+	route.append_array(drain_to_keepers())
+	route.append_array(keepers_to_ostap())
+	route.append(WalkStep.use(level.get_node("Stoves/Hideout/Interactable") as Interactable))
+	route.append_array(ostap_to_zone_7())
 	var result: WalkResult = await sneak(HALL_SIDE, after_s, route)
 	assert_eq(result.zones[-1], 7)
 	assert_eq(sneaker.alarms, PackedStringArray(), "nobody even becomes suspicious")
-	assert_gt(weapons.get_harpoons(), harpoons, "she has the harpoon")
+	assert_gt(weapons.get_harpoons(), harpoons, "she has the harpoons")

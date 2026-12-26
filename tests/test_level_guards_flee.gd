@@ -4,8 +4,8 @@ extends LevelWalkTest
 ## nobody's way, also after a failure and in a loaded game.
 
 const TICK_S: float = WalkClock.STEP_S
-## The place to which a failure in stage 5 leads back.
-const RETURN_PLACE: Vector3 = Vector3(4.1, PLATFORM_Y, -77.8)
+## In the doorway to the stairs, which everybody has to pass.
+const IN_DOORWAY: Vector3 = Vector3(4.1, PLATFORM_Y, -77.8)
 const BESIDE_WHEEL: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
 ## The old wheel stands on a post at x = 4.3, in the straight line from there to the stairs.
 const OLD_WHEEL_Z: float = -86.4
@@ -48,13 +48,21 @@ func after_each() -> void:
 func test_each_guard_gets_out_from_every_part_of_his_way() -> void:
 	# Below, and farther into the passage than his route leads him: he hunts there as well.
 	var places: Dictionary[String, Array] = {
-		"GuardPassage": [Vector3(0.0, BED_Y, -78.6), Vector3(0.3, BED_Y, -69.2), END_OF_PASSAGE],
-		"GuardChannel": [Vector3(-2.5, BED_Y, -85.0), Vector3(-1.7, BED_Y, -91.6), Vector3(1.7, BED_Y, -91.6)],
-		"GuardPlatform": [Vector3(5.4, PLATFORM_Y, -91.6), Vector3(7.6, PLATFORM_Y, -99.4), Vector3(8.6, PLATFORM_Y, -88.5)],
+		"GuardPassage": [Vector3(0.0, BED_Y, -78.6), Vector3(0.3, BED_Y, -69.2), END_OF_PASSAGE,
+			# In the machine chamber he goes round the engine.
+			Vector3(-15.3, QUAY_Y, -78.0), Vector3(-15.5, QUAY_Y, -82.8), Vector3(-18.9, QUAY_Y, -82.8), Vector3(-18.8, QUAY_Y, -79.0)],
+		"GuardChannel": [Vector3(-2.5, BED_Y, -85.0), Vector3(-2.5, BED_Y, -88.4), Vector3(-1.7, BED_Y, -91.6), Vector3(1.7, BED_Y, -91.6)],
+		"GuardPlatform": [Vector3(5.4, PLATFORM_Y, -91.6), Vector3(5.0, PLATFORM_Y, -99.6), Vector3(8.4, PLATFORM_Y, -99.6),
+			Vector3(8.2, PLATFORM_Y, -88.4), Vector3(8.2, PLATFORM_Y, -92.8)],
 	}
 	for guard_name: String in places:
+		var guard: MasonGuard = find_guard(guard_name)
+		for marker: Node in level.get_node("Enemies/Places/" + guard_name).get_children().filter(
+				func(node: Node) -> bool: return node.name.begins_with("Route")):
+			var is_near: Callable = func(place: Vector3) -> bool: return place.distance_to((marker as Marker3D).global_position) < 2.0
+			assert_true(places[guard_name].any(is_near), "%s goes to %.1v too" % [guard_name, (marker as Marker3D).global_position])
 		for place: Vector3 in places[guard_name]:
-			await check_flight(find_guard(guard_name), place)
+			await check_flight(guard, place)
 
 
 func check_flight(guard: MasonGuard, from: Vector3) -> void:
@@ -113,7 +121,8 @@ func watch_flight(flight: Flight, tick: int) -> void:
 	var now: Vector3 = flight.guard.global_position
 	var middle: Vector3 = Vector3.UP * 0.9
 	var moved_m: float = flight.last.distance_to(now)
-	if flight.wrong == "" and (moved_m > 0.15 or not is_free(flight.last + middle, now + middle)):
+	var is_too_far: bool = moved_m > 0.15 and not is_step(flight.last, now)
+	if flight.wrong == "" and (is_too_far or not is_free(flight.last + middle, now + middle)):
 		flight.wrong = "from %.2v to %.2v" % [flight.last, now]
 	flight.stand_s = 0.0 if moved_m > 0.001 else flight.stand_s + TICK_S
 	flight.longest_stand_s = maxf(flight.longest_stand_s, flight.stand_s)
@@ -122,6 +131,18 @@ func watch_flight(flight: Flight, tick: int) -> void:
 	flight.swum_s += TICK_S if depth_m > SWIMS_FROM_M else 0.0
 	flight.last = now
 	flight.seconds = (tick + 1) * TICK_S
+
+
+## A step up or down on real ground, such as the kerb of the pool: as far in plan as he runs in a tick,
+## no higher than she steps, and his feet are on the floor before and after it.
+func is_step(from: Vector3, to: Vector3) -> bool:
+	var way: Vector3 = to - from
+	if Vector2(way.x, way.z).length() > 0.15 or absf(way.y) > BALANCE.step_height_m:
+		return false
+	for feet: Vector3 in [from, to] as Array[Vector3]:
+		if is_free(feet + Vector3.UP * 0.3, feet + Vector3.DOWN * 0.05):
+			return false
+	return true
 
 
 # She is safe from them
@@ -169,17 +190,18 @@ func test_the_way_to_the_hall_is_free_when_she_runs() -> void:
 
 ## She walks, and they come from behind.
 func test_they_pass_her_when_she_walks() -> void:
-	var alone_s: float = await go_to_hall(RETURN_PLACE, {}, WalkStep.Gait.WALK)
-	var seconds: float = await go_to_hall(RETURN_PLACE, {
+	var alone_s: float = await go_to_hall(IN_DOORWAY, {}, WalkStep.Gait.WALK)
+	var seconds: float = await go_to_hall(IN_DOORWAY, {
 		"GuardPassage": Vector3(4.6, PLATFORM_Y, -80.5), "GuardChannel": Vector3(4.1, PLATFORM_Y, -84.0),
 		"GuardPlatform": Vector3(5.0, PLATFORM_Y, -86.0)}, WalkStep.Gait.WALK)
 	assert_lt(seconds, alone_s + 1.0, "they do not hold her up")
 	assert_eq(hits_on_her, 0)
 
 
-## In the doorway to the stairs, and in the middle of the walkway, where she looks at them.
+## In the doorway to the stairs, where a failure leads her back to, and in the middle of the walkway. She
+## looks at them.
 func test_they_get_past_her_when_she_stands_in_their_way() -> void:
-	for place: Vector3 in [RETURN_PLACE, Vector3(4.1, 3.45, -76.1), Vector3(2.7, MIDDLE_TIER_Y, -50.0)] as Array[Vector3]:
+	for place: Vector3 in [IN_DOORWAY, return_place().origin, Vector3(4.1, 3.45, -76.1), Vector3(2.7, MIDDLE_TIER_Y, -50.0)] as Array[Vector3]:
 		await begin_stage_4()
 		var began: Vector3 = Vector3(4.6, PLATFORM_Y, -84.0)
 		for guard: MasonGuard in guards():
@@ -239,13 +261,13 @@ func test_after_a_failure_they_are_back_and_flee_again() -> void:
 	for guard: MasonGuard in guards():
 		beginnings[guard] = guard.global_position
 	# One has been wounded before.
-	var wounded: MasonGuard = find_guard("GuardPlatform")
+	var wounded: MasonGuard = find_guard("GuardChannel")
 	(wounded.get_node("Target") as Target).hit(wounded.global_position)
 	await ticks(roundi(10.0 / TICK_S))
 	beginnings[wounded] = wounded.refuge.global_position
 	assert_almost_eq(wounded.global_position, beginnings[wounded], Vector3.ONE * 0.1)
 	player.place_at(BESIDE_WHEEL)
-	QuestState.set_place(5, Transform3D(Basis.IDENTITY, RETURN_PLACE))
+	QuestState.set_place(5, return_place())
 	QuestState.begin_stage(5)
 	# Once while they are on the way, and once when they are gone.
 	for wait_s: float in [5.0, 30.0]:
@@ -258,10 +280,10 @@ func test_after_a_failure_they_are_back_and_flee_again() -> void:
 	threats.clear()
 	await ticks(20)
 	assert_true(find_guard("GuardPassage").is_gone(), "whom she cannot see is gone at once")
-	var seen: MasonGuard = find_guard("GuardChannel")
+	var seen: MasonGuard = find_guard("GuardPlatform")
 	assert_false(seen.is_gone(), "whom she sees runs")
 	assert_gt(seen.global_position.distance_to(beginnings[seen]), 0.5)
-	check_that_he_got_out(await follow(seen), "GuardChannel after a failure")
+	check_that_he_got_out(await follow(seen), "GuardPlatform after a failure")
 	assert_true(await until(func() -> bool: return wounded.is_gone(), FLIGHT_S), "the wounded one too")
 	assert_eq(threats, PackedStringArray())
 	assert_eq(hits_on_her, 0)
@@ -351,6 +373,11 @@ func load_game(choice: StringName) -> void:
 
 
 # Helpers
+
+
+## The place to which a failure in stage 5 leads back.
+func return_place() -> Transform3D:
+	return (level.get_node("Checkpoints/SluicePlatform/Place") as Marker3D).global_transform
 
 
 ## All three where they begin, the bed dry, and she is out of the way.

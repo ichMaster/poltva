@@ -62,6 +62,11 @@ const CHANGED_IN_COPIES: Dictionary[String, PackedStringArray] = {
 		"shader_parameter/spine", "shader_parameter/whiskers", "shader_parameter/condition",
 		"shader_parameter/motion", "shader_parameter/whiskers_lie_at",
 	],
+	# FeelerSwarm: the lines on which the mass of young animals lies, and the time of each swarm.
+	"res://materials/feeler_swarm.tres": [
+		"shader_parameter/loops", "shader_parameter/turns", "shader_parameter/half", "shader_parameter/heard",
+		"shader_parameter/clock", "shader_parameter/water",
+	],
 	"res://materials/feeler_ring.tres": [
 		"shader_parameter/rings", "shader_parameter/now", "shader_parameter/water_height",
 	],

@@ -52,9 +52,9 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 | Levels | 1 (Dry Ford) |
 | Play time | 25–40 minutes |
 | Zones | 7 |
-| Named characters | 5 |
+| Named characters | 6 |
 | Residents | 30 |
-| Enemies | 11: 8 feelers, 3 Mason guards |
+| Enemies | 14: 11 feelers, 3 Mason guards |
 | Endings | 2 |
 | Platform | macOS on Apple Silicon |
 | Voice-over | Every line, in Ukrainian |

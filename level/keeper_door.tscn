@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/keeper_door.gd" id="door"]
+[ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_frame.glb" id="frame"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_bolt.glb" id="bolt"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_weight.glb" id="weight"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_rope.glb" id="rope"]
+
+[node name="KeeperDoor" type="Node3D"]
+script = ExtResource("door")
+
+[node name="Leaf" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+script = ExtResource("block")
+size = Vector3(0.08, 1.92, 0.98)
+kind = 6
+heard_as = 3
+
+[node name="Look" type="Node3D" parent="Leaf"]
+script = ExtResource("model")
+
+[node name="Model" parent="Leaf/Look" instance=ExtResource("leaf")]
+
+[node name="Bolt" type="Node3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.1, 0.2)
+script = ExtResource("model")
+
+[node name="Model" parent="Leaf/Bolt" instance=ExtResource("bolt")]
+
+[node name="Weight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.4, -0.72)
+script = ExtResource("model")
+
+[node name="Model" parent="Weight" instance=ExtResource("weight")]
+
+[node name="Frame" type="Node3D" parent="."]
+script = ExtResource("model")
+
+[node name="Model" parent="Frame" instance=ExtResource("frame")]
+
+[node name="Pulleys" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, 0)
+
+[node name="RopeOfLeaf" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 2.04, 0, 0, 0, 1, 0, 4.0, 0)
+script = ExtResource("model")
+
+[node name="Model" parent="RopeOfLeaf" instance=ExtResource("rope")]
+
+[node name="RopeOfWeight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.38, 0, 0, 0, 1, 0.3, 4.0, -0.72)
+script = ExtResource("model")
+
+[node name="Model" parent="RopeOfWeight" instance=ExtResource("rope")]
+
+[node name="OpenFromInside" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.0, 0)
+script = ExtResource("interactable")
+size = Vector3(0.1, 1.7, 0.8)
+prompt = "Відсунути засув"
+
+[node name="BoltedInside" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.0, 0)
+script = ExtResource("interactable")
+size = Vector3(0.1, 1.7, 0.8)
+prompt = "Засунуто зсередини"
+only_tells = true
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+unit_size = 3.0
+max_distance = 25.0
+bus = &"World"

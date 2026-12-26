@@ -284,18 +284,18 @@ def _wedge(batch, rng):
     # Round the rim and the bar where the bar passes behind the rim.
     low = min((_bar_at(BAR_LOW + 0.001 * i) for i in range(200)), key=lambda p: abs(math.dist(p[:2], HUB[:2]) - RIM))
     out = norm((low[0] - HUB[0], low[1] - HUB[1], 0.0))
-    windings(wire, rng, (low[0], low[1], HUB[2]), out, Z, [(0.0, 0.0, THICK), (0.0, low[2] - HUB[2], BAR_R)], 13, WIRE, 0.0050, grey)
+    windings(wire, rng, (low[0], low[1], HUB[2]), out, Z, [(0.0, 0.0, THICK), (0.0, low[2] - HUB[2], BAR_R)], 10, WIRE, 0.0050, grey)
     # Round the bar and the column, above the end of the bar.
     y = BAR_LOW + 0.035
     p = _bar_at(y)
-    windings(wire, rng, (0.0, y, 0.0), Z, X, [(0.0, 0.0, _column_radius(y)), (p[2], p[0], BAR_R)], 13, WIRE, 0.0050, grey)
+    windings(wire, rng, (0.0, y, 0.0), Z, X, [(0.0, 0.0, _column_radius(y)), (p[2], p[0], BAR_R)], 10, WIRE, 0.0050, grey)
     # From the rim on both sides to the neck of the column.
     neck_y, neck = 1.138, 0.046
-    windings(wire, rng, (0.0, neck_y, 0.0), Z, X, [(0.0, 0.0, neck)], 8, WIRE, 0.0050, grey)
+    windings(wire, rng, (0.0, neck_y, 0.0), Z, X, [(0.0, 0.0, neck)], 7, WIRE, 0.0050, grey)
     for turn in (math.radians(151), math.radians(22)):
         out = (math.cos(turn), math.sin(turn), 0.0)
         at = add(HUB, mul(out, RIM))
-        windings(wire, rng, at, out, Z, [(0.0, 0.0, THICK)], 9, WIRE, 0.0050, grey)
+        windings(wire, rng, at, out, Z, [(0.0, 0.0, THICK)], 7, WIRE, 0.0050, grey)
         start = add(at, (-0.012 * out[0], -0.012 * out[1], -RIM_Z - 0.001))
         end = (math.copysign(neck * 0.92, out[0]), neck_y, neck * 0.4)
         _twisted(wire, start, end, WIRE, rng, grey)
@@ -307,7 +307,7 @@ def _twisted(part, start, end, wire, rng, colour):
     long = math.sqrt(sum(c * c for c in way))
     u = norm(cross(way, Y))
     v = norm(cross(way, u))
-    steps = max(8, round(long / 0.012))
+    steps = max(8, round(long / 0.018))
     for phase in (0.0, math.pi):
         points = []
         for i in range(steps + 1):

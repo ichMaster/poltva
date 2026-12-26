@@ -1,14 +1,15 @@
 extends LevelWalkTest
 ## Criterion 2.7 of phase 2, the stoves: there are two, the player gets to each of them and dries
-## the gun with E while it burns. Water puts the fire out, and later it burns again.
+## the gun with E while it burns. Water puts the fire out, and later it burns again. The one of Ostap
+## stands so high that only the flood after the choice reaches it.
 
 const PROMPT: String = "E – Висушити рушницю"
 const PROMPT_WHEN_DRY: String = "Тут можна висушити рушницю"
 const HALL: String = "Stoves/Hall"
 const HIDEOUT: String = "Stoves/Hideout"
-## Beside the hall's stove, between it and the wall, and in front of the one in the hideout.
+## Beside the hall's stove, between it and the wall, and before the one of Ostap, who sits beside it.
 const AT_HALL_STOVE: Vector3 = Vector3(8.2, QUAY_Y, 4.1)
-const AT_HIDEOUT_STOVE: Vector3 = Vector3(-8.2, QUAY_Y, -89.4)
+const AT_HIDEOUT_STOVE: Vector3 = Vector3(-9.0, PLATFORM_Y, -94.4)
 const HEARD_FROM_M: float = 8.0
 const SOUND: StringName = &"stove"
 
@@ -35,9 +36,10 @@ func before_each() -> void:
 	player.used.connect(func(thing: Interactable) -> void: _got.append(thing.gives))
 
 
-## One test lets the water stand still.
+## Some tests let the water stand still, and some choose.
 func after_each() -> void:
 	WaterSystem.set_physics_process(true)
+	QuestState.start_level(Transform3D.IDENTITY)
 	super()
 
 
@@ -108,7 +110,7 @@ func test_only_the_hideout_gets_a_light() -> void:
 		assert_gt(light.light_color.r, 2.0 * light.light_color.b, "it stays warm")
 	assert_gt(colors.size(), 10, "it flickers")
 	assert_eq(energies.size(), 1, "by its colour, so that no lamp loses its place")
-	WaterSystem.set_state_immediately(SURGE)
+	_flood_the_sluice()
 	assert_false(light.is_visible_in_tree())
 
 
@@ -135,13 +137,14 @@ func test_the_player_dries_the_gun_in_the_hall() -> void:
 	assert_false(_weapons().is_damp(), "with the gun put away")
 
 
-## At the working level she swims from the channel to the bank of the keeper.
-func test_the_player_dries_the_gun_in_the_hideout() -> void:
+## She comes in by the door from the porch, with Ostap on his stool. The gun dries in a surge too.
+func test_the_player_dries_the_gun_in_the_hideout(
+	state: WaterSystem.State = use_parameters([DROUGHT, SURGE] as Array[WaterSystem.State])
+) -> void:
 	var stove: Stove = _stove(HIDEOUT)
 	_weapons().set_damp(true)
-	var result: WalkResult = await walk(WORKING, Vector3(0.0, -1.2, -79.0), [
-		WalkStep.climb_up(rungs(Vector3(-3.0, BED_Y, -80.0))), WalkStep.to(Vector3(-5.0, QUAY_Y, -88.0)),
-		WalkStep.to(AT_HIDEOUT_STOVE), WalkStep.use(_thing_of(stove))])
+	var result: WalkResult = await walk(state, Vector3(-11.0, PLATFORM_Y, -94.85), [
+		WalkStep.to(BEFORE_OSTAP), WalkStep.to(AT_HIDEOUT_STOVE), WalkStep.use(_thing_of(stove))])
 	gut.p(result.describe())
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(_got, [&"dry_gun"] as Array[StringName])
@@ -150,51 +153,68 @@ func test_the_player_dries_the_gun_in_the_hideout() -> void:
 
 ## A whole surge and back in simulated time. The player stands in the hall on the quay when it
 ## begins, floats up and comes down again, always with the stove within reach of her look.
-func test_the_water_puts_the_fires_out_and_later_they_burn_again() -> void:
-	var stoves: Array[Stove] = [_stove(HALL), _stove(HIDEOUT)]
+func test_the_water_puts_the_fire_out_and_later_it_burns_again() -> void:
+	var stove: Stove = _stove(HALL)
+	var of_ostap: Stove = _stove(HIDEOUT)
 	var wrong: PackedStringArray = []
 	# On every tick of the water: no fire under it, and a fire until it comes.
 	var watch: Callable = func(height: float) -> void:
-		for stove: Stove in stoves:
-			var is_wet: bool = height >= _fire_y(stove)
-			if is_wet and stove.is_burning():
-				wrong.append("%s burns under water at %.2f" % [stove.name, height])
-			if not is_wet and WaterSystem.get_state() == SURGE and not stove.is_burning():
-				wrong.append("%s is out before the water comes, at %.2f" % [stove.name, height])
+		var is_wet: bool = height >= _fire_y(stove)
+		if is_wet and stove.is_burning():
+			wrong.append("burns under water at %.2f" % height)
+		if not is_wet and WaterSystem.get_state() == SURGE and not stove.is_burning():
+			wrong.append("is out before the water comes, at %.2f" % height)
+		if not of_ostap.is_burning():
+			wrong.append("the one of Ostap is out at %.2f" % height)
 	player.place_at(AT_HALL_STOVE)
 	WaterSystem.water_level_changed.connect(watch)
 	WaterSystem.request_state(SURGE)
 	var result: WalkResult = await walker.walk([WalkStep.wait(BALANCE.water_transition_s + 1.0)])
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(WaterSystem.get_height(), BALANCE.water_level_surge_m)
-	for stove: Stove in stoves:
-		assert_gt(BALANCE.water_level_surge_m, _fire_y(stove) + 0.5)
-		_assert_burns(stove, false, "in the surge")
+	assert_gt(BALANCE.water_level_surge_m, _fire_y(stove) + 0.5)
+	assert_lt(BALANCE.water_level_surge_m, _fire_y(of_ostap) - 0.5)
+	_assert_burns(stove, false, "in the surge")
 	assert_eq(player.get_motion(), Player.Motion.SWIM)
-	assert_lt(player.get_eyes().distance_to(_thing_of(stoves[0]).global_position), BALANCE.reach_m + 0.4)
-	result = await walker.walk([WalkStep.use(_thing_of(stoves[0]))])
+	assert_lt(player.get_eyes().distance_to(_thing_of(stove).global_position), BALANCE.reach_m + 0.4)
+	result = await walker.walk([WalkStep.use(_thing_of(stove))])
 	assert_false(result.is_ok(), "E does nothing at a cold stove")
 	assert_eq(_prompt(), "")
 	assert_eq(_got.size(), 0)
 
 	WaterSystem.request_state(WORKING)
-	var is_dry: Callable = func() -> bool:
-		return stoves.all(func(stove: Stove) -> bool: return WaterSystem.get_height() < _fire_y(stove))
+	var is_dry: Callable = func() -> bool: return WaterSystem.get_height() < _fire_y(stove)
 	result = await walker.walk([WalkStep.wait_until(is_dry)])
 	assert_true(result.is_ok(), result.describe())
-	for stove: Stove in stoves:
-		_assert_burns(stove, false, "when the water has just gone")
-	var burn_again: Callable = func() -> bool: return stoves.all(func(stove: Stove) -> bool: return stove.is_burning())
-	result = await walker.walk([WalkStep.wait_until(burn_again)])
+	_assert_burns(stove, false, "when the water has just gone")
+	result = await walker.walk([WalkStep.wait_until(stove.is_burning)])
 	assert_true(result.is_ok(), result.describe())
 	assert_between(result.seconds, BALANCE.stove_relight_s - 2.0, BALANCE.stove_relight_s + 2.0)
 	WaterSystem.water_level_changed.disconnect(watch)
 	assert_eq(wrong.size(), 0, ", ".join(wrong.slice(0, 5)))
-	for stove: Stove in stoves:
-		_assert_burns(stove, true, "some time later")
-	result = await walker.walk([WalkStep.to(AT_HALL_STOVE), WalkStep.use(_thing_of(stoves[0]))])
+	_assert_burns(stove, true, "some time later")
+	result = await walker.walk([WalkStep.to(AT_HALL_STOVE), WalkStep.use(_thing_of(stove))])
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(_got, [&"dry_gun"] as Array[StringName])
+
+
+## After the choice the water of the sluice hall rises on, and nothing burns there under it.
+func test_the_flood_after_the_choice_puts_out_the_fire_of_ostap() -> void:
+	var stove: Stove = _stove(HIDEOUT)
+	WaterSystem.set_state_immediately(SURGE)
+	_assert_burns(stove, true, "in the surge")
+	_flood_the_sluice()
+	assert_gt(WaterSystem.get_height_at(stove.global_position), _fire_y(stove))
+	_assert_burns(stove, false, "in the flood")
+
+
+func _flood_the_sluice() -> void:
+	WaterSystem.set_physics_process(false)
+	WaterSystem.set_state_immediately(SURGE)
+	QuestState.begin_stage(5)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	for second: int in roundi(BALANCE.sluice_flood_full_s):
+		WaterSystem.advance(1.0)
 
 
 ## The water comes back before the stove is lit again: the wait begins anew.
@@ -225,7 +245,7 @@ func test_the_fires_follow_water_that_is_put_there_at_once() -> void:
 	for path: String in [HALL, HIDEOUT]:
 		var stove: Stove = _stove(path)
 		WaterSystem.set_state_immediately(SURGE)
-		_assert_burns(stove, false, "water put to the surge")
+		_assert_burns(stove, path == HIDEOUT, "water put to the surge")
 		WaterSystem.set_state_immediately(WORKING)
 		_assert_burns(stove, true, "water put back")
 		WaterSystem.set_state_immediately(DROUGHT)

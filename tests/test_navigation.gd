@@ -51,9 +51,24 @@ const SLUICE_END_Z: float = -101.5
 const SLUICE_HALF_WIDTH: float = 10.0
 ## The wall between the far bank and the water behind the gates.
 const BEHIND_GATES_X: float = -3.4
-## In plan: each of the pools of a drought, and the dry way beside it.
-const POOLS: Array[Vector3] = [Vector3(-0.45, 0.0, -39.5), Vector3(0.45, 0.0, -59.5), Vector3(0.45, 0.0, -84.8)]
-const LEDGES: Array[Vector3] = [Vector3(1.05, 0.0, -39.5), Vector3(-1.05, 0.0, -59.5), Vector3(-2.55, 0.0, -84.8)]
+## The wall across the hall, in plan where it stands over the channel, and its underside.
+const CROSS_WALL: Rect2 = Rect2(-3.0, -89.5, 6.0, 0.6)
+const CROSS_WALL_CEILING: float = 1.9
+## The settling chamber behind the tunnels, in plan. No water that a feeler fits through leads there.
+const SETTLING: Rect2 = Rect2(-26.4, -101.0, 5.0, 23.4)
+## The tunnels that only a surge floods: the service tunnel, the machine chamber, the way from there into
+## the store, and the store. They belong to the water of the hall.
+const TUNNELS: Array[Rect2] = [Rect2(-14.6, -78.5, 4.6, 1.2), Rect2(-19.6, -83.6, 5.0, 6.6),
+	Rect2(-16.2, -84.2, 1.1, 0.6), Rect2(-19.6, -88.6, 5.0, 4.4)]
+## In plan: each of the pools of a drought, and the dry way or the island beside it.
+const POOLS: Array[Vector3] = [Vector3(-0.45, 0.0, -39.5), Vector3(0.45, 0.0, -59.5), Vector3(0.45, 0.0, -84.8),
+	Vector3(-22.4, 0.0, -90.0)]
+const LEDGES: Array[Vector3] = [Vector3(1.05, 0.0, -39.5), Vector3(-1.05, 0.0, -59.5), Vector3(-2.55, 0.0, -84.8),
+	Vector3(-25.6, 0.0, -89.4)]
+## At the far end of the settling chamber, in the machine chamber and in the store.
+const SETTLING_END: Vector3 = Vector3(-24.0, 0.0, -100.0)
+const MACHINE: Vector3 = Vector3(-15.4, 0.0, -80.0)
+const STORE: Vector3 = Vector3(-17.0, 0.0, -86.5)
 const FORD: Vector3 = Vector3(0.8, 0.0, -49.5)
 const ISLAND_IN_FORD: Vector3 = Vector3(-1.05, 0.0, -49.5)
 const HALL_END: Vector3 = Vector3(0.0, 0.0, -28.0)
@@ -71,6 +86,9 @@ const WAY_OUT: Vector3 = Vector3(-3.0, 3.1, -28.0)
 ## How dense the points are that are looked at, and how far from a wall a body of a feeler may
 ## end, whose radius is 0.3 m: the engine straightens the edges by up to one cell.
 const GRID_M: float = 0.25
+## So far beside a ceiling that lies in the water the mesh is lower than the surface: it rises by half a
+## metre in one, and the engine lets the slope run out in long triangles.
+const BESIDE_CEILING_M: float = 2.7
 const FEELER_BODY_M: float = 0.24
 
 var _scratch_file: String = ScratchFiles.path_of("navigation.res")
@@ -403,7 +421,7 @@ func test_nothing_happens_while_nothing_changes() -> void:
 func test_it_leaves_nothing_behind() -> void:
 	var map: RID = _navigation.get_world_3d().navigation_map
 	await wait_physics_frames(2)
-	assert_eq(NavigationServer3D.map_get_regions(map).size(), 2, "only the active state")
+	assert_eq(NavigationServer3D.map_get_regions(map).size(), 3, "only the active state: dry floors, wet floors, water")
 	_level.remove_child(_navigation)
 	await wait_physics_frames(2)
 	assert_eq(NavigationServer3D.map_get_regions(map).size(), 0)
@@ -502,12 +520,15 @@ func test_feelers_have_room_and_deep_water_everywhere() -> void:
 			# Behind the gates it never goes, see Bounds/BehindGates in actors/enemies.tscn.
 			if place.z > GATES_Z and not _has_room(place, FEELER_BODY_M):
 				wrong.append("no room at %s" % place)
-			var ceiling_y: float = PASSAGE_CEILING if place.z > PASSAGE_END_Z else INF
-			if place.y > minf(water_y, ceiling_y) + 0.001:
+			if place.y > minf(water_y, _ceiling_over(place)) + 0.001:
 				wrong.append("above the water or in the ceiling at %s" % place)
-			# From one body before the end of the passage the mesh rises to the surface.
-			var is_near_ceiling: bool = water_y > PASSAGE_CEILING and place.z > PASSAGE_END_Z - 3.0
-			if not is_near_ceiling and not is_equal_approx(place.y, water_y):
+			# From one body before the end of the passage the mesh rises to the surface, and on both sides
+			# of the wall over the channel, under which it lies as high as that lets it.
+			var is_near_passage: bool = water_y > PASSAGE_CEILING and place.z > PASSAGE_END_Z - 3.0 and place.x > -4.5
+			var is_near_wall: bool = water_y > CROSS_WALL_CEILING \
+					and CROSS_WALL.grow(BESIDE_CEILING_M).has_point(Vector2(place.x, place.z)) \
+					and place.y > CROSS_WALL_CEILING - 0.25
+			if not is_near_passage and not is_near_wall and not is_equal_approx(place.y, water_y):
 				wrong.append("not on the surface at %s" % place)
 		assert_eq(wrong.size(), 0, "state %d: %s" % [state, ", ".join(wrong.slice(0, 5))])
 
@@ -522,13 +543,12 @@ func test_feelers_get_everywhere_where_the_water_is_deep() -> void:
 			on_mesh[_grid_cell(place)] = true
 		var missing: PackedStringArray = []
 		var expected: int = 0
-		for column: int in range(floori(-SLUICE_HALF_WIDTH / GRID_M), ceili(SLUICE_HALF_WIDTH / GRID_M)):
+		for column: int in range(floori(SETTLING.position.x / GRID_M), ceili(SLUICE_HALF_WIDTH / GRID_M)):
 			for row: int in range(floori(SLUICE_END_Z / GRID_M), ceili(BRICKWORK_Z / GRID_M)):
 				var place: Vector3 = Vector3(column * GRID_M, water_y, row * GRID_M)
 				if not _is_in_feeler_zones(place):
 					continue
-				if place.z > PASSAGE_END_Z:
-					place.y = minf(water_y, PASSAGE_CEILING - 0.05)
+				place.y = minf(water_y, _ceiling_over(place) - 0.05)
 				# A little more than the feeler needs, so that nothing depends on rounding.
 				if (
 					_real_floor_below(place) == -INF
@@ -543,36 +563,42 @@ func test_feelers_get_everywhere_where_the_water_is_deep() -> void:
 		assert_eq(missing.size(), 0, "state %d: %s" % [state, ", ".join(missing.slice(0, 5))])
 
 
-## The pools of the passage are joined by the ford between them. No way leads to the sluice hall.
-func test_a_drought_leaves_feelers_the_water_of_the_passage_and_the_pool_of_the_sluice_hall() -> void:
+## The pools of the passage are joined by the ford between them. No way leads to the sluice hall, and none
+## from there into the settling chamber.
+func test_a_drought_leaves_feelers_the_water_of_the_passage_and_the_pools_of_the_sluice_hall() -> void:
 	await _open_real_level(DROUGHT)
-	assert_eq(_count_pieces(_real_navigation.data[DROUGHT].deep), 2)
+	assert_eq(_count_pieces(_real_navigation.data[DROUGHT].deep), 3)
+	assert_true(_can_feeler_reach(POOLS[3], SETTLING_END), "round both islands")
 	for from: Vector3 in POOLS + [FORD]:
 		for to: Vector3 in POOLS + [FORD]:
-			var is_joined: bool = (from.z > PASSAGE_END_Z) == (to.z > PASSAGE_END_Z)
+			var is_joined: bool = _water_of(from) == _water_of(to)
 			assert_eq(_can_feeler_reach(from, to), is_joined, "from %s to %s" % [from, to])
 	for place: Vector3 in LEDGES + [HALL_END, ISLAND_IN_FORD, Vector3(0.0, 0.0, -78.0), BEFORE_GATES]:
 		assert_gt(_real_floor_below(_on_water(place) + Vector3.UP), WaterSystem.get_height(), "floor at %s" % place)
 		assert_false(_can_feeler_reach(place, place), "dry at %s" % place)
 
 
+## The settling chamber stays a water of its own: its drain is dry at the working level, and too low and
+## too narrow for a feeler in a surge.
 func test_feelers_swim_through_both_zones_when_the_water_is_higher() -> void:
 	for state: WaterSystem.State in [WORKING, SURGE]:
 		await _open_real_level(state)
 		# In a surge the platform is so near above the water behind the gates that a way leads in.
-		assert_eq(_count_pieces(_real_navigation.data[state].deep), 2 if state == SURGE else 1, "state %d" % state)
-		var places: Array[Vector3] = [HALL_END, BEFORE_GATES]
+		assert_eq(_count_pieces(_real_navigation.data[state].deep), 3 if state == SURGE else 2, "state %d" % state)
+		var places: Array[Vector3] = [HALL_END, BEFORE_GATES, SETTLING_END]
 		places.append_array(POOLS)
 		if state == SURGE:
-			places.append(FAR_BANK)
+			places.append_array([FAR_BANK, MACHINE, STORE])
 		for from: Vector3 in places:
 			for to: Vector3 in places:
-				assert_true(_can_feeler_reach(from, to), "state %d, from %s to %s" % [state, from, to])
+				var is_joined: bool = SETTLING.has_point(Vector2(from.x, from.z)) == SETTLING.has_point(Vector2(to.x, to.z))
+				assert_eq(_can_feeler_reach(from, to), is_joined, "state %d, from %s to %s" % [state, from, to])
 		for place: Vector3 in [HALL, BEHIND_GATES, WAY_OUT]:
 			assert_false(_can_feeler_reach(HALL_END, place), "state %d, to %s" % [state, place])
 			assert_false(_can_feeler_reach(place, HALL_END), "state %d, from %s" % [state, place])
 	await _open_real_level(WORKING)
-	assert_false(_can_feeler_reach(FAR_BANK, FAR_BANK), "the far bank is dry")
+	for place: Vector3 in [FAR_BANK, MACHINE, STORE]:
+		assert_false(_can_feeler_reach(place, place), "dry at %s" % place)
 
 
 ## In a surge one could get into the water behind the gates, so the baked rungs there lead out of
@@ -598,7 +624,8 @@ func test_enemies_do_not_walk_over_the_gangway() -> void:
 ## At the end of the passage the way comes up from below the ceiling to the surface.
 func test_a_feeler_fits_along_its_whole_way_in_a_surge() -> void:
 	await _open_real_level(SURGE)
-	for ways: Array in [[HALL_END, FAR_BANK], [FAR_BANK, HALL_END], [HALL_END, BEFORE_GATES]]:
+	for ways: Array in [[HALL_END, FAR_BANK], [FAR_BANK, HALL_END], [HALL_END, BEFORE_GATES], [BEFORE_GATES, POOLS[2]],
+			[BEFORE_GATES, STORE], [STORE, HALL_END], [POOLS[3], SETTLING_END]]:
 		var path: PackedVector3Array = _real_navigation.find_path(_at_feeler_height(ways[0]), _at_feeler_height(ways[1]), DEEP)
 		assert_gt(path.size(), 1)
 		var steepest: float = 0.0
@@ -615,7 +642,8 @@ func test_a_feeler_fits_along_its_whole_way_in_a_surge() -> void:
 
 
 ## Asks as an enemy does. A noise is heard on dry ground too, and the feeler comes as near as its
-## water lets it: that of the passage with the ford between the pools, or the pool of the sluice hall.
+## water lets it: that of the passage with the ford between the pools, or one of the pools of the sluice
+## hall and of the settling chamber.
 func test_a_way_toward_a_noise_ends_at_the_nearest_place_in_its_water() -> void:
 	await _open_real_level(DROUGHT)
 	var map: RID = _real_navigation.get_world_3d().navigation_map
@@ -623,7 +651,7 @@ func test_a_way_toward_a_noise_ends_at_the_nearest_place_in_its_water() -> void:
 		var pool: PackedVector3Array = _water_joined_to(POOLS[index])
 		var noises: PackedVector3Array = [
 			LEDGES[index], LEDGES[index] + Vector3(0.0, 0.0, 1.5), POOLS[index] + Vector3(0.3, 0.0, 6.0),
-			POOLS[index] + Vector3(-0.3, 0.0, -6.0), POOLS[(index + 1) % 3], POOLS[(index + 2) % 3],
+			POOLS[index] + Vector3(-0.3, 0.0, -6.0), POOLS[(index + 1) % 4], POOLS[(index + 2) % 4], POOLS[(index + 3) % 4],
 		]
 		for noise: Vector3 in noises:
 			noise.y = -1.45
@@ -653,7 +681,7 @@ func test_the_water_of_feelers_is_joined_to_nothing() -> void:
 			assert_eq(link & DEEP, 0)
 	await _open_real_level(WORKING)
 	assert_true(_real_navigation.can_reach(_on_water(POOLS[0]), _on_water(POOLS[1])), "a swimmer goes on the surface")
-	assert_eq(NavigationServer3D.map_get_regions(_real_navigation.get_world_3d().navigation_map).size(), 3)
+	assert_eq(NavigationServer3D.map_get_regions(_real_navigation.get_world_3d().navigation_map).size(), 4)
 
 
 func test_the_water_of_feelers_changes_with_the_other_meshes() -> void:
@@ -736,9 +764,15 @@ func _open_real_level(state: WaterSystem.State) -> void:
 	await wait_physics_frames(NavigationBaker.SETTLE_FRAMES)
 
 
-## The passage behind the brickwork, and the sluice hall. The water behind its gates belongs to
-## them only in a surge, and no feeler gets there: it is a piece of its own.
+## The passage behind the brickwork, the sluice hall with the tunnels that a surge floods, and the settling
+## chamber. The water behind its gates belongs to them only in a surge, and no feeler gets there: it is a
+## piece of its own.
 func _is_in_feeler_zones(place: Vector3) -> bool:
+	var plan: Vector2 = Vector2(place.x, place.z)
+	if SETTLING.has_point(plan):
+		return true
+	if WaterSystem.get_state() == SURGE and TUNNELS.any(func(tunnel: Rect2) -> bool: return tunnel.has_point(plan)):
+		return true
 	if place.z > PASSAGE_END_Z:
 		return place.z < BRICKWORK_Z and absf(place.x) < PASSAGE_HALF_WIDTH
 	if place.z < SLUICE_END_Z or absf(place.x) > SLUICE_HALF_WIDTH:
@@ -752,8 +786,23 @@ func _at_height(place: Vector3, y: float) -> Vector3:
 
 ## The place on the mesh for feelers: on the surface, or below the ceiling of the passage.
 func _at_feeler_height(place: Vector3) -> Vector3:
-	var y: float = WaterSystem.get_height()
-	return _at_height(place, minf(y, PASSAGE_CEILING - 0.1) if place.z > PASSAGE_END_Z else y)
+	return _at_height(place, minf(WaterSystem.get_height(), _ceiling_over(place) - 0.1))
+
+
+## The ceilings that a surge reaches over the water of the feelers: that of the passage, and the wall across
+## the hall over the channel.
+func _ceiling_over(place: Vector3) -> float:
+	if place.z > PASSAGE_END_Z:
+		return PASSAGE_CEILING
+	return CROSS_WALL_CEILING if CROSS_WALL.has_point(Vector2(place.x, place.z)) else INF
+
+
+## Which water of a drought a place belongs to: that of the passage, the pool of the hall, or that of the
+## settling chamber.
+func _water_of(place: Vector3) -> int:
+	if place.z > PASSAGE_END_Z:
+		return 0
+	return 2 if SETTLING.has_point(Vector2(place.x, place.z)) else 1
 
 
 func _can_feeler_reach(from: Vector3, to: Vector3) -> bool:
@@ -780,7 +829,7 @@ func _water_joined_to(place: Vector3) -> PackedVector3Array:
 				))
 	var pool: PackedVector3Array = []
 	for point: Vector3 in points:
-		if (point.z > PASSAGE_END_Z) == (place.z > PASSAGE_END_Z):
+		if _water_of(point) == _water_of(place):
 			pool.append(point)
 	return pool
 

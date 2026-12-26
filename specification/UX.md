@@ -22,7 +22,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 1. Entrance | 3 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
 | 2. Station | 8 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
 | 3. Drought | 4 | Tension | The hall falls silent and whispers, station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
-| 4. Sluice | 12 | Discovery | Ostap's hideout and the truth about the dam |
+| 4. Sluice | 12 | Discovery | The search through dark rooms, Ostap's closet and the truth about the dam |
 | 5. Great surge | 4 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the old rusty wheel |
 
 ## Arrival as the tutorial

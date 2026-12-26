@@ -12,8 +12,7 @@ const OPEN: String = "E – " + OldSluice.OPEN_TEXT
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
 const GANGWAY_Z: float = -94.85
 const AT_GANGWAY: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
-const ON_LOFT: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
-const LOFT_RUNGS: Vector3 = Vector3(-7.3, QUAY_Y, -93.7)
+const IN_HIS_ROOM: Vector3 = Vector3(-8.7, PLATFORM_Y, -94.85)
 ## The bed behind the gates.
 const DEEP_BED_Y: float = -2.6
 ## The gangway is gone so long after the hole in the dam has begun to tear further open: its middle
@@ -238,6 +237,7 @@ func test_the_time_waits_while_she_turns_the_old_wheel() -> void:
 
 
 func test_the_gangway_can_be_walked_in_every_state() -> void:
+	QuestState.learn(KeeperDoor.TOLD)
 	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
 		var result: WalkResult = await walk(state, AT_GANGWAY, _over_gangway(true))
 		assert_true(result.is_ok(), result.describe())
@@ -247,18 +247,15 @@ func test_the_gangway_can_be_walked_in_every_state() -> void:
 		assert_almost_eq(result.lowest.y, PLATFORM_Y, 0.05)
 
 
-## From the hideout to the platform within seconds, the way that Ostap takes as well.
-func test_the_loft_and_the_gangway_lead_from_the_hideout_to_the_platform() -> void:
-	var route: Array[WalkStep] = [WalkStep.climb_up(rungs(LOFT_RUNGS)), WalkStep.to(ON_LOFT)]
-	route.append_array(_over_gangway(false))
-	var result: WalkResult = await walk(DROUGHT, Vector3(-6.0, QUAY_Y, -91.8), route)
+## From his room to the platform within seconds, the way that Ostap takes as well.
+func test_the_gangway_leads_from_the_room_of_the_keeper_to_the_platform() -> void:
+	QuestState.learn(KeeperDoor.TOLD)
+	var door: KeeperDoor = level.find_child("KeeperDoor", true, false) as KeeperDoor
+	var result: WalkResult = await walk(DROUGHT, IN_HIS_ROOM, [WalkStep.wait_until(door.is_open, 5.0)] as Array[WalkStep])
 	assert_true(result.is_ok(), result.describe())
-	assert_lt(result.seconds, 15.0)
-	route = _over_gangway(true)
-	route.append(WalkStep.climb_down(rungs(LOFT_RUNGS)))
-	result = await walker.walk(route)
+	result = await walker.walk(_over_gangway(false))
 	assert_true(result.is_ok(), result.describe())
-	assert_almost_eq(result.position.y, QUAY_Y, 0.05)
+	assert_lt(result.seconds, 8.0)
 
 
 ## He crosses it before the hole tears further open.
@@ -402,11 +399,11 @@ func _out_from_behind_the_gates() -> Array[WalkStep]:
 	return [WalkStep.climb_up(rungs(Vector3(3.0, DEEP_BED_Y, GANGWAY_Z))), WalkStep.to(AT_GANGWAY)]
 
 
-func _over_gangway(to_loft: bool) -> Array[WalkStep]:
+func _over_gangway(to_his_room: bool) -> Array[WalkStep]:
 	var route: Array[WalkStep] = [
 		WalkStep.to(Vector3(3.6, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(Vector3(-6.8, PLATFORM_Y, GANGWAY_Z)),
-		WalkStep.to(ON_LOFT)]
-	if not to_loft:
+		WalkStep.to(IN_HIS_ROOM)]
+	if not to_his_room:
 		route = [route[1], route[0], WalkStep.to(AT_GANGWAY)]
 	return route
 

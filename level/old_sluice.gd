@@ -77,6 +77,7 @@ var _runs_s: float = 0.0
 @onready var _wheel_sound: AudioStreamPlayer3D = $Wheel/Sound
 @onready var _rattle_sound: AudioStreamPlayer3D = $Wheel/RattleSound
 @onready var _leaf_sound: AudioStreamPlayer3D = $LeafSound
+@onready var _trickle: AudioStreamPlayer3D = $Trickle
 @onready var _water: Overflow = $Water
 @onready var _rust: MultiMeshInstance3D = $Rust
 @onready var _drops: MultiMeshInstance3D = $Drops
@@ -94,6 +95,8 @@ func _ready() -> void:
 	QuestState.choice_missed.connect(_show_offer)
 	QuestState.checkpoint_restored.connect(func(_stage: int, _place: Transform3D) -> void: _settle())
 	WaterSystem.sluice_level_changed.connect(func(_height: float) -> void: _follow_water())
+	QuestState.level_ended.connect(func(_choice: StringName) -> void: _trickle.stop())
+	_trickle.finished.connect(_trickle.play)
 	_settle()
 
 
@@ -215,6 +218,7 @@ static func lift_after(turned: float) -> float:
 func _put_leaf() -> void:
 	_lift = lift_after(_turned)
 	_leaf.position.y = _leaf_down_y + leaf_lift_m * _lift
+	_let_trickle(_trickle.playing and _lift <= 0.0)
 	_pinions.rotation.z = -leaf_lift_m * _lift / pinion_radius_m
 	_shaft.rotation.x = TAU * shaft_turns * _lift
 	_water.set_opening(lerpf(leaks, 1.0, _lift))
@@ -298,6 +302,16 @@ func _follow_water() -> void:
 	_rust_material.set_shader_parameter(&"ends_y", global_position.y + maxf(above_m, 0.0))
 	if _drops.visible:
 		set_process(true)
+	_let_trickle(above_m <= 0.0 and _turned <= 0.0 and not QuestState.is_ended())
+
+
+## A little water always comes through the joints. It is heard in the dark before one sees the sluice. Once
+## water stands before the leaf or runs below it, Overflow is heard instead.
+func _let_trickle(is_heard: bool) -> void:
+	if is_heard and not _trickle.playing:
+		_trickle.play()
+	elif not is_heard:
+		_trickle.stop()
 
 
 func _scatter() -> void:

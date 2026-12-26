@@ -6,6 +6,8 @@ extends LevelWalkTest
 const TICK_S: float = WalkClock.STEP_S
 const ZONES: Array[int] = [5, 6, 7]
 const MIDDLE: String = "WalledUpPassage/Lights/Middle"
+## The lamp above the leaf of the old sluice.
+const LEAF: String = "SluiceHall/Lights/LampLeaf"
 
 var _clock: WalkClock = WalkClock.new()
 var _file: String = ScratchFiles.path_of("lamps_shot_out.json")
@@ -140,7 +142,7 @@ func test_it_stays_dark_in_every_state_of_the_water() -> void:
 		for look: int in 20:
 			await _ticks(30)
 			assert_false(lamp.visible, "state %d" % state)
-	assert_true(_lamp("SluiceHall/Lights/LampChannel").visible, "the others burn")
+	assert_true(_lamp(LEAF).visible, "the others burn")
 
 
 # The darkness
@@ -200,7 +202,7 @@ func test_a_guard_does_not_find_her_under_a_broken_lamp() -> void:
 
 func test_a_failure_brings_back_what_was_broken_after_the_checkpoint() -> void:
 	var before: ZoneLamp = _lamp(MIDDLE)
-	var after: ZoneLamp = _lamp("SluiceHall/Lights/LampChannel")
+	var after: ZoneLamp = _lamp(LEAF)
 	_strike(before)
 	QuestState.checkpoint_reached.emit(3)
 	_strike(after)
@@ -222,7 +224,7 @@ func test_a_loaded_game_finds_the_broken_ones_dark() -> void:
 	QuestState.save_file = _file
 	_strike(_lamp(MIDDLE))
 	QuestState.begin_stage(3)
-	_strike(_lamp("SluiceHall/Lights/LampChannel"))
+	_strike(_lamp(LEAF))
 	assert_eq(SaveGame.read_from(_file).things_taken, [StringName(MIDDLE)] as Array[StringName])
 	walker.free()
 	player.free()
@@ -234,8 +236,8 @@ func test_a_loaded_game_finds_the_broken_ones_dark() -> void:
 	await _ticks(30)
 	assert_true(_lamp(MIDDLE).is_broken())
 	assert_false(_lamp(MIDDLE).visible)
-	assert_false(_lamp("SluiceHall/Lights/LampChannel").is_broken())
-	assert_true(_lamp("SluiceHall/Lights/LampChannel").visible)
+	assert_false(_lamp(LEAF).is_broken())
+	assert_true(_lamp(LEAF).visible)
 	assert_false((level.get_node("LightGrid/Break/Sound") as AudioStreamPlayer3D).playing, "nothing breaks again")
 	QuestState.save_game()
 	assert_eq(SaveGame.read_from(_file).things_taken, [StringName(MIDDLE)] as Array[StringName])

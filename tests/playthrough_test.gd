@@ -15,12 +15,8 @@ const WATERS: Dictionary[int, WaterSystem.State] = {1: WORKING, 2: WORKING, 3: D
 const RIGHT_ANSWER: String = "Помаранчева"
 const BEFORE_GUARD: Vector3 = Vector3(0.0, QUAY_Y, 31.8)
 const AT_MARKS: Vector3 = Vector3(1.0, 0.4, 39.0)
-## In the sluice hall: before the handle, and the way from the hideout over the gangway.
+## In the sluice hall, before the handle.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
-const LOFT_RUNGS: Vector3 = Vector3(-7.3, QUAY_Y, -93.7)
-const ON_LOFT: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
-const GANGWAY_Z: float = -94.85
-const AT_GANGWAY: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
 const TALK_LIMIT_S: float = 150.0
 
 var game: Node
@@ -59,6 +55,11 @@ class PlayLog:
 	var ended_with: Array[StringName] = []
 	var ended_at_s: float = 0.0
 	var held_a_weapon: bool = false
+	## When she came into the sluice hall, and when Ostap talked to her for the first time. INF: not yet.
+	var in_sluice_at_s: float = INF
+	var met_ostap_at_s: float = INF
+	## How many of the lines had begun before she came into the sluice hall.
+	var lines_before_sluice: int = 0
 
 	var _ostap: Character
 
@@ -92,6 +93,11 @@ class PlayLog:
 		if not ended_with.is_empty() or not is_instance_valid(player):
 			return
 		held_a_weapon = held_a_weapon or player.get_target_body().holds_weapon
+		if in_sluice_at_s == INF and Zone.number_at(get_tree(), player.global_position) == 6:
+			in_sluice_at_s = QuestState.get_played_s()
+			lines_before_sluice = lines.size()
+		if met_ostap_at_s == INF and _ostap.is_talking():
+			met_ostap_at_s = QuestState.get_played_s()
 		var stage: int = QuestState.get_stage()
 		if stages.is_empty() or stages[-1] != stage:
 			stages.append(stage)
@@ -121,7 +127,12 @@ class PlayLog:
 			text += "%5d %8.1f %7.1f %7.1f %7.1f %8.1f  %s\n" % [
 				stage, began_at_s[stage], get_length_s(stage), way_s[stage], talk_s[stage], wait_s[stage],
 				waters[stage].map(func(state: WaterSystem.State) -> StringName: return Lines.name_of(state))]
+		text += "from the entrance of the sluice hall to the first word of Ostap: %.1f s\n" % get_search_s()
 		return text
+
+	## How long she has looked for Ostap in the sluice hall.
+	func get_search_s() -> float:
+		return met_ostap_at_s - in_sluice_at_s
 
 
 func before_each() -> void:
@@ -220,11 +231,15 @@ func go_to_the_brickwork() -> void:
 func go_through_the_passage_to_ostap() -> void:
 	var route: Array[WalkStep] = through_the_gap()
 	route.append_array(passage_to_sluice(-27.6).slice(0, -1))
-	route.append_array([
-		WalkStep.to(Vector3(-1.5, BED_Y, -79.5)), WalkStep.climb_up(rungs(FAR_BANK_RUNGS)),
-		WalkStep.to(Vector3(-5.4, QUAY_Y, -88.0)), WalkStep.to(Vector3(-8.2, QUAY_Y, -89.5))])
 	await go(route)
+	await search_for_ostap()
 	assert_eq(QuestState.get_stage(), 4)
+
+
+## From the end of the passage by the shortest way through the tunnels, the settling chamber and the
+## rooms behind it.
+func search_for_ostap() -> void:
+	await go(sluice_to_settling() + through_settling() + settling_to_ostap())
 
 
 ## Everything from the first second to the crack of the dam, by the shortest way that sees it all.
@@ -245,12 +260,20 @@ func hear_everything_from_ostap() -> void:
 		stage_begins(5, 20.0)])
 
 
-## Up to the loft and over the gangway.
-func run_to_the_platform() -> void:
+## The same at a walk. The feelers in the pool hear steps on the gangway only when she runs.
+func walk_to_the_handle_and_ring() -> void:
+	assert_true(keeper_door().is_open(), "Ostap has opened his door")
 	await go([
-		WalkStep.run_to(Vector3(-5.4, QUAY_Y, -90.2)), WalkStep.run_to(Vector3(-5.6, QUAY_Y, -92.6)),
-		WalkStep.climb_up(rungs(LOFT_RUNGS)), WalkStep.to(ON_LOFT),
-		WalkStep.to(Vector3(-6.8, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(AT_GANGWAY)])
+		WalkStep.to(Vector3(-8.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(GANGWAY_END),
+		WalkStep.to(BEFORE_GATES), WalkStep.to(AT_HANDLE), WalkStep.use(handle())])
+
+
+## Through the door that Ostap has opened meanwhile, and over the gangway.
+func run_to_the_platform() -> void:
+	assert_true(keeper_door().is_open(), "Ostap has opened his door")
+	await go([
+		WalkStep.to(Vector3(-8.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(GANGWAY_END),
+		WalkStep.run_to(BEFORE_GATES)])
 
 
 func ring_the_bell() -> void:
@@ -319,8 +342,17 @@ func assert_whole_story(choice: StringName) -> void:
 	assert_eq(play_log.choices, [choice] as Array[StringName])
 	assert_eq(play_log.ended_with, [choice] as Array[StringName])
 	assert_eq(play_log.rings_beside_ostap, 0)
+	assert_nobody_has_told_of_the_sluice()
 	assert_eq(credits, 1, "the credits follow")
 	assert_false(QuestState.has_save(), "a game that is over cannot be gone on with")
+
+
+## The owner's wish of Dec 26, 2026: nobody says that there is a sluice hall before she has found it
+## herself.
+func assert_nobody_has_told_of_the_sluice() -> void:
+	assert_gt(play_log.lines_before_sluice, 0, "she has heard people talk before")
+	for id: StringName in play_log.lines.slice(0, play_log.lines_before_sluice):
+		assert_false(Lines.find(id).text.to_lower().contains("шлюз"), "%s names the sluice" % id)
 
 
 # The parts of the ways
@@ -394,6 +426,11 @@ func old_wheel() -> Interactable:
 func before(wheel: Interactable) -> Vector3:
 	var stand: Node3D = wheel.get_parent()
 	return stand.global_position + stand.global_basis.z
+
+
+## The door of the room of Ostap.
+func keeper_door() -> KeeperDoor:
+	return level.find_child("KeeperDoor", true, false) as KeeperDoor
 
 
 func door() -> OneWayDoor:

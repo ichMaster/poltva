@@ -268,12 +268,22 @@ func _find_nearest_zone_lamps(place: Vector3) -> void:
 				func(lamp: OmniLight3D) -> bool: return not lamp.is_in_group(LAMP_GROUP)
 			))
 	_nearest_zone_lamps = _all_zone_lamps.filter(
-		func(lamp: OmniLight3D) -> bool: return lamp.is_visible_in_tree()
+		func(lamp: OmniLight3D) -> bool: return lamp.is_visible_in_tree() and _is_on_her_side(lamp, place)
 	)
 	_nearest_zone_lamps.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
 		return a.global_position.distance_squared_to(place) < b.global_position.distance_squared_to(place)
 	)
 	_nearest_zone_lamps.resize(mini(_nearest_zone_lamps.size(), MAX_ZONE_LAMPS))
+
+
+## The shader does not see walls. The one between the rooms beside the sluice hall and the hall has only narrow
+## openings, so no lamp of the one side shows in the water of the other.
+func _is_on_her_side(lamp: OmniLight3D, place: Vector3) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(SideWater.GROUP):
+		var rooms: AABB = (node as SideWater).rooms
+		if rooms.has_point(place) != rooms.has_point(lamp.global_position):
+			return false
+	return true
 
 
 ## The shader does without the spot light while none is lit.

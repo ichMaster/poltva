@@ -9,10 +9,10 @@
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.15, 0.3, 4.1)
 
 [node name="Hideout" parent="." instance=ExtResource("stove")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.45, 0.3, -89.75)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.65, 3.0, -93.45)
 
 [node name="Fire" parent="Hideout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.37)
 
 [node name="Embers" parent="Hideout/Fire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
@@ -34,9 +34,10 @@ omni_range = 4.4
 
 [node name="Interactable" parent="Hideout"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-size = Vector3(0.98, 1.08, 0.98)
+size = Vector3(0.8, 1.08, 0.8)
 
 [node name="Front" type="MeshInstance3D" parent="Hideout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
 cast_shadow = 0
 script = ExtResource("small_thing")
 thing = &"StoveFront"

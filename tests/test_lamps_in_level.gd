@@ -36,6 +36,12 @@ const FROM_THE_STREET: Dictionary[String, String] = {
 }
 const OF_OIL: Dictionary[String, String] = {
 	"GuardFootbridge/Lights/Lantern": "the oil lantern of the guard at the footbridge, always the same (Design.md, Light)",
+	"SluiceHall/Lights/LampOldWheel": "the lantern on the column of the old wheel: one finds the wheel in every water",
+	"SluiceHall/Lights/LampBellPull": "the lantern beside the handle of the bell, for the same reason",
+	"SluiceHall/Lights/LampStairs": "the lantern beside the first step of the stairs, for the same reason",
+	"SluiceHall/Lights/LampBack": "the lantern of the guards in the back passage of the platform",
+	"SluiceHall/Lights/LampKeeper": "the lantern of Ostap in his room",
+	"SluiceHall/Lights/LampKeepers": "the lantern that Ostap keeps in the room of the first keepers",
 }
 const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"Stoves/Hideout/Fire/Light": "the fire in the stove of the hideout; it goes out when the water reaches it",
@@ -119,7 +125,7 @@ func test_the_glass_of_a_lamp_that_has_failed_is_dark() -> void:
 
 
 func _assert_follows_the_water(given: Dictionary[Look, Dictionary], what: String) -> void:
-	assert_gt(_lamps.size(), 40)
+	assert_gt(_lamps.size(), 39)
 	var above_the_surge: int = 0
 	for lamp: StationLamp in _lamps:
 		var normal: float = given[Look.WORKING][lamp]

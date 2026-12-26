@@ -8,27 +8,41 @@ extends LevelWalkTest
 const HALL_SIDE: Vector3 = Vector3(0.0, BED_Y, -24.7)
 ## The last dry place before the ford, and on the crates in it.
 const FORD_SHORE: Vector3 = Vector3(1.1, BED_Y, -42.9)
-const FAR_BANK_RUNGS: Vector3 = Vector3(-3.0, BED_Y, -80.0)
-## In the corner beside the mouth of the passage, at the foot of the rungs to the platform. Here
-## and at the rungs of the far bank she keeps close to the wall, so that the guard who comes out
-## of the passage and walks in the middle of the bed passes her at more than guard_sees_still_m.
+## In the corner beside the mouth of the passage, near the foot of the rungs to the platform.
 const CORNER: Vector3 = Vector3(2.6, BED_Y, -76.95)
-## Beside the rungs, not before them: there she would take hold of them.
-const FAR_BANK_FOOT: Vector3 = Vector3(-2.65, BED_Y, -80.9)
+## Beside these rungs, not before them: there she would take hold of them.
+const BESIDE_RUNGS: Vector3 = Vector3(2.6, BED_Y, -79.8)
+const HUGS_WALL_M: float = 0.1
+## Before the low tunnel to the machine chamber. She looks through it to the corner at which the guard
+## of the chamber stops, and he does not see her from there.
+const BEFORE_TUNNEL: Vector3 = Vector3(-9.2, QUAY_Y, -77.9)
+## In the drain behind the dead pump, which leads out of the chamber.
+const BEFORE_DRAIN: Vector3 = Vector3(-19.0, QUAY_Y, -80.4)
+const BEHIND_DRAIN: Vector3 = Vector3(-22.0, QUAY_Y, -80.4)
+## The last dry place before the water of the settling chamber, and the two islands in it.
+const SETTLING_SHORE: Vector3 = Vector3(-24.2, -1.12, -83.5)
+const ON_RIM: Vector3 = Vector3(-25.6, -1.0, -89.4)
+const ON_PUMP: Vector3 = Vector3(-22.2, -1.0, -95.0)
+## The room of the valves above the store. The guard of the machine chamber looks up into it through the
+## opening between the two.
+const VALVE_ROOM: AABB = AABB(Vector3(-19.7, 2.9, -88.7), Vector3(5.2, 2.6, 5.8))
 ## On the platform, where the cable of the bell hangs.
 const BESIDE_CABLE: Vector3 = Vector3(4.5, PLATFORM_Y, -83.5)
-const BESIDE_STOVE: Vector3 = Vector3(-8.2, QUAY_Y, -89.7)
-## From here she sees over the edge of the far bank down to the dry way: out of the open side of
-## the hideout, and from behind its far wall.
-const LOOKOUT: Vector3 = Vector3(-6.0, QUAY_Y, -88.6)
-const FAR_LOOKOUT: Vector3 = Vector3(-6.0, QUAY_Y, -92.2)
-const HUGS_WALL_M: float = 0.1
-## The longest wait for a good moment: three rounds of the slowest guard.
+## The gangway leads from the room of Ostap to the platform.
+const GANGWAY_Z: float = -94.85
+const BEHIND_KEEPER_DOOR: Vector3 = Vector3(-8.3, PLATFORM_Y, GANGWAY_Z)
+const GANGWAY_END: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
+## Between the red wheel and the crates.
+const BEFORE_GATES: Vector3 = Vector3(5.4, PLATFORM_Y, -91.0)
+## The longest wait for a good moment: two rounds of the slowest guard.
 const PATIENCE_S: float = 100.0
-## The guard of the passage turns round about 11 s after he has gone in. She needs 5 s at most.
-const STAYS_IN_S: float = 7.0
-## The guard of the dry way does not look back for 9 s or more once he walks on towards the gates.
+## Whoever has just turned away does not look back for 9 s or more.
 const JUST_NOW_S: float = 1.5
+## So near to a place of his route a guard is at it.
+const AT_PLACE_M: float = 1.0
+## The wall along the platform and the gap in it, through which one sees the guard pass by.
+const PLATFORM_WALL_X: float = 7.1
+const GAP_ENDS_Z: float = -93.4
 
 var sneaker: SneakingWalker
 var passage_guard: MasonGuard
@@ -89,7 +103,7 @@ func shore_to_island() -> Array[WalkStep]:
 
 
 ## The next ring of the bell brings her to the other side. Then she sneaks past the second pool to
-## 2 m beyond its end, where the guard turns round before her.
+## 2 m beyond its end.
 func island_to_second_ledge() -> Array[WalkStep]:
 	return [
 		wait_for("the bell", has_just_rung),
@@ -104,12 +118,9 @@ func has_just_rung() -> bool:
 	return sneaker.bell_rings_for(BALANCE.bell_mask_s - 0.5)
 
 
-## Waits until the guard has turned round near her, and follows him out of the passage. If he is some
-## metres on his way already she waits for the next time, because he comes back from the bed soon.
-func behind_the_guard_to_corner() -> Array[WalkStep]:
+## No guard comes into the passage any more, and nobody hears her when the second pool is behind her.
+func second_ledge_to_corner() -> Array[WalkStep]:
 	return [
-		wait_for("he turns round before me", func() -> bool:
-			return sneaker.sees_him_turned_away(passage_guard) and sneaker.distance_to(passage_guard) < 5.0),
 		sneak_to(Vector3(-0.6, BED_Y, -66.0)),
 		sneak_to(Vector3(-0.1, BED_Y, -72.5)),
 		sneak_to(Vector3(0.7, BED_Y, -76.0)),
@@ -119,13 +130,11 @@ func behind_the_guard_to_corner() -> Array[WalkStep]:
 # Zone 6
 
 
-## She may come to the corner while the guard is in the passage, and he may be on his way back then. So she
-## lets him pass once, if he is not on the bed already.
+## The shortest way out: up the rungs, to the stairs and to the landing.
 func corner_to_zone_7() -> Array[WalkStep]:
 	return [
-		wait_for("he is on the bed", func() -> bool:
-			return sneaker.sees(passage_guard) and passage_guard.global_position.z < -77.0),
-		wait_for("nobody sees the rungs", is_free_to_climb),
+		sneak_to(BESIDE_RUNGS).near(HUGS_WALL_M),
+		wait_for("nobody sees or hears her on the rungs", is_free_to_climb),
 		WalkStep.climb_up(rungs(SLUICE_RUNGS)),
 		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.2)).within(PATIENCE_S),
 		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)),
@@ -133,67 +142,149 @@ func corner_to_zone_7() -> Array[WalkStep]:
 		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -62.0))]
 
 
-## Over the bed and up to the far bank while the guard of the passage is in it.
-func corner_to_far_bank() -> Array[WalkStep]:
+## Over the bed and up the steps to the tunnel. The guard of the dry way is too far away to see
+## her crouched.
+func corner_to_tunnel() -> Array[WalkStep]:
 	return [
-		wait_for("nobody sees the bed", has_gone_in),
-		sneak_to(FAR_BANK_FOOT).near(HUGS_WALL_M),
-		wait_for("nobody sees the rungs", is_free_to_climb),
-		WalkStep.climb_up(rungs(FAR_BANK_RUNGS)),
-		sneak_to(Vector3(-5.2, QUAY_Y, -80.2))]
+		sneak_to(Vector3(-1.5, BED_Y, -78.0)),
+		sneak_to(Vector3(-6.5, QUAY_Y, -77.9)),
+		sneak_to(BEFORE_TUNNEL)]
 
 
-## To the stove, and to the harpoon behind the wall. She passes the open side of the hideout
-## while the guard of the dry way is at the gates or walks there.
-func through_the_hideout() -> Array[WalkStep]:
+## The harpoons in the store behind the machine chamber. The guard looks in through its opening when he
+## stops there. She stays behind his back until he goes on, and takes them while he is at the far end of
+## the chamber.
+func tunnel_to_store() -> Array[WalkStep]:
 	return [
-		wait_for("he walks to the gates", has_walked_on),
-		sneak_to(Vector3(-5.6, QUAY_Y, -84.0)),
-		sneak_to(Vector3(-6.4, QUAY_Y, -87.0)),
-		sneak_to(BESIDE_STOVE),
-		WalkStep.use(level.get_node("Stoves/Hideout/Interactable") as Interactable),
-		sneak_to(LOOKOUT),
-		wait_for("he walks to the gates", has_walked_on),
-		sneak_to(Vector3(-5.6, QUAY_Y, -90.6)),
-		sneak_to(FAR_LOOKOUT),
-		sneak_to(Vector3(-7.0, QUAY_Y, -92.3)),
-		WalkStep.use(level.get_node("Pickups/FarBank/Interactable") as Interactable),
-		sneak_to(FAR_LOOKOUT),
-		wait_for("he walks to the gates", has_walked_on),
-		sneak_to(Vector3(-5.6, QUAY_Y, -90.6)),
-		sneak_to(LOOKOUT),
-		wait_for("he walks to the gates", has_walked_on),
-		sneak_to(Vector3(-5.6, QUAY_Y, -84.0)),
-		sneak_to(Vector3(-6.5, QUAY_Y, -81.0))]
+		wait_for("he turns his back", has_left_the_tunnel),
+		sneak_to(Vector3(-15.2, QUAY_Y, -78.5)),
+		sneak_to(Vector3(-15.2, QUAY_Y, -80.0)),
+		wait_for("he goes on from the store", has_left_the_store),
+		sneak_to(Vector3(-15.6, QUAY_Y, -82.8)),
+		sneak_to(Vector3(-15.65, QUAY_Y, -84.6)),
+		sneak_to(Vector3(-16.9, QUAY_Y, -86.7)),
+		WalkStep.use(level.get_node("Pickups/FarBank/Interactable") as Interactable)]
 
 
-func far_bank_to_corner() -> Array[WalkStep]:
+## On behind his back. When she comes to the drain he looks at the wall beside it or has gone on.
+func store_to_drain() -> Array[WalkStep]:
 	return [
-		sneak_to(Vector3(-3.7, QUAY_Y, -80.0)),
-		wait_for("nobody sees the rungs", is_free_to_climb),
-		WalkStep.climb_down(rungs(FAR_BANK_RUNGS)),
-		sneak_to(FAR_BANK_FOOT).near(HUGS_WALL_M),
-		wait_for("nobody sees the bed", has_gone_in),
-		sneak_to(CORNER).near(HUGS_WALL_M)]
+		sneak_to(Vector3(-15.65, QUAY_Y, -84.6)),
+		sneak_to(Vector3(-15.6, QUAY_Y, -82.8)),
+		sneak_to(Vector3(-18.9, QUAY_Y, -82.6)),
+		sneak_to(BEFORE_DRAIN),
+		sneak_to(BEHIND_DRAIN)]
+
+
+## Behind the back of the guard into the machine chamber. The dead pump stands between them until
+## she is in the drain.
+func tunnel_to_drain() -> Array[WalkStep]:
+	return [
+		wait_for("he turns his back", has_left_the_tunnel),
+		sneak_to(Vector3(-15.2, QUAY_Y, -78.5)),
+		sneak_to(Vector3(-18.9, QUAY_Y, -78.65)),
+		sneak_to(BEFORE_DRAIN),
+		sneak_to(BEHIND_DRAIN)]
+
+
+## Three rings of the bell bring her through the water in which the feelers are: from the shore to
+## the rim, on to the pump, and to the rungs.
+func drain_to_keepers() -> Array[WalkStep]:
+	return [
+		sneak_to(Vector3(-24.0, QUAY_Y, -81.2)),
+		sneak_to(SETTLING_SHORE),
+		wait_for("the bell", has_just_rung),
+		WalkStep.to(Vector3(-24.2, -2.0, -85.2)).within(PATIENCE_S),
+		WalkStep.to(ON_RIM).within(PATIENCE_S),
+		wait_for("the bell", has_just_rung),
+		WalkStep.to(Vector3(-24.2, -2.0, -92.0)).within(PATIENCE_S),
+		WalkStep.to(Vector3(-23.6, -1.5, -95.0)).within(PATIENCE_S),
+		WalkStep.to(ON_PUMP).within(PATIENCE_S),
+		wait_for("the bell", has_just_rung),
+		WalkStep.to(Vector3(-22.6, -2.0, -98.4)).within(PATIENCE_S),
+		WalkStep.climb_up(rungs(SETTLING_RUNGS))]
+
+
+## The whole search for Ostap from the corner on.
+func corner_to_ostap() -> Array[WalkStep]:
+	return corner_to_tunnel() + tunnel_to_drain() + drain_to_keepers() + keepers_to_ostap()
+
+
+## Through the rooms behind the settling chamber, crouched where the guard could see her from below.
+func keepers_to_ostap() -> Array[WalkStep]:
+	var route: Array[WalkStep] = patiently(settling_to_ostap())
+	for step: WalkStep in route:
+		if VALVE_ROOM.has_point(step.target):
+			step.gait = WalkStep.Gait.CROUCH
+	return route
+
+
+## Whoever is in the room of Ostap draws the bolt, and goes over the gangway while the guard of
+## the platform is behind the wall. She crouches as long as the one of the dry way can see her from
+## below. At the end of the gangway she waits until he has walked past the gap in the wall, and goes
+## to the stairs behind his back, crouched because the other one is before the gates.
+func ostap_to_zone_7() -> Array[WalkStep]:
+	var leaf: KeeperDoor = level.find_child("KeeperDoor", true, false) as KeeperDoor
+	return [
+		WalkStep.to(BEHIND_KEEPER_DOOR),
+		WalkStep.use(leaf.get_node("OpenFromInside") as Interactable),
+		WalkStep.wait_until(leaf.is_open, 5.0).named("wait until the door is open"),
+		wait_for("he goes behind the wall", has_gone_behind_the_wall),
+		sneak_to(Vector3(-3.0, PLATFORM_Y, GANGWAY_Z)),
+		WalkStep.to(GANGWAY_END).within(PATIENCE_S),
+		wait_for("he walks past the gap", has_passed_the_gap),
+		sneak_to(BEFORE_GATES),
+		sneak_to(Vector3(5.5, PLATFORM_Y, -85.0)),
+		sneak_to(Vector3(5.5, PLATFORM_Y, -81.5)),
+		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.2)).within(PATIENCE_S),
+		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -67.5)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -62.0))]
 
 
 # What she waits for
 
 
-## Nobody would see her on rungs, where she cannot crouch, and nobody comes nearer now.
+## Nobody would see or hear her on rungs, where she cannot crouch, and the guard of the dry way
+## does not come nearer now: he looks to the gates or is on the other side of the channel.
 func is_free_to_climb() -> bool:
-	return has_gone_in() and not sneaker.would_be_noticed_climbing()
+	var looks: Vector3 = -channel_guard.global_basis.z
+	return sneaker.sees(channel_guard) and (looks.z < 0.3 or channel_guard.global_position.x > 0.0) \
+			and not sneaker.would_be_noticed_climbing()
 
 
-## The guard of the dry way has just turned his back to her.
-func has_walked_on() -> bool:
-	return sneaker.has_just_turned_away(channel_guard, JUST_NOW_S)
+## The guard of the machine chamber has stood at the end of the tunnel and goes on along his round.
+func has_left_the_tunnel() -> bool:
+	return is_at(passage_guard, 0) and sneaker.has_just_turned_away(passage_guard, JUST_NOW_S)
 
 
-## The guard of the passage has left the bed a short while ago.
-func has_gone_in() -> bool:
-	var unseen_s: float = sneaker.seconds_unseen(passage_guard)
-	return unseen_s > 1.0 and unseen_s < STAYS_IN_S
+## He has looked into the store and walks away from it.
+func has_left_the_store() -> bool:
+	return sneaker.sees_him_turned_away(passage_guard) and -passage_guard.global_basis.z.x < -0.5
+
+
+## The guard of the platform was seen a moment ago at its far end, where the wall begins to hide him.
+func has_gone_behind_the_wall() -> bool:
+	var unseen_s: float = sneaker.seconds_unseen(platform_guard)
+	return unseen_s > 0.3 and unseen_s < JUST_NOW_S and sneaker.last_seen_at(platform_guard).z < -98.0
+
+
+## He is on the other side of the wall and walks away from its gap.
+func has_passed_the_gap() -> bool:
+	return sneaker.sees_him_turned_away(platform_guard) and platform_guard.global_position.x > PLATFORM_WALL_X \
+			and platform_guard.global_position.z > GAP_ENDS_Z
+
+
+## Whether a guard is at the place of his route with this index.
+func is_at(guard: MasonGuard, index: int) -> bool:
+	return guard.global_position.distance_to(guard.route[index].global_position) < AT_PLACE_M
+
+
+## The same steps with the time to stop on the way until nobody notices her.
+func patiently(route: Array[WalkStep]) -> Array[WalkStep]:
+	for step: WalkStep in route:
+		step.within(PATIENCE_S)
+	return route
 
 
 func sneak_to(place: Vector3) -> WalkStep:

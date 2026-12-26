@@ -33,7 +33,9 @@ const STAIR_FOOT: Vector3 = Vector3(2.58, BED_Y, 0.4)
 const LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, 21.12)
 const FAR_LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, -21.12)
 const PASSAGE_RUNGS: Vector3 = Vector3(-1.5, BED_Y, -28.0)
-const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -77.6)
+const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -80.6)
+## From the bed of the settling chamber into the room of the first keepers.
+const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.9)
 ## The corridor behind the rungs at the hall end of the passage: where it turns to the hall, the place
 ## before the brickwork that closes it, and the quay below that.
 const CORRIDOR_BEND: Vector3 = Vector3(-7.4, 3.1, -27.6)
@@ -172,6 +174,45 @@ func passage_to_sluice(from_z: float) -> Array[WalkStep]:
 			result.append(WalkStep.to(place).at_any_height())
 	result.append(WalkStep.climb_up(rungs(SLUICE_RUNGS)))
 	return result
+
+
+## The floors of the tunnels beside the sluice hall that no water reaches: the valves and the room of
+## Ostap at the height of the platform, and above them the tank and the gallery.
+const GALLERY_Y: float = 5.3
+const OSTAP: Vector3 = Vector3(-8.6, PLATFORM_Y, -93.6)
+const BEFORE_OSTAP: Vector3 = Vector3(-8.7, PLATFORM_Y, -94.75)
+
+
+## From the end of zone 5 to the drain that leads into the settling chamber.
+func sluice_to_settling() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(-1.5, BED_Y, -78.0)), WalkStep.to(Vector3(-6.5, QUAY_Y, -77.9)),
+		WalkStep.to(Vector3(-15.0, QUAY_Y, -77.9)), WalkStep.to(Vector3(-15.4, QUAY_Y, -82.7)),
+		WalkStep.to(Vector3(-18.9, QUAY_Y, -82.6)), WalkStep.to(Vector3(-19.0, QUAY_Y, -80.4)),
+		WalkStep.crouch_to(Vector3(-22.0, QUAY_Y, -80.4))]
+
+
+## Through the water of a drought from one island to the next and up the rungs.
+func through_settling() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(-24.0, QUAY_Y, -81.2)), WalkStep.to(Vector3(-24.2, -2.0, -85.2)),
+		WalkStep.to(Vector3(-25.6, -1.0, -89.4)), WalkStep.to(Vector3(-24.2, -2.0, -92.0)),
+		WalkStep.to(Vector3(-23.6, -1.5, -95.0)), WalkStep.to(Vector3(-22.2, -1.0, -95.0)),
+		WalkStep.to(Vector3(-22.6, -2.0, -98.4)),
+		WalkStep.climb_up(rungs(SETTLING_RUNGS))]
+
+
+func settling_to_ostap() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(-18.0, PLATFORM_Y, -98.8)), WalkStep.to(Vector3(-16.7, PLATFORM_Y, -96.0)),
+		WalkStep.to(Vector3(-16.7, PLATFORM_Y, -87.6)), WalkStep.to(Vector3(-17.8, PLATFORM_Y, -88.4)),
+		WalkStep.to(Vector3(-19.0, PLATFORM_Y, -88.4)), WalkStep.to(Vector3(-19.0, GALLERY_Y, -83.0)),
+		WalkStep.to(Vector3(-17.8, GALLERY_Y, -79.0)), WalkStep.to(Vector3(-13.0, GALLERY_Y, -79.0)),
+		WalkStep.to(Vector3(-11.1, GALLERY_Y, -83.0)), WalkStep.to(Vector3(-11.1, GALLERY_Y, -86.6)),
+		WalkStep.to(Vector3(-9.5, GALLERY_Y, -86.8)), WalkStep.to(Vector3(-9.5, GALLERY_Y, -92.6)),
+		WalkStep.to(Vector3(-13.3, GALLERY_Y, -92.8)), WalkStep.to(Vector3(-13.3, PLATFORM_Y, -97.2)),
+		WalkStep.to(Vector3(-11.0, PLATFORM_Y, -96.9)), WalkStep.to(Vector3(-11.0, PLATFORM_Y, -94.85)),
+		WalkStep.to(BEFORE_OSTAP)]
 
 
 func thin_brickwork() -> ThinBrickwork:
