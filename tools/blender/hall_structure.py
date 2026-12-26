@@ -59,6 +59,11 @@ DOOR_DEPTH = 0.75      # from z = END_Z to the back of the wall, where the next 
 DOOR_LINTEL = 0.26
 DOOR_SILL = 0.2
 DOOR_JAMBS = (0.24, 0.38)  # widths of the short and the long stones
+# This one is an old opening that has been bricked up. It has no stones around it, only a flat arch of
+# bricks on edge and a sill of bricks. What closes it is in thin_brickwork.py, and the player can break
+# that from behind, so the brick sides go through the wall as in every doorway.
+BRICKED_UP = common.LAYOUT["openings"]["way_out_of_zone_5"]
+BRICKED_UP_ARCH, BRICKED_UP_SPLAY = 0.24, 0.45  # height of its bricks, and how much they lean outwards
 # Drains under the quays, seen in a drought: side, z.
 CULVERT_Y, CULVERT_R = -0.72, 0.36
 CULVERTS = [(1, -10.0), (1, 9.0), (-1, -4.0), (-1, 11.0)]
@@ -1075,10 +1080,54 @@ def build_ends(bays, tunnels):
             bar(part, frame, ((-reach, OCULUS_Y + b, -0.09), (reach, OCULUS_Y + b, -0.08)), 0.06)
 
 
+def build_bricked_up(part):
+    """What stays of the old opening: everything but the bricks that close it."""
+    door, rng = BRICKED_UP, random.Random(92)
+    end, middle, half = door["end"], door["x"], door["width"] / 2 + DOOR_GAP
+    frame, foot, top = end_wall(end), door["y"], door["y"] + door["height"] + DOOR_GAP
+    edge, heights = doorway_side(door)
+
+    def through(a, b, out):
+        return frame(a, b, out) if out > -DOOR_DEPTH else (a, b, end * (END_Z + DOOR_DEPTH))
+
+    def plain(a, b, out):
+        return a, b, end * (END_Z - out)
+
+    for side in (-1, 1):
+        reveal(part, through, [(middle + side * edge, y) for y in heights], -DOOR_DEPTH,
+               (middle, foot + door["height"] / 2), 0.65)
+        strip(part, [[through(middle + side * a, y, -DOOR_DEPTH) for y in heights] for a in (edge, edge + 0.15)],
+              "brick", lambda p: np.array([0, 0, end]), 0.5)
+    # The slab of the floor, and in front of it the sill: bricks on edge, as good as flush with the wall.
+    block(part, through, (middle - half - 0.05, middle + half + 0.05), (foot - DOOR_SILL, foot - 0.005),
+          (-DOOR_DEPTH, -0.12), "stone", 0.0, mottled(0.7, rng), closed=True)
+    count = 2 * round((edge + 0.06) / COURSE) + 1
+    for a in spread(middle - edge - 0.06, middle + edge + 0.06, 2 * (edge + 0.06) / count)[:-1]:
+        block(part, plain, (a + 0.003, a + 2 * (edge + 0.06) / count - 0.003), (foot - 0.125, foot - 0.005),
+              (-0.2, 0.012 + rng.uniform(-0.005, 0.005)), "brick", 0.006, mottled(0.72, rng, 0.14))
+    # Mortar in the joints between them.
+    block(part, plain, (middle - edge - 0.06, middle + edge + 0.06), (foot - 0.125, foot - 0.008), (-0.2, 0.003),
+          "stone", 0.0, mottled(0.6, rng), closed=True)
+    # A plain slab closes the wall above the opening behind the joints of the arch.
+    block(part, through, (middle - half - 0.1, middle + half + 0.1), (top, top + 0.2), (-DOOR_DEPTH, -0.16),
+          "brick", 0.0, mottled(0.6, rng), closed=True)
+    reach = edge + 0.09
+    count = round(2 * reach / COURSE)
+
+    def leaning(a, b, out):
+        return frame(middle + (a - middle) * (1 + BRICKED_UP_SPLAY * (b - top)), b, out)
+
+    for i in range(count):
+        low = middle - reach + 2 * reach * i / count
+        block(part, leaning, (low + 0.003, low + 2 * reach / count - 0.003),
+              (top, top + BRICKED_UP_ARCH + rng.uniform(-0.007, 0.007)), (-0.22, 0.02 + rng.uniform(-0.007, 0.007)),
+              "brick", 0.007, mottled(0.8, rng, 0.17), closed=True)
+
+
 def build_doorways(bays):
     """Doorways right through the end walls: stone sill, jambs and lintel, brick sides behind."""
     rng = random.Random(91)
-    for door in DOORWAYS:
+    for door in (d for d in DOORWAYS if d is not BRICKED_UP):
         end, middle, half = door["end"], door["x"], door["width"] / 2 + DOOR_GAP
         part, frame = bays(end * END_Z), end_wall(end)
         foot, top = door["y"], door["y"] + door["height"] + DOOR_GAP
@@ -1133,9 +1182,12 @@ def build():
     build_canal(bays, lambda z: bed_parts[index(z)], tunnels)
     build_ends(bays, tunnels)
     build_doorways(bays)
+    # On its own, because it also gets the light of the corridor behind it, see STATION_LAMPS_PER_MESH.
+    bricked_up = Part("BrickedUpOpening")
+    build_bricked_up(bricked_up)
 
     total = 0
-    for part in [shell_part, *bay_parts, *bed_parts, *tunnels.values()]:
+    for part in [shell_part, *bay_parts, *bed_parts, *tunnels.values(), bricked_up]:
         part.build()
         triangles = sum(len(face) - 2 for face in part.faces)
         total += triangles

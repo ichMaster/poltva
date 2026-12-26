@@ -30,6 +30,11 @@ const LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, 21.12)
 const FAR_LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, -21.12)
 const PASSAGE_RUNGS: Vector3 = Vector3(-1.5, BED_Y, -28.0)
 const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -77.6)
+## The corridor behind the rungs at the hall end of the passage: where it turns to the hall, the place
+## before the brickwork that closes it, and the quay below that.
+const CORRIDOR_BEND: Vector3 = Vector3(-7.4, 3.1, -27.6)
+const CORRIDOR_END: Vector3 = Vector3(-7.4, 3.1, -23.6)
+const BELOW_CORRIDOR: Vector3 = Vector3(-7.4, QUAY_Y, -21.0)
 
 var level: Node3D
 var player: Player
@@ -161,6 +166,21 @@ func passage_to_sluice(from_z: float) -> Array[WalkStep]:
 		if place.z < from_z - 0.5:
 			result.append(WalkStep.to(place).at_any_height())
 	result.append(WalkStep.climb_up(rungs(SLUICE_RUNGS)))
+	return result
+
+
+func thin_brickwork() -> ThinBrickwork:
+	return level.find_child("ThinBrickwork", true, false) as ThinBrickwork
+
+
+## From the top of the rungs at the hall end of the passage along the corridor, through the brickwork,
+## which she breaks if it still stands, and down onto the quay of the hall.
+func corridor_to_hall() -> Array[WalkStep]:
+	var result: Array[WalkStep] = [WalkStep.to(CORRIDOR_BEND), WalkStep.to(CORRIDOR_END)]
+	if not thin_brickwork().is_open():
+		result.append(WalkStep.use(thin_brickwork().get_node("BreakIt") as Interactable))
+		result.append(WalkStep.wait_until(thin_brickwork().is_open, 5.0).named("wait until the brickwork is broken"))
+	result.append(WalkStep.to(BELOW_CORRIDOR).at_any_height())
 	return result
 
 

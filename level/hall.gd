@@ -22,6 +22,9 @@ var _surge_stands_s: float = 0.0
 
 func _ready() -> void:
 	MaterialLibrary.apply(self)
+	# The lamps of the other zones leave its walls out.
+	for part: Node in $Structure.find_children("HallShell*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).layers = ZoneLamp.HALL_SHELL_LAYER
 	_wheel = find_child("WaterWheel", true, false) as MeshInstance3D
 	MaterialLibrary.let_move(_wheel)
 	_wheel_top_y = _wheel.global_position.y + HallLayout.section("water_wheel")["radius"]

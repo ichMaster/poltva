@@ -112,9 +112,8 @@ func test_out_of_the_passage_by_the_corridor() -> void:
 			player.place_at(CORRIDOR)
 			up.clear()
 		await _swim_out(up, [
-			WalkStep.to(CORRIDOR), WalkStep.wait(5.0), WalkStep.to(Vector3(-7.4, CORRIDOR.y, -27.6)),
-			WalkStep.to(Vector3(-7.4, CORRIDOR.y, -23.6))], state)
-		await _swim_out([], [WalkStep.to(Vector3(-7.4, 0.0, -21.0)).at_any_height()], state)
+			WalkStep.to(CORRIDOR), WalkStep.wait(5.0), WalkStep.to(CORRIDOR_BEND), WalkStep.to(CORRIDOR_END)], state)
+		await _swim_out([], corridor_to_hall(), state)
 		await _stay_and_go_on("below the corridor, %s" % WaterSystem.State.keys()[state], 4, _with([
 			WalkStep.to(Vector3(-4.2, QUAY_Y, -20.3)), WalkStep.to(Vector3(-1.9, BED_Y, -20.3))], _bed_to_passage(-20.3)))
 

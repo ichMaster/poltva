@@ -265,6 +265,57 @@ def tier_break(rng, _variant):
     return out.data
 
 
+# A single brick, and the wall of half a brick that she knocks out: both were always the same.
+SINGLE_BRICK = modes(np.random.default_rng(1893), 480.0, 7200.0, 34, 11.0, 0.12, 0.35, 0.09)
+THIN_WALL = modes(np.random.default_rng(1894), 96.0, 4800.0, 48, 7.0, 0.2, 0.3)
+
+
+def _bricks(rng, length, moments, strengths, width=0.0007):
+    """Bricks that hit something, each at its moment: a short clink and the dull blow below it."""
+    out = Track(length)
+    for at, strength in zip(moments, strengths):
+        clink = unit(ringing(rough(rng, spread(rng, width, 0.4)), varied(rng, SINGLE_BRICK, 0.12, 0.6), 0.14))
+        thud = unit(ringing(knock(spread(rng, 0.0024, 0.3)), varied(rng, _above(THIN_WALL, 110.0), 0.1), 0.2))
+        out.add(clink, at, strength).add(thud, at, 0.8 * strength)
+    return out
+
+
+def brickwork_break(rng, _variant):
+    """Old mortar gives way under the wrench: the wall cracks, and the bricks around the place
+    slide off each other."""
+    length = 1.0
+    out = Track(length)
+    out.add(unit(_break(rng, 0.6, _above(THIN_WALL, 100.0), 0.0013, 0.22, 420.0, 3000.0)), 0.003, 1.0)
+    moments = np.sort(rng.uniform(0.05, 0.52, 9))
+    out.add(unit(_bricks(rng, length, moments, np.exp(-moments / 0.28) * rng.uniform(0.4, 1.0, 9)).data), 0.0, 0.62)
+    crumbs = shape(length, (0.0, 0.0), (0.02, 420.0), (0.35, 210.0), (0.95, 0.0), (length, 0.0))
+    out.add(unit(grains(rng, length, crumbs, 900.0, 5200.0, 0.009)), 0.0, 0.20)
+    return np.tanh(1.3 * unit(out.data))
+
+
+def bricks_land(rng, _variant):
+    """Some dozens of bricks fall on the paving of the quay, jump up and come to rest."""
+    length = 1.9
+    moments = np.concatenate([[0.004], np.sort(np.abs(rng.normal(0.16, 0.17, 26))) + 0.006, rng.uniform(0.55, 1.15, 7)])
+    strengths = np.concatenate([[1.0], rng.uniform(0.35, 1.0, 26), rng.uniform(0.08, 0.28, 7)])
+    out = Track(length).add(unit(_bricks(rng, length, moments, strengths).data), 0.0, 1.0)
+    ground = ringing(knock(0.007), [(58.0, 0.22, 0.8), (87.0, 0.18, 1.0), (131.0, 0.14, 0.7)], 0.5)
+    for at in (0.01, 0.14, 0.27):
+        out.add(unit(ground), at, 0.30)
+    rubble = shape(length, (0.0, 0.0), (0.05, 260.0), (0.5, 150.0), (1.1, 30.0), (1.75, 0.0), (length, 0.0))
+    out.add(unit(grains(rng, length, rubble, 700.0, 4600.0, 0.011)), 0.0, 0.24)
+    return np.tanh(1.3 * unit(out.data))
+
+
+def bricks_sink(rng, _variant):
+    """The same bricks fall into the water that stands over the quay."""
+    length = 2.2
+    out = Track(length)
+    for at in np.concatenate([[0.004], np.sort(np.abs(rng.normal(0.18, 0.16, 8))) + 0.01]):
+        out.add(unit(_splash(rng, length - at, rng.uniform(0.10, 0.34))), at, rng.uniform(0.35, 1.0))
+    return out.data
+
+
 def cable_pull(rng, _variant):
     """She hangs her weight on the cable: rope runs over a wheel, tightens and creaks."""
     length = 1.05

@@ -753,6 +753,47 @@ func test_whoever_tells_a_rumour_stands_and_turns_to_the_player() -> void:
 	assert_gt(teller.figure.global_position.distance_to(here), 0.2, "goes on afterwards")
 
 
+# --- Something falls -------------------------------------------------------------------------
+
+
+## As ThinBrickwork: a node of the group with this signal.
+class FallingThing extends Node3D:
+	signal fell(place: Vector3)
+
+	func _init() -> void:
+		add_to_group(CrowdDirector.FALLS)
+
+
+func test_whoever_is_near_looks_up_when_something_falls_and_goes_on() -> void:
+	var schedule: SmallSchedule = SmallSchedule.new()
+	for index: int in range(3, 30):
+		schedule.pin(index, Vector3(2.6, 8.8, -18.0 + index))
+	schedule.pin(0, Vector3(-5.2, QUAY_Y, -20.8))
+	schedule.pin(1, Vector3(-7.0, QUAY_Y, -20.0))
+	schedule.pin(2, Vector3(-4.0, QUAY_Y, 2.0))
+	var thing: FallingThing = add_child_autofree(FallingThing.new())
+	_add_director(schedule)
+	await _run_for(1.0)
+	var place: Vector3 = Vector3(-7.4, 4.1, -22.4)
+	var people: Array[Resident] = _director.get_residents()
+	var before: Array[float] = []
+	for resident: Resident in people:
+		before.append(resident.figure.rotation.y)
+	thing.fell.emit(place)
+	await _run_for(BALANCE.crowd_notices_within_s + 1.0)
+	for index: int in 2:
+		assert_lt(_off_by(people[index], place - people[index].figure.global_position), 0.15, "%d looks there" % index)
+		assert_eq(people[index].mood, Resident.Mood.ROUTINE, "and is not afraid")
+	for index: int in range(2, 30):
+		assert_almost_eq(people[index].figure.rotation.y, before[index], 0.05, "%d is too far away" % index)
+	# Later the routine goes on: the next place of the schedule is another one.
+	await _run_for(BALANCE.fall_watched_s)
+	schedule.pin(0, Vector3(-4.0, QUAY_Y, -12.0))
+	schedule.pinned[0].id = &"next"
+	await _run_for(20.0)
+	assert_lt(_level_distance(people[0].figure.global_position, Vector3(-4.0, QUAY_Y, -12.0)), 0.3, "goes on")
+
+
 # --- The weapon ------------------------------------------------------------------------------
 
 

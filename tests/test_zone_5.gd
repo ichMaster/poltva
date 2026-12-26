@@ -243,7 +243,7 @@ func test_way_out_leads_to_the_hall_and_only_down() -> void:
 	var drop: RouteLink = _zone.find_child("DropToHall", true, false)
 	var body: CharacterBody3D = _body(BALANCE.stand_height_m, rungs.get_landing())
 	assert_true(_walk(body, Vector3(-7.4, UPPER_FLOOR, -28.0)), "along the landing, stands at %s" % body.position)
-	assert_true(_walk(body, drop.get_from()), "along the corridor, stands at %s" % body.position)
+	assert_true(_walk(body, CORRIDOR.end + Vector3(-0.6, -2.0, -0.6)), "along the corridor, stands at %s" % body.position)
 	assert_almost_eq(body.position.y, UPPER_FLOOR, 0.05, "at one height")
 	for room: AABB in [LANDING, CORRIDOR]:
 		for column: int in int(room.size.x / 0.2):
@@ -263,7 +263,16 @@ func test_way_out_leads_to_the_hall_and_only_down() -> void:
 	assert_almost_eq(CORRIDOR.end.z, wall_z, 0.01, "the corridor ends at the wall of the hall")
 	assert_almost_eq(CORRIDOR.get_center().x, float(opening["x"]), 0.01)
 	assert_almost_eq(UPPER_FLOOR, float(opening["y"]), 0.01)
-	assert_true(_walk(body, Vector3(-7.4, UPPER_FLOOR, wall_z + 0.6)), "through the opening")
+	var before_hall: Vector3 = Vector3(-7.4, UPPER_FLOOR, wall_z + 0.6)
+	assert_false(_walk(body, before_hall), "the brickwork closes the opening")
+	assert_almost_eq(body.position.y, UPPER_FLOOR, 0.05, "and she stands before it")
+	assert_false(_ray(drop.get_from() + Vector3.UP * 1.5, before_hall + Vector3.UP * 1.5).is_empty(), "for a ray too")
+	var brickwork: ThinBrickwork = _zone.find_child("ThinBrickwork", true, false)
+	(brickwork.get_node("BreakIt") as Interactable).use(body)
+	await wait_physics_frames(roundi(BALANCE.brickwork_blows * BALANCE.brickwork_blow_s * Engine.physics_ticks_per_second) + 2)
+	assert_true(brickwork.is_open(), "she has broken it")
+	assert_true(_walk(body, drop.get_from()), "to where the way down begins")
+	assert_true(_walk(body, before_hall), "through the opening")
 	for step: int in 30:
 		body.velocity = Vector3.DOWN * 5.0
 		body.move_and_slide()

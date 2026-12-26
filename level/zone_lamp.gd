@@ -17,6 +17,11 @@ enum Source {
 	STREET,
 }
 
+## The render layer of the walls and the vault of the hall, on which no lamp of another zone shines: most
+## of them have no shadow, so their light would go through the end walls, and each would take one of the
+## 8 places that a mesh has for its lamps, see "Light" in specification/Architecture.md.
+const HALL_SHELL_LAYER: int = 1 << 3
+
 @export var source: Source = Source.WHEEL
 
 @export_group("Lamp")
@@ -48,6 +53,7 @@ var _own_color: Color
 ## The falloff and the shadow are those of every lamp of the station.
 func _init() -> void:
 	StationLamp.prepare(self)
+	light_cull_mask &= ~HALL_SHELL_LAYER
 
 
 func _ready() -> void:

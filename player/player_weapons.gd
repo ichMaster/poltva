@@ -381,6 +381,30 @@ func _on_used(thing: Interactable) -> void:
 			if _is_damp:
 				_play(_pickup_sound, &"gun_dry")
 			set_damp(false)
+		&"wrench_work":
+			_work_with_wrench(thing.amount)
+
+
+## She breaks something up with the wrench: so many blows in a row, which always land. The thing that
+## gives &"wrench_work" counts the same time and breaks by itself; this is what she sees and hears.
+func _work_with_wrench(blows: int, goes_on: bool = false) -> void:
+	if goes_on and _blow == Blow.NONE:
+		# She was brought back to a checkpoint, or her hands were needed for something else.
+		return
+	# Not a STRIKE, which would look for somebody to hit.
+	_blow = Blow.HELD_BACK
+	_blow_s = 0.0
+	_view.swing(BALANCE.brickwork_blow_s, false)
+	_play(_swing_sound, &"wrench_swing")
+	get_tree().create_timer(BALANCE.get_brickwork_windup_s(), false, true).timeout.connect(_land_on_work)
+	if blows > 1:
+		get_tree().create_timer(BALANCE.brickwork_blow_s, false, true).timeout.connect(_work_with_wrench.bind(blows - 1, true))
+
+
+func _land_on_work() -> void:
+	if _blow != Blow.NONE:
+		_view.land(true)
+		_play(_blow_sound, &"wrench_wall")
 
 
 # What she sees and hears

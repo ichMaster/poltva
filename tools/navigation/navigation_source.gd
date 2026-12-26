@@ -58,7 +58,7 @@ func get_hash(settings: String) -> String:
 		lines.append("%d %s %s %s %s" % [
 			link.kind, _millimetres([link.get_from(), link.get_to()]), link.one_way,
 			link.is_open_in(state), door_path(link),
-		])
+		] + (" her" if link.only_player else ""))
 	for place: Vector3 in places:
 		lines.append("place %s" % _millimetres([place]))
 	for zone: AABB in feeler_zones:

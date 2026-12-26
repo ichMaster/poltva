@@ -192,6 +192,7 @@ func _ready() -> void:
 	QuestState.bell_rang.connect(_on_bell_rang)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	QuestState.choice_made.connect(_on_choice_made)
+	_listen_for_falls.call_deferred()
 	# The lowest tier lifts and is dry as well, but people climb on, away from the water.
 	for place: Vector3 in find_shelters.call(WaterSystem.State.SURGE):
 		if place.y > _middle_y - 0.5:
@@ -259,6 +260,7 @@ func advance(delta: float) -> void:
 			_:
 				_flee(resident, delta)
 		resident.body.is_active = not is_rising and _is_in_her_way(resident)
+	_turn_heads_to_fall(delta)
 	_open_rag_offer()
 
 
@@ -283,6 +285,9 @@ func _live(resident: Resident, delta: float) -> void:
 		return
 	if (resident.is_speaking or _speaks_to_buyer(resident)) and _is_out(resident):
 		_speak(resident, delta)
+		return
+	if _looks_at_fall(resident) and _is_out(resident):
+		_stop_for_fall(resident, delta)
 		return
 	if resident.is_halted:
 		resident.is_halted = false
@@ -444,6 +449,54 @@ func _look_at_water(resident: Resident, delta: float) -> void:
 		resident.clip = &"look" if CrowdRoom.is_at_edge(feet) else &"idle"
 	if _turn(resident, resident.looks_to, delta):
 		_stand(resident, resident.clip, delta)
+
+
+# --- Something falls ------------------------------------------------------------------------
+
+## Nodes with the signal fell(place: Vector3). Whoever goes about their routine near by and sees the
+## place stops and looks up there for a while.
+const FALLS: StringName = &"falls"
+## So long the heads go back after that.
+const HEADS_BACK_S: float = 1.5
+
+var _fall_at: Vector3 = Vector3.INF
+var _fall_s: float = INF
+var _fall_watchers: Array[Resident] = []
+
+
+func _listen_for_falls() -> void:
+	for node: Node in get_tree().get_nodes_in_group(FALLS):
+		node.connect(&"fell", _on_fell)
+
+
+func _on_fell(place: Vector3) -> void:
+	_fall_at = place
+	_fall_s = 0.0
+	_fall_watchers = _residents.filter(func(resident: Resident) -> bool:
+			var feet: Vector3 = resident.walker.position
+			return feet.distance_to(place) < BALANCE.fall_seen_m and _is_out(resident) and _room.sees(feet, place))
+
+
+## Each of them notices it a little later than the one before.
+func _looks_at_fall(resident: Resident) -> bool:
+	if _fall_s > BALANCE.fall_watched_s:
+		return false
+	var number: int = _fall_watchers.find(resident)
+	return number >= 0 and _fall_s >= BALANCE.crowd_notices_within_s * number / _fall_watchers.size()
+
+
+func _stop_for_fall(resident: Resident, delta: float) -> void:
+	if _halt(resident, delta) and _turn(resident, _fall_at - resident.walker.position, delta):
+		_stand(resident, &"idle", delta)
+
+
+func _turn_heads_to_fall(delta: float) -> void:
+	if _fall_s > BALANCE.fall_watched_s + HEADS_BACK_S:
+		return
+	_fall_s += delta
+	for resident: Resident in _fall_watchers:
+		var looks: bool = _looks_at_fall(resident) and resident.mood == Resident.Mood.ROUTINE
+		resident.figure.watch(_fall_at, delta, looks)
 
 
 # --- The weapon -----------------------------------------------------------------------------

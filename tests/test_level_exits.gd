@@ -10,6 +10,8 @@ const STATES: Array[WaterSystem.State] = [
 	WaterSystem.State.DROUGHT, WaterSystem.State.WORKING, WaterSystem.State.SURGE,
 ]
 const ZONES: int = 7
+## The exits are for her, so also through the thin brickwork, which nobody else passes.
+const HER_WAYS: int = LevelNavigation.EVERYTHING | LevelNavigation.HER
 ## How many bad places a message names.
 const NAMED_PLACES: int = 5
 
@@ -43,7 +45,7 @@ func test_every_zone_has_an_exit_in_every_state() -> void:
 			var open: Array[int] = []
 			var exits: Dictionary[int, Vector3] = _exits_to_dry_floor(number)
 			for exit: int in exits:
-				if _navigation.can_reach(entry, exits[exit]):
+				if _navigation.can_reach(entry, exits[exit], HER_WAYS):
 					open.append(exit)
 			gut.p("%s: from the entry of zone %d one gets to %s" % [_name_of(state), number, open])
 			assert_false(open.is_empty(), "%s: a way out of zone %d" % [_name_of(state), number])
@@ -149,7 +151,7 @@ func _leads_on(from: Vector3, left_zone: int) -> bool:
 		for place: Vector3 in places:
 			if place.y <= WaterSystem.get_height() or _zone_at(place) == left_zone:
 				continue
-			var path: PackedVector3Array = _navigation.find_path(from, place)
+			var path: PackedVector3Array = _navigation.find_path(from, place, HER_WAYS)
 			var comes_back: bool = false
 			for point: Vector3 in path.slice(1):
 				comes_back = comes_back or _zone_at(point) == left_zone
@@ -160,7 +162,7 @@ func _leads_on(from: Vector3, left_zone: int) -> bool:
 
 func _reaches_one_of(place: Vector3, exits: Dictionary) -> bool:
 	for exit: int in exits:
-		if _navigation.can_reach(place, exits[exit]):
+		if _navigation.can_reach(place, exits[exit], HER_WAYS):
 			return true
 	return false
 

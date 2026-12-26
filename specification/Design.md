@@ -254,6 +254,8 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `ferry_crossing_s` | 7 | How long the boat takes from one jetty to the other |
 | `gate_move_s` | 8 | How long a gate leaf in the sluice hall moves |
 | `door_open_s` | 1.5 | How long the door of the upper walkway and the gate of the footbridge take to open |
+| `brickwork_blows` | 3 | Blows with the wrench that break the thin brickwork at the end of the corridor behind zone 5 |
+| `brickwork_blow_s` | 0.6 | How long each of these blows takes; the last one falls 1.4 s after E |
 | `walk_speed_m_s` | 2.2 | Walking, metres per second |
 | `run_speed_m_s` | 4.4 | Running |
 | `crouch_speed_m_s` | 1.2 | Walking crouched |
@@ -364,6 +366,8 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `resident_climb_apart_m` | 1.75 | How far two people who climb one behind the other keep apart |
 | `resident_hurry_climb_apart_m` | 1.3 | The same in an alarm |
 | `crowd_notices_within_s` | 0.25 | Residents turn to a weapon or to the bell within this time |
+| `fall_seen_m` | 14 | Within this distance residents look up when bricks fall out of a wall |
+| `fall_watched_s` | 4 | For how long they look there |
 | `hush_radius_m` | 8 | How near a drawn weapon residents fall silent and back away |
 | `hush_keeps_m` | 4 | How far from the weapon they stop |
 | `hush_steps_back_m` | 0.5 | Everybody who can backs away at least this far |

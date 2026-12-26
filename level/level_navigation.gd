@@ -19,6 +19,9 @@ const EVERYTHING: int = WALK | SWIM | CLIMB
 ## joined to nothing else, and each pool that a drought leaves is a piece of its own. It lies
 ## on the surface, or below a ceiling that the water reaches.
 const DEEP: int = 8
+## Links that only the player takes, such as the drop behind the thin brickwork. EVERYTHING leaves them
+## out, so that nobody else is ever led there. Whoever asks for her ways adds this.
+const HER: int = 16
 const GROUP: StringName = &"level_navigation"
 
 ## A way reaches its target if it ends no farther from it than this.

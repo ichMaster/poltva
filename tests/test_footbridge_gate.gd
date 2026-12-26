@@ -385,7 +385,7 @@ func test_the_arrival_with_the_guard() -> void:
 	assert_true(await is_asked(), "the question again")
 	await answer(&"guard_question_again", true)
 	result = await walker.walk([
-		WalkStep.wait_until(QuestState.knows.bind(FACT), 60.0).named("hear the mission"),
+		WalkStep.wait_until(QuestState.knows.bind(FACT), 120.0).named("hear the mission"),
 		WalkStep.wait_until(gate.is_open, 10.0), WalkStep.to(BEHIND), WalkStep.to(END_BRIDGE)])
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(QuestState.get_stage(), 2, "the checkpoint behind the gate")

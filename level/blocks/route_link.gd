@@ -14,6 +14,8 @@ const GROUP: StringName = &"route_links"
 @export var target: Vector3 = Vector3.FORWARD
 ## The way leads only from this node to the target.
 @export var one_way: bool = false
+## Only the player takes this way: no guard, feeler or resident looks for one that leads through here.
+@export var only_player: bool = false
 ## Water states in which nobody can pass here.
 @export_flags("Drought:1", "Working:2", "Surge:4") var closed_in: int = 0
 

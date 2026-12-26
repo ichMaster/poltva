@@ -21,6 +21,10 @@ extends Resource
 ## and the gate of the footbridge open.
 @export var gate_move_s: float
 @export var door_open_s: float
+## How many blows with the wrench break the thin brickwork at the end of the corridor behind the
+## passage, and how long each of them takes.
+@export var brickwork_blows: int
+@export var brickwork_blow_s: float
 
 @export_group("Movement")
 @export var walk_speed_m_s: float
@@ -204,6 +208,9 @@ extends Resource
 @export var resident_hurry_climb_apart_m: float
 ## Whoever sees a weapon or hears the bell turns to it within this time.
 @export var crowd_notices_within_s: float
+## Within this distance people see bricks fall out of a wall, and they look up there for so long.
+@export var fall_seen_m: float
+@export var fall_watched_s: float
 ## Whoever is this near to a drawn weapon falls silent, and backs away until it is this far.
 @export var hush_radius_m: float
 @export var hush_keeps_m: float
@@ -269,3 +276,8 @@ extends Resource
 ## to him.
 @export var ending_waits_for_ostap_s: float
 @export var ending_latest_s: float
+
+
+## When a blow at the thin brickwork falls: at the same share of its time as any blow with the wrench.
+func get_brickwork_windup_s() -> float:
+	return brickwork_blow_s * wrench_windup_s / wrench_swing_s

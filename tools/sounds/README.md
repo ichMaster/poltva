@@ -49,7 +49,7 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 - **Ferry:** `ferry_start`, `ferry_run` loop, `ferry_land`
 - **Ways and lamps:** `crawl` 2, `gangway_creak` 3, `lamp_crackle` 3, `lamp_out` 2
 - **In her hands:** `map_unfold`, `map_fold`, `matches_take`, `matches_pay`
-- **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `gates_shut`, `gangway_break`, `tier_break`, `cable_pull`, `chalk_line`
+- **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `gates_shut`, `gangway_break`, `tier_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
 - **Menu:** `menu_move`, `menu_choose`
 - **Feeler:** `feeler_idle` loop, `feeler_alert` 2, `feeler_strike` 3, `feeler_hurt` 2, `feeler_die`
 - **Guard:** `guard_alert` 3, `guard_strike` 3, `guard_hurt` 3

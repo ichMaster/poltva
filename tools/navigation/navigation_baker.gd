@@ -261,7 +261,7 @@ func _link_routes(walk: NavigationPieces, swim: NavigationPieces) -> Array[Link]
 				route.get_from() if link.from == NavigationPieces.NOWHERE else route.get_to(),
 			])
 			continue
-		link.layers = LevelNavigation.CLIMB
+		link.layers = LevelNavigation.HER if route.only_player else LevelNavigation.CLIMB
 		link.one_way = route.one_way
 		link.door = _source.door_path(route)
 		links.append(link)
