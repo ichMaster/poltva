@@ -22,12 +22,16 @@ const OUTSIDE: Array[Vector3] = [
 	Vector3(0.0, 0.3, 10.0), Vector3(0.0, -1.4, -26.0)]
 ## In these folders is whoever can be in the sluice hall. What asks for the height of the whole level
 ## there does so because it means that one.
-const FOLDERS: Array[String] = ["res://player", "res://actors", "res://actors/characters"]
+const FOLDERS: Array[String] = ["res://player", "res://actors", "res://actors/characters", "res://level", "res://level/asides"]
 const MEANS_THE_LEVEL: Dictionary[String, int] = {
 	# Whether the water of the level goes down and calls the feelers home.
 	"feeler.gd": 1,
 	# Where the guards flee to. They have fled before the choice.
 	"mason_guard.gd": 5,
+	# These draw or follow the water of the whole level, or stand in the hall of the station.
+	"ambience.gd": 3, "captions.gd": 2, "debug_keys.gd": 1, "ferry.gd": 1, "hall.gd": 1, "hall_atmosphere.gd": 1,
+	"level_navigation.gd": 4, "light_grid.gd": 2, "lowest_tier.gd": 2, "lowest_tier_break.gd": 1, "outlet_sound.gd": 1,
+	"thin_brickwork.gd": 3, "water_surface.gd": 2, "wet_walls.gd": 1, "zone_air.gd": 1,
 }
 
 var _zone: Zone
@@ -197,6 +201,18 @@ func test_without_the_hall_there_is_only_one_height() -> void:
 
 
 # Who asks for it
+
+
+## The shader lifts the plane by the difference of the two heights, so it has to follow both.
+func test_the_water_is_drawn_at_the_height_of_the_hall_when_the_level_changes_later() -> void:
+	var water: MeshInstance3D = add_child_autofree((load("res://level/water_surface.tscn") as PackedScene).instantiate())
+	_crack_and_choose(QuestState.SILENCE, 0.0)
+	WaterSystem.set_state_immediately(SURGE)
+	for state: WaterSystem.State in [WORKING, SURGE] as Array[WaterSystem.State]:
+		WaterSystem.set_state_immediately(state)
+		var raised_m: float = (water.material_override as ShaderMaterial).get_shader_parameter(&"raised_m")
+		assert_almost_eq(water.global_position.y + raised_m, WaterSystem.get_sluice_height(), 0.001)
+		assert_gt(WaterSystem.get_sluice_height(), WaterSystem.get_height())
 
 
 func test_whoever_can_be_in_the_hall_asks_for_the_height_there() -> void:

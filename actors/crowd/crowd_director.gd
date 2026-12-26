@@ -305,6 +305,7 @@ func advance(delta: float) -> void:
 				_flee(resident, delta)
 		if resident.figure.is_close:
 			_move_face(resident, delta)
+		resident.sight = Vector3.INF
 		resident.body.is_active = not is_rising and _is_in_her_way(resident)
 	_turn_heads_to_fall(delta)
 	_open_rag_offer()
@@ -506,8 +507,6 @@ func _look_at_water(resident: Resident, delta: float) -> void:
 ## Nodes with the signal fell(place: Vector3). Whoever goes about their routine near by and sees the
 ## place stops and looks up there for a while.
 const FALLS: StringName = &"falls"
-## So long the heads go back after that.
-const HEADS_BACK_S: float = 1.5
 
 var _fall_at: Vector3 = Vector3.INF
 var _fall_s: float = INF
@@ -541,12 +540,12 @@ func _stop_for_fall(resident: Resident, delta: float) -> void:
 
 
 func _turn_heads_to_fall(delta: float) -> void:
-	if _fall_s > BALANCE.fall_watched_s + HEADS_BACK_S:
+	if _fall_s > BALANCE.fall_watched_s:
 		return
 	_fall_s += delta
 	for resident: Resident in _fall_watchers:
-		var looks: bool = _looks_at_fall(resident) and resident.mood == Resident.Mood.ROUTINE
-		resident.figure.watch(_fall_at, delta, looks)
+		if _looks_at_fall(resident) and resident.mood == Resident.Mood.ROUTINE:
+			resident.sight = _fall_at
 
 
 # --- Water that runs away -------------------------------------------------------------------
@@ -1329,14 +1328,13 @@ func _pose(resident: Resident, clip: StringName, speed: float, delta: float) -> 
 		figure.animate_as(clip, speed, delta)
 
 
-## Those right before the camera turn the head to whom they lean over, and move the mouth when they
-## speak.
+## Those right before the camera turn the head to whom they lean over or to what they have a reason to
+## look at, and move the mouth when they speak.
 func _move_face(resident: Resident, delta: float) -> void:
-	var is_leaning: bool = resident.mood == Resident.Mood.LOOKING and resident.leans_to >= 0
-	var eyes: Vector3 = Vector3.ZERO
-	if is_leaning:
-		eyes = _residents[resident.leans_to].walker.position + Vector3.UP * CrowdRoom.EYES_M
-	resident.figure.watch(eyes, delta, is_leaning)
+	var to: Vector3 = resident.sight
+	if resident.mood == Resident.Mood.LOOKING and resident.leans_to >= 0:
+		to = _residents[resident.leans_to].walker.position + Vector3.UP * CrowdRoom.EYES_M
+	resident.figure.watch(to, delta, to.is_finite())
 	resident.figure.speak(resident.is_speaking, delta)
 
 

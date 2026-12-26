@@ -13,6 +13,8 @@ const NEXT_ON_THE_WAY: Dictionary[int, Vector3] = {
 	2: Vector3(0.0, QUAY_Y + 0.5, 21.4), 3: Vector3(0.65, BED_Y + 0.5, -3.0),
 	4: Vector3(0.1, BED_Y + 0.5, -33.0), 5: Vector3(4.6, PLATFORM_Y + 0.5, -90.0),
 }
+## The same from the place of the last stage after the choice: the walkway to the hall.
+const WALKWAY: Vector3 = Vector3(2.7, 6.1, -66.0)
 
 ## The stages in the order in which they were reached, and where her feet were then.
 var _reached: Array[int] = []
@@ -79,6 +81,31 @@ func test_the_route_leads_through_every_checkpoint_and_a_failure_leads_back() ->
 	await _fail_and_come_back(5, DROUGHT)
 	await _go_on(platform_to_hall())
 	assert_eq(_reached, [2, 3, 4, 5] as Array[int], "each of them once")
+
+
+## The sluice hall is under water after either choice, so the last stage has another place from then on:
+## above the water, on the ground, with the way to the hall before her. It begins nothing.
+func test_after_the_choice_she_comes_back_above_the_flooded_hall(
+		choice: StringName = use_parameters([QuestState.TRUTH, QuestState.SILENCE])) -> void:
+	var places: Array[Checkpoint] = _all_checkpoints().filter(func(one: Checkpoint) -> bool: return one.after_choice)
+	assert_eq(places.size(), 1)
+	var place: Transform3D = places[0].get_place()
+	assert_eq(places[0].stage, QuestState.LAST_STAGE)
+	player.place_at(place.origin)
+	await _seconds(0.2)
+	assert_eq(_reached, [] as Array[int])
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	assert_true(QuestState.choose(choice))
+	player.place_at(ELSEWHERE)
+	QuestState.report_failure(&"hits")
+	await _seconds(3.0)
+	assert_eq(_reached, [QuestState.LAST_STAGE] as Array[int], "only by the crack")
+	assert_eq(WaterSystem.get_state(), SURGE)
+	assert_almost_eq(player.global_position, place.origin, Vector3.ONE * 0.05)
+	assert_almost_eq(-player.global_basis.z, -place.basis.z, Vector3.ONE * 0.01)
+	assert_true(player.is_on_ground())
+	assert_gt(place.origin.y, WaterSystem.get_sluice_height(), "her feet are dry")
+	_assert_sees(WALKWAY, "the way to the hall")
 
 
 func test_the_places_of_the_story_begin_nothing_by_themselves() -> void:
@@ -366,12 +393,17 @@ func _bounds(checkpoint: Checkpoint) -> AABB:
 	return AABB(shape.global_position - size * 0.5, size)
 
 
-## In the order of their stages.
-func _checkpoints() -> Array[Checkpoint]:
+func _all_checkpoints() -> Array[Checkpoint]:
 	var result: Array[Checkpoint] = []
 	for node: Node in level.find_children("*", "Area3D", true, false):
 		if node is Checkpoint:
 			result.append(node as Checkpoint)
+	return result
+
+
+## Those that count until the choice, in the order of their stages.
+func _checkpoints() -> Array[Checkpoint]:
+	var result: Array[Checkpoint] = _all_checkpoints().filter(func(one: Checkpoint) -> bool: return not one.after_choice)
 	result.sort_custom(func(a: Checkpoint, b: Checkpoint) -> bool: return a.stage < b.stage)
 	return result
 

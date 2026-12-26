@@ -215,6 +215,7 @@ key_list={
 3d_navigation/layer_4="feelers"
 3d_physics/layer_5="rungs"
 3d_physics/layer_6="targets"
+3d_physics/layer_7="things that a harpoon strikes"
 
 [navigation]
 

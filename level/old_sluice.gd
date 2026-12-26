@@ -285,13 +285,15 @@ func _show_offer() -> void:
 # What is seen of the water and of the rust
 
 
-## Water that stands before the leaf spurts at its joints, along the line of the surface.
+## Water that stands before the leaf spurts at its joints, along the line of the surface. Above the leaf
+## there is nothing that holds it back.
 func _follow_water() -> void:
 	if not is_inside_tree():
 		return
 	var above_m: float = WaterSystem.get_height_at(global_position) - global_position.y
 	var opening_m: float = leaf_lift_m * _lift
-	_drops.visible = above_m > 0.0 and above_m > opening_m and _turned < 1.0
+	var leaf: Block = _leaf.get_node("Solid")
+	_drops.visible = above_m > maxf(opening_m, 0.0) and above_m < opening_m + leaf.size.y and _turned < 1.0
 	_drops.position.y = above_m
 	_rust_material.set_shader_parameter(&"ends_y", global_position.y + maxf(above_m, 0.0))
 	if _drops.visible:

@@ -256,6 +256,10 @@ func takes_keys() -> bool:
 	return not _is_held and not _has_ended and not QuestState.is_in_intro()
 
 
+func reads_map() -> bool:
+	return _map.is_unfolded()
+
+
 ## Puts her somewhere at once, standing, for tools, tests and checkpoints.
 func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	global_position = feet
@@ -340,7 +344,10 @@ func _show_to_others() -> void:
 	_target.eyes = get_eyes()
 
 
+## The water goes on for some ticks after the level has left the tree, before it is freed.
 func _on_water_level_changed(_height: float) -> void:
+	if not is_inside_tree():
+		return
 	_water_height = WaterSystem.get_height_at(global_position)
 	_floats_at_once = _floats_at_once or not WaterSystem.is_moving()
 

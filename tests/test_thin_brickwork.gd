@@ -417,6 +417,48 @@ func test_it_breaks_on_when_she_is_brought_back() -> void:
 	_assert_open("she is at the checkpoint")
 
 
+## Her hands stop, although the brickwork goes on.
+func test_nobody_hears_her_strike_where_she_is_brought_back() -> void:
+	var sounds: Array[StringName] = []
+	(player.get_node("Camera/Weapons") as PlayerWeapons).sounded.connect(func(sound: StringName) -> void: sounds.append(sound))
+	await _go_to_brickwork()
+	break_it.use(player)
+	player.used.emit(break_it)
+	await wait_physics_frames(12)
+	assert_has(sounds, &"wrench_swing")
+	sounds.clear()
+	QuestState.checkpoint_restored.emit(4, Transform3D(Basis.IDENTITY, END_BRIDGE))
+	await wait_physics_frames(ceili(BALANCE.brickwork_blow_s * (BALANCE.brickwork_blows + 1) * Engine.physics_ticks_per_second))
+	assert_eq(sounds, [] as Array[StringName])
+
+
+## Weapons do not fire in the station, and not into it either.
+func test_she_does_not_shoot_through_it_into_the_hall() -> void:
+	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
+	await _go_to_brickwork()
+	await _break()
+	weapons.set_harpoons(3)
+	await _shoot_at(Vector3(-7.0, 1.3, -10.0))
+	await _shoot_at(Vector3(-7.0, 1.3, -10.0))
+	assert_true(weapons.is_gun_out())
+	assert_eq(weapons.get_harpoons(), 3, "into the hall")
+	await _shoot_at(player.get_eyes() + Vector3(0.0, 0.0, -4.0))
+	assert_eq(weapons.get_harpoons(), 2, "back into the corridor")
+
+
+## The first one only takes the gun out.
+func _shoot_at(place: Vector3) -> void:
+	var way: Vector3 = place - player.get_eyes()
+	player.turn_to(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
+	for pressed: bool in [true, false]:
+		var event: InputEventMouseButton = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await wait_physics_frames(60)
+
+
 func test_it_stays_open_in_a_loaded_game() -> void:
 	QuestState.save_file = _file
 	QuestState.begin_stage(3)

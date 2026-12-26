@@ -25,8 +25,6 @@ const WITHOUT_WORDS_S: Vector2 = Vector2(13.0, 20.0)
 const CUT_M: float = 0.5
 ## The share of a shot for which the camera can stand still. It sets off and arrives softly.
 const STANDS_STILL: float = 0.15
-## The share of the words about somebody during which a post may be before the legs.
-const SHORT_SHARE: float = 0.1
 ## Windows of these shapes: 16:9, the screen of a MacBook, an old monitor, a wide one.
 const SHAPES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(1024, 768), Vector2i(2560, 1080)]
 ## The letters of the longest names, from tools/blender/props/marks.py: 0.40 m for five of them.
@@ -656,8 +654,6 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 	var largest: Dictionary[StringName, float] = {}
 	var hidden_looks: Dictionary[StringName, int] = {}
 	var covered_looks: Dictionary[StringName, int] = {}
-	var passes: Dictionary[StringName, int] = {}
-	var was_covered: bool = false
 	while ending.get_part() != Ending.Part.WALL:
 		await _wait(0.3)
 		if not SPOKEN_OF.has(line[0]) or not VoicePlayer.is_talking() or _darkness() > 0.5:
@@ -672,11 +668,8 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 		var seen: PackedVector3Array = _seen(body)
 		for upper: Vector3 in body.slice(-2):
 			assert_has(seen, upper, "%s: head and chest at %.1f s" % [named, ending._time_s])
-		var is_covered: bool = seen.size() < body.size() - 1
-		if is_covered:
+		if seen.size() < body.size() - 1:
 			covered_looks[line[0]] = covered_looks.get(line[0], 0) + 1
-			passes[line[0]] = passes.get(line[0], 0) + int(not was_covered)
-		was_covered = is_covered
 		if _is_behind_somebody(person):
 			hidden_looks[line[0]] = hidden_looks.get(line[0], 0) + 1
 	VoicePlayer.line_began.disconnect(note)
@@ -684,9 +677,7 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 		if String(id).contains("_%s_" % choice):
 			assert_gt(looks.get(id, 0), 8, id)
 			assert_gt(largest.get(id, 0.0), 0.25, "%s, as a share of the height of the picture" % SPOKEN_OF[id])
-			# The camera goes the same way in more time if she speaks longer.
-			assert_lte(passes.get(id, 0), 1, "a post of the railing passes the legs of %s once" % SPOKEN_OF[id])
-			assert_lte(covered_looks.get(id, 0), ceili(looks.get(id, 0) * SHORT_SHARE), "and is soon past")
+			assert_lte(covered_looks.get(id, 0), 1, "a post of the railing passes the legs of %s once" % SPOKEN_OF[id])
 			assert_lt(float(hidden_looks.get(id, 0)), looks.get(id, 0) * 0.3, "people pass before %s" % SPOKEN_OF[id])
 
 

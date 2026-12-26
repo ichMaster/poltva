@@ -212,13 +212,36 @@ func test_not_beside_a_character() -> void:
 func test_those_around_look_on() -> void:
 	await _begin()
 	await _run_for(1.0)
-	var onlookers: Array[Resident] = _quarrel._onlookers.duplicate()
-	assert_gt(onlookers.size(), 0, "somebody is near")
-	for resident: Resident in onlookers:
+	assert_gt(_quarrel._onlookers.size(), 0, "somebody is near")
+	for resident: Resident in _quarrel._onlookers:
 		assert_lt(resident.get_position().distance_to(_find_her_opponent().get_position()), 6.0)
+		assert_eq(resident.sight.is_finite(), resident.mood == Resident.Mood.ROUTINE)
 	_put_her(AWAY)
-	await _run_for(_quarrel.looks_after_s + 0.5)
+	await _run_for(0.5)
 	assert_eq(_quarrel._onlookers.size(), 0)
+	for resident: Resident in _director.get_residents():
+		assert_false(resident.sight.is_finite())
+
+
+## Her opponent looks into her eyes, as far as a neck goes, and the eyes follow. Only near the camera
+## people have a head that turns.
+func test_the_one_who_scolds_looks_at_her() -> void:
+	var camera: Camera3D = add_child_autofree(Camera3D.new())
+	camera.make_current()
+	_put_her(BESIDE_CAGE)
+	camera.global_position = _her.eyes
+	await _begin()
+	await _run_for(2.0)
+	var figure: Figure = _find_her_opponent().figure
+	assert_true(figure.is_close)
+	assert_almost_eq(figure.get_face().w, 1.0, 0.01, "the eyes")
+	var head: Vector4 = figure.get_face()
+	for step: int in 90:
+		figure.watch(_her.eyes, 1.0 / STEPS_PER_S)
+	assert_almost_eq(Vector2(head.x, head.y), Vector2(figure.get_face().x, figure.get_face().y), Vector2.ONE * 0.1, "the head")
+	_put_her(AWAY)
+	await _run_for(1.5)
+	assert_almost_eq(figure.get_face().w, 0.0, 0.01, "it is over")
 
 
 ## Every cage where somebody works is one where it can begin, in the working state only.

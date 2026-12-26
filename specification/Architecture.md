@@ -28,7 +28,7 @@ Strict typing is enforced by setting `debug/gdscript/warnings/untyped_declaratio
 3. **Numbers and lines in data.** Every gameplay number lives in `data/balance.tres`, every line in `data/lines.json`, and how lines form conversations in `data/talks.json`.
 4. **Everything can be rebuilt.** Every model is produced by a Blender Python script kept in the repository.
 
-How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer and Settings are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. The same holds for the static functions of helpers that belong to nobody, such as `Sounds`, `MaterialLibrary`, `Lines` and `MousePointer`, which holds the mouse for the game and frees it for the menus. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Eight exceptions: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier; the debug keys may call the player's `place_at()`; Ambience finds CrowdDirector by its group and reads the moods of the residents, and reads how the water wheel turns; Story finds the named characters by their group, asks whether one of them talks and where they are, and passes them to VoicePlayer as the speakers of its lines; MusicPlayer finds the enemies by their group, listens to them and reads where they are and whether they live; Captions finds the sound players of the enemies, the zones, LevelSounds and the player, and reads what they play; LevelSounds asks whether a thing that has been used belongs to a GateControl, a OneWayDoor or the Ferry; and the loading screen asks PauseMenu whether it is open before it lets the level go on.
+How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer and Settings are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. The same holds for the static functions of helpers that belong to nobody, such as `Sounds`, `MaterialLibrary`, `Lines` and `MousePointer`, which holds the mouse for the game and frees it for the menus. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Eight exceptions: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier; the debug keys may call the player's `place_at()`; Ambience finds CrowdDirector by its group, reads the moods of the residents and asks whether they whisper, and reads how the water wheel turns; Story finds the named characters by their group, asks whether one of them talks and where they are, and passes them to VoicePlayer as the speakers of its lines; MusicPlayer finds the enemies by their group, listens to them and reads where they are and whether they live; Captions finds the sound players of the enemies, the zones, LevelSounds and the player, and reads what they play; LevelSounds asks whether a thing that has been used belongs to a OneWayDoor or the Ferry; and the loading screen asks PauseMenu whether it is open before it lets the level go on.
 
 ## Project structure
 
@@ -38,18 +38,19 @@ poltva/
   autoload/       Settings, WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer
   player/         movement, lamp, weapons, damp, matches and rags, the map
   actors/         figures, enemies
-  actors/crowd/   the 30 residents: schedule, ways, reactions, rumours
+  actors/crowd/   the 30 residents: schedule, ways, reactions, rumours, the quarrel
   actors/characters/  the named characters and the guard of the footbridge
   level/          the level and its parts: water surface, LightGrid, HallAtmosphere, ferry, gates
   level/trade/    the two offers: rag and map
   level/footbridge_gate/  materials of the gate, the water marks on the tunnel wall
   level/story/    the events of the five stages
+  level/asides/   what Myroslava says to herself
   level/intro/    the introduction of a new game
   level/ending/   the final shots
   level/zones/    seven zones as separate scenes
   level/blocks/   what zones are built of: blocks, rungs, links, things to use
   level/navigation/  baked navigation meshes, one per water state
-  menu/           main menu, pause menu, settings, credits and the ways between them
+  menu/           main menu, pause menu, settings, quick settings, credits and the ways between them
   data/           balance.tres, lines.json, talks.json, crowd.json, the saved game as a class
   audio/          the script that finds sounds by name
   audio/effects/  generated sounds
@@ -63,7 +64,8 @@ poltva/
   tools/blender/  Blender Python scripts, with a .gdignore file
   tools/sounds/   Python scripts that compute the sounds
   tools/voices/   Python scripts that record the lines with ElevenLabs, check them and compute drafts
-  tools/music/    what the music was asked for, and the scripts that finish and measure it
+  tools/music/    what the music was asked for, and the scripts that finish and measure it; the song of the title screen
+  tools/poster/   the description of the poster
   phases/         plan, decisions and validation of each phase
   addons/gut/     test framework
 ```
@@ -72,68 +74,84 @@ poltva/
 
 | Module | Kind, folder | Responsibility | Emits | Listens to |
 | --- | --- | --- | --- | --- |
-| WaterSystem | autoload, `autoload/` | Single source of truth for the water level and state | `water_state_changed`, `water_level_changed` | `stage_changed` |
+| WaterSystem | autoload, `autoload/` | Single source of truth for the water level and state. After the choice the sluice hall has a height of its own, so whoever can be there asks `get_height_at(place)` | `water_state_changed`, `water_level_changed`, `sluice_level_changed` | `stage_changed`, `choice_made` |
 | NoiseBus | autoload, `autoload/` | Sound events with a radius; masks them while the bell rings | `noise_emitted` | `bell_rang` |
 | Settings | autoload, `autoload/` | Keys, mouse, volumes, subtitles, display, and their file | `changed` | none |
 | QuestState | autoload, `autoload/` | Stages, the choice and its time, checkpoints, known facts, lines heard, the bell's timing, saving and loading | `stage_changed`, `choice_made`, `choice_missed`, `level_ended`, `bell_rang`, `fact_learned`, `intro_began`, `intro_ended`, `checkpoint_reached`, `checkpoint_restored`, `saving`, `loaded` | `water_state_changed`, `player_failed` |
-| VoicePlayer | autoload, `autoload/` | Plays lines with subtitles, one at a time, and asks for answers | `line_began`, `line_ended`, `answered` | `bell_rang`, `changed` |
-| LightGrid | `level/` | Lamp brightness driven by the water, choice of the lamps that cast shadows | none | `water_state_changed`, `water_level_changed` |
+| VoicePlayer | autoload, `autoload/` | Plays lines with subtitles, one at a time except for two whispers, and asks for answers | `line_began`, `line_ended`, `answered` | `bell_rang`, `changed` |
+| LightGrid | `level/` | Lamp brightness driven by the water, choice of the lamps that cast shadows. Shows lamps that a harpoon has broken, with sparks, splinters and a sound | none | `water_state_changed`, `water_level_changed`, `sluice_level_changed`, `glass_changed` |
 | Hall | `level/` | Materials of the hall's models and the wheel that turns | none | `water_level_changed` |
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
-| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin, the bell in the tunnel and the one that rings by itself, the drought that comes back, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended` |
+| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin, the bell in the tunnel and the one that rings by itself, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
 | Intro | `level/intro/` | The introduction of a new game: its own camera, eight shots that follow the recordings, the rings on the water in one of them (`StirredWater`), skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
 | Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
-| Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds` and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
+| Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds`, LightGrid, the hanging loads and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
 | MusicPlayer | autoload, `autoload/` | Chooses the music by scene, water, stage, choice and zone; steps back for voices, the bell, hunting enemies and the pause | none | `bell_rang`, `checkpoint_restored`, `intro_ended`, `level_ended`, `line_began`, `line_ended`, `state_changed` |
-| GateControl | `level/` | A hand wheel in zone 6: requests a water state and moves one gate leaf. In stage 5 it closes all gates, which is the choice of the silence | none | `water_state_changed`, `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored` |
+| GateControl | `level/` | The red wheel in zone 6, which is jammed: it jerks when it is used or struck, and asks for no water | none | `stage_changed`, `checkpoint_restored`, `struck` |
+| OldSluice | `level/` | The old side sluice and its wheel, the choice of the silence | none | `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored`, `sluice_level_changed` |
+| Overflow, GateLeaks | `level/` | Water that leaves the sluice hall above a lip, and water at the edges of the jammed gates | none | Overflow: `sluice_level_changed`, `checkpoint_restored`, `level_ended` |
+| SluiceRooms | `level/` | Tells WaterSystem where the sluice hall is | none | none |
 | BellPull | `level/` | The handle of the bell cable on the platform, the choice of the truth | none | `bell_rang`, `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored` |
-| Gangway | `level/` | The way from Ostap's loft to the platform, which breaks when the gates are closed. The scene of zone 6 joins its signal to the handle | `cable_torn` | `choice_made`, `checkpoint_restored` |
-| Dam | `level/` | The dam of the Masons: cracks, and lets the water through | none | `stage_changed`, `checkpoint_restored`, `water_level_changed`, `level_ended` |
-| OneWayDoor | `level/` | The door from zone 7 to the hall, which opens from one side only | `opened` | `saving`, `loaded` |
+| Gangway | `level/` | The way from Ostap's loft to the platform, which breaks when the dam tears further open. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
+| Dam | `level/` | The dam of the Masons: cracks, lets the water through and tears further open after the choice | `tore_open` | `stage_changed`, `choice_made`, `checkpoint_restored`, `sluice_level_changed`, `level_ended` |
+| OneWayDoor | `level/` | The door from zone 7 to the hall, boarded over and barred from inside on the side of the hall. It opens from the walkway side only | `opened` | `saving`, `loaded` |
+| ThinBrickwork | `level/` | The brickwork at the end of the corridor behind zone 5: it breaks, stays open and controls what the lamp of the corridor lights | `fell`, `opened` | `saving`, `loaded` |
 | LevelNavigation | `level/` | Holds the three baked navigation meshes and puts the right one on the map; lets paths through a door once it is open | none | `water_state_changed`, `water_level_changed`, `opened` |
 | Bell | `level/` | The bell in zone 4: its model, its sound and its swing | none | `bell_rang` |
 | ZoneEcho | `level/` | Gives the sounds around the player the echo of her zone, and names the bus of a zone for VoicePlayer | none | none |
 | Ambience | `level/` | The sounds that never stop: water, drops, wind and rain, the wheel, the crowd and its work. Follows the current camera | none | `water_state_changed`, `bell_rang` |
-| LevelSounds | `level/` | Sounds of things that move or are used and have no player of their own: gates, winches and lids, ferry, door, gangway, crawl hole, failing lamps. Only listens and looks | none | `used`, `water_state_changed`, `checkpoint_restored` |
-| Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still | none | `water_level_changed` |
+| LevelSounds | `level/` | Sounds of things that move or are used and have no player of their own: winches and lids, ferry, door, gangway, crawl hole, failing lamps. Only listens and looks | none | `used`, `water_state_changed`, `checkpoint_restored` |
+| OutletSound | `level/` | The water in the bars of the outlet; steps back while somebody speaks | none | `water_level_changed` |
+| Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still. The one with `after_choice` is the place to come back to after the choice | none | `water_level_changed` |
 | FootbridgeGate | `level/` | The gate behind the guard of the footbridge. It asks QuestState whether the guard has been answered | none | `checkpoint_restored` |
 | Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored`; Matches: `saving`, `loaded` |
-| Stove, HarpoonPickup | `level/` | Things that dry the harpoon gun and that hold a harpoon | none | Stove: `water_state_changed`, `water_level_changed`; HarpoonPickup: `saving`, `loaded` |
-| WaterSurface | `level/` | The plane of the water, its shader and its glints, the current, foam and wakes, and the view under water | none | `water_level_changed` |
+| Stove, HarpoonPickup | `level/` | Things that dry the harpoon gun and that hold one to three harpoons | none | Stove: `water_state_changed`, `water_level_changed`; HarpoonPickup: `saving`, `loaded` |
+| HangingLoad | `level/` | A load on a rope that a harpoon brings down | none | `was_struck`, `checkpoint_restored` and, through `LevelChange`, `saving`, `loaded`, `checkpoint_reached` |
+| Asides | `level/asides/` | What Myroslava says to herself: the list of the moments, when each has come, what it waits for | none | `bell_rang`, `fact_learned`, `loaded`, `checkpoint_restored`, `water_state_changed`, `line_ended`, `was_hit`, `used`, `sounded` |
+| WaterSurface | `level/` | The plane of the water, its shader and its glints, the current, foam and wakes, and the view under water. Near the outlet in zone 2 the current follows `level/outlet_current.json`, which `tools/blender/zone_2.py` writes | none | `water_level_changed`, `sluice_level_changed` |
 | WetWalls | `level/` | Tells the surface shaders where the water stands and what it has left wet | none | `water_level_changed` |
 | HallAtmosphere | `level/` | Haze, mist, dust, dripping and the grading of the picture, by the height of the water, and the brightness of the settings | none | `water_level_changed`, `changed` |
-| CrowdDirector | `actors/crowd/` | Schedule, ways, reactions and rumours of 30 residents | none | `water_state_changed`, `bell_rang`, `choice_made`, `checkpoint_restored`, `line_began`, `line_ended` |
+| CrowdDirector | `actors/crowd/` | Schedule, ways, reactions, rumours, whispers and the quarrel of 30 residents, and the call that sends her to Hnat | none | `water_state_changed`, `bell_rang`, `choice_made`, `checkpoint_restored`, `line_began`, `line_ended`, `fell` |
 | Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
 | EnemyAI | `actors/` | States idle, search, attack, retreat; navigation. `Enemy` is the base of `Feeler` and `MasonGuard` | `state_changed` | `water_state_changed`, `water_level_changed`, `noise_emitted`, `bell_rang`, `stage_changed`, `level_ended`, `checkpoint_restored` |
 | Player | `player/` | Movement, lamp, weapons, damp, steps, hits and air, matches, rags and the map | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_state_changed`, `water_level_changed`, `checkpoint_reached`, `checkpoint_restored`, `stage_changed`, `choice_missed`, `intro_began`, `intro_ended`, `level_ended`, `saving`, `loaded`, `changed` |
-| App, MainMenu, PauseMenu, SettingsMenu, Credits | `menu/` | The ways between the menus and the game, loading, the pause | SettingsMenu: `closed` | SettingsMenu: `changed`. PauseMenu asks QuestState whether the level has ended and whether there is a saved game, and begins again from the checkpoint with `QuestState.report_failure()` |
+| App, MainMenu, PauseMenu, SettingsMenu, Credits | `menu/` | The ways between the menus and the game, loading, the pause | SettingsMenu: `closed` | SettingsMenu, PauseMenu: `changed`. PauseMenu asks QuestState whether the level has ended and whether there is a saved game, and begins again from the checkpoint with `QuestState.report_failure()` |
 | DebugKeys | `level/` | Keys for whoever checks the level: the water, the zones, stage 5, the bell. Only in an app started with `--debug-keys` | none | `level_ended` |
+| QuickSettings | `menu/` | Keys that change settings during the game, their display, the list of keys and the line about it. Asks QuestState about the introduction, the end and the time played | none | `changed`, `level_ended`, `names_changed` |
+| KeyList | `menu/` | All keys with their present names, for QuickSettings and PauseMenu | `names_changed` | `changed` |
 
 ## Signal contract
 
 | Signal | Sender | Listeners |
 | --- | --- | --- |
-| `water_state_changed(state)` | WaterSystem | LightGrid, Ferry, LowestTier, GateControl, LevelNavigation, Stove, EnemyAI, CrowdDirector, Character, QuestState, Player, Ambience, LevelSounds |
-| `water_level_changed(height)` | WaterSystem | WaterSurface, WetWalls, LightGrid, Hall, HallAtmosphere, Ferry, LowestTier, LevelNavigation, Stove, Checkpoint, Dam, Player, EnemyAI |
+| `water_state_changed(state)` | WaterSystem | LightGrid, Ferry, LowestTier, LevelNavigation, Stove, EnemyAI, CrowdDirector, Character, QuestState, Player, Ambience, LevelSounds, Asides |
+| `water_level_changed(height)` | WaterSystem | WaterSurface, WetWalls, LightGrid, Hall, HallAtmosphere, Ferry, LowestTier, LevelNavigation, Stove, Checkpoint, Player, EnemyAI, OutletSound |
+| `sluice_level_changed(height)` | WaterSystem | OldSluice, ZoneAir, Dam, Overflow, LightGrid, WaterSurface |
 | `opened` | a door around a `RouteLink` | LevelNavigation |
+| `struck` | a `Block` that has been hit | GateControl, for its own blocks |
+| `was_struck(from)` | a `Shootable` that a harpoon has hit | HangingLoad, ZoneLamp, each for its own parts |
+| `glass_changed(is_broken, is_new)` | ZoneLamp | LightGrid |
+| `fell(place)` | a node of the group `falls`, so far ThinBrickwork | CrowdDirector |
 | `noise_emitted(position, radius, source)` | NoiseBus | EnemyAI, Captions |
-| `bell_rang(duration)` | QuestState | NoiseBus, Bell, Ambience, BellPull, EnemyAI, CrowdDirector, Character, VoicePlayer, Story, MusicPlayer |
-| `stage_changed(stage)` | QuestState | WaterSystem, Dam, GateControl, BellPull, EnemyAI, Player |
-| `choice_made(choice)` | QuestState | Story, Gangway, GateControl, BellPull, LowestTier, CrowdDirector, Character |
-| `choice_missed` | QuestState | Player, GateControl, BellPull |
+| `bell_rang(duration)` | QuestState | NoiseBus, Bell, Ambience, BellPull, EnemyAI, CrowdDirector, Character, VoicePlayer, Story, MusicPlayer, Asides |
+| `stage_changed(stage)` | QuestState | WaterSystem, Dam, GateControl, BellPull, EnemyAI, Player, OldSluice |
+| `choice_made(choice)` | QuestState | Story, BellPull, LowestTier, CrowdDirector, Character, WaterSystem, Dam, OldSluice |
+| `choice_missed` | QuestState | Player, BellPull, OldSluice |
 | `intro_began`, `intro_ended` | QuestState | Player, Captions; Intro and MusicPlayer only `intro_ended` |
-| `level_ended(choice)` | QuestState | Ending, Dam, Player, EnemyAI, Character, DebugKeys, Captions, MusicPlayer |
-| `saving(save)`, `loaded(save)` | QuestState | Player, HarpoonPickup, Matches, OneWayDoor |
-| `changed` | Settings | Player, VoicePlayer, HallAtmosphere, SettingsMenu, Captions |
-| `fact_learned(fact)` | QuestState | none so far: who needs a fact asks `QuestState.knows()` |
-| `checkpoint_reached(stage)` | QuestState | Player |
-| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, LowestTier, LevelSounds, Captions, Intro, MusicPlayer |
+| `level_ended(choice)` | QuestState | Ending, Dam, Player, EnemyAI, Character, DebugKeys, Captions, MusicPlayer, Overflow, QuickSettings |
+| `saving(save)`, `loaded(save)` | QuestState | Player, HarpoonPickup, Matches, OneWayDoor, Story, ThinBrickwork, HangingLoad, ZoneLamp; Asides only `loaded` |
+| `changed` | Settings | Player, VoicePlayer, HallAtmosphere, SettingsMenu, Captions, QuickSettings, KeyList, PauseMenu |
+| `names_changed` | KeyList | QuickSettings |
+| `fact_learned(fact)` | QuestState | Asides; others ask `QuestState.knows()` |
+| `checkpoint_reached(stage)` | QuestState | Player, HangingLoad, ZoneLamp |
+| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides |
 | `weapon_drawn(is_drawn)` | Player | parts of the player; others read `Target.holds_weapon` |
 | `player_failed(cause)` | Player | QuestState |
 | `cable_torn` | Gangway | BellPull, joined in the scene of zone 6 |
+| `tore_open` | Dam | Gangway, joined in the scene of zone 6 |
 | `lost` | LowestTier | none so far: whoever needs to know asks QuestState for the fact `tier_is_lost` |
-| `line_began(id)`, `line_ended(id)` | VoicePlayer | Character, CrowdDirector, RagOffer, MusicPlayer; Ending `line_began`, Story `line_ended` |
+| `line_began(id)`, `line_ended(id)` | VoicePlayer | Character, CrowdDirector, RagOffer, MusicPlayer; Ending `line_began`, Story and Asides `line_ended` |
 | `state_changed(state)` | EnemyAI | MusicPlayer |
 | `answered(option)` | VoicePlayer | Character |
 
@@ -145,13 +163,13 @@ Argument types:
 
 - `state`: the enum `WaterSystem.State` with values `DROUGHT`, `WORKING`, `SURGE`.
 - `height`: `float`, metres above the working water level.
-- `position`: `Vector3` in world space. `radius`: `float`, metres. `source`: `StringName`, such as `&"player_step"`.
+- `position`: `Vector3` in world space. `radius`: `float`, metres. `source`: `StringName`, such as `&"player_step"`, `&"harpoon_strike"` or `&"load_fall"`.
 - `duration`: `float`, seconds.
 - `stage`: `int`, from 1 to 5. `place`: `Transform3D`, where the player stands and looks.
 - `fact`: `StringName`. `is_drawn`: `bool`. `cause`: `StringName`, `&"hits"`, `&"drowned"`, `&"too_late"` or `&"restart"`.
 - `choice`: `StringName`, `QuestState.TRUTH` or `QuestState.SILENCE`. `save`: `SaveGame`.
 
-Timing: `water_state_changed` fires when a transition starts and carries the target state, so listeners have the full 40 seconds to react. `water_level_changed` fires on every physics tick while the height moves. `set_state_immediately()` puts the water at a level without a transition, for loading a save and for tools: it sends `water_state_changed` if the state is another one or the water was still moving, and `water_level_changed` once. A module that starts later asks `get_state()` and `get_height()`. `get_time_left()` tells how long the transition still takes.
+Timing: `water_state_changed` fires when a transition starts and carries the target state, so listeners have the full 40 seconds to react. `water_level_changed` fires on every physics tick while the height moves. `set_state_immediately()` puts the water at a level without a transition, for loading a save and for tools: it sends `water_state_changed` if the state is another one or the water was still moving, and `water_level_changed` once. `sluice_level_changed` fires in the same way for the sluice hall, and after the choice `set_state_immediately()` puts that hall at its full height. A module that starts later asks `get_state()` and `get_height()`. `get_time_left()` tells how long the transition still takes.
 
 After `player_failed` QuestState puts the water back to the state of the last checkpoint and sends `checkpoint_restored`. The player goes to the place, and the enemies go back to where they began.
 
@@ -165,15 +183,15 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 
 ## Level
 
-- `level/dry_ford.tscn` holds the whole level: the seven zones, the hall with its models, the water, the lamps, the people and the navigation. `level/game.tscn` adds the player, the debug keys and the pause menu; `level/probe.tscn` holds the level with a free camera for pictures and measurements. The app starts with `level/start.tscn`, which goes on to the main menu, to a new game that is not saved if it was started with `--game`, or to the probe if it was started with `--probe`, `--capture` or `--measure`.
+- `level/dry_ford.tscn` holds the whole level: the seven zones, the hall with its models, the water, the lamps, the people and the navigation. `level/game.tscn` adds the player, the debug keys, the captions, the introduction, the quick settings and the pause menu, in this order: QuickSettings stands after the introduction, so that it gets a key first; `level/probe.tscn` holds the level with a free camera for pictures and measurements. The app starts with `level/start.tscn`, which goes on to the main menu, to a new game that is not saved if it was started with `--game`, or to the probe if it was started with `--probe`, `--capture` or `--measure`.
 - All zones are drawn in the coordinates of the hall and stand at the origin: x across the canal, y up from the working water level, z along the canal, with the route toward −z. Numbers of connections are in the [plan of Phase 1](../phases/phase-1/plan.md).
 - Every zone has the script `level/zones/zone.gd` and the same children: `Floor`, `Walls`, `Props`, `Lights`, `Connections` and `Markers`. The outline of `Floor` is the size of the zone in Design.md. Markers say where the route enters, also per water state, and where the exits lead.
 - The solid ground of the zones except the hall consists of `Block` nodes, boxes and ramps with a size. They have the kind `HIDDEN`, so they are not drawn, and `heard_as` says what they sound like under a step. What is drawn is the node `Model` of the zone, a glTF scene from `tools/blender/zone_<number>.py` with the script `ZoneModel`, which gives the surfaces their materials. The Blender scripts read the blocks from the scene of the zone, so whoever moves a block builds the model again and bakes the navigation, which is made from the blocks. `test_final_look` fails if a block or a grey material is seen. The hall has its models, and its solid ground is built by `level/hall_ground.gd` from `level/hall_layout.json`. Some sizes in that script and the solids of single things in `zone_3_hall.tscn` repeat numbers of the Blender scripts, so a change there needs one here too; `test_hall_body` compares the models with the solids.
 - Five things connect or serve modules without a reference between them:
   - `Rungs` are rungs or a ladder that the player climbs.
-  - `RouteLink` is a way that a navigation mesh cannot show: a hole, a door, a drop. The baker reads it, and LevelNavigation finds a door again by its path in the tree. A door sets `one_way` of its link to false and emits `opened`; a door with another signal would not change the paths.
-  - `Interactable` is something to use with E. The player calls its `use()`, or `refuse()` if she cannot pay; Ostap calls the `use()` of the door when he leaves; the owner of the node listens to its signals `used` and `refused`. `price` is what it costs in matches, `amount` how much of a thing she gets. With `only_tells` it only shows a text, without the key. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key.
-  - `Target`, in `actors/`, is somebody who can be noticed and hit. The player, every enemy, the named characters and the residents carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()`.
+  - `RouteLink` is a way that a navigation mesh cannot show: a hole, a door, a drop. The baker reads it, and LevelNavigation finds a door again by its path in the tree. `only_player` marks a way that nobody else takes. A door sets `one_way` of its link to false and emits `opened`; a door with another signal would not change the paths.
+  - `Interactable` is something to use with E. The player calls its `use()`, or `refuse()` if she cannot pay; Ostap calls the `use()` of the door when he leaves; the owner of the node listens to its signals `used` and `refused`. `price` is what it costs in matches, `amount` how much of a thing she gets. With `only_tells` it only shows a text, without the key. `&"wrench_work"` makes the player strike `amount` blows. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key.
+  - `Target`, in `actors/`, is somebody who can be noticed and hit. The player, every enemy, the named characters and the residents carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes, whether it stands in the dark of a broken lamp) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()`.
   - Ground that moves is an `AnimatableBody3D` moved in `_physics_process`, so that it carries the player.
 - Node groups are part of the contracts between scripts:
   - `player`, `zones`, `interactables`, `rungs` and `route_links` hold what their names say.
@@ -183,9 +201,10 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
   - `not_in_navigation` are bodies that the baker leaves out.
   - `player_target` holds the `Target` of the player, `enemy_targets` those of everybody else, also of the characters and residents, who hear of no blow. `enemies` holds the enemies themselves.
   - `level_sounds` is LevelSounds, whose players Captions watches, and `crowd` is CrowdDirector, whose moods Ambience reads.
+  - `falls` are nodes with the signal `fell(place)`, at which residents look up. `hanging_loads` and `light_grid` hold what their names say.
   - `characters` are the named characters, and `water_marks` the marks on the tunnel wall that the guard of the footbridge asks for.
   - `shadow_lights` are lights outside LightGrid that cast a shadow, so far the player's lamp. LightGrid gives up one of its places for each that is lit.
-- Physics layers: 1 ground, 2 moving ground, 3 player, 4 things to use, 5 rungs, 6 targets.
+- Physics layers: 1 ground, 2 moving ground, 3 player, 4 things to use, 5 rungs, 6 targets, 7 things that a harpoon strikes. Navigation layer 5 is for links that only the player takes.
 - Enemies, characters and residents have no body in the physics. The player does not walk through them, because her script stops at an active `Target`. That of a dead enemy is not active, nor that of a resident on a ladder or stair or behind a curtain, nor any resident's while the water rises. She is never pushed, and between an enemy and a wall she can squeeze past.
 
 ## Player
@@ -197,18 +216,19 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 
 ## Water
 
-- The water is a plane with a shader, and WaterSystem sets its height. There is no fluid simulation. The shader lifts the plane by waves of at most 4.5 cm, which are only drawn: every rule of the game uses the height of WaterSystem. Foam at edges and wakes come from the depth buffer. The child Below of WaterSurface draws the view under water.
+- The water is a plane with a shader, and WaterSystem sets its height. There is no fluid simulation. The shader lifts the plane by waves of at most 4.5 cm, which are only drawn: every rule of the game uses the height of WaterSystem. In the outlet it is drawn up to 13 cm lower. Foam at edges and wakes come from the depth buffer. The child Below of WaterSurface draws the view under water.
 - WaterSystem moves the height between the levels in `balance.tres` over `water_transition_s`, at a steady speed. A new request during a transition turns the water around from its current height and takes the full time again.
 - The water shader lights itself: it mirrors the scene through the depth buffer and draws the glints of the lamps in the node group `station_lamps`. Outside the hall it shows the glints of the 8 nearest zone lamps only. Of all other lights it shows one: the spot light from the group `shadow_lights`, which is the lamp of the player, and without its shadow.
-- New states are requested by QuestState through `stage_changed`, by the gates in zone 6, and by Story, which asks for the drought again when the player comes back to the station in stages 3 and 4. Ending and the main menu put the water at the working level at once.
+- New states are requested by QuestState through `stage_changed` and by the debug keys. Ending and the main menu put the water at the working level at once.
 - Player compares its camera height with the water height to run the air timer and to make the harpoon gun damp. The gun gets damp as soon as she swims, not only when her head is under water.
 
 ## Light
 
 - At most 6 lights cast shadows at once. The remaining lamps are shadowless.
+- Render layer 3 is what the lamp of the corridor behind zone 5 lights when it is seen from the hall. Render layer 4 is the walls and the vault of the hall, on which no `ZoneLamp` shines.
 - LightGrid sets the station lamps from the water state: barely glowing in drought, normal in the working state, bright and then failing in the surge.
 - Every station lamp is an `OmniLight3D` in the group `station_lamps`. LightGrid gives shadows to the 6 lit lamps nearest the camera and re-picks them a few times per second. The lamps of the hall cast none while the nearest of them is more than 20 metres away, and a lamp of another zone casts none that is itself further away.
-- The lights of the other zones are `ZoneLamp`s in the node `Lights` of each zone. Their source is the wheel, oil or the street, and only the wheel follows the water. `survives` marks those that keep glowing after a surge. In the scene `light_energy` is the strength compared with a hall lamp. The Blender scripts read it, so after a change of place, range or strength the zone models are rebuilt.
+- The lights of the other zones are `ZoneLamp`s in the node `Lights` of each zone. Their source is the wheel, oil or the street, and only the wheel follows the water. `survives` marks those that keep glowing after a surge; those without it in zones 5 to 7 can be shot out. In the scene `light_energy` is the strength compared with a hall lamp. The Blender scripts read it, so after a change of place, range or strength the zone models are rebuilt.
 - `ZoneAir`, a part of HallAtmosphere, gives each zone its share of ambient light, haze and mist, and draws halos, drips, dust and the spray at the gates only near the camera.
 - In a surge the lamps burn brighter as the water rises. They start to fail `surge_bright_s` after it stands at the surge level and take `surge_failing_s` for it, except for a few that keep glowing weakly. Lamps under water are out.
 - The Mobile renderer lights a mesh with at most 8 omni lights. Of the lamps whose range overlaps the bounding box of the mesh it takes those with the least distance from the centre of the box, divided by range and energy. The range counts as a box too, so lights must not be turned. A long mesh can therefore lose a lamp that hangs right beside its end. The Blender scripts divide the meshes of the hall until every part gets all lamps that visibly reach it among the first 7; one place stays free for a lamp that somebody carries, such as a guard's lantern. The player's lamp is a spot light, and the engine counts those apart from the omni lights, also up to 8 per mesh. Positions, ranges and strengths of the lamps are in `level/hall_layout.json`; after a change the models must be rebuilt.
@@ -223,10 +243,10 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 
 ## Crowd
 
-- CrowdDirector runs 30 residents on an 8-minute schedule and their reactions to the weapon, the bell and alarms. An alarm goes before the weapon, the weapon before the bell, the bell before the schedule.
+- CrowdDirector runs 30 residents on an 8-minute schedule and their reactions to the weapon, the bell and alarms. An alarm goes before the weapon, the weapon before the bell, the bell before water that runs away, and that before the schedule.
 - Each figure has three meshes: a close one (residents within 5.5 metres, named characters within 9), a near one up to 20 metres, and beyond that a silhouette with simplified animation. The instance uniform `face` turns the head and moves the mouth and the eyes; `Figure.watch()` and `Figure.speak()` set it.
 - One script updates all residents. Their movement is baked from Blender clips into a texture, and a shader poses the bodies, so that equal bodies are drawn together and no work per bone falls on the processor.
-- The parts of the module, all in `actors/crowd/`: `CrowdSchedule` answers who does what where at a moment of the cycle; `CrowdWays` is a graph of the hall, built once from `level/hall_layout.json`, the constants of `hall_ground.gd` and every `Block` and `Rungs` of `zone_3_hall.tscn`, so that a moved block changes the ways, and `ResidentWalker` leads one person over it without the physics or the NavigationServer; `Resident` is what one person does now; `Rumours` lets somebody near the player speak.
+- The parts of the module, all in `actors/crowd/`: `CrowdSchedule` answers who does what where at a moment of the cycle; `CrowdWays` is a graph of the hall, built once from `level/hall_layout.json`, the constants of `hall_ground.gd` and every `Block` and `Rungs` of `zone_3_hall.tscn`, so that a moved block changes the ways, and `ResidentWalker` leads one person over it without the physics or the NavigationServer; `Resident` is what one person does now; `Rumours` lets somebody near the player speak; `CrowdRail` holds the places at the rails and quay edges; `Whispers` lets the residents whisper when the water leaves; `Summons` sends her to Hnat; `Quarrel` lets one who tends the fish scold her once.
 - In an alarm everybody goes to the two upper tiers. The ladder or stair is chosen by the time the whole way takes, with the queue before it.
 - `Figure.act()` shows a clip on the spot, `Figure.animate_as()` one whose steps follow the speed. The names of the clips are the keys of `FigureModel.clips`; `FigureModel.shared()` bakes them once for everybody. The scripts of the bodies and clips are in `tools/blender/figures/`.
 - The named characters in `actors/characters/` use the same figures, but each moves by itself on a way of a few markers. They are in the node group `characters`, and the residents walk round them.
@@ -235,7 +255,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 
 - States: idle, search, attack, retreat. Durations come from `balance.tres`.
 - Each enemy checks its senses 10 times per second.
-- Feelers react to `noise_emitted` and to ripples. Guards react to the player's lamp and to movement in their line of sight.
+- Feelers react to `noise_emitted` and to ripples. Guards react to the player's lamp and to movement in their line of sight, less in the dark of a lamp that she has shot out.
 - On `bell_rang` feelers lose the trail for the given duration and swim away.
 - A blow begins if the player is within reach, or will be `enemy_windup_s` later on the way of this moment. It counts if she is within reach when it falls. So whoever runs past an attacking enemy is hit, and whoever stops, turns or steps back is not.
 - When the dam has cracked, the guards of the Masons leave for good: on `stage_changed(5)` each runs for his way out, hunts nobody any more and is removed once she cannot see him.
@@ -279,7 +299,7 @@ The sample line means "The bell is old. Old things talk by themselves."
 | --- | --- |
 | `id` | Unique line id, in the form `<speaker>_<topic>_<nn>` |
 | `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, `guard` for the guard of the footbridge, or `resident_1` to `resident_4` for the shared resident voices |
-| `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player, `event` for one that Story, Intro, Ending or the quarrel plays, `whisper` for the moment in which the water runs away, `aside` for what Myroslava says to herself: the id names the moment |
+| `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player, `event` for one that Story, Intro, Ending, Summons or the quarrel plays, `whisper` for one that a resident whispers when the water falls in stage 3, `aside` for what Myroslava says to herself: the id names the moment |
 | `text_uk` | Ukrainian text, also shown as the subtitle |
 | `spoken_uk` | Optional: the same text with stress marks, for the recording |
 | `audio` | Path of the recording |
@@ -316,7 +336,7 @@ The places of the hall and the day of the 30 residents. `CrowdSchedule` reads it
 
 ### Save file
 
-The game writes JSON to `user://save.json` at every checkpoint and after the choice, and deletes it after the final shot. The file holds the format version, stage, water state, equipment, whether the harpoon gun is damp, lines heard, facts known, the player's choice, what she has taken in the level, whether the door of the upper walkway is open, and the time played. A corrupted file does not stop the game: it offers to restart the level.
+The game writes JSON to `user://save.json` at every checkpoint, after Hnat's offer, when the game is paused or closed between the offer and the drought, after the whispers about the water and after the choice, and deletes it after the final shot. The file holds the format version, stage, water state, equipment, whether the harpoon gun is damp, lines heard, facts known, the player's choice, what she has taken, broken or brought down in the level, whether the door of the upper walkway is open, and the time played. A corrupted file does not stop the game: it offers to restart the level.
 
 QuestState writes and reads the file. It sends `saving` with an empty `SaveGame`, and every module enters what it keeps; after loading it sends `loaded` with the filled one, right before `checkpoint_restored`. Only the app itself sets the names of the files of the player: tests, tools and `--game` run without saving.
 
@@ -336,11 +356,12 @@ Example:
   "things_taken": ["Pickups/Tunnel"],
   "door_is_open": false,
   "choice": null,
+  "since_offer_s": 0.0,
   "played_s": 512.4
 }
 ```
 
-`map` is null or the name of the water for which her map was drawn. Harpoons that she has shot count as lost. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
+`map` is null or the name of the water for which her map was drawn. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork that she has broken, lamps shot out and loads that have come down. `since_offer_s` is the seconds since Hnat's offer; it may be missing in older files and then counts as 0. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
 
 A file with an unknown `version` is treated as corrupted.
 
@@ -352,15 +373,18 @@ A file with an unknown `version` is treated as corrupted.
 - Plays each voice from the speaker's position through `AudioStreamPlayer3D`. The zone in which the speaker stands when a line begins chooses the reverb bus (`ZoneEcho.bus_at()`). What Myroslava tells in the introduction and at the end goes to `Voice` without an echo. Lines of Myroslava have no direction.
 - How far a voice is heard and has subtitles are `voice_heard_m` and `rumour_heard_m` in the balance. A speaker in `Lines.KNOWN_BY` is «Незнайомець» in the subtitle until its fact is known.
 - On `bell_rang` residents' lines pause and resume after the bell.
-- Two kinds of lines: `play()` for a conversation, in which each line waits for the one before it, and `play_rumour()` for a resident, which is refused while anybody speaks, while an answer is awaited and while the bell rings. A conversation breaks off a rumour.
+- Three kinds of lines: `play()` for a conversation, in which each line waits for the one before it; `play_rumour()` for a resident and for what Myroslava says to herself, which is refused while anybody speaks, while an answer is awaited and while the bell rings; and `play_whisper()`, which is refused like a rumour but lets two different residents sound at once. A conversation breaks off rumours and whispers.
 - `ask()` shows up to three short answers, chosen with the keys 1 to 3.
-- The subtitle shows only as long as the speaker can be heard: 25 metres for a conversation, 14 metres for a rumour.
+- The subtitle shows only as long as the speaker can be heard: 25 metres for a conversation and a whisper that is called out, 14 metres for a rumour and the other whispers.
 - With larger subtitles a line that no longer fits in two rows is shown in parts, each for its share of the time.
 
 ## Settings
 
 - `user://settings.cfg` holds what differs from the project: values in `[values]`, keys in `[keys]` as physical key codes, so that they work with every layout. A wrong value in the file is left out without a message; only lines of a strict form are read at all, because a `ConfigFile` can contain objects.
 - Whoever changes a value calls `Settings.save()` afterwards, which writes the file and sends `changed`. Texts that name a key ask `Settings.key_name()`.
+- `Settings.apply()` applies a value and sends `changed` without writing the file. It serves a held key; `save()` follows when the key is let go.
+- `PLAY_ACTIONS` are the actions of the game, `QUICK_ACTIONS` those that change settings, and `ACTIONS` is both. If a file does not know a quick action and has given its key away, the action gets the first free key of `SPARE_KEYS`.
+- `sound_on` mutes the bus `Master` and is not written to the file.
 - Settings alone sets the volume of the buses `Master`, `World`, `Own`, `Voice` and `Music`. Fades use their own players.
 
 ## Menus

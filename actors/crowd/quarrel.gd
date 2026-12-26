@@ -29,15 +29,12 @@ const STILL_M_S: float = 0.1
 
 ## Those who are no farther from the quarrel than this turn their heads.
 @export var heard_within_m: float = 5.0
-## So long after the end they still look, and the heads have the time to turn back.
-@export var looks_after_s: float = 1.5
 
 var _cages: PackedVector3Array = []
 var _stands_s: float = 0.0
 ## Who quarrels with her now. Null while nobody does.
 var _resident: Resident
 var _onlookers: Array[Resident] = []
-var _looks_left_s: float = 0.0
 ## The lines that are not over yet, the one that sounds first.
 var _left: Array[StringName] = []
 var _sounds: StringName = &""
@@ -87,7 +84,7 @@ func _go_on(delta: float) -> void:
 		_stands_s = _stands_s + delta if her != null and _is_time() and _stands_at_fish(her) else 0.0
 		if _stands_s >= BALANCE.quarrel_after_s:
 			_begin(her)
-	_turn_heads(her, delta)
+	_look_on(her)
 
 
 ## At the working level, before the drought, and once.
@@ -161,36 +158,21 @@ func _can_go_on(her: Target) -> bool:
 func _end() -> void:
 	_resident.is_speaking = false
 	_resident.is_listening = false
-	_onlookers.append(_resident)
+	_onlookers.clear()
 	_resident = null
 	_left.clear()
 	_sounds = &""
-	_looks_left_s = looks_after_s
 
 
-## The head of the one who scolds follows her eyes, and the mouth moves with the voice. The others
-## look at whoever speaks. Only near figures have a head that turns.
-func _turn_heads(her: Target, delta: float) -> void:
-	if _resident == null:
-		_looks_left_s = maxf(_looks_left_s - delta, 0.0)
-		for resident: Resident in _onlookers:
-			_turn_head(resident, Vector3.ZERO, false, delta)
-			resident.figure.speak(false, delta)
-		if _looks_left_s == 0.0:
-			_onlookers.clear()
+## The one who scolds looks into her eyes, the others at whoever speaks.
+func _look_on(her: Target) -> void:
+	if _resident == null or her == null:
 		return
-	if her == null:
-		return
-	_turn_head(_resident, her.eyes, true, delta)
-	_resident.figure.speak(_resident.is_speaking, delta)
+	_resident.sight = her.eyes
 	var speaker: Vector3 = _resident.get_position() + Vector3.UP * Rumours.FACE_M if _resident.is_speaking else her.eyes
 	for resident: Resident in _onlookers:
-		_turn_head(resident, speaker, resident.mood == Resident.Mood.ROUTINE, delta)
-
-
-func _turn_head(resident: Resident, to: Vector3, is_wanted: bool, delta: float) -> void:
-	if resident.figure.is_close:
-		resident.figure.watch(to, delta, is_wanted)
+		if resident.mood == Resident.Mood.ROUTINE:
+			resident.sight = speaker
 
 
 func _is_hers(line: StringName) -> bool:

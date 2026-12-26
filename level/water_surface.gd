@@ -150,6 +150,7 @@ func _on_water_level_changed(height: float) -> void:
 	if WaterSystem.is_moving():
 		var way: float = absf(WaterSystem.level_of(WaterSystem.get_state()) - height)
 		_unrest = clampf(way / maxf(WaterSystem.get_time_left(), 0.001) / full_unrest_m_s, 0.0, 1.0)
+	_on_sluice_level_changed(WaterSystem.get_sluice_height())
 
 
 ## The box around the plane does not know what the shader lifts, so it is made as much larger.

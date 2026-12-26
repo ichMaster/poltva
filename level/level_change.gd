@@ -18,12 +18,18 @@ func _init(node: Node, show: Callable) -> void:
 	_node = node
 	_show = show
 	QuestState.checkpoint_reached.connect(_on_checkpoint_reached)
+	QuestState.choice_made.connect(_on_choice_made)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	QuestState.saving.connect(_on_saving)
 	QuestState.loaded.connect(_on_loaded)
 
 
 func _on_checkpoint_reached(_stage: int) -> void:
+	_was_done_at_checkpoint = is_done
+
+
+## From the choice on she comes back to another place, and the game is saved.
+func _on_choice_made(_choice: StringName) -> void:
 	_was_done_at_checkpoint = is_done
 
 

@@ -43,13 +43,14 @@ const HALL_WAYS: Dictionary[StringName, Array] = {
 ## The same for the shots of Hnat and Ostap, who stand where actors/characters/characters.tscn puts
 ## them after the choice. After the truth the camera goes over the canal along the middle tier:
 ## from Hnat, who stands apart, to Ostap among the people. The first line is about Hnat and the
-## second about Ostap, and in the middle of the way both are in the picture. After the silence it
+## second about Ostap, and in the middle of the way both are in the picture. It rises so far that no
+## post of the railing hides his legs. After the silence it
 ## moves back over the black water of the sluice hall, which stands above the loft and the platform, and
 ## what floats there comes into the picture. Then it passes Hnat at his place on the quay, between him and
 ## the water wheel: from there he is seen from the front or from the side, whichever way he has turned.
 const PEOPLE_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
-		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 6.9, -15.0), Vector3(3.2, 6.5, -13.4)]],
+		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 7.2, -15.0), Vector3(3.2, 6.5, -13.4)]],
 	QuestState.SILENCE: [
 		[Vector3(0.5, 5.75, -83.2), Vector3(-0.6, 5.35, -86.4), Vector3(1.6, 5.95, -80.6), Vector3(-0.5, 5.4, -87.5)],
 		[Vector3(-1.75, 1.9, -21.8), Vector3(-3.6, 1.3, -19.0), Vector3(-1.6, 1.8, -20.3), Vector3(-3.7, 1.3, -18.95)]],

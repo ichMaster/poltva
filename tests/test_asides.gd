@@ -206,9 +206,8 @@ func test_while_she_waits_for_the_drought() -> void:
 	await begin(Asides.HALL)
 	QuestState.hear(line_of(&"hall"))
 	assert_eq(await hear(10.0), &"")
-	for fact: StringName in Story.FACTS_BEFORE_DROUGHT:
-		QuestState.learn(fact)
-	assert_eq(await hear(5.0), line_of(&"teofila"), "about the last talk")
+	QuestState.learn(Story.OFFER)
+	assert_eq(await hear(5.0), line_of(&"hnat"), "about the last talk")
 	assert_eq(await hear(LONG_S), line_of(&"wait"))
 	assert_eq(await hear(LINE_S), line_of(&"wait", 1))
 
@@ -348,6 +347,33 @@ func test_the_second_long_ladder() -> void:
 		var word: StringName = await hear(6.0)
 		release(KEY_W)
 		assert_eq(word, line_of(&"ladder") if climb == asides.tired_of_climbs - 1 else &"")
+
+
+## As HangingLoad does it: it strikes from above, and nobody is there whom she could scold.
+func test_a_load_that_falls_on_her_is_no_bite() -> void:
+	await begin(NOWHERE_SPECIAL, 3)
+	add_enemy(FEELER, Vector3(20.0, DRY_Y, 0.0))
+	player.get_target_body().hit(player.global_position + Vector3.UP * 3.0)
+	assert_eq(await hear(5.0), &"")
+	hit_her_from(add_enemy(FEELER, Vector3(1.0, DRY_Y, 0.0)))
+	assert_eq(await hear(1.0), line_of(&"bitten"))
+
+
+## The harpoon goes through the glass and on into the wall.
+func test_a_shot_through_a_lamp_is_no_miss() -> void:
+	await begin(Asides.PASSAGE, 1)
+	QuestState.hear(line_of(&"passage"))
+	add_block(Vector3(0.0, 4.0, -6.0), Vector3(8.0, 4.0, 0.5))
+	var glass: Shootable = add_child_autofree(Shootable.new())
+	glass.size = Vector3(4.0, 4.0, 0.2)
+	glass.global_position = Vector3(0.0, DRY_Y + 1.5, -3.0)
+	watch_signals(glass)
+	weapons.set_harpoons(1)
+	await click_once()
+	await ticks(60)
+	await click_once()
+	assert_eq(await hear(2.5), &"")
+	assert_signal_emitted(glass, "was_struck")
 
 
 func test_shots() -> void:

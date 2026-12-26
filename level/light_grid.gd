@@ -344,8 +344,11 @@ func _follow_water(height: float) -> void:
 	_find_flooded()
 
 
-## The sluice hall can stand higher than the rest of the level.
+## The sluice hall can stand higher than the rest of the level. The water goes on for some ticks after
+## the level has left the tree, before it is freed.
 func _find_flooded() -> void:
+	if not is_inside_tree():
+		return
 	for record: LampRecord in _records:
 		var height: float = WaterSystem.get_height_at(record.light.global_position)
 		record.under_water = height > record.glass_y

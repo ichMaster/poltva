@@ -45,9 +45,7 @@ const NEAREST_LAMP_M: float = 2.0
 ## A place with less light than this from lamps is dark. In the measure of get_light_at().
 @export var dark_below: float = 0.1
 @export var dark_check_interval_s: float = 0.5
-## Where a lamp has been shot out, this much of its light has to be missing for the place to count as
-## dark. In the same measure, and looked at this often.
-@export var missing_light: float = 0.04
+## How often she looks whether light is missing where a lamp has been shot out.
 @export var missing_check_interval_s: float = 0.1
 ## After so much cranking she needs no hint for it.
 @export var crank_known_after_s: float = 1.0
@@ -81,6 +79,7 @@ var _zone_lamps: Array[OmniLight3D] = []
 @onready var _view: PlayerLampView = $View
 @onready var _click: AudioStreamPlayer = $Click
 @onready var _crank: AudioStreamPlayer = $Crank
+@onready var _hints: CanvasLayer = $Hints
 @onready var _hint: Label = $Hints/Hint
 
 
@@ -261,8 +260,10 @@ func _wanted_brightness() -> float:
 # Key hints
 
 
+## They wait while she reads the map, which lies below them.
 func _update_hints(delta: float) -> void:
-	if _hint.visible:
+	_hints.visible = not _player.reads_map()
+	if _hint.visible and _hints.visible:
 		_hint_left_s -= delta
 		_hint.visible = _hint_left_s > 0.0
 	if _is_on:
@@ -325,7 +326,7 @@ func is_light_missing_at(place: Vector3) -> bool:
 		var of_zone: ZoneLamp = lamp as ZoneLamp
 		if of_zone != null and of_zone.is_broken():
 			missing += _light_from(lamp, of_zone.get_full_color(), place, space)
-	return missing > missing_light and get_light_at(place) < missing
+	return missing > BALANCE.dark_missing_light and get_light_at(place) < missing
 
 
 func _look_for_missing_light(delta: float) -> void:

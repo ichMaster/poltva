@@ -32,6 +32,9 @@ var body: Target
 var is_speaking: bool = false
 ## Somebody answers this person, who stands still and looks at her, but with quiet hands.
 var is_listening: bool = false
+## A point that the head turns to, for whoever finds a reason: the quarrel, or something that falls. It
+## holds for one step, so it is set anew in every step. Only CrowdDirector moves the head.
+var sight: Vector3 = Vector3.INF
 
 # Kept by CrowdDirector, which is the only one to read what follows.
 

@@ -354,6 +354,21 @@ func test_darkness_brings_the_key_of_the_lamp_once() -> void:
 	assert_eq(_hint(), "", "and does not come again")
 
 
+func test_the_hint_waits_while_she_reads_the_map() -> void:
+	await _start()
+	assert_true(await until(func() -> bool: return _hint() != "", 6.0))
+	(player.get_node("Purse") as PlayerPurse).set_map(WaterSystem.State.WORKING)
+	var map: PlayerMap = player.get_node("Map")
+	map.unfold()
+	assert_true(map.is_unfolded())
+	await ticks(roundi((_lamp.hint_shown_s + 1.0) / TICK_S))
+	assert_false((_lamp.get_node("Hints") as CanvasLayer).visible)
+	map.fold()
+	await ticks(2)
+	assert_true((_lamp.get_node("Hints") as CanvasLayer).visible)
+	assert_eq(_hint(), "F – лампа", "all of its time is left")
+
+
 func test_the_hint_goes_when_she_takes_the_lamp() -> void:
 	await _start()
 	assert_true(await until(func() -> bool: return _hint() != "", 6.0))

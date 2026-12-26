@@ -93,6 +93,8 @@ const LOOK_EVERY_S: float = 0.1
 const SOLID: int = 1 | 2
 ## Whoever looks at a plate on a wall meets the wall this near to it.
 const AT_WALL_M: float = 0.3
+## The blow of an enemy comes from where it is, up to this distance.
+const STRIKES_FROM_M: float = 1.0
 ## Less than this between two looks is no movement: metres, and radians of the view.
 const UNMOVED: float = 0.005
 const DEAD: int = -1
@@ -120,7 +122,7 @@ const DEAD: int = -1
 @export var door_seen_at_m: float = 2.5
 @export var dark_within_m: float = 3.0
 @export var fork_within_m: float = 2.5
-@export var gate_seen_at_m: float = 4.0
+@export var gate_seen_at_m: float = 8.0
 ## She looks at a thing when it is no farther from the middle of the picture than this.
 @export var looks_within_deg: float = 25.0
 ## She is back at a fork if she has been away from it for so long.
@@ -354,7 +356,7 @@ func _look_around(her: Target) -> void:
 	_while(&"hall", stage == 2 and _zone == HALL and _is_first_visit)
 	_while(&"passage", _zone == PASSAGE)
 	_while(&"water", _zone == PASSAGE and is_wading)
-	_while(&"wait", stage == 2 and _zone == HALL and Story.FACTS_BEFORE_DROUGHT.all(QuestState.knows)
+	_while(&"wait", stage == 2 and _zone == HALL and QuestState.knows(Story.OFFER)
 			and her.velocity.is_zero_approx())
 	_while(&"weapon", _zone == HALL and her.holds_weapon and _frightens_people(her))
 	if _player != null:
@@ -528,7 +530,7 @@ func _may_speak_of(moment: Moment, her: Target) -> bool:
 	if _is_serious() and not moment.name in PAIN:
 		return false
 	# Not with the mouth under water.
-	if her.eyes.y < WaterSystem.get_height():
+	if her.eyes.y < WaterSystem.get_height_at(her.eyes):
 		return false
 	if moment.name in SHOUTS:
 		return _since_shout_s >= BALANCE.aside_shout_pause_s and (not VoicePlayer.is_busy() or not _sounds.is_empty())
@@ -676,13 +678,16 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 	_is_loading = false
 
 
-## The blow that sends her back to the checkpoint is not answered: then she is not active any more.
+## The blow that sends her back to the checkpoint is not answered: then she is not active any more. A
+## load that falls on her has nobody whom she could scold.
 func _on_was_hit(from: Vector3) -> void:
 	if not _target.is_active:
 		return
 	var nearest: Enemy = null
 	for node: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var enemy: Enemy = node as Enemy
+		if enemy.global_position.distance_to(from) > STRIKES_FROM_M:
+			continue
 		if nearest == null or enemy.global_position.distance_to(from) < nearest.global_position.distance_to(from):
 			nearest = enemy
 	_was_bitten = _was_bitten or nearest is Feeler

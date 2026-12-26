@@ -83,6 +83,7 @@ func _ready() -> void:
 	QuestState.saving.connect(_on_saving)
 	QuestState.loaded.connect(_on_loaded)
 	QuestState.checkpoint_reached.connect(_on_checkpoint_reached)
+	QuestState.choice_made.connect(_on_choice_made)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	QuestState.level_ended.connect(_on_level_ended)
 	set_harpoons(BALANCE.harpoon_start_count)
@@ -211,6 +212,11 @@ func _on_checkpoint_reached(_stage: int) -> void:
 	_harpoons_at_checkpoint = _harpoons
 
 
+## From the choice on she comes back to another place, and the game is saved.
+func _on_choice_made(_choice: StringName) -> void:
+	_harpoons_at_checkpoint = _harpoons
+
+
 ## She has at least as many as at the checkpoint. What she gets back must not stick in a wall as
 ## well, so the last ones that she has shot are gone from there.
 func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
@@ -220,6 +226,7 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 			_shot[index].vanish()
 			given_back -= 1
 	set_harpoons(maxi(_harpoons, _harpoons_at_checkpoint))
+	_end_blow()
 
 
 ## Her hands are gone from the picture, and nobody is afraid of a weapon any more.
@@ -237,7 +244,7 @@ func _on_level_ended(_choice: StringName) -> void:
 func _shoot() -> void:
 	if not _gun_is_out:
 		_wants_gun = true
-	elif _is_in_station():
+	elif _is_in_station() or _aims_into_station():
 		_view.lower_for_a_moment()
 	elif _is_reloading or _pause_left_s > 0.0 or _blow != Blow.NONE:
 		return
@@ -394,6 +401,14 @@ func _view_direction() -> Vector3:
 func _is_in_station() -> bool:
 	_note_zone(INF)
 	return _zone in Zone.STATION
+
+
+## Through the open door of the upper walkway or the hole in the end wall.
+func _aims_into_station() -> bool:
+	var eyes: Vector3 = _player.get_eyes()
+	var end: Vector3 = eyes + _view_direction() * BALANCE.harpoon_range_m
+	var wall: Dictionary = WeaponProbe.find_wall(get_world_3d().direct_space_state, eyes, end)
+	return Zone.number_at(get_tree(), end if wall.is_empty() else wall["position"]) in Zone.STATION
 
 
 func _note_zone(delta: float) -> void:

@@ -45,12 +45,6 @@ const MOST_BELOW: int = 8
 ## Between two creaks, at least and at most.
 @export var creak_pause_s: Vector2 = Vector2(3.0, 7.0)
 
-@export_group("Fall")
-## Whoever is nearer than this to the middle of the falling load is struck.
-@export var strikes_within_m: float = 0.6
-## How strongly water slows it, like water_drag in the balance.
-@export var water_drag: float = 4.0
-
 static var _meshes: Dictionary[StringName, Mesh] = {}
 
 var _change: LevelChange
@@ -69,7 +63,7 @@ var _struck: Array[Target] = []
 @onready var _lamp: OmniLight3D = $Lamp
 @onready var _rope_end: MeshInstance3D = $RopeEnd
 @onready var _heap: Node3D = $Heap
-@onready var _heap_shape: CollisionShape3D = $Heap/Ground/Shape
+@onready var _heap_ground: StaticBody3D = $Heap/Ground
 @onready var _body_area: Shootable = $Swing/Load/BodyArea
 @onready var _rope_area: Shootable = $Swing/Load/RopeArea
 @onready var _creak: AudioStreamPlayer3D = $Swing/Load/Creak
@@ -123,7 +117,7 @@ func get_middle() -> Vector3:
 func _hang(delta: float) -> void:
 	_swing_phase = fposmod(_swing_phase + delta / swing_s * TAU, TAU * 3.0)
 	_swing.rotation_degrees = Vector3(sin(_swing_phase), 6.0 * sin(_swing_phase / 3.0), 0.6 * cos(_swing_phase)) * swings_deg
-	var is_under_water: bool = _load.global_position.y < WaterSystem.get_height()
+	var is_under_water: bool = _load.global_position.y < WaterSystem.get_height_at(_load.global_position)
 	_burn(not is_under_water)
 	_until_creak_s -= delta
 	if _until_creak_s <= 0.0:
@@ -172,7 +166,8 @@ func _set_shootable(is_on: bool) -> void:
 func _show_heap(is_there: bool) -> void:
 	_heap.global_position = Vector3(global_position.x, falls_to_y, global_position.z)
 	_heap.visible = is_there
-	_heap_shape.set_deferred(&"disabled", not is_there)
+	# Not only its shape: a harpoon that lies on it has to see that it is gone.
+	_heap_ground.set_deferred(&"process_mode", Node.PROCESS_MODE_INHERIT if is_there else Node.PROCESS_MODE_DISABLED)
 
 
 # Falling
@@ -180,10 +175,10 @@ func _show_heap(is_there: bool) -> void:
 
 func _fall(delta: float) -> void:
 	var bottom: Vector3 = get_bottom()
-	var water_y: float = WaterSystem.get_height()
+	var water_y: float = WaterSystem.get_height_at(_load.global_position)
 	_speed_m_s += _gravity * delta
 	if bottom.y < water_y:
-		_speed_m_s *= exp(-water_drag * delta)
+		_speed_m_s *= exp(-BALANCE.load_water_drag * delta)
 	var step_m: float = clampf(_speed_m_s * delta, 0.0, maxf(bottom.y - falls_to_y, 0.0))
 	_load.global_position.y -= step_m
 	_strike_below(bottom.y, step_m)
@@ -216,7 +211,7 @@ func _be_heard(place: Vector3, sound: StringName, cloud: CPUParticles3D) -> void
 ## enemy as hard as several hits, the player like one.
 func _strike_below(bottom_y: float, step_m: float) -> void:
 	var way: CylinderShape3D = CylinderShape3D.new()
-	way.radius = strikes_within_m
+	way.radius = BALANCE.load_strikes_within_m
 	way.height = HEIGHT_M * load_size + step_m
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	query.shape = way

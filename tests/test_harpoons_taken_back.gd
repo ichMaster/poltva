@@ -191,6 +191,21 @@ func test_none_vanishes_while_she_could_fetch_it() -> void:
 	assert_eq(_out().size(), most)
 
 
+## Brickwork that she knocks out, and the heap of a load that hangs again, go in this way.
+func test_it_falls_when_what_it_was_in_is_gone() -> void:
+	await _begin()
+	var wall: Block = add_block(Vector3(0.0, 3.0, -4.2), Vector3(8.0, 3.0, 0.4))
+	await _shoot_at(Vector3(0.0, 1.4, -4.0))
+	var harpoon: Harpoon = _out()[0]
+	assert_true(harpoon.is_stuck())
+	wall.process_mode = Node.PROCESS_MODE_DISABLED
+	await ticks(90)
+	assert_true(harpoon.is_out() and harpoon.is_stuck() and harpoon.visible)
+	assert_almost_eq(harpoon.global_position.y, 0.0, 0.1, "it lies on the ground")
+	var noises: int = _strikes().size()
+	assert_eq(noises, 1, "its fall is not another strike")
+
+
 # After a failure, and in a loaded game
 
 
@@ -208,6 +223,18 @@ func test_a_failure_leaves_her_no_fewer_than_the_checkpoint() -> void:
 	assert_eq(_out().size(), 1, "and are not in the wall as well")
 	assert_almost_eq(_out()[0].global_position.x, -1.0, 0.1, "the one from before the checkpoint is")
 	assert_true(weapons.is_loaded())
+
+
+## The choice has a place of its own to come back to, and the game is saved then.
+func test_a_failure_after_the_choice_gives_back_what_she_had_at_the_choice() -> void:
+	await _begin()
+	add_block(Vector3(0.0, 3.0, -4.2), Vector3(8.0, 3.0, 0.4))
+	QuestState.checkpoint_reached.emit(5)
+	await _shoot_at(Vector3(-1.0, 1.4, -4.0))
+	QuestState.choice_made.emit(QuestState.TRUTH)
+	await _shoot_at(Vector3(0.0, 1.4, -4.0))
+	QuestState.checkpoint_restored.emit(5, player.global_transform)
+	assert_eq([weapons.get_harpoons(), _out().size()], [START - 1, 1])
 
 
 ## What she has found since the checkpoint stays hers, as everything that she takes does.

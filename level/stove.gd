@@ -41,6 +41,7 @@ func _ready() -> void:
 	_sound.stream = Sounds.of(&"stove")
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
+	WaterSystem.sluice_level_changed.connect(_on_water_level_changed)
 	_settle()
 
 
@@ -83,10 +84,11 @@ func _on_water_state_changed(_state: WaterSystem.State) -> void:
 		_settle()
 
 
-func _on_water_level_changed(height: float) -> void:
+## Also sent for the sluice hall, which can stand higher than the rest of the level.
+func _on_water_level_changed(_height: float) -> void:
 	if not is_inside_tree():
 		return
-	if _reaches_fire(height):
+	if _reaches_fire():
 		_set_burning(false)
 	elif not _burns and not is_physics_processing():
 		_cold_left_s = BALANCE.stove_relight_s
@@ -95,11 +97,11 @@ func _on_water_level_changed(height: float) -> void:
 
 func _settle() -> void:
 	_strength = 1.0
-	_set_burning(not _reaches_fire(WaterSystem.get_height()))
+	_set_burning(not _reaches_fire())
 
 
-func _reaches_fire(height: float) -> bool:
-	return height >= _fire.global_position.y
+func _reaches_fire() -> bool:
+	return WaterSystem.get_height_at(_fire.global_position) >= _fire.global_position.y
 
 
 func _set_burning(burns: bool) -> void:

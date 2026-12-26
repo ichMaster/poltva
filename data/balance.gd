@@ -144,6 +144,8 @@ extends Resource
 @export var wrench_side_m: float
 @export var wrench_swing_s: float
 @export var wrench_windup_s: float
+## A harpoon that passes the middle of a lamp's glass within half of this breaks it.
+@export var lamp_glass_m: float
 
 @export_group("Hits and air")
 @export var player_max_hits: int
@@ -151,6 +153,10 @@ extends Resource
 @export var feeler_hits_to_die: int
 ## How many hits a falling load is for an enemy under it. For the player it is one.
 @export var load_hits: int
+## Whoever is nearer than this to the middle of the falling load is struck.
+@export var load_strikes_within_m: float
+## How strongly water slows the load, like water_drag.
+@export var load_water_drag: float
 @export var air_s: float
 ## For this long after a hit another one does not count.
 @export var hit_pause_s: float
@@ -190,6 +196,9 @@ extends Resource
 @export var guard_sees_still_m: float
 ## The most that he sees of her in the darkness of a lamp that she has shot out.
 @export var guard_sees_in_dark_m: float
+## So much light has to be missing from the lamps that she has shot out before a place counts as dark.
+## A white lamp of energy 1 gives 1 at a distance of 1 metre.
+@export var dark_missing_light: float
 ## Whoever is slower than this keeps still.
 @export var guard_still_m_s: float
 ## While he searches and attacks he turns his head this far to both sides, once to and fro in

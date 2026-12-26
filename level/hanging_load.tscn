@@ -102,11 +102,11 @@ cast_shadow = 0
 visibility_range_end = 35.0
 
 [node name="Ground" type="StaticBody3D" parent="Heap" groups=["not_in_navigation", "surface_stone"]]
+process_mode = 4
 
 [node name="Shape" type="CollisionShape3D" parent="Heap/Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
 shape = SubResource("heap")
-disabled = true
 
 [node name="Drops" type="CPUParticles3D" parent="."]
 cast_shadow = 0

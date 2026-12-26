@@ -20,6 +20,9 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 const NOISE: StringName = &"harpoon_strike"
 ## Whatever is of iron rings: see Block.SURFACES.
 const IRON_GROUP: StringName = &"surface_metal"
+## In "sounded" instead of the sound of the wall, when it has struck a lamp or a rope before it: that is
+## no miss.
+const AFTER_HIT: StringName = &"harpoon_after_hit"
 ## From the tip to the end of the model.
 const LENGTH_M: float = 0.66
 ## Below this there is no level any more.
@@ -51,6 +54,8 @@ var _muzzle_aside: Vector3
 var _aside: Vector3
 ## It has made its noise. There is one for each shot.
 var _was_heard: bool = false
+## It has struck a Shootable on this flight.
+var _has_struck: bool = false
 ## What it sticks in, and where in it.
 var _holder: Node3D
 var _holder_frame: Transform3D
@@ -88,6 +93,7 @@ func launch(eyes: Vector3, direction: Vector3, muzzle: Vector3) -> void:
 	_muzzle_aside = (muzzle - eyes).slide(direction)
 	_aside = _muzzle_aside
 	_was_heard = false
+	_has_struck = false
 	_motion = Motion.FLYING
 	var up: Vector3 = Vector3.UP if absf(direction.y) < 0.99 else Vector3.RIGHT
 	global_transform = Transform3D(Basis.looking_at(direction, up), muzzle)
@@ -130,8 +136,10 @@ func _fly(delta: float) -> void:
 		if not thing.lets_through:
 			_place = hit["position"]
 			_begin_to_fall()
+			_has_struck = true
 			thing.strike(_from)
 			return
+		_has_struck = true
 		thing.strike(_from)
 	var target: Target = WeaponProbe.find_on_way(space, _place, end)
 	if target != null:
@@ -222,6 +230,13 @@ func _stay_with(holder: Node3D, prompt: String) -> void:
 func _follow_holder() -> void:
 	if not is_instance_valid(_holder) or not _holder.is_inside_tree():
 		vanish()
+	elif not _holder.can_process():
+		# What it was in is gone, such as the brickwork that she has broken.
+		_interactable.enabled = false
+		_holder = null
+		_place = global_position
+		_aside = Vector3.ZERO
+		_begin_to_fall()
 	elif _holder.global_transform != _holder_frame:
 		_holder_frame = _holder.global_transform
 		global_transform = _holder_frame * _in_holder
@@ -241,4 +256,4 @@ func _on_used(_user: Node3D) -> void:
 
 func _play(sound: StringName) -> void:
 	Sounds.play_at(_sound, sound)
-	sounded.emit(sound)
+	sounded.emit(AFTER_HIT if _has_struck and sound == &"harpoon_wall" else sound)

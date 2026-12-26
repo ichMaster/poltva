@@ -10,6 +10,8 @@ const STATES: Dictionary[Key, WaterSystem.State] = {
 	KEY_F3: WaterSystem.State.SURGE,
 	KEY_F2: WaterSystem.State.WORKING,
 }
+## Where she comes back to after the choice.
+const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
 
 var _keys: DebugKeys
 var _clock: WalkClock = WalkClock.new()
@@ -261,7 +263,7 @@ func test_f4_does_not_take_the_choice_back() -> void:
 	_press(KEY_F4)
 	assert_eq(QuestState.get_choice(), QuestState.TRUTH)
 	assert_false(QuestState.can_choose())
-	assert_eq(Zone.number_at(get_tree(), player.global_position), 6)
+	assert_lt(player.global_position.distance_to(LANDING), 0.1, "the sluice hall is under water then")
 
 
 func test_b_rings_the_bell_in_every_state_and_while_she_runs() -> void:

@@ -116,13 +116,22 @@ func _drop(what: HangingLoad) -> void:
 	assert_true(await _until(func() -> bool: return what.get_motion() == HangingLoad.Motion.LIES, FALL_S), "%s lies" % what.name)
 
 
+## Whether something that falls there comes to rest on the heap.
+func _is_heap_solid(what: HangingLoad) -> bool:
+	var ground: StaticBody3D = what.get_node("Heap/Ground")
+	var above: Vector3 = ground.global_position + Vector3.UP
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		above, above + Vector3.DOWN * 2.0, ground.collision_layer)
+	return what.get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == ground
+
+
 func _assert_hangs(what: HangingLoad) -> void:
 	assert_eq(what.get_motion(), HangingLoad.Motion.HANGS, what.name)
 	assert_true((what.get_node("Swing/Load") as Node3D).visible, what.name)
 	assert_true((what.get_node("Swing/Load/Glass") as Node3D).is_visible_in_tree(), "%s: its lantern burns" % what.name)
 	assert_true((what.get_node("Lamp") as Light3D).visible, what.name)
 	assert_false((what.get_node("Heap") as Node3D).visible, what.name)
-	assert_true((what.get_node("Heap/Ground/Shape") as CollisionShape3D).disabled, what.name)
+	assert_false(_is_heap_solid(what), what.name)
 	assert_false((what.get_node("RopeEnd") as Node3D).visible, what.name)
 	assert_true((what.get_node("Swing/Load/RopeArea") as Shootable).enabled, what.name)
 
@@ -132,7 +141,7 @@ func _assert_lies(what: HangingLoad) -> void:
 	assert_false((what.get_node("Swing/Load") as Node3D).visible, what.name)
 	assert_false((what.get_node("Lamp") as Light3D).visible, "%s: its lantern is out" % what.name)
 	assert_true((what.get_node("Heap") as Node3D).visible, what.name)
-	assert_false((what.get_node("Heap/Ground/Shape") as CollisionShape3D).disabled, what.name)
+	assert_true(_is_heap_solid(what), what.name)
 	assert_true((what.get_node("RopeEnd") as Node3D).visible, what.name)
 	assert_false((what.get_node("Swing/Load/RopeArea") as Shootable).enabled, what.name)
 	var place: Vector3 = what.global_position
@@ -181,7 +190,7 @@ func test_feelers_swim_under_them_by_themselves() -> void:
 					nearest[load_name] = minf(nearest.get(load_name, INF), Vector2(way.x, way.z).length())
 	gut.p("nearest: %s" % nearest)
 	for load_name: StringName in OVER_POOLS:
-		assert_lt(nearest[load_name], _load_named(load_name).strikes_within_m + 0.3, load_name)
+		assert_lt(nearest[load_name], BALANCE.load_strikes_within_m + 0.3, load_name)
 
 
 ## A light on the rope, a slow swing and a creak. The models cast no shadow, because a moving one

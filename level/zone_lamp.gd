@@ -21,6 +21,7 @@ enum Source {
 	STREET,
 }
 
+const BALANCE: Balance = preload("res://data/balance.tres")
 ## The render layer of the walls and the vault of the hall, on which no lamp of another zone shines: most
 ## of them have no shadow, so their light would go through the end walls, and each would take one of the
 ## 8 places that a mesh has for its lamps, see "Light" in specification/Architecture.md.
@@ -28,8 +29,6 @@ const HALL_SHELL_LAYER: int = 1 << 3
 ## The zones in which nobody lives. Only there a harpoon breaks a lamp, and only one that does not
 ## show the way in a surge: see "survives".
 const BREAKABLE_IN: Array[int] = [5, 6, 7]
-## A harpoon that passes the middle of the glass within half of this breaks it.
-const GLASS_M: float = 0.44
 
 @export var source: Source = Source.WHEEL
 
@@ -104,7 +103,7 @@ func get_full_color() -> Color:
 func _add_glass() -> void:
 	var glass: Shootable = Shootable.new()
 	glass.name = "Glass"
-	glass.size = Vector3.ONE * GLASS_M
+	glass.size = Vector3.ONE * BALANCE.lamp_glass_m
 	glass.position = get_flame() - global_position
 	glass.was_struck.connect(_on_glass_struck)
 	add_child(glass)

@@ -111,8 +111,14 @@ func move_parts(delta: float) -> void:
 	_leaks.global_position.y = WaterSystem.get_height_at(global_position)
 	_leaks.show_pressure(_pressure, delta)
 	_sound_like(_pressure)
-	if _pressed_s < 0.0 and is_zero_approx(jerked) and _since_jerk_s > jerk_stops_s:
+	if (_pressed_s < 0.0 or _is_over()) and is_zero_approx(jerked) and _since_jerk_s > jerk_stops_s:
 		set_physics_process(false)
+
+
+## After the choice the water comes to rest for good. Before it there is always more to come.
+func _is_over() -> bool:
+	return (not QuestState.get_choice().is_empty() and is_zero_approx(_pressure)
+			and not WaterSystem.is_moving() and not WaterSystem.is_sluice_filling())
 
 
 ## It gives way evenly until it stops, and then comes back.

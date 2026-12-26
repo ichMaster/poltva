@@ -21,7 +21,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | Introduction | 1.5 | Knowing where and when this is | Quiet pictures and Myroslava's voice |
 | 1. Entrance | 2 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
 | 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
-| 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
+| 3. Drought | 4 | Tension | The hall falls silent and whispers, station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
 | 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the dam |
 | 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the old rusty wheel |
 
@@ -45,19 +45,23 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 
 | What the player needs to know | How the game shows it |
 | --- | --- |
-| Water state and a coming change | The sound of the water, station lamps brightening or dimming, residents turning to look at the water, rumours, the water marks on the walls |
+| Water state and a coming change | The sound of the water, station lamps brightening or dimming, residents turning to look at the water, residents at the rails whispering that it leaves, rumours, the water marks on the walls |
 | Lamp charge | The lamp's light dims and flickers as the charge runs out |
-| Whether the harpoon gun is loaded | The harpoon is visible on the gun |
+| Whether the harpoon gun is loaded | The harpoon is visible on the gun, and up to three spare ones are on its side |
+| What can be done with a harpoon that has been shot | The prompts «Витягти гарпун» and «Підняти гарпун»; where several lie together it names the number, «Узяти 2 гарпуни» |
+| That a load can be brought down | Its lantern, its slow swing and the creak of the rope |
 | Harpoons left | A small count appears for two seconds when it changes and when the gun comes out |
 | A wet harpoon gun | Water drips from the gun, and a misfire makes a wet click |
 | Matches and rags | A short line at the edge of the screen for two seconds when the number changes. After the first map and the first rag it also names the key, M or E, for six seconds |
-| Which ways are open | Yurchyk's map, for the water state in which it was bought |
+| Which ways are open and what stands where | The map, for the water state in which it was bought |
 | Damage taken | The screen edge darkens after a hit and clears slowly |
 | Air under water | Sound becomes muffled, the view narrows, Myroslava's breathing becomes strained |
 | Where the harpoon will fly | Straight along the middle of the view; there is no crosshair |
 | What an enemy is doing | Whiskers rise before a blow and circles spread on the water; a guard raises his arm. A blow falls 0.7 seconds after that |
 | The player's own noise | Footsteps sound different on boards, brick and water |
-| Where to go next | The bell, light and what people say; no objective markers |
+| Where to go next | The bell, light and what people say, and a resident who sends her to Hnat if she has not found him; no objective markers |
+| A setting changed with a key | A small display in the upper right corner for two seconds: name, bar and per cent or state, and the keys for it |
+| Which keys there are | In a new game the line «Tab – клавіші» in the lower left corner until the list has been opened, for one minute at most |
 
 ## Controls
 
@@ -71,19 +75,31 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Holster weapon | Q |
 | Unfold the map | M |
 | Choose an answer | 1, 2, 3 |
+| Show or hide the list of keys | Tab |
+| Volume down, up | - and = |
+| Sound off and on | N |
+| Music down, up | [ and ] |
+| Voices down, up | ; and ' |
+| Brightness down, up | 9 and 0 |
+| Mouse slower, faster | , and . |
+| Subtitles, captions for sounds | T, Y |
+| Full screen or window | U |
 
 All keys can be remapped in the settings. A key that is taken already swaps places with the new one. Esc, F1 to F4 and the mouse wheel cannot be chosen.
 
+- The keys for settings work while the game goes on, also in the introduction and the final shots, but not in the menus. One press changes a value by 10 %, and a held key goes on. N silences everything and brings back the volume from before. Louder and quieter also turn the sound on. The game never starts silent because of N.
+- Tab shows all keys at the left side while the game goes on, with the names they have at that moment. The list does not open in the introduction and the final shots.
+- If a settings file from before these keys has given one of them to another action, that action keeps it, and the new one gets a free key.
 - A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held.
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs.
 - With a wet harpoon gun in her hands and nothing within reach that E would use, it wipes it dry with an oiled rag, if she has one.
-- The map covers the lower two thirds of the view while the game goes on. M or drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded.
+- The map covers about nine tenths of the height of the view while the game goes on. M or drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded.
 - Esc opens the pause menu. It also opens when the window loses the focus. During the introduction and the final shots Esc belongs to them, and only a lost focus stops the game. The game holds the mouse while it is played and gives it back in every menu.
 - Started with `--debug-keys`, the app has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, F4 for the crack of the dam, H for the text about all this.
 
 ## Interaction and conversation
 
-- E talks, trades, picks up and works the gates; at a gate it uses the wrench without a separate step.
+- E talks, trades and picks up; at the thin brickwork it uses the wrench without a separate step. At the wheel of the old sluice it is held for about 3 seconds.
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
 - Nobody talks or trades while she holds a weapon. Beside a named character and the board with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself.
@@ -103,9 +119,10 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - A voice comes from where the character stands and echoes more in the hall than in the narrow passages.
 - While the bell rings, residents fall silent and resume their line afterwards.
 - Two story lines never play at once.
+- What Myroslava says to herself has the smaller and dimmer subtitle of a rumour. It never delays a conversation, which breaks it off.
 - Subtitles are on by default and can be turned off in the settings. If a recording does not exist yet, the subtitle appears on its own.
 - A subtitle starts with the speaker's name. Ostap is a stranger there until he has said who he is.
-- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement. They are off until the player turns them on in the settings. At most three stand at the top of the screen, with the direction if the sound has one, and they follow the text size. They tell only what can be heard at that moment, so a guard who stands still has none. There are none in the introduction and in the final shots.
+- Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement. They are off until the player turns them on in the settings or with Y. At most three stand at the top of the screen, with the direction if the sound has one, and they follow the text size. They tell only what can be heard at that moment, so a guard who stands still has none. There are none in the introduction and in the final shots.
 
 ## Music
 
@@ -123,7 +140,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 - After three hits or 20 seconds under water the player returns to the last checkpoint.
 - Each checkpoint restores all hits. There is no other healing.
-- Checkpoints sit at the boundaries of the five story stages, and the game saves at each one.
+- Checkpoints sit at the boundaries of the five story stages, where the player goes on after a failure. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
 - On failure the screen fades out and back in at the checkpoint, with no menu in between.
 - A corrupted save does not stop the game: it offers to restart the level.
 
@@ -132,19 +149,20 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - The player rings the bell to tell the truth, or silently opens the old sluice. There is time for only one.
 - Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice has not been used for decades, and nobody knows whether it takes all the water. He also says that it will tear his gangway away. So the player chooses knowingly, but not with certainty.
 - The wheel to turn is told by its look and by his words: the old one is large and rusty and stands apart, the red one is jammed.
-- No clock counts the 40 seconds. Ostap shouts twice how little time is left and where the handle and the wheels are, and at every new try he says first what it is about.
+- No clock counts the 40 seconds. Ostap shouts twice how little time is left and where the handle and the wheel are, and at every new try he says first what it is about.
 - Both are physical actions with no confirmation dialog.
 - The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.
-- Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it.
+- Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the flooded sluice hall with what is left of him.
 - The final shots take about 45 to 50 seconds: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
 - Credits follow the final shot, then the main menu.
 
 ## Menus and settings
 
 - **Main menu:** Continue, New game, Settings, Credits, Quit. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost.
-- **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu.
+- **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu. All keys stand beside the entries.
 - **Controls:** key remapping, mouse sensitivity, invert Y, hold or toggle for run and crouch.
-- **Audio:** master, voice, music and effects volume.
+- **Quick keys:** the keys that change settings during the game, each can be remapped.
+- **Audio:** sound on or off, master, voice, music and effects volume. While the sound is off, a note says so.
 - **Subtitles:** on or off, captions for sounds on or off, text size 100, 125 or 150 % («Звичайний», «Більший», «Найбільший»). A line that no longer fits in two rows comes in parts.
 - **Display:** fullscreen or windowed, brightness, head bob on or off.
 

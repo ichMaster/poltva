@@ -1145,11 +1145,11 @@
  },
  "myroslava_epilogue_truth_04": {
   "made_by": "voice",
-  "text": "Тепе́р ключі́ не в Гна́та. Вода́ йде, куди́ їй тре́ба. А Оста́п сиди́ть між людьми́.",
-  "file": "3dfc6cca9905bcf65a98",
-  "source": "ce7c4465520f9e2bb155",
-  "take": 4,
-  "tried": 6
+  "text": "Тепе́р ключі́ не в Гна́та. Вода́ йде, куди́ їй тре́ба. А Оста́п стої́ть між людьми́.",
+  "file": "d250a384d63bd8755261",
+  "source": "ac3ea1360e3cd28fbbee",
+  "take": 7,
+  "tried": 9
  },
  "myroslava_food_01": {
   "made_by": "voice",
@@ -2361,11 +2361,11 @@
  },
  "resident_2_whisper_03": {
   "made_by": "voice",
-  "text": "Сірники́ хова́й. За́раз те́мно бу́де, хоч стріль.",
-  "file": "5f292323f6573833858f",
-  "source": "0c6925b29cd7f13c66d3",
-  "take": 3,
-  "tried": 4
+  "text": "Сірники́ хова́й. За́раз те́мно бу́де, хоч в о́ко стрель.",
+  "file": "b0ccdec84a154aafb344",
+  "source": "61ffd41f0dcbd1a0beb9",
+  "take": 5,
+  "tried": 7
  },
  "resident_3_bell_01": {
   "made_by": "voice",
