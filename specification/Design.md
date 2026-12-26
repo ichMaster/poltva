@@ -185,9 +185,9 @@ In zones 5, 6 and 7 she can shoot out the lamps, except those that keep glowing 
 | Feeler, a blind creature with long whiskers | 8 | By sound and ripples | Loses the trail when the bell rings |
 | Mason guard | 3 | By light and movement | Retreats once wounded |
 
-In the drought the feelers live in the deep pools left in zones 5 and 6 and in the drains beside them. The pools are 1.1 metres deep then, and the player has to wade through their water. The first feeler rises 3.6 metres from her and only shows itself for 4 seconds; until then the others in the passage lie unseen.
+In the drought the feelers live in the deep pools left in zones 5 and 6 and in the drains beside them. The pools are 1.1 metres deep then, and the player has to wade through their water. The first feeler rises 3.6 metres from her and only shows itself for up to 4 seconds: a noise of hers after the first moment, or stepping into its reach, ends that at once. Until then the others in the passage lie unseen and hear nothing.
 
-A feeler that hunts her also comes out of the water: it throws itself ashore and crawls after her for up to 6 seconds and 8 metres, onto ground up to 0.2 metres above its water, and then goes back. Only one is ashore at a time. At most two feelers hunt her at once in the passage, three in the sluice hall and one in high water. Moving slowly and crouched, waiting for the bell and reaching an island keep her safe, and whoever runs through the ford can get through without a hit.
+A feeler that hunts her also comes out of the water: it throws itself ashore and crawls after her for up to 6 seconds and 8 metres, onto ground up to 0.2 metres above its water, and then goes back; if she stands in its way it strikes. Never do two come ashore after her within 8 metres of each other. At most two feelers hunt her at once in the passage, three in the sluice hall and one in high water. Wading crouched, which is heard at 4 metres instead of 14, waiting for the bell and reaching an island keep her safe, and whoever runs through the ford can get through without a hit.
 
 A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
@@ -309,6 +309,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `run_noise_radius_m` | 10 | How far running is heard |
 | `wade_noise_radius_m` | 14 | How far moving through water is heard |
 | `crouch_noise_radius_m` | 1.5 | How far a footstep is heard when she walks crouched |
+| `crouch_wade_noise_radius_m` | 4 | How far wading is heard when she wades crouched |
 | `shot_noise_radius_m` | 10 | How far a shot is heard |
 | `harpoon_strike_noise_radius_m` | 12 | How far a harpoon is heard where it strikes stone, wood or water |
 | `harpoon_iron_noise_radius_m` | 18 | The same where it strikes iron |
@@ -403,7 +404,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `feeler_crawl_m` | 8 | It gets no farther from the place where it left the water |
 | `feeler_crawl_up_m` | 0.2 | The highest ground above the water that it crawls on |
 | `feeler_rest_s` | 8 | So long it stays in the water before it comes out again |
-| `feeler_ambush_m` | 3.6 | The feeler from the drain rears up when she is this near. Until then the others in the passage hear no farther than this |
+| `feeler_ambush_m` | 3.6 | The feeler from the drain rears up when she is this near. Until then the others in the passage hear nothing |
 | `feeler_ambush_s` | 4 | At first it only shows itself, for so long |
 | `feeler_ambush_deaf_s` | 1.5 | At the beginning of this it does not hear her |
 | `crowd_cycle_s` | 480 | Length of the residents' daily cycle |

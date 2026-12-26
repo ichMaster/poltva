@@ -149,13 +149,14 @@ Sound effects are not made with ElevenLabs. Its terms forbid offering its sound 
 | D78 | **What Myroslava says to herself** comes at most every 25 s, short shouts every 8 s, and never over anybody. What happens again and again she comments on every third time. Its subtitle is smaller and dimmer. Whoever walks straight to the guard hears none of the three lines of the tunnel, because the bell and her arrival line fill that time | Low: numbers in the balance | Open |
 | D79 | **She does not shoot into the station.** Through the opened brickwork and through the door of the upper walkway the harpoon gun refuses a shot that would end in the hall or in the hideout, as it does inside them. Otherwise she could hit residents who have no answer to that | Low: `player/player_weapons.gd` | Open |
 | D80 | **How a feeler attacks.** It lies in wait without being seen, throws itself out of the water and crawls after her over dry ground for up to 6 s and 8 m. If it catches her in the water it clings to her and bites after 2 s; it does not drag her away. Only one is ashore at a time, and at most two hunt her at once in the passage, three in the sluice hall, one in high water | Low: numbers in the balance | Open |
-| D81 | **The first feeler warns.** It rises 3.6 m from her and only shows itself for 4 s before it hunts. Until then the others in the passage lie unseen | Low | Open |
+| D81 | **The first feeler warns.** It rises 3.6 m from her and only shows itself for up to 4 s before it hunts. Until then the others in the passage lie unseen and hear nothing, so that no other one attacks her first | Low | Open |
 | D82 | **The ford.** Between the two pools of the passage lies water 0.5 m deep and 13 m long with one island and no dry way round. Moving slowly she gets through without an alarm in 2.5 to 4.5 minutes; running takes 6 s and needs luck; walking upright with the lamp on costs three hits | Medium: `tools/blender/zone_5.py`, navigation | Open |
 | D83 | Feelers hear 1.25 times farther than before, except when she crouches | Low | Open |
 | D84 | **The feelers of the passage number five instead of two**: two in each pool and one in a drain at the ford | Low | Open |
 | D85 | **Sych** sits in the left corner of the quay beside the mouth of the tunnel, 6.6 m from the footbridge, where no lamp reaches him. He calls when she is 7.5 m away and once more after 3 s, not a third time. In a surge he moves to the dark left end of the middle tier and sells nothing | Low | Open |
 | D86 | **She has five matches from the start, and a map costs three.** She can buy it without talking to him first. Yurchyk still sells the same maps | Low: numbers in the balance | Open |
 | D87 | **Whoever is blocked in an alarm gives way.** Residents had blocked each other at the fish shelves and at one ladder. Now the last one is up after 26.6 s at the latest instead of 35.1 s | Low | Open |
+| D88 | **Wading crouched is quieter**: it is heard at 4 m instead of 14. Before, crouching did not help in the ford at all, so only waiting, distracting and running did. Swimming stays as loud as it was | Low, `crouch_wade_noise_radius_m` | Open |
 
 ## Code review
 
@@ -242,7 +243,7 @@ The `code-review` skill at level `low` went through the scripts, scenes, tests a
 
 ### The fix of Dec 26: the owner's wishes 12 to 34
 
-Three reviewers read the merged packages, each a third of them: the player with the harpoon, the map and the keys; the story with the crowd and the remarks; the water with the sluice and the end. None found a dead end of the story or a fault in the choice and the flood. All lines were compared with their recordings.
+Four reviewers read the merged packages: the player with the harpoon, the map and the keys; the story with the crowd and the remarks; the water with the sluice and the end; the feelers that attack and Sych. None found a dead end of the story or a fault in the choice and the flood. All lines were compared with their recordings.
 
 | Finding | Where | Outcome |
 | --- | --- | --- |
@@ -265,3 +266,9 @@ Three reviewers read the merged packages, each a third of them: the player with 
 | A feeler in the pool of the sluice hall stays there when the hall is flooded | `actors/feeler.gd` | Left: it cannot reach her on the stairs |
 | The dam works out a jet that lies under water | `level/dam.gd` | Left: it costs less than can be measured |
 | After Shift+1 to 7 an offer of the old place stays on the screen | `level/debug_keys.gd` | Left: only for checking |
+| The two feelers of the first pool attacked before the one in the drain had shown itself | `actors/feeler.gd` | Fixed: until then they hear nothing (D81), with a test |
+| The bell broke off a leap over dry ground, and the feeler was in its refuge at once, before her eyes | `actors/feeler.gd` | Fixed: it crawls back, with a test |
+| In a game loaded after the choice the crate of Sych stood beside him on the middle tier | `actors/characters/sych.gd` | Fixed, with a test |
+| Crouching did not make wading quieter, though Design.md said that it keeps her safe | `player/player_steps.gd` | Fixed (D88) |
+| Three texts about the feelers said something else than the code | `specification/`, `level/level_navigation.gd` | Fixed |
+| Found by the tests after the merge: a link into the water could end on the mesh of the feelers, which lay exactly on the one for swimmers, and then the way out was lost | `level/level_navigation.gd` | Fixed: it lies 2 cm lower |

@@ -162,6 +162,7 @@ func test_the_real_speed_tells_whether_she_runs() -> void:
 	_assert_all_heard(STEP, BALANCE.step_noise_radius_m, "with the key for running held")
 
 
+## Only whoever wades crouched is quieter: she cannot swim more quietly.
 func test_moving_through_water_is_heard_farthest() -> void:
 	var depths: Array[float] = [0.3, 0.6, 3.0]
 	var gaits: Array[Array] = [[], [KEY_C], [KEY_SHIFT]]
@@ -177,7 +178,9 @@ func test_moving_through_water_is_heard_farthest() -> void:
 			await ticks(30)
 			heard.clear()
 			await ticks(200)
-			_assert_all_heard(WATER, BALANCE.wade_noise_radius_m, text)
+			var is_quiet: bool = KEY_C in keys and depth < BALANCE.swim_from_m
+			_assert_all_heard(
+				WATER, BALANCE.crouch_wade_noise_radius_m if is_quiet else BALANCE.wade_noise_radius_m, text)
 			_assert_gaps(BALANCE.step_length_m, BALANCE.run_speed_m_s, text)
 			assert_eq(heard.sounds(), [&"swim" if depth > 1.0 else &"step_water"], text)
 			for key: Key in keys:

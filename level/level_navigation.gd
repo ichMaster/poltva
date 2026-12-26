@@ -16,7 +16,7 @@ const SWIM: int = 2
 const CLIMB: int = 4
 const EVERYTHING: int = WALK | SWIM | CLIMB
 ## Only for feelers: the water of zones 5 and 6 where it is deep enough for them. This mesh is
-## joined to nothing else, and each pool that a drought leaves is a piece of its own. It lies
+## joined to nothing else, and in a drought the ford joins the two pools of zone 5. It lies
 ## on the surface, or below a ceiling that the water reaches.
 const DEEP: int = 8
 ## Links that only the player takes, such as the drop behind the thin brickwork. EVERYTHING leaves them
@@ -30,6 +30,9 @@ const TARGET_REACH_M: float = 0.5
 ## of a swimmer are far below the surface, and a climber hangs between two floors.
 const START_REACH_M: float = 1.0
 const START_REACH_UP_M: float = 2.0
+## The mesh for feelers lies this far below the surface. At the same height as the mesh for swimmers a
+## link that leads into the water could join either of them, and rounding would decide which one.
+const DEEP_LOWER_M: float = 0.02
 
 ## One per water state.
 @export var data: Array[NavigationData] = []
@@ -138,6 +141,8 @@ func _create_region(mesh: NavigationMesh, layers: int) -> RID:
 	NavigationServer3D.region_set_use_edge_connections(region, false)
 	NavigationServer3D.region_set_navigation_layers(region, layers)
 	NavigationServer3D.region_set_navigation_mesh(region, mesh)
+	if layers == DEEP:
+		NavigationServer3D.region_set_transform(region, Transform3D(Basis.IDENTITY, Vector3.DOWN * DEEP_LOWER_M))
 	return region
 
 

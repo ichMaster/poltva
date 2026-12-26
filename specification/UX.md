@@ -135,10 +135,10 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 - Ostap's bell rings at a fixed interval in stages 3 and 4. The player hears the rhythm before meeting the first feeler and can time a move to it.
 - Pools and dry ground look and sound different, so the player can see where feelers live. The lamp lights the water of a pool.
-- She has to wade through their water. The first feeler announces itself: the water goes quiet, a ring spreads, and whiskers appear. Then it shows itself for 4 seconds before it hunts her. The island and the lamp beyond it show the way.
+- She has to wade through their water. The first feeler announces itself: the water goes quiet, a ring spreads, and whiskers appear. Then it shows itself for up to 4 seconds before it hunts her, unless she makes a noise or comes nearer. The island and the lamp beyond it show the way.
 - On dry ground close to a pool she is not safe for long: one feeler at a time crawls after her, 8 metres at most. Its wet trail shows how far it has come.
 - Captions say when a feeler leaps out of the water, when it crawls and when a great number of them can be heard.
-- Whoever keeps still makes no noise, and crouched steps are heard at 1.5 metres only.
+- Whoever keeps still makes no noise, and crouched steps are heard at 1.5 metres only, in water in which she can stand at 4 metres.
 
 ## Failure and checkpoints
 

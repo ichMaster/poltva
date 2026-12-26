@@ -311,6 +311,32 @@ class TestAlone:
 		assert_eq(_heard, [] as Array[StringName])
 
 
+## The people of the station without the level, as they are when the game creates them.
+class TestInALoadedGame:
+	extends GutTest
+
+	const CHARACTERS: PackedScene = preload("res://actors/characters/characters.tscn")
+	const STATES: Array[WaterSystem.State] = [
+		WaterSystem.State.WORKING, WaterSystem.State.DROUGHT, WaterSystem.State.SURGE,
+	]
+
+	func after_each() -> void:
+		WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+
+	## A saved game sets the water before it creates the level.
+	func test_the_crate_stands_in_the_corner_whatever_the_water_is_at_first() -> void:
+		var places: Array[Vector3] = []
+		for state: WaterSystem.State in STATES:
+			WaterSystem.set_state_immediately(state)
+			var people: Node = CHARACTERS.instantiate()
+			add_child(people)
+			await wait_physics_frames(3)
+			places.append((people.get_node("Sych/MapOffer") as Node3D).global_position)
+			people.free()
+		assert_almost_eq(places[1], places[0], Vector3.ONE * 0.01, "in a drought")
+		assert_almost_eq(places[2], places[0], Vector3.ONE * 0.01, "in a surge")
+
+
 class TestInTheLevel:
 	extends CharactersLevelTest
 

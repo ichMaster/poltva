@@ -27,10 +27,10 @@ var _silent_s: float = 0.0
 
 
 func _ready() -> void:
+	# The crate stays where it is when he goes. In a game that begins with a surge he goes at once.
+	_offer.top_level = true
 	super()
 	($Mouth as Node3D).position = MOUTH
-	# The crate stays where it is when he goes.
-	_offer.top_level = true
 
 
 func _live(delta: float) -> void:

@@ -830,6 +830,9 @@ func test_after_the_end_nobody_attacks_and_nobody_makes_a_sound() -> void:
 	level.get_node("Ending").free()
 	await set_water(DROUGHT)
 	QuestState.set_checkpoint(4, Transform3D(Basis.IDENTITY, START))
+	# As if she had met the first one already: until then the others are deaf.
+	for feeler: Feeler in feelers():
+		feeler.waits_for = null
 	player.place_at(Vector3(1.15, BED_Y, -39.0))
 	await ticks(40)
 	var is_about_to_strike: Callable = func(feeler: Feeler) -> bool: return feeler.get_strike() == Enemy.Strike.WINDUP

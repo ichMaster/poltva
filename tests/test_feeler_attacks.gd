@@ -37,6 +37,36 @@ func test_a_hit_breaks_off_the_wind_up_and_the_leap(
 	assert_signal_not_emitted(victim, "was_hit")
 
 
+## In the air over dry ground nothing may put it back into its pool at once, before her eyes.
+func test_a_leap_that_is_broken_off_over_the_bed_ends_there(
+	bell_rings: bool = use_parameters([true, false])
+) -> void:
+	begin_on_bed()
+	var feeler: Feeler = await start_feeler(Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, -2.8))
+	var victim: Target = add_target(Vector3(0.0, FLOOR_M, 5.0))
+	watch_signals(feeler)
+	await make_attack(feeler, victim.position)
+	assert_true(
+		await until(func() -> bool:
+			return feeler.get_strike() == Enemy.Strike.LEAP and feeler.global_position.z > 3.9, 5.0),
+		"it leaps over the edge"
+	)
+	assert_eq(feeler.get_way(), Feeler.Way.SWIMS, "it has not come out before")
+	if bell_rings:
+		QuestState.ring_bell()
+	else:
+		(feeler.get_node("Target") as Target).hit(feeler.global_position + Vector3.RIGHT)
+	var before: Vector3 = feeler.global_position
+	var longest_m: float = 0.0
+	for tick: int in 300:
+		await ticks(1)
+		longest_m = maxf(longest_m, feeler.global_position.distance_to(before))
+		before = feeler.global_position
+	assert_lt(longest_m, 0.3, "it moves the whole way")
+	assert_false(feeler.is_ashore(), "it is back in its water")
+	assert_eq(feeler.get_lift(), 0.0)
+
+
 func test_two_do_not_strike_in_the_same_second() -> void:
 	add_passage()
 	WaterSystem.set_state_immediately(DROUGHT)

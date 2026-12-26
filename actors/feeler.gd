@@ -246,10 +246,11 @@ func get_height_at(place: Vector3) -> float:
 
 ## Whether it would hear a noise from this place.
 func would_hear(place: Vector3, radius: float) -> bool:
+	# So the first one that she meets is the one that warns her.
+	if is_lurking():
+		return false
 	# Crouched steps are as quiet for a feeler as for everybody.
 	var hears_m: float = radius * (BALANCE.feeler_hears_share if radius > BALANCE.crouch_noise_radius_m else 1.0)
-	if is_lurking():
-		hears_m = minf(hears_m, BALANCE.feeler_ambush_m)
 	return global_position.distance_to(place) <= hears_m and not FeelerBounds.holds(_spares_her, place)
 
 
@@ -271,6 +272,17 @@ func _sense() -> void:
 	if _way == Way.SWIMS:
 		_dive_m = _feel_ahead()
 		_leave_dry_ground()
+
+
+## If a leap is broken off in the air over the bed, by the bell or a hit, it crawls back from there.
+func _enter(state: State) -> void:
+	var was_leaping: bool = _strike == Strike.LEAP
+	super(state)
+	if not was_leaping:
+		return
+	_lift_m = 0.0
+	if _way == Way.SWIMS and not _is_deep(global_position):
+		_leave_water(Way.GOES_HOME, _leap_from)
 
 
 func _speed_in(of_state: State) -> float:

@@ -59,7 +59,7 @@ mist_thickness = 0.35
 mist_area = Rect2(-1.5, -76, 3, 49.4)
 drip_count = 48
 drip_areas = Array[Vector4]([Vector4(-1.4, 1.4, -35.9, -28.7), Vector4(-1.4, 0.5, -42.9, -36.1), Vector4(-1.4, 1.4, -55.9, -43.1), Vector4(-0.5, 1.4, -62.9, -56.1), Vector4(-1.4, 1.4, -75.9, -63.1)])
-drip_heights = Array[Vector4]([Vector4(1.6, 1.6, -1.45, -1.45), Vector4(1.6, 1.6, -2.6, -2.6), Vector4(1.6, 1.6, -1.45, -1.45), Vector4(1.6, 1.6, -2.6, -2.6), Vector4(1.6, 1.6, -1.45, -1.45)])
+drip_heights = Array[Vector4]([Vector4(1.6, 1.6, -1.45, -1.45), Vector4(1.6, 1.6, -2.6, -2.6), Vector4(1.6, 1.6, -2, -2), Vector4(1.6, 1.6, -2.6, -2.6), Vector4(1.6, 1.6, -1.45, -1.45)])
 
 [sub_resource type="Resource" id="zone_6"]
 script = ExtResource("look")

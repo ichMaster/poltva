@@ -79,6 +79,7 @@ crowd_cycle_s = 480.0
 lamp_start_charge_s = 45.0
 lamp_dims_below_s = 40.0
 crouch_noise_radius_m = 1.5
+crouch_wade_noise_radius_m = 4.0
 shot_noise_radius_m = 10.0
 harpoon_strike_noise_radius_m = 12.0
 harpoon_iron_noise_radius_m = 18.0

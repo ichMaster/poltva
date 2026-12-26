@@ -46,7 +46,7 @@ const PUT_THERE_M: float = 0.01
 ## in the scene do not weaken with the distance to her ears: so close, that would only raise all
 ## steps to the same highest loudness.
 const LOUDNESS_DB: Dictionary[StringName, float] = {STEP: -7.0, RUN: -1.0, WATER: 0.0}
-const CROUCHED_LOUDNESS_DB: float = -14.0
+const CROUCHED_LOUDNESS_DB: Dictionary[StringName, float] = {STEP: -14.0, WATER: -9.0}
 
 ## Where her feet were after the last tick, and what she stood on. Nowhere at first.
 var _place: Vector3 = Vector3.INF
@@ -163,11 +163,12 @@ func _go(way: Vector3, delta: float) -> void:
 	_stride -= 1.0
 	match medium:
 		Medium.WATER:
-			_make_noise(&"swim" if _player.get_motion() == Player.Motion.SWIM else &"step_water", WATER)
+			_make_noise(
+				&"swim" if _player.get_motion() == Player.Motion.SWIM else &"step_water", WATER, _player.is_crouching())
 		Medium.RUNGS:
 			_make_noise(_rungs_sound(), STEP)
 		_:
-			_make_noise(_ground_sound(), RUN if runs else STEP)
+			_make_noise(_ground_sound(), RUN if runs else STEP, not runs and _player.is_crouching())
 
 
 ## Water and walls can push her while she keeps still.
@@ -212,12 +213,11 @@ func _find_rungs() -> Rungs:
 # Sounds
 
 
-func _make_noise(sound: StringName, source: StringName) -> void:
-	var is_quiet: bool = source == STEP and _player.is_crouching()
-	_play(sound, CROUCHED_LOUDNESS_DB if is_quiet else LOUDNESS_DB[source])
+func _make_noise(sound: StringName, source: StringName, is_crouched: bool = false) -> void:
+	_play(sound, CROUCHED_LOUDNESS_DB[source] if is_crouched else LOUDNESS_DB[source])
 	var radius: float = BALANCE.step_noise_radius_m
-	if is_quiet:
-		radius = BALANCE.crouch_noise_radius_m
+	if is_crouched:
+		radius = BALANCE.crouch_wade_noise_radius_m if source == WATER else BALANCE.crouch_noise_radius_m
 	elif source == RUN:
 		radius = BALANCE.run_noise_radius_m
 	elif source == WATER:

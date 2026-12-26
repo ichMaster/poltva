@@ -100,6 +100,8 @@ extends Resource
 @export var wade_noise_radius_m: float
 ## A footstep while she walks crouched.
 @export var crouch_noise_radius_m: float
+## The same through water in which she can stand.
+@export var crouch_wade_noise_radius_m: float
 ## A shot of the harpoon gun.
 @export var shot_noise_radius_m: float
 ## Where a harpoon strikes stone, wood or water, and where it strikes iron.

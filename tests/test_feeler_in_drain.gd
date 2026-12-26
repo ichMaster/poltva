@@ -63,6 +63,22 @@ func test_nothing_tells_of_it_before_she_comes() -> void:
 	assert_signal_not_emitted(feeler, "came_out")
 
 
+## She passes those that lie before the first one, however near and loud she is.
+func test_the_others_hear_nothing_before_it_has_shown_itself() -> void:
+	var beside: Vector3 = other.global_position + Vector3(0.6, 0.0, 0.6)
+	for tick: int in 60:
+		NoiseBus.emit_noise(beside, BALANCE.run_noise_radius_m, &"player_run")
+		await ticks(1)
+	assert_eq(other.get_state(), Enemy.State.IDLE)
+	her.position = COMING
+	assert_true(await until(func() -> bool: return feeler.is_lurking(), 1.0))
+	her.position = NEAR
+	assert_true(await until(feeler.has_shown_itself, 3.0))
+	her.position = FAR
+	NoiseBus.emit_noise(beside, BALANCE.run_noise_radius_m, &"player_run")
+	assert_true(await until(func() -> bool: return other.get_state() != Enemy.State.IDLE, 1.0), "now it hears her")
+
+
 func test_it_lies_in_wait_below_the_surface_and_rears_up_before_her() -> void:
 	watch_signals(feeler)
 	her.position = COMING
