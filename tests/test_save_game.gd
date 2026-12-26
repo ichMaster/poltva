@@ -41,6 +41,7 @@ func after_each() -> void:
 func _full_save() -> SaveGame:
 	var save: SaveGame = SaveGame.new()
 	save.stage = 5
+	save.step = 2
 	save.water = SURGE
 	save.harpoons = 7
 	save.has_wrench = false
@@ -86,7 +87,7 @@ func test_every_field_comes_back_from_the_file() -> void:
 	var save: SaveGame = _full_save()
 	var values: Dictionary = _values_of(save)
 	var usual: Dictionary = _values_of(SaveGame.new())
-	assert_eq(values.size(), 17, "the fields of the class")
+	assert_eq(values.size(), 18, "the fields of the class")
 	for field: String in values:
 		assert_ne(values[field], usual[field], "%s is not the usual value, so its loss is seen" % field)
 	assert_true(save.write_to(_file))
@@ -138,10 +139,11 @@ func test_a_person_can_read_the_file() -> void:
 	var save: SaveGame = _full_save()
 	var text: String = save.to_text()
 	assert_eq(save.to_text(), text, "the order is always the same")
-	assert_eq(Array(text.split("\n")).slice(0, 12), [
+	assert_eq(Array(text.split("\n")).slice(0, 13), [
 		"{",
 		"  \"version\": 1,",
 		"  \"stage\": 5,",
+		"  \"step\": 2,",
 		"  \"water\": \"surge\",",
 		"  \"equipment\": {",
 		"    \"harpoons\": 7,",
@@ -230,9 +232,9 @@ func test_every_field_must_be_there() -> void:
 		for field: String in part.keys():
 			var value: Variant = part[field]
 			part.erase(field)
-			if field == "since_offer_s":
+			if field in ["step", "since_offer_s"]:
 				# Files that were written before there was this field.
-				assert_eq(SaveGame.from_text(JSON.stringify(fields)).since_offer_s, 0.0)
+				assert_eq(float(SaveGame.from_text(JSON.stringify(fields)).get(field)), 0.0, field)
 			else:
 				assert_null(SaveGame.from_text(JSON.stringify(fields)), "without %s" % field)
 			part[field] = value
@@ -242,7 +244,7 @@ func test_every_field_must_be_there() -> void:
 func test_every_field_must_make_sense() -> void:
 	var fields: Dictionary = JSON.parse_string(_full_save().to_text())
 	var wrong: Dictionary[String, Array] = {
-		"version": NO_COUNT + [0, 2], "stage": NO_COUNT + [0, 6], "water": NO_WATER + [null],
+		"version": NO_COUNT + [0, 2], "stage": NO_COUNT + [0, 6], "step": NO_COUNT, "water": NO_WATER + [null],
 		"equipment": [null, 1, "a", [], {}],
 		"lines_heard": NO_NAMES, "facts_known": NO_NAMES, "things_taken": NO_NAMES,
 		"choice": ["", "lie", "TRUTH", "none", 0, false, [], {}], "door_is_open": NO_FLAG, "since_offer_s": NO_TIME, "played_s": NO_TIME,

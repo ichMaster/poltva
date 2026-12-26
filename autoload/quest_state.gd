@@ -5,14 +5,15 @@ extends Node
 ##
 ## The five stages follow one another. Stages 2 and 4 begin at a checkpoint on the way, stages 3
 ## and 5 with an event that Story decides about. Each beginning is the checkpoint to which a
-## failure leads back.
+## failure leads back. A long stage has more of them on the way, its steps.
 ##
 ## In stage 5 the dam has cracked, and the player has choice_time_s to ring the bell or to open the
 ## old sluice. Whoever does one of them cannot do the other any more.
 
 ## The bell begins to ring and drowns out everything for "duration" seconds.
 signal bell_rang(duration: float)
-## The player has come to a new checkpoint, at the beginning of a stage from 1 to 5.
+## The player has come to a new checkpoint, at the beginning of a stage from 1 to 5 or on the way
+## through it.
 signal checkpoint_reached(stage: int)
 ## A stage of the story begins. Stage 5 begins anew after a failure before the choice: then the
 ## dam cracks once more.
@@ -66,6 +67,8 @@ const WATER_AT_BEGINNING: Dictionary[int, WaterSystem.State] = {
 var save_file: String = ""
 
 var _stage: int = 1
+## The last checkpoint on the way through the stage, or 0 for its beginning.
+var _step: int = 0
 var _place: Transform3D = Transform3D.IDENTITY
 var _water: WaterSystem.State = WaterSystem.State.WORKING
 var _choice: StringName = &""
@@ -85,6 +88,8 @@ var _facts: Array[StringName] = []
 var _lines_heard: Array[StringName] = []
 ## Where the stages begin, from the checkpoints of the level.
 var _places: Dictionary[int, Transform3D] = {}
+## The checkpoints on the way through a stage, by stage and step.
+var _places_on_the_way: Dictionary[Vector2i, Transform3D] = {}
 ## The saved game that goes on when the level begins.
 var _to_load: SaveGame
 ## The water is being put back after a failure, and the player is still where she failed.
@@ -135,6 +140,11 @@ func set_place(stage: int, place: Transform3D) -> void:
 	_places[stage] = place
 
 
+## The same for a checkpoint on the way through a stage. Its steps are counted from 1.
+func set_place_on_the_way(stage: int, step: int, place: Transform3D) -> void:
+	_places_on_the_way[Vector2i(stage, step)] = place
+
+
 ## From the choice on a failure leads back to here, and a saved game goes on here: the sluice hall is
 ## under water then.
 func set_place_after_choice(place: Transform3D) -> void:
@@ -156,6 +166,17 @@ func reach_checkpoint(stage: int, place: Transform3D) -> void:
 	save_game()
 
 
+## Called by the checkpoints on the way through a stage. It counts only in its own stage, and not
+## after a later one. The water is the one with which the stage has begun.
+func reach_checkpoint_on_the_way(stage: int, step: int, place: Transform3D) -> void:
+	if stage != _stage or step <= _step or not _choice.is_empty() or _is_restoring:
+		return
+	_step = step
+	_place = place
+	checkpoint_reached.emit(stage)
+	save_game()
+
+
 ## A stage begins with an event of the story, wherever the player is. If no checkpoint has told
 ## its place, a failure leads back to where the stage before it began.
 func begin_stage(stage: int) -> void:
@@ -165,6 +186,7 @@ func begin_stage(stage: int) -> void:
 ## Makes this the place to return to, whatever the stage was. For the start and debug keys.
 func set_checkpoint(stage: int, place: Transform3D) -> void:
 	_stage = stage
+	_step = 0
 	_place = place
 	_water = WaterSystem.get_state()
 	if stage != LAST_STAGE:
@@ -245,6 +267,7 @@ func _put_water_back(state: WaterSystem.State) -> void:
 func _forget() -> void:
 	_to_load = null
 	_stage = 1
+	_step = 0
 	_place = Transform3D.IDENTITY
 	_water = WaterSystem.State.WORKING
 	_choice = &""
@@ -408,6 +431,7 @@ func save_game() -> void:
 		return
 	var save: SaveGame = SaveGame.new()
 	save.stage = _stage
+	save.step = _step
 	save.water = _water
 	save.choice = _choice
 	save.facts_known = _facts.duplicate()
@@ -430,6 +454,7 @@ func _prepare(water: WaterSystem.State) -> void:
 	_forget()
 	_intro_is_due = false
 	_places.clear()
+	_places_on_the_way.clear()
 	_put_water_back(water)
 
 
@@ -444,6 +469,10 @@ func _water_of(save: SaveGame) -> WaterSystem.State:
 func _go_on_with(save: SaveGame) -> void:
 	_stage = save.stage
 	_place = _places.get(save.stage, _place)
+	var on_the_way: Vector2i = Vector2i(save.stage, save.step)
+	if _places_on_the_way.has(on_the_way):
+		_step = save.step
+		_place = _places_on_the_way[on_the_way]
 	_choice = save.choice
 	if not _choice.is_empty():
 		_place = _places.get(AFTER_CHOICE, _place)

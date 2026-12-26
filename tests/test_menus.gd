@@ -644,6 +644,7 @@ func _file_with_everything(stage: int, choice: StringName) -> Dictionary:
 	var file: Dictionary = {
 		"version": 1,
 		"stage": stage,
+		"step": 0,
 		"water": "drought" if choice.is_empty() else "surge",
 		"equipment": {
 			"harpoons": 5, "wrench": false, "lamp_charge_s": 123.5, "gun_damp": true,

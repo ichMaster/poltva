@@ -13,7 +13,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | --- | --- | --- | --- |
 | Dec 25, 2026, 22:13 | Dec 26, 2026, 08:12 | 9 h 59 min | The phase, up to its commit |
 | Dec 26, 2026, 13:20 | Dec 26, 2026, 14:19 | 59 min | The new background story and the confirmed decisions. About 2 minutes of it waited for the owner to approve the text |
-| Dec 26, 2026, 15:42 | @@END@@ | @@SUM@@ | The owner's wishes 12 to 33 |
+| Dec 26, 2026, 15:42 | @@END@@ | @@SUM@@ | The owner's wishes 12 to 34 |
 
 ## Answers before the start
 
@@ -158,6 +158,13 @@ Sound effects are not made with ElevenLabs. Its terms forbid offering its sound 
 | D87 | **Whoever is blocked in an alarm gives way.** Residents had blocked each other at the fish shelves and at one ladder. Now the last one is up after 26.6 s at the latest instead of 35.1 s | Low | Open |
 | D88 | **Wading crouched is quieter**: it is heard at 4 m instead of 14. Before, crouching did not help in the ford at all, so only waiting, distracting and running did. Swimming stays as loud as it was | Low, `crouch_wade_noise_radius_m` | Open |
 | D89 | **A playthrough takes 25 to 40 minutes instead of 15 to 20**, and criterion 5.8 asks for this. The owner wants a longer game. A simulated player who knows the way and stops nowhere needs 13 to 17 minutes and hears the introduction of 94 s before; new players are assumed to need about twice as long. Nobody has measured this with people yet | Low: only texts | Open |
+| D90 | **Ostap's room** is a closet of 2.4 by 2.9 m and 1.95 m high. The search for him leads about 110 m through eleven dark rooms on three floors. Afterwards his door stays open for good, so that the short way remains | Medium: `tools/blender/zone_6.py`, navigation | Open |
+| D91 | **The light of the sluice hall.** No lamp of the station burns between the entrance and the arch before the gates. Lanterns stand only at the old wheel, at the handle of the bell and at the foot of the stairs, and they burn in every state of the water. None stands at the red wheel. Two signs, «СТАРИЙ ШЛЮЗ» and «ДЗВІН», name what the choice is about | Low: `level/zones/zone_6_sluice.tscn` | Open |
+| D92 | **Ways during the choice.** Within the 40 s she reaches from Ostap the old wheel in 9.6 s, the handle of the bell in 10.7 s and the stairs in 13.8 s. A player who takes a wrong turn has time to come back | Low | Open |
+| D93 | **Eleven feelers in the sluice hall**, three of them in the settling chamber, where she has to wade. The swarm in the deep pool is only seen and does nothing | Low: numbers and places | Open |
+| D94 | From the gallery of the sluice hall she can climb down to the bank but not back up; the way back leads through the rooms or through Ostap's door | Low | Open |
+| D95 | **Guards walk round every pool** if there is a dry way, also in the passage of zone 5. Before, the shortest way could lead them through the water | Low: navigation | Open |
+| D96 | **Two more checkpoints on the search for Ostap**: behind the entrance of the sluice hall, after the ford, and in the room behind the settling chamber, where she has waded. Stage 4 takes about 12 minutes, and before that a failure at its end led back to the brickwork. They heal and save the game as the others do | Low: `level/checkpoints.tscn` | Open |
 
 ## Code review
 
@@ -273,3 +280,13 @@ Four reviewers read the merged packages: the player with the harpoon, the map an
 | Crouching did not make wading quieter, though Design.md said that it keeps her safe | `player/player_steps.gd` | Fixed (D88) |
 | Three texts about the feelers said something else than the code | `specification/`, `level/level_navigation.gd` | Fixed |
 | Found by the tests after the merge: a link into the water could end on the mesh of the feelers, which lay exactly on the one for swimmers, and then the way out was lost | `level/level_navigation.gd` | Fixed: it lies 2 cm lower |
+| Guards of the sluice hall walked through the pool, and one stayed in it | `level/level_navigation.gd` | Fixed (D95), with a test |
+| Ostap stood in the line between his two doors and blocked it | `actors/characters/characters.tscn` | Fixed |
+| In a surge the navigation knew no way out of the new rooms, because the drop from the gallery had no link | `level/dry_ford.tscn` | Fixed. Her way out was then tried from 695 places while the water rises and from 1,398 while it stands, and none of them is a trap |
+| A pier on the platform hid the dam from the place at which stage 5 begins | `tools/blender/sluice_hall/`, `level/zones/zone_6_sluice.tscn` | Fixed |
+| She crawled through the drain of the settling chamber without a sound | `level/level_sounds.tscn` | Fixed, with a test |
+| The swarm and the pool were drawn from rooms from which walls hide them | `level/hidden_parts.tscn` | Fixed, with a test |
+| Ostap could be shot and struck, and he had no answer to it | `player/player_weapons.gd`, `actors/target.gd` | Fixed (D79), with tests |
+| Between 3.25 and 3.65 m of water a swimmer does not fit through the window from the machine room to the room of the valves | `level/zones/zone_6_sluice.tscn` | Left: it is no trap, because the water passes these heights in a few seconds and her eyes stay above it |
+| The solid block under the red wheel is 1.5 m high, its model 1.24 m | `level/gate_control.tscn` | Left: she cannot get onto it either way |
+| A failure at the end of the search for Ostap led back over the whole of stage 4 | `level/checkpoints.tscn`, `autoload/quest_state.gd` | Fixed: two more checkpoints (D96), with tests |

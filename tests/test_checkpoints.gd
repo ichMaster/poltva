@@ -401,9 +401,10 @@ func _all_checkpoints() -> Array[Checkpoint]:
 	return result
 
 
-## Those that count until the choice, in the order of their stages.
+## Those that begin a stage, in their order. test_checkpoints_on_the_way.gd has the others.
 func _checkpoints() -> Array[Checkpoint]:
-	var result: Array[Checkpoint] = _all_checkpoints().filter(func(one: Checkpoint) -> bool: return not one.after_choice)
+	var result: Array[Checkpoint] = _all_checkpoints().filter(
+		func(one: Checkpoint) -> bool: return not one.after_choice and one.step == 0)
 	result.sort_custom(func(a: Checkpoint, b: Checkpoint) -> bool: return a.stage < b.stage)
 	return result
 

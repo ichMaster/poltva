@@ -105,7 +105,7 @@ poltva/
 | Ambience | `level/` | The sounds that never stop: water, drops, wind and rain, the wheel, the crowd and its work. Follows the current camera | none | `water_state_changed`, `bell_rang` |
 | LevelSounds | `level/` | Sounds of things that move or are used and have no player of their own: winches and lids, ferry, door, gangway, crawl hole, failing lamps. Only listens and looks | none | `used`, `water_state_changed`, `checkpoint_restored` |
 | OutletSound | `level/` | The water in the bars of the outlet; steps back while somebody speaks | none | `water_level_changed` |
-| Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still. The one with `after_choice` is the place to come back to after the choice | none | `water_level_changed` |
+| Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still. The one with `after_choice` is the place to come back to after the choice; those with a `step` lie on the way through a stage | none | `water_level_changed` |
 | FootbridgeGate | `level/` | The gate behind the guard of the footbridge. It asks QuestState whether the guard has been answered | none | `checkpoint_restored` |
 | Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy. MapOffer has two scenes: `map_offer.tscn`, the board of Yurchyk, and `map_crate.tscn`, the crate of Sych | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored`; Matches: `saving`, `loaded` |
 | Stove, HarpoonPickup | `level/` | Things that dry the harpoon gun and that hold one to three harpoons | none | Stove: `water_state_changed`, `water_level_changed`; HarpoonPickup: `saving`, `loaded` |
@@ -179,7 +179,7 @@ What the choice has changed must also stand there at once, without a movement or
 
 ### Stages
 
-Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of the story, `QuestState.begin_stage()`. Story decides when: it watches where the player is and what she knows. Every beginning is a checkpoint with a place, the state of the water and a saved game.
+Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of the story, `QuestState.begin_stage()`. Story decides when: it watches where the player is and what she knows. Every beginning is a checkpoint with a place, the state of the water and a saved game. Stage 4 is long and has two more on the way, steps 1 and 2: `QuestState.reach_checkpoint_on_the_way()` counts them only in their stage and in their order. They send `checkpoint_reached` and save the game, but no stage begins.
 
 `stage_changed(5)` means that the dam cracks. From then on QuestState counts the time for the choice; `choose()` accepts the first one and refuses the other. If the time runs out or the player fails before the choice, she goes back to the place of stage 5 and `stage_changed(5)` is sent again. After the choice the surge is the state to return to.
 
@@ -240,7 +240,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 - Only people within 4.5 metres of the camera cast shadows, because a moving body makes the engine draw the shadow map of every lamp around it again. The water wheel casts none.
 - The brightness of the lamps changes slowly, so not everything about them is done in every frame: LightGrid moves every third lamp in one frame and the others in the next two. Of every three frames, the lit air reads the lamps of the hall in one and those of the other zones in another, and the water reads its lamps in the third. The light of the player's lamp is taken in every frame, because it moves with her eyes.
 - Two settings of the project save GPU time, 0.25 ms together on the M1 Pro: the edges of the shadows of lamps are filtered with the lowest of the soft qualities, and a model takes its next simpler version as soon as that is no more than 4 pixels away from its shape (`mesh_lod/lod_change/threshold_pixels`). The player's hands, what she holds and the feelers have no simpler versions.
-- Walls do not keep the renderer from drawing what lies behind them. So a zone can name the zones from which it cannot be seen, and the height below which that is true (`hidden_from` and `hidden_below_y` of `Zone`), and ZoneAir hides it while the camera is there. Only the sluice hall uses it: it is not drawn from the tunnel, the footbridge, the quays and the lowest tier of the hall, which saves about 0.3 ms of GPU time. From the middle tier it shows through the open door of the upper walkway, and it is drawn there and on the top tier. A new opening between zones needs a look at this. Inside the sluice hall and its rooms `level/hidden_parts.tscn` does the same for parts of the models, with a list of rooms from which each part is not seen. `tests/test_hidden_parts.gd` draws lines from every room to every part that is hidden from it, and a wall has to stand in the way of each.
+- Walls do not keep the renderer from drawing what lies behind them. So a zone can name the zones from which it cannot be seen, and the height below which that is true (`hidden_from` and `hidden_below_y` of `Zone`), and ZoneAir hides it while the camera is there. The sluice hall is not drawn from the tunnel, the footbridge, the quays and the lowest tier of the hall, which saves about 0.3 ms of GPU time, and zones 1 to 4 are not drawn from the sluice hall. From the middle tier the sluice hall shows through the open door of the upper walkway, and it is drawn there and on the top tier. A new opening between zones needs a look at this. Inside the sluice hall and its rooms `level/hidden_parts.tscn` does the same for parts of the models, with a list of rooms from which each part is not seen. `without_shadow` of `ZoneModel` names the meshes that cast no shadow, because nobody could see it: floors, vaults and girders. `tests/test_hidden_parts.gd` draws lines from every room to every part that is hidden from it, and a wall has to stand in the way of each.
 - Bright things have no glow of their own in the picture. The lit air around a lamp is a halo that ZoneAir and HallAtmosphere draw.
 - HallAtmosphere fades its mist out within 3 metres of the ends of the hall.
 - The player's lamp belongs to Player and counts toward the 6: while it is on, only the 5 nearest station lamps cast shadows. LightGrid finds it through the node group `shadow_lights`.
@@ -344,7 +344,7 @@ The places of the hall and the day of the 30 residents. `CrowdSchedule` reads it
 
 ### Save file
 
-The game writes JSON to `user://save.json` at every checkpoint, after Hnat's offer, when the game is paused or closed between the offer and the drought, after the whispers about the water and after the choice, and deletes it after the final shot. The file holds the format version, stage, water state, equipment, whether the harpoon gun is damp, lines heard, facts known, the player's choice, what she has taken, broken or brought down in the level, whether the door of the upper walkway is open, and the time played. A corrupted file does not stop the game: it offers to restart the level.
+The game writes JSON to `user://save.json` at every checkpoint, after Hnat's offer, when the game is paused or closed between the offer and the drought, after the whispers about the water and after the choice, and deletes it after the final shot. The file holds the format version, stage, step, water state, equipment, whether the harpoon gun is damp, lines heard, facts known, the player's choice, what she has taken, broken or brought down in the level, whether the door of the upper walkway is open, and the time played. A corrupted file does not stop the game: it offers to restart the level.
 
 QuestState writes and reads the file. It sends `saving` with an empty `SaveGame`, and every module enters what it keeps; after loading it sends `loaded` with the filled one, right before `checkpoint_restored`. Only the app itself sets the names of the files of the player: tests, tools and `--game` run without saving.
 
@@ -354,6 +354,7 @@ Example:
 {
   "version": 1,
   "stage": 3,
+  "step": 0,
   "water": "drought",
   "equipment": {
     "harpoons": 5, "wrench": true, "lamp_charge_s": 180.0, "gun_damp": false,
@@ -369,7 +370,7 @@ Example:
 }
 ```
 
-`map` is null or the name of the water for which her map was drawn. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork that she has broken, lamps shot out and loads that have come down. `since_offer_s` is the seconds since Hnat's offer; it may be missing in older files and then counts as 0. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
+`map` is null or the name of the water for which her map was drawn. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork that she has broken, lamps shot out and loads that have come down. `step` is the last checkpoint on the way through the stage, and 0 is its beginning. `since_offer_s` is the seconds since Hnat's offer. Both may be missing in older files and then count as 0. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
 
 A file with an unknown `version` is treated as corrupted.
 

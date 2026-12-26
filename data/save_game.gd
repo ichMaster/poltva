@@ -21,6 +21,9 @@ const LEVEL: String = "res://level/dry_ford.tscn"
 const UNFINISHED: String = ".new"
 
 var stage: int = 1
+## The last checkpoint on the way through the stage, or 0 for its beginning. A file that was written
+## before there was this field goes on with 0.
+var step: int = 0
 ## The water at the beginning of the stage.
 var water: WaterSystem.State = WaterSystem.State.WORKING
 var harpoons: int = 0
@@ -101,6 +104,7 @@ func to_text() -> String:
 	var fields: Dictionary[String, Variant] = {
 		"version": VERSION,
 		"stage": stage,
+		"step": step,
 		"water": Lines.name_of(water),
 		"equipment": {
 			"harpoons": harpoons,
@@ -123,7 +127,8 @@ func to_text() -> String:
 
 
 ## Null if the text is no saved game of this version: cut off, no JSON, an unknown version, or
-## a field that is missing or makes no sense. Only "since_offer_s" may be missing.
+## a field that is missing or makes no sense. Only "step" and "since_offer_s"
+## may be missing.
 static func from_text(text: String) -> SaveGame:
 	var json: JSON = JSON.new()
 	var error: Error = _quietly(json.parse.bind(text))
@@ -134,6 +139,7 @@ static func from_text(text: String) -> SaveGame:
 		return null
 	var save: SaveGame = SaveGame.new()
 	save.stage = int(fields["stage"] as float)
+	save.step = int(fields.get("step", 0.0) as float)
 	save.water = _water_called(fields["water"])
 	save.lines_heard = _names(fields["lines_heard"])
 	save.facts_known = _names(fields["facts_known"])
@@ -162,6 +168,7 @@ static func _is_complete(fields: Dictionary) -> bool:
 	return (
 		_is_count(fields.get("version"), VERSION, VERSION)
 		and _is_count(fields.get("stage"), 1, QuestState.LAST_STAGE)
+		and _is_count(fields.get("step", 0.0))
 		and _is_water(fields.get("water"))
 		and fields.get("equipment") is Dictionary
 		and _is_equipment(fields["equipment"])

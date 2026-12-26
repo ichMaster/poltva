@@ -7,6 +7,9 @@ extends Area3D
 ## its place: "begins_by_story". Coming in changes nothing there. So has the last stage from the choice
 ## on, "after_choice", because its own place is under water then.
 ##
+## A long stage has checkpoints on the way too, with a "step" from 1 on. They count only in their
+## stage, one after the other, and begin nothing.
+##
 ## QuestState keeps the state of the water together with the place and puts the water back to it
 ## after a failure. So a checkpoint counts only while the water stands still. If she is inside
 ## while the water moves, it counts when the water stops.
@@ -14,6 +17,8 @@ extends Area3D
 const PLAYER_LAYER: int = 1 << 2
 
 @export_range(2, 5) var stage: int = 2
+## 0: the beginning of the stage.
+@export_range(0, 9) var step: int = 0
 @export var begins_by_story: bool = false
 @export var after_choice: bool = false
 ## Water states in which it does not count, because nobody can stay alive at the place or gets
@@ -31,6 +36,8 @@ func _ready() -> void:
 	monitorable = false
 	if after_choice:
 		QuestState.set_place_after_choice(get_place())
+	elif step > 0:
+		QuestState.set_place_on_the_way(stage, step, get_place())
 	else:
 		QuestState.set_place(stage, get_place())
 	if begins_by_story or after_choice:
@@ -51,7 +58,11 @@ func get_place() -> Transform3D:
 
 
 func _count_if_it_can() -> void:
-	if _player_is_inside and not WaterSystem.is_moving() and is_open_in(WaterSystem.get_state()):
+	if not _player_is_inside or WaterSystem.is_moving() or not is_open_in(WaterSystem.get_state()):
+		return
+	if step > 0:
+		QuestState.reach_checkpoint_on_the_way(stage, step, get_place())
+	else:
 		QuestState.reach_checkpoint(stage, get_place())
 
 

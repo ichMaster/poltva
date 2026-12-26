@@ -190,6 +190,56 @@ func test_a_failure_puts_the_water_back() -> void:
 				assert_false(WaterSystem.is_moving())
 
 
+## The checkpoints on the way through a stage begin nothing. They count one after the other and only
+## in their stage, and the next stage forgets them.
+func test_a_checkpoint_on_the_way_counts_only_in_its_stage() -> void:
+	const FIRST: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-11.0, 0.3, -78.0))
+	const SECOND: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-19.0, 3.0, -99.0))
+	QuestState.reach_checkpoint_on_the_way(4, 1, FIRST)
+	assert_eq(_failure(), [1, START], "the stage has not begun")
+	WaterSystem.set_state_immediately(DROUGHT)
+	QuestState.reach_checkpoint(4, GATE)
+	_told.clear()
+	QuestState.reach_checkpoint_on_the_way(4, 1, FIRST)
+	assert_eq(_told, ["reached 4, drought"] as Array[String], "no stage begins")
+	assert_eq(_failure(), [4, FIRST])
+	QuestState.reach_checkpoint_on_the_way(4, 2, SECOND)
+	assert_eq(_failure(), [4, SECOND])
+	_told.clear()
+	QuestState.reach_checkpoint_on_the_way(4, 2, FIRST)
+	QuestState.reach_checkpoint_on_the_way(4, 1, FIRST)
+	QuestState.reach_checkpoint(4, GATE)
+	assert_eq(_told, [] as Array[String], "not the same one again and none before it")
+	assert_eq(_failure(), [4, SECOND])
+	QuestState.reach_checkpoint(5, GATE)
+	QuestState.reach_checkpoint_on_the_way(4, 3, FIRST)
+	assert_eq(_failure(), [5, GATE])
+
+
+## A loaded game goes on at the checkpoint on the way, with the water of the stage. If the level has no
+## such place any more, it goes on at the beginning of the stage.
+func test_a_loaded_game_goes_on_at_a_checkpoint_on_the_way(is_there: bool = use_parameters([true, false])) -> void:
+	const ON_THE_WAY: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-19.0, 3.0, -99.0))
+	_go_to_stage(4)
+	QuestState.save_file = _file
+	QuestState.reach_checkpoint_on_the_way(4, 2, ON_THE_WAY)
+	assert_eq(SaveGame.read_from(_file).step, 2)
+	assert_true(QuestState.prepare_saved_game())
+	_give_places()
+	if is_there:
+		QuestState.set_place_on_the_way(4, 1, GATE)
+		QuestState.set_place_on_the_way(4, 2, ON_THE_WAY)
+	watch_signals(QuestState)
+	QuestState.start_level(START)
+	var place: Transform3D = ON_THE_WAY if is_there else _place(4)
+	assert_signal_emitted_with_parameters(QuestState, "checkpoint_restored", [4, place])
+	assert_eq(WaterSystem.get_state(), DROUGHT)
+	QuestState.save_file = ""
+	_told.clear()
+	QuestState.reach_checkpoint_on_the_way(4, 1, GATE)
+	assert_eq(_told.size(), 0 if is_there else 1, "the one before it counts only if it has not been passed")
+
+
 ## The water stops when it is put back. Whoever listens to that must not take the player, who
 ## is still where she failed, for somebody who has come to a new checkpoint.
 func test_no_checkpoint_is_reached_in_the_middle_of_a_failure() -> void:
