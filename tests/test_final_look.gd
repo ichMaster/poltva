@@ -93,6 +93,7 @@ const OWN_MATERIALS: Dictionary[String, String] = {
 	"res://actors/characters/belt_lantern.tscn::glass": "its glass, lit from inside",
 	"res://actors/characters/belt_lantern.tscn::flame": "its flame",
 	"res://actors/characters/yurchyk.tscn::paper": "the sheet before Yurchyk, with the picture of his map",
+	"res://level/trade/map_crate.tscn::paper": "the sheet on the crate of Sych, with the same picture",
 	"res://level/ending/left_behind.tscn::film": "bubbles on the still water, at most 5 cm wide",
 	"res://level/intro/intro.tscn::rain_material": "drops of rain on the street, 3 mm wide",
 	"res://player/weapons/water_drop.tres": "drops from the wet gun",

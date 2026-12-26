@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/small_thing.gd" id="small_thing"]
+
+[sub_resource type="BoxShape3D" id="crate"]
+size = Vector3(0.46, 0.4, 0.33)
+
+[node name="SychSeat" type="Node3D"]
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+visibility_range_end = 30.0
+script = ExtResource("small_thing")
+thing = &"SychSeat"
+
+[node name="Rag" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
+cast_shadow = 0
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"SychRag"
+
+[node name="Solid" type="StaticBody3D" parent="." groups=["surface_wood"]]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("crate")

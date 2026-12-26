@@ -236,11 +236,13 @@ func get_face() -> Vector4:
 	return _face
 
 
-## Every call takes time, and further away nobody sees it.
+## Every call takes time, and further away nobody sees it. The silhouette casts the shadow, which
+## falls on the face too.
 func _give_face() -> void:
 	if is_close and not _face.is_equal_approx(_face_given):
 		_face_given = _face
 		_close.set_instance_shader_parameter(FACE, _face)
+		_silhouette.set_instance_shader_parameter(FACE, _face)
 
 
 ## The movement of a bone from its place at rest, as the shader shows it, for a thing that hangs on

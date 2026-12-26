@@ -551,10 +551,13 @@ func test_a_saved_game_goes_on_where_it_was() -> void:
 	player = scene().get_node("Player")
 	var beginning: Vector3 = player.global_position
 	(player.find_children("*", "PlayerWeapons", true, false)[0] as PlayerWeapons).set_harpoons(3)
-	(player.find_children("*", "PlayerPurse", true, false)[0] as PlayerPurse).add_matches(7)
+	(player.find_children("*", "PlayerPurse", true, false)[0] as PlayerPurse).add_matches(7 - BALANCE.matches_at_start)
 	QuestState.hear(LINE)
 	# Story lets her say it when stage 3 begins, also in a loaded game.
 	QuestState.hear(&"myroslava_drought_01")
+	# Sych calls whoever comes near and has not heard him yet, and the checkpoint is near him.
+	for call: StringName in Sych.CALLS:
+		QuestState.hear(call)
 	QuestState.begin_stage(3)
 	var before: SaveGame = SaveGame.read_from(QuestState.save_file)
 	assert_eq(before.harpoons, 3)
@@ -647,7 +650,7 @@ func _file_with_everything(stage: int, choice: StringName) -> Dictionary:
 			"matches": 7, "rags": 2, "map": "surge",
 		},
 		"lines_heard": ["myroslava_arrival_01", "guard_mark_01", "myroslava_drought_01"],
-		"facts_known": ["bell_was_seen_ringing", "hnat_pays_for_the_answer"],
+		"facts_known": ["bell_was_seen_ringing", "hnat_pays_for_the_answer", "tunnels_are_on_the_map"],
 		"choice": null,
 		"things_taken": ["Matches/Tunnel", "Pickups/Tunnel", "Pickups/QuayNet"],
 		"door_is_open": true,

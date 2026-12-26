@@ -323,7 +323,15 @@ extends Resource
 @export var guard_greets_at_m: float
 @export var water_marks_seen_at_m: float
 
+## Sych calls her when she comes this near for the first time. If she does not come to him, he calls
+## once more so long after that, as long as she is not farther away than the last distance.
+@export var sych_calls_at_m: float
+@export var sych_calls_again_after_s: float
+@export var sych_calls_again_at_m: float
+
 @export_group("Trade")
+## What she brings along at the beginning of a new game.
+@export var matches_at_start: int
 @export var matches_in_tube: int
 @export var map_price_matches: int
 @export var rag_price_matches: int

@@ -15,12 +15,14 @@ const PLACES: Dictionary[StringName, Array] = {
 		["Hnat", 3, Vector3(2.5, MIDDLE_TIER_Y, -17.6)],
 		["Yurchyk", 3, Vector3(2.8, MIDDLE_TIER_Y, 16.6)],
 		["Ostap", 3, Vector3(2.38, MIDDLE_TIER_Y, -13.1)],
+		["Sych", 3, Vector3(-5.85, MIDDLE_TIER_Y, 19.2)],
 	],
 	SILENCE: [
 		# The basket stands between her and the way.
 		["Teofila", 3, Vector3(2.7, MIDDLE_TIER_Y, -20.5)],
 		["Hnat", 3, Vector3(-2.8, MIDDLE_TIER_Y, -19.8)],
 		["Yurchyk", 3, Vector3(2.8, MIDDLE_TIER_Y, 16.6)],
+		["Sych", 3, Vector3(-5.85, MIDDLE_TIER_Y, 19.2)],
 	],
 }
 

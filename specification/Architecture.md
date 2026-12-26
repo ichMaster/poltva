@@ -105,7 +105,7 @@ poltva/
 | OutletSound | `level/` | The water in the bars of the outlet; steps back while somebody speaks | none | `water_level_changed` |
 | Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still. The one with `after_choice` is the place to come back to after the choice | none | `water_level_changed` |
 | FootbridgeGate | `level/` | The gate behind the guard of the footbridge. It asks QuestState whether the guard has been answered | none | `checkpoint_restored` |
-| Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored`; Matches: `saving`, `loaded` |
+| Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy. MapOffer has two scenes: `map_offer.tscn`, the board of Yurchyk, and `map_crate.tscn`, the crate of Sych | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored`; Matches: `saving`, `loaded` |
 | Stove, HarpoonPickup | `level/` | Things that dry the harpoon gun and that hold one to three harpoons | none | Stove: `water_state_changed`, `water_level_changed`; HarpoonPickup: `saving`, `loaded` |
 | HangingLoad | `level/` | A load on a rope that a harpoon brings down | none | `was_struck`, `checkpoint_restored` and, through `LevelChange`, `saving`, `loaded`, `checkpoint_reached` |
 | Asides | `level/asides/` | What Myroslava says to herself: the list of the moments, when each has come, what it waits for | none | `bell_rang`, `fact_learned`, `loaded`, `checkpoint_restored`, `water_state_changed`, `line_ended`, `was_hit`, `used`, `sounded` |
@@ -113,7 +113,7 @@ poltva/
 | WetWalls | `level/` | Tells the surface shaders where the water stands and what it has left wet | none | `water_level_changed` |
 | HallAtmosphere | `level/` | Haze, mist, dust, dripping and the grading of the picture, by the height of the water, and the brightness of the settings | none | `water_level_changed`, `changed` |
 | CrowdDirector | `actors/crowd/` | Schedule, ways, reactions, rumours, whispers and the quarrel of 30 residents, and the call that sends her to Hnat | none | `water_state_changed`, `bell_rang`, `choice_made`, `checkpoint_restored`, `line_began`, `line_ended`, `fell` |
-| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
+| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place. `MapSeller` is a character with a MapOffer, and `Sych` a MapSeller who calls her | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
 | EnemyAI | `actors/` | States idle, search, attack, retreat; navigation. `Enemy` is the base of `Feeler` and `MasonGuard` | `state_changed` | `water_state_changed`, `water_level_changed`, `noise_emitted`, `bell_rang`, `stage_changed`, `level_ended`, `checkpoint_restored` |
 | Player | `player/` | Movement, lamp, weapons, damp, steps, hits and air, matches, rags and the map | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_state_changed`, `water_level_changed`, `checkpoint_reached`, `checkpoint_restored`, `stage_changed`, `choice_missed`, `intro_began`, `intro_ended`, `level_ended`, `saving`, `loaded`, `changed` |
 | App, MainMenu, PauseMenu, SettingsMenu, Credits | `menu/` | The ways between the menus and the game, loading, the pause | SettingsMenu: `closed` | SettingsMenu, PauseMenu: `changed`. PauseMenu asks QuestState whether the level has ended and whether there is a saved game, and begins again from the checkpoint with `QuestState.report_failure()` |
@@ -244,12 +244,14 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 ## Crowd
 
 - CrowdDirector runs 30 residents on an 8-minute schedule and their reactions to the weapon, the bell and alarms. An alarm goes before the weapon, the weapon before the bell, the bell before water that runs away, and that before the schedule.
-- Each figure has three meshes: a close one (residents within 5.5 metres, named characters within 9), a near one up to 20 metres, and beyond that a silhouette with simplified animation. The instance uniform `face` turns the head and moves the mouth and the eyes; `Figure.watch()` and `Figure.speak()` set it.
+- Each figure has three meshes: a close one (residents within 5.5 metres, named characters within 9), a near one up to 20 metres, and beyond that a silhouette with simplified animation. The instance uniform `face` turns the head and moves the mouth and the eyes; `Figure.watch()` and `Figure.speak()` set it. The silhouette, which also casts the shadow, turns its head with it; the shared code is in `shaders/figure_pose.gdshaderinc`.
 - One script updates all residents. Their movement is baked from Blender clips into a texture, and a shader poses the bodies, so that equal bodies are drawn together and no work per bone falls on the processor.
 - The parts of the module, all in `actors/crowd/`: `CrowdSchedule` answers who does what where at a moment of the cycle; `CrowdWays` is a graph of the hall, built once from `level/hall_layout.json`, the constants of `hall_ground.gd` and every `Block` and `Rungs` of `zone_3_hall.tscn`, so that a moved block changes the ways, and `ResidentWalker` leads one person over it without the physics or the NavigationServer; `Resident` is what one person does now; `Rumours` lets somebody near the player speak; `CrowdRail` holds the places at the rails and quay edges; `Whispers` lets the residents whisper when the water leaves; `Summons` sends her to Hnat; `Quarrel` lets one who tends the fish scold her once.
-- In an alarm everybody goes to the two upper tiers. The ladder or stair is chosen by the time the whole way takes, with the queue before it.
+- In an alarm everybody goes to the two upper tiers. The ladder or stair is chosen by the time the whole way takes, with the queue before it. A blocked person moves away from the nearest one, but not onto the foot of a stair or ladder, and swaps turns with whoever stands in the way before a ladder.
 - `Figure.act()` shows a clip on the spot, `Figure.animate_as()` one whose steps follow the speed. The names of the clips are the keys of `FigureModel.clips`; `FigureModel.shared()` bakes them once for everybody. The scripts of the bodies and clips are in `tools/blender/figures/`.
-- The named characters in `actors/characters/` use the same figures, but each moves by itself on a way of a few markers. They are in the node group `characters`, and the residents walk round them.
+- The named characters in `actors/characters/` use the same figures, but each moves by itself on a way of a few markers. They are in the node group `characters`, and the residents walk round them. A solid thing that belongs to a character, such as the crate of Sych, counts as a bystander at its own position.
+- `CharacterTalk.call_out()` says a line to somebody who is too far away for a conversation.
+- `PlayerPurse.set_map()` is the only place where the player gets a map, and it teaches the fact `tunnels_are_on_the_map`, also in a loaded game.
 
 ## Enemy AI
 
@@ -300,7 +302,7 @@ The sample line means "The bell is old. Old things talk by themselves."
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique line id, in the form `<speaker>_<topic>_<nn>` |
-| `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, `guard` for the guard of the footbridge, or `resident_1` to `resident_4` for the shared resident voices |
+| `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, `sych`, `guard` for the guard of the footbridge, or `resident_1` to `resident_4` for the shared resident voices |
 | `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player, `event` for one that Story, Intro, Ending, Summons or the quarrel plays, `whisper` for one that a resident whispers when the water falls in stage 3, `aside` for what Myroslava says to herself: the id names the moment |
 | `text_uk` | Ukrainian text, also shown as the subtitle |
 | `spoken_uk` | Optional: the same text with stress marks, for the recording |

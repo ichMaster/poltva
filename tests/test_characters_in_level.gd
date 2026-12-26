@@ -17,6 +17,9 @@ const PLACES: Array[Array] = [
 	["Yurchyk", SURGE, 3, Vector3(2.8, MIDDLE_TIER_Y, 16.6)],
 	# And beside the board with his maps.
 	["Yurchyk", WORKING, 3, Vector3(2.8, MIDDLE_TIER_Y, 15.65)],
+	["Sych", DROUGHT, 3, Vector3(-5.8, QUAY_Y, 20.6)],
+	["Sych", WORKING, 3, Vector3(-5.8, QUAY_Y, 20.6)],
+	["Sych", SURGE, 3, Vector3(-5.85, MIDDLE_TIER_Y, 19.2)],
 	["Ostap", DROUGHT, 6, Vector3(-8.3, QUAY_Y, -89.4)],
 	["Ostap", WORKING, 6, Vector3(-8.3, QUAY_Y, -89.4)],
 	["Ostap", SURGE, 6, Vector3(-9.2, PLATFORM_Y, -94.1)],
@@ -30,7 +33,7 @@ const PLACES: Array[Array] = [
 
 
 func test_everybody_stands_dry_on_the_ground_and_beside_the_way() -> void:
-	assert_eq(_all().size(), 5)
+	assert_eq(_all().size(), 6)
 	for place: Array in PLACES:
 		var character: Character = _find(place[0] as String)
 		var state: WaterSystem.State = place[1] as WaterSystem.State
@@ -48,16 +51,17 @@ func test_everybody_stands_dry_on_the_ground_and_beside_the_way() -> void:
 		assert_gt(_level_distance(free, feet), FREE_M * 0.5 + BODY_M, "%s leaves the way free" % name_of)
 
 
-## Nor to the board with the maps, which is solid.
+## Nor to the board and the crate with the maps, which are solid.
 func test_no_resident_is_sent_to_where_a_character_stands() -> void:
 	var places: Array[CrowdSchedule.Place] = CrowdSchedule.new().get_places()
 	gut.p("%d places of the residents" % places.size())
 	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE] as Array[WaterSystem.State]:
 		WaterSystem.set_state_immediately(state)
 		await wait_physics_frames(2)
-		var taken: Array[Node3D] = [_find("Yurchyk").get_node("MapOffer") as Node3D]
+		var taken: Array[Node3D] = [
+			_find("Yurchyk").get_node("MapOffer") as Node3D, _find("Sych").get_node("MapOffer") as Node3D]
 		taken.append_array(_all())
-		assert_eq(taken.size(), 6)
+		assert_eq(taken.size(), 8)
 		for thing: Node3D in taken:
 			for place: CrowdSchedule.Place in places:
 				var way: Vector3 = place.position - thing.global_position
@@ -130,7 +134,7 @@ func test_the_ways_go_up_where_the_rungs_are() -> void:
 			for point: Vector3 in [lower, upper]:
 				var on_the_line: Vector3 = nearest.climber_at(point.y - nearest.global_position.y)
 				assert_lt(point.distance_to(on_the_line), 0.03, "%s at %.2v" % [character.name, point])
-	assert_eq(ladders, 2, "one for Hnat, one for Ostap")
+	assert_eq(ladders, 3, "one for Hnat, one for Ostap, one for Sych")
 
 
 func _assert_change(watch: Watch, who_moves: Array[StringName], within_s: float) -> void:
@@ -149,9 +153,9 @@ func test_a_surge_wets_nobody_and_afterwards_they_come_back() -> void:
 	var before: Dictionary[StringName, Vector3] = {}
 	for character: Character in _all():
 		before[character.who] = character.global_position
-	_assert_change(await _change(WORKING, SURGE, 1.0), [&"hnat", &"guard", &"ostap"], BALANCE.water_transition_s)
+	_assert_change(await _change(WORKING, SURGE, 1.0), [&"hnat", &"guard", &"ostap", &"sych"], BALANCE.water_transition_s)
 	var watch: Watch = await _change(SURGE, WORKING, 45.0)
-	_assert_change(watch, [&"hnat", &"guard", &"ostap"], BALANCE.water_transition_s + 45.0)
+	_assert_change(watch, [&"hnat", &"guard", &"ostap", &"sych"], BALANCE.water_transition_s + 45.0)
 	for id: StringName in watch.set_out_s:
 		assert_gte(watch.set_out_s[id], BALANCE.water_transition_s - 0.1, "%s waits until the water stands still" % id)
 	for character: Character in _all():
@@ -159,7 +163,7 @@ func test_a_surge_wets_nobody_and_afterwards_they_come_back() -> void:
 
 
 func test_a_surge_after_a_drought() -> void:
-	_assert_change(await _change(DROUGHT, SURGE, 1.0), [&"hnat", &"guard", &"ostap"], BALANCE.water_transition_s)
+	_assert_change(await _change(DROUGHT, SURGE, 1.0), [&"hnat", &"guard", &"ostap", &"sych"], BALANCE.water_transition_s)
 
 
 func test_nobody_moves_for_a_drought() -> void:
@@ -237,7 +241,8 @@ func _lines_of(talks: Array[StringName]) -> Array[StringName]:
 	return lines
 
 
-## The whole way of the arrival leads past the guard, Yurchyk and Teofila.
+## The whole way of the arrival leads past the guard, Sych, Yurchyk and Teofila. She does not stop
+## at Sych, who calls her twice.
 func test_from_the_tunnel_past_the_guard_and_yurchyk_to_teofila() -> void:
 	var route: Array[WalkStep] = tunnel_to_end_bridge()
 	route.append_array(end_bridge_to_bell_room())
@@ -250,7 +255,7 @@ func test_from_the_tunnel_past_the_guard_and_yurchyk_to_teofila() -> void:
 	route.insert(route.size() - 2, _silence())
 	route.append_array([WalkStep.to(Vector3(3.6, MIDDLE_TIER_Y, 26.2)), _talk_to("Teofila"), _silence()] as Array[WalkStep])
 	(player.get_node("Purse") as PlayerPurse).add_matches(BALANCE.map_price_matches)
-	var heard: Array[StringName] = [&"yurchyk_sold_01"]
+	var heard: Array[StringName] = [&"sych_call_01", &"sych_call_02", &"yurchyk_sold_01"]
 	heard.append_array(_lines_of([&"yurchyk_maps", &"teofila_bell"]))
 	await _assert_walk(WORKING, Vector3(0.0, 0.8, 46.0), route, heard)
 	await wait_physics_frames(2)
@@ -334,6 +339,7 @@ func _assert_still_up(guard: Character) -> void:
 	assert_almost_eq(guard.global_position.z, 85.0, 0.1, "still up in the tunnel")
 
 
+## Sych keeps his seat in the corner.
 func test_all_but_ostap_look_at_the_canal_while_the_bell_rings() -> void:
 	WaterSystem.set_state_immediately(DROUGHT)
 	await wait_physics_frames(2)
@@ -343,9 +349,10 @@ func test_all_but_ostap_look_at_the_canal_while_the_bell_rings() -> void:
 	for character: Character in _all():
 		var ahead: Vector3 = -character.get_figure().global_basis.z.normalized()
 		var to_canal: Vector3 = Vector3(-signf(character.global_position.x), 0.0, 0.0)
-		assert_eq(ahead.dot(to_canal) > 0.99, character.who != &"ostap", "%s looks along %.2v" % [character.who, ahead])
-		if character.who == &"ostap":
-			assert_ne(character.get_clip(), &"look", "Ostap goes on")
+		var goes_on: bool = character.who in [&"ostap", &"sych"]
+		assert_eq(ahead.dot(to_canal) > 0.99, not goes_on, "%s looks along %.2v" % [character.who, ahead])
+		if goes_on:
+			assert_ne(character.get_clip(), &"look", "%s goes on" % character.who)
 		else:
 			# Teofila has no rail before her to lean on.
 			var clip: StringName = &"idle" if character.who == &"teofila" else &"look"

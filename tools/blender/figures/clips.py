@@ -279,6 +279,43 @@ def sit(p):
                        "r": ((0.11, 0.70 + lap, 0.12), (0.7, -0.3, 0.5), 70, (4, -4))})
 
 
+# Whoever hides sits on a crate as high as any other seat, bent over the knees.
+HUDDLED = dict(hips=(0, -0.385, 0.42), seat=1.0, feet={"l": ((-0.13, ANKLE.y, 0.02), (0, 12, 0)), "r": ((0.10, ANKLE.y, -0.05), (0, -14, 0))},
+               knees={"l": (-0.16, 0, -1), "r": (0.20, 0, -1)})
+
+
+def huddle(p):
+    """Rubs the hands before the knees, looks round to both sides, listens and sniffs."""
+    turn = through(p, [(0.02, 0), (0.12, 34), (0.24, 31), (0.32, -8), (0.50, -6), (0.58, -38), (0.70, -34), (0.80, 6), (0.95, 0)])
+    sniff = through(p, [(0.0, 0), (0.355, 0), (0.375, 1), (0.40, 0.2), (0.42, 1), (0.45, 0.2), (0.47, 1), (0.52, 0), (0.95, 0)])
+    rubs = through(p, [(0.0, 1), (0.10, 1), (0.16, 0), (0.26, 0), (0.32, 0.3), (0.50, 0), (0.60, 0), (0.70, 0), (0.78, 1), (0.95, 1)])
+    # Whole turns of the hands in one round of the clip.
+    slide, lap = 0.030 * wave(p, 16) * rubs, 0.006 * wave(p, 2)
+    duck = 4.0 * abs(turn) / 38.0
+    return pose(p, **HUDDLED, pelvis=(-6, turn * 0.06, 0), spine=(-19 - duck * 0.5, turn * 0.10, 0), chest=(-20 + 3 * sniff - duck * 0.5, turn * 0.14, 0),
+                head=(34 + 9 * sniff - duck, turn * 0.80, 5 * wave(p, 1, 0.3)),
+                hands={"l": ((-0.040, 0.715 + lap + slide, -0.045 - 0.5 * slide), (-1.0, -0.75, 0.35), 25, (4, 4)),
+                       "r": ((0.040, 0.720 + lap - slide, -0.050 + 0.5 * slide), (1.0, -0.75, 0.35), 25, (4, 4))})
+
+
+def huddle_talk(p):
+    """Leans forward, beckons with one hand and holds the other one beside the mouth."""
+    beckon = through(p, [(0.0, 0), (0.05, 1), (0.10, 0), (0.15, 1), (0.20, 0), (0.25, 1), (0.31, 0), (0.62, 0), (0.67, 1), (0.72, 0), (0.95, 0)])
+    out = through(p, [(0.0, 1), (0.30, 1), (0.42, 0), (0.55, 0), (0.62, 1), (0.74, 1), (0.86, 0.5), (0.95, 1)])
+    hush = through(p, [(0.0, 0.6), (0.30, 1), (0.44, 1), (0.58, 0.2), (0.80, 0), (0.95, 0.6)])
+    glance = through(p, [(0.0, 0), (0.42, 0), (0.48, 24), (0.54, 22), (0.60, 0), (0.80, 0), (0.86, -20), (0.91, -18), (0.97, 0)])
+    nod = 2.6 * wave(p, 5) + 1.4 * wave(p, 8, 0.2)
+    moves = pose(p, **HUDDLED, pelvis=(-9, 0, 0), spine=(-20 - 2 * out, 3 * out, 0), chest=(-18 - 3 * out, 5 * out, 2 * wave(p)),
+                 head=(35 + nod, glance, 6 * wave(p, 1, 0.15)),
+                 hands={"l": ((-0.10, 0.78, -0.12), (-1.0, -0.4, 0.3), 30, (4, 6)),
+                        "r": (Vector((0.13, 0.80, -0.14)).lerp(Vector((0.20, 1.00, -0.24)), out), (0.9, -0.8, 0.3), -60, (0, 8 + 46 * beckon))})
+    cheek = moves["head"] @ Vector((-0.105, 1.500, -0.150))
+    lap = moves["chest"] @ Vector((-0.10, 1.10, -0.30))
+    bend_arm(moves, "l", lap.lerp(cheek, hush), Vector((-0.8, -0.9, 0.2)), 40 * (1 - hush) - 20 * hush)
+    finish_hands(moves, {}, {"l": (0.0, -10.0 * hush), "r": (0.0, 8 + 46 * beckon)})
+    return moves
+
+
 def eat(p):
     mouth = (0.105, 0.985, 0.120)
     bowl = (0.10, 0.90, 0.02)
@@ -476,6 +513,8 @@ CLIPS = {
     "climb": (28, lambda p: climb(p, 0.33)),
     "climb_upright": (28, lambda p: climb(p, 0.0)),
     "sit": (240, sit),
+    "huddle": (300, huddle),
+    "huddle_talk": (210, huddle_talk),
     "eat": (150, eat),
     "work_table": (150, work_table),
     "work_low": (180, work_low),

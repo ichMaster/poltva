@@ -576,6 +576,66 @@ func _flee(state: WaterSystem.State, count: int, run: int) -> Vector2:
 	return Vector2(deepest, last_wet_s)
 
 
+## People at these places flee to the middle tier, one after another by this time. Gives the seconds
+## until the condition holds for all of them, or INF if that takes more than a minute.
+func _flee_from(level: CrowdWays.Floor, places: Array[Vector2], after_s: float, is_through: Callable) -> float:
+	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT if level == CrowdWays.Floor.QUAY else WaterSystem.State.SURGE)
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	_walkers.clear()
+	var shelters: PackedVector3Array = CrowdWays.get_shelters(WaterSystem.State.SURGE)
+	# Neighbours in the list are on different sides of the hall. All go to the right one.
+	for place: Vector2 in places:
+		_add(_on(level, place.x, place.y))
+	for index: int in places.size():
+		assert_true(_walkers[index].go_to(shelters[index * 2 + 1], true), "a way up from %s" % places[index])
+		_run(after_s)
+	for step: int in roundi(60.0 / STEP_S):
+		_step()
+		_note_nearest()
+		if _walkers.all(is_through):
+			return (step + 1) * STEP_S
+	return INF
+
+
+func _near(x: float, z: float, by_m: float) -> Vector2:
+	return Vector2(x + _random.randf_range(-by_m, by_m), z + _random.randf_range(-by_m, by_m))
+
+
+## Between the wall and the fish shelves on the right quay there is room for one. One person stands
+## at the corner of the shelves and another so near beside them that neither can go on without
+## giving room, and four more come from behind.
+func test_in_an_alarm_two_do_not_hold_each_other_up_at_a_narrow_place() -> void:
+	var longest_s: float = 0.0
+	for start: int in 8:
+		_random.seed = start
+		var places: Array[Vector2] = [Vector2(3.81, 12.8), Vector2(3.41, 12.5), _near(4.4, 12.0, 0.2),
+				_near(3.5, 11.6, 0.2), _near(4.3, 11.2, 0.2), _near(3.5, 10.8, 0.2)]
+		longest_s = maxf(longest_s, _flee_from(CrowdWays.Floor.QUAY, places, 0.0,
+				func(walker: ResidentWalker) -> bool: return walker.position.z > 14.0))
+	gut.p("all six are through after %.1f s at most" % longest_s)
+	assert_lt(longest_s, 10.0, "seconds until all six are through")
+	assert_gt(_nearest_m, NEAREST_M)
+
+
+## Whoever stands right before the ladder came last, and those who have the turn before them come
+## from behind. Where exactly the first one was decides who holds up whom, so many starts are
+## tried and the one in the middle counts.
+func test_in_an_alarm_whoever_stands_before_a_ladder_does_not_close_it() -> void:
+	var above_y: float = _ways.height_of(CrowdWays.Floor.TIER_2) - 0.5
+	var times_s: Array[float] = []
+	for start: int in 24:
+		_random.seed = start
+		var places: Array[Vector2] = [_near(3.75, 19.6, 0.05), Vector2(3.25, 19.25), Vector2(1.95, 18.98), Vector2(1.95, 19.78),
+				Vector2(1.95, 18.18), Vector2(1.95, 20.58), Vector2(3.71, 19.05)]
+		times_s.append(_flee_from(CrowdWays.Floor.TIER_1, places, 0.02,
+				func(walker: ResidentWalker) -> bool: return walker.position.y > above_y))
+	times_s.sort()
+	gut.p("all seven are up after %.1f s, at most after %.1f s" % [times_s[12], times_s[-1]])
+	assert_lt(times_s[12], 16.5, "seconds until all seven are up")
+	assert_lt(times_s[-1], 60.0, "nobody stays below")
+	assert_gt(_nearest_m, NEAREST_M)
+
+
 func test_in_an_alarm_nobody_swims() -> void:
 	for state: WaterSystem.State in [WaterSystem.State.WORKING, WaterSystem.State.DROUGHT]:
 		for run: int in 4:

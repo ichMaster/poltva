@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
+[ext_resource type="Script" path="res://actors/characters/sych.gd" id="script"]
+[ext_resource type="PackedScene" path="res://level/trade/map_crate.tscn" id="crate"]
+
+[node name="Sych" instance=ExtResource("character")]
+script = ExtResource("script")
+who = &"sych"
+build = "Sych"
+rest_clips = Array[StringName]([&"huddle"])
+up_clips = Array[StringName]([&"huddle"])
+bell_clip = &"huddle"
+sold_lines = Array[StringName]([&"sych_sold_01", &"sych_sold_02"])
+poor_lines = Array[StringName]([&"sych_poor_01"])
+talk_after_sale = &"sych_tunnels"
+
+[node name="Interactable" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.2)
+size = Vector3(0.6, 1.7, 0.8)
+
+[node name="MapOffer" parent="." instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, -0.2)

@@ -82,12 +82,20 @@ func begin(talk: Talks.Talk, her: Node3D) -> void:
 	_play(talk.lines)
 
 
-## Only this line, which teaches nothing. With "bears_weapon" a drawn weapon does not end it.
-func say(line: StringName, her: Node3D, bears_weapon: bool = false) -> void:
+## Only this line, which teaches nothing. With "bears_weapon" a drawn weapon does not end it. The
+## talk "then" goes on after it, if there is one and it is true by then.
+func say(line: StringName, her: Node3D, bears_weapon: bool = false, then: StringName = &"") -> void:
 	var talk: Talks.Talk = Talks.Talk.new()
 	talk.lines = [line]
+	talk.leads_to = then
 	begin(talk, her)
 	_bears_weapon = bears_weapon
+
+
+## Only this line, as a call: it goes on however far away she is, but not once she holds a weapon.
+func call_out(line: StringName, her: Node3D) -> void:
+	say(line, her)
+	_is_call = true
 
 
 ## Falls silent at once.

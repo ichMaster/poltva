@@ -1123,7 +1123,8 @@ func _add_bystander(who: Node3D) -> Bystander:
 
 
 ## Puts a bystander on the ground under somebody. Whoever is on a ladder keeps its foot, so nobody
-## climbs into them. The ground is looked up again only when they have moved.
+## climbs into them. The ground is looked up again only when they have moved. A thing stands on the
+## ground, and looking for the ground below it would find the thing itself.
 func _follow(bystander: Bystander, who: Node3D) -> void:
 	if who == null or absf(who.global_position.z) >= HALL_M:
 		bystander.go_away()
@@ -1131,7 +1132,7 @@ func _follow(bystander: Bystander, who: Node3D) -> void:
 	var point: Vector3 = who.global_position
 	if point == bystander.seen_at:
 		return
-	var ground: Vector3 = _room.ground_below(point)
+	var ground: Vector3 = point if who is StaticBody3D else _room.ground_below(point)
 	bystander.seen_at = point if ground.is_finite() else Vector3.INF
 	bystander.stand_at(ground if ground.is_finite() else point)
 

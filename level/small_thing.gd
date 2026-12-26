@@ -2,9 +2,10 @@
 class_name SmallThing
 extends MeshInstance3D
 ## Shows one object of models/small_things.glb with its materials: a tube of matches, a harpoon,
-## the board of maps, a rung. The objects share one file, and every place that shows one names it.
+## the board of maps, a rung. Or one of models/sych_things.glb: what Sych has in his corner. Many
+## objects share one file, and every place that shows one names it.
 
-const MODEL_PATH: String = "res://models/small_things.glb"
+const MODEL_PATHS: Array[String] = ["res://models/small_things.glb", "res://models/sych_things.glb"]
 
 static var _meshes: Dictionary[StringName, Mesh] = {}
 
@@ -29,22 +30,23 @@ func _enter_tree() -> void:
 
 
 static func mesh_of(name_in_model: StringName) -> Mesh:
-	_read_model()
+	_read_models()
 	return _meshes.get(name_in_model)
 
 
 static func all_meshes() -> Array[Mesh]:
-	_read_model()
+	_read_models()
 	return _meshes.values()
 
 
-static func _read_model() -> void:
+static func _read_models() -> void:
 	if not _meshes.is_empty():
 		return
-	var model: Node = (load(MODEL_PATH) as PackedScene).instantiate()
-	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-		_meshes[node.name] = (node as MeshInstance3D).mesh
-	model.free()
+	for path: String in MODEL_PATHS:
+		var model: Node = (load(path) as PackedScene).instantiate()
+		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+			_meshes[node.name] = (node as MeshInstance3D).mesh
+		model.free()
 
 
 ## The materials of the project for a mesh made of objects of the model. The editor shows the
@@ -62,6 +64,6 @@ func _show_thing() -> void:
 		return
 	mesh = mesh_of(thing)
 	if mesh == null:
-		push_error("%s has no object %s" % [MODEL_PATH, thing])
+		push_error("No model of %s has an object %s" % [MODEL_PATHS, thing])
 		return
 	dress(self, own_pattern)

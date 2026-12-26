@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
-[ext_resource type="Script" path="res://actors/characters/yurchyk.gd" id="script"]
+[ext_resource type="Script" path="res://actors/characters/map_seller.gd" id="script"]
 [ext_resource type="PackedScene" path="res://level/trade/map_offer.tscn" id="offer"]
 [ext_resource type="Texture2D" path="res://actors/materials/figure_map.png" id="plan"]
 
@@ -20,6 +20,8 @@ who = &"yurchyk"
 build = "Yurchyk"
 rest_clips = Array[StringName]([&"trade", &"work_low", &"idle"])
 rest_turns_deg = Array[float]([45.0, 20.0, -60.0])
+sold_lines = Array[StringName]([&"yurchyk_sold_01", &"yurchyk_sold_02"])
+poor_lines = Array[StringName]([&"yurchyk_poor_01", &"yurchyk_poor_02"])
 
 [node name="MapOffer" parent="." instance=ExtResource("offer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, 0)

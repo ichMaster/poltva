@@ -6,6 +6,7 @@ extends PlayerTest
 const FOLDER: String = "res://actors/characters/%s.tscn"
 const SCENES: Dictionary[StringName, String] = {
 	&"teofila": "teofila", &"hnat": "hnat", &"yurchyk": "yurchyk", &"ostap": "ostap", &"guard": "footbridge_guard",
+	&"sych": "sych",
 }
 const STATES: Array[WaterSystem.State] = [
 	WaterSystem.State.DROUGHT, WaterSystem.State.WORKING, WaterSystem.State.SURGE]
@@ -330,7 +331,7 @@ func test_no_map_is_sold_to_a_weapon() -> void:
 	var purse: PlayerPurse = player.get_node("Purse")
 	await _draw_weapon()
 	await ticks(3)
-	assert_eq(_prompt(), Yurchyk.OFFER_WITH_WEAPON)
+	assert_eq(_prompt(), MapSeller.OFFER_WITH_WEAPON)
 	await tap(KEY_E)
 	assert_false(purse.has_map())
 	assert_eq(purse.get_matches(), BALANCE.map_price_matches)
@@ -773,9 +774,11 @@ func test_ostap_gets_past_whoever_stands_on_the_gangway() -> void:
 # The bell
 
 
+## Sych keeps his seat too.
 func test_everybody_but_ostap_looks_at_the_water_while_the_bell_rings() -> void:
 	await start_at(Vector3(0.0, 0.0, 25.0))
 	for who: StringName in SCENES:
+		var minds_it: bool = who not in [&"ostap", &"sych"]
 		for side: float in [-3.0, 3.0]:
 			var character: Character = _add(who, Vector3(side, 0.0, 0.0))
 			await ticks(3)
@@ -783,14 +786,14 @@ func test_everybody_but_ostap_looks_at_the_water_while_the_bell_rings() -> void:
 			QuestState.ring_bell()
 			await ticks(100)
 			var is_at_water: bool = _looks_at(character).dot(Vector3(-signf(side), 0.0, 0.0)) > 0.99
-			assert_eq(is_at_water, who != &"ostap", "%s at x %.0f looks at the water" % [who, side])
+			assert_eq(is_at_water, minds_it, "%s at x %.0f looks at the water" % [who, side])
 			var clip: StringName = &"idle" if who == &"teofila" else &"look"
-			assert_eq(character.get_clip() == clip and is_at_water, who != &"ostap", "%s: %s" % [who, character.get_clip()])
+			assert_eq(character.get_clip() == clip and is_at_water, minds_it, "%s: %s" % [who, character.get_clip()])
 			await ticks(int(BALANCE.bell_mask_s / TICK_S) - 110)
 			is_at_water = _looks_at(character).dot(Vector3(-signf(side), 0.0, 0.0)) > 0.99
-			assert_eq(character.get_clip() == clip and is_at_water, who != &"ostap", "%s, just before the end" % who)
+			assert_eq(character.get_clip() == clip and is_at_water, minds_it, "%s, just before the end" % who)
 			await ticks(15)
-			if who != &"ostap":
+			if minds_it:
 				# The rest can turn them aside for a while.
 				assert_true(await until(func() -> bool: return _looks_at(character).dot(before) > 0.4, 60.0), "%s turns back" % who)
 			character.free()
@@ -1170,9 +1173,10 @@ func test_a_weapon_takes_the_answers_away_and_he_waits_until_it_is_gone() -> voi
 
 
 ## Yurchyk, and the player between him and his board, looking at the board.
-func _come_to_the_board(matches: int) -> Yurchyk:
-	var yurchyk: Yurchyk = await _meet(&"yurchyk") as Yurchyk
-	(player.get_node("Purse") as PlayerPurse).add_matches(matches)
+func _come_to_the_board(matches: int) -> MapSeller:
+	var yurchyk: MapSeller = await _meet(&"yurchyk") as MapSeller
+	var purse: PlayerPurse = player.get_node("Purse")
+	purse.add_matches(matches - purse.get_matches())
 	await _look_at(yurchyk.get_node("MapOffer") as Interactable)
 	return yurchyk
 
@@ -1209,11 +1213,20 @@ func test_yurchyk_says_something_about_every_trade() -> void:
 	assert_true(await _until_heard(&"yurchyk_sold_02", 1.0), "nor here")
 	assert_eq(_heard.size(), 4)
 	assert_eq(purse.get_matches(), 0)
-	assert_eq(QuestState.get_facts(), [] as Array[StringName])
+	assert_eq(QuestState.get_facts(), [PlayerPurse.ON_THE_MAP] as Array[StringName], "she sees the tunnels on the map")
+
+
+## At once, and not only when he has said something about the sale.
+func test_a_map_from_yurchyk_shows_her_the_tunnels() -> void:
+	await _come_to_the_board(BALANCE.map_price_matches)
+	assert_false(QuestState.knows(PlayerPurse.ON_THE_MAP))
+	await tap(KEY_E)
+	assert_true((player.get_node("Purse") as PlayerPurse).has_map())
+	assert_true(QuestState.knows(PlayerPurse.ON_THE_MAP))
 
 
 func test_yurchyk_ends_his_talk_before_he_says_it() -> void:
-	var yurchyk: Yurchyk = await _come_to_the_board(BALANCE.map_price_matches)
+	var yurchyk: MapSeller = await _come_to_the_board(BALANCE.map_price_matches)
 	await _look_at(yurchyk.get_node("Interactable") as Interactable)
 	assert_eq(_prompt(), "E – Поговорити")
 	await tap(KEY_E)
@@ -1227,7 +1240,7 @@ func test_yurchyk_ends_his_talk_before_he_says_it() -> void:
 
 
 func test_the_talk_goes_on_while_she_looks_at_her_map() -> void:
-	var yurchyk: Yurchyk = await _come_to_the_board(BALANCE.map_price_matches)
+	var yurchyk: MapSeller = await _come_to_the_board(BALANCE.map_price_matches)
 	await tap(KEY_E)
 	assert_true(await _until_heard(&"yurchyk_sold_01", 2.0))
 	assert_true(await _until_silent())

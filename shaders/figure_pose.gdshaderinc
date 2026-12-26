@@ -3,6 +3,7 @@
 // of one build differ: by what they wear, and a little by their measures.
 
 uniform sampler2D pose_texture : filter_linear, repeat_disable, hint_default_black;
+uniform int head_bone = 3;
 
 // x and y: the frames of two clips, z: the share of the second clip. w: how much still shows
 // of the movement before this one.
@@ -12,6 +13,12 @@ instance uniform vec4 pose_before : instance_index(1) = vec4(0.0);
 // rgb: the colour of this person's clothes. a: a random number below 1 for everything else. From 1
 // on it belongs to a named character, whose looks do not depend on chance.
 instance uniform vec4 person : source_color, instance_index(2) = vec4(0.3, 0.27, 0.23, 0.5);
+
+// x and y: how far the head is turned to the left and up, in radians. z: how loudly they speak,
+// from 0 to 1. w: how closely the eyes follow the camera. Only named characters get it.
+instance uniform vec4 face : instance_index(3) = vec4(0.0);
+
+const vec3 NECK = vec3(0.0, 1.47, 0.0);
 
 // The lines of a bone's matrix as the columns of a mat4: a point moves with point * lines.
 mat4 bone_lines(uint bone, float frame) {
@@ -39,6 +46,14 @@ mat4 posed_bone(uint bone) {
 		lines = lines * (1.0 - pose.w) + blended_lines(bone, pose_before.xyz) * pose.w;
 	}
 	return lines;
+}
+
+// Turns up and then to the left.
+vec3 turned(vec3 v, vec2 turn) {
+	vec2 s = sin(turn);
+	vec2 c = cos(turn);
+	v = vec3(v.x, v.y * c.y - v.z * s.y, v.y * s.y + v.z * c.y);
+	return vec3(v.x * c.x + v.z * s.x, v.y, v.z * c.x - v.x * s.x);
 }
 
 // One of many random numbers of a person. Each salt gives another one.

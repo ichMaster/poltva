@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/trade/map_offer.gd" id="script"]
+[ext_resource type="Script" path="res://level/small_thing.gd" id="small_thing"]
+[ext_resource type="Texture2D" path="res://actors/materials/figure_map.png" id="plan"]
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_texture = ExtResource("plan")
+roughness = 0.95
+metallic_specular = 0.2
+
+[sub_resource type="PlaneMesh" id="sheet"]
+material = SubResource("paper")
+size = Vector2(0.36, 0.26)
+
+[sub_resource type="BoxShape3D" id="crate"]
+size = Vector3(0.64, 0.37, 0.44)
+
+[node name="MapCrate" type="Area3D"]
+script = ExtResource("script")
+size = Vector3(0.8, 0.9, 0.6)
+middle = Vector3(0, 0.45, 0)
+prompt = "Мапа"
+prompt_without_need = "Мапа на цю воду вже є"
+gives = &"map"
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+visibility_range_end = 30.0
+script = ExtResource("small_thing")
+thing = &"SychCrate"
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.87758, 0, 0.47943, 0, 1, 0, -0.47943, 0, 0.87758, 0.47, 0, -0.06)
+cast_shadow = 0
+visibility_range_end = 20.0
+script = ExtResource("small_thing")
+thing = &"SychLamp"
+
+[node name="Maps" type="Node3D" parent="."]
+
+[node name="Rolls" type="MeshInstance3D" parent="Maps"]
+cast_shadow = 0
+visibility_range_end = 25.0
+script = ExtResource("small_thing")
+thing = &"SychMaps"
+
+[node name="Sheet" type="MeshInstance3D" parent="Maps"]
+transform = Transform3D(-0.99500, 0, 0.09983, 0, 1, 0, -0.09983, 0, -0.99500, -0.06, 0.374, -0.07)
+cast_shadow = 0
+visibility_range_end = 20.0
+mesh = SubResource("sheet")
+
+[node name="Stand" type="StaticBody3D" parent="." groups=["surface_wood"]]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Stand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.185, 0)
+shape = SubResource("crate")

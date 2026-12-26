@@ -1,15 +1,20 @@
-class_name Yurchyk
+class_name MapSeller
 extends Character
-## The boy who draws and sells maps. The board with the maps beside him is a thing of its own,
-## MapOffer, which takes the matches. He only says something about it.
+## Somebody who sells maps. The maps lie on a thing of its own, MapOffer, which takes the matches.
+## The seller only says something about it, and nothing is sold where the seller is not.
 
-const SOLD: Array[StringName] = [&"yurchyk_sold_01", &"yurchyk_sold_02"]
-const POOR: Array[StringName] = [&"yurchyk_poor_01", &"yurchyk_poor_02"]
 const OFFER_WITH_WEAPON: String = "Сховайте зброю, щоб купити мапу"
 
-## What he still has to say about the trade, once nobody speaks. Only the last thing counts.
+@export_group("Trade")
+## What is said by turns after a purchase, and when she has too few matches.
+@export var sold_lines: Array[StringName] = []
+@export var poor_lines: Array[StringName] = []
+## The talk that goes on by itself after a purchase, if it is true then. Empty: none.
+@export var talk_after_sale: StringName = &""
+
+## What there is still to say about the trade, once nobody speaks. Only the last thing counts.
 var _to_say: StringName = &""
-## What he is saying about the trade now.
+## What is being said about the trade now.
 var _says: StringName = &""
 var _sold_count: int = 0
 var _poor_count: int = 0
@@ -36,19 +41,19 @@ func _live(delta: float) -> void:
 	if her == null or her.holds_weapon or _talk.is_too_far(her):
 		_to_say = &""
 	elif can_talk():
-		_talk.say(_to_say, her.get_parent() as Node3D)
+		_talk.say(_to_say, her.get_parent() as Node3D, false, talk_after_sale if _to_say in sold_lines else &"")
 		_says = _to_say
 		_to_say = &""
 
 
 func _on_sold(_user: Node3D) -> void:
-	_to_say = SOLD[_sold_count % SOLD.size()]
+	_to_say = sold_lines[_sold_count % sold_lines.size()]
 	_sold_count += 1
 
 
 ## Pressing E again and again gets one refusal and not one after another.
 func _on_refused(_user: Node3D) -> void:
-	if _says in POOR or _to_say in POOR:
+	if _says in poor_lines or _to_say in poor_lines:
 		return
-	_to_say = POOR[_poor_count % POOR.size()]
+	_to_say = poor_lines[_poor_count % poor_lines.size()]
 	_poor_count += 1

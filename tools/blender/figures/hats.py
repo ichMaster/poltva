@@ -312,3 +312,58 @@ def add_rain_hat(body, color=(0.66, 0.64, 0.60)):
     body.loft(crown, around, "coat", only("head"), color, start=False)
     body.loft(brim, around, "coat", only("head"), tuple(0.95 * c for c in color), start=False, end=False, shape=sag)
     body.loft(under, around, "coat", only("head"), tuple(0.50 * c for c in color), start=False, end=False, shape=sag)
+
+
+def add_flap_cap(body, *, color=(0.70, 0.62, 0.52), fur=(0.36, 0.31, 0.25)):
+    """A winter cap that is too large, with a strip of fur above the brow and two ear flaps. Nobody has
+    tied them: one hangs beside the cheek and the other one stands off, and that is seen from afar."""
+    around = body.pick(36, 14, 8)
+    ragged = (lambda t, a: 1.0 + 0.020 * math.cos(17 * a + 9 * t) + 0.016 * math.cos(29 * a - 14 * t)) if body.is_close else None
+    sunk = lambda t, a: 1.0 - 0.05 * t * max(0.0, math.cos(a - 0.7)) + 0.020 * math.cos(4 * a + 0.5) * t
+    crown = [ring(1.6500, 0.0880, 0.1140, 0.1170, -0.008), ring(1.6900, 0.0930, 0.1190, 0.1210, -0.006),
+             ring(1.7250, 0.0880, 0.1120, 0.1150, -0.002), ring(1.7480, 0.0700, 0.0880, 0.0920, 0.004),
+             ring(1.7580, 0.0360, 0.0440, 0.0480, 0.008)]
+    strip = [ring(1.6250, 0.0815, 0.1080, 0.1110, -0.010), ring(1.6220, 0.0920, 0.1190, 0.1210, -0.010),
+             ring(1.6420, 0.0980, 0.1270, 0.1270, -0.010), ring(1.6640, 0.0970, 0.1250, 0.1260, -0.010),
+             ring(1.6780, 0.0890, 0.1140, 0.1180, -0.008)]
+    # Pushed back from the forehead.
+    crown, strip = _tilted(crown, 0.15), _tilted(strip, 0.15)
+    if body.is_far:
+        body.loft([strip[1], crown[1], crown[3]], around, "coat", only("head"), color, start=False)
+    else:
+        if not body.is_close:
+            crown, strip = crown[0::2], strip[1:4]
+        body.loft(crown, around, "coat", only("head"), color, start=False, shape=sunk)
+        body.loft(strip, around, "laundry", only("head"), lambda p: tuple(c * (0.70 + 0.30 * step(1.622, 1.650, p.y)) for c in fur),
+                  start=False, end=False, shape=ragged)
+    _add_ear_flap(body, -1, 58.0, color, fur)
+    _add_ear_flap(body, 1, 6.0, color, fur)
+
+
+def _add_ear_flap(body, side, down, color, fur):
+    """One flap from the temple outwards, down by so many degrees. It is cloth above and fur below."""
+    rows, columns = body.pick((8, 7), (4, 3), (3, 2))
+    long, turn = 0.135, math.radians(down)
+    along = np.array((side * math.cos(turn), -math.sin(turn), 0.0))
+    up = np.array((side * math.sin(turn), math.cos(turn), 0.0))
+    foot = np.array((side * 0.086, 1.652, 0.006))
+    points = {1: [], -1: []}
+    for t in np.linspace(0, 1, rows):
+        # Broad where it is sewn on and round at its end, which hangs a little.
+        half = 0.056 * (1.0 - 0.30 * t) * math.sqrt(max(1.0 - max(t - 0.62, 0.0) ** 2 / 0.146, 0.02))
+        for u in np.linspace(-1, 1, columns):
+            middle = foot + along * long * t + np.array((0.0, -0.030 * t * t - 0.008 * u * u, u * half + 0.012 * t))
+            thick = 0.0075 * math.sqrt(max(1.0 - abs(u) ** 4, 0.05)) * (1.0 if t < 0.98 else 0.4)
+            for face in points:
+                points[face].append(middle + up * thick * face)
+    grid = grid_faces(rows, columns)
+    for face, slot, tone in ((1, "coat", color), (-1, "laundry", fur)):
+        turned_round = (face * side) < 0
+        rim = [0.72 if abs(u) > 0.9 or t > 0.95 else 1.0 for t in np.linspace(0, 1, rows) for u in np.linspace(-1, 1, columns)]
+        body.add(points[face], [f[::-1] for f in grid] if turned_round else grid, slot, only("head"),
+                 np.array(tone)[None, :] * np.array(rim)[:, None])
+    if body.is_close:
+        # The string with which it would be tied.
+        end = foot + along * long * 0.97 + np.array((0.0, -0.030, 0.012))
+        body.loft([limb_ring(end, (0, -1, 0), 0.0022), limb_ring(end + np.array((0.004 * side, -0.045, 0.004)), (0, -1, 0), 0.0020),
+                   limb_ring(end + np.array((0.001 * side, -0.090, 0.001)), (0, -1, 0), 0.0024)], 5, "laundry", only("head"), fur)

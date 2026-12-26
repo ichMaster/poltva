@@ -562,7 +562,7 @@ func test_people_know_where_the_characters_and_their_things_stand() -> void:
 	var characters: Node = add_child_autofree(CHARACTERS.instantiate())
 	_add_director(SmallSchedule.new(), 1893, func() -> ResidentWalker: return WatchfulWalker.new())
 	await _run_for(0.1)
-	for name: String in ["Hnat", "Yurchyk", "Yurchyk/MapOffer"]:
+	for name: String in ["Hnat", "Yurchyk", "Yurchyk/MapOffer", "Sych", "Sych/MapOffer", "Sych/SeatAbove"]:
 		assert_true(_is_seen((characters.get_node(name) as Node3D).global_position), name)
 	WaterSystem.request_state(SURGE)
 	# Soon Hnat is on the long ladder. People see him at its foot, and wait there.
@@ -582,7 +582,7 @@ func test_nobody_flees_to_a_place_that_is_taken_by_a_character_or_a_thing() -> v
 	await _run_for(0.1)
 	WaterSystem.request_state(SURGE)
 	await _run_for(BALANCE.water_transition_s - 0.1)
-	for name: String in ["Yurchyk", "Yurchyk/MapOffer"]:
+	for name: String in ["Yurchyk", "Yurchyk/MapOffer", "Sych", "Sych/SeatAbove"]:
 		var place: Vector3 = (characters.get_node(name) as Node3D).global_position
 		for resident: Resident in _director.get_residents():
 			assert_gt(resident.figure.global_position.distance_to(place), 0.6, "resident %d and %s" % [resident.index, name])
@@ -1328,6 +1328,7 @@ class TestPurchase extends PlayerTest:
 			return
 		await start_at(customer)
 		var purse: PlayerPurse = player.get_node("Purse")
+		purse.pay(purse.get_matches())
 		var label: Label = player.get_node("Screen/Reach")
 		for number: int in LOOKS_AT_M.size():
 			purse.add_matches(BALANCE.rag_price_matches)

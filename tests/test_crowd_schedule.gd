@@ -59,7 +59,8 @@ const GRID_M: float = 0.15
 ## A person who works at the floor kneels, and the heel is this far behind.
 const HEEL_BEHIND_M: float = 0.3
 
-## The named characters: Hnat and Yurchyk stand in the hall, and Hnat walks up to the middle tier.
+## The named characters: Hnat, Yurchyk and Sych are in the hall, and Hnat and Sych walk up to the
+## middle tier.
 const CHARACTERS: PackedScene = preload("res://actors/characters/characters.tscn")
 const CHARACTER_ROOM_M: float = 1.5
 

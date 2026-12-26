@@ -153,6 +153,9 @@ Sound effects are not made with ElevenLabs. Its terms forbid offering its sound 
 | D82 | **The ford.** Between the two pools of the passage lies water 0.5 m deep and 13 m long with one island and no dry way round. Moving slowly she gets through without an alarm in 2.5 to 4.5 minutes; running takes 6 s and needs luck; walking upright with the lamp on costs three hits | Medium: `tools/blender/zone_5.py`, navigation | Open |
 | D83 | Feelers hear 1.25 times farther than before, except when she crouches | Low | Open |
 | D84 | **The feelers of the passage number five instead of two**: two in each pool and one in a drain at the ford | Low | Open |
+| D85 | **Sych** sits in the left corner of the quay beside the mouth of the tunnel, 6.6 m from the footbridge, where no lamp reaches him. He calls when she is 7.5 m away and once more after 3 s, not a third time. In a surge he moves to the dark left end of the middle tier and sells nothing | Low | Open |
+| D86 | **She has five matches from the start, and a map costs three.** She can buy it without talking to him first. Yurchyk still sells the same maps | Low: numbers in the balance | Open |
+| D87 | **Whoever is blocked in an alarm gives way.** Residents had blocked each other at the fish shelves and at one ladder. Now the last one is up after 26.6 s at the latest instead of 35.1 s | Low | Open |
 
 ## Code review
 

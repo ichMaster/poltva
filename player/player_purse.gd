@@ -1,7 +1,8 @@
 class_name PlayerPurse
 extends Node
-## What the player pays with and what she has bought: dry matches, a map, oiled rags. She gets
-## them from things that she uses, by Interactable.gives. A failure takes nothing away.
+## What the player pays with and what she has bought: dry matches, a map, oiled rags. She brings
+## some matches along, and gets the rest from things that she uses, by Interactable.gives. A
+## failure takes nothing away.
 ##
 ## No number stays on the screen. A short note at the edge shows what has changed, as the number
 ## of harpoons does. The note keeps its width, so that it never reaches the subtitles: what is too
@@ -11,6 +12,10 @@ signal matches_changed(count: int)
 ## She has bought a map, the first one or a new one.
 signal map_changed
 
+const BALANCE: Balance = preload("res://data/balance.tres")
+## The abandoned tunnels are drawn on every map, and she can ask about them from now on.
+const ON_THE_MAP: StringName = &"tunnels_are_on_the_map"
+
 ## How long a note about a number is seen.
 @export var note_shown_s: float = 2.0
 ## The same for a note that tells a key.
@@ -19,7 +24,7 @@ signal map_changed
 @export var map_hint: String = "%s – мапа"
 @export var rag_hint: String = "%s – протерти рушницю"
 
-var _matches: int = 0
+var _matches: int = BALANCE.matches_at_start
 var _rags: int = 0
 var _has_map: bool = false
 ## The water state for which her map was drawn.
@@ -78,10 +83,12 @@ func get_map_state() -> WaterSystem.State:
 	return _map_state
 
 
-## Gives her a map for a water state, instead of the one she has.
+## Gives her a map for a water state, instead of the one she has. Whoever sold it and also in a
+## loaded game, she knows what is drawn on it.
 func set_map(state: WaterSystem.State) -> void:
 	_has_map = true
 	_map_state = state
+	QuestState.learn(ON_THE_MAP)
 	_note_need_for_map()
 	map_changed.emit()
 

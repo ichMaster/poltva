@@ -5,28 +5,14 @@
 
 // Red and green: the slope of small creases, blue: stains, alpha: the weave.
 uniform sampler2D cloth_texture : filter_linear_mipmap, repeat_enable;
-uniform int head_bone = 3;
 // Figures darken over the last metres before they turn into silhouettes.
 uniform vec3 silhouette_color : source_color = vec3(0.045, 0.042, 0.038);
 uniform float fade_start_m = 12.0;
 uniform float fade_end_m = 20.0;
 
-// x and y: how far the head is turned to the left and up, in radians. z: how loudly they speak,
-// from 0 to 1. w: how closely the eyes follow the camera. Only named characters get it.
-instance uniform vec4 face : instance_index(3) = vec4(0.0);
-
-const vec3 NECK = vec3(0.0, 1.47, 0.0);
 // The line between the lips, by the second number of UV.
 const float MOUTH_Y = 1.5235;
 const float JAW_DROPS_M = 0.0085;
-
-// Turns up and then to the left.
-vec3 turned(vec3 v, vec2 turn) {
-	vec2 s = sin(turn);
-	vec2 c = cos(turn);
-	v = vec3(v.x, v.y * c.y - v.z * s.y, v.y * s.y + v.z * c.y);
-	return vec3(v.x * c.x + v.z * s.x, v.y, v.z * c.x - v.x * s.x);
-}
 
 vec3 turned_back(vec3 v, vec2 turn) {
 	vec2 s = sin(turn);

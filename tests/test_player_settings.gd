@@ -414,7 +414,7 @@ func test_the_notes_of_the_purse_name_the_keys_of_the_settings() -> void:
 	var map: PlayerMap = player.get_node("Map")
 	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
 	var note: Label = purse.get_node("Screen/Note")
-	purse.add_matches(BALANCE.map_price_matches)
+	purse.add_matches(BALANCE.map_price_matches - purse.get_matches())
 	var offer: Interactable = (load("res://level/trade/map_offer.tscn") as PackedScene).instantiate()
 	offer.position = Vector3(0.0, 0.0, -1.3)
 	offer.rotation.y = PI

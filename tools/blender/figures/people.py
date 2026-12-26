@@ -14,13 +14,14 @@ from figures.clothes import (Trunk, add_apron, add_belt, add_coat_collar, add_co
 from figures.face import Face
 from figures.hair import RECEDED, add_beard, add_bun, add_hair, add_moustache, add_plait
 from figures.hands import BENT, HOLDS, add_hand
-from figures.hats import add_flat_cap, add_headscarf, add_hood, add_knit_hat, add_mason_cap, add_rain_hat
+from figures.hats import add_flap_cap, add_flat_cap, add_headscarf, add_hood, add_knit_hat, add_mason_cap, add_rain_hat
 from figures.head import add_ear, add_head
 from figures.skeleton import NECK, SIDES
-from figures.things import add_basket, add_food, add_hammer, add_lantern, add_leather_apron, add_ledger, add_map_in_hand, add_maps
+from figures.things import add_basket, add_food, add_hammer, add_lantern, add_leather_apron, add_ledger, add_map_in_hand, add_maps, add_sticking_maps
 
 # Colours of hair as light comes back from it.
 GREY, WHITE, IRON_GREY = (0.235, 0.225, 0.205), (0.36, 0.35, 0.32), (0.105, 0.096, 0.085)
+MOUSY = (0.082, 0.066, 0.048)
 BROWN, BLACK, FAIR = (0.050, 0.030, 0.018), (0.020, 0.015, 0.012), (0.135, 0.084, 0.042)
 # The alpha of cloth that has the second colour of a person, see shaders/figure.gdshader.
 DYED = 0.96
@@ -47,6 +48,13 @@ CLOAK = [(0.420, 0.292, 0.256, 0.276), (0.520, 0.282, 0.244, 0.262), (0.680, 0.2
          (0.820, 0.244, 0.202, 0.218), (0.940, 0.226, 0.184, 0.198), (1.060, 0.208, 0.168, 0.180),
          (1.170, 0.200, 0.160, 0.172), (1.270, 0.196, 0.152, 0.166), (1.352, 0.188, 0.136, 0.154),
          (1.396, 0.170, 0.118, 0.136), (1.434, 0.126, 0.092, 0.108), (1.470, 0.066, 0.060, 0.072)]
+
+
+# Of somebody thin whose back is bent.
+BENT_COAT = [(0.430, 0.230, 0.196, 0.206), (0.515, 0.219, 0.184, 0.194), (0.600, 0.207, 0.172, 0.182),
+             (0.760, 0.188, 0.154, 0.166), (0.900, 0.174, 0.140, 0.156), (1.000, 0.159, 0.128, 0.144),
+             (1.070, 0.152, 0.121, 0.142), (1.170, 0.159, 0.120, 0.158), (1.270, 0.169, 0.120, 0.178),
+             (1.352, 0.167, 0.110, 0.182), (1.396, 0.151, 0.099, 0.170), (1.432, 0.117, 0.082, 0.140), (1.470, 0.064, 0.058, 0.084)]
 
 
 def add_hands(body, left_holds=False, **measures):
@@ -330,5 +338,41 @@ def guard(body):
     add_shirt(body, (0.55, 0.52, 0.48))
 
 
+def sych(body):
+    """A loner of fifty who sells maps in the dark: thin, with a bent back and a head that is stretched
+    forward, large eyes, a cap whose ear flaps stand off, a coat full of pockets of every colour, and more
+    rolled maps than his bag can hold."""
+    body.head_pose = head_moved(0.070, 0.050, 10)
+    coat = Trunk(BENT_COAT, seed=11, pleats=6, pleat_depth=0.015, waist=1.05, creases=1.35, open_front=1.0)
+    add_trunk(body, coat, hem_shade(0.42, 0.75))
+    add_coat_front(body, coat, low=1.04, high=1.38, buttons=4, button_color=(1.4, 1.2, 0.8))
+    # Each pocket is of another cloth.
+    for angle, y, wide, tall, color in (
+            (0.52, 1.300, 0.50, 0.105, (1.70, 0.95, 0.60)), (-0.62, 1.310, 0.46, 0.100, (0.62, 0.86, 1.30)),
+            (0.60, 1.150, 0.50, 0.090, (0.80, 1.10, 0.62)), (-0.66, 1.160, 0.52, 0.095, (1.75, 1.60, 1.25)),
+            (0.72, 0.965, 0.62, 0.150, (1.45, 1.45, 1.40)), (-0.74, 0.965, 0.62, 0.150, (1.60, 0.90, 0.62)),
+            (0.66, 0.760, 0.52, 0.130, (0.58, 0.80, 1.15)), (-0.62, 0.770, 0.50, 0.120, (0.95, 1.10, 0.60))):
+        add_pocket(body, coat, angle, y, wide=wide, tall=tall, slot="laundry", color=color)
+    add_patch(body, coat, 2.45, 1.20, color=(1.10, 0.84, 0.58), wide=0.50, tall=0.12)
+    if not body.is_far:
+        # He has tied a rope round it.
+        add_belt(body, coat, 1.050, color=(2.2, 2.0, 1.5), wide=0.018, buckle=False)
+    add_legs(body, 0.62, 0.84, boot_top=0.26, boots=1.04, color=(0.52, 0.50, 0.46), wraps=True)
+    add_sleeves(body, 0.88, slim=0.94, shoulders=0.92, seed=11, cuff=0.032, cuff_color=(1.10, 0.84, 0.62), short=0.040, creases=1.3)
+    add_hands(body, size=1.02, old=0.6)
+    face = Face(jaw=0.88, chin=0.86, chin_ahead=0.003, long=0.004, gaunt=0.95, wrinkles=0.62, bags=0.85, brow=0.72, nose=1.30,
+                nose_wide=0.86, hump=0.9, nose_drop=0.004, eyes=1.32, hooded=0.0, lips=0.62, mouth=1.10, corners=-0.0010,
+                neck=0.80, cheekbones=1.08)
+    add_head(body, face, brows=(0.110, 0.095, 0.075), bushy=1.0, stubble=0.85)
+    add_hair(body, face, MOUSY, below=1.640, thick=0.012, strands=17,
+             line=[(0, 1.700), (22, 1.690), (38, 1.668), (52, 1.630), (64, 1.590), (72, 1.548), (79, 1.540), (86, 1.548), (104, 1.535),
+                   (116, 1.500), (135, 1.480), (180, 1.475)])
+    add_flap_cap(body)
+    add_maps(body, coat)
+    add_sticking_maps(body, coat)
+    add_neck_scarf(body, coat, (0.50, 0.45, 0.17), size=0.90, thick=0.019, end=0.13)
+    add_coat_collar(body, coat, (0.86, 0.86, 0.84), lapels=0.0, tall=0.052, raised=1.0, spread=0.010)
+
+
 RESIDENTS = {"Greatcoat": greatcoat, "Apron": apron, "Porter": porter, "Cloak": cloak}
-NAMED = {"Teofila": teofila, "Hnat": hnat, "Yurchyk": yurchyk, "Ostap": ostap, "Guard": guard}
+NAMED = {"Teofila": teofila, "Hnat": hnat, "Yurchyk": yurchyk, "Ostap": ostap, "Guard": guard, "Sych": sych}

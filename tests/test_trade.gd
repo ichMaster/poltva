@@ -27,6 +27,8 @@ class TestPurchases:
 		purse = player.get_node("Purse")
 		map = player.get_node("Map")
 		weapons = player.get_node("Camera/Weapons")
+		# The tests count from none. What she brings along has a test of its own.
+		purse.pay(purse.get_matches())
 		watch_signals(purse)
 		_said.clear()
 		VoicePlayer.line_began.connect(_on_line_began)
@@ -65,6 +67,14 @@ class TestPurchases:
 
 	func _sheet() -> MapSheet:
 		return map.get_node("Paper/Sheet") as MapSheet
+
+	## In a new game, without having found any.
+	func test_what_she_brings_along_is_enough_for_a_map() -> void:
+		await start_at(Vector3(0.0, 0.0, 5.0))
+		var purse_of_new_game: PlayerPurse = player.get_node("Purse")
+		assert_eq(purse_of_new_game.get_matches(), BALANCE.matches_at_start)
+		assert_eq(BALANCE.matches_at_start - BALANCE.map_price_matches, 2, "and leaves two")
+		assert_lt(BALANCE.matches_at_start, BALANCE.map_price_matches * 2, "but not for two")
 
 	## Two more than enough, exactly enough, one too few, none.
 	func test_a_map_with_and_without_enough_matches(case: Array = use_parameters([
@@ -658,6 +668,7 @@ class TestTubes:
 	func before_each() -> void:
 		super()
 		purse = player.get_node("Purse")
+		purse.pay(purse.get_matches())
 		tubes = level.find_child("QuayEnd", true, false).get_parent()
 
 	func _tube(tube_name: String) -> Matches:

@@ -10,7 +10,12 @@ const float GLOW = 2.5;
 uniform vec3 silhouette_color : source_color = vec3(0.045, 0.042, 0.038);
 
 void vertex() {
-	VERTEX = is_worn(UV2) ? (vec4(with_measures(VERTEX), 1.0) * posed_bone(BONE_INDICES.x)).xyz : vec3(0.0);
+	vec3 point = with_measures(VERTEX);
+	// The shadow of a hat has to fall on the face that is seen, so the head is turned as there.
+	if (BONE_INDICES.x == uint(head_bone) && dot(face.xy, face.xy) > 0.0) {
+		point = NECK + turned(point - NECK, face.xy);
+	}
+	VERTEX = is_worn(UV2) ? (vec4(point, 1.0) * posed_bone(BONE_INDICES.x)).xyz : vec3(0.0);
 }
 
 void fragment() {

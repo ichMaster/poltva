@@ -109,7 +109,7 @@ func test_what_she_has_got_in_the_game_is_there_in_the_next_level() -> void:
 	await ticks(300)
 	weapons.set_damp(true)
 	var before: Dictionary[String, Variant] = _hers()
-	assert_eq([before["harpoons"], before["matches"], before["rags"]], [BALANCE.harpoon_start_count + 3, 3, 3])
+	assert_eq([before["harpoons"], before["matches"], before["rags"]], [BALANCE.harpoon_start_count + 3, BALANCE.matches_at_start + 3, 3])
 	assert_eq([before["map"], before["map water"]], [true, WORKING])
 	assert_lt(float(before["lamp"]), BALANCE.lamp_start_charge_s - 4.0)
 	var save: SaveGame = _save_now()
@@ -137,6 +137,14 @@ func test_a_loaded_game_begins_at_its_place_unhurt_and_with_free_hands() -> void
 	assert_false(weapons.is_drawn())
 	assert_true(weapons.is_loaded(), "one of the harpoons is in the gun")
 	assert_false(lamp.is_lit())
+
+
+## A game saved before there was such a fact has the map and not the fact.
+func test_a_map_in_a_loaded_game_shows_her_the_tunnels() -> void:
+	for save: SaveGame in [_rich_save(), _poor_save()]:
+		assert_false(PlayerPurse.ON_THE_MAP in save.facts_known)
+		_start_level(save)
+		assert_eq(QuestState.knows(PlayerPurse.ON_THE_MAP), save.has_map)
 
 
 ## Notes, numbers, hints and sounds are for what changes while she plays.

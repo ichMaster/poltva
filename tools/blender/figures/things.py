@@ -162,6 +162,22 @@ def add_maps(body, trunk):
         strap(body, on_trunk(trunk, knots, body.pick(20, 9, 0)), 0.036, "wood_dark", (1.1, 0.86, 0.66), trunk_weight)
 
 
+def add_sticking_maps(body, trunk):
+    """More rolled maps: two in the pockets on the chest, two in the belt."""
+    if not body.is_close:
+        return
+    for angle, y, length, radius, lean, shade in ((0.52, 1.265, 0.150, 0.0125, 0.16, 0.94), (-0.60, 1.275, 0.125, 0.0105, -0.10, 0.84),
+                                                  (0.95, 1.010, 0.230, 0.0150, 0.30, 0.90), (1.16, 1.000, 0.190, 0.0125, 0.42, 0.80)):
+        (place,), (weight,) = trunk.on_net(angle, y)
+        out = Vector(trunk.normals(angle, y)[0])
+        along = (Vector((0, 1, 0)) + Vector((math.cos(angle), 0, math.sin(angle))) * lean + out * 0.10).normalized()
+        start = Vector(place) + out * (radius + 0.004) - along * 0.03
+        end = start + along * length
+        paper = (shade, shade * 0.92, shade * 0.74)
+        body.loft([limb_ring(start, along, radius), limb_ring(end, along, radius * 1.04), limb_ring(end, along, radius * 0.70),
+                   limb_ring(end - along * 0.012, along, radius * 0.62)], 10, "laundry", lambda p, w=weight: w, paper, start=False)
+
+
 def add_leather_apron(body, trunk, *, hem=0.45, bib=1.335):
     """The apron of the Masons from the chest to the knees, with a strap over the neck and a pocket."""
     color = (0.60, 0.41, 0.27)

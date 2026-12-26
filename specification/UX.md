@@ -102,7 +102,8 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - E talks, trades and picks up; at the thin brickwork it uses the wrench without a separate step. At the wheel of the old sluice it is held for about 3 seconds.
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
-- Nobody talks or trades while she holds a weapon. Beside a named character and the board with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself.
+- Nobody talks or trades while she holds a weapon. Beside a named character, the board and the crate with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself.
+- One character speaks first: Sych calls her from a dark corner behind the footbridge, twice at most. No lamp lights him, so she finds him by his voice and with her own lamp. Five matches at the beginning let her buy a map at once and learn how trade works.
 - Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or opening the old sluice.
 
 ## How the station reacts

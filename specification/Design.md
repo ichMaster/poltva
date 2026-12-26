@@ -94,18 +94,19 @@ Myroslava swims only on the surface and never dives, because she fears deep wate
 | Teofila | Old bell-ringer, a Counter | To preserve the surge ledger | She is going deaf and carries food to Ostap |
 | Hnat Tseholka | Head of the Masons | To wall up the canal | He knows the dam will not hold |
 | Yurchyk | A boy who sells maps | To earn a place higher up | His maps are out of date as soon as the water changes |
+| Sych | A loner of about fifty who sells maps in the dark | Dry matches, and to be left alone | He knows what is said about the abandoned tunnels and is afraid to say it |
 | Ostap | The sluice keeper | To warn people | He is alive, though recorded as "taken by the water", and the drought is his mistake |
 
 The guard of the footbridge has no name. He is a Mason, like the three guards behind the brickwork, but attacks nobody.
 
-Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier, Ostap sits by the stove of his hideout. When the water rises, Hnat climbs to the middle tier, Ostap to his loft, and the guard walks up the entrance tunnel.
+Teofila stands by the bell, Hnat on the left quay before the brickwork, Yurchyk with his board of maps at the rail of the right gallery on the middle tier. Sych sits with a crate of maps in the dark corner of the left quay beside the mouth of the tunnel, and Ostap by the stove of his hideout. When the water rises, Hnat climbs to the middle tier, and so does Sych, who sits down at its dark left end behind the stair; Ostap climbs to his loft, and the guard walks up the entrance tunnel.
 
 ## Residents
 
-Besides the five named characters, the level has 30 residents.
+Besides these characters, the level has 30 residents.
 
 - **Schedule.** Residents work, eat, trade and sleep, and a full cycle lasts 8 minutes.
-- **Reactions.** When the player draws a weapon, people fall silent and back away. When the bell rings, everyone looks at the water. When the canal begins to run empty, people fall silent one after the other, go to the nearest rail in twos and threes and look down. The first time, in stage 3, they whisper about it: twelve lines, each said once. While the drought lasts the station is quieter, and now and then somebody stops at the rail. During an alarm they climb to the upper tiers and help those who fall behind.
+- **Reactions.** When the player draws a weapon, people fall silent and back away. When the bell rings, everyone looks at the water. When the canal begins to run empty, people fall silent one after the other, go to the nearest rail in twos and threes and look down. The first time, in stage 3, they whisper about it: twelve lines, each said once. While the drought lasts the station is quieter, and now and then somebody stops at the rail. During an alarm they give each other room at narrow places and climb to the upper tiers and help those who fall behind.
 - **Rumours.** There are 24 short lines that depend on the water level and on what the player has already learned, and two more for each choice, which come first when she returns to the hall.
 
 ## Story and walkthrough
@@ -115,7 +116,7 @@ The player finds out who rings the bell at night and decides whether the communi
 | Stage | Minutes | Water | What happens |
 | --- | --- | --- | --- |
 | 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard, who gives her the task: to find out who rings the bell at night, and why. |
-| 2. Station | 5 | Working | She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. His offer leads to the drought. |
+| 2. Station | 5 | Working | A voice calls her from a dark corner: Sych, a strange man, sells her a map and is afraid to speak about the abandoned tunnels on it. She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. His offer leads to the drought. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim, and the people at the rails whisper that it leaves. Nobody says that one can walk over the canal bed. Behind the fish cages the player finds fresh brickwork and a passage. |
 | 4. Sluice | 4 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
 | 5. Great surge | 3 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
@@ -127,6 +128,7 @@ How one stage leads to the next:
 - **Introduction.** A new game opens with pictures of the station, over which Myroslava tells of the war of 2028, why people live down here, what is said about the river and who she is. She does not say the name of the place: the player hears «Сухий Брід» from the guard, with his first words. The clocks of the level begin after it.
 - **The mission.** After the right answer the guard asks who she is, hears where she comes from, and gives her the task: the bell rings at night, nobody has seen who rings it, and the water comes and goes as it likes. He sends her to Teofila by the bell first and then to Hnat, who pays for an answer. Only then does the gate open. If she walks away in the middle, he begins that part again when she comes back, and until she has talked to Hnat she can ask him once more where to go.
 - **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. It is silent while he talks with her, because it drowns out every word, and rings again 4 seconds later at the earliest. The checkpoint behind the gate begins stage 2.
+- **Sych calls.** When she comes within 7.5 metres he calls her out of the dark, and once more 3 seconds later if she has not come. He never calls while somebody speaks, while the bell rings or while she holds a weapon, and she can walk on.
 - **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.
 - **The drought begins** 180 seconds after she has heard Hnat's offer, and never without it. The time runs in every zone, waits for the end of a conversation and is kept in the saved game. If she has not talked to Hnat 5 minutes after the beginning of stage 2, a resident near her sends her to him, and again every 3 minutes. The checkpoint behind the brickwork begins stage 4, and so does the sluice hall for whoever gets there while the water still falls.
 - **The dam cracks** 3 seconds after Ostap has told her everything, if she is in the sluice hall. From here on the guards of the Masons do not attack any more: they run away up the stairs.
@@ -211,16 +213,16 @@ The player survives three hits or 20 seconds under water, then returns to the la
 
 ### Trade
 
-The currency is dry matches in sealed tubes, which the player finds on the level. Five tubes with two matches each lie in zones 1 to 4, away from the straight way; the one under the footbridge is dry only in a drought. A failure takes nothing away. Trade in this version is limited to two goods:
+The currency is dry matches in sealed tubes. The player brings five matches along, enough for one map, and finds more on the level. Five tubes with two matches each lie in zones 1 to 4, away from the straight way; the one under the footbridge is dry only in a drought. A failure takes nothing away. Trade in this version is limited to two goods:
 
-- **Yurchyk's maps** lie on a board beside him. A map shows every floor for itself, with what stands there, the ladders and stairs, the boat, and the ways that are open in the water state for which it was drawn. It does not change with the water or with where she has been, so an out-of-date map shows a route that the current water state has closed. Behind the boarded door it shows only «Закинуті тунелі».
+- **Maps** cost three matches from Sych's crate or from the board beside Yurchyk, and both sell the same map. Sych sells nothing in a surge and after the choice. A map shows every floor for itself, with what stands there, the ladders and stairs, the boat, and the ways that are open in the water state for which it was drawn. It does not change with the water or with where she has been, so an out-of-date map shows a route that the current water state has closed. Behind the boarded door it shows only «Закинуті тунелі». Whoever has a map knows about these tunnels and can ask people about them.
 - **An oiled rag** from the resident behind one of the market stalls, which dries the harpoon gun once without a stove. This resident sells whenever they are awake and at their place, also during a meal, and in a surge on the middle tier.
 
 The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of the five named characters, of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 56 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
+Every line on the level is voiced in Ukrainian: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 56 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
 
 **How people speak.** Nobody speaks like a book. Everybody has a manner of their own, in the words and in the voice, and people laugh, sigh, cough, stammer and lose their temper:
 
@@ -436,6 +438,10 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `rumour_heard_m` | 14 | The same for a rumour |
 | `guard_greets_at_m` | 3 | Distance at which the guard of the footbridge speaks first |
 | `water_marks_seen_at_m` | 3 | After a wrong answer the guard asks again when she has been this near to the water marks |
+| `sych_calls_at_m` | 7.5 | Distance at which Sych calls her when she comes near for the first time |
+| `sych_calls_again_after_s` | 3 | He calls once more so long after that if she has not come to him |
+| `sych_calls_again_at_m` | 18 | The second call comes only while she is not farther away than this |
+| `matches_at_start` | 5 | Matches that she has at the beginning of a new game |
 | `matches_in_tube` | 2 | Matches in one tube |
 | `map_price_matches` | 3 | Price of a map, in matches |
 | `rag_price_matches` | 4 | Price of an oiled rag, in matches |

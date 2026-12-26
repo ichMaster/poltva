@@ -26,16 +26,16 @@ const VOICES: Dictionary[String, StringName] = {
 ## How tall the named characters are, and the colour of their clothes. Its alpha is 1 and a number that
 ## chooses the colour of the eyes and the skin: from 1 on nothing else is left to chance.
 const HEIGHTS_M: Dictionary[String, float] = {
-	"Teofila": 1.54, "Hnat": 1.76, "Yurchyk": 1.40, "Ostap": 1.83, "Guard": 1.80,
+	"Teofila": 1.54, "Hnat": 1.76, "Yurchyk": 1.40, "Ostap": 1.83, "Guard": 1.80, "Sych": 1.66,
 }
 const CLOTHES: Dictionary[String, Color] = {
 	"Teofila": Color(0.20, 0.13, 0.13, 1.14), "Hnat": Color(0.20, 0.215, 0.26, 1.95),
 	"Yurchyk": Color(0.30, 0.25, 0.17, 1.72), "Ostap": Color(0.27, 0.25, 0.15, 1.71),
-	"Guard": Color(0.17, 0.185, 0.22, 1.85),
+	"Guard": Color(0.17, 0.185, 0.22, 1.85), "Sych": Color(0.215, 0.20, 0.15, 1.30),
 }
 
 ## The builds of the named characters. They are not among the builds of the residents.
-static var named: PackedStringArray = ["Teofila", "Hnat", "Yurchyk", "Ostap", "Guard"]
+static var named: PackedStringArray = ["Teofila", "Hnat", "Yurchyk", "Ostap", "Guard", "Sych"]
 static var _shared: WeakRef
 
 ## One baked animation. The stride is the distance walked in one cycle.
@@ -270,3 +270,4 @@ func _store_poses() -> void:
 	image.convert(Image.FORMAT_RGBAH)
 	_pose_texture = ImageTexture.create_from_image(image)
 	SILHOUETTE_MATERIAL.set_shader_parameter(&"pose_texture", _pose_texture)
+	SILHOUETTE_MATERIAL.set_shader_parameter(&"head_bone", _bone_names.find("head"))

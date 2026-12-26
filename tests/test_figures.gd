@@ -5,9 +5,9 @@ extends GutTest
 const STEP_S: float = 1.0 / 60.0
 const ASKED_FOR: Array[StringName] = [
 	&"idle", &"stroll", &"walk", &"sit", &"eat", &"work_table", &"work_low", &"trade", &"talk", &"look",
-	&"back_away", &"hurry", &"climb", &"help",
+	&"back_away", &"hurry", &"climb", &"help", &"huddle", &"huddle_talk",
 ]
-const NAMED: Array[String] = ["Teofila", "Hnat", "Yurchyk", "Ostap", "Guard"]
+const NAMED: Array[String] = ["Teofila", "Hnat", "Yurchyk", "Ostap", "Guard", "Sych"]
 ## The body in an apron is a woman, the porter a man, the greatcoat belongs to an old man and the
 ## cloak to a young woman.
 const VOICE_OF_BUILD: Dictionary[String, StringName] = {
@@ -183,8 +183,8 @@ func test_no_clip_jumps_where_it_begins_again() -> void:
 
 
 func test_whoever_sits_has_a_seat_under_them_behind_their_feet() -> void:
-	for clip: StringName in [&"sit", &"eat"] as Array[StringName]:
-		for build: String in _model.builds:
+	for clip: StringName in [&"sit", &"eat", &"huddle", &"huddle_talk"] as Array[StringName]:
+		for build: String in (["Sych"] if clip in Sych.SITTING.values() else Array(_model.builds)):
 			var figure: Figure = _dressed(build)
 			_through(figure, clip, func() -> void:
 				var hips: Vector3 = _seen(figure, "pelvis", Vector3(0.0, 0.90, 0.0))
@@ -545,7 +545,7 @@ func test_four_builds_with_the_four_voices() -> void:
 func test_named_characters_have_their_height() -> void:
 	assert_eq(Array(FigureModel.named), NAMED)
 	# To the top of the head, without a hat.
-	for character: Array in [["Teofila", 1.50], ["Hnat", 1.76], ["Yurchyk", 1.40], ["Ostap", 1.83], ["Guard", 1.80]]:
+	for character: Array in [["Teofila", 1.50], ["Hnat", 1.76], ["Yurchyk", 1.40], ["Ostap", 1.83], ["Guard", 1.80], ["Sych", 1.61]]:
 		var figure: Figure = _dressed(character[0])
 		var crown: float = 0.0
 		var mesh: ArrayMesh = _mesh(figure, Figure.Detail.NEAR).mesh
@@ -681,6 +681,22 @@ func test_the_head_does_not_jump_to_whoever_comes_near() -> void:
 		figure.watch(Vector3(-1.0, 1.5, -1.0), STEP_S)
 		assert_lt(absf(figure.get_face().x - before), 0.06, "radians in one step")
 		before = figure.get_face().x
+
+
+## The coarse mesh casts the shadow. If its head looked elsewhere, its hat would darken the face.
+func test_the_shadow_turns_its_head_too() -> void:
+	var figure: Figure = _dressed("Sych")
+	figure.look_from(figure.global_position + Vector3(0.0, 1.5, -1.5))
+	for step: int in 60:
+		figure.act(&"huddle", STEP_S)
+		figure.watch(Vector3(-1.5, 1.6, -1.2), STEP_S)
+	var shadow: MeshInstance3D = _mesh(figure, Figure.Detail.SILHOUETTE)
+	assert_true(shadow.visible)
+	assert_eq(shadow.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	var given: Vector4 = shadow.get_instance_shader_parameter(&"face")
+	assert_gt(given.x, 0.4)
+	assert_eq(given, _close_mesh(figure).get_instance_shader_parameter(&"face"))
+	assert_eq((shadow.material_override as ShaderMaterial).get_shader_parameter(&"head_bone"), _model.find_bone("head"))
 
 
 func test_the_mouth_moves_only_while_somebody_speaks() -> void:
@@ -856,6 +872,7 @@ func test_the_mouth_stops_while_the_game_is_paused() -> void:
 func test_the_shaders_know_the_head_that_the_script_makes() -> void:
 	var skin: String = FileAccess.get_file_as_string("res://shaders/figure_skin.gdshader")
 	var body: String = FileAccess.get_file_as_string("res://shaders/figure_body.gdshaderinc")
+	var posed: String = FileAccess.get_file_as_string("res://shaders/figure_pose.gdshaderinc")
 	var figure: Figure = _dressed("Guard")
 	var mesh: ArrayMesh = _close_mesh(figure).mesh
 	var eyes: Array[Vector2] = []
@@ -878,7 +895,7 @@ func test_the_shaders_know_the_head_that_the_script_makes() -> void:
 	assert_almost_eq(eyes[0].y, said[1].to_float(), 0.001)
 	assert_almost_eq(Figure.EYES.y, said[1].to_float(), 0.01)
 	var made: PackedStringArray = _after(FileAccess.get_file_as_string("res://tools/blender/figures/skeleton.py"), "\nNECK = Vector((", ")").split(", ")
-	var moved: PackedStringArray = _after(body, "const vec3 NECK = vec3(", ")").split(", ")
+	var moved: PackedStringArray = _after(posed, "const vec3 NECK = vec3(", ")").split(", ")
 	for axis: int in 3:
 		assert_eq(moved[axis].to_float(), made[axis].to_float(), "the neck")
 	assert_eq(_after(body, "const float MOUTH_Y = ", ";"),

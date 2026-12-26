@@ -28,6 +28,11 @@ const REACH_M: float = 1.4
 ## Whoever stays blocked this long steps aside and looks for another way.
 const PATIENCE_S: float = 1.5
 const BLOCKED_SPEED: float = 0.15
+## In an alarm two people can meet at a narrow place so near to each other that neither can go on.
+## Whoever is blocked for so long moves away from the nearest person until there is this much room.
+const GIVES_ROOM_AFTER_S: float = 0.5
+const ROOM_GIVEN_M: float = 0.65
+const GIVES_ROOM_M_S: float = 0.3
 ## So much longer may another way be. For more than that one waits.
 const LONGER_WAY_M: float = 25.0
 ## How far ahead in time people look for others in their way, and how far they see them.
@@ -80,6 +85,9 @@ const ENTERED_M: float = 0.3
 const SHIFT_M_S: float = 0.5
 ## Whoever has the turn and comes no nearer for this time gives it up.
 const CLAIM_S: float = 5.0
+## In an alarm it is sooner: whoever has the turn and is blocked for so long by somebody who waits
+## nearer to the stair or ladder lets that person go first.
+const SWAPS_TURNS_AFTER_S: float = 1.0
 
 const _NONE: int = CrowdWays.NO_LINK
 ## No numbers of waiting people are used twice.
@@ -776,7 +784,9 @@ func _ask_for_turn(at: Vector2, others: Array[ResidentWalker]) -> void:
 		if _claim_s > CLAIM_S:
 			_claim = _NONE
 			_ticket = 0
-		return
+			return
+		if not _hurries or _blocked_s < SWAPS_TURNS_AFTER_S or not _swap_turns(number, distance, others):
+			return
 	_claim = _NONE
 	if _ticket == 0:
 		_last_ticket += 1
@@ -785,6 +795,21 @@ func _ask_for_turn(at: Vector2, others: Array[ResidentWalker]) -> void:
 		_waits_for = number
 		_spot = _find_spot(_ways.get_queue(link, up), others)
 	_aim = _spot
+
+
+## Changes places in the order of coming with somebody who waits nearer to the gate and so stands in
+## the way. False if there is nobody.
+func _swap_turns(number: int, distance: float, others: Array[ResidentWalker]) -> bool:
+	for index: int in _within_reach:
+		var other: ResidentWalker = others[index]
+		var there: Vector2 = Vector2(other.position.x, other.position.z)
+		if other._waits_for == number and there.distance_to(_points[_next]) < distance:
+			var ticket: int = _ticket
+			_ticket = other._ticket
+			other._ticket = ticket
+			_blocked_s = 0.0
+			return true
+	return false
 
 
 ## A place to wait where nobody else is, near to the gate and to this person, so that nobody
@@ -1062,6 +1087,8 @@ func _advance_on_floor(delta: float, others: Array[ResidentWalker]) -> void:
 		if _bumps(Vector3(step.x, height, step.y), others):
 			step = at
 		speed = at.distance_to(step) / delta if delta > 0.0 else 0.0
+	if _hurries and speed < BLOCKED_SPEED and _blocked_s > GIVES_ROOM_AFTER_S:
+		step = _give_room(at, delta, others)
 	velocity = (step - at) / delta if delta > 0.0 else Vector2.ZERO
 	position = Vector3(step.x, height, step.y)
 	motion = Motion.WALKING if speed > 0.01 else Motion.STANDING
@@ -1189,6 +1216,22 @@ func _come_back() -> void:
 	if _goal_footing != null and not _has_arrived and _points.size() > 0:
 		_needs_way = true
 		_until_look_s = 0.0
+
+
+## A small step away from the nearest person, if that one is very near. Nobody gives room by going to
+## the foot of a stair or ladder.
+func _give_room(at: Vector2, delta: float, others: Array[ResidentWalker]) -> Vector2:
+	var nearest: float = ROOM_GIVEN_M
+	var away: Vector2 = Vector2.ZERO
+	for index: int in _within_reach:
+		var apart: Vector2 = at - Vector2(others[index].position.x, others[index].position.z)
+		if apart.length() < nearest:
+			nearest = apart.length()
+			away = apart.normalized()
+	var step: Vector2 = _limit(at, at + away * GIVES_ROOM_M_S * delta)
+	if _ways.cell(_floor, step) != CrowdWays.FREE or _bumps(Vector3(step.x, position.y, step.y), others):
+		return at
+	return step
 
 
 ## The nearest allowed step: people slide along a rail instead of walking through it.

@@ -116,7 +116,7 @@ func _hit(from: Vector3, to: Vector3) -> Dictionary:
 
 
 ## Criterion 3.1 in the two states that test_crowd_director.gd leaves out. At their places the
-## residents have to find room beside Hnat and Yurchyk. The rag is sold only where its seller
+## residents have to find room beside Hnat, Yurchyk and Sych. The rag is sold only where its seller
 ## lives through the day, and not on the way there.
 func test_everybody_does_all_four_in_a_cycle_of(state: WaterSystem.State = use_parameters([DROUGHT, SURGE])) -> void:
 	WaterSystem.set_state_immediately(state)

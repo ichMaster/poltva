@@ -111,11 +111,12 @@ func _check_everybody_is_in_place(when: String) -> void:
 # --- The truth -------------------------------------------------------------------------------
 
 
-## The two moments of the cycle at which the last one is up latest after a drought, of 48 that
-## were tried. The bell rings three times, at once or while the water comes to a stand. It keeps
-## nobody below, and whoever is up looks at the water as long as it rings.
+## Of 48 moments of the cycle that were tried, two at which people meet at a narrow place, before the
+## fish shelves and before a ladder, and the one at which the last one is up latest after a drought.
+## The bell rings three times, at once or while the water comes to a stand. It keeps nobody below,
+## and whoever is up looks at the water as long as it rings.
 func test_everybody_is_up_before_the_tier_breaks(
-		choice: Array = use_parameters([[143.0, 1.0], [333.0, 39.5]])) -> void:
+		choice: Array = use_parameters([[143.0, 1.0], [333.0, 39.5], [423.0, 39.5]])) -> void:
 	add_child_autofree(CHARACTERS.instantiate())
 	_add_crowd()
 	await _crack_the_dam(choice[0])
