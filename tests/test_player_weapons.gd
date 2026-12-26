@@ -643,6 +643,30 @@ func test_the_models_are_too_small_to_reach_into_a_wall() -> void:
 		assert_eq((shape as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
+# Whom she does not fight
+
+
+func test_she_does_not_shoot_or_strike_a_friend() -> void:
+	await begin_on_floor()
+	var friend: Target = add_target(Vector3(0.0, 0.0, -1.0))
+	friend.is_friend = true
+	var enemy: Target = add_target(Vector3(0.0, 0.0, -6.0))
+	await take_gun_out()
+	await push(LEFT)
+	await ticks(60)
+	assert_eq(seen_harpoons().size(), 0, "no shot at him, or through him")
+	await push(RIGHT)
+	await ticks(60)
+	assert_eq(hits_on(friend), 0)
+	# Past him she may.
+	friend.position.x = 2.0
+	await ticks(3)
+	await push(LEFT)
+	await ticks(60)
+	assert_eq(hits_on(enemy), 1)
+	assert_eq(hits_on(friend), 0)
+
+
 # The rule of the station, in the level itself
 
 

@@ -10,6 +10,7 @@ script = ExtResource("character")
 
 [node name="Target" type="Area3D" parent="."]
 script = ExtResource("target")
+is_friend = true
 
 [node name="Interactable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)

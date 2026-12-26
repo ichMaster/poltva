@@ -14,6 +14,8 @@ const ENEMY_GROUP: StringName = &"enemy_targets"
 const PHYSICS_LAYER: int = 1 << 5
 
 @export var is_player: bool = false
+## Whom she does not fight: before such a one she keeps her weapons lowered.
+@export var is_friend: bool = false
 @export var radius_m: float = 0.3
 @export var height_m: float = 1.7:
 	set(value):

@@ -208,7 +208,7 @@ Between the first notice and an attack at least one second passes, and a raised 
 ### Combat rules
 
 - Every fight can be avoided.
-- In the station weapons do not fire; they only change how people behave.
+- In the station weapons do not fire; they only change how people behave. Outside of it she keeps them lowered while one of the people she can talk to, such as Ostap, stands before them.
 
 ### Failure
 

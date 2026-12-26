@@ -244,7 +244,7 @@ func _on_level_ended(_choice: StringName) -> void:
 func _shoot() -> void:
 	if not _gun_is_out:
 		_wants_gun = true
-	elif _is_in_station() or _aims_into_station():
+	elif _is_in_station() or _aims_into_station() or _aims_at_friend():
 		_view.lower_for_a_moment()
 	elif _is_reloading or _pause_left_s > 0.0 or _blow != Blow.NONE:
 		return
@@ -336,7 +336,8 @@ func _take_harpoon() -> Harpoon:
 func _strike() -> void:
 	if _blow != Blow.NONE or not _has_wrench:
 		return
-	if not _is_in_station():
+	var before_her: Target = _find_within_reach()
+	if not _is_in_station() and (before_her == null or not before_her.is_friend):
 		_begin_blow(Blow.STRIKE)
 		_play(_swing_sound, &"wrench_swing")
 	elif _gun_is_out:
@@ -367,9 +368,10 @@ func _let_blow_fall() -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var eyes: Vector3 = _player.get_eyes()
 	var direction: Vector3 = _view_direction()
-	var target: Target = WeaponProbe.find_near(
-		space, eyes, direction, BALANCE.wrench_reach_m, BALANCE.wrench_side_m
-	)
+	var target: Target = _find_within_reach()
+	if target != null and target.is_friend:
+		# He has come into the way of a blow that had begun.
+		return
 	if target != null:
 		target.hit(eyes)
 		_view.land(false)
@@ -409,6 +411,23 @@ func _aims_into_station() -> bool:
 	var end: Vector3 = eyes + _view_direction() * BALANCE.harpoon_range_m
 	var wall: Dictionary = WeaponProbe.find_wall(get_world_3d().direct_space_state, eyes, end)
 	return Zone.number_at(get_tree(), end if wall.is_empty() else wall["position"]) in Zone.STATION
+
+
+## Ostap lives outside of the station.
+func _aims_at_friend() -> bool:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var eyes: Vector3 = _player.get_eyes()
+	var end: Vector3 = eyes + _view_direction() * BALANCE.harpoon_range_m
+	var wall: Dictionary = WeaponProbe.find_wall(space, eyes, end)
+	var target: Target = WeaponProbe.find_on_way(space, eyes, end if wall.is_empty() else wall["position"])
+	return target != null and target.is_friend
+
+
+## Whom the wrench would strike now.
+func _find_within_reach() -> Target:
+	return WeaponProbe.find_near(
+		get_world_3d().direct_space_state, _player.get_eyes(), _view_direction(),
+		BALANCE.wrench_reach_m, BALANCE.wrench_side_m)
 
 
 func _note_zone(delta: float) -> void:
