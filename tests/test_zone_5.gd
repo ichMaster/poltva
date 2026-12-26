@@ -1,5 +1,5 @@
 extends GutTest
-## Zone 5, the walled-up passage: the gap in the brickwork, the dry way past the two pools,
+## Zone 5, the walled-up passage: the gap in the brickwork, the two pools and the ford between them,
 ## the shaft with its rungs and the corridor above the surge. Rays and bodies go through the
 ## real blocks of the scene.
 
@@ -17,6 +17,8 @@ const FREE_WAY: float = 0.9
 const STEEPEST_DEG: float = 35.0
 ## The rooms of the zone, from the plan of the level.
 const PASSAGE: AABB = AABB(Vector3(-1.5, -2.6, -76.5), Vector3(3.0, 4.2, 49.75))
+## The water between the pools that a drought leaves. Its ground is as high as the bottom of the box.
+const FORD: AABB = AABB(Vector3(-1.5, -2.0, -56.0), Vector3(3.0, 0.5, 13.0))
 const GAP: AABB = AABB(Vector3(-0.45, -1.45, -26.75), Vector3(0.9, 1.1, 0.25))
 const SHAFT: AABB = AABB(Vector3(-1.5, 1.6, -28.5), Vector3(1.0, 3.5, 1.0))
 const LANDING: AABB = AABB(Vector3(-8.0, 3.1, -28.9), Vector3(6.5, 2.0, 1.8))
@@ -90,40 +92,71 @@ func test_brickwork_has_no_other_hole() -> void:
 	assert_gt((sill["position"] as Vector3).y, _drought, "in a drought the gap is dry")
 
 
-## A square of 0.9 m moves over the cells of the floor that are dry, level and free up to 2.5 m.
-func test_dry_way_leads_past_the_pools() -> void:
+## A square of 0.9 m moves over the cells of the floor that are dry, level and free up to 2.5 m. It
+## gets past each pool from both ends of the zone, and no farther than to the ford.
+func test_dry_ways_lead_past_the_pools_to_the_ford() -> void:
 	var tops: Array[PackedFloat32Array] = _floor_tops()
-	var reach: int = roundi(FREE_WAY / CELL)
-	var rows: int = tops.size() - reach + 1
-	var columns: int = tops[0].size() - reach + 1
-	var seen: Dictionary[Vector2i, bool] = {}
-	var open: Array[Vector2i] = []
-	for column: int in columns:
-		if _is_dry_square(tops, Vector2i(column, 0), reach):
-			open.append(Vector2i(column, 0))
-			seen[Vector2i(column, 0)] = true
-	assert_gt(open.size(), 0, "a dry place behind the brickwork")
-	var farthest: int = 0
-	while not open.is_empty():
-		var at: Vector2i = open.pop_back()
-		farthest = maxi(farthest, at.y)
-		for step: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
-			var next: Vector2i = at + step
-			if next.x < 0 or next.y < 0 or next.x >= columns or next.y >= rows or seen.has(next):
-				continue
-			seen[next] = true
-			if _is_dry_square(tops, next, reach):
-				open.append(next)
-	assert_eq(farthest, rows - 1, "the dry way ends at z %.1f" % (FIRST_ROW_Z - farthest * CELL))
+	assert_almost_eq(_dry_way_from(tops, 0), FORD.end.z, 0.2, "from the hall")
+	assert_almost_eq(_dry_way_from(tops, tops.size() - roundi(FREE_WAY / CELL)), FORD.position.z, 0.2, "from the sluice")
 
 
-func test_a_standing_body_walks_the_dry_way() -> void:
+func test_a_standing_body_walks_the_whole_way() -> void:
 	var body: CharacterBody3D = _body(BALANCE.stand_height_m, _marker("Entry"))
-	var lowest: float = INF
-	for place: Vector2 in [Vector2(1.05, -35.5), Vector2(1.05, -43.5), Vector2(-1.05, -55.5), Vector2(-1.05, -63.5), Vector2(0.0, -76.0)]:
-		assert_true(_walk(body, Vector3(place.x, BED, place.y)), "to %s, stands at %s" % [place, body.position])
-		lowest = minf(lowest, body.position.y)
-	assert_gt(lowest, _drought, "with dry feet")
+	for ways: Array in [
+		[true, Vector2(1.05, -35.5), Vector2(1.05, -42.9)],
+		[false, Vector2(0.8, -48.2), Vector2(0.8, -50.4), Vector2(-1.05, -56.1)],
+		[true, Vector2(-1.05, -63.5), Vector2(0.0, -76.0)],
+	]:
+		var lowest: float = INF
+		for place: Vector2 in ways.slice(1):
+			assert_true(_walk(body, Vector3(place.x, BED, place.y)), "to %s, stands at %s" % [place, body.position])
+			lowest = minf(lowest, body.position.y)
+		assert_eq(lowest > _drought, ways[0], "with dry feet to %s" % ways[-1])
+
+
+## The part of the way that she has to wade: from wall to wall, with one dry place in it.
+func test_the_ford_is_under_water_from_wall_to_wall_even_in_a_drought() -> void:
+	var tops: Array[PackedFloat32Array] = _floor_tops()
+	var island: AABB = _island()
+	var first: float = -INF
+	var last: float = INF
+	var full_depth_m: float = 0.0
+	for row: int in tops.size():
+		var z: float = FIRST_ROW_Z - (row + 0.5) * CELL
+		var is_wet: bool = true
+		var is_deep: bool = true
+		for column: int in tops[row].size():
+			var x: float = PASSAGE.position.x + (column + 0.5) * CELL
+			if x < island.end.x and z > island.position.z and z < island.end.z:
+				continue
+			var depth: float = _drought - tops[row][column]
+			is_wet = is_wet and depth > 0.0
+			is_deep = is_deep and depth >= 0.4 and depth <= 0.6
+		if is_wet:
+			first = maxf(first, z)
+			last = minf(last, z)
+		if is_deep:
+			full_depth_m += CELL
+	assert_between(first - last, 12.0, 16.0, "length of the water from wall to wall")
+	assert_almost_eq(Vector2(first, last), Vector2(FORD.end.z, FORD.position.z), Vector2.ONE * 0.2, "where it is")
+	assert_gt(full_depth_m, 10.0, "0.4 to 0.6 m deep over this length")
+	assert_gt(0.5, BALANCE.wade_from_m, "deep enough to be heard in")
+
+
+## Whoever stands on it is out of the reach of a feeler, and it is near enough to run there.
+func test_an_island_stands_in_the_middle_of_the_ford() -> void:
+	var island: AABB = _island()
+	assert_gt(island.end.y, _drought + BALANCE.feeler_reach_up_m + 0.1, "high enough")
+	for gap_m: float in [FORD.end.z - island.end.z, island.position.z - FORD.position.z]:
+		assert_between(gap_m, 4.0, 6.0, "distance to the dry ledge")
+	assert_gt(PASSAGE.end.x - island.end.x, 1.2, "the water beside it is wide enough")
+	for z: float in [island.get_center().z, island.get_center().z - 0.4, island.get_center().z + 0.4]:
+		var heights: Array[float] = []
+		for x: float in [0.4, -0.075, -0.425, -1.05]:
+			heights.append(_floor_below(Vector3(x, 0.5, z)))
+		for index: int in range(1, heights.size()):
+			assert_between(heights[index] - heights[index - 1], 0.1, BALANCE.step_height_m, "step %d at z %.1f" % [index, z])
+	assert_true(_is_free(Vector3(-1.05, island.end.y + 0.02, island.get_center().z), BALANCE.stand_height_m), "one can stand there")
 
 
 func test_two_deep_pools_with_a_ledge_on_alternating_sides() -> void:
@@ -136,7 +169,8 @@ func test_two_deep_pools_with_a_ledge_on_alternating_sides() -> void:
 		var deepest: float = 0.0
 		for column: int in tops[row].size():
 			var top: float = tops[row][column]
-			if top < _drought:
+			# Deeper than the ford between them.
+			if top < _drought - 0.6:
 				wet += 1
 				wet_x += PASSAGE.position.x + (column + 0.5) * CELL
 				deepest = maxf(deepest, _drought - top)
@@ -150,20 +184,20 @@ func test_two_deep_pools_with_a_ledge_on_alternating_sides() -> void:
 	if pools.size() != 2:
 		return
 	assert_lt(float(pools[0]["x"]) * float(pools[1]["x"]), 0.0, "on alternating sides")
-	for pool: Dictionary in pools:
-		var start: float = pool["start"]
-		var end: float = pool["end"]
-		var x: float = pool["x"]
-		assert_almost_eq(start - end, 6.5, 1.0, "length of the pool at z %.1f" % start)
-		assert_gt(pool["depth"], 1.0, "depth of the pool at z %.1f" % start)
-		for way: Array in [[start + 1.0, end - 1.0], [end - 1.0, start + 1.0]]:
-			var from: float = way[0]
-			var to: float = way[1]
-			var body: CharacterBody3D = _body(BALANCE.stand_height_m, Vector3(x, BED, from))
+	for index: int in 2:
+		var start: float = pools[index]["start"]
+		var end: float = pools[index]["end"]
+		var x: float = pools[index]["x"]
+		assert_almost_eq(start - end, 5.5, 0.5, "length of the pool at z %.1f" % start)
+		assert_gt(pools[index]["depth"], 1.0, "depth of the pool at z %.1f" % start)
+		# One end rises to the dry bed, and the other one to the ford.
+		var ends: Array[Vector3] = [Vector3(x, BED, start + 2.0), Vector3(x, BED, end - 2.0)]
+		for way: Array in [ends, [ends[1], ends[0]]]:
+			var body: CharacterBody3D = _body(BALANCE.stand_height_m, way[0] as Vector3)
 			var middle: Vector3 = Vector3(x, PASSAGE.position.y, (start + end) * 0.5)
-			assert_true(_walk(body, middle), "into the pool from z %.1f, stands at %s" % [from, body.position])
+			assert_true(_walk(body, middle), "into the pool from %s, stands at %s" % [way[0], body.position])
 			assert_lt(body.position.y, _drought - 1.0, "stands on the bottom")
-			assert_true(_walk(body, Vector3(x, BED, to)), "out of the pool to z %.1f, stands at %s" % [to, body.position])
+			assert_true(_walk(body, way[1] as Vector3), "out of the pool to %s, stands at %s" % [way[1], body.position])
 
 
 func test_ceiling_is_closed_except_for_the_shaft() -> void:
@@ -367,6 +401,43 @@ func _floor_tops() -> Array[PackedFloat32Array]:
 		for column: int in COLUMNS:
 			tops.append(_floor_below(_cell(column, row, BED + HEADROOM)))
 		result.append(tops)
+	return result
+
+
+## How far a square gets that begins anywhere in this row: the z of its far end.
+func _dry_way_from(tops: Array[PackedFloat32Array], first_row: int) -> float:
+	var reach: int = roundi(FREE_WAY / CELL)
+	var rows: int = tops.size() - reach + 1
+	var columns: int = tops[0].size() - reach + 1
+	var seen: Dictionary[Vector2i, bool] = {}
+	var open: Array[Vector2i] = []
+	for column: int in columns:
+		if _is_dry_square(tops, Vector2i(column, first_row), reach):
+			open.append(Vector2i(column, first_row))
+			seen[Vector2i(column, first_row)] = true
+	assert_gt(open.size(), 0, "a dry place in row %d" % first_row)
+	var farthest: int = first_row
+	while not open.is_empty():
+		var at: Vector2i = open.pop_back()
+		if absi(at.y - first_row) > absi(farthest - first_row):
+			farthest = at.y
+		for step: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next: Vector2i = at + step
+			if next.x < 0 or next.y < 0 or next.x >= columns or next.y >= rows or seen.has(next):
+				continue
+			seen[next] = true
+			if _is_dry_square(tops, next, reach):
+				open.append(next)
+	return FIRST_ROW_Z - (farthest + (reach if farthest > first_row else 0)) * CELL
+
+
+## The crates in the ford and the steps beside them.
+func _island() -> AABB:
+	var result: AABB = AABB()
+	for node: Node in _zone.get_node("Props").get_children():
+		if node.name.begins_with("Island"):
+			var bounds: AABB = (node as Block).bounds()
+			result = bounds if result.size == Vector3.ZERO else result.merge(bounds)
 	return result
 
 

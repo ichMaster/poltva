@@ -170,10 +170,14 @@ func test_all_places_are_found_on_one_way_through_the_level() -> void:
 	to_crates.append_array(through_the_gap())
 	to_crates.append_array([WalkStep.to(Vector3(0.1, BED_Y, -33.2)), _take("PassageDoorway")] as Array[WalkStep])
 	to_crates.append_array(_passage_between(-33.2, -45.0))
-	to_crates.append_array([WalkStep.to(Vector3(0.0, BED_Y, -47.8)), _take("PassageCrates")] as Array[WalkStep])
+	to_crates.append_array([
+		WalkStep.to(Vector3(0.6, FORD_Y, -48.4)), WalkStep.to(Vector3(0.4, FORD_Y, -49.5)),
+		WalkStep.to(ON_ISLAND), _take("PassageCrates")] as Array[WalkStep])
 	await _walk_on(to_crates, 5)
-	var to_pipes: Array[WalkStep] = [WalkStep.to(Vector3(0.0, BED_Y, -50.6)), _take("PassageBetween")]
-	to_pipes.append_array(_passage_between(-50.6, -67.0))
+	var to_pipes: Array[WalkStep] = [
+		WalkStep.to(Vector3(0.4, FORD_Y, -49.5)), WalkStep.to(Vector3(-0.5, FORD_Y, -50.8)),
+		WalkStep.to(Vector3(-1.1, BED_Y, -56.2)), WalkStep.to(Vector3(-1.05, BED_Y, -63.8)), _take("PassageBetween"),
+		WalkStep.to(Vector3(0.1, BED_Y, -66.0))]
 	to_pipes.append_array([WalkStep.to(Vector3(0.1, BED_Y, -71.2)), _take("PassagePipes")] as Array[WalkStep])
 	await _walk_on(to_pipes, 7)
 	await _walk_on([

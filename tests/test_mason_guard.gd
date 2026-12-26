@@ -687,6 +687,18 @@ func _add_pool() -> void:
 	near_slope.rotation.y = PI
 
 
+## Such a place would let the search for deep water on his way go on for ever.
+func test_a_way_with_a_place_that_is_no_number_is_refused() -> void:
+	var way: GuardWay = GuardWay.new(get_tree().root.world_3d)
+	var start: Vector3 = Vector3(0.0, -2.0, 0.0)
+	for place: Vector3 in [Vector3(1.0, NAN, 0.0), Vector3(1.0, -2.0, INF)] as Array[Vector3]:
+		assert_false(way.take(PackedVector3Array([start, place]), start, -1.0, false), str(place))
+	assert_false(way.take(PackedVector3Array([start, Vector3(1.0, -2.0, 0.0)]), start, NAN, false))
+	assert_push_error_count(3)
+	assert_true(way.is_empty())
+	assert_true(way.take(PackedVector3Array([start, Vector3(1.0, -2.0, 0.0)]), start, -1.9, false))
+
+
 func test_goes_round_deep_water() -> void:
 	_add_pool()
 	# The surface for feelers above the pool must not look like ground to him.

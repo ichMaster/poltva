@@ -7,8 +7,12 @@ const TICK_S: float = WalkClock.STEP_S
 const SOLID_LAYERS: int = 3
 const DEEP: int = LevelNavigation.DEEP
 const WALK: int = LevelNavigation.WALK
+const FEELERS: int = 8
+const GUARDS: int = 3
 ## The least distance between two places that are not the same.
 const APART_M: float = 1.0
+## Where she is in the ford when the first feeler rears up before her.
+const IN_FORD: Vector3 = Vector3(0.8, FORD_Y, -50.4)
 ## Where the player turns up during the long patrol: the places of LevelWalkTest.PASSAGE and these.
 const SLUICE_PLACES: Array[Vector3] = [
 	Vector3(0.0, BED_Y, -79.0), Vector3(-2.5, BED_Y, -85.0), Vector3(1.0, BED_Y, -90.0),
@@ -51,10 +55,11 @@ func after_each() -> void:
 # Places
 
 
-func test_there_are_four_feelers_and_three_guards_with_places_of_their_own() -> void:
-	assert_eq(feelers().size(), 4)
-	assert_eq(guards().size(), 3)
-	assert_eq(enemies().size(), 7)
+func test_there_are_eight_feelers_and_three_guards_with_places_of_their_own() -> void:
+	assert_eq(feelers().size(), FEELERS)
+	assert_eq(guards().size(), GUARDS)
+	assert_eq(enemies().size(), FEELERS + GUARDS)
+	assert_lte(FEELERS, BALANCE.feelers_in_level)
 	# While the bed is under water a guard has no other place than his high ground.
 	await set_water(DROUGHT)
 	var shelters: Array[Vector3] = []
@@ -73,7 +78,7 @@ func test_there_are_four_feelers_and_three_guards_with_places_of_their_own() -> 
 			assert_gt(shelters[index].distance_to(shelters[other]), APART_M, "nobody shares his shelter")
 
 
-func test_the_places_of_feelers_are_in_pools_that_the_drought_leaves() -> void:
+func test_the_places_of_feelers_are_in_water_that_the_drought_leaves() -> void:
 	await set_water(DROUGHT)
 	var navigation: LevelNavigation = level.get_node("LevelNavigation")
 	for feeler: Feeler in feelers():
@@ -191,31 +196,79 @@ func test_guards_whom_a_surge_catches_in_the_pool_swim_for_a_moment_and_get_out(
 # What each of them does
 
 
-## A noise that only this one hears, a second one after the time to notice her, and the bell. She
-## is in the hall, because the bell calls her while she is in the tunnel.
+## One after the other, because not all of them may hunt at the same time: a noise that only this one
+## hears, a second one after the time to notice her, and the bell. She is in the hall, because the
+## bell calls her while she is in the tunnel.
 func test_every_feeler_searches_attacks_hides_from_the_bell_and_comes_back() -> void:
+	(player.get_node("Condition") as PlayerCondition).free()
 	await set_water(DROUGHT)
+	await let_the_first_one_show_itself()
 	player.place_at(END_BRIDGE)
-	while NoiseBus.is_masked():
-		await ticks(1)
-	var seen: Dictionary[Feeler, Array] = {}
 	for feeler: Feeler in feelers():
-		seen[feeler] = []
-		feeler.state_changed.connect(func(state: Enemy.State) -> void: seen[feeler].append(state))
+		# The bell of the level goes on ringing. When it comes in between, the same once more.
+		if not await is_heard_and_driven_off_by_one_bell(feeler):
+			assert_true(await is_heard_and_driven_off_by_one_bell(feeler), feeler.name)
+
+
+## False if the bell has rung more than once meanwhile.
+func is_heard_and_driven_off_by_one_bell(feeler: Feeler) -> bool:
+	assert_true(await is_quiet_around(feeler), "%s has nothing to do" % feeler.name)
+	var seen: Array[Enemy.State] = []
+	var rings: Array[float] = []
+	var see: Callable = func(state: Enemy.State) -> void: seen.append(state)
+	var hear: Callable = func(duration: float) -> void: rings.append(duration)
+	feeler.state_changed.connect(see)
+	QuestState.bell_rang.connect(hear)
 	for times: int in 2:
-		for feeler: Feeler in seen:
-			NoiseBus.emit_noise(feeler.global_position, 0.5, &"player_step")
+		NoiseBus.emit_noise(feeler.global_position, 0.5, &"player_step")
 		await ticks(roundi((BALANCE.enemy_notice_s + 0.2) / TICK_S))
 	QuestState.ring_bell()
 	await ticks(roundi((BALANCE.bell_mask_s - 0.2) / TICK_S))
-	for feeler: Feeler in seen:
-		assert_eq(feeler.get_state(), Enemy.State.RETREAT, "%s hides as long as the bell rings" % feeler.name)
-		assert_lt(plan_distance(feeler.global_position, feeler.refuge.global_position), 0.1, "%s is in its refuge" % feeler.name)
+	var state: Enemy.State = feeler.get_state()
+	var to_refuge_m: float = plan_distance(feeler.global_position, feeler.refuge.global_position)
 	await ticks(30)
-	assert_eq(seen.size(), 4)
-	for feeler: Feeler in seen:
-		assert_eq(
-			seen[feeler], [Enemy.State.SEARCH, Enemy.State.ATTACK, Enemy.State.RETREAT, Enemy.State.IDLE], feeler.name)
+	feeler.state_changed.disconnect(see)
+	QuestState.bell_rang.disconnect(hear)
+	if rings.size() > 1:
+		return false
+	assert_eq(state, Enemy.State.RETREAT, "%s hides as long as the bell rings" % feeler.name)
+	assert_lt(to_refuge_m, 0.1, "%s is in its refuge" % feeler.name)
+	assert_eq(
+		seen, [Enemy.State.SEARCH, Enemy.State.ATTACK, Enemy.State.RETREAT, Enemy.State.IDLE] as Array[Enemy.State], feeler.name)
+	return true
+
+
+## Waits until no bell rings and this one is idle. False if that takes more than a minute.
+func is_quiet_around(feeler: Feeler) -> bool:
+	for tick: int in roundi(60.0 / TICK_S):
+		if not NoiseBus.is_masked() and feeler.get_state() == Enemy.State.IDLE:
+			return true
+		await ticks(1)
+	return false
+
+
+## The first one that she sees comes out of its drain when she wades through the ford. The others in
+## zone 5 stay below the surface until then.
+func test_the_first_feeler_waits_in_its_drain_for_her_in_the_ford() -> void:
+	(player.get_node("Condition") as PlayerCondition).free()
+	await set_water(DROUGHT)
+	var first: FeelerInDrain = level.get_node("Enemies/FeelerInDrain")
+	var others: Array[Feeler] = []
+	for feeler: Feeler in feelers():
+		if feeler.waits_for == first:
+			others.append(feeler)
+			assert_eq(feeler.zone, 5, feeler.name)
+	assert_eq(others.size(), 4)
+	for z: float in [-35.0, -40.0, -43.5]:
+		player.place_at(Vector3(1.05, BED_Y, z))
+		await ticks(60)
+		assert_true(first.is_hidden(), "nothing is seen of it from z %.1f" % z)
+	assert_true(others.all(func(feeler: Feeler) -> bool: return feeler.is_lurking()))
+	var from: Vector3 = first.mouth.global_position
+	assert_false(is_solid(from - first.mouth.global_basis.z * 0.3), "before its mouth there is water")
+	assert_gt(depth_at(from - first.mouth.global_basis.z * FeelerInDrain.WAITS_AT_M), BALANCE.feeler_depth_m)
+	await let_the_first_one_show_itself()
+	assert_false(others.any(func(feeler: Feeler) -> bool: return feeler.is_lurking()), "now all of them are seen")
 
 
 ## She stands still in the dark, 2 m before one of them, so that no other one sees her.
@@ -226,7 +279,7 @@ func test_every_guard_searches_attacks_and_goes_back_to_his_rounds() -> void:
 	for guard: MasonGuard in guards():
 		seen[guard] = []
 		guard.state_changed.connect(func(state: Enemy.State) -> void: seen[guard].append(state))
-	assert_eq(seen.size(), 3)
+	assert_eq(seen.size(), GUARDS)
 	for guard: MasonGuard in seen:
 		player.place_at(guard.global_position + guard.get_gaze() * 2.0)
 		await ticks(roundi((BALANCE.enemy_notice_s + 0.5) / TICK_S))
@@ -247,7 +300,7 @@ func test_every_guard_searches_attacks_and_goes_back_to_his_rounds() -> void:
 # Hearing
 
 
-func test_steps_are_heard_at_the_first_pool_from_4_metres() -> void:
+func test_steps_are_heard_at_the_first_pool_from_5_metres() -> void:
 	await set_water(DROUGHT)
 	await check_hearing(
 		"FeelerPoolA", Vector3(-0.4, -1.5, -37.9), BALANCE.step_noise_radius_m, &"player_step",
@@ -258,29 +311,32 @@ func test_crouched_steps_are_heard_beside_the_first_pool_from_one_and_a_half() -
 	await set_water(DROUGHT)
 	await check_hearing(
 		"FeelerPoolA", Vector3(0.1, -1.5, -39.0), BALANCE.crouch_noise_radius_m, &"player_step",
-		Vector3(1.1, BED_Y, -43.6), [WalkStep.crouch_to(Vector3(1.1, BED_Y, -39.2))])
+		Vector3(1.1, BED_Y, -42.9), [WalkStep.crouch_to(Vector3(1.1, BED_Y, -39.2))])
 
 
-func test_running_is_heard_at_the_second_pool_from_10_metres() -> void:
+func test_running_is_heard_at_the_second_pool_from_12_and_a_half() -> void:
 	await set_water(DROUGHT)
 	await check_hearing(
-		"FeelerPoolB", Vector3(0.5, -1.5, -57.8), BALANCE.run_noise_radius_m, &"player_run",
-		Vector3(0.0, BED_Y, -43.6), [WalkStep.run_to(Vector3(0.0, BED_Y, -50.5))])
+		"FeelerPoolB", Vector3(0.5, -1.5, -60.0), BALANCE.run_noise_radius_m, &"player_run",
+		Vector3(0.0, BED_Y, -76.0), [WalkStep.run_to(Vector3(0.0, BED_Y, -67.0))])
 
 
-func test_wading_is_heard_in_the_sluice_hall_from_14_metres() -> void:
+func test_wading_is_heard_in_the_sluice_hall_from_17_and_a_half() -> void:
 	await set_water(WORKING)
 	await check_hearing(
 		"FeelerSluiceNearDryWay", Vector3(0.0, -1.5, -85.0), BALANCE.wade_noise_radius_m, &"player_water",
-		Vector3(0.0, BED_Y, -66.5), [WalkStep.to(Vector3(0.0, BED_Y, -73.0)).at_any_height()])
+		Vector3(0.0, BED_Y, -65.5), [WalkStep.to(Vector3(0.0, BED_Y, -73.0)).at_any_height()])
 
 
 ## One feeler, held at one place, and nobody else. She comes nearer with real keys. The first
-## noise within the radius is the one that it hears, and every one before was farther away.
+## noise that is near enough is the one that it hears, and every one before was farther away. That
+## the others have not shown themselves yet is of no matter here.
 func check_hearing(
 	feeler_name: String, place: Vector3, radius: float, source: StringName, from: Vector3, route: Array[WalkStep]
 ) -> void:
 	var feeler: Feeler = level.get_node("Enemies/" + feeler_name)
+	feeler.waits_for = null
+	var hears_m: float = radius * (BALANCE.feeler_hears_share if radius > BALANCE.crouch_noise_radius_m else 1.0)
 	for enemy: Enemy in enemies():
 		if enemy != feeler:
 			enemy.free()
@@ -289,8 +345,7 @@ func check_hearing(
 	marker.global_position = place
 	feeler.route = [marker] as Array[Marker3D]
 	feeler.global_position = Vector3(place.x, feeler.global_position.y, place.z)
-	while NoiseBus.is_masked():
-		await ticks(1)
+	assert_true(await is_quiet_around(feeler), "%s has nothing to do" % feeler.name)
 	player.place_at(from)
 	await ticks(30)
 	var distances: Array[float] = []
@@ -312,8 +367,8 @@ func check_hearing(
 		return
 	var first: int = places.find(heard[0])
 	assert_gt(first, 0, "it does not hear the first noise")
-	assert_lt(distances[first], radius, "it hears this one from inside of the radius")
-	assert_gt(distances[first - 1], radius, "and not the one before, from outside")
+	assert_lt(distances[first], hears_m, "it hears this one from near enough")
+	assert_gt(distances[first - 1], hears_m, "and not the one before, from farther away")
 	assert_lt(distances[first - 1] - distances[first], 1.3, "one step lies between them")
 
 
@@ -327,6 +382,9 @@ func test_in_five_minutes_of_patrol_nobody_gets_where_he_must_not_be() -> void:
 	(player.get_node("Condition") as PlayerCondition).free()
 	var lamp: PlayerLamp = player.get_node("Camera/Lamp")
 	await set_water(DROUGHT)
+	await let_the_first_one_show_itself()
+	var closed: Array[AABB] = FeelerBounds.find(get_tree(), FeelerBounds.Kind.KEEPS_OUT)
+	assert_eq(closed.size(), 3, "the hall, the water behind the gates and the hideout")
 	var states: Array[WaterSystem.State] = [SURGE, WORKING, DROUGHT, WORKING, SURGE, DROUGHT]
 	var places: Array[Vector3] = PASSAGE + SLUICE_PLACES
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -334,7 +392,7 @@ func test_in_five_minutes_of_patrol_nobody_gets_where_he_must_not_be() -> void:
 	var watches: Array[Watch] = []
 	for enemy: Enemy in enemies():
 		watches.append(Watch.new(enemy))
-	var first_s: float = 60.0
+	var first_s: float = 120.0
 	var each_s: float = BALANCE.water_transition_s + 8.0
 	var noises: int = 0
 	for tick: int in roundi((first_s + each_s * states.size() + 20.0) / TICK_S):
@@ -354,29 +412,36 @@ func test_in_five_minutes_of_patrol_nobody_gets_where_he_must_not_be() -> void:
 			QuestState.ring_bell()
 		await get_tree().physics_frame
 		for watch: Watch in watches:
-			look_at_enemy(watch)
+			look_at_enemy(watch, closed)
+	var times_out: int = 0
 	for watch: Watch in watches:
 		gut.p(watch.describe())
 		var who: String = watch.enemy.name
 		assert_true(watch.wrong_places.is_empty(), "%s stays where he may be, but was at %s" % [who, watch.wrong_places])
 		assert_gt(watch.way_m, 60.0, "%s was on the move" % who)
 		if watch.enemy is Feeler:
-			assert_gt(watch.shallowest_m, BALANCE.feeler_depth_m - 0.02, "%s never leaves the water" % who)
+			assert_gt(watch.shallowest_m, BALANCE.feeler_depth_m - 0.02, "%s swims only where it is deep" % who)
+			assert_lt(
+				watch.farthest_out_m, BALANCE.feeler_crawl_m + BALANCE.feeler_leap_m + 0.1, "%s does not go far from its water" % who)
+			assert_lt(watch.highest_out_m, BALANCE.feeler_crawl_up_m + 0.01, "%s stays on low ground" % who)
+			assert_false(watch.was_out_in_higher_water, "%s comes out only in a drought" % who)
+			times_out += watch.times_out
 		else:
 			assert_eq(watch.swims_at, "", "%s swims only while the water rises" % who)
 			assert_eq(watch.in_solid, "", "%s is never inside of something" % who)
 			assert_lt(watch.longest_above_ground_s, 4.0, "%s is above the ground only on rungs" % who)
 			assert_lt(watch.longest_fall_m, POOL_EDGE_M, "%s never falls from the platform" % who)
 			assert_lt(watch.longest_stand_s, 8.0, "%s goes on along his route" % who)
+	assert_gt(times_out, 3, "feelers have come out of the water")
 
 
 ## One of the places at which nobody is. She never stands inside of an enemy in the game: neither
 ## of them can walk through the other.
 func choose_free_place(places: Array[Vector3], random: RandomNumberGenerator) -> Vector3:
-	var place: Vector3 = places[random.randi() % places.size()]
-	while enemies().any(func(enemy: Enemy) -> bool: return enemy.global_position.distance_to(place) < APART_M):
-		place = places[random.randi() % places.size()]
-	return place
+	var free: Array[Vector3] = places.filter(func(place: Vector3) -> bool:
+		return enemies().all(func(enemy: Enemy) -> bool: return enemy.global_position.distance_to(place) >= APART_M))
+	assert_false(free.is_empty(), "there are more places than enemies")
+	return free[random.randi() % free.size()] if not free.is_empty() else START
 
 
 ## What was seen of one enemy so far.
@@ -386,8 +451,15 @@ class Watch:
 	var is_first: bool = true
 	var way_m: float = 0.0
 	var wrong_places: PackedStringArray = []
-	## The least depth of the water at the place of a feeler, and the greatest one above the feet.
+	## The least depth of the water in which a feeler swam. What it did outside: how far it was from
+	## where it left the water, and how high above the water the ground was on which it lay.
 	var shallowest_m: float = INF
+	var times_out: int = 0
+	var left_at: Vector3
+	var farthest_out_m: float = 0.0
+	var highest_out_m: float = -INF
+	var was_out_in_higher_water: bool = false
+	## The greatest depth of the water above the feet.
 	var deepest_m: float = 0.0
 	var in_solid: String = ""
 	## Where a guard swims although the water does not rise.
@@ -407,12 +479,13 @@ class Watch:
 
 	func describe() -> String:
 		if enemy is Feeler:
-			return "%s: %.0f m, water %.2f to %.2f m" % [enemy.name, way_m, shallowest_m, deepest_m]
+			return "%s: %.0f m, water from %.2f m on, %d times out, as far as %.1f m" % [
+				enemy.name, way_m, shallowest_m, times_out, farthest_out_m]
 		return "%s: %.0f m, water up to %.2f m, above the ground %.1f s, fell %.1f m, stood %.1f s" % [
 			enemy.name, way_m, deepest_m, longest_above_ground_s, longest_fall_m, longest_stand_s]
 
 
-func look_at_enemy(watch: Watch) -> void:
+func look_at_enemy(watch: Watch, closed_to_feelers: Array[AABB] = []) -> void:
 	var enemy: Enemy = watch.enemy
 	var place: Vector3 = enemy.global_position
 	var moved_m: float = place.distance_to(watch.before)
@@ -426,7 +499,7 @@ func look_at_enemy(watch: Watch) -> void:
 	watch.deepest_m = maxf(watch.deepest_m, WaterSystem.get_height() - place.y)
 	var guard: MasonGuard = enemy as MasonGuard
 	if guard == null:
-		watch.shallowest_m = minf(watch.shallowest_m, depth_at(place))
+		look_at_feeler(watch, place, closed_to_feelers)
 		return
 	if has_moved and watch.in_solid == "" and (is_solid(place + Vector3.UP * 0.6) or is_solid(place + Vector3.UP * 1.5)):
 		watch.in_solid = "%.2v" % place
@@ -443,6 +516,25 @@ func look_at_enemy(watch: Watch) -> void:
 	var may_stand: bool = guard.get_state() != Enemy.State.IDLE or place.distance_to(guard.high_ground.global_position) < 0.5
 	watch.stand_s = 0.0 if moved_m > 0.001 or may_stand else watch.stand_s + TICK_S
 	watch.longest_stand_s = maxf(watch.longest_stand_s, watch.stand_s)
+
+
+func look_at_feeler(watch: Watch, place: Vector3, closed: Array[AABB]) -> void:
+	var feeler: Feeler = watch.enemy as Feeler
+	if FeelerBounds.holds(closed, place) and watch.wrong_places.size() < 5:
+		watch.wrong_places.append("%.2v, which is closed to it" % place)
+	if not feeler.is_ashore():
+		watch.left_at = Vector3.INF
+		# A leap goes over the edge, and the ground there is under it for a moment.
+		if feeler.get_strike() != Enemy.Strike.LEAP:
+			watch.shallowest_m = minf(watch.shallowest_m, depth_at(place))
+		return
+	if watch.left_at == Vector3.INF:
+		watch.left_at = place
+		watch.times_out += 1
+	watch.farthest_out_m = maxf(watch.farthest_out_m, plan_distance(place, watch.left_at))
+	watch.highest_out_m = maxf(watch.highest_out_m, ground_below(place + Vector3.UP * 0.1) - WaterSystem.get_height())
+	if WaterSystem.get_state() != DROUGHT and not WaterSystem.is_moving():
+		watch.was_out_in_higher_water = true
 
 
 ## She is noticed on the platform and leaves over the upper walkway, where she could neither hide
@@ -482,7 +574,7 @@ func test_a_guard_who_hunts_does_not_follow_her_over_the_rungs_to_the_hall() -> 
 	(player.get_node("Condition") as PlayerCondition).free()
 	await set_water(DROUGHT)
 	var guard: MasonGuard = level.get_node("Enemies/GuardPassage")
-	guard.global_position = Vector3(0.1, BED_Y, -46.0)
+	guard.global_position = Vector3(1.05, BED_Y, -42.0)
 	guard.rotation.y = PI
 	var lamp: PlayerLamp = player.get_node("Camera/Lamp")
 	lamp.set_charge_s(BALANCE.lamp_charge_s)
@@ -586,6 +678,9 @@ func test_after_a_failure_everybody_is_back_and_she_has_time_to_look_around() ->
 	var stages: Array[int] = []
 	for node: Node in level.get_node("Checkpoints").get_children():
 		var checkpoint: Checkpoint = node as Checkpoint
+		if checkpoint.after_choice:
+			# The guards have fled then. The feelers are in the test of the flooded hall.
+			continue
 		stages.append(checkpoint.stage)
 		for state: WaterSystem.State in [DROUGHT, WORKING, SURGE] as Array[WaterSystem.State]:
 			if checkpoint.is_open_in(state):
@@ -617,7 +712,9 @@ func check_return_place(checkpoint: Checkpoint, state: WaterSystem.State) -> voi
 		assert_eq(enemy.get_state(), Enemy.State.IDLE, "%s, %s" % [title, enemy.name])
 		var distance: float = enemy.global_position.distance_to(player.global_position)
 		if guard == null:
-			assert_gt(distance, BALANCE.crank_noise_radius_m, "%s, %s does not hear her crank" % [title, enemy.name])
+			assert_false(
+				(enemy as Feeler).would_hear(player.global_position, BALANCE.crank_noise_radius_m),
+				"%s, %s does not hear her crank" % [title, enemy.name])
 		else:
 			assert_gt(distance, BALANCE.guard_sees_walking_m, "%s, %s does not see her walk" % [title, enemy.name])
 	await look_around(title + ", with the lamp on", LOOKS_AROUND_S)
@@ -634,6 +731,77 @@ func read_beginnings() -> Dictionary[StringName, Vector3]:
 			places[node.name] = (node as Enemy).position
 	scene.free()
 	return places
+
+
+## After the choice the sluice hall fills far above the rest of the level. She is on the
+## platform and swims over it at last, and they hear her all the time.
+func test_in_the_flooded_sluice_hall_feelers_keep_to_its_water_and_attack_one_at_a_time() -> void:
+	(player.get_node("Condition") as PlayerCondition).free()
+	level.get_node("Story").free()
+	QuestState.begin_stage(5)
+	await ticks(roundi(0.5 * BALANCE.choice_time_s / TICK_S))
+	assert_true(QuestState.choose(QuestState.TRUTH))
+	var hall: Array[AABB] = WaterSystem.get_sluice_rooms()
+	var closed: Array[AABB] = FeelerBounds.find(get_tree(), FeelerBounds.Kind.KEEPS_OUT)
+	var at_surface: Dictionary[StringName, bool] = {}
+	var wrong: Dictionary[String, bool] = {}
+	for part: int in roundi((BALANCE.sluice_flood_full_s + 20.0) / (6.0 * TICK_S)):
+		var water_y: float = WaterSystem.get_sluice_height()
+		player.place_at(Vector3(4.1, maxf(PLATFORM_Y, water_y - 1.0), -86.5))
+		if part % 5 == 0:
+			NoiseBus.emit_noise(player.global_position, BALANCE.wade_noise_radius_m, &"player_water")
+		await ticks(6)
+		var attackers: int = 0
+		for feeler: Feeler in feelers():
+			var place: Vector3 = feeler.global_position
+			var is_in_hall: bool = hall.any(func(room: AABB) -> bool: return room.has_point(place))
+			if is_in_hall != (feeler.zone == 6) or FeelerBounds.holds(closed, place):
+				wrong["%s is at %.1v" % [feeler.name, place]] = true
+			if place.y > WaterSystem.get_height_at(place) + 0.02 and feeler.get_strike() != Enemy.Strike.LEAP:
+				wrong["%s is above the water" % feeler.name] = true
+			if feeler.is_ashore():
+				wrong["%s has left the water" % feeler.name] = true
+			if feeler.zone == 6:
+				attackers += int(feeler.get_state() == Enemy.State.ATTACK)
+				if water_y >= BALANCE.sluice_flood_full_m and water_y - place.y < 1.0:
+					at_surface[feeler.name] = true
+		if attackers > 1:
+			wrong["%d attack at the same time" % attackers] = true
+	assert_eq(WaterSystem.get_sluice_height(), BALANCE.sluice_flood_full_m)
+	assert_eq(wrong.keys(), [])
+	assert_eq(at_surface.size(), feelers().filter(func(feeler: Feeler) -> bool: return feeler.zone == 6).size(),
+		"all of them have come up with the water")
+	# To the landing of the stairs she comes back after a failure.
+	var hits: Array[Vector3] = []
+	(player.get_node("Target") as Target).was_hit.connect(func(from: Vector3) -> void: hits.append(from))
+	player.place_at((level.get_node("Checkpoints/StairLanding/Place") as Marker3D).global_position)
+	for part: int in 40:
+		NoiseBus.emit_noise(player.global_position, BALANCE.step_noise_radius_m, &"player_step")
+		await ticks(roundi(0.5 / TICK_S))
+	assert_eq(hits, [] as Array[Vector3], "no feeler reaches her on the landing")
+
+
+## A loaded game sets the water first and then makes the level. The save says nothing of the feelers,
+## so the first one waits in its drain again.
+func test_in_a_loaded_game_all_feelers_are_in_their_water() -> void:
+	# It goes on looking for the lamps of the level that is gone.
+	player.get_node("Camera/Lamp").set_physics_process(false)
+	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE] as Array[WaterSystem.State]:
+		level.free()
+		WaterSystem.set_state_immediately(state)
+		level = add_child_autofree(LEVEL.instantiate())
+		player.place_at(START)
+		await ticks(60)
+		assert_eq(feelers().size(), FEELERS)
+		var first: FeelerInDrain = level.get_node("Enemies/FeelerInDrain")
+		assert_true(first.is_hidden(), "nobody has seen it, state %d" % state)
+		for feeler: Feeler in feelers():
+			var title: String = "%s, state %d" % [feeler.name, state]
+			assert_eq(feeler.get_state(), Enemy.State.IDLE, title)
+			assert_false(feeler.is_ashore(), title)
+			assert_eq(feeler.is_lurking(), feeler.waits_for != null and state == DROUGHT, title)
+			if feeler != first:
+				assert_gte(depth_at(feeler.global_position), BALANCE.feeler_depth_m, title)
 
 
 func look_around(title: String, seconds: float) -> void:
@@ -664,17 +832,17 @@ func test_after_the_end_nobody_attacks_and_nobody_makes_a_sound() -> void:
 	QuestState.set_checkpoint(4, Transform3D(Basis.IDENTITY, START))
 	player.place_at(Vector3(1.15, BED_Y, -39.0))
 	await ticks(40)
-	var feeler: Feeler = level.get_node("Enemies/FeelerPoolA")
+	var is_about_to_strike: Callable = func(feeler: Feeler) -> bool: return feeler.get_strike() == Enemy.Strike.WINDUP
 	for times: int in 60:
 		NoiseBus.emit_noise(player.global_position, 4.0, &"player_step")
 		await ticks(6)
-		if feeler.get_strike() == Enemy.Strike.WINDUP:
+		if feelers().any(is_about_to_strike):
 			break
-	assert_eq(feeler.get_strike(), Enemy.Strike.WINDUP, "it is about to strike")
+	assert_true(feelers().any(is_about_to_strike), "one is about to strike")
 	QuestState.begin_stage(5)
 	QuestState.choose(QuestState.TRUTH)
 	var everybody: Array[Enemy] = enemies()
-	assert_eq(everybody.size(), 7)
+	assert_eq(everybody.size(), FEELERS + GUARDS)
 	assert_gt(count_sounds(), 0)
 	var struck: Array[bool] = []
 	for enemy: Enemy in everybody:
@@ -687,7 +855,7 @@ func test_after_the_end_nobody_attacks_and_nobody_makes_a_sound() -> void:
 		places.append(enemy.global_position)
 	for times: int in 100:
 		NoiseBus.emit_noise(player.global_position, 14.0, &"player_run")
-		(everybody[times % 7].get_node("Target") as Target).hit(player.global_position)
+		(everybody[times % everybody.size()].get_node("Target") as Target).hit(player.global_position)
 		if times == 50:
 			QuestState.ring_bell()
 		await ticks(6)
@@ -742,9 +910,15 @@ func swims(guard: MasonGuard) -> bool:
 	return WaterSystem.get_height() - guard.global_position.y > SWIMS_FROM_M
 
 
-## Where it begins, goes and hides.
+## Where it begins, goes and hides. The one in the drain begins before the mouth.
 func places_of(enemy: Enemy) -> Array[Vector3]:
 	var places: Array[Vector3] = [enemy.global_position, enemy.refuge.global_position]
+	if enemy is Feeler:
+		# Those that lie in wait are deeper than the mesh.
+		places[0].y = WaterSystem.get_height() - Feeler.HANGS_M
+	var in_drain: FeelerInDrain = enemy as FeelerInDrain
+	if in_drain != null:
+		places[0] = in_drain.mouth.global_position - in_drain.mouth.global_basis.z * FeelerInDrain.WAITS_AT_M
 	for place: Marker3D in enemy.route:
 		places.append(place.global_position)
 	return places
@@ -758,6 +932,20 @@ func set_water(state: WaterSystem.State) -> void:
 func ticks(count: int) -> void:
 	for tick: int in count:
 		await get_tree().physics_frame
+
+
+## She stands in the ford without a sound until the feeler has reared up before her and swims on.
+func let_the_first_one_show_itself() -> void:
+	var first: FeelerInDrain = level.get_node("Enemies/FeelerInDrain")
+	player.place_at(IN_FORD)
+	for tick: int in 300:
+		await ticks(1)
+		if first.is_rearing_up():
+			break
+	assert_true(first.is_rearing_up(), "it rears up before her")
+	player.place_at(START)
+	await ticks(roundi(BALANCE.feeler_ambush_s / TICK_S) + 5)
+	assert_false(first.is_rearing_up())
 
 
 ## In zones 5 and 6, and a guard who hunts also on the stairs that lead up from there.

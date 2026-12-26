@@ -53,7 +53,8 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 - **In her hands:** `map_unfold`, `map_fold`, `matches_take`, `matches_pay`
 - **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `overflow` loop, `wheel_rusted`, `sluice_turn`, `sluice_groan`, `wheel_rattle`, `gangway_break`, `tier_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
 - **Menu:** `menu_move`, `menu_choose`
-- **Feeler:** `feeler_idle` loop, `feeler_alert` 2, `feeler_strike` 3, `feeler_hurt` 2, `feeler_die`
+- **Feeler:** `feeler_idle` loop, `feeler_alert` 2, `feeler_hiss` 2, `feeler_strike` 3, `feeler_burst` 2, `feeler_crawl` loop, `feeler_hurt` 2, `feeler_die`
+- **Swarm of feelers:** `swarm` loop
 - **Guard:** `guard_alert` 3, `guard_strike` 3, `guard_hurt` 3
 
 Moments inside a sound that a movement can follow, in seconds:
@@ -62,7 +63,7 @@ Moments inside a sound that a movement can follow, in seconds:
 - `gun_reload`: the harpoon slides in from 0.17 to 0.52, the pump goes from 0.71 to 0.98 and from 1.09 to 1.36, the valve closes at 1.55.
 - `harpoon_out`: the tip grinds from 0 and comes free at 0.24.
 - `lamp_break`: the glass bursts at 0, sparks until 0.24, splinters meet the ground from 0.26. `load_falls` and `load_splash` begin with the blow.
-- `wrench_swing`: fastest at about 0.21. `guard_strike`: at about 0.23. `feeler_strike`: the whisker hits the water at about 0.13.
+- `wrench_swing`: fastest at about 0.21. `guard_strike`: at about 0.23. `feeler_hiss`: ends at 0.70, with the wind-up. `feeler_strike`: begins with the leap, and the whisker comes down at about 0.23. `feeler_burst`: the body falls on the stone at 0.27 or 0.32.
 - `dam_crack`: the crack at 0, smaller ones until 1.0. Stones fall into the water at 1.12, 1.55, 2.02 and 2.38.
 - `gates_jam`: the wheel gives a little from 0.07 and stops dead at 0.49.
 - `sluice_turn`: three jerks of a second each. In each the iron holds until 0.45, gives way, and the wheel stops at 0.96. The pawl falls at 3.05. `old_wheel_turn_s` sets how fast it is played.

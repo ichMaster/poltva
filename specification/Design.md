@@ -42,7 +42,7 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | 2. Guard footbridge | 10 × 6 | Gate, guard, lantern | First conversation and a test of attention |
 | 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
-| 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools | Stealth and the first fight |
+| 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools, and between them a ford 0.5 m deep and 13 m long with one island and no dry way round it | Stealth and the first fight |
 | 6. Sluice hall | 25 × 20 | Three gates, bell cable, the gangway to the keeper's loft, the keeper's hideout, a stove, stairs to zone 7, a deep pool before the gates | Water control, main fight |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
@@ -180,14 +180,16 @@ In zones 5, 6 and 7 she can shoot out the lamps, except those that keep glowing 
 
 | Enemy | Count | How it finds the player | Weakness |
 | --- | --- | --- | --- |
-| Feeler, a blind creature with long whiskers | 4 | By sound and ripples | Loses the trail when the bell rings |
+| Feeler, a blind creature with long whiskers | 8 | By sound and ripples | Loses the trail when the bell rings |
 | Mason guard | 3 | By light and movement | Retreats once wounded |
 
-Feelers never leave the water. In the drought they keep to the deep pools left in zones 5 and 6, so the dry stretches between the pools are safe. The pools are 1.1 metres deep in the drought, and the player wades through them.
+In the drought the feelers live in the deep pools left in zones 5 and 6 and in the drains beside them. The pools are 1.1 metres deep then, and the player has to wade through their water. The first feeler rises 3.6 metres from her and only shows itself for 4 seconds; until then the others in the passage lie unseen.
+
+A feeler that hunts her also comes out of the water: it throws itself ashore and crawls after her for up to 6 seconds and 8 metres, onto ground up to 0.2 metres above its water, and then goes back. Only one is ashore at a time. At most two feelers hunt her at once in the passage, three in the sluice hall and one in high water. Moving slowly and crouched, waiting for the bell and reaching an island keep her safe, and whoever runs through the ford can get through without a hit.
 
 A guard retreats after one hit. A feeler dies after two. Each enemy hit costs the player one of their three.
 
-One feeler lives in each of the two pools of zone 5 and two in the pool of zone 6. One guard walks between the sluice end of zone 5 and the bed of zone 6, one along the dry way to the gates, one on the platform. When the water rises, the two from the bed climb to the platform. Guards hunt the player in zones 5 and 6 only and do not follow over rungs.
+Two feelers live in each of the two pools of zone 5, one in a drain at the ford between them, and three in the old pool of zone 6. One guard walks between the sluice end of zone 5 and the bed of zone 6, one along the dry way to the gates, one on the platform. When the water rises, the two from the bed climb to the platform. Guards hunt the player in zones 5 and 6 only and do not follow over rungs.
 
 Each enemy moves through four behaviour states:
 
@@ -196,7 +198,7 @@ Each enemy moves through four behaviour states:
 3. **Attack.** Pursues the player until it loses them for 5 seconds.
 4. **Retreat.** A guard falls back once wounded, and a feeler swims away from the bell.
 
-Between the first notice and an attack at least one second passes, and a raised arm or raised whiskers announce each blow. A blow also begins when the player will be within reach by the time it falls, so running past an attacking enemy costs a hit, and stopping or stepping back in time does not. The player cannot walk through an enemy, but can squeeze past it along a wall. Whoever stands more than 0.4 metres above the water is out of reach of a feeler. A wounded feeler stays away for 5 seconds. Guards see but do not hear. In the darkness of a lamp that she has shot out a guard sees her only from 2.5 metres, unless her own lamp is on.
+Between the first notice and an attack at least one second passes, and a raised arm or raised whiskers announce each blow. A blow also begins when the player will be within reach by the time it falls, so running past an attacking enemy costs a hit, and stopping or stepping back in time does not. The player cannot walk through an enemy, but can squeeze past it along a wall. Whoever stands more than 0.4 metres above the water is out of reach of a feeler. A hit throws a feeler back 1 metre, it stays away for 5 seconds, and the others are careful for 4. One that has caught her clings to her and bites after 2 seconds; a hit, the bell, running or reaching an island makes it let go. Guards see but do not hear. In the darkness of a lamp that she has shot out a guard sees her only from 2.5 metres, unless her own lamp is on.
 
 ### Combat rules
 
@@ -370,13 +372,38 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `guard_turn_deg_s` | 70 | How fast he turns round where he can go no farther, degrees per second |
 | `guard_apart_m` | 0.65 | Distance that a guard keeps from her and from another hunting guard |
 | `feeler_swim_m_s` | 0.7 | Speed of a feeler on its route |
-| `feeler_search_m_s` | 1.6 | The same, searching |
-| `feeler_chase_m_s` | 2.8 | The same, attacking and retreating |
+| `feeler_search_m_s` | 2 | The same, searching |
+| `feeler_chase_m_s` | 3.2 | The same, attacking and retreating |
 | `feeler_reach_m` | 1.4 | How far a feeler strikes out of the water |
 | `feeler_reach_up_m` | 0.4 | Whoever stands higher above the water is out of its reach |
-| `feeler_depth_m` | 0.6 | The least depth of water in which a feeler swims |
+| `feeler_depth_m` | 0.4 | The least depth of water in which a feeler swims |
 | `feeler_flee_s` | 5 | Time a wounded feeler stays away |
 | `feeler_apart_m` | 1.2 | Distance that two hunting feelers keep |
+| `feelers_hunt_in_passage` | 2 | So many feelers at most hunt her at the same time in the walled-up passage |
+| `feelers_hunt_in_sluice` | 3 | The same in the sluice hall |
+| `feelers_in_level` | 11 | So many hunting feelers live in the level at most |
+| `feeler_hold_s` | 2 | After a blow in the water a feeler clings to her for so long, and then it bites |
+| `feeler_hears_share` | 1.25 | How much farther than the numbers above a feeler hears her, except crouched steps |
+| `feeler_leap_m` | 0.9 | How far a feeler throws its body at her in a blow |
+| `feeler_leap_s` | 0.25 | How long this leap takes |
+| `feeler_spare_reach_m` | 0.4 | How much nearer than leap and reach together it begins the blow |
+| `feeler_blow_side_m` | 0.6 | How far beside the line of the leap somebody is still struck |
+| `feeler_aim_ends_s` | 0.2 | It holds the line of its leap from so long before the leap on |
+| `feeler_surge_reach_up_m` | 0.6 | The same as `feeler_reach_up_m` in a surge, when it rises over the edge of the platform |
+| `feeler_strikes_apart_s` | 1.2 | Least time between the blows of two feelers |
+| `feeler_careful_s` | 4 | When a feeler is hurt, the others keep away from her for so long |
+| `feeler_careful_m` | 15 | The others hear from this far that one is hurt |
+| `feeler_thrown_back_m` | 1 | How far a hit throws a feeler back |
+| `feeler_burst_m_s` | 5 | Speed at which a feeler throws itself out of the water |
+| `feeler_burst_s` | 0.35 | How long it does so |
+| `feeler_crawl_m_s` | 3 | Speed of a feeler that crawls over the bed |
+| `feeler_crawl_s` | 6 | After this time out of the water it turns back |
+| `feeler_crawl_m` | 8 | It gets no farther from the place where it left the water |
+| `feeler_crawl_up_m` | 0.2 | The highest ground above the water that it crawls on |
+| `feeler_rest_s` | 8 | So long it stays in the water before it comes out again |
+| `feeler_ambush_m` | 3.6 | The feeler from the drain rears up when she is this near. Until then the others in the passage hear no farther than this |
+| `feeler_ambush_s` | 4 | At first it only shows itself, for so long |
+| `feeler_ambush_deaf_s` | 1.5 | At the beginning of this it does not hear her |
 | `crowd_cycle_s` | 480 | Length of the residents' daily cycle |
 | `resident_slowest_m_s` | 0.7 | Speed of the slowest resident |
 | `resident_fastest_m_s` | 1.4 | Speed of the fastest resident |
@@ -401,7 +428,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `water_draws_from_m` | 5 | When the water runs away, residents go to a rail or an edge that is this near |
 | `whisper_first_s` | 2.5 | The first whisper about it comes so long after the beginning |
 | `whisper_radius_m` | 12 | How near to the player somebody whispers |
-| `whisper_pause_s` | 1.4 | Pause between two of the first and of the last whispers |
+| `whisper_pause_s` | 1.1 | Pause between two of the first and of the last whispers |
 | `whisper_overlap_s` | 1.5 | In the middle the next whisper begins so long before the end of the one before |
 | `whisper_holds_s` | 12 | What is whispered about running water is said until so long after it has come to a stand |
 | `talk_ends_at_m` | 5 | Distance at which a conversation ends because the player has gone away |

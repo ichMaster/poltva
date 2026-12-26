@@ -28,3 +28,8 @@ bus = &"World"
 unit_size = 5.0
 max_distance = 15.0
 bus = &"World"
+
+[node name="CrawlSound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 4.0
+max_distance = 15.0
+bus = &"World"

@@ -56,8 +56,9 @@ func _begin(place: Vector3) -> void:
 	_weapons = player.get_node("Camera/Weapons")
 
 
-## She makes the noise with her own keys, and one feeler is half a metre inside of the radius
-## and another one half a metre outside. They keep beside her, so the distance never changes.
+## She makes the noise with her own keys, and one feeler is half a metre nearer than it can hear and
+## another one half a metre farther away. They keep beside her, so the distance never changes. It
+## hears a noise from feeler_hears_share times its radius.
 func test_a_feeler_hears_her_as_far_as_the_criterion_says() -> void:
 	add_block(Vector3(0.0, -6.0, 0.0), Vector3(200.0, 0.5, 200.0))
 	var cases: Dictionary[String, Array] = {
@@ -69,7 +70,7 @@ func test_a_feeler_hears_her_as_far_as_the_criterion_says() -> void:
 	}
 	for title: String in cases:
 		var ground_m: float = cases[title][1]
-		var radius: float = cases[title][2]
+		var radius: float = cases[title][2] * BALANCE.feeler_hears_share
 		var ground: Block = add_block(Vector3(0.0, ground_m, 0.0), Vector3(2.0, 0.4, 60.0))
 		await _begin(Vector3(0.0, ground_m, 25.0))
 		var inside: Feeler = _add_feeler(Vector3(5.0, -0.2, -60.0))
@@ -149,6 +150,8 @@ func test_two_blows_with_the_wrench_kill_a_feeler() -> void:
 			await ticks(30)
 		for blow: int in 2:
 			assert_false(feeler.is_dead(), "before blow %d" % (blow + 1))
+			# The first blow has thrown it back, and here nothing leads it to her again.
+			feeler.global_position = Vector3(0.6, feeler.global_position.y, 0.0)
 			_look_at(feeler.global_position)
 			await _push(MOUSE_BUTTON_RIGHT)
 			await ticks(90)

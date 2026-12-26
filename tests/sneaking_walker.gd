@@ -5,7 +5,10 @@ extends ScriptedWalker
 ##
 ## She knows only what a player can know. A guard counts while nothing stands between her eyes
 ## and him, and then she also sees which way he looks. A feeler counts as far as it can be
-## heard. The bell is heard everywhere, and she knows for how long it drowns out her steps.
+## heard, but not the one in the drain while it is in there: nothing tells of it. While they lurk
+## below the surface, rings on the water are all she sees, and she only keeps away from those. In
+## water her steps are loud, however slowly she goes. The bell is heard everywhere, and she knows
+## for how long it drowns out her steps.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 ## Nobody can tell a distance, an angle or a time exactly, so she allows for this much.
@@ -118,7 +121,12 @@ func _would_notice(enemy: Enemy, heard_m: float, seen_m: float) -> bool:
 	if enemy.is_dead():
 		return false
 	if enemy is Feeler:
-		return not bell_rings_for(SPARE_S) and distance_to(enemy) < heard_m + SPARE_M
+		if heard_m > BALANCE.crouch_noise_radius_m:
+			heard_m *= BALANCE.feeler_hears_share
+		if (enemy as Feeler).is_lurking():
+			heard_m = minf(heard_m, BALANCE.feeler_ambush_m)
+		return not (enemy as Feeler).is_hidden() and not bell_rings_for(SPARE_S) \
+				and distance_to(enemy) < heard_m + SPARE_M
 	return distance_to(enemy) < seen_m + SPARE_M and sees(enemy) and not sees_him_turned_away(enemy)
 
 
@@ -143,6 +151,8 @@ func _head_for(point: Vector3, running: bool = false) -> void:
 
 
 func _gives_away(running: bool) -> bool:
+	if _player.get_depth() > BALANCE.wade_from_m:
+		return would_be_noticed(BALANCE.wade_noise_radius_m, BALANCE.guard_sees_walking_m)
 	if _wants_crouch:
 		# While she still bends down she does not move yet.
 		return _player.is_crouching() \

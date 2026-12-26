@@ -95,9 +95,11 @@ func test_a_long_name_goes_on_in_another_row() -> void:
 	assert_eq(note.get_global_rect().end, field.end, "it grows upward")
 
 
-## The map is held below the display too, and the final shots have a text in the same corner.
-func test_the_display_leaves_the_map_and_the_text_about_skipping_free() -> void:
+## The map takes nine tenths of the height, so the display lies over one corner of it for its two seconds.
+## The final shots have a text in the same corner of the screen, which stays free.
+func test_the_display_lies_over_a_corner_of_the_map_and_leaves_the_text_about_skipping_free() -> void:
 	var map: PlayerMap = _player.get_node("Map")
+	assert_gt(_quick.layer, (map.get_node("Screen") as CanvasLayer).layer, "over it")
 	var picture: TextureRect = map.get_node("Screen/Picture")
 	picture.visible = true
 	map._shown = 1.0
@@ -112,8 +114,8 @@ func test_the_display_leaves_the_map_and_the_text_about_skipping_free() -> void:
 			await wait_process_frames(3)
 			map._show()
 			var display: Rect2 = (_quick.get_node("%Display") as Control).get_global_rect()
-			for part: Control in [picture, picture.get_node("LeftHand"), picture.get_node("RightHand")]:
-				assert_false(part.get_global_rect().intersects(display), "%s in %s at %s" % [part.name, screen, text_scale])
+			var paper: Rect2 = picture.get_global_rect()
+			assert_lt(paper.intersection(display).get_area(), 0.08 * paper.get_area(), "%s at %s" % [screen, text_scale])
 			assert_gt(display.position.y, skip.offset_bottom)
 
 

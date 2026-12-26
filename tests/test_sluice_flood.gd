@@ -24,8 +24,9 @@ const OUTSIDE: Array[Vector3] = [
 ## there does so because it means that one.
 const FOLDERS: Array[String] = ["res://player", "res://actors", "res://actors/characters", "res://level", "res://level/asides"]
 const MEANS_THE_LEVEL: Dictionary[String, int] = {
-	# Whether the water of the level goes down and calls the feelers home.
-	"feeler.gd": 1,
+	# Whether the water of the level goes down and calls the feelers home, and whether the water at a
+	# place stands higher than that.
+	"feeler.gd": 2,
 	# Where the guards flee to. They have fled before the choice.
 	"mason_guard.gd": 5,
 	# These draw or follow the water of the whole level, or stand in the hall of the station.

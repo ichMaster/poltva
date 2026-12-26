@@ -14,6 +14,10 @@ const SURGE: WaterSystem.State = WaterSystem.State.SURGE
 const START: Vector3 = Vector3(0.0, 3.1, 95.0)
 const QUAY_Y: float = 0.3
 const BED_Y: float = -1.45
+## The ground of the ford, the sunken middle of zone 5.
+const FORD_Y: float = -2.0
+## On the crates that are an island in the ford.
+const ON_ISLAND: Vector3 = Vector3(-1.05, -0.97, -49.5)
 const LOWEST_TIER_Y: float = 2.4
 const MIDDLE_TIER_Y: float = 5.6
 const TOP_TIER_Y: float = 8.8
@@ -141,10 +145,11 @@ func through_the_gap() -> Array[WalkStep]:
 
 
 ## The places along zone 5 in the order from the hall to the sluice: beside the pools and what
-## stands in the passage.
+## stands in the passage, and through the ford between the pools.
 const PASSAGE: Array[Vector3] = [
 	Vector3(0.1, BED_Y, -29.0), Vector3(0.1, BED_Y, -33.0), Vector3(1.05, BED_Y, -35.5),
-	Vector3(1.05, BED_Y, -43.5), Vector3(0.0, BED_Y, -52.8), Vector3(-1.05, BED_Y, -55.5),
+	Vector3(1.05, BED_Y, -42.9), Vector3(0.8, FORD_Y, -48.2), Vector3(0.8, FORD_Y, -50.4),
+	Vector3(-1.05, BED_Y, -56.1),
 	Vector3(-1.05, BED_Y, -63.5), Vector3(0.1, BED_Y, -66.0), Vector3(0.1, BED_Y, -75.5),
 	Vector3(0.8, BED_Y, -77.6)]
 

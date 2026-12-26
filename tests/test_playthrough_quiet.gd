@@ -12,14 +12,14 @@ func has_enemies() -> bool:
 func test_the_story_without_an_attack() -> void:
 	# The guards leave the level in the end, so they are counted at its beginning.
 	var enemies: Array[Enemy] = sneaker.find_enemies()
-	assert_eq(enemies.size(), 7, "four feelers and three guards")
+	assert_eq(enemies.size(), 11, "eight feelers and three guards")
 	await come_to_the_guard_and_answer()
 	await talk_to_hnat()
 	await see_the_bell_ring_and_talk_to_teofila()
 	await wait_for_the_drought()
 	await go_to_the_brickwork()
-	await go(gap_to_middle())
-	await go(middle_to_second_ledge())
+	await go(gap_to_island())
+	await go(island_to_second_ledge())
 	await go(behind_the_guard_to_corner())
 	await go(corner_to_far_bank())
 	await go(through_the_hideout().slice(0, 4))

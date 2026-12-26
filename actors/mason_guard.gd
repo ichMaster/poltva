@@ -451,7 +451,9 @@ func _settle(delta: float) -> void:
 		return
 	var floating_y: float = WaterSystem.get_height_at(global_position) - BALANCE.swim_from_m
 	if floating_y > y:
-		y = maxf(y, minf(floating_y, _find_height(from_y, floating_y + HEIGHT_M, INF) - HEIGHT_M))
+		var up_to: float = minf(floating_y, _find_height(from_y, floating_y + HEIGHT_M, INF) - HEIGHT_M)
+		# Behind a low ceiling he comes up, and is not put there.
+		y = maxf(y, minf(up_to, global_position.y + FALL_M_S * delta))
 	global_position.y = maxf(y, global_position.y - FALL_M_S * delta)
 	if global_position.y - y < 0.001:
 		_settled_at = global_position

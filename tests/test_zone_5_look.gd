@@ -62,7 +62,7 @@ func test_nothing_of_the_grey_box_is_left() -> void:
 
 
 func test_steps_sound_like_what_is_seen() -> void:
-	for expected: Array in [["Props/Crates1", &"surface_wood"], ["Props/Pipes", &"surface_metal"], ["Props/TrackMiddle", &"surface_soft"], ["Floor/PoolALedge", &"surface_stone"]]:
+	for expected: Array in [["Props/Crates1", &"surface_wood"], ["Props/Pipes", &"surface_metal"], ["Props/TrackLedgeA", &"surface_soft"], ["Props/IslandCrates", &"surface_wood"], ["Floor/Ford", &"surface_soft"], ["Floor/PoolALedge", &"surface_stone"]]:
 		assert_true(_zone.get_node(expected[0] as String).is_in_group(expected[1] as StringName), expected[0])
 
 
@@ -180,6 +180,21 @@ func test_brickwork_closes_the_old_tunnel() -> void:
 		assert_gt(closed, 10_000)
 
 
+## The feeler that lives in the drain at the water of the ford comes out where the model has it. As in
+## all drains, 0.44 m behind the mouth is a black surface, through which it glides.
+func test_the_drain_of_the_first_feeler_is_open() -> void:
+	var enemies: Node = (load("res://actors/enemies.tscn") as PackedScene).instantiate()
+	var mouth: Vector3 = (enemies.get_node("Places/FeelerInDrain/Mouth") as Marker3D).position
+	var out: Vector3 = -(enemies.get_node("Places/FeelerInDrain/Mouth") as Marker3D).basis.z
+	enemies.free()
+	var parts: Array[String] = _parts(["Passage"])
+	for aside: Vector3 in [Vector3.ZERO, Vector3.UP * 0.2, Vector3.DOWN * 0.2, Vector3.BACK * 0.2, Vector3.FORWARD * 0.2]:
+		var from: Vector3 = mouth + out * 0.6 + aside
+		var hit: Dictionary = _first_hit(from, -out, parts)
+		var free_m: float = INF if hit.is_empty() else from.distance_to(hit["position"] as Vector3)
+		assert_gt(free_m, 0.6 + 0.4, "nothing closes it at %.1v" % aside)
+
+
 func test_either_the_near_or_the_far_brickwork_is_shown() -> void:
 	var near: MeshInstance3D = _model.get_node("Brickwork")
 	var far: MeshInstance3D = _model.get_node("BrickworkFar")
@@ -238,7 +253,7 @@ func test_boot_prints_follow_the_tracks() -> void:
 	for node: Node in _zone.get_node("Props").get_children():
 		if node.name.begins_with("Track"):
 			tracks.append(node as Block)
-	assert_eq(tracks.size(), 6)
+	assert_eq(tracks.size(), 5)
 	var trodden: Dictionary[String, bool] = {}
 	var astray: int = 0
 	for mesh_name: String in _faces:

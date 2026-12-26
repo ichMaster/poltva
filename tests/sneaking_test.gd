@@ -6,6 +6,8 @@ extends LevelWalkTest
 ## she saw it.
 
 const HALL_SIDE: Vector3 = Vector3(0.0, BED_Y, -24.7)
+## The last dry place before the ford, and on the crates in it.
+const FORD_SHORE: Vector3 = Vector3(1.1, BED_Y, -42.9)
 const FAR_BANK_RUNGS: Vector3 = Vector3(-3.0, BED_Y, -80.0)
 ## In the corner beside the mouth of the passage, at the foot of the rungs to the platform. Here
 ## and at the rungs of the far bank she keeps close to the wall, so that the guard who comes out
@@ -23,7 +25,7 @@ const FAR_LOOKOUT: Vector3 = Vector3(-6.0, QUAY_Y, -92.2)
 const HUGS_WALL_M: float = 0.1
 ## The longest wait for a good moment: three rounds of the slowest guard.
 const PATIENCE_S: float = 100.0
-## The guard of the passage turns round about 12 s after he has gone in. She needs 5 s at most.
+## The guard of the passage turns round about 11 s after he has gone in. She needs 5 s at most.
 const STAYS_IN_S: float = 7.0
 ## The guard of the dry way does not look back for 9 s or more once he walks on towards the gates.
 const JUST_NOW_S: float = 1.5
@@ -66,31 +68,48 @@ func sneak(from: Vector3, after_s: float, route: Array[WalkStep]) -> WalkResult:
 # Zone 5
 
 
-## Through the gap and past the first pool, crouched beside the feeler.
-func gap_to_middle() -> Array[WalkStep]:
+## Through the gap, crouched past the first pool, and in one ring of the bell through the water to
+## the island in the ford.
+func gap_to_island() -> Array[WalkStep]:
 	var route: Array[WalkStep] = through_the_gap()
 	route.append_array([
-		WalkStep.to(Vector3(0.1, BED_Y, -32.5)).within(PATIENCE_S),
+		WalkStep.to(Vector3(0.1, BED_Y, -32.0)).within(PATIENCE_S),
 		sneak_to(Vector3(1.15, BED_Y, -35.5)),
-		sneak_to(Vector3(1.15, BED_Y, -43.6)),
-		sneak_to(Vector3(0.6, BED_Y, -45.5))])
+		sneak_to(FORD_SHORE)])
+	route.append_array(shore_to_island())
 	return route
 
 
-## Past the second pool to its end, where the guard turns round before her.
-func middle_to_second_ledge() -> Array[WalkStep]:
+func shore_to_island() -> Array[WalkStep]:
 	return [
-		WalkStep.to(Vector3(-0.2, BED_Y, -48.0)).within(PATIENCE_S),
-		WalkStep.to(Vector3(-0.2, BED_Y, -52.0)).within(PATIENCE_S),
-		sneak_to(Vector3(-1.15, BED_Y, -55.5)),
-		sneak_to(Vector3(-1.15, BED_Y, -63.4))]
+		wait_for("the bell", has_just_rung),
+		WalkStep.to(Vector3(0.6, FORD_Y, -48.4)).within(PATIENCE_S),
+		WalkStep.to(Vector3(0.4, FORD_Y, -49.5)).within(PATIENCE_S),
+		WalkStep.to(ON_ISLAND)]
 
 
-## Waits until the guard has turned round near her, and follows him out of the passage.
+## The next ring of the bell brings her to the other side. Then she sneaks past the second pool to
+## 2 m beyond its end, where the guard turns round before her.
+func island_to_second_ledge() -> Array[WalkStep]:
+	return [
+		wait_for("the bell", has_just_rung),
+		WalkStep.to(Vector3(0.4, FORD_Y, -49.5)),
+		WalkStep.to(Vector3(-0.5, FORD_Y, -50.8)).within(PATIENCE_S),
+		WalkStep.to(Vector3(-1.1, BED_Y, -56.2)).within(PATIENCE_S),
+		sneak_to(Vector3(-1.15, BED_Y, -65.2))]
+
+
+## The bell drowns out her steps for nearly all of the time that it does so at most.
+func has_just_rung() -> bool:
+	return sneaker.bell_rings_for(BALANCE.bell_mask_s - 0.5)
+
+
+## Waits until the guard has turned round near her, and follows him out of the passage. If he is some
+## metres on his way already she waits for the next time, because he comes back from the bed soon.
 func behind_the_guard_to_corner() -> Array[WalkStep]:
 	return [
 		wait_for("he turns round before me", func() -> bool:
-			return sneaker.sees_him_turned_away(passage_guard) and sneaker.distance_to(passage_guard) < 6.0),
+			return sneaker.sees_him_turned_away(passage_guard) and sneaker.distance_to(passage_guard) < 5.0),
 		sneak_to(Vector3(-0.6, BED_Y, -66.0)),
 		sneak_to(Vector3(-0.1, BED_Y, -72.5)),
 		sneak_to(Vector3(0.7, BED_Y, -76.0)),
@@ -100,8 +119,12 @@ func behind_the_guard_to_corner() -> Array[WalkStep]:
 # Zone 6
 
 
+## She may come to the corner while the guard is in the passage, and he may be on his way back then. So she
+## lets him pass once, if he is not on the bed already.
 func corner_to_zone_7() -> Array[WalkStep]:
 	return [
+		wait_for("he is on the bed", func() -> bool:
+			return sneaker.sees(passage_guard) and passage_guard.global_position.z < -77.0),
 		wait_for("nobody sees the rungs", is_free_to_climb),
 		WalkStep.climb_up(rungs(SLUICE_RUNGS)),
 		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.2)).within(PATIENCE_S),

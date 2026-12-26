@@ -11,11 +11,11 @@ const PROBE: String = "res://level/probe.tscn"
 ## notices that one is not in the game.
 const HELD_BY_THE_GAME: Dictionary[String, int] = {
 	# People, beasts and goods.
-	"Character": 5, "MasonGuard": 3, "Feeler": 4, "CrowdDirector": 1, "Rumours": 1, "Whispers": 1, "Summons": 1, "Matches": 5,
+	"Character": 5, "MasonGuard": 3, "Feeler": 8, "CrowdDirector": 1, "Rumours": 1, "Whispers": 1, "Summons": 1, "Matches": 5,
 	"HarpoonPickup": 12,
 	"MapOffer": 1, "RagOffer": 1,
 	# What moves or can be used.
-	"Bell": 1, "Dam": 1, "Ferry": 1, "Gangway": 1, "LowestTier": 1, "Stove": 2, "Checkpoint": 4, "LevelNavigation": 1,
+	"Bell": 1, "Dam": 1, "Ferry": 1, "Gangway": 1, "LowestTier": 1, "Stove": 2, "Checkpoint": 5, "LevelNavigation": 1,
 	# Light, air, water on the walls, and sound.
 	"LightGrid": 1, "ZoneAir": 1, "WetWalls": 1, "LevelSounds": 1, "Ambience": 1, "ZoneEcho": 1,
 	# The story and the screen.

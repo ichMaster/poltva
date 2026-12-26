@@ -6,8 +6,8 @@ extends SneakingTest
 func test_a_careful_player_visits_the_hideout_unnoticed(after_s: float = use_parameters([0.0, 18.0, 45.0, 72.0, 90.0])) -> void:
 	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
 	var harpoons: int = weapons.get_harpoons()
-	var route: Array[WalkStep] = gap_to_middle()
-	route.append_array(middle_to_second_ledge())
+	var route: Array[WalkStep] = gap_to_island()
+	route.append_array(island_to_second_ledge())
 	route.append_array(behind_the_guard_to_corner())
 	route.append_array(corner_to_far_bank())
 	route.append_array(through_the_hideout())

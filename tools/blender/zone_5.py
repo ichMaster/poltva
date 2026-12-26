@@ -1,5 +1,6 @@
 """The walled-up passage, zone 5: the Masons' brickwork with its crawl hole, the old drain behind
-it with two deep pools, and the shaft and the corridor that lead back to the hall.
+it with two deep pools and the sunken stretch between them, the ford, which even a drought leaves
+under water, and the shaft and the corridor that lead back to the hall.
 
 The blocks of level/zones/zone_5_passage.tscn are the solid ground. All sizes come from there, and
 what is seen lies at their surface. Most of the passage is under water in the working state, so
@@ -25,7 +26,7 @@ from props.geo import spread, tint, tube  # noqa: E402
 
 ZONE = zone_blocks.read("zone_5_passage")
 BLOCKS = ZONE.blocks
-BED = float(BLOCKS["Floor/Middle"].high[1])
+BED = float(BLOCKS["Floor/HallEnd"].high[1])
 HALF = -float(BLOCKS["Walls/Left1"].high[0])
 CEILING = float(BLOCKS["Walls/Ceiling1"].low[1])
 UPPER = float(BLOCKS["Connections/WayOut/Floor"].high[1])
@@ -68,7 +69,11 @@ FALLEN = [(-1, 0.42, -31.8, 0.9, 0.5), (1, -0.12, -34.6, 0.9, 0.45), (1, 0.5, -3
           (1, 0.45, -71.0, 0.8, 0.5), (1, -0.1, -74.6, 1.0, 0.5)]
 # Old side drains: side, height, z, radius.
 CULVERTS = [(-1, -0.62, -39.7, 0.3), (1, -0.4, -44.6, 0.26), (-1, -0.45, -50.0, 0.28),
-            (1, -0.7, -58.9, 0.3), (-1, -0.35, -67.6, 0.26), (1, -0.5, -31.7, 0.22)]
+            (1, -0.7, -58.9, 0.3), (-1, -0.35, -67.6, 0.26), (1, -0.5, -31.7, 0.22),
+            (1, -1.62, -52.8, 0.34)]
+# The last one opens at the water of the ford, and its bars are broken: a feeler lives in it. Its
+# place is that of Places/FeelerInDrain/Mouth in actors/enemies.tscn.
+LAIR = CULVERTS[-1]
 XS = [-1.52, -1.38, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.38,
       1.52]
 Z_STEP = 0.25
@@ -87,18 +92,53 @@ class Pool:
         # Rounded, so that it is the same number as the line of XS at that place.
         self.edge = round(float(ledge.high[0] if self.side > 0 else ledge.low[0]), 4)
         self.near, self.far = float(bottom.high[2]), float(bottom.low[2])
-        self.slope = float(BLOCKS[f"Floor/Pool{name}SlopeHallSide"].size[2])
         self.deep = float(bottom.high[1])
+        # How long each slope is and to which height it leads: up to the bed, or to the ford.
+        self.slopes = [(float(b.size[2]), float(b.high[1])) for b in (
+            BLOCKS[f"Floor/Pool{name}SlopeHallSide"], BLOCKS[f"Floor/Pool{name}SlopeSluiceSide"])]
 
     def holds(self, x, z):
         return self.far < z < self.near and (x - self.edge) * self.side > 0
 
     def solid(self, z):
-        share = min(1.0, max(0.0, min(self.near - z, z - self.far) / self.slope))
-        return lerp(BED, self.deep, share)
+        return max(lerp(top, self.deep, min(1.0, max(0.0, way / long)))
+                   for way, (long, top) in zip((self.near - z, z - self.far), self.slopes))
+
+
+class Ford:
+    """The sunken middle of the passage, from its blocks: its ground from wall to wall, and the
+    ramps that lead down to it from the ledges of the two pools."""
+
+    def __init__(self):
+        ground = BLOCKS["Floor/Ford"]
+        self.near, self.far = float(ground.high[2]), float(ground.low[2])
+        self.deep = float(ground.high[1])
+        # From and to along x and z, and the end of z that is up at the ledge.
+        self.ramps = []
+        for name in ("HallSide", "SluiceSide"):
+            block = BLOCKS[f"Floor/FordRamp{name}"]
+            x0, x1, z0, z1 = (round(float(k), 4) for k in (block.low[0], block.high[0],
+                                                           block.low[2], block.high[2]))
+            self.ramps.append((x0, x1, z0, z1, z1 if name == "HallSide" else z0))
+
+    def holds(self, z):
+        return self.far <= z <= self.near
+
+    def solid(self, x, z):
+        for x0, x1, z0, z1, up in self.ramps:
+            if x0 <= x <= x1 and z0 <= z <= z1:
+                return lerp(BED, self.deep, abs(z - up) / (z1 - z0))
+        return self.deep
+
+    def areas(self):
+        """From and to along x and z. Between two of them the height of the ground may jump."""
+        (a0, a1, az, _, _), (b0, b1, _, bz, _) = self.ramps
+        return [(-HALF, a0, self.near, az), (a0, a1, self.near, az), (-HALF, HALF, az, bz),
+                (b0, b1, bz, self.far), (b1, HALF, bz, self.far)]
 
 
 POOLS = [Pool("A"), Pool("B")]
+FORD = Ford()
 
 
 # --- Numbers -----------------------------------------------------------------------------
@@ -385,9 +425,9 @@ def ragged_outline(z, y, width, height, rng):
 
 
 def foot(side, z):
-    """The wall begins below the bed, and in a pool below its bottom."""
-    return min([p.deep - 0.15 for p in POOLS if p.side == side and p.far < z < p.near],
-               default=BED - 0.15)
+    """The wall begins below the bed, and in a pool or in the ford below its bottom."""
+    return min([p.deep - 0.15 for p in POOLS if p.side == side and p.far < z < p.near]
+               + [FORD.deep - 0.15] * FORD.holds(z), default=BED - 0.15)
 
 
 def build_walls(batch, rng):
@@ -499,6 +539,14 @@ def build_culverts(batch, rng):
         for k in (-0.5, 0.0, 0.5):
             reach = math.sqrt(r * r - (k * r) ** 2) + 0.01
             x = side * (HALF + 0.05)
+            if (side, y, z, r) == LAIR:
+                # Only stumps are left, bent outward.
+                for way, long in ((1, rng.uniform(0.05, 0.14)), (-1, rng.uniform(0.04, 0.1))):
+                    ends = [(x, y + way * reach, z + k * r),
+                            (x, y + way * (reach - long * 0.6), z + k * r),
+                            (x - side * 0.05, y + way * (reach - long), z + k * r + 0.02)]
+                    tube(iron, ends, 0.011, 5, tint(rng, (0.75, 0.6, 0.5), 0.1), False)
+                continue
             tube(iron, [(x, y - reach, z + k * r), (x, y + reach, z + k * r)], 0.011, 5,
                  tint(rng, (0.75, 0.6, 0.5), 0.1), False)
         # What the drain has brought along lies in its mouth.
@@ -539,16 +587,21 @@ def track_distance(x, z):
     return best
 
 
+def under_water(solid, waves, wall):
+    return solid - 0.012 + 0.03 * waves * min(1.0, 0.4 + BED - solid) + 0.05 * wall
+
+
 def silt_height(x, z):
     """The silt: over the slabs where people tread it and along the walls, below them elsewhere.
-    In a pool it lies on the slopes and the bottom. Dry silt stays above the water of a
-    drought."""
+    In a pool and in the ford it lies on the slopes and the bottom. Dry silt stays above the water
+    of a drought."""
     waves = perlin(x, 0, z, 0.8) + 0.7 * perlin(x, 5, z, 2.3)
     wall = smoothstep(0.32, 0.0, HALF - abs(x)) * (0.7 + 0.9 * perlin(x, 9, z, 0.6))
     for pool in POOLS:
         if pool.holds(x, z):
-            down = BED - pool.solid(z)
-            return pool.solid(z) - 0.012 + 0.03 * waves * min(1.0, 0.4 + down) + 0.05 * wall
+            return under_water(pool.solid(z), waves, wall)
+    if FORD.holds(z):
+        return under_water(FORD.solid(x, z), waves, wall)
     y = BED - 0.012 + 0.020 * waves + 0.045 * wall
     for pool in POOLS:
         if pool.far <= z <= pool.near:
@@ -576,7 +629,6 @@ def silt_tint(p):
 
 
 DRY = [(-HALF, HALF, FRONT_Z, POOLS[0].near), (POOLS[0].edge, HALF, POOLS[0].near, POOLS[0].far),
-       (-HALF, HALF, POOLS[0].far, POOLS[1].near),
        (-HALF, POOLS[1].edge, POOLS[1].near, POOLS[1].far),
        (-HALF, HALF, POOLS[1].far, END_Z)]
 
@@ -586,9 +638,10 @@ def z_lines(z0, z1):
 
 
 def build_bed(batch, rng):
-    """Silt over old slabs, the ledges beside the pools, and the pools with their sloping ends."""
+    """Silt over old slabs, the ledges beside the pools, the pools with their sloping ends, and
+    the ford between them."""
     wet = [(min(p.edge, p.side * HALF), max(p.edge, p.side * HALF), p.near, p.far) for p in POOLS]
-    for x0, x1, z0, z1 in DRY + wet:
+    for x0, x1, z0, z1 in DRY + wet + FORD.areas():
         xs = [x for x in XS if x0 - 0.05 < x < x1 + 0.05]
         zs = z_lines(z0, z1)
         for number in sorted({section(z) for z in zs}):
@@ -604,6 +657,13 @@ def build_bed(batch, rng):
     build_slabs(batch, rng)
     for pool in POOLS:
         ledge_face(batch, pool)
+    for (x0, x1, z0, z1, _), pool in zip(FORD.ramps, POOLS):
+        # The side of the ramp that is not at the wall.
+        edge, out = (x0, -1) if x1 > HALF - 0.01 else (x1, 1)
+        rows = [[(edge, silt_height(edge - out * 1e-4, z), z), (edge, FORD.deep - 0.1, z)]
+                for z in z_lines(z1, z0)]
+        grid_sheet(batch.part(f"Passage{section(z1)}", "brick_wall"), rows, (out, 0, 0),
+                   lambda p: mul((0.75, 0.8, 0.62), 0.8 + 0.3 * perlin(*p, 1.2)))
 
 
 def slab(part, outline, height, thick, colour, worn=0.02):
@@ -678,12 +738,12 @@ def build_slabs(batch, rng):
                      lambda x, z: level + tx * (x - mx) + tz * (z - mz), 0.09 if kerb else 0.05,
                      colour)
     for pool in POOLS:
-        for edge, way in ((pool.near, -1), (pool.far, 1)):
-            for i in range(4):
+        for edge, way, (long, top) in zip((pool.near, pool.far), (-1, 1), pool.slopes):
+            for i in range(4 if top > FORD.deep else 0):
                 # Slabs that have slid down toward the water.
                 down = rng.uniform(0.25, 1.1)
                 x = lerp(pool.edge, pool.side * HALF, (i + rng.uniform(0.3, 0.7)) / 4)
-                angle = math.atan2(BED - pool.deep, pool.slope) + rng.uniform(-0.12, 0.05)
+                angle = math.atan2(BED - pool.deep, long) + rng.uniform(-0.12, 0.05)
                 along = (rng.uniform(-0.25, 0.25), -math.sin(angle), way * math.cos(angle))
                 normal = (rng.uniform(-0.08, 0.08), math.cos(angle), way * math.sin(angle))
                 middle = (x, pool.solid(edge + way * down) + 0.012, edge + way * down)
@@ -709,6 +769,37 @@ def ledge_face(batch, pool):
 # Half of the outline of a sole: along the foot, and half its width.
 SOLE = [(-0.145, 0.0), (-0.115, 0.035), (-0.03, 0.028), (0.065, 0.047), (0.12, 0.034),
         (0.15, 0.0)]
+
+
+def build_island(batch, rng):
+    """The only dry place in the ford: crates that stand on its ground, and beside them slabs that
+    lie on each other as two steps."""
+    half, whole, rest = (0.0, 0.5), (0.0, 1.0), (0.5, 1.0)
+    crates(batch, "Props/IslandCrates", rng,
+           [(whole, half, half, ""), (whole, half, rest, ""), (whole, rest, (0.0, 0.58), ""),
+            (whole, rest, (0.58, 1.0), "")])
+    for path, count in (("Props/IslandStepHigh", 4), ("Props/IslandStepLow", 2)):
+        block = BLOCKS[path]
+        low, high = [float(k) for k in block.low], [float(k) for k in block.high]
+        part = batch.part(f"Things{section(float(block.center[2]))}", "stone")
+        thick = (high[1] - low[1]) / count
+        for k in range(count):
+            in_x, in_z = (rng.uniform(0.0, 0.025) for _ in range(2))
+            top = low[1] + (k + 1) * thick
+            corners = [(low[0], low[2] + in_z), (high[0] - in_x, low[2]),
+                       (high[0], high[2] - in_z), (low[0], high[2])]
+            outline = []
+            for a, b in zip(corners, corners[1:] + corners[:1]):
+                outline.append(a)
+                inward = geo.sub((b[1], 0.0, a[0]), (a[1], 0.0, b[0]))
+                length = max(math.hypot(inward[0], inward[2]), 0.01)
+                middle = ((low[0] + high[0]) / 2 - a[0], (low[2] + high[2]) / 2 - a[1])
+                turn = 1 if inward[0] * middle[0] + inward[2] * middle[1] > 0 else -1
+                outline += broken_edge(a, b, (turn * inward[0] / length,
+                                              turn * inward[2] / length), rng, 0.03)
+            wet = 0.62 if top < DROUGHT else 0.8
+            slab(part, outline, lambda x, z, y=top: y + rng.uniform(-0.004, 0.0), thick - 0.006,
+                 tint(rng, (wet, wet * 0.98, wet * 0.86), 0.1), 0.03)
 
 
 def boot_print(part, x, z, direction, right, deep, rng):
@@ -1661,11 +1752,7 @@ def build():
     crates(batch, "Props/Crates1", rng,
            [(whole, half, half, ""), (whole, half, rest, ""), (whole, rest, (0.0, 0.52), ""),
             (whole, rest, (0.52, 1.0), "bricks")])
-    crates(batch, "Props/Crates2", rng, [(half, half, whole, ""), (rest, half, whole, ""),
-                                         (whole, rest, half, ""), (whole, rest, rest, "")])
-    crates(batch, "Props/Crates3", rng,
-           [(whole, (0.0, 0.64), whole, ""), (whole, (0.64, 1.0), half, ""),
-            (whole, (0.64, 1.0), rest, "")])
+    build_island(batch, rng)
     crates(batch, "Props/Crates4", rng,
            [(whole, half, half, ""), (whole, half, rest, ""), (whole, rest, whole, "")])
     build_pipes(batch, rng)

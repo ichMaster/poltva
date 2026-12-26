@@ -44,6 +44,7 @@ const LETTER_SIZE: int = 28
 ## by itself, a hammer on iron is not. It counts only for the sounds in SOUNDS.
 const KINDS: Dictionary[StringName, Array] = {
 	&"feeler_strikes": ["мацак нападає", -28.0],
+	&"feeler_comes_out": ["мацак вискочив", -28.0],
 	&"guard_alert": ["охоронець насторожився", -28.0],
 	&"feeler_alert": ["мацак щось почув", -28.0],
 	&"breathless": ["Мирослава задихається", -14.0],
@@ -56,6 +57,8 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"tier_breaks": ["нижній ярус ламається", -28.0],
 	&"load_falls": ["вантаж падає", -28.0],
 	&"guard_steps": ["кроки охоронця", -20.0],
+	&"feeler_crawls": ["мацак повзе", -20.0],
+	&"swarm": ["мацаки кишать", -16.0],
 	&"feeler_near": ["мацак поруч", -14.0],
 	&"feeler_dies": ["мацак конає", -28.0],
 	&"feeler_hurt": ["мацака поранено", -28.0],
@@ -77,6 +80,7 @@ const KINDS: Dictionary[StringName, Array] = {
 const SOUNDS: Dictionary[StringName, Dictionary] = {
 	&"enemies": {
 		&"feeler_idle": &"feeler_near", &"feeler_alert": &"feeler_alert", &"feeler_strike": &"feeler_strikes",
+		&"feeler_hiss": &"feeler_strikes", &"feeler_burst": &"feeler_comes_out", &"feeler_crawl": &"feeler_crawls",
 		&"feeler_hurt": &"feeler_hurt", &"feeler_die": &"feeler_dies", &"guard_alert": &"guard_alert",
 		&"guard_hurt": &"guard_hurt", &"step_stone": &"guard_steps", &"step_wood": &"guard_steps",
 		&"step_metal": &"guard_steps", &"step_soft": &"guard_steps", &"step_water": &"guard_steps",
@@ -87,7 +91,7 @@ const SOUNDS: Dictionary[StringName, Dictionary] = {
 	},
 	&"level_sounds": {
 		&"lamp_crackle": &"lamps_fail",
-		&"lamp_out": &"lamps_fail",
+		&"lamp_out": &"lamps_fail", &"swarm": &"swarm",
 	},
 	&"light_grid": {&"lamp_break": &"lamp_breaks"},
 	&"hanging_loads": {

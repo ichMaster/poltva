@@ -6,7 +6,7 @@ extends LevelWalkTest
 const POOL_A: Vector3 = Vector3(-0.45, -2.6, -39.5)
 const POOL_B: Vector3 = Vector3(0.45, -2.6, -59.5)
 ## As far from the rungs at one end as from those at the other.
-const MIDDLE: Vector3 = Vector3(0.0, BED_Y, -52.8)
+const MIDDLE: Vector3 = Vector3(0.0, FORD_Y, -52.8)
 
 
 func test_from_both_ends() -> void:
@@ -33,8 +33,8 @@ func test_from_behind_the_fish_cage_and_the_crates() -> void:
 	# On the far side of what stands in the passage, seen from the nearer end.
 	await _escape("behind the fish cage", Vector3(1.15, BED_Y, -30.75), passage_to_hall_end(-30.0))
 	await _escape("behind the crates before pool A", Vector3(-1.15, BED_Y, -33.85), passage_to_hall_end(-33.0))
-	await _escape("behind the crates after pool A", Vector3(-1.15, BED_Y, -46.85), passage_to_hall_end(-46.0))
-	await _escape("behind the crates in the middle", Vector3(1.15, BED_Y, -51.65), passage_to_sluice(-52.0))
+	await _escape("in the ford before the island", Vector3(-1.15, FORD_Y, -48.35), passage_to_hall_end(-48.0))
+	await _escape("in the ford behind the island", Vector3(-1.15, FORD_Y, -50.25), passage_to_sluice(-50.6))
 	await _escape("behind the pipes", Vector3(1.15, BED_Y, -65.65), passage_to_sluice(-65.6))
 	await _escape("behind the crates at the sluice", Vector3(-1.1, BED_Y, -71.65), passage_to_sluice(-71.0))
 

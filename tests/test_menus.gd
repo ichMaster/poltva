@@ -55,8 +55,9 @@ const SAVED_MOMENTS: Array[Array] = [
 	[3, &"", "Етап 3 з 5: «Посуха»", Vector3(0.0, 0.3, 21.4)],
 	[4, &"", "Етап 4 з 5: «Закинуті тунелі»", Vector3(0.0, -1.45, -28.0)],
 	[5, &"", "Етап 5 з 5: «Великий приплив»", Vector3(7.0, 3.0, -78.8)],
-	[5, &"truth", "Етап 5 з 5: «Великий приплив»", Vector3(7.0, 3.0, -78.8)],
-	[5, &"silence", "Етап 5 з 5: «Великий приплив»", Vector3(7.0, 3.0, -78.8)],
+	# After the choice she stands on the landing, because the sluice hall is under water.
+	[5, &"truth", "Етап 5 з 5: «Великий приплив»", Vector3(4.1, 5.6, -71.0)],
+	[5, &"silence", "Етап 5 з 5: «Великий приплив»", Vector3(4.1, 5.6, -71.0)],
 ]
 
 var pause: PauseMenu

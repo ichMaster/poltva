@@ -130,7 +130,8 @@ func advance(delta: float) -> void:
 	if not _she_is_there:
 		_until_next_s = maxf(_until_next_s - delta, GOES_ON_AFTER_S)
 	elif _bell_left_s > 0.0 or VoicePlayer.is_talking() or VoicePlayer.is_asking() or her.holds_weapon:
-		_until_next_s = maxf(_until_next_s, GOES_ON_AFTER_S)
+		# The length of a whisper that was broken off does not count any more.
+		_until_next_s = GOES_ON_AFTER_S if _speakers.is_empty() else maxf(_until_next_s, GOES_ON_AFTER_S)
 	else:
 		_until_next_s -= delta
 		if _until_next_s <= 0.0:

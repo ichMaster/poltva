@@ -148,6 +148,11 @@ Sound effects are not made with ElevenLabs. Its terms forbid offering its sound 
 | D77 | **Keys for the settings during the game:** 10 % a press, a held key goes on. N silences everything, but never beyond a restart. Tab shows the list of all keys; a line about it stands in the corner in a new game until the list has been opened, for one minute at most | Low | Open |
 | D78 | **What Myroslava says to herself** comes at most every 25 s, short shouts every 8 s, and never over anybody. What happens again and again she comments on every third time. Its subtitle is smaller and dimmer. Whoever walks straight to the guard hears none of the three lines of the tunnel, because the bell and her arrival line fill that time | Low: numbers in the balance | Open |
 | D79 | **She does not shoot into the station.** Through the opened brickwork and through the door of the upper walkway the harpoon gun refuses a shot that would end in the hall or in the hideout, as it does inside them. Otherwise she could hit residents who have no answer to that | Low: `player/player_weapons.gd` | Open |
+| D80 | **How a feeler attacks.** It lies in wait without being seen, throws itself out of the water and crawls after her over dry ground for up to 6 s and 8 m. If it catches her in the water it clings to her and bites after 2 s; it does not drag her away. Only one is ashore at a time, and at most two hunt her at once in the passage, three in the sluice hall, one in high water | Low: numbers in the balance | Open |
+| D81 | **The first feeler warns.** It rises 3.6 m from her and only shows itself for 4 s before it hunts. Until then the others in the passage lie unseen | Low | Open |
+| D82 | **The ford.** Between the two pools of the passage lies water 0.5 m deep and 13 m long with one island and no dry way round. Moving slowly she gets through without an alarm in 2.5 to 4.5 minutes; running takes 6 s and needs luck; walking upright with the lamp on costs three hits | Medium: `tools/blender/zone_5.py`, navigation | Open |
+| D83 | Feelers hear 1.25 times farther than before, except when she crouches | Low | Open |
+| D84 | **The feelers of the passage number five instead of two**: two in each pool and one in a drain at the ford | Low | Open |
 
 ## Code review
 

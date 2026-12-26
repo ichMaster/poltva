@@ -40,6 +40,8 @@ const SHORE_M: float = 2.0
 const EDGE_M: float = 0.4
 ## The ground beside the water may be this much higher or lower.
 const ASIDE_HEIGHT_M: float = 0.4
+## And nothing may stand between it and the way, felt for this high above the ground.
+const FREE_AT_M: float = 1.0
 ## A way that was found some time ago is of no use from farther away than this.
 const OFF_THE_WAY_M: float = 3.0
 
@@ -83,6 +85,11 @@ static func reaches(path: PackedVector3Array, goal: Vector3) -> bool:
 ## ends where deep water begins and there is no ground beside it. False if he is too far away.
 func take(path: PackedVector3Array, from: Vector3, water_y: float, wades: bool) -> bool:
 	forget()
+	# _round_water counts pieces and compares heights. With a place that is no number, or at no end of
+	# the way, it would not come to an end.
+	if not is_finite(water_y) or not Array(path).all(func(place: Vector3) -> bool: return place.is_finite()):
+		push_error("The way of a guard has a place or a water level that is no number")
+		return false
 	var nearest: float = OFF_THE_WAY_M
 	var begin: int = -1
 	var entry: Vector3
@@ -263,22 +270,44 @@ func _round_water(path: PackedVector3Array, water_y: float, wades: bool) -> Pack
 		var end: int = at
 		while end < pieces.size() and water_y - pieces[end].y > WADE_M:
 			end += 1
-		var aside: Vector3 = Vector3.ZERO
 		# Whoever stands in the water already just goes on, if it leads out of it.
-		if at > 0 and end < pieces.size():
-			var from: int = _find_piece(pieces, at, -1, SHORE_M)
-			var until: int = _find_piece(pieces, end, 1, SHORE_M)
-			aside = _find_ground_beside(pieces, from, until, water_y)
-			if aside != Vector3.ZERO:
-				# The first piece is where he is, and the last one where he wants to be.
-				for index: int in range(maxi(from, 1), mini(until, pieces.size() - 1)):
-					result[index] = pieces[index] + aside
-					result[index].y = pieces[from].y
-		if aside == Vector3.ZERO and not wades and (at > 0 or end == pieces.size()):
+		var goes_round: bool = at > 0 and end < pieces.size() and _lead_beside(pieces, result, at, end, water_y)
+		if not goes_round and not wades and (at > 0 or end == pieces.size()):
 			return result.slice(0, _find_piece(pieces, at, -1, EDGE_M) + 1)
 		at = end
 	result.append_array(path.slice(rest))
 	return result
+
+
+## Moves the pieces of the result beside the deep water between these two pieces, if there is ground
+## along all of it and along its shores. Only where the way goes on through a ford, the ground may end
+## at that shore. True if they were moved.
+func _lead_beside(
+	pieces: PackedVector3Array, result: PackedVector3Array, at: int, end: int, water_y: float
+) -> bool:
+	var from: int = _find_piece(pieces, at, -1, SHORE_M)
+	var until: int = _find_piece(pieces, end, 1, SHORE_M)
+	var parts: Array[Vector2i] = [Vector2i(from, until)]
+	if pieces[until].y < pieces[from].y - ASIDE_HEIGHT_M:
+		parts.append(Vector2i(from, end))
+	elif pieces[from].y < pieces[until].y - ASIDE_HEIGHT_M:
+		parts.append(Vector2i(at, until))
+	for part: Vector2i in parts:
+		var ground_y: float = maxf(pieces[part.x].y, pieces[part.y].y)
+		var aside: Vector3 = _find_ground_beside(pieces, part.x, part.y, ground_y, water_y)
+		if aside != Vector3.ZERO:
+			_move_aside(pieces, result, part.x, part.y, aside, ground_y)
+			return true
+	return false
+
+
+## The first piece is where he is, and the last one where he wants to be, so they stay.
+static func _move_aside(
+	pieces: PackedVector3Array, result: PackedVector3Array, from: int, until: int, aside: Vector3, ground_y: float
+) -> void:
+	for index: int in range(maxi(from, 1), mini(until, pieces.size() - 1)):
+		result[index] = pieces[index] + aside
+		result[index].y = ground_y
 
 
 ## The piece that lies so far before this one, or behind it.
@@ -290,26 +319,36 @@ static func _find_piece(pieces: PackedVector3Array, at: int, direction: int, dis
 	return at
 
 
-## How far beside the way there is dry ground all along the pieces between these two, or zero.
-func _find_ground_beside(pieces: PackedVector3Array, from: int, until: int, water_y: float) -> Vector3:
+## How far beside the way there is dry ground of about this height all along the pieces between
+## these two, or zero.
+func _find_ground_beside(pieces: PackedVector3Array, from: int, until: int, ground_y: float, water_y: float) -> Vector3:
 	var side: Vector3 = _level(pieces[until] - pieces[from]).normalized().cross(Vector3.UP) * ASIDE_STEP_M
 	for steps: int in range(1, floori(ASIDE_M / ASIDE_STEP_M) + 1):
 		for aside: Vector3 in [side * steps, side * -steps]:
-			if not _has_ground_along(pieces, from, until, aside, water_y):
+			if not _has_ground_along(pieces, from, until, aside, ground_y, water_y):
 				continue
 			var more: int = 1
 			var step: Vector3 = aside / steps
-			while more * ASIDE_STEP_M <= LEDGE_M and _has_ground_along(pieces, from, until, aside + step * more, water_y):
+			while more * ASIDE_STEP_M <= LEDGE_M and _has_ground_along(pieces, from, until, aside + step * more, ground_y, water_y):
 				more += 1
 			return aside + step * (more - 1) * 0.5
 	return Vector3.ZERO
 
 
-func _has_ground_along(pieces: PackedVector3Array, from: int, until: int, aside: Vector3, water_y: float) -> bool:
+func _has_ground_along(
+	pieces: PackedVector3Array, from: int, until: int, aside: Vector3, ground_y: float, water_y: float
+) -> bool:
 	for index: int in range(from, until + 1):
-		if not _has_ground(pieces[index] + aside, pieces[from].y, water_y):
+		if not _has_ground(pieces[index] + aside, ground_y, water_y):
 			return false
-	return true
+	# The floor of another room may lie at this height too, behind the wall.
+	return _is_free(pieces[from], aside, ground_y) and _is_free(pieces[until], aside, ground_y)
+
+
+func _is_free(from: Vector3, aside: Vector3, ground_y: float) -> bool:
+	_ray.from = Vector3(from.x, ground_y + FREE_AT_M, from.z)
+	_ray.to = _ray.from + aside
+	return _space.intersect_ray(_ray).is_empty()
 
 
 ## Whether there is floor at about this height, with nothing standing on it.

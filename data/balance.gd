@@ -222,6 +222,49 @@ extends Resource
 @export var feeler_apart_m: float
 ## So long it stays away after a hit that did not kill it.
 @export var feeler_flee_s: float
+## No more of them than this hunt her at the same time, in the passage and in the sluice hall, and
+## so many live in the level at most.
+@export var feelers_hunt_in_passage: int
+@export var feelers_hunt_in_sluice: int
+@export var feelers_in_level: int
+## After a blow in the water a feeler clings to her for so long, and then it bites.
+@export var feeler_hold_s: float
+## A feeler hears every noise this much farther than its radius, except crouched steps.
+@export var feeler_hears_share: float
+## How far it throws its body at her in a blow, and how long that takes.
+@export var feeler_leap_m: float
+@export var feeler_leap_s: float
+## It begins the blow this much nearer than leap and reach together, so that a step back saves her.
+@export var feeler_spare_reach_m: float
+## How far beside the line of its leap somebody is still struck. It holds that line from so long
+## before the leap on.
+@export var feeler_blow_side_m: float
+@export var feeler_aim_ends_s: float
+## The same as feeler_reach_up_m in a surge, so that it reaches over the edge of the platform.
+@export var feeler_surge_reach_up_m: float
+## Between the beginnings of the blows of two feelers there is at least this time.
+@export var feeler_strikes_apart_s: float
+## When one is hurt, those who hear it keep away from her for so long. They hear it from this far.
+@export var feeler_careful_s: float
+@export var feeler_careful_m: float
+## How far a hit throws it back.
+@export var feeler_thrown_back_m: float
+## How fast it throws itself out of its water, for how long, and how fast it crawls then.
+@export var feeler_burst_m_s: float
+@export var feeler_burst_s: float
+@export var feeler_crawl_m_s: float
+## It turns back after this time, and so far from the place where it left the water.
+@export var feeler_crawl_s: float
+@export var feeler_crawl_m: float
+## The highest ground above the water that it crawls on.
+@export var feeler_crawl_up_m: float
+## So long it stays in the water before it comes out again.
+@export var feeler_rest_s: float
+## The one in the drain rears up when she is this near. At first it only shows itself, for so long,
+## and hears nothing at the beginning of that. Until then the others hear no farther than this.
+@export var feeler_ambush_m: float
+@export var feeler_ambush_s: float
+@export var feeler_ambush_deaf_s: float
 
 @export_group("Crowd")
 @export var crowd_cycle_s: float

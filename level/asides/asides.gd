@@ -433,7 +433,8 @@ func _look_at_enemies(her: Target) -> void:
 		if enemy.get_strike() == Enemy.Strike.WINDUP or (state == Enemy.State.ATTACK and distance < strikes_soon_m):
 			_strikes_soon = true
 		if enemy is Feeler:
-			feelers += int(distance < swarm_within_m)
+			var is_seen: bool = not (enemy as Feeler).is_hidden() and not (enemy as Feeler).is_lurking()
+			feelers += int(is_seen and distance < swarm_within_m)
 			notices_feeler = notices_feeler or _notices(her, enemy, distance)
 		elif enemy is MasonGuard:
 			is_attacked = is_attacked or state == Enemy.State.ATTACK

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/feeler_swarm.gd" id="script"]
+
+[node name="FeelerSwarm" type="Node3D" groups=["level_sounds"]]
+script = ExtResource("script")
+
+[node name="Bodies" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="Rings" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 4.0
+max_distance = 22.0
+bus = &"World"

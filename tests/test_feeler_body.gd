@@ -99,8 +99,9 @@ func test_no_whisker_is_ever_longer_than_the_blow() -> void:
 	assert_between(farthest, BALANCE.feeler_reach_m - 0.05, BALANCE.feeler_reach_m + 0.001)
 
 
-## The blow falls enemy_windup_s after the whiskers have begun to rise. Until shortly before they
-## stand upright, and at that moment all of them lie on the ground, at full reach, toward her.
+## The leap begins enemy_windup_s after the whiskers have begun to rise, and the blow falls when it
+## is over. Until shortly before the leap they stand upright, and when the blow falls all of them lie
+## on the ground, at full reach, toward her.
 func test_the_whiskers_come_down_when_the_blow_falls_and_as_far_as_it_reaches() -> void:
 	add_block(Vector3(0.0, -6.0, 0.0), Vector3(40.0, 0.5, 40.0))
 	await start_feeler(Vector3.ZERO)
@@ -108,9 +109,11 @@ func test_the_whiskers_come_down_when_the_blow_falls_and_as_far_as_it_reaches() 
 	await make_attack(victim.global_position)
 	assert_true(await until(func() -> bool: return feeler.get_strike() == Enemy.Strike.WINDUP, 2.0))
 	var heights: Array[float] = []
-	while feeler.get_strike() == Enemy.Strike.WINDUP:
+	while feeler.get_strike() == Enemy.Strike.WINDUP and heights.size() < 120:
 		heights.append(body.get_whiskers_height())
 		await ticks(1)
+	assert_eq(feeler.get_strike(), Enemy.Strike.LEAP)
+	assert_true(await until(func() -> bool: return feeler.get_strike() != Enemy.Strike.LEAP, 1.0))
 	await ticks(1)
 	var windup: int = roundi(BALANCE.enemy_windup_s / TICK_S)
 	assert_between(heights.size(), windup - 1, windup + 2)

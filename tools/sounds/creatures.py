@@ -71,6 +71,29 @@ def feeler_idle(rng, _variant):
     return unit(out.data) + 0.18 * unit(lapping) + 0.34 * unit(ripple)
 
 
+def swarm(rng, _variant):
+    """Very many of them in one water: wet skin slides over wet skin, backs roll over in the water,
+    ridges snap here and there and never all at once, and air escapes in bubbles."""
+    length = 6.0
+    slides = Track(length, loop=True)
+    for _ in range(23):
+        part = rng.uniform(0.35, 0.9)
+        pull = shape(part, (0.0, 0.0), (rng.uniform(0.3, 0.6) * part, 1.0), (part, 0.0))
+        skin = moving_band(rng, part, shape(part, (0.0, spread(rng, 620.0, 0.3)), (part, spread(rng, 900.0, 0.3))), 1.3) * pull
+        squeak = ringing(contacts(rng, part, 900.0 * pull, 0.0006), modes(rng, 420.0, 2600.0, 12, 4.0, 0.3), part)
+        slides.add(unit(skin) + 0.45 * unit(squeak), rng.uniform(0.0, length), rng.uniform(0.3, 1.0))
+    rolls = Track(length, loop=True)
+    for _ in range(9):
+        rolls.add(unit(_surge(rng, 0.8, 0.3, 0.75, 210.0, spread(rng, 760.0, 0.25))), rng.uniform(0.0, length), rng.uniform(0.25, 0.9))
+    clicks = Track(length, loop=True)
+    for _ in range(80):
+        clicks.add(_wet_click(rng, rng.uniform(0.65, 1.5)), rng.uniform(0.0, length), rng.uniform(0.1, 1.0) ** 1.6)
+    air = Track(length, loop=True)
+    for _ in range(4):
+        air.add(_gurgle(rng, 0.9, 0.0, 0.6, 0.07, 8.0), rng.uniform(0.0, length), rng.uniform(0.4, 1.0))
+    return unit(slides.data) + 0.8 * unit(rolls.data) + 0.7 * unit(clicks.data) + 0.35 * unit(air.data)
+
+
 def feeler_alert(rng, variant):
     """It has heard something: it stops, a few hard clicks search the place, air breaks out, and
     the water moves towards the player."""
@@ -89,10 +112,76 @@ def feeler_alert(rng, variant):
     return unit(out.data) + 0.55 * air + 0.50 * unit(water)
 
 
+def feeler_hiss(rng, variant):
+    """The warning before the blow, as long as the wind-up: it presses its air out ever harder
+    through ever narrower slits, and its ridges snap faster and faster."""
+    length = 0.78
+    highest = (5600.0, 4700.0)[variant - 1]
+    strength = shape(length, (0.0, 0.0), (0.04, 0.45), (0.30, 0.6), (0.62, 1.0), (0.70, 0.8), (0.76, 0.0), (length, 0.0))
+    air = _hiss(rng, strength, shape(length, (0.0, 1900.0), (0.25, 2700.0), (0.68, highest), (length, highest)))
+    clicks = Track(length)
+    at, gap = 0.01, 0.105
+    while at < 0.68:
+        clicks.add(_wet_click(rng, spread(rng, 0.8 + 0.8 * at, 0.08)), at, 0.45 + 0.7 * at)
+        at += gap * rng.uniform(0.85, 1.15)
+        gap *= 0.87
+    # What drips from the head that rises.
+    drops = bubbles(rng, length, shape(length, (0.0, 260.0), (0.18, 120.0), (0.6, 30.0), (length, 0.0)), 0.4, 1.8, 0.35, rise=0.3)
+    return air + 0.62 * unit(clicks.data) + 0.16 * unit(drops)
+
+
+def _slap(rng, length, weight):
+    """A wet side of the body comes down on stone: the skin claps, the weight behind it follows."""
+    skin = filtered(hiss(rng, length), joined(high(330.0), low(3000.0), low(4600.0))) * fall(length, 0.0015, 0.045)
+    skin *= np.maximum(0.8 + 0.5 * wander(rng, length, 170.0), 0.05)
+    body = ringing(knock(0.005), modes(rng, 70.0, 360.0, 10, 4.0, 0.5), length)
+    suck = bubbles(rng, length, shape(length, (0.0, 0.0), (0.05, 260.0), (length, 0.0)), 0.5, 3.0, 0.5, rise=0.3)
+    return unit(skin) + weight * unit(body) + 0.35 * unit(suck)
+
+
+def feeler_crawl(rng, _variant):
+    """It drags itself over wet stone: with every wave of its body one side scrapes and then slaps
+    down, four times a second and not quite evenly; the whiskers tick on the ground ahead."""
+    length = 3.0
+    out = Track(length, loop=True)
+    beats = 12
+    for beat in range(beats):
+        at = (beat + rng.uniform(-0.12, 0.12)) * length / beats
+        gain = rng.uniform(0.6, 1.0) * (1.0 if beat % 2 == 0 else 0.8)
+        part = 0.24
+        pull = shape(part, (0.0, 0.0), (0.09, 1.0), (0.17, 0.6), (part, 0.0))
+        grit = ringing(contacts(rng, part, 2100.0 * pull, 0.0004), modes(rng, 700.0, 4200.0, 16, 3.0, 0.2), part)
+        drag = moving_band(rng, part, shape(part, (0.0, 520.0), (0.12, spread(rng, 1250.0, 0.2)), (part, 600.0)), 1.6) * pull
+        out.add(0.75 * unit(grit) + unit(drag), at % length, 0.7 * gain)
+        out.add(_slap(rng, 0.22, spread(rng, 0.8, 0.2)), (at + 0.15) % length, 0.55 * gain)
+        for _ in range(rng.integers(0, 4)):
+            out.add(_wet_click(rng, rng.uniform(1.1, 1.8)), (at + rng.uniform(0.0, 0.25)) % length, 0.25 * rng.uniform(0.4, 1.0))
+    return out.data
+
+
+def feeler_burst(rng, variant):
+    """It throws itself out: air and water break out before it, its weight comes down on the stone,
+    slides and slaps, and the water that came with it runs off."""
+    length = 1.3
+    lands = (0.27, 0.32)[variant - 1]
+    strength = shape(length, (0.0, 0.0), (0.015, 1.0), (0.16, 0.75), (lands + 0.1, 0.2), (0.7, 0.0), (length, 0.0))
+    air = _hiss(rng, strength, shape(length, (0.0, 3000.0), (0.1, 5200.0), (0.5, 2600.0), (length, 2200.0)))
+    out = Track(length).add(unit(_surge(rng, 0.5, 0.10, 0.42, 300.0, 1700.0)), 0.0, 0.9)
+    out.add(_thrash(rng, 0.8, [(0.0, 1.0), (0.13, 0.5)]), 0.02, 0.9)
+    out.add(_slap(rng, 0.4, 1.3), lands, 1.5)
+    for at, gain in ((0.17, 0.7), (0.35, 0.45), (0.56, 0.25)):
+        out.add(_slap(rng, 0.25, 0.7), lands + at * rng.uniform(0.9, 1.1), gain)
+    clicks = Track(length)
+    for _ in range(14):
+        clicks.add(_wet_click(rng, rng.uniform(0.7, 1.5)), rng.uniform(0.0, 0.6), rng.uniform(0.2, 1.0))
+    runs_off = bubbles(rng, length, shape(length, (0.0, 0.0), (lands, 500.0), (0.8, 160.0), (length, 0.0)), 0.5, 4.0, 0.5, rise=0.25)
+    return unit(out.data) + 0.5 * air + 0.3 * unit(clicks.data) + 0.3 * unit(runs_off)
+
+
 def feeler_strike(rng, _variant):
-    """A long whisker whips out of the water and comes down on it."""
-    length = 0.62
-    peak = rng.uniform(0.10, 0.13)
+    """It leaps, and a long whisker whips through the air and comes down when the leap ends."""
+    length = 0.74
+    peak = rng.uniform(0.205, 0.225)
     speed = shape(length, (0.0, 0.0), (peak, 1.0), (peak + 0.09, 0.05), (length, 0.0)) ** 2
     whip = moving_band(rng, length, shape(length, (0.0, 420.0), (peak, spread(rng, 2700.0, 0.1)), (peak + 0.09, 900.0), (length, 600.0)), 0.7) * speed
     rush = moving_band(rng, length, 900.0 + 4200.0 * speed, 1.6) * speed ** 1.5
@@ -103,8 +192,8 @@ def feeler_strike(rng, _variant):
     lash.add(unit(slap), peak + 0.012, 1.0)
     lash.add(unit(ringing(knock(0.0035), modes(rng, 105.0, 520.0, 12, 4.0, 0.5), 0.2)), peak + 0.012, 0.6)
     start = peak + 0.02
-    cloud = bubbles(rng, length, shape(length, (0.0, 30.0), (start, 60.0), (start + 0.05, 820.0), (0.42, 170.0), (length, 0.0)), 0.6, 6.0, 0.6, rise=0.2)
-    drops = bubbles(rng, length, shape(length, (0.0, 0.0), (0.25, 0.0), (0.36, 170.0), (length, 40.0)), 0.4, 1.4, 0.3, rise=0.3)
+    cloud = bubbles(rng, length, shape(length, (0.0, 30.0), (start, 60.0), (start + 0.05, 820.0), (0.53, 170.0), (length, 0.0)), 0.6, 6.0, 0.6, rise=0.2)
+    drops = bubbles(rng, length, shape(length, (0.0, 0.0), (0.36, 0.0), (0.47, 170.0), (length, 40.0)), 0.4, 1.4, 0.3, rise=0.3)
     return 0.52 * unit(whip) + 0.24 * unit(rush) + 0.12 * unit(sprayed) + lash.data + 0.62 * unit(cloud) + 0.15 * unit(drops)
 
 

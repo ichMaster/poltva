@@ -59,7 +59,7 @@ func test_the_story_goes_on_from_every_file() -> void:
 	_close_and_open("stage 5")
 	await ring_the_bell()
 	_close_and_open(AFTER_TRUTH)
-	await go_back_to_the_hall()
+	await go_on_from_the_landing()
 	await ask_how_it_ended("Hnat", Vector3(2.5, MIDDLE_TIER_Y, -18.6))
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [TRUTH] as Array[StringName])
@@ -71,7 +71,7 @@ func test_the_story_goes_on_from_every_file() -> void:
 	_close_and_open("stage 5")
 	await open_the_old_sluice()
 	_close_and_open(AFTER_SILENCE)
-	await go_back_to_the_hall()
+	await go_on_from_the_landing()
 	await ask_how_it_ended("Teofila", Vector3(2.7, MIDDLE_TIER_Y, -21.4))
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
@@ -145,9 +145,11 @@ func _close_and_open(when: String) -> void:
 		(_saved[when]["facts known"] as Array).append(LowestTier.LOST_FACT)
 	for field: String in now:
 		assert_eq(now[field], _saved[when][field], "%s, loaded: %s" % [when, field])
+	var has_chosen: bool = not QuestState.get_choice().is_empty()
 	for node: Node in level.get_node("Checkpoints").get_children():
-		if (node as Checkpoint).stage == QuestState.get_stage():
-			assert_almost_eq(player.global_position, (node as Checkpoint).get_place().origin, Vector3.ONE * 0.01)
+		var checkpoint: Checkpoint = node
+		if checkpoint.stage == QuestState.get_stage() and checkpoint.after_choice == has_chosen:
+			assert_almost_eq(player.global_position, checkpoint.get_place().origin, Vector3.ONE * 0.01, when)
 
 
 ## The modules have written their parts already. Within stages 2 and 3 the game is saved once more:

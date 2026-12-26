@@ -4,7 +4,8 @@ extends MeshInstance3D
 ## Shows one part of models/old_sluice.glb with its materials: the leaf, a shaft, the wheel. The parts
 ## share one file, and the scene puts each on the node that holds or moves it.
 
-const MODEL_PATH: String = "res://models/old_sluice.glb"
+## The preparation of the level finds the model here and makes its meshes ready.
+const MODEL: PackedScene = preload("res://models/old_sluice.glb")
 
 static var _meshes: Dictionary[StringName, Mesh] = {}
 
@@ -40,7 +41,7 @@ static func names() -> Array[StringName]:
 static func _read_model() -> void:
 	if not _meshes.is_empty():
 		return
-	var model: Node = (load(MODEL_PATH) as PackedScene).instantiate()
+	var model: Node = MODEL.instantiate()
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		_meshes[node.name] = (node as MeshInstance3D).mesh
 	model.free()
@@ -51,7 +52,7 @@ func _show_part() -> void:
 		return
 	mesh = mesh_of(part)
 	if mesh == null:
-		push_error("%s has no object %s" % [MODEL_PATH, part])
+		push_error("%s has no object %s" % [MODEL.resource_path, part])
 		return
 	if Engine.is_editor_hint():
 		return

@@ -7,7 +7,7 @@ extends LevelWalkTest
 const QUAY_LADDER: Vector3 = Vector3(7.42, QUAY_Y, 19.6)
 ## Behind the rungs at the hall end of the passage, a corridor that belongs to no zone.
 const CORRIDOR: Vector3 = Vector3(-3.0, 3.1, -28.0)
-const IN_PASSAGE: Vector3 = Vector3(0.1, -1.2, -50.0)
+const IN_PASSAGE: Vector3 = Vector3(0.8, FORD_Y, -50.0)
 ## In the boat, from its middle at the water line.
 const ON_BOARD: Vector3 = Vector3(0.0, 0.075, 0.0)
 

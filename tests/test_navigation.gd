@@ -54,6 +54,8 @@ const BEHIND_GATES_X: float = -3.4
 ## In plan: each of the pools of a drought, and the dry way beside it.
 const POOLS: Array[Vector3] = [Vector3(-0.45, 0.0, -39.5), Vector3(0.45, 0.0, -59.5), Vector3(0.45, 0.0, -84.8)]
 const LEDGES: Array[Vector3] = [Vector3(1.05, 0.0, -39.5), Vector3(-1.05, 0.0, -59.5), Vector3(-2.55, 0.0, -84.8)]
+const FORD: Vector3 = Vector3(0.8, 0.0, -49.5)
+const ISLAND_IN_FORD: Vector3 = Vector3(-1.05, 0.0, -49.5)
 const HALL_END: Vector3 = Vector3(0.0, 0.0, -28.0)
 const BEFORE_GATES: Vector3 = Vector3(0.0, 0.0, -91.5)
 const FAR_BANK: Vector3 = Vector3(-6.0, 0.0, -83.0)
@@ -497,7 +499,8 @@ func test_feelers_have_room_and_deep_water_everywhere() -> void:
 				wrong.append("outside at %s" % place)
 			if place.y - _real_floor_below(place) < BALANCE.feeler_depth_m:
 				wrong.append("too shallow at %s" % place)
-			if not _has_room(place, FEELER_BODY_M):
+			# Behind the gates it never goes, see Bounds/BehindGates in actors/enemies.tscn.
+			if place.z > GATES_Z and not _has_room(place, FEELER_BODY_M):
 				wrong.append("no room at %s" % place)
 			var ceiling_y: float = PASSAGE_CEILING if place.z > PASSAGE_END_Z else INF
 			if place.y > minf(water_y, ceiling_y) + 0.001:
@@ -540,13 +543,15 @@ func test_feelers_get_everywhere_where_the_water_is_deep() -> void:
 		assert_eq(missing.size(), 0, "state %d: %s" % [state, ", ".join(missing.slice(0, 5))])
 
 
-func test_a_drought_leaves_feelers_three_pools_without_a_way_between_them() -> void:
+## The pools of the passage are joined by the ford between them. No way leads to the sluice hall.
+func test_a_drought_leaves_feelers_the_water_of_the_passage_and_the_pool_of_the_sluice_hall() -> void:
 	await _open_real_level(DROUGHT)
-	assert_eq(_count_pieces(_real_navigation.data[DROUGHT].deep), 3)
-	for from: Vector3 in POOLS:
-		for to: Vector3 in POOLS:
-			assert_eq(_can_feeler_reach(from, to), from == to, "from %s to %s" % [from, to])
-	for place: Vector3 in LEDGES + [HALL_END, Vector3(0.0, 0.0, -49.5), Vector3(0.0, 0.0, -78.0), BEFORE_GATES]:
+	assert_eq(_count_pieces(_real_navigation.data[DROUGHT].deep), 2)
+	for from: Vector3 in POOLS + [FORD]:
+		for to: Vector3 in POOLS + [FORD]:
+			var is_joined: bool = (from.z > PASSAGE_END_Z) == (to.z > PASSAGE_END_Z)
+			assert_eq(_can_feeler_reach(from, to), is_joined, "from %s to %s" % [from, to])
+	for place: Vector3 in LEDGES + [HALL_END, ISLAND_IN_FORD, Vector3(0.0, 0.0, -78.0), BEFORE_GATES]:
 		assert_gt(_real_floor_below(_on_water(place) + Vector3.UP), WaterSystem.get_height(), "floor at %s" % place)
 		assert_false(_can_feeler_reach(place, place), "dry at %s" % place)
 
@@ -609,13 +614,13 @@ func test_a_feeler_fits_along_its_whole_way_in_a_surge() -> void:
 		assert_lt(steepest, 1.0, "at most 45 degrees")
 
 
-## Asks as an enemy does. A noise is heard on dry ground too, and the feeler comes as near as
-## its pool lets it.
-func test_a_way_toward_a_noise_ends_at_the_nearest_place_in_the_pool() -> void:
+## Asks as an enemy does. A noise is heard on dry ground too, and the feeler comes as near as its
+## water lets it: that of the passage with the ford between the pools, or the pool of the sluice hall.
+func test_a_way_toward_a_noise_ends_at_the_nearest_place_in_its_water() -> void:
 	await _open_real_level(DROUGHT)
 	var map: RID = _real_navigation.get_world_3d().navigation_map
 	for index: int in POOLS.size():
-		var pool: PackedVector3Array = _pool_around(POOLS[index])
+		var pool: PackedVector3Array = _water_joined_to(POOLS[index])
 		var noises: PackedVector3Array = [
 			LEDGES[index], LEDGES[index] + Vector3(0.0, 0.0, 1.5), POOLS[index] + Vector3(0.3, 0.0, 6.0),
 			POOLS[index] + Vector3(-0.3, 0.0, -6.0), POOLS[(index + 1) % 3], POOLS[(index + 2) % 3],
@@ -635,7 +640,7 @@ func test_a_way_toward_a_noise_ends_at_the_nearest_place_in_the_pool() -> void:
 			var is_in_pool: bool = false
 			for place: Vector3 in pool:
 				is_in_pool = is_in_pool or place.distance_to(path[-1]) < GRID_M
-			assert_true(is_in_pool, "%s is in the same pool" % path[-1])
+			assert_true(is_in_pool, "%s is in the same water" % path[-1])
 
 
 func test_the_water_of_feelers_is_joined_to_nothing() -> void:
@@ -656,14 +661,14 @@ func test_the_water_of_feelers_changes_with_the_other_meshes() -> void:
 	WaterSystem.set_physics_process(false)
 	WaterSystem.request_state(DROUGHT)
 	WaterSystem.advance(BALANCE.water_transition_s - 0.1)
-	var high: Array[Vector3] = [_at_height(POOLS[0], 1.5), _at_height(POOLS[1], 1.5)]
+	var high: Array[Vector3] = [_at_height(POOLS[0], 1.5), _at_height(LEDGES[0], 1.5)]
 	assert_true(_real_navigation.can_reach(high[0], high[1], DEEP), "falling: the mesh of the surge until the end")
 	WaterSystem.advance(0.2)
-	assert_false(_real_navigation.can_reach(high[0], high[1], DEEP), "the water stands: only the pools")
+	assert_false(_real_navigation.can_reach(high[0], high[1], DEEP), "the water stands: not beside the pools")
 	assert_true(_can_feeler_reach(POOLS[0], POOLS[0]))
-	assert_false(_can_feeler_reach(POOLS[0], POOLS[1]))
+	assert_false(_can_feeler_reach(POOLS[0], LEDGES[0]))
 	WaterSystem.request_state(WORKING)
-	assert_true(_real_navigation.can_reach(_at_height(POOLS[0], 0.0), _at_height(POOLS[1], 0.0), DEEP), "rising: at once")
+	assert_true(_real_navigation.can_reach(_at_height(POOLS[0], 0.0), _at_height(LEDGES[0], 0.0), DEEP), "rising: at once")
 
 
 func test_a_changed_zone_of_feelers_is_noticed() -> void:
@@ -762,8 +767,8 @@ func _count_pieces(mesh: NavigationMesh) -> int:
 	return count
 
 
-## Points of the mesh in the pool of a drought around a place: a grid, and all of its edges.
-func _pool_around(place: Vector3) -> PackedVector3Array:
+## Points of the mesh in the water of a drought that is joined to a place: a grid, and all of its edges.
+func _water_joined_to(place: Vector3) -> PackedVector3Array:
 	var mesh: NavigationMesh = _real_navigation.data[DROUGHT].deep
 	var points: PackedVector3Array = _grid_on(mesh)
 	for index: int in mesh.get_polygon_count():
@@ -775,7 +780,7 @@ func _pool_around(place: Vector3) -> PackedVector3Array:
 				))
 	var pool: PackedVector3Array = []
 	for point: Vector3 in points:
-		if absf(point.z - place.z) < 5.0:
+		if (point.z > PASSAGE_END_Z) == (place.z > PASSAGE_END_Z):
 			pool.append(point)
 	return pool
 

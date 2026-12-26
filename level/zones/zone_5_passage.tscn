@@ -27,10 +27,26 @@ size = Vector3(3, 0.3, 9.5)
 kind = 6
 heard_as = 0
 
-[node name="Middle" type="StaticBody3D" parent="Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, -49.5)
+[node name="Ford" type="StaticBody3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.15, -49.5)
 script = ExtResource("block")
 size = Vector3(3, 0.3, 13)
+kind = 6
+heard_as = 5
+
+[node name="FordRampHallSide" type="StaticBody3D" parent="Floor"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, -1.725, -43.5)
+script = ExtResource("block")
+size = Vector3(0.9, 0.55, 1)
+form = 1
+kind = 6
+heard_as = 0
+
+[node name="FordRampSluiceSide" type="StaticBody3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.725, -55.5)
+script = ExtResource("block")
+size = Vector3(0.9, 0.55, 1)
+form = 1
 kind = 6
 heard_as = 0
 
@@ -64,9 +80,9 @@ kind = 6
 heard_as = 0
 
 [node name="PoolASlopeSluiceSide" type="StaticBody3D" parent="Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, -2.025, -42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, -2.3, -42)
 script = ExtResource("block")
-size = Vector3(2.1, 1.15, 2)
+size = Vector3(2.1, 0.6, 2)
 form = 1
 kind = 6
 heard_as = 0
@@ -86,9 +102,9 @@ kind = 6
 heard_as = 5
 
 [node name="PoolBSlopeHallSide" type="StaticBody3D" parent="Floor"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.45, -2.025, -57)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.45, -2.3, -57)
 script = ExtResource("block")
-size = Vector3(2.1, 1.15, 2)
+size = Vector3(2.1, 0.6, 2)
 form = 1
 kind = 6
 heard_as = 0
@@ -132,72 +148,72 @@ kind = 6
 heard_as = 1
 
 [node name="Right1" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.5, -34.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.3, -34.875)
 script = ExtResource("block")
-size = Vector3(0.3, 4.8, 16.25)
+size = Vector3(0.3, 5.2, 16.25)
 kind = 6
 heard_as = 1
 
 [node name="Left2" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.5, -51.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.3, -51.5)
 script = ExtResource("block")
-size = Vector3(0.3, 4.8, 17)
+size = Vector3(0.3, 5.2, 17)
 kind = 6
 heard_as = 1
 
 [node name="Right2" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.5, -51.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.3, -51.5)
 script = ExtResource("block")
-size = Vector3(0.3, 4.8, 17)
+size = Vector3(0.3, 5.2, 17)
 kind = 6
 heard_as = 1
 
 [node name="Left3" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.5, -68.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, -0.3, -68.25)
 script = ExtResource("block")
-size = Vector3(0.3, 4.8, 16.5)
+size = Vector3(0.3, 5.2, 16.5)
 kind = 6
 heard_as = 1
 
 [node name="Right3" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.5, -68.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, -0.3, -68.25)
 script = ExtResource("block")
-size = Vector3(0.3, 4.8, 16.5)
+size = Vector3(0.3, 5.2, 16.5)
 kind = 6
 heard_as = 1
 
 [node name="CeilingBeforeShaft" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -27.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -27.125)
 script = ExtResource("block")
-size = Vector3(3, 0.3, 0.75)
+size = Vector3(3, 0.7, 0.75)
 kind = 6
 heard_as = 1
 
 [node name="CeilingBesideShaft" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.75, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.95, -28)
 script = ExtResource("block")
-size = Vector3(2, 0.3, 1)
+size = Vector3(2, 0.7, 1)
 kind = 6
 heard_as = 1
 
 [node name="Ceiling1" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -35.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -35.75)
 script = ExtResource("block")
-size = Vector3(3, 0.3, 14.5)
+size = Vector3(3, 0.7, 14.5)
 kind = 6
 heard_as = 1
 
 [node name="Ceiling2" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -51.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -51.5)
 script = ExtResource("block")
-size = Vector3(3, 0.3, 17)
+size = Vector3(3, 0.7, 17)
 kind = 6
 heard_as = 1
 
 [node name="Ceiling3" type="StaticBody3D" parent="Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -68.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -68.25)
 script = ExtResource("block")
-size = Vector3(3, 0.3, 16.5)
+size = Vector3(3, 0.7, 16.5)
 kind = 6
 heard_as = 1
 
@@ -259,19 +275,26 @@ size = Vector3(1, 1.1, 1)
 kind = 6
 heard_as = 3
 
-[node name="Crates2" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.9, -46)
+[node name="IslandCrates" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.485, -49.5)
 script = ExtResource("block")
-size = Vector3(1, 1.1, 1)
+size = Vector3(0.9, 1.03, 1.2)
 kind = 6
 heard_as = 3
 
-[node name="Crates3" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.9, -52.5)
+[node name="IslandStepHigh" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, -1.66, -49.5)
 script = ExtResource("block")
-size = Vector3(1, 1.1, 1)
+size = Vector3(0.35, 0.68, 1)
 kind = 6
-heard_as = 3
+heard_as = 0
+
+[node name="IslandStepLow" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, -1.83, -49.5)
+script = ExtResource("block")
+size = Vector3(0.35, 0.34, 1)
+kind = 6
+heard_as = 0
 
 [node name="Pipes" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, -0.9, -68)
@@ -302,23 +325,16 @@ kind = 6
 heard_as = 5
 
 [node name="TrackLedgeA" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.44, -39.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.44, -39.2)
 script = ExtResource("block")
-size = Vector3(0.4, 0.02, 7)
-kind = 6
-heard_as = 5
-
-[node name="TrackMiddle" type="StaticBody3D" parent="Props"]
-transform = Transform3D(0.9872, 0, 0.1595, 0, 1, 0, -0.1595, 0, 0.9872, 0, -1.44, -49.5)
-script = ExtResource("block")
-size = Vector3(0.4, 0.02, 13.1685)
+size = Vector3(0.4, 0.02, 6.4)
 kind = 6
 heard_as = 5
 
 [node name="TrackLedgeB" type="StaticBody3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.44, -59.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -1.44, -59.8)
 script = ExtResource("block")
-size = Vector3(0.4, 0.02, 7)
+size = Vector3(0.4, 0.02, 6.4)
 kind = 6
 heard_as = 5
 
@@ -355,7 +371,7 @@ survives = true
 halo_m = 0.6
 
 [node name="Middle" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -49.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -54.6)
 light_color = Color(1, 0.7, 0.38, 1)
 light_energy = 0.7
 omni_range = 6

@@ -212,10 +212,21 @@ func test_whoever_has_noticed_her_is_told_and_the_text_goes() -> void:
 	assert_eq(_read_after(), ["[охоронець насторожився, ліворуч]", "[мацак щось почув, позаду]"])
 	feeler.strike_began.emit()
 	assert_has(_read_after(), "[мацак нападає, позаду]")
+	(feeler as Feeler).leapt.emit()
+	assert_has(_read_after(), "[мацак нападає, позаду]")
 	_silence(guard)
 	_silence(feeler)
 	assert_eq(_read_after(1.0).size(), 3, "long enough to be read")
 	assert_eq(_read_after(2.0), [])
+
+
+func test_a_feeler_that_comes_out_and_crawls_is_told() -> void:
+	var feeler: Enemy = _add_enemy(FEELER, Vector3(5.0, 0.0, 0.0))
+	_begin()
+	(feeler as Feeler).came_out.emit()
+	assert_has(_read_after(), "[мацак вискочив, праворуч]")
+	(feeler.get_node("CrawlSound") as AudioStreamPlayer3D).play()
+	assert_has(_read_after(), "[мацак повзе, праворуч]")
 
 
 ## Two of them walk in turn. The text would jump from one side to the other with every step.

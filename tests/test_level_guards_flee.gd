@@ -7,6 +7,8 @@ const TICK_S: float = WalkClock.STEP_S
 ## The place to which a failure in stage 5 leads back.
 const RETURN_PLACE: Vector3 = Vector3(4.1, PLATFORM_Y, -77.8)
 const BESIDE_WHEEL: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
+## The old wheel stands on a post at x = 4.3, in the straight line from there to the stairs.
+const OLD_WHEEL_Z: float = -86.4
 ## Where she sees nobody, and nobody sees her.
 const FAR_AWAY: Vector3 = Vector3(0.0, QUAY_Y, 21.4)
 const END_OF_PASSAGE: Vector3 = Vector3(0.1, BED_Y, -31.0)
@@ -14,7 +16,7 @@ const END_OF_PASSAGE: Vector3 = Vector3(0.1, BED_Y, -31.0)
 ## digit, so what counts is 1 cm less.
 const SWIMS_FROM_M: float = 1.2 - 0.01
 ## From the farthest end of the passage a guard needs less than this.
-const FLIGHT_S: float = 45.0
+const FLIGHT_S: float = 55.0
 
 var clock: WalkClock = WalkClock.new()
 var hits_on_her: int = 0
@@ -46,7 +48,7 @@ func after_each() -> void:
 func test_each_guard_gets_out_from_every_part_of_his_way() -> void:
 	# Below, and farther into the passage than his route leads him: he hunts there as well.
 	var places: Dictionary[String, Array] = {
-		"GuardPassage": [Vector3(0.0, BED_Y, -78.6), Vector3(0.3, BED_Y, -67.4), END_OF_PASSAGE],
+		"GuardPassage": [Vector3(0.0, BED_Y, -78.6), Vector3(0.3, BED_Y, -69.2), END_OF_PASSAGE],
 		"GuardChannel": [Vector3(-2.5, BED_Y, -85.0), Vector3(-1.7, BED_Y, -91.6), Vector3(1.7, BED_Y, -91.6)],
 		"GuardPlatform": [Vector3(5.4, PLATFORM_Y, -91.6), Vector3(7.6, PLATFORM_Y, -99.4), Vector3(8.6, PLATFORM_Y, -88.5)],
 	}
@@ -65,8 +67,9 @@ func check_flight(guard: MasonGuard, from: Vector3) -> void:
 	var flight: Flight = await follow(guard)
 	gut.p("%s: gone after %.1f s at %.1v, water up to %.2f m, swam %.1f s" % [
 		title, flight.seconds, flight.last, flight.deepest_m, flight.swum_s])
-	# The surge overtakes whoever is at the far end of the passage, and he swims the rest.
-	check_that_he_got_out(flight, title, 12.0 if from == END_OF_PASSAGE else 0.0)
+	# The surge overtakes whoever is at the far end of the passage: in the ford the water is over his
+	# head after some seconds, and he swims the rest.
+	check_that_he_got_out(flight, title, 25.0 if from == END_OF_PASSAGE else 0.0)
 
 
 ## She is on his heels all the way and sees him, so he has to go the whole way.
@@ -152,7 +155,7 @@ func test_the_way_to_the_hall_is_free_when_she_runs() -> void:
 	var alone_s: float = await go_to_hall(BESIDE_WHEEL, {}, WalkStep.Gait.RUN)
 	var cases: Array[Dictionary] = [
 		# As they begin.
-		{"GuardPassage": Vector3(0.3, BED_Y, -68.5), "GuardChannel": Vector3(-2.5, BED_Y, -85.05), "GuardPlatform": Vector3(8.2, PLATFORM_Y, -88.9)},
+		{"GuardPassage": Vector3(0.3, BED_Y, -70.3), "GuardChannel": Vector3(-2.5, BED_Y, -85.05), "GuardPlatform": Vector3(8.2, PLATFORM_Y, -88.9)},
 		# Before her, one behind the other.
 		{"GuardPassage": Vector3(4.1, PLATFORM_Y, -80.0), "GuardChannel": Vector3(4.6, PLATFORM_Y, -84.0), "GuardPlatform": Vector3(5.0, PLATFORM_Y, -88.0)},
 		# At the feet of the rungs, so that they come up when she passes.
@@ -217,6 +220,8 @@ func go_to_hall(from: Vector3, places: Dictionary, gait: WalkStep.Gait) -> float
 		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -67.5), gait),
 		# On the side where nobody runs.
 		WalkStep.to(Vector3(2.3, MIDDLE_TIER_Y, -62.0), gait), WalkStep.to(Vector3(2.3, MIDDLE_TIER_Y, -25.2), gait)]
+	if from.z < OLD_WHEEL_Z:
+		route.push_front(WalkStep.to(Vector3(5.0, PLATFORM_Y, OLD_WHEEL_Z), gait))
 	var result: WalkResult = await walker.walk(route)
 	clock.speed_up()
 	get_tree().physics_frame.disconnect(look)

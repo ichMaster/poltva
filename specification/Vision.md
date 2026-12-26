@@ -54,7 +54,7 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 | Zones | 7 |
 | Named characters | 5 |
 | Residents | 30 |
-| Enemies | 7: 4 feelers, 3 Mason guards |
+| Enemies | 11: 8 feelers, 3 Mason guards |
 | Endings | 2 |
 | Platform | macOS on Apple Silicon |
 | Voice-over | Every line, in Ukrainian |

@@ -9,6 +9,7 @@ const STEPS: Array[StringName] = [&"step_stone", &"step_wood", &"step_metal", &"
 const LOOPS: Array[StringName] = [
 	&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood", &"overflow", &"winch", &"ferry_run",
 	&"outlet_draw",
+	&"swarm", &"feeler_crawl",
 ]
 ## The files of the sounds that never stop have a table and tests of their own.
 const AMBIENCE: String = "ambience_"
@@ -30,6 +31,7 @@ const LEAST: Dictionary[StringName, int] = {
 	&"ferry_run": 1, &"ferry_land": 1, &"crawl": 2, &"gangway_creak": 3, &"lamp_crackle": 3, &"lamp_out": 2,
 	&"lamp_break": 2, &"rope_creak": 2, &"load_falls": 1, &"load_splash": 1,
 	&"map_unfold": 1, &"map_fold": 1, &"matches_take": 1, &"matches_pay": 1, &"outlet_draw": 1,
+	&"swarm": 1, &"feeler_hiss": 2, &"feeler_burst": 2, &"feeler_crawl": 1,
 }
 ## The least and the greatest length in seconds, for sounds that belong to a movement.
 const LENGTHS: Dictionary[StringName, Vector2] = {
@@ -108,7 +110,7 @@ func test_format_and_length() -> void:
 				assert_between(length, LENGTHS[name].x, LENGTHS[name].y, name)
 			else:
 				assert_between(length, 0.05, 6.1, name)
-	assert_lt(bytes / 1048576.0, 13.5, "megabytes of all sounds")
+	assert_lt(bytes / 1048576.0, 15.5, "megabytes of all sounds")
 
 
 func test_levels() -> void:
@@ -225,7 +227,10 @@ func test_voices_can_be_understood_over_the_story() -> void:
 	for at: int in voice.size():
 		voice[at] /= pieces
 	var bell: PackedFloat32Array = _speech_octaves(_samples(_files(&"bell")[0]), 0)
-	assert_lt(_understood(voice, bell), 0.5, "for comparison: the bell drowns out a voice")
+	var least: float = 1.0
+	for limits: Vector2 in UNDER_VOICES.values():
+		least = minf(least, limits.x)
+	assert_lt(_understood(voice, bell), least - 0.1, "for comparison: the bell drowns out more than any of them may")
 	for name: StringName in UNDER_VOICES:
 		var sound: PackedFloat32Array = _samples(_files(name)[0])
 		var worst: float = 1.0

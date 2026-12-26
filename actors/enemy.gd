@@ -20,7 +20,9 @@ signal strike_began
 signal strike_fell(has_struck: bool)
 
 enum State { IDLE, SEARCH, ATTACK, RETREAT }
-enum Strike { NONE, WINDUP, RECOVER }
+## LEAP and HOLD are only for a kind that throws itself at her when the wind-up is over, and that
+## clings to her after the blow.
+enum Strike { NONE, WINDUP, LEAP, HOLD, RECOVER }
 
 const GROUP: StringName = &"enemies"
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -152,7 +154,7 @@ func notice(place: Vector3) -> void:
 	_search_goal = NOWHERE
 	if _state == State.IDLE:
 		_enter(State.SEARCH)
-	elif _state == State.SEARCH and _state_s >= BALANCE.enemy_notice_s:
+	elif _state == State.SEARCH and _state_s >= BALANCE.enemy_notice_s and _may_attack():
 		_enter(State.ATTACK)
 
 
@@ -181,6 +183,26 @@ func _layers() -> int:
 ## Whether a blow would reach the target from here if its feet were at this place.
 func _can_strike(_at: Target, _place: Vector3) -> bool:
 	return false
+
+
+## Whether it may go over from searching to attacking.
+func _may_attack() -> bool:
+	return true
+
+
+## Whether it may begin a blow now.
+func _may_strike() -> bool:
+	return true
+
+
+## How long it takes from the beginning of a blow until it falls.
+func _strike_takes_s() -> float:
+	return BALANCE.enemy_windup_s
+
+
+## Whether the blow that falls now meets the player.
+func _has_met(player: Target) -> bool:
+	return _can_strike(player, player.global_position)
 
 
 ## A hit was counted. The kind says what follows: retreat() or die().
@@ -301,28 +323,39 @@ func _attack(delta: float) -> void:
 		if _strike_left_s <= 0.0:
 			_go_on_with_strike(player)
 		elif _strike == Strike.WINDUP and player != null:
-			_turn_to(player.global_position - global_position, delta)
+			_aim(player, delta)
 		return
-	if player != null and (
-		_can_strike(player, player.global_position) or _can_strike(player, _foresee(player))
-	):
-		_strike = Strike.WINDUP
-		_strike_left_s = BALANCE.enemy_windup_s
-		strike_began.emit()
-		return
-	_go_to(_last_known, _speed_in(_state), delta)
+	if not _begin_strike(player):
+		_go_to(_last_known, _speed_in(_state), delta)
+
+
+## Winds up for a blow if one would reach her now or on her way. False if not.
+func _begin_strike(player: Target) -> bool:
+	if player == null or not _may_strike():
+		return false
+	if not _can_strike(player, player.global_position) and not _can_strike(player, _foresee(player)):
+		return false
+	_strike = Strike.WINDUP
+	_strike_left_s = BALANCE.enemy_windup_s
+	strike_began.emit()
+	return true
+
+
+## Turns to her while it winds up.
+func _aim(player: Target, delta: float) -> void:
+	_turn_to(player.global_position - global_position, delta)
 
 
 ## Where the player will be when a blow that begins now falls, on the way of this moment.
 func _foresee(player: Target) -> Vector3:
-	return player.global_position + player.velocity * Vector3(1.0, 0.0, 1.0) * BALANCE.enemy_windup_s
+	return player.global_position + player.velocity * Vector3(1.0, 0.0, 1.0) * _strike_takes_s()
 
 
 func _go_on_with_strike(player: Target) -> void:
 	if _strike == Strike.RECOVER:
 		_strike = Strike.NONE
 		return
-	var has_struck: bool = player != null and _can_strike(player, player.global_position)
+	var has_struck: bool = player != null and _has_met(player)
 	_strike = Strike.RECOVER
 	_strike_left_s = BALANCE.enemy_recover_s
 	strike_fell.emit(has_struck)
@@ -344,6 +377,7 @@ func _go_to(goal: Vector3, speed: float, delta: float) -> bool:
 	var left_m: float = speed * delta
 	var way: Vector3 = Vector3.ZERO
 	var is_blocked: bool = false
+	# Every time it either comes to the next corner or uses up some of the way of this tick.
 	while _path_index < _path.size() and left_m > 0.0:
 		var next: Vector3 = _path[_path_index]
 		var ahead: Vector3 = (next - global_position) * Vector3(1.0, 0.0, 1.0)
@@ -383,7 +417,7 @@ func _keeps_apart() -> bool:
 func _crowds_another(place: Vector3, goal: Vector3, apart_m: float) -> bool:
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other: Enemy = node as Enemy
-		if other == null or other == self or not other._keeps_apart() or other.get_script() != get_script():
+		if other == null or other == self or not other._keeps_apart() or not _is_of_my_kind(other):
 			continue
 		var distance: float = other.global_position.distance_to(place)
 		if distance >= apart_m or distance >= other.global_position.distance_to(global_position):
@@ -394,6 +428,11 @@ func _crowds_another(place: Vector3, goal: Vector3, apart_m: float) -> bool:
 		if is_in_the_way or other.global_position.distance_to(goal) < global_position.distance_to(goal):
 			return true
 	return false
+
+
+## Whether it minds this one when both hunt.
+func _is_of_my_kind(other: Enemy) -> bool:
+	return other.get_script() == get_script()
 
 
 ## Whether it has gone the way that it looked for last to its end.

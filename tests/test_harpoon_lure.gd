@@ -54,6 +54,8 @@ func _click() -> void:
 ## Where the feeler is some time after the noise, along the pool. It begins in the middle.
 func _goes_to(make_noise: Callable) -> float:
 	var feeler: Feeler = level.get_node("Enemies/FeelerPoolA")
+	# The first one, for which it lies in wait, has shown itself already.
+	feeler.waits_for = null
 	player.place_at(HERS)
 	var way: Vector3 = PLACE - player.get_eyes()
 	player.turn_to(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))

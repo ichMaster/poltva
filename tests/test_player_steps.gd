@@ -517,7 +517,7 @@ class TestInTheLevel:
 		await _assert_sound(&"step_wood", WORKING, Vector3(0.0, QUAY_Y, 35.0), Vector3(0.0, QUAY_Y, 32.0), "zone 2, the footbridge")
 		await _assert_sound(&"step_wood", WORKING, Vector3(2.7, MIDDLE_TIER_Y, 28.0), Vector3(2.7, MIDDLE_TIER_Y, 25.5), "zone 4, the bell room")
 		await _assert_sound(&"step_stone", DROUGHT, Vector3(-1.0, BED_Y, -30.0), Vector3(-1.0, BED_Y, -32.0), "zone 5, the bed")
-		await _assert_sound(&"step_soft", DROUGHT, Vector3(0.0, BED_Y, -48.5), Vector3(0.0, BED_Y, -50.5), "zone 5, the trodden silt")
+		await _assert_sound(&"step_soft", DROUGHT, Vector3(1.05, BED_Y, -38.0), Vector3(1.05, BED_Y, -40.5), "zone 5, the trodden silt")
 		await _assert_sound(&"step_stone", WORKING, Vector3(4.1, PLATFORM_Y, -84.0), Vector3(4.1, PLATFORM_Y, -80.0), "zone 6, the platform")
 		await _assert_sound(&"step_stone", WORKING, Vector3(2.7, MIDDLE_TIER_Y, -50.0), Vector3(2.7, MIDDLE_TIER_Y, -46.0), "zone 7, the ledge")
 

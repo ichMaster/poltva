@@ -55,7 +55,7 @@ const SLIDER_WIDTH: float = 420.0
 const NUMBER_WIDTH: float = 90.0
 
 ## The line and the sound that can be heard after the volume has been changed.
-const SAMPLE_LINE: StringName = &"guard_mark_01"
+const SAMPLE_LINE: StringName = &"guard_mark_02"
 const SAMPLE_EFFECT: StringName = &"wrench_wall"
 ## The caption that shows what captions for sounds are, with a direction.
 const SAMPLE_CAPTION: StringName = &"feeler_near"

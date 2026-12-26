@@ -69,7 +69,7 @@ func test_the_route_leads_through_every_checkpoint_and_a_failure_leads_back() ->
 	await _go_on(to_passage)
 	assert_eq(_reached, [2, 3] as Array[int], "not yet before the brickwork")
 	var to_pool: Array[WalkStep] = through_the_gap()
-	to_pool.append_array([WalkStep.to(PASSAGE[1]), WalkStep.to(PASSAGE[3])] as Array[WalkStep])
+	to_pool.append_array([WalkStep.to(PASSAGE[1]), WalkStep.to(PASSAGE[2]), WalkStep.to(PASSAGE[3])] as Array[WalkStep])
 	await _go_on(to_pool)
 	assert_eq(_reached, [2, 3, 4] as Array[int])
 	assert_between(_reached_at[-1].z, -28.0, -26.75, "right behind the gap")

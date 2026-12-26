@@ -241,7 +241,7 @@ func test_the_threat_is_told_and_not_seen() -> void:
 	await _add_game()
 	var water: StirredWater = intro.get_node("StirredWater")
 	var feelers: Array[Node] = game.find_children("*", "Feeler", true, false)
-	assert_eq(feelers.size(), 4)
+	assert_eq(feelers.size(), 8)
 	assert_true(RUMOUR in intro.get_shots()[Intro.STIRRED_SHOT].lines)
 	var ticks: int = 0
 	var stirred: int = 0
