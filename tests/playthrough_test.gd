@@ -179,7 +179,7 @@ func come_to_the_guard_and_answer() -> void:
 		WalkStep.wait_until(VoicePlayer.is_asking).named("wait for the question")])
 	assert_true(await (sneaker as StoryWalker).answer(RIGHT_ANSWER), "the right answer can be read")
 	await go([
-		silence(), WalkStep.wait_until(is_gate_open).named("wait for the gate"), WalkStep.to(END_BRIDGE)])
+		silence(), WalkStep.wait_until(is_gate_open, 120.0).named("wait for the gate"), WalkStep.to(END_BRIDGE)])
 	assert_eq(QuestState.get_stage(), 2)
 
 

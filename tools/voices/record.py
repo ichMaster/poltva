@@ -4,7 +4,8 @@
     tools/make_voices.sh --by-hand id ...     notes that a file copied there by hand says its line
     tools/make_voices.sh --check              tells which recordings are out of date; asks nobody
 Every recording is written down by ElevenLabs and compared with the line. If it says something
-else or has a fault that can be measured, it is made again, up to five times.
+else or has a fault that can be measured, it is made again. Of three takes without a fault the one
+in which the voice moves most is kept.
 """
 
 import concurrent.futures
@@ -36,14 +37,16 @@ TALKS = ROOT / "data" / "talks.json"
 BUILT = FOLDER / "built.json"
 # With tabs, because Godot takes every .csv for a table of translations.
 CHECKED = FOLDER / "recordings_check.tsv"
-COLUMNS = ("id", "agreement", "tries", "seconds", "letters_a_second", "remarks", "text", "transcript")
+COLUMNS = ("id", "agreement", "tries", "liveliness", "seconds", "letters_a_second", "remarks", "text", "transcript")
 VOICE, BY_HAND, DRAFT = "voice", "by hand", "draft"
 NOT_OURS = "the file is not the one that was recorded"
 ONLY_DRAFT = "there is only a draft"
 MISSING, NEW_TEXT = "the recording is missing", "the text has changed"
-TRIES = 5
+TAKES = 3  # of each line at least, to choose from
+TRIES = 8
 FAULT = 0.05  # a take with a fault is only better than one without if this much more of it agrees
-AT_ONCE = 6
+AT_ONCE = 10
+ACT_LETTERS = 15  # a laugh or a sigh takes as long as that many letters
 BITRATE = 112000
 
 
@@ -71,8 +74,17 @@ def checksum(data):
 
 
 def script(line):
-    """What the voice gets: the direction and the text, with a starred word in capitals."""
-    text = re.sub(r"\*(\S+)", lambda word: word.group(1).upper(), line["spoken_uk"])
+    """What the voice gets: the direction and the text, with a starred word in capitals and with a new
+    direction wherever the feeling changes."""
+    text, done = line["spoken_uk"], 0
+    for words, how in cast.TURNS.get(line["id"], ()):
+        # The stress signs lie between the letters of the text and not between those of cast.py.
+        found = re.search("\u0301?".join(map(re.escape, words)), text[done:])
+        if not found:
+            sys.exit(f"{line['id']}: cast.py puts \"{how}\" before \"{words}\", which the line does not hold")
+        text = f"{text[:done + found.start()]}[{how}] {text[done + found.start():]}"
+        done += found.start() + len(how) + 4
+    text = re.sub(r"\*(\S+)", lambda word: word.group(1).upper(), text)
     for word, sounds in cast.SOUNDS.get(line["id"], {}).items():
         text = text.replace(word, sounds)
     return f"{cast.direction(line)} {text}"
@@ -136,8 +148,9 @@ def lines_before(lines):
 
 
 def recorded(line, before, first):
-    """Runs beside others. The best of up to TRIES recordings, with what there is to say about it. If
-    a later one fails, the best so far has been paid for and counts."""
+    """Runs beside others. The liveliest of the best among TAKES recordings, or more while none is
+    without a fault, with what there is to say about it. If a later one fails, the best so far has
+    been paid for and counts."""
     text, best = line["text_uk"], None
     voice, credits = cast.VOICES[line["speaker"]].id, 0
     for tries in range(1, TRIES + 1):
@@ -146,7 +159,7 @@ def recorded(line, before, first):
         try:
             raw, cost = eleven.speak(voice, script(line), seed, before if tries % 2 else "")
             credits += cost
-            sound = hearing.finished(raw)
+            sound = hearing.finished(raw, cast.level(line))
             transcript = eleven.heard(sound)
         except eleven.Unanswered as error:
             if best is None:
@@ -154,13 +167,15 @@ def recorded(line, before, first):
             best["remarks"].append(f"take {tries}: {error}")
             break
         agrees = hearing.agreement(text, transcript)
-        remarks = list(hearing.faults(raw, sound, len(text)))
-        remarks += [f"besides speech: {noise}" for noise in hearing.noises(transcript)]
-        worth = agrees - FAULT * len(remarks)
+        besides = cast.sounds_besides(line)
+        remarks = list(hearing.faults(raw, sound, len(text) + ACT_LETTERS * besides))
+        if not besides:
+            remarks += [f"besides speech: {noise}" for noise in hearing.noises(transcript)]
+        worth = (agrees - FAULT * len(remarks), hearing.liveliness(sound))
         if best is None or worth > best["worth"]:
             best = {"sound": sound, "transcript": transcript, "agreement": agrees, "remarks": remarks,
                     "take": first + tries - 1, "worth": worth}
-        if best["agreement"] == 1.0 and not best["remarks"]:
+        if tries >= TAKES and best["agreement"] == 1.0 and not best["remarks"]:
             break
     return best | {"tries": tries, "tried": first + tries - 1, "credits": credits}
 
@@ -233,6 +248,7 @@ def keep(line, found, built):
     seconds = len(found["sound"]) / hearing.RATE
     return {
         "id": line["id"], "agreement": f"{found['agreement']:.2f}", "tries": found["tries"],
+        "liveliness": f"{found['worth'][1]:.1f}",
         "seconds": f"{seconds:.2f}", "letters_a_second": f"{len(line['text_uk']) / seconds:.1f}",
         "remarks": "; ".join(found["remarks"]), "text": line["text_uk"], "transcript": found["transcript"],
     }
@@ -246,7 +262,8 @@ def check(names, lines, built):
         if path.exists():
             sound, rate = ogg.read(path)
             loud, peak = hearing.loudness(sound), 20.0 * np.log10(np.max(np.abs(sound)))
-            if rate != hearing.RATE or abs(loud - hearing.LOUDNESS) > 1.0 or peak > -0.5:
+            wanted = hearing.LOUDNESS + cast.level(lines[name])
+            if rate != hearing.RATE or abs(loud - wanted) > 1.0 or peak > -0.5:
                 reason = "; ".join(filter(None, (reason, f"{rate} Hz, {loud:.1f} dB, peak {peak:.1f} dB")))
         old += reason != ""
         if reason:

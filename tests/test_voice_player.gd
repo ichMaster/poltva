@@ -25,7 +25,7 @@ const MIXED_AHEAD_S: float = 0.05
 ## The name that stands before the subtitle of each speaker.
 const NAMES: Dictionary[StringName, String] = {
 	&"myroslava": "Мирослава", &"teofila": "Теофіла", &"hnat": "Гнат Цеголка", &"yurchyk": "Юрчик",
-	&"ostap": "Остап", &"guard": "Вартовий", &"resident_1": "Мешканка", &"resident_2": "Мешканець",
+	&"ostap": "Остап", &"guard": "Вартовий", &"sych": "Сич", &"resident_1": "Мешканка", &"resident_2": "Мешканець",
 	&"resident_3": "Старий мешканець", &"resident_4": "Молода мешканка",
 }
 
@@ -448,7 +448,7 @@ func test_a_subtitle_shows_who_speaks_and_only_while_somebody_does() -> void:
 	VoicePlayer.play(TALK[0], _speaker)
 	await _ticks(2)
 	assert_true(_subtitle().visible)
-	assert_eq(_shown(), "Вартовий: Стій! Якого кольору сьогодні позначка води?")
+	assert_eq(_shown(), "Вартовий: " + Lines.find(TALK[0]).text)
 	var name: Label = _part("Subtitle/Rows/First/Name")
 	var text: Label = _part("Subtitle/Rows/First/Text")
 	assert_ne(name.get_theme_color(&"font_color"), text.get_theme_color(&"font_color"))

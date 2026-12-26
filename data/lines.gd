@@ -12,6 +12,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"yurchyk": "Юрчик",
 	&"ostap": "Остап",
 	&"guard": "Вартовий",
+	&"sych": "Сич",
 	&"resident_1": "Мешканка",
 	&"resident_2": "Мешканець",
 	&"resident_3": "Старий мешканець",

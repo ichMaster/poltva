@@ -169,7 +169,7 @@ func test_the_same_short_talks_take_turns() -> void:
 func test_the_bell_does_not_stop_a_conversation() -> void:
 	var teofila: Character = await _meet(&"teofila")
 	await tap(KEY_E)
-	assert_true(await _until_heard(&"teofila_bell_02"))
+	assert_true(await _until_heard(&"myroslava_bell_02"))
 	QuestState.ring_bell()
 	var began: int = _heard.size()
 	await ticks(int(BALANCE.bell_mask_s * 0.95 / TICK_S))
@@ -485,6 +485,8 @@ func test_a_talk_goes_on_with_the_one_to_which_it_leads() -> void:
 	var first: Talks.Talk = Talks.find(&"ostap_bell")
 	var second: Talks.Talk = Talks.find(first.leads_to)
 	assert_not_null(second)
+	# Only two of them: the second one leads on as well.
+	QuestState.learn(&"dam_will_break")
 	watch_signals(ostap.get_node("Talk"))
 	await tap(KEY_E)
 	assert_true(await _until_heard(first.lines[-1]))
@@ -531,7 +533,7 @@ func test_a_talk_does_not_lead_to_one_that_is_not_true() -> void:
 func _begin_short_talk(ostap: Character) -> void:
 	var talk: Talks.Talk = Talks.Talk.new()
 	talk.lines = [&"ostap_short_01"]
-	talk.teaches = [&"ostap_rings_the_bell"]
+	talk.teaches = [&"ostap_rings_the_bell", &"ostap_made_the_drought"]
 	talk.leads_to = &"ostap_dam"
 	(ostap.get_node("Talk") as CharacterTalk).begin(talk, player)
 
@@ -955,15 +957,15 @@ func test_after_the_right_answer_he_gives_her_the_mission_and_lets_her_pass() ->
 	assert_true(await _until_asked())
 	assert_eq(Talks.find(&"guard_question").answers[RIGHT].text, "Помаранчева")
 	VoicePlayer.choose(RIGHT)
-	assert_true(await _until_heard(&"guard_story_06", 60.0))
+	assert_true(await _until_heard(&"guard_story_06", 120.0))
 	assert_false(QuestState.knows(ANSWERED), "not before he has said it")
 	assert_true(await _until_heard(&"myroslava_bridge_01"))
 	assert_true(QuestState.knows(ANSWERED))
 	assert_true(await _until_silent())
 	await ticks(3)
 	var mission: Array[StringName] = [&"myroslava_mark_02", &"guard_right_01"]
-	mission.append_array(Talks.find(&"guard_mission").lines)
-	mission.append_array(Talks.find(&"guard_way").lines)
+	for talk: StringName in [&"guard_who", &"guard_mission", &"guard_way"] as Array[StringName]:
+		mission.append_array(Talks.find(talk).lines)
 	assert_eq(_heard.slice(3), mission)
 	await _go_to(8.0)
 	await _go_to(2.0)
@@ -1007,7 +1009,7 @@ func test_walking_on_after_he_has_let_her_pass_loses_nothing() -> void:
 	await _go_to(2.0)
 	assert_true(await _until_asked())
 	VoicePlayer.choose(RIGHT)
-	assert_true(await _until_heard(&"myroslava_bridge_01", 60.0))
+	assert_true(await _until_heard(&"myroslava_bridge_01", 120.0))
 	player.place_at(Vector3(0.0, 0.0, -6.0))
 	await ticks(3)
 	assert_false(guard.is_talking())
@@ -1055,7 +1057,7 @@ func test_twice_wrong_and_then_right() -> void:
 	await _go_to(11.0)
 	await _go_to(2.5)
 	await _answer(RIGHT_AGAIN)
-	assert_true(await _until_heard(&"myroslava_bridge_01"), "after the mission")
+	assert_true(await _until_heard(&"myroslava_bridge_01", 120.0), "after the mission")
 	assert_true(QuestState.knows(ANSWERED))
 	assert_true(guard.global_position.is_equal_approx(Vector3.ZERO), "he has not moved")
 

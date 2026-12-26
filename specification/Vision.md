@@ -15,13 +15,13 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Poltva is an original first-person 3D shooter set in the storm drains beneath Lviv. It takes its name from the river that runs under the city in a covered channel.
 
-The first level, Dry Ford, is one inhabited underground settlement and 15–20 minutes of play. The player is Myroslava, a storm-drain walker who is afraid of deep water. She arrives at the settlement, is given the task to find out who rings the bell at night and why the water has changed, and decides whether the community learns the truth.
+The first level, Dry Ford, is one inhabited underground settlement and 15–20 minutes of play. The player is Myroslava, a young storm-drain walker, haughty, sarcastic and quick with her tongue, who is afraid of deep water. She arrives at the settlement, is given the task to find out who rings the bell at night and why the water has changed, and decides whether the community learns the truth.
 
 ## The place
 
 Dry Ford is the brick hall of an old storm drain where about two hundred people live above a canal. The water in the canal rises and falls, and the settlement depends on it: a water wheel powers the lamps, residents winch the lowest tier of decking up when the water rises, and they farm fish in cages in the canal.
 
-The year is 2091. In 2028 a nuclear war began in Ukraine and destroyed the cities. Nobody remembers any more why it began or who began it: those who remembered died of radiation long ago. In Lviv people went down into the collectors of the old river Poltva and began to live simply, as they once had in the city. There has been no light above for 63 years, but down here the water turns a wheel and the wheel gives light. Who else has survived on the surface is unknown, because nobody has gone up there for many years. Now there are rumours of a new threat that lives in the river.
+The year is 2091. In 2028 a nuclear war began in Ukraine and destroyed the cities. Nobody remembers any more why it began or who began it: those who remembered died of radiation long ago. In Lviv people went down into the old tunnel of the river Poltva, because there is still water there, and began to live simply, as they once had in the city. There has been no light above for 63 years, but down here the water turns a wheel and the wheel gives light. Who else has survived on the surface is unknown, because nobody has gone up there for many years. Now there are rumours of a new threat that lives in the river.
 
 Two communities read the water differently. The Counters record the surges and believe the water has a language of its own. The Masons want to wall up the canal for good.
 
@@ -29,7 +29,7 @@ One image holds the place together: on one wall children mark their height besid
 
 ## The story in one sentence
 
-The bell rings at night because Ostap, the sluice keeper recorded as "taken by the water", is warning that the dam the Masons built will soon give way, and the player decides whether the settlement hears that warning.
+The bell rings at night because Ostap, the sluice keeper recorded as "taken by the water", is warning that the dam the Masons built will soon give way, and the player decides whether the settlement hears that warning or whether she trusts an old sluice that nobody has used for decades.
 
 ## Pillars
 
@@ -38,7 +38,7 @@ Every feature serves at least one of these, and none works against them.
 1. **Water rules everything.** Water controls routes, light, sound and combat. Its three states open and close parts of the level, and set the brightness of the lamps. Moving through water is the loudest thing the player can do, and a dunking makes the harpoon gun unreliable.
 2. **The station is alive.** Thirty residents work, eat, trade and sleep on a schedule. They fall silent when the player draws a weapon, look at the water when the bell rings and help each other climb during an alarm.
 3. **Attention beats firepower.** The first test is reading a water mark off a tunnel wall. Feelers hunt by sound and guards by light. Every fight can be avoided, and the level can be finished without a single kill.
-4. **Choices cost something.** Telling the truth saves people but loses the lowest tier. Silence saves the tier but leaves Ostap behind the water. The consequences are visible in the hall.
+4. **Choices cost something.** Ringing the bell wakes the people, so that they can save themselves, but the lowest tier is lost. Opening the old sluice is a gamble: nobody knows whether it takes all the water. It does, this time, and the tier stands; but nobody has been warned, and Ostap dies. The consequences are visible in the hall.
 5. **Mood comes from light and sound.** A dripping vault, creaking boards, voices that echo in the hall and close in around the player in the passages, and a lamp that runs down. The palette is dark brick, rust, greenish water and yellow light. The look is realistic, and everything in it is generated: models by Blender scripts, surfaces by shaders. No third-party textures or models are used.
 
 ## Tone

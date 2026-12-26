@@ -34,7 +34,7 @@ const FACTS_BEFORE: Dictionary[int, Array] = {
 	3: [&"bell_was_seen_ringing", &"bell_rings_by_itself", &"hnat_pays_for_the_answer"],
 	5: [
 		&"ostap_is_known", &"ostap_is_alive", &"keeper_taken_by_water", &"ostap_rings_the_bell",
-		&"dam_will_break",
+		&"ostap_made_the_drought", &"dam_will_break",
 	],
 }
 const WATER_NAMES: Dictionary[WaterSystem.State, String] = {

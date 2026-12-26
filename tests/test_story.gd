@@ -382,13 +382,14 @@ func test_the_dam_cracks_soon_after_the_last_word_of_ostap() -> void:
 	for fact: StringName in [&"ostap_is_known", &"ostap_is_alive", &"keeper_taken_by_water"]:
 		QuestState.learn(fact)
 	var ostap: Character = _character(&"ostap")
-	# He goes on from the bell to the dam by himself, or when she asks him.
-	for talk: int in 2:
+	# He goes on from the bell to the water and to the dam by himself, or when she asks him.
+	for talk: int in 3:
 		if not QuestState.knows(&"dam_will_break"):
 			ostap.begin_talk(_her)
-			assert_true(await _until(func() -> bool: return not ostap.is_talking(), 90.0))
+			assert_true(await _until(func() -> bool: return not ostap.is_talking(), 180.0))
 	var ended_at: float = _now()
-	assert_true(QuestState.has_heard(&"ostap_bell_03"), "about the bell")
+	assert_true(QuestState.has_heard(&"ostap_bell_02"), "about the bell")
+	assert_true(QuestState.has_heard(&"ostap_water_03"), "why he shut the water off")
 	assert_true(QuestState.has_heard(&"ostap_dam_07"), "about the dam")
 	assert_eq(_stages, [4] as Array[int], "not while they talk")
 	await _seconds(BALANCE.dam_cracks_after_s + 0.5)

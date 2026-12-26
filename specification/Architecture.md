@@ -82,7 +82,7 @@ poltva/
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
 | Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin, the bell in the tunnel and the one that rings by itself, the drought that comes back, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended` |
-| Intro | `level/intro/` | The introduction of a new game: its own camera, nine shots that follow the recordings, the rings on the water in one of them (`StirredWater`), skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
+| Intro | `level/intro/` | The introduction of a new game: its own camera, eight shots that follow the recordings, the rings on the water in one of them (`StirredWater`), skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
 | Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
 | Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds` and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
 | MusicPlayer | autoload, `autoload/` | Chooses the music by scene, water, stage, choice and zone; steps back for voices, the bell, hunting enemies and the pause | none | `bell_rang`, `checkpoint_restored`, `intro_ended`, `level_ended`, `line_began`, `line_ended`, `state_changed` |
@@ -279,7 +279,7 @@ The sample line means "The bell is old. Old things talk by themselves."
 | --- | --- |
 | `id` | Unique line id, in the form `<speaker>_<topic>_<nn>` |
 | `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, `guard` for the guard of the footbridge, or `resident_1` to `resident_4` for the shared resident voices |
-| `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player, `event` for one that Story, Intro or Ending plays |
+| `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player, `event` for one that Story, Intro, Ending or the quarrel plays, `whisper` for the moment in which the water runs away, `aside` for what Myroslava says to herself: the id names the moment |
 | `text_uk` | Ukrainian text, also shown as the subtitle |
 | `spoken_uk` | Optional: the same text with stress marks, for the recording |
 | `audio` | Path of the recording |

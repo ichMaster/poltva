@@ -103,6 +103,31 @@
       "mark_was_named"
     ],
     "only_after": true,
+    "leads_to": "guard_who"
+  },
+  {
+    "id": "guard_who",
+    "with": "guard",
+    "water": "any",
+    "requires": [
+      "mark_was_named"
+    ],
+    "unless": [
+      "guard_knows_who_she_is",
+      "mission_was_given",
+      "water_mark_answered"
+    ],
+    "lines": [
+      "myroslava_story_01",
+      "guard_who_01",
+      "myroslava_who_01",
+      "myroslava_who_02",
+      "guard_who_02",
+      "myroslava_who_03"
+    ],
+    "teaches": [
+      "guard_knows_who_she_is"
+    ],
     "leads_to": "guard_mission"
   },
   {
@@ -110,14 +135,14 @@
     "with": "guard",
     "water": "any",
     "requires": [
-      "mark_was_named"
+      "mark_was_named",
+      "guard_knows_who_she_is"
     ],
     "unless": [
       "mission_was_given",
       "water_mark_answered"
     ],
     "lines": [
-      "myroslava_story_01",
       "guard_story_01",
       "guard_story_02",
       "guard_story_03",
@@ -216,13 +241,35 @@
       "water_mark_answered"
     ],
     "unless": [
-      "bell_rings_by_itself",
       "hnat_pays_for_the_answer"
     ],
     "lines": [
-      "guard_reminds_01"
+      "guard_reminds_01",
+      "myroslava_reminds_01"
     ],
     "teaches": []
+  },
+  {
+    "id": "guard_tunnels",
+    "with": "guard",
+    "water": "any",
+    "requires": [
+      "tunnels_are_on_the_map",
+      "water_mark_answered"
+    ],
+    "unless": [
+      "guard_hides_the_tunnels",
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "myroslava_tunnels_09",
+      "guard_tunnels_01",
+      "myroslava_tunnels_10",
+      "guard_tunnels_02"
+    ],
+    "teaches": [
+      "guard_hides_the_tunnels"
+    ]
   },
   {
     "id": "guard_short_1",
@@ -256,6 +303,121 @@
     "unless": [],
     "lines": [
       "guard_short_03"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "sych_truth",
+    "with": "sych",
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ],
+    "unless": [],
+    "lines": [
+      "sych_truth_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "sych_silence",
+    "with": "sych",
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ],
+    "unless": [],
+    "lines": [
+      "sych_silence_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "sych_surge",
+    "with": "sych",
+    "water": "surge",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "sych_surge_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "sych_offer",
+    "with": "sych",
+    "water": "any",
+    "requires": [],
+    "unless": [
+      "sych_sells_maps"
+    ],
+    "lines": [
+      "sych_offer_01",
+      "myroslava_map_01",
+      "sych_offer_02",
+      "myroslava_map_02"
+    ],
+    "teaches": [
+      "sych_sells_maps"
+    ]
+  },
+  {
+    "id": "sych_tunnels",
+    "with": "sych",
+    "water": "any",
+    "requires": [
+      "tunnels_are_on_the_map"
+    ],
+    "unless": [
+      "sych_hides_the_tunnels",
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "myroslava_tunnels_01",
+      "sych_tunnels_01",
+      "myroslava_tunnels_02",
+      "sych_tunnels_02"
+    ],
+    "teaches": [
+      "sych_hides_the_tunnels"
+    ]
+  },
+  {
+    "id": "sych_drought",
+    "with": "sych",
+    "water": "drought",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "sych_drought_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "sych_short_1",
+    "with": "sych",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "sych_short_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "sych_short_2",
+    "with": "sych",
+    "water": "any",
+    "requires": [],
+    "unless": [],
+    "lines": [
+      "sych_short_02"
     ],
     "teaches": [],
     "turns": true
@@ -439,6 +601,27 @@
     ],
     "teaches": [
       "teofila_shares_the_secret"
+    ]
+  },
+  {
+    "id": "teofila_tunnels",
+    "with": "teofila",
+    "water": "any",
+    "requires": [
+      "tunnels_are_on_the_map"
+    ],
+    "unless": [
+      "teofila_hides_the_tunnels",
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "myroslava_tunnels_03",
+      "teofila_tunnels_01",
+      "myroslava_tunnels_04",
+      "teofila_tunnels_02"
+    ],
+    "teaches": [
+      "teofila_hides_the_tunnels"
     ]
   },
   {
@@ -704,6 +887,29 @@
     ]
   },
   {
+    "id": "hnat_tunnels",
+    "with": "hnat",
+    "water": "any",
+    "requires": [
+      "tunnels_are_on_the_map",
+      "hnat_pays_for_the_answer",
+      "bell_rings_by_itself"
+    ],
+    "unless": [
+      "hnat_hides_the_tunnels",
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "myroslava_tunnels_05",
+      "hnat_tunnels_01",
+      "myroslava_tunnels_06",
+      "hnat_tunnels_02"
+    ],
+    "teaches": [
+      "hnat_hides_the_tunnels"
+    ]
+  },
+  {
     "id": "hnat_known_1",
     "with": "hnat",
     "water": "any",
@@ -956,6 +1162,27 @@
     ]
   },
   {
+    "id": "yurchyk_tunnels",
+    "with": "yurchyk",
+    "water": "any",
+    "requires": [
+      "tunnels_are_on_the_map"
+    ],
+    "unless": [
+      "yurchyk_hides_the_tunnels",
+      "ostap_is_alive"
+    ],
+    "lines": [
+      "myroslava_tunnels_07",
+      "yurchyk_tunnels_01",
+      "myroslava_tunnels_08",
+      "yurchyk_tunnels_02"
+    ],
+    "teaches": [
+      "yurchyk_hides_the_tunnels"
+    ]
+  },
+  {
     "id": "yurchyk_drought_1",
     "with": "yurchyk",
     "water": "drought",
@@ -1035,28 +1262,6 @@
     ],
     "teaches": [
       "told_how_it_ended",
-      "ostap_told_the_end"
-    ]
-  },
-  {
-    "id": "ostap_silence",
-    "with": "ostap",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [
-      "ostap_told_the_end"
-    ],
-    "lines": [
-      "ostap_left_01",
-      "myroslava_deep_01",
-      "ostap_left_02",
-      "myroslava_deep_02",
-      "ostap_left_03",
-      "ostap_left_04"
-    ],
-    "teaches": [
       "ostap_told_the_end"
     ]
   },
@@ -1170,13 +1375,37 @@
       "myroslava_cable_01",
       "ostap_bell_01",
       "myroslava_cable_02",
-      "ostap_bell_02",
-      "myroslava_cable_03",
-      "ostap_bell_03"
+      "ostap_bell_02"
     ],
     "teaches": [
       "ostap_rings_the_bell",
       "bell_rings_by_itself"
+    ],
+    "leads_to": "ostap_water"
+  },
+  {
+    "id": "ostap_water",
+    "with": "ostap",
+    "water": "any",
+    "requires": [
+      "ostap_is_alive",
+      "ostap_rings_the_bell"
+    ],
+    "unless": [
+      "ostap_made_the_drought"
+    ],
+    "lines": [
+      "myroslava_sluice_01",
+      "ostap_sluice_01",
+      "myroslava_water_01",
+      "ostap_water_01",
+      "myroslava_water_02",
+      "ostap_water_02",
+      "ostap_water_03",
+      "ostap_bell_03"
+    ],
+    "teaches": [
+      "ostap_made_the_drought"
     ],
     "leads_to": "ostap_dam"
   },
@@ -1186,7 +1415,8 @@
     "water": "any",
     "requires": [
       "ostap_is_alive",
-      "ostap_rings_the_bell"
+      "ostap_rings_the_bell",
+      "ostap_made_the_drought"
     ],
     "unless": [
       "dam_will_break"

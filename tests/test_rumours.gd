@@ -11,7 +11,7 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 const WATERS: Array[WaterSystem.State] = [
 	WaterSystem.State.DROUGHT, WaterSystem.State.WORKING, WaterSystem.State.SURGE]
 const VOICES: Array[StringName] = [&"resident_1", &"resident_2", &"resident_3", &"resident_4"]
-const CHARACTERS: Array[StringName] = [&"guard", &"teofila", &"hnat", &"yurchyk", &"ostap"]
+const CHARACTERS: Array[StringName] = [&"guard", &"sych", &"teofila", &"hnat", &"yurchyk", &"ostap"]
 const TICK_S: float = 1.0 / 60.0
 ## Longer than any pause, so whoever is silent for so long is silent for a reason.
 const LONG_S: float = BALANCE.rumour_longest_pause_s + 5.0
@@ -97,12 +97,12 @@ func after_each() -> void:
 
 
 ## The two of each choice come on top, from different people.
-func test_there_are_exactly_24_and_each_voice_has_some() -> void:
-	assert_eq(Lines.get_rumours().size(), 24)
+func test_there_are_exactly_28_and_each_voice_has_some() -> void:
+	assert_eq(Lines.get_rumours().size(), 28)
 	for voice: StringName in VOICES:
 		var own: Array[Lines.Line] = Lines.get_rumours().filter(func(line: Lines.Line) -> bool:
 				return line.speaker == voice and not _is_about_outcome(line))
-		assert_eq(own.size(), 5, "%s has rumours" % voice)
+		assert_eq(own.size(), 6, "%s has rumours" % voice)
 	for choice: StringName in QuestState.CHOICE_FACTS:
 		var news: Array[StringName] = _news_of(choice)
 		assert_eq(news.size(), 2, "about the %s" % choice)
@@ -162,7 +162,7 @@ func test_each_voice_tells_all_of_its_rumours(voice: StringName = use_parameters
 ## two. In each case two rounds are told: all that fit, and no other.
 func test_none_is_told_whose_conditions_are_not_met() -> void:
 	var facts: Array[StringName] = _facts_of_rumours()
-	assert_eq(facts.size(), 7, "facts that count, besides those of the choice")
+	assert_eq(facts.size(), 8, "facts that count, besides those of the choice")
 	var wrong: Array[String] = []
 	var combinations: int = 0
 	for choice: StringName in [&"", QuestState.TRUTH, QuestState.SILENCE]:
@@ -185,7 +185,7 @@ func test_none_is_told_whose_conditions_are_not_met() -> void:
 				if first != fitting or second != fitting:
 					wrong.append("%s %s %s: %s" % [choice, Lines.name_of(water), known, heard])
 				combinations += 1
-	assert_eq(combinations, 1152)
+	assert_eq(combinations, 2304)
 	assert_eq(wrong, [] as Array[String], "told in the first and the second round")
 
 
@@ -794,11 +794,12 @@ func _ids(lines: Array[Lines.Line]) -> Array[StringName]:
 	return ids
 
 
-## She talks to everybody in every water state, until nobody has anything new to teach. For each
+## She buys a map and talks to everybody in every water state, until nobody has anything new to teach. For each
 ## the first talk that is allowed is the one that is held, and of the answers she gives all in turn.
 func _talk_to_everybody() -> void:
 	var before: WaterSystem.State = WaterSystem.get_state()
 	var known: int = -1
+	QuestState.learn(&"tunnels_are_on_the_map")
 	while known < QuestState.get_facts().size():
 		known = QuestState.get_facts().size()
 		for water: WaterSystem.State in WATERS:

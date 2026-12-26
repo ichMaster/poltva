@@ -10,11 +10,13 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 
 Dry Ford is the brick hall of an old storm drain beneath Lviv, where about two hundred people live above a canal.
 
-**Time and reason.** The year is 2091. In 2028 a nuclear war began in Ukraine and destroyed the cities. Why it began and who began it nobody remembers any more: those who remembered died of radiation long ago. In Lviv people went down into the collectors of the Poltva, the old river that the city had hidden under stone, and began to live simply, as they once had in the city. There has been no light above for 63 years. Down here the water turns a wheel and the wheel gives light, and so Dry Ford came to be. The surge ledger was begun three years after the war and is sixty years old; Teofila keeps it, but she was not the first.
+**Time and reason.** The year is 2091. In 2028 a nuclear war began in Ukraine and destroyed the cities. Why it began and who began it nobody remembers any more: those who remembered died of radiation long ago. In Lviv people went down into the old tunnel of the Poltva, the river that the city had hidden under stone, because there is still water there, and began to live simply, as they once had in the city. There has been no light above for 63 years. Down here the water turns a wheel and the wheel gives light, and so Dry Ford came to be. The surge ledger was begun three years after the war and is sixty years old; Teofila keeps it, but she was not the first.
 
-**The surface.** Everything there has died: no grass, no leaf, no light in a window. Who else has survived is unknown, and nobody has gone up for many years. Only a dull daylight and rain come down through the gratings of the street. Through the one at the start of the tunnel one sees the burnt-out front of a house without a roof, and over the second one lie only bare stones. People move from one settlement to another through the drains: the shut door behind the locked grate, where the level begins, leads into the next one, and the heroine has come from there in the evening of the third night with the bell.
+**The surface.** Everything there has died: no grass, no leaf, no light in a window. Who else has survived is unknown, and nobody has gone up for many years. Only a dull daylight and rain come down through the gratings of the street. Through the one at the start of the tunnel one sees the burnt-out front of a house without a roof, and over the second one lie only bare stones. People move from one settlement to another through the drains: the shut door behind the locked grate, where the level begins, leads to the next one, Old Mills, two days away through the drains. The heroine has come from there in the evening of the third night with the bell.
 
 **The threat.** For a short time there have been rumours of something new that lives in the river: the feelers. The introduction speaks of it without a name and shows only rings on black water, so that the first feeler is a surprise.
+
+**Where Myroslava comes from.** She is a walker of Old Mills («Старі Млини»). Last year the water came there at night, and nobody gave a cry. Half of the people died, her mother and her brother among them; she swam out, and since then she fears deep water. When word of the bell in Dry Ford reached those who are left, they sent her to have a look. She tells it to the guard at the footbridge when he asks who she is, in a few plain words, before he gives her the task. At the end it comes back: whoever rings the bell has done for these people what nobody did in Old Mills.
 
 **Arrival.** First a bell carries out of the darkness, then comes the smell of soap and smoke, and far ahead the first yellow light appears. On the footbridge a guard stops the heroine and asks for today's water mark. A stranger would not know it, so the answer has to be read off the tunnel wall. Then he gives her the task.
 
@@ -55,7 +57,7 @@ The route through the zones:
 ### Walls, doors and exits
 
 - **The brickwork in zone 5** is thin and fresh. Hnat's Masons put it up to hide the passage to the sluice. It holds no water, and the player gets through a gap in it.
-- **The Masons' dam** stands in the channel at the far end of the sluice hall, behind the gates, and holds back the water. It causes the drought: the canal below it runs shallow while the pressure behind it grows. This is what breaks in stage 5.
+- **The Masons' dam** stands in the channel at the far end of the sluice hall, behind the gates, and holds back the water. It was never good masonry: it cracked in spring, and Hnat knows it. Since Ostap has shut off the water, the whole river presses against it. This is what breaks in stage 5.
 - **The stairs from zone 6 to zone 7** are open in every water state, so the sluice hall always has an exit.
 - **The door from zone 7 to the hall** opens only from the walkway side. The player cannot use it to skip zone 5, and once opened it stays open. From the hall it only says that it opens from the other side.
 - **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level: at the hall end through a shaft and a corridor to a hole in the end wall, from which one can only drop into the hall, and at the other end to the platform of the sluice hall.
@@ -91,7 +93,7 @@ Myroslava swims only on the surface and never dives, because she fears deep wate
 | Teofila | Old bell-ringer, a Counter | To preserve the surge ledger | She is going deaf and carries food to Ostap |
 | Hnat Tseholka | Head of the Masons | To wall up the canal | He knows the dam will not hold |
 | Yurchyk | A boy who sells maps | To earn a place higher up | His maps are out of date as soon as the water changes |
-| Ostap | The sluice keeper | To warn people | He is alive, though recorded as "taken by the water" |
+| Ostap | The sluice keeper | To warn people | He is alive, though recorded as "taken by the water", and the drought is his mistake |
 
 The guard of the footbridge has no name. He is a Mason, like the three guards behind the brickwork, but attacks nobody.
 
@@ -103,7 +105,7 @@ Besides the five named characters, the level has 30 residents.
 
 - **Schedule.** Residents work, eat, trade and sleep, and a full cycle lasts 8 minutes.
 - **Reactions.** When the player draws a weapon, people fall silent and back away. When the bell rings, everyone looks at the water. During an alarm they climb to the upper tiers and help those who fall behind.
-- **Rumours.** There are 20 short lines that depend on the water level and on what the player has already learned, and two more for each choice, which come first when she returns to the hall.
+- **Rumours.** There are 24 short lines that depend on the water level and on what the player has already learned, and two more for each choice, which come first when she returns to the hall.
 
 ## Story and walkthrough
 
@@ -113,16 +115,16 @@ The player finds out who rings the bell at night and decides whether the communi
 | --- | --- | --- | --- |
 | 1. Entrance | 2 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard, who gives her the task: to find out who rings the bell at night, and why. |
 | 2. Station | 5 | Working | She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. |
-| 3. Drought | 4 | Drought | The water recedes, the lamps dim and the canal bed is exposed. Behind the fish cages the player finds fresh brickwork and a passage. |
-| 4. Sluice | 4 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He pulls the bell cable because the pressure is growing and the Masons' dam will soon fall. Hnat walled up the passage to hide this. |
-| 5. Great surge | 3 | Surge | The dam cracks. The player rings the bell or closes the gates, then returns to the hall by the upper walkway. |
+| 3. Drought | 4 | Drought | The water recedes, people notice it and whisper, the lamps dim and the canal bed is exposed. Nobody says that one can walk there. Behind the fish cages the player finds fresh brickwork and a passage. |
+| 4. Sluice | 4 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
+| 5. Great surge | 3 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
 
 The stages add up to 18 minutes. Checkpoints sit at the boundaries of the five stages.
 
 How one stage leads to the next:
 
-- **Introduction.** A new game opens with pictures of the station, over which Myroslava tells of the war of 2028, why people live down here, what this place is and what is said about the river. The clocks of the level begin after it.
-- **The mission.** After the right answer the guard asks who she is and gives her the task: the bell rings at night, nobody has seen who rings it, and the water comes and goes as it likes. He sends her to Teofila by the bell first and then to Hnat, who pays for an answer. Only then does the gate open. If she walks away in the middle, he begins that part again when she comes back, and until she has talked to one of the two she can ask him once more where to go.
+- **Introduction.** A new game opens with pictures of the station, over which Myroslava tells of the war of 2028, why people live down here, what is said about the river and who she is. She does not say the name of the place: the player hears «Сухий Брід» from the guard, with his first words. The clocks of the level begin after it.
+- **The mission.** After the right answer the guard asks who she is, hears where she comes from, and gives her the task: the bell rings at night, nobody has seen who rings it, and the water comes and goes as it likes. He sends her to Teofila by the bell first and then to Hnat, who pays for an answer. Only then does the gate open. If she walks away in the middle, he begins that part again when she comes back, and until she has talked to one of the two she can ask him once more where to go.
 - **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. It is silent while he talks with her, because it drowns out every word, and rings again 4 seconds later at the earliest. The checkpoint behind the gate begins stage 2.
 - **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.
 - **The drought begins** 45 seconds after she has seen that and has heard Teofila's request and Hnat's offer, and at the latest 7 minutes after the beginning of stage 2. The checkpoint behind the brickwork begins stage 4, and so does the sluice hall for whoever gets there while the water still falls.
@@ -132,10 +134,12 @@ How one stage leads to the next:
 
 ### The choice
 
-When the dam cracks, the player can ring the bell and tell the truth, or silently close the gates. The bell cable and the gate controls are both in the sluice hall, and there is time for only one of them:
+When the dam cracks, the player can ring the bell and tell the truth, or silently open the old sluice. The handle of the bell and the wheel of the sluice are both in the sluice hall, and there is time for only one of them. The red wheel, with which Ostap has shut the gates, does not help: the pressure has jammed it long ago.
 
-- **Ringing the bell** takes the time in which the gates could still move. The pressure jams them open, and the full surge reaches the hall.
-- **Closing the gates** spares the lowest tier: the water in the hall rises as in any other surge and does not tear at the chains. But the water turned away from the hall floods the gate channel and cuts Ostap off. The bell cable goes under with it.
+- **Ringing the bell** wakes the people, and somebody may be saved. Nobody can say beforehand whether all of them will be. Meanwhile the pressure jams the old sluice too, and the full surge reaches the hall.
+- **Opening the old sluice** may lead the water away before it reaches the people. Ostap says plainly that nobody has turned its wheel for decades and that he does not know whether it takes all the water. If it does not, nobody in the hall has been warned. And the water that it draws tears away his gangway.
+
+**Why the water went away.** Ostap tells her before he speaks of the dam. A great number of feelers got into the sluice hall and swam towards the people. He saw one way to save the collector: he shut all gates with the red wheel, because without water they cannot swim. But the river went nowhere, the wheel is jammed since then, and the water stands behind the Masons' dam and presses harder every night. He calls it his mistake.
 
 The cable and the controls stand on the same side of the channel as the stairs, and Ostap's hideout is on the far side. A narrow gangway beside the gates leads from his loft to the platform, 3 metres up, and the bell cable runs along it. If the gates stay open, the water passes below the gangway and Ostap leaves by it. If they are closed, the water turns against the gangway and tears it away within a few seconds, and the cable with it. The player can therefore always leave, while Ostap can leave only if the gates stay open.
 
@@ -208,7 +212,31 @@ The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of the five named characters and of the guard at the footbridge, 24 resident rumours, four of them about the outcome, and what the seller of the rags says. Each of the five characters, Myroslava included, has their own voice, and so has the guard; the rumours are shared among four resident voices. That makes ten voices.
+Every line on the level is voiced in Ukrainian: the conversations of the five named characters of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, what the seller of the rags says, a quarrel at the fish cages, and 56 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
+
+**How people speak.** Nobody speaks like a book. Everybody has a manner of their own, in the words and in the voice, and people laugh, sigh, cough, stammer and lose their temper:
+
+| Who | Manner |
+| --- | --- |
+| Myroslava | In her early twenties, haughty, sarcastic and quick: thinks she is cleverer than everybody, answers back, swears ("чорт", "зараза", "трясця"). Half sentences, no book words. She tells the introduction and the ending in the same way, like to a friend. When it is about the water or her family, the jokes stop |
+| Teofila | Loud and tender, "дитинко", "йой"; hears half and answers something else |
+| Hnat | A pompous official, "за порядком", "не передбачено", until his anger breaks through |
+| Yurchyk | Fast and cheeky, swears "бігме", laughs at his own jokes |
+| Ostap | Has not spoken to anybody for long: searches for words, repeats them, breaks off |
+| The guard | Lazy and grumbling, swallows half of the sentence |
+| Sych | Whispers, speaks of himself by his name, repeats words, sniffs and giggles |
+| Resident 1 | A market woman, shrill, indignant about everything |
+| Resident 2 | A sly trader, "шановна", "між нами" |
+| Resident 3 | A grumbling old man, "ге", "тьху", "холера" |
+| Resident 4 | A frightened girl, breathless, giggles from nerves |
+
+They are all native speakers of Ukrainian without a foreign accent; the difference lies in the words, the pace and the temper.
+
+**What she says to herself.** Myroslava comments on what happens to her: a map held upside down, a missed shot, a bite, a stove, a guard who runs away. On the way in, in the hall and while she waits, several such lines follow each other. She does not speak over anybody, over the bell or when an enemy is about to strike, does not say the same again before all lines for a moment have been heard, and never tells where to go. From the talk with Ostap on she makes no jokes, except in pain. Once she quarrels with a trader at the fish cages; the player can walk away.
+
+**What everybody hides.** All know that something goes on behind the hall, and nobody tells her. On the map it is «Закинуті тунелі». Who has a map can ask the guard, Teofila, Hnat, Yurchyk and Sych about it, each once, and each evades it in their own way; four rumours are about it too. The word «шлюз» is said by nobody before Ostap.
+
+**What nobody says.** No line tells the player that one can walk over the bed of the canal, that there is a door to the upper walkway or a way to the sluice hall. People wonder aloud where the water has gone. The rest she finds herself. Only Yurchyk and a rumour speak of the fresh bricks behind the fish cages.
 
 ## Balance values
 

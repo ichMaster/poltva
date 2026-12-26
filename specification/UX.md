@@ -23,11 +23,11 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Station | 5 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
 | 3. Drought | 4 | Tension | Station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
 | 4. Sluice | 4 | Discovery | Ostap's hideout and the truth about the dam |
-| 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the gates |
+| 5. Great surge | 3 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the old rusty wheel |
 
 ## Arrival as the tutorial
 
-A new game opens with an introduction of about a minute and a half. Over nine quiet pictures Myroslava tells of the war that destroyed the cities, why people live underground, what this place is and that something new is said to live in the river. While she speaks of this threat, only rings are seen on black water: what swims there stays a surprise. It gives the context and no task, and it does not show the wide view of the hall, which the player is to see first with her own eyes. E or Esc held for a second skips it. A saved game goes on without it. It begins in the dark after the loading screen, with the caption «Львів, 2091», and ends in the tunnel, where the bell, the clocks and the key hints begin. Any key shows how to skip it. If the window loses the focus, the game stops and the introduction goes on afterwards.
+A new game opens with an introduction of about a minute and a half. Over eight quiet pictures Myroslava tells of the war that destroyed the cities, why people live underground, who she is and that something new is said to live in the river. The name of the place is not among them: the guard says it at the entrance. While she speaks of this threat, only rings are seen on black water: what swims there stays a surprise. She tells it in her own plain and clumsy words, like to a friend. It gives the context and no task, and it does not show the wide view of the hall, which the player is to see first with her own eyes. E or Esc held for a second skips it. A saved game goes on without it. It begins in the dark after the loading screen, with the caption «Львів, 2091», and ends in the tunnel, where the bell, the clocks and the key hints begin. Any key shows how to skip it. If the window loses the focus, the game stops and the introduction goes on afterwards.
 
 Zone 1 teaches movement, light and listening, and the guard footbridge tests attention.
 
@@ -87,7 +87,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
 - Nobody talks or trades while she holds a weapon. Beside a named character and the board with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself.
-- Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or closing the gates.
+- Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or opening the old sluice.
 
 ## How the station reacts
 
@@ -129,8 +129,9 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 ## The choice and the ending
 
-- The player rings the bell to tell the truth, or silently closes the gates. There is time for only one.
-- Before the dam cracks, Ostap says plainly that one excludes the other and what each will cost, so the player chooses knowingly.
+- The player rings the bell to tell the truth, or silently opens the old sluice. There is time for only one.
+- Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice has not been used for decades, and nobody knows whether it takes all the water. He also says that it will tear his gangway away. So the player chooses knowingly, but not with certainty.
+- The wheel to turn is told by its look and by his words: the old one is large and rusty and stands apart, the red one is jammed.
 - No clock counts the 40 seconds. Ostap shouts twice how little time is left and where the handle and the wheels are, and at every new try he says first what it is about.
 - Both are physical actions with no confirmation dialog.
 - The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.

@@ -286,7 +286,7 @@ func test_ostap_is_reached_in_every_state() -> void:
 	var loft: Array[WalkStep] = [
 		WalkStep.climb_up(rungs(Vector3(-7.3, QUAY_Y, -93.7))), WalkStep.to(Vector3(-9.0, PLATFORM_Y, -94.3)),
 		_talk_to("Ostap"), _silence()]
-	await _assert_walk(SURGE, Vector3(-5.0, AFLOAT_Y, -90.0), loft, _lines_of([&"ostap_dam"]))
+	await _assert_walk(SURGE, Vector3(-5.0, AFLOAT_Y, -90.0), loft, _lines_of([&"ostap_water"]))
 
 
 func test_in_a_surge_the_guard_waits_in_the_tunnel() -> void:
@@ -389,8 +389,8 @@ func test_the_guard_stops_her_and_sends_her_back_to_the_marks() -> void:
 			[&"myroslava_mark_03", &"guard_wrong_01", &"myroslava_mark_05", &"guard_mark_03"])
 	assert_false(QuestState.knows(ANSWERED))
 	VoicePlayer.choose(2)
-	await _assert_way([WalkStep.wait_until(QuestState.knows.bind(ANSWERED), 60.0).named("hear the mission"), _silence()] as Array[WalkStep],
-			([&"myroslava_mark_02", &"guard_right_01"] as Array[StringName]) + _lines_of([&"guard_mission", &"guard_way"]))
+	await _assert_way([WalkStep.wait_until(QuestState.knows.bind(ANSWERED), 120.0).named("hear the mission"), _silence()] as Array[WalkStep],
+			([&"myroslava_mark_02", &"guard_right_01"] as Array[StringName]) + _lines_of([&"guard_who", &"guard_mission", &"guard_way"]))
 	await wait_physics_frames(2)
 	assert_true(QuestState.knows(ANSWERED))
 

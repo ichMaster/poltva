@@ -69,7 +69,7 @@ const SKIP_OPENS_S: float = 0.25
 const HINT_S: float = 3.0
 const HINT: String = "Утримуйте %s, щоб пропустити"
 ## The shot over the black water, from 0.
-const STIRRED_SHOT: int = 6
+const STIRRED_SHOT: int = 5
 
 var _shots: Array[Shot] = [
 	# Down from the street: the evening sky and the burnt-out front of a house, through the grating over
@@ -90,18 +90,15 @@ var _shots: Array[Shot] = [
 	Shot.new([&"myroslava_intro_08", &"myroslava_intro_09"],
 		[Vector3(-2.6, 1.5, -22.15), Vector3(0.4, 0.3, -19.8), Vector3(-2.6, 1.6, -22.0), Vector3(1.1, 1.85, -19.1)],
 		75.0, 1.0),
-	# The people on the middle tier, along the rail.
-	Shot.new([&"myroslava_intro_10", &"myroslava_intro_11"],
-		[Vector3(-1.8, 6.9, -10.3), Vector3(-3.9, 6.5, -4.4), Vector3(-1.8, 6.9, -8.9), Vector3(-4.0, 6.4, -2.8)], 75.0, 0.3),
 	# Black water. Something swims there, and only the rings are seen that it leaves.
-	Shot.new([&"myroslava_intro_12"],
+	Shot.new([&"myroslava_intro_10"],
 		[Vector3(-1.6, 1.0, -81.2), Vector3(1.6, -0.9, -78.6), Vector3(-1.4, 0.9, -81.0), Vector3(1.6, -0.9, -78.5)], 62.0, 0.0),
 	# The dark tunnel as she sees it when she walks.
-	Shot.new([&"myroslava_intro_13"],
+	Shot.new([&"myroslava_intro_11"],
 		[Vector3(0.3, 3.9, 74.0), Vector3(-0.2, 2.4, 54.0), Vector3(0.15, 3.9, 71.0), Vector3(-0.2, 2.4, 51.0)], 75.0, 1.0),
 	# The keeper of the bell over her ledger, beside the heights of the water on the wall, and up to
 	# the bell.
-	Shot.new([&"myroslava_intro_14"],
+	Shot.new([&"myroslava_intro_12"],
 		[Vector3(0.6, 6.6, 27.6), Vector3(3.8, 7.1, 26.7), Vector3(0.9, 6.5, 27.4), Vector3(2.8, 8.15, 26.5)], 75.0, 0.4),
 ]
 

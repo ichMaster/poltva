@@ -16,9 +16,8 @@ const WORDS: Array[StringName] = [
 	&"myroslava_intro_01", &"myroslava_intro_02", &"myroslava_intro_03", &"myroslava_intro_04",
 	&"myroslava_intro_05", &"myroslava_intro_06", &"myroslava_intro_07", &"myroslava_intro_08",
 	&"myroslava_intro_09", &"myroslava_intro_10", &"myroslava_intro_11", &"myroslava_intro_12",
-	&"myroslava_intro_13", &"myroslava_intro_14",
 ]
-const RUMOUR: StringName = &"myroslava_intro_12"
+const RUMOUR: StringName = &"myroslava_intro_10"
 const ARRIVAL: StringName = &"myroslava_arrival_01"
 const STEP_S: float = WalkClock.STEP_S
 ## Longer than the scene may take.
@@ -190,7 +189,7 @@ func test_the_words_the_shots_and_the_dark_between_them() -> void:
 	assert_lt(unread, WORDS.size() * 3, "ticks in which she speaks without a subtitle")
 	for index: int in shots.size():
 		assert_eq(brightest[index], 1.0, "shot %d is seen without any dark over it" % (index + 1))
-	assert_between(seconds, 75.0, 95.0)
+	assert_between(seconds, 80.0, 100.0)
 	gut.p("the introduction takes %.1f s" % seconds)
 	assert_gt(darkness, 0.9, "the last one ends in the dark too")
 	assert_eq(_darkness(), 1.0)

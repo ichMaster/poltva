@@ -20,6 +20,8 @@ LONGEST_PAUSE = 1.2
 NOISE = -45.0  # in the pauses, below the loud parts
 OPEN = -45.0  # a raw recording that is louder than this at an end was cut there
 CLIPPED = 0.0005  # the part of the samples at the limit
+VOICE = (60.0, 500.0)  # hertz: the lowest and the highest note of a voice
+VOICED = 0.6  # how much a piece of sound with a note is like itself one period later
 
 
 def _strength(sound):
@@ -32,8 +34,8 @@ def loud_of(strength):
     return np.percentile(strength, 95)
 
 
-def finished(raw):
-    """Without rumble and without the silence at its ends, as loud as all others."""
+def finished(raw, level=0.0):
+    """Without rumble and without the silence at its ends, that many decibels louder than usual."""
     wide = 1 << int(len(raw) + RATE // 2).bit_length()
     f = np.fft.rfftfreq(wide, 1.0 / RATE)
     sound = np.fft.irfft(np.fft.rfft(raw, wide) * (f ** 4 / (f ** 4 + RUMBLE ** 4)), wide)[: len(raw)]
@@ -46,7 +48,7 @@ def finished(raw):
     sound[:lead] *= np.linspace(0.0, 1.0, lead) ** 2
     sound[-tail:] *= np.linspace(1.0, 0.0, tail) ** 2
     for _ in range(4):
-        sound = limited(sound * decibels(LOUDNESS - loudness(sound)), decibels(HIGHEST_PEAK))
+        sound = limited(sound * decibels(LOUDNESS + level - loudness(sound)), decibels(HIGHEST_PEAK))
     return sound
 
 
@@ -73,6 +75,43 @@ def faults(raw, sound, letters):
         yield "the end is cut off"
     if np.mean(np.abs(raw) > 0.999) > CLIPPED:
         yield "the level is over the limit"
+
+
+def _notes(sound):
+    """For each hundredth of a second with a voice the note, in semitones, and the strength, in
+    decibels: from how much the sound is like itself a little later."""
+    wide, slower = 1 << int(len(sound)).bit_length(), 6
+    f = np.fft.rfftfreq(wide, 1.0 / RATE)
+    low = np.fft.irfft(np.fft.rfft(sound, wide) * (f < 900.0), wide)[: len(sound)][::slower]
+    rate, piece = RATE // slower, RATE // slower // 25
+    window = np.hanning(piece)
+    pieces = np.lib.stride_tricks.sliding_window_view(low, piece)[:: rate // 100] * window
+
+    def alike(of):
+        return np.fft.irfft(np.abs(np.fft.rfft(of, 2 * piece)) ** 2)[..., :piece]
+
+    first, last = int(rate / VOICE[1]), int(rate / VOICE[0])
+    usual = alike(window)
+    same = alike(pieces)
+    same = (same / (same[:, :1] + 1e-12) / (usual / usual[0] + 1e-3))[:, first:last]
+    best = same.max(axis=1)
+    # The first top that is nearly as high as the highest: a later one is the note an octave below.
+    tops = (same[:, 1:-1] >= same[:, :-2]) & (same[:, 1:-1] >= same[:, 2:]) & (same[:, 1:-1] > 0.88 * best[:, None])
+    period = np.where(tops.any(axis=1), tops.argmax(axis=1) + 1, same.argmax(axis=1)) + first
+    strength = 10.0 * np.log10(np.mean(pieces ** 2, axis=1) + 1e-12)
+    voiced = (best > VOICED) & (strength > loud_of(strength) - 28.0)
+    return 12.0 * np.log2(rate / period[voiced]), strength[voiced]
+
+
+def liveliness(sound):
+    """How far the voice moves: the range of its notes in semitones and half that of its strength in
+    decibels, each without the highest and the lowest tenth. For a whisper, which has no notes, only
+    the strength counts."""
+    notes, strength = _notes(sound)
+    if len(notes) < 20:
+        strength = _strength(sound)
+        return 0.5 * float(np.ptp(np.percentile(strength[strength > loud_of(strength) - 28.0], (10, 90))))
+    return float(np.ptp(np.percentile(notes, (10, 90))) + 0.5 * np.ptp(np.percentile(strength, (10, 90))))
 
 
 def _plain(text):
