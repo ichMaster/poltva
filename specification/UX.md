@@ -144,7 +144,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 - After three hits or 20 seconds under water the player returns to the last checkpoint.
 - Each checkpoint restores all hits. There is no other healing.
-- Checkpoints sit at the boundaries of the five story stages and at two places on the search for Ostap, after the ford and after the settling chamber. There the player goes on after a failure. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
+- Checkpoints sit at the boundaries of the five story stages and at two places on the way to Ostap, before the water of the settling chamber and behind it. There the player goes on after a failure. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
 - On failure the screen fades out and back in at the checkpoint, with no menu in between.
 - A corrupted save does not stop the game: it offers to restart the level.
 

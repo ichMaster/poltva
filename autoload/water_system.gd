@@ -3,8 +3,8 @@ extends Node
 ## water from the signals below and never stores or computes the height itself.
 ##
 ## One height holds for the whole level, until the player has chosen. Then the hole in the dam tears
-## further open, and the sluice hall fills far above the rest of the level: over its platform and its
-## loft, up to below the landing of its stairs. As long as air can pass through the mouth of the passage
+## further open, and the sluice hall fills far above the rest of the level: over its platform and
+## the room of Ostap, up to below the landing of its stairs. As long as air can pass through the mouth of the passage
 ## that leads out of it, both have the same height. Later the passage is full and lets less out than
 ## comes in. The hall stays full for the rest of the game, whatever the water does elsewhere.
 ##
@@ -182,7 +182,7 @@ func _fill_sluice(delta: float) -> void:
 
 
 ## The height so long after the choice if nothing held it up: first to the floor of the platform and
-## the loft, and from there to the end.
+## of the room of Ostap, and from there to the end.
 func _flood_at(since_choice_s: float) -> float:
 	if since_choice_s <= BALANCE.sluice_flood_deck_s:
 		return lerpf(_flood_from_m, BALANCE.sluice_flood_deck_m, since_choice_s / BALANCE.sluice_flood_deck_s)

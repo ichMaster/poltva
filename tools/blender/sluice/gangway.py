@@ -1,4 +1,4 @@
-"""The gangway from the loft of the keeper to the platform, in the pieces in which it breaks, and the
+"""The gangway from the door of the keeper to the platform, in the pieces in which it breaks, and the
 cable of the bell beside it. The origin of a piece is the middle of the top of its planks."""
 
 import math
@@ -26,7 +26,7 @@ BEAM = (0.72, 0.66, 0.59)
 def build(batch, rng):
     count = round(N["PIECES"])
     length = 2 * HALF / count
-    _part(batch, rng, "FarBank", N["LOFT_X"], -HALF, False)
+    _part(batch, rng, "FarBank", N["DOOR_X"], -HALF, False)
     for index in range(count):
         a = -HALF + index * length
         _part(batch, rng, f"Channel{index + 1}", a, a + length, True)
@@ -120,7 +120,7 @@ def _brace(batch, rng, name, x, pier_z):
 
 
 def _far_bank_end(batch, rng, name, middle, x1):
-    """The end of the cable with a handle at the loft, and splintered ends at the channel, which the
+    """The end of the cable with a handle at the door, and splintered ends at the channel, which the
     next piece hides as long as it hangs there."""
     wood, cable, iron, cord = (batch.part(name, m) for m in ("wood", "cable", "rust", "rope"))
     for z in (-0.36, 0.36):
@@ -136,7 +136,7 @@ def _far_bank_end(batch, rng, name, middle, x1):
     turned(wood, (end, CABLE_Y, CABLE_Z - 0.19), Z, [(0.0, 0.0), (0.020, 0.0), (0.026, 0.03), (0.024, 0.19), (0.026, 0.35), (0.020, 0.38), (0.0, 0.38)], 10,
            (1.0, 0.86, 0.68))
     lashing(cable, (end, CABLE_Y, CABLE_Z - 0.03), (end, CABLE_Y, CABLE_Z + 0.03), 0.034, WIRE, 0.05)
-    # A post of its own at the loft holds the last eye.
+    # A post of its own at the door holds the last eye.
     timber(wood, (end + 0.32, -DECK, CABLE_Z), (end + 0.32, CABLE_Y + 0.05, CABLE_Z), 0.07, 0.07, BEAM, X, 0.008, 2)
 
 

@@ -124,7 +124,7 @@ The player finds out who rings the bell at night and decides whether the communi
 | 4. Sluice | 12 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
 | 5. Great surge | 4 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
 
-The stages add up to 31 minutes for somebody who does not know the way. A simulated player who knows it and stops nowhere needs 13 to 17 minutes, without the introduction. Checkpoints sit at the boundaries of the five stages, and two more on the way through the sluice hall: before the dark rooms and behind the water of the settling chamber.
+The stages add up to 31 minutes for somebody who does not know the way. A simulated player who knows it and stops nowhere needs 13 to 17 minutes, without the introduction. Checkpoints sit at the boundaries of the five stages, and two more on the way through the sluice hall: before the water of the settling chamber and behind it.
 
 How one stage leads to the next:
 

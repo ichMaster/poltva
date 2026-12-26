@@ -164,7 +164,7 @@ Sound effects are not made with ElevenLabs. Its terms forbid offering its sound 
 | D93 | **Eleven feelers in the sluice hall**, three of them in the settling chamber, where she has to wade. The swarm in the deep pool is only seen and does nothing | Low: numbers and places | Open |
 | D94 | From the gallery of the sluice hall she can climb down to the bank but not back up; the way back leads through the rooms or through Ostap's door | Low | Open |
 | D95 | **Guards walk round every pool** if there is a dry way, also in the passage of zone 5. Before, the shortest way could lead them through the water | Low: navigation | Open |
-| D96 | **Two more checkpoints on the search for Ostap**: behind the entrance of the sluice hall, after the ford, and in the room behind the settling chamber, where she has waded. Stage 4 takes about 12 minutes, and before that a failure at its end led back to the brickwork. They heal and save the game as the others do | Low: `level/checkpoints.tscn` | Open |
+| D96 | **Two more checkpoints on the search for Ostap**: before the water of the settling chamber and behind it. Stage 4 takes about 12 minutes, and without them a failure at its end led back to the brickwork. They heal and save the game as the others do. At both places nobody notices her while she looks around with her lamp on | Low: `level/checkpoints.tscn` | Open |
 
 ## Code review
 
@@ -251,7 +251,7 @@ The `code-review` skill at level `low` went through the scripts, scenes, tests a
 
 ### The fix of Dec 26: the owner's wishes 12 to 34
 
-Four reviewers read the merged packages: the player with the harpoon, the map and the keys; the story with the crowd and the remarks; the water with the sluice and the end; the feelers that attack and Sych. None found a dead end of the story or a fault in the choice and the flood. All lines were compared with their recordings.
+Five reviewers read the merged packages: the player with the harpoon, the map and the keys; the story with the crowd and the remarks; the water with the sluice and the end; the feelers that attack and Sych; the new sluice hall with its checkpoints. None found a dead end of the story or a fault in the choice and the flood. All lines were compared with their recordings.
 
 | Finding | Where | Outcome |
 | --- | --- | --- |
@@ -282,11 +282,14 @@ Four reviewers read the merged packages: the player with the harpoon, the map an
 | Found by the tests after the merge: a link into the water could end on the mesh of the feelers, which lay exactly on the one for swimmers, and then the way out was lost | `level/level_navigation.gd` | Fixed: it lies 2 cm lower |
 | Guards of the sluice hall walked through the pool, and one stayed in it | `level/level_navigation.gd` | Fixed (D95), with a test |
 | Ostap stood in the line between his two doors and blocked it | `actors/characters/characters.tscn` | Fixed |
-| In a surge the navigation knew no way out of the new rooms, because the drop from the gallery had no link | `level/dry_ford.tscn` | Fixed. Her way out was then tried from 695 places while the water rises and from 1,398 while it stands, and none of them is a trap |
+| In a surge the navigation knew no way out of the new rooms, because the drop from the gallery had no link | `level/zones/zone_6_sluice.tscn` | Fixed. Her way out was then tried from 695 places while the water rises and from 1,398 while it stands, and none of them is a trap |
 | A pier on the platform hid the dam from the place at which stage 5 begins | `tools/blender/sluice_hall/`, `level/zones/zone_6_sluice.tscn` | Fixed |
 | She crawled through the drain of the settling chamber without a sound | `level/level_sounds.tscn` | Fixed, with a test |
 | The swarm and the pool were drawn from rooms from which walls hide them | `level/hidden_parts.tscn` | Fixed, with a test |
 | Ostap could be shot and struck, and he had no answer to it | `player/player_weapons.gd`, `actors/target.gd` | Fixed (D79), with tests |
 | Between 3.25 and 3.65 m of water a swimmer does not fit through the window from the machine room to the room of the valves | `level/zones/zone_6_sluice.tscn` | Left: it is no trap, because the water passes these heights in a few seconds and her eyes stay above it |
 | The solid block under the red wheel is 1.5 m high, its model 1.24 m | `level/gate_control.tscn` | Left: she cannot get onto it either way |
+| From the landing of the stairs one looks along the walkway into the hall when the door stands open, and there the hall was not drawn | `level/zones/zone.gd`, zones 1 to 4 | Fixed, with a test of all openings |
+| The door of Ostap goes on opening when a failure comes in the same second | `level/keeper_door.gd` | Left: it ends in the right place, and the door of the walkway does the same |
+| Comments still spoke of the loft in which Ostap lived before, and the table of the signals left out two listeners | `level/gangway.gd`, `autoload/water_system.gd`, `specification/Architecture.md` | Fixed |
 | A failure at the end of the search for Ostap led back over the whole of stage 4 | `level/checkpoints.tscn`, `autoload/quest_state.gd` | Fixed: two more checkpoints (D96), with tests |

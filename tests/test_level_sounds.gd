@@ -5,7 +5,7 @@ extends LevelWalkTest
 ## A player of LevelSounds gets its stream when it plays, so the stream tells what was heard last.
 
 const AT_THE_GATES: Vector3 = Vector3(5.2, PLATFORM_Y, -84.0)
-const LOFT_END: Vector3 = Vector3(-6.6, PLATFORM_Y, -94.85)
+const DOOR_END: Vector3 = Vector3(-6.6, PLATFORM_Y, -94.85)
 ## Past the end of the gangway.
 const PLATFORM_END: Vector3 = Vector3(3.8, PLATFORM_Y, -94.85)
 
@@ -139,7 +139,7 @@ func test_the_door_of_the_walkway_is_heard_when_it_is_opened() -> void:
 
 
 func test_the_gangway_creaks_only_while_she_walks_on_it() -> void:
-	player.place_at(LOFT_END)
+	player.place_at(DOOR_END)
 	await _let_pass(1.5)
 	assert_false(_is_heard("UnderPlayer"), "she stands")
 	await _go([WalkStep.to(PLATFORM_END)])

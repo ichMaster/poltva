@@ -20,6 +20,8 @@ const STATION: Array[int] = [2, 3, 4]
 ## while the camera is there.
 @export var hidden_from: Array[int] = []
 @export var hidden_below_y: float = 0.0
+## Places from which this zone is drawn all the same, because it is seen through an opening from there.
+@export var seen_from: Array[AABB] = []
 
 var _floor_bounds: AABB = AABB()
 
@@ -58,7 +60,12 @@ func get_floor_bounds() -> AABB:
 
 ## Whether walls hide everything in this zone from eyes at a place in another one.
 func is_hidden_from(zone: int, eye: Vector3) -> bool:
-	return zone in hidden_from and eye.y < hidden_below_y
+	if not zone in hidden_from or eye.y >= hidden_below_y:
+		return false
+	for box: AABB in seen_from:
+		if box.has_point(eye):
+			return false
+	return true
 
 
 ## The number of the zone whose floor lies below a place, or 0. Where floors of several zones

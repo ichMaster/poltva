@@ -198,8 +198,9 @@ func test_after_every_zone_key_the_next_checkpoint_counts() -> void:
 		await _ticks(3)
 		assert_lt(QuestState.get_stage(), NEXT[number], "zone %d" % number)
 		for node: Node in get_tree().root.find_children("*", "Area3D", true, false):
-			if node is Checkpoint and (node as Checkpoint).stage == NEXT[number]:
-				player.place_at((node as Checkpoint).get_place().origin)
+			var checkpoint: Checkpoint = node as Checkpoint
+			if checkpoint != null and checkpoint.stage == NEXT[number] and checkpoint.step == 0:
+				player.place_at(checkpoint.get_place().origin)
 		await _ticks(3)
 		assert_eq(QuestState.get_stage(), NEXT[number], "zone %d" % number)
 

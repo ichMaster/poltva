@@ -719,11 +719,11 @@ func test_after_a_failure_everybody_is_back_and_she_has_time_to_look_around() ->
 		for state: WaterSystem.State in [DROUGHT, WORKING, SURGE] as Array[WaterSystem.State]:
 			if checkpoint.is_open_in(state):
 				await check_return_place(checkpoint, state)
-	assert_eq(stages, [2, 3, 4, 5] as Array[int])
+	assert_eq(stages, [2, 3, 4, 4, 4, 5] as Array[int], "the two on the way through stage 4 too")
 
 
 func check_return_place(checkpoint: Checkpoint, state: WaterSystem.State) -> void:
-	var title: String = "stage %d, %s" % [checkpoint.stage, WaterSystem.State.keys()[state]]
+	var title: String = "stage %d, step %d, %s" % [checkpoint.stage, checkpoint.step, WaterSystem.State.keys()[state]]
 	await set_water(state)
 	QuestState.set_checkpoint(checkpoint.stage, checkpoint.get_place())
 	for step: int in 16:

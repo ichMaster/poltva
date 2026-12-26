@@ -8,8 +8,8 @@ size = Vector3(6, 5.45, 1.7)
 [sub_resource type="BoxShape3D" id="passage"]
 size = Vector3(3, 3.05, 8.8)
 
-[sub_resource type="BoxShape3D" id="service"]
-size = Vector3(3.6, 2.6, 1.8)
+[sub_resource type="BoxShape3D" id="landing"]
+size = Vector3(4.6, 2.6, 3.6)
 
 [sub_resource type="BoxShape3D" id="keepers"]
 size = Vector3(5.7, 2.6, 5.6)
@@ -46,18 +46,18 @@ shape = SubResource("passage")
 [node name="Place" type="Marker3D" parent="BehindBrickwork"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.525, 3.5)
 
-[node name="ServicePassage" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 1.6, -77.9)
+[node name="SettlingLanding" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.1, 1.6, -79.4)
 script = ExtResource("checkpoint")
 stage = 4
 step = 1
 closed_in = 6
 
-[node name="Shape" type="CollisionShape3D" parent="ServicePassage"]
-shape = SubResource("service")
+[node name="Shape" type="CollisionShape3D" parent="SettlingLanding"]
+shape = SubResource("landing")
 
-[node name="Place" type="Marker3D" parent="ServicePassage"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.2, -1.3, 0)
+[node name="Place" type="Marker3D" parent="SettlingLanding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -1.3, 0.4)
 
 [node name="KeepersRoom" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.05, 4.3, -98.2)

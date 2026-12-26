@@ -1,6 +1,6 @@
 class_name Gangway
 extends Node3D
-## The narrow way behind the gates of the sluice hall, from Ostap's loft over the far bank and the
+## The narrow way behind the gates of the sluice hall, from Ostap's door over the far bank and the
 ## channel to the platform, with the cable of the bell along its rail. The origin is the middle of
 ## the channel, on top of the planks.
 ##
@@ -19,8 +19,8 @@ const NOT_IN_NAVIGATION: StringName = &"not_in_navigation"
 const GROUND_LAYER: int = 1
 const BREAK_SOUND: StringName = &"gangway_break"
 
-## Along x: the edge of the loft, and the channel from the wall at the far bank to the platform.
-const LOFT_X: float = -7.3
+## Along x: the threshold of his door, and the channel from the wall at the far bank to the platform.
+const DOOR_X: float = -7.3
 const CHANNEL_HALF_M: float = 3.0
 ## The part over the channel falls in so many pieces.
 const PIECES: int = 6
@@ -31,7 +31,7 @@ const RAIL_M: float = 0.06
 ## The middles of the rope and of the pole of the rails, above the planks.
 const LOW_RAIL_Y: float = 0.54
 const TOP_RAIL_Y: float = 1.04
-## The cable runs outside the rail on the side of the dam and ends with a handle at the loft. This
+## The cable runs outside the rail on the side of the dam and ends with a handle at the door. This
 ## and the numbers above are also read by tools/blender/sluice/gangway.py.
 const CABLE_Y: float = 0.86
 const CABLE_Z: float = -0.54
@@ -63,9 +63,9 @@ var _since_break_s: float = 0.0
 var _cable: MeshInstance3D
 ## The end of the cable that hangs from the part that stays.
 var _torn_end: MeshInstance3D
-## Broken wood and rope at the same end. The piece at the loft hides the place until it falls.
+## Broken wood and rope at the same end. The piece at the door hides the place until it falls.
 var _torn_deck: MeshInstance3D
-var _at_loft: Piece
+var _at_door: Piece
 
 @onready var _sound: AudioStreamPlayer3D = $Sound
 
@@ -83,14 +83,14 @@ class Piece:
 
 func _ready() -> void:
 	Sounds.load_early([BREAK_SOUND])
-	_add_part(LOFT_X, -CHANNEL_HALF_M, false)
+	_add_part(DOOR_X, -CHANNEL_HALF_M, false)
 	var length: float = 2.0 * CHANNEL_HALF_M / PIECES
 	for index: int in PIECES:
 		var from_x: float = -CHANNEL_HALF_M + index * length
 		var middle_x: float = from_x + length * 0.5
 		var piece: Piece = Piece.new()
 		piece.body = _add_part(from_x, from_x + length, true)
-		# Those at the loft go a little later, so that no two of them fall at the same time.
+		# Those at the door go a little later, so that no two of them fall at the same time.
 		var place: float = 2.0 * absf(middle_x) / length - 1.0 + (1.0 if middle_x < 0.0 else 0.0)
 		piece.hits_at_s = lerpf(FIRST_HIT_S, LAST_HIT_S, place / (PIECES - 1))
 		# The end toward the middle of the channel dips first.
@@ -104,7 +104,7 @@ func _ready() -> void:
 	add_child(_torn_end)
 	_torn_end.add_child(_torn_deck)
 	_torn_deck.hide()
-	_at_loft = _pieces[0]
+	_at_door = _pieces[0]
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	_settle()
 
@@ -138,7 +138,7 @@ func _physics_process(delta: float) -> void:
 		if _since_break_s >= piece.falls_at_s and _let_fall(piece, delta):
 			piece.body.queue_free()
 			_pieces.erase(piece)
-	_torn_deck.visible = _at_loft.speed_m_s > 0.0
+	_torn_deck.visible = _at_door.speed_m_s > 0.0
 	set_physics_process(not _pieces.is_empty() or _cable.visible)
 
 
@@ -196,7 +196,7 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 
 
 ## The way between two places along x. It has a rail on both sides: nobody gets out of the water
-## behind the gates while the planks cover the rungs, and whoever runs from the loft to the platform
+## behind the gates while the planks cover the rungs, and whoever runs from the door to the platform
 ## must not fall to the far bank, which the surge covers. Planks and bars are solid, and what is seen
 ## comes from the model.
 func _add_part(from_x: float, to_x: float, over_channel: bool) -> StaticBody3D:

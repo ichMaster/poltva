@@ -682,7 +682,7 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 
 
 ## After the silence there is no Ostap any more. The camera is close over the water of the sluice hall,
-## which stands above the loft and the platform, and what floats there is his.
+## which stands above the gangway and the platform, and what floats there is his.
 func test_after_the_silence_the_flooded_hall_and_what_is_left_of_him_are_seen() -> void:
 	await _add_level(SILENCE)
 	var left: LeftBehind = ending.get_node("LeftBehind")

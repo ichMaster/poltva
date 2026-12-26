@@ -1,13 +1,12 @@
 extends LevelWalkTest
-## The two checkpoints on the way through stage 4, in the real level: one behind the dark entrance of
-## the sluice hall, after the ford and before the rooms, and one behind the water of the settling
-## chamber. Whoever fails on the search for Ostap does not have to begin again at the brickwork.
+## The two checkpoints on the way through stage 4, in the real level: one before
+## the water of the settling chamber, behind the drain that leads there, and one behind that water. Whoever fails on the search for Ostap does not have to begin again at the brickwork.
 
 const ENEMIES: PackedScene = preload("res://actors/enemies.tscn")
 const TICKS_PER_S: int = 60
 const STAGE: int = 4
 ## What she has to see from each place: the way on.
-const NEXT_ON_THE_WAY: Array[Vector3] = [Vector3(-16.0, 1.0, -77.9), Vector3(-16.7, 3.9, -96.6)]
+const NEXT_ON_THE_WAY: Array[Vector3] = [Vector3(-24.2, 0.4, -82.5), Vector3(-16.7, 3.9, -96.6)]
 const ELSEWHERE: Vector3 = Vector3(5.0, MIDDLE_TIER_Y, 0.0)
 
 var _places: Array[Checkpoint] = []
@@ -54,11 +53,10 @@ func test_the_search_leads_through_both_and_a_failure_leads_back() -> void:
 	QuestState.begin_stage(STAGE)
 	_reached = 0
 	player.place_at(Vector3(0.1, BED_Y, -75.5))
-	await _go_on(sluice_to_settling().slice(0, 2))
-	assert_eq(_reached, 0, "not in the entrance of the hall")
-	await _go_on(sluice_to_settling().slice(2, 3))
+	await _go_on(sluice_to_settling().slice(0, -1))
+	assert_eq(_reached, 0, "not before the drain")
+	await _go_on(sluice_to_settling().slice(-1))
 	await _fail_and_come_back(0)
-	await _go_on(sluice_to_settling().slice(2))
 	var settling: Array[WalkStep] = through_settling()
 	await _go_on(settling.slice(0, -1))
 	assert_eq(_reached, 1, "not before she is out of the water")

@@ -81,7 +81,7 @@ const BEHIND_GATES: Vector3 = Vector3(0.0, 0.0, -97.0)
 ## On both ends of the gangway behind the gates, which enemies do not use, and in its middle.
 const AT_GANGWAY: Vector3 = Vector3(4.5, 3.0, -94.85)
 const ON_GANGWAY: Vector3 = Vector3(0.0, 3.0, -94.85)
-const ON_LOFT: Vector3 = Vector3(-8.5, 3.0, -94.0)
+const IN_OSTAPS_ROOM: Vector3 = Vector3(-8.5, 3.0, -94.0)
 const WAY_OUT: Vector3 = Vector3(-3.0, 3.1, -28.0)
 ## How dense the points are that are looked at, and how far from a wall a body of a feeler may
 ## end, whose radius is 0.3 m: the engine straightens the edges by up to one cell.
@@ -616,7 +616,7 @@ func test_enemies_do_not_walk_over_the_gangway() -> void:
 		var map: RID = _real_navigation.get_world_3d().navigation_map
 		var nearest: Vector3 = NavigationServer3D.map_get_closest_point(map, ON_GANGWAY)
 		assert_gt(nearest.distance_to(ON_GANGWAY), 0.45, "state %d: no mesh on it" % state)
-		for point: Vector3 in _real_navigation.find_path(AT_GANGWAY, ON_LOFT, ON_LAND):
+		for point: Vector3 in _real_navigation.find_path(AT_GANGWAY, IN_OSTAPS_ROOM, ON_LAND):
 			assert_false(point.y > 2.7 and absf(point.x) < 2.0, "state %d: the way at %.1v" % [state, point])
 	assert_false(_real_navigation.can_reach(AT_GANGWAY, ON_GANGWAY, ON_LAND))
 

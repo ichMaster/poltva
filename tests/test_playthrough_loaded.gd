@@ -54,6 +54,10 @@ func test_the_story_goes_on_from_every_file() -> void:
 	await (sneaker as StoryWalker).press(&"crank", 120)
 	await _go_round_by_the_walkway()
 	await go_through_the_passage_to_ostap()
+	# The last file is that of the second checkpoint on the way, behind the settling chamber.
+	assert_eq(SaveGame.read_from(QuestState.save_file).step, 2)
+	_close_and_open("stage 4")
+	await go(settling_to_ostap())
 	await hear_everything_from_ostap()
 	DirAccess.copy_absolute(QuestState.save_file, _file_of_5)
 	_close_and_open("stage 5")
@@ -148,18 +152,21 @@ func _close_and_open(when: String) -> void:
 	var has_chosen: bool = not QuestState.get_choice().is_empty()
 	for node: Node in level.get_node("Checkpoints").get_children():
 		var checkpoint: Checkpoint = node
-		if checkpoint.stage == QuestState.get_stage() and checkpoint.after_choice == has_chosen:
+		if checkpoint.stage != QuestState.get_stage() or checkpoint.after_choice != has_chosen:
+			continue
+		if checkpoint.step == int(_saved[when]["step"] as float):
 			assert_almost_eq(player.global_position, checkpoint.get_place().origin, Vector3.ONE * 0.01, when)
 
 
 ## The modules have written their parts already. Within stages 2 and 3 the game is saved once more:
 ## after the offer of Hnat and after the whispers about the water. Here only the beginning counts.
-func _note(_save: SaveGame) -> void:
+func _note(save: SaveGame) -> void:
 	var when: String = "stage %d" % QuestState.get_stage()
 	if not QuestState.get_choice().is_empty():
 		when = AFTER_TRUTH if QuestState.get_choice() == TRUTH else AFTER_SILENCE
 	if not when in ["stage 2", "stage 3"] or not _saved.has(when):
 		_saved[when] = _look()
+		_saved[when]["step"] = save.step
 
 
 ## Every field of the file, as the modules of the level have it now.

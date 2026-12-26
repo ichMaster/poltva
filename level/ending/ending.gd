@@ -45,7 +45,7 @@ const HALL_WAYS: Dictionary[StringName, Array] = {
 ## from Hnat, who stands apart, to Ostap among the people. The first line is about Hnat and the
 ## second about Ostap, and in the middle of the way both are in the picture. It rises so far that no
 ## post of the railing hides his legs. After the silence it
-## moves back over the black water of the sluice hall, which stands above the loft and the platform, and
+## moves back over the black water of the sluice hall, which stands above the gangway and the platform, and
 ## what floats there comes into the picture. Then it passes Hnat at his place on the quay, between him and
 ## the water wheel: from there he is seen from the front or from the side, whichever way he has turned.
 const PEOPLE_WAYS: Dictionary[StringName, Array] = {

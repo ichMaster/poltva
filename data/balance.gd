@@ -25,7 +25,7 @@ extends Resource
 @export var dam_tears_after_truth_s: float
 @export var dam_tears_after_silence_s: float
 ## The flood of the sluice hall after the choice: so high it stands so long after it. First it reaches
-## the floor of the platform and the loft, and then its last height below the landing of the stairs.
+## the floor of the platform and of Ostap's room, and then its last height below the landing of the stairs.
 @export var sluice_flood_deck_m: float
 @export var sluice_flood_deck_s: float
 @export var sluice_flood_full_m: float
@@ -365,7 +365,7 @@ extends Resource
 @export var truth_rings: int
 ## Between them it is quiet for so long, so that people can be understood.
 @export var truth_ring_pause_s: float
-## So long after the truth Ostap leaves his loft if he has not said anything, and how fast he
+## So long after the truth Ostap leaves his room if he has not said anything, and how fast he
 ## walks: more slowly than she does, so that she can pass him.
 @export var ostap_leaves_after_s: float
 @export var ostap_leaves_m_s: float

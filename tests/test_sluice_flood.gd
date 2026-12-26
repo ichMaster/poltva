@@ -1,5 +1,5 @@
 extends GutTest
-## The flood after the choice: only the sluice hall fills further, over its platform and its loft, and
+## The flood after the choice: only the sluice hall fills further, over its platform and Ostap's room, and
 ## the rest of the level keeps the height of the surge. When it is where, that no height jumps, that a
 ## failure and a loaded game have the hall full at once, and that everybody who can be there asks
 ## WaterSystem for the height at a place.
@@ -11,7 +11,7 @@ const WORKING: WaterSystem.State = WaterSystem.State.WORKING
 const SURGE: WaterSystem.State = WaterSystem.State.SURGE
 const TICK_S: float = 1.0 / 60.0
 const CHOICES: Array[StringName] = [QuestState.TRUTH, QuestState.SILENCE]
-## Places in the sluice hall, global: over the channel, on the platform, on the loft, on the ramp of the
+## Places in the sluice hall, global: over the channel, on the platform, in Ostap's room, on the ramp of the
 ## stairs and on their landing.
 const INSIDE: Array[Vector3] = [
 	Vector3(0.0, -1.4, -90.0), Vector3(5.0, 3.0, -84.0), Vector3(-8.2, 3.0, -94.3), Vector3(0.0, 3.5, -101.2),

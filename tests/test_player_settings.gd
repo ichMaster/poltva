@@ -284,6 +284,9 @@ func test_the_bob_is_smooth_from_the_first_step_to_the_last() -> void:
 	await _begin(Vector3(0.0, 0.0, 30.0))
 	var before: float = 0.0
 	var greatest_jump: float = 0.0
+	# On a busy Mac several ticks would come before one picture, and the jump would be theirs.
+	var most_steps: int = Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = 1
 	# Her eyes stay at one height, so the difference is the bob alone.
 	for change: Callable in [press.bind(KEY_W), press.bind(KEY_SHIFT), release.bind(KEY_SHIFT), release.bind(KEY_W)]:
 		change.call()
@@ -292,6 +295,7 @@ func test_the_bob_is_smooth_from_the_first_step_to_the_last() -> void:
 			var off: float = camera.global_position.y - player.get_eyes().y
 			greatest_jump = maxf(greatest_jump, absf(off - before))
 			before = off
+	Engine.max_physics_steps_per_frame = most_steps
 	# A picture shows her up to one tick late, so two ticks can lie between two looks. That is less
 	# than half of the way between the highest and the lowest picture of a run.
 	assert_between(greatest_jump, 0.0005, 0.4 * camera.bob_down_m * camera.most_bob, "metres in one look")
