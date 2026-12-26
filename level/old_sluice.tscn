@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/old_sluice.gd" id="sluice"]
+[ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://level/old_sluice_part.gd" id="part"]
+[ext_resource type="PackedScene" path="res://level/overflow.tscn" id="overflow"]
+[ext_resource type="Shader" path="res://level/old_sluice_rust.gdshader" id="rust"]
+[ext_resource type="Shader" path="res://level/dam_spray.gdshader" id="spray"]
+
+[sub_resource type="ShaderMaterial" id="grains"]
+shader = ExtResource("rust")
+
+[sub_resource type="ShaderMaterial" id="drops"]
+shader = ExtResource("spray")
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="MultiMesh" id="grain_places"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("quad")
+
+[sub_resource type="MultiMesh" id="drop_places"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("quad")
+
+[node name="OldSluice" type="Node3D"]
+script = ExtResource("sluice")
+shaft_turns = -1.25
+
+[node name="Fixed" type="MeshInstance3D" parent="."]
+script = ExtResource("part")
+part = &"Fixed"
+
+[node name="Drain" type="MeshInstance3D" parent="."]
+script = ExtResource("part")
+part = &"Drain"
+
+[node name="Bars" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 2.15, 0)
+script = ExtResource("block")
+size = Vector3(0.1, 4.3, 4)
+kind = 6
+heard_as = 4
+
+[node name="Leaf" type="Node3D" parent="."]
+
+[node name="Solid" type="StaticBody3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 2.2, 0)
+script = ExtResource("block")
+size = Vector3(0.14, 4.4, 4.2)
+kind = 6
+heard_as = 4
+
+[node name="Look" type="MeshInstance3D" parent="Leaf"]
+script = ExtResource("part")
+part = &"Leaf"
+moves = true
+
+[node name="Drive" type="Node3D" parent="."]
+
+[node name="Pinions" type="Node3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 4.05, 0)
+
+[node name="Look" type="MeshInstance3D" parent="Drive/Pinions"]
+script = ExtResource("part")
+part = &"Pinions"
+moves = true
+
+[node name="Shaft" type="Node3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 4.05, -4)
+
+[node name="Look" type="MeshInstance3D" parent="Drive/Shaft"]
+script = ExtResource("part")
+part = &"Shaft"
+moves = true
+
+[node name="Wheel" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.3, 2.7, -4)
+
+[node name="Column" type="MeshInstance3D" parent="Wheel"]
+script = ExtResource("part")
+part = &"Stand"
+
+[node name="Stand" type="StaticBody3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+script = ExtResource("block")
+size = Vector3(0.3, 1.6, 0.3)
+kind = 6
+heard_as = 4
+
+[node name="Turning" type="Node3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.32)
+
+[node name="Look" type="MeshInstance3D" parent="Wheel/Turning"]
+script = ExtResource("part")
+part = &"Wheel"
+moves = true
+
+[node name="Interactable" type="Area3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+script = ExtResource("interactable")
+size = Vector3(1.7, 1.7, 0.4)
+prompt = "Старий вентиль. Приржавів"
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+unit_size = 10.0
+max_db = 0.0
+max_distance = 80.0
+bus = &"World"
+
+[node name="RattleSound" type="AudioStreamPlayer3D" parent="Wheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+unit_size = 6.0
+max_db = 0.0
+max_distance = 60.0
+bus = &"World"
+
+[node name="LeafSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.6, 0)
+unit_size = 14.0
+max_db = 0.0
+max_distance = 90.0
+bus = &"World"
+
+[node name="Water" parent="." instance=ExtResource("overflow")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+half_width_m = 2.0
+top_m = 3.0
+runs_m_s = 2.4
+bar_gap_m = 0.25
+bars_at_m = 0.35
+
+[node name="Rust" type="MultiMeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 0)
+visible = false
+material_override = SubResource("grains")
+cast_shadow = 0
+extra_cull_margin = 1.0
+multimesh = SubResource("grain_places")
+
+[node name="Drops" type="MultiMeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 0)
+visible = false
+material_override = SubResource("drops")
+cast_shadow = 0
+extra_cull_margin = 1.0
+multimesh = SubResource("drop_places")

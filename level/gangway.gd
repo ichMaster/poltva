@@ -4,10 +4,11 @@ extends Node3D
 ## channel to the platform, with the cable of the bell along its rail. The origin is the middle of
 ## the channel, on top of the planks.
 ##
-## Soon after the gates are closed (QuestState.SILENCE) the water that they turn away tears off the
-## part over the channel, and the cable with it. The part over the far bank stays. In a loaded game
-## or after a failure it is broken at once. Whoever falls gets out by the rungs below the end at
-## the platform, which the planks cover before.
+## When the hole in the dam tears further open after the choice, the water that comes through takes the
+## part over the channel away, and the cable with it: the scene of the zone joins Dam.tore_open to
+## break_away(). The part over the far bank stays. In a loaded game or after a failure it is broken at
+## once. Whoever falls gets out by the rungs below the end at the platform, which the planks cover
+## before.
 ##
 ## Its bodies are in the group "not_in_navigation", so enemies do not walk here.
 
@@ -53,14 +54,10 @@ const MOST_TILT_RAD: float = 1.5
 
 ## The rungs behind the gates that lead up to the end at the platform.
 @export var rungs: Rungs
-## The sound of the break begins so long after the choice, when the leaves of the gates are down.
-## The first piece falls about half a second later.
-@export var breaks_after_s: float = 2.4
 
 ## From the middle of the channel to its sides.
 var _pieces: Array[Piece] = []
 var _is_broken: bool = false
-var _since_choice_s: float = 0.0
 var _since_break_s: float = 0.0
 ## The cable over the channel holds a little longer than the planks.
 var _cable: MeshInstance3D
@@ -108,7 +105,6 @@ func _ready() -> void:
 	_torn_end.add_child(_torn_deck)
 	_torn_deck.hide()
 	_at_loft = _pieces[0]
-	QuestState.choice_made.connect(_on_choice_made)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	_settle()
 
@@ -118,13 +114,22 @@ func is_broken() -> bool:
 	return _is_broken
 
 
-## Runs only from the choice until the last piece is gone.
-func _physics_process(delta: float) -> void:
-	if not _is_broken:
-		_since_choice_s += delta
-		if _since_choice_s >= breaks_after_s:
-			_begin_to_break()
+## The water takes the part over the channel away. The first piece falls about half a second later.
+func break_away() -> void:
+	if _is_broken:
 		return
+	_is_broken = true
+	_since_break_s = 0.0
+	var drop_m: float = maxf(global_position.y - WaterSystem.get_height_at(global_position), 0.0)
+	for piece: Piece in _pieces:
+		piece.falls_at_s = piece.hits_at_s - sqrt(2.0 * drop_m / GRAVITY_M_S2)
+	_open_rungs(true)
+	Sounds.play_at(_sound, BREAK_SOUND)
+	set_physics_process(true)
+
+
+## Runs only until the last piece is gone.
+func _physics_process(delta: float) -> void:
 	_since_break_s += delta
 	if _cable.visible and _since_break_s >= CABLE_SNAPS_S:
 		_show_cable(true)
@@ -137,21 +142,11 @@ func _physics_process(delta: float) -> void:
 	set_physics_process(not _pieces.is_empty() or _cable.visible)
 
 
-func _begin_to_break() -> void:
-	_is_broken = true
-	_since_break_s = 0.0
-	var drop_m: float = maxf(global_position.y - WaterSystem.get_height(), 0.0)
-	for piece: Piece in _pieces:
-		piece.falls_at_s = piece.hits_at_s - sqrt(2.0 * drop_m / GRAVITY_M_S2)
-	_open_rungs(true)
-	Sounds.play_at(_sound, BREAK_SOUND)
-
-
 ## True once the piece is gone.
 func _let_fall(piece: Piece, delta: float) -> bool:
 	# It is solid no more, so nobody is held up in the air by it or pushed under the water.
 	piece.body.collision_layer = 0
-	var depth: float = WaterSystem.get_height() - piece.body.global_position.y
+	var depth: float = WaterSystem.get_height_at(piece.body.global_position) - piece.body.global_position.y
 	if depth < 0.0:
 		piece.speed_m_s += GRAVITY_M_S2 * delta
 	else:
@@ -164,7 +159,7 @@ func _let_fall(piece: Piece, delta: float) -> bool:
 
 ## As the choice has left it, without a movement or a sound.
 func _settle() -> void:
-	_is_broken = QuestState.get_choice() == QuestState.SILENCE
+	_is_broken = not QuestState.get_choice().is_empty()
 	_show_cable(_is_broken)
 	_open_rungs(_is_broken)
 	set_physics_process(false)
@@ -191,12 +186,6 @@ func _open_rungs(is_open: bool) -> void:
 	rungs.set_shut(not is_open)
 	if is_open:
 		rungs.closed_in = 0
-
-
-func _on_choice_made(choice: StringName) -> void:
-	if choice == QuestState.SILENCE and not _is_broken:
-		_since_choice_s = 0.0
-		set_physics_process(true)
 
 
 func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:

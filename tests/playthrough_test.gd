@@ -15,10 +15,8 @@ const WATERS: Dictionary[int, WaterSystem.State] = {1: WORKING, 2: WORKING, 3: D
 const RIGHT_ANSWER: String = "Помаранчева"
 const BEFORE_GUARD: Vector3 = Vector3(0.0, QUAY_Y, 31.8)
 const AT_MARKS: Vector3 = Vector3(1.0, 0.4, 39.0)
-## In the sluice hall: before the handle, before the wheel in the middle, and the way from the
-## hideout over the gangway.
+## In the sluice hall: before the handle, and the way from the hideout over the gangway.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
-const AT_WHEEL: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
 const LOFT_RUNGS: Vector3 = Vector3(-7.3, QUAY_Y, -93.7)
 const ON_LOFT: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
 const GANGWAY_Z: float = -94.85
@@ -259,14 +257,23 @@ func ring_the_bell() -> void:
 	await go([WalkStep.run_to(AT_HANDLE), WalkStep.use(handle())])
 
 
-func close_the_gates() -> void:
-	await go([WalkStep.run_to(AT_WHEEL), WalkStep.use(wheel())])
+## She has to keep E pressed until the leaf is up.
+func open_the_old_sluice() -> void:
+	var is_open: Callable = func() -> bool: return old_sluice().get_lift() >= 1.0
+	await go([
+		WalkStep.run_to(before(old_wheel())),
+		WalkStep.hold(old_wheel(), is_open, BALANCE.old_wheel_turn_s + 2.0).named("open the old sluice")])
+
+
+func go_back_to_the_hall() -> void:
+	await go([WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0))] as Array[WalkStep] + platform_to_hall().slice(0, 2))
+	await go_on_from_the_landing()
 
 
 ## By the upper walkway. The door may be open already, if Ostap was there before her.
-func go_back_to_the_hall() -> void:
+func go_on_from_the_landing() -> void:
 	var way: Array[WalkStep] = platform_to_hall()
-	await go([WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0))] as Array[WalkStep] + way.slice(0, 4))
+	await go(way.slice(2, 4))
 	if not door().is_open():
 		await go(way.slice(4, 6))
 	await go([WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -21.4))])
@@ -366,13 +373,27 @@ func thing_at(path: String) -> Interactable:
 	return level.get_node(path + "/Interactable") as Interactable
 
 
-## The handle of the bell cable, and the wheel in the middle.
+## The handle of the bell cable, the red wheel of the gates and the wheel of the old sluice.
 func handle() -> Interactable:
 	return level.get_node("SluiceHall/Props/BellPull/Interactable") as Interactable
 
 
-func wheel() -> Interactable:
-	return level.find_child("ControlWorking", true, false).get_node("Interactable") as Interactable
+func red_wheel() -> Interactable:
+	return level.find_children("*", "GateControl", true, false)[0].get_node("Interactable") as Interactable
+
+
+func old_sluice() -> OldSluice:
+	return level.find_children("*", "OldSluice", true, false)[0] as OldSluice
+
+
+func old_wheel() -> Interactable:
+	return old_sluice().get_node("Wheel/Interactable") as Interactable
+
+
+## Where one stands to use a wheel: the user is on the side of its +Z.
+func before(wheel: Interactable) -> Vector3:
+	var stand: Node3D = wheel.get_parent()
+	return stand.global_position + stand.global_basis.z
 
 
 func door() -> OneWayDoor:

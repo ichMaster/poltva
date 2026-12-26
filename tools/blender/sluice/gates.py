@@ -1,17 +1,23 @@
-"""The three gates: piers with iron guides, the girder with its gears, the grate, and the shafts from
-the hand wheels. Everything that stands still, in the coordinates of the level."""
+"""The three gates: piers with iron guides, the girder with its gears, the grate, and the shaft from the
+hand wheel that drives all three. Everything that stands still, in the coordinates of the level."""
 
 import math
 
-from props.geo import Frame, add, beam, box, shade, tint, tube
+from props.geo import Frame, add, beam, box, mul, shade, tint, tube
 
 from . import numbers
-from .shapes import (CAST, RUSTY, WET, X, Y, Z, bolt, corner_stone, in_water, rivet, rough, timber, turned)
+from .shapes import (CAST, RUSTY, WET, X, Y, Z, bolt, corner_stone, in_water, mitre, rivet, rough, timber, turned)
 
 HERE = Frame((0.0, 0.0, 0.0))
 QUOIN = (0.95, 0.93, 0.88)
-# The case of the bevel gears stands beside the upper end of the guides.
-CASE_X = 3.25
+PAINT = (0.92, 0.92, 0.88)
+STEEL = (0.98, 0.96, 0.92)
+# The shaft from the hand wheel runs along the edge of the platform, so far out of it and below its top,
+# rises beside the front of the pier, and goes over the pier to the axle, clear of the guides.
+OUT, BELOW = 0.10, 0.06
+BEFORE_PIER = 0.075
+OVER_X = 3.17
+SHAFT_R = 0.036
 
 
 def build(batch, rng):
@@ -20,7 +26,7 @@ def build(batch, rng):
     _guides(batch, rng)
     _girder(batch, rng)
     _grate(batch, rng)
-    _shafts(batch, rng)
+    _drive(batch, rng)
 
 
 def _pier(batch, rng, block):
@@ -81,7 +87,7 @@ def _guides(batch, rng):
     """Iron channels at both sides of every leaf, from the bed to above the girder. The raised leaf
     stands between their upper ends."""
     part = rust = batch.part("Frame", "iron")
-    lift = numbers.GATE["leaf_lift_m"]
+    lift = numbers.LIFT_M
     girder = numbers.works("Gates/Beam")
     for gate in numbers.GATES:
         leaf = numbers.works(f"Gates/Leaf{gate}")
@@ -151,38 +157,44 @@ def spur_place():
 
 
 def _bearings(batch, rng, foot_y):
-    """Cast frames beside every gear, the two axles, and the case at the platform where the shafts
-    from the hand wheels come up."""
+    """Cast frames beside every gear and at the end over the platform, with the two axles in them. The
+    upper axle holds the three big wheels, and the shaft from the hand wheel turns it."""
     part, axles = batch.part("Frame", "sluice_works_cast"), batch.part("Frame", "iron")
     axle = numbers.works("Gates/GearShaft")
     y, z = axle.center[1], axle.center[2]
     _, up, back = spur_place()
-    x0, x1 = axle.low[0], axle.high[0]
     girder = numbers.works("Gates/Beam")
-    for gate in numbers.GATES:
-        gear = numbers.works(f"Gates/Gear{gate}")
-        for side in (-1, 1):
-            x = gear.center[0] + side * 0.21
-            c = tint(rng, (0.9, 0.9, 0.86), 0.08)
-            # An upright frame like a letter A, with an arm to the back for the upper axle.
-            for dz in (-0.16, 0.16):
-                beam(part, (x, foot_y, z + dz), (x, y + 0.02, z + dz * 0.2), 0.045, 0.05, c, 0.0, X)
-            beam(part, (x, foot_y, z - 0.16), (x, y + up, z + back), 0.045, 0.055, c, 0.0, X)
-            beam(part, (x, y, z), (x, y + up, z + back), 0.04, 0.045, c, 0.0, X)
-            box(part, HERE, (x, foot_y + 0.012, z), (0.10, 0.024, girder.size[2] - 0.02), c, 0.004)
-            for dz in (-0.15, 0.15):
-                bolt(axles, (x + side * 0.032, foot_y + 0.024, z + dz), Y, 0.015, 0.014, tint(rng, CAST, 0.1))
-            for py, pz, r in ((y, z, 0.062), (y + up, z + back, 0.058)):
-                turned(part, (x - 0.035, py, pz), X, [(0.0, 0.0), (r, 0.0), (r, 0.07), (0.0, 0.07)], 10, shade(c, 1.05))
-                # The grease cup.
-                turned(axles, (x, py + r - 0.004, pz), Y, [(0.012, 0.0), (0.012, 0.03), (0.017, 0.03), (0.017, 0.05), (0.0, 0.055)], 5,
-                       tint(rng, CAST, 0.08))
-    for py, pz, a, b in ((y, z, x0 + 0.02, x1 + 0.02), (y + up, z + back, -2.55, x1 + 0.02)):
-        turned(axles, (a, py, pz), X, [(0.0, 0.0), (0.03, 0.0), (0.03, b - a), (0.0, b - a)], 10, tint(rng, (0.95, 0.93, 0.9), 0.05))
+    places = [(numbers.works(f"Gates/Gear{gate}").center[0] + side * 0.21, side) for gate in numbers.GATES for side in (-1, 1)]
+    end = OVER_X + 0.14
+    for x, side in places + [(end, 1)]:
+        c = tint(rng, (0.9, 0.9, 0.86), 0.08)
+        # An upright frame like a letter A, with an arm to the back for the upper axle.
+        for dz in (-0.16, 0.16):
+            beam(part, (x, foot_y, z + dz), (x, y + 0.02, z + dz * 0.2), 0.045, 0.05, c, 0.0, X)
+        beam(part, (x, foot_y, z - 0.16), (x, y + up, z + back), 0.045, 0.055, c, 0.0, X)
+        beam(part, (x, y, z), (x, y + up, z + back), 0.04, 0.045, c, 0.0, X)
+        box(part, HERE, (x, foot_y + 0.012, z), (0.10, 0.024, girder.size[2] - 0.02), c, 0.004)
+        for dz in (-0.15, 0.15):
+            bolt(axles, (x + side * 0.032, foot_y + 0.024, z + dz), Y, 0.015, 0.014, tint(rng, CAST, 0.1))
+        for py, pz, r in ((y, z, 0.062), (y + up, z + back, 0.058)):
+            turned(part, (x - 0.035, py, pz), X, [(0.0, 0.0), (r, 0.0), (r, 0.07), (0.0, 0.07)], 10, shade(c, 1.05))
+            # The grease cup.
+            turned(axles, (x, py + r - 0.004, pz), Y, [(0.012, 0.0), (0.012, 0.03), (0.017, 0.03), (0.017, 0.05), (0.0, 0.055)], 5,
+                   tint(rng, CAST, 0.08))
+    for py, pz, a, b in ((y, z, axle.low[0] + 0.02, axle.high[0] - 0.05), (y + up, z + back, -2.55, end + 0.04)):
+        turned(axles, (a, py, pz), X, [(0.0, 0.0), (0.03, 0.0), (0.03, b - a), (0.0, b - a)], 10, tint(rng, STEEL, 0.05))
         for gate_x in (-1.1, 1.1):
-            turned(axles, (gate_x - 0.09, py, pz), X, [(0.0, 0.0), (0.052, 0.0), (0.052, 0.18), (0.0, 0.18)], 10, tint(rng, CAST, 0.08))
-            for turn in (0.7, 2.8, 4.9):
-                bolt(axles, (gate_x, py + 0.052 * math.sin(turn), pz + 0.052 * math.cos(turn)), (0, math.sin(turn), math.cos(turn)), 0.012, 0.014)
+            _coupling(axles, rng, (gate_x, py, pz), X)
+
+
+def _coupling(part, rng, middle, axis, long=0.18):
+    """A sleeve that joins two pieces of a shaft, with its screws."""
+    turned(part, add(middle, mul(axis, -long / 2)), axis, [(0.0, 0.0), (0.052, 0.0), (0.052, long), (0.0, long)], 10, tint(rng, CAST, 0.08))
+    side = Y if axis != Y else Z
+    other = X if axis != X else Z
+    for turn in (0.7, 2.8, 4.9):
+        out = add(mul(side, math.sin(turn)), mul(other, math.cos(turn)))
+        bolt(part, add(middle, mul(out, 0.052)), out, 0.012, 0.014)
 
 
 def _grate(batch, rng):
@@ -227,49 +239,94 @@ def _grate(batch, rng):
         tube(wood, points, [0.007, 0.006, 0.003], 3, tint(rng, (0.85, 1.0, 0.6), 0.2), False)
 
 
-def _shafts(batch, rng):
-    """From the foot of every hand wheel a shaft runs below the edge of the platform to the pier and
-    comes out on top of it, where bevel gears turn it into the axles over the gates."""
-    part, cast = batch.part("Frame", "iron"), batch.part("Frame", "sluice_works_cast")
+def _corner(part, apex, first, second, radius, teeth, colour):
+    """Two cone wheels that lead the turn of one shaft into another. first and second point from the
+    place where the middle lines of the shafts meet along each of them."""
+    mitre(part, apex, first, second, radius, teeth, colour)
+    mitre(part, apex, second, first, radius, teeth, colour, True)
+
+
+def _drive(batch, rng):
+    """The one shaft for all three gates. Under a cover it goes from the foot of the stand to the edge of
+    the platform, along the edge to the pier, up beside the pier, and over it to the upper axle of the
+    gears. Cone wheels lead it round every corner."""
+    iron, cast = batch.part("Frame", "iron"), batch.part("Frame", "sluice_works_cast")
     pier = numbers.works("Gates/PierPlatform")
-    edge = numbers.ZONE.blocks["Floor/Platform"].low[0]
+    edge, floor = numbers.ZONE.blocks["Floor/Platform"].low[0], numbers.STAND[1]
     axle = numbers.works("Gates/GearShaft").center
-    floor = pier.low[1]
+    girder = numbers.works("Gates/Beam")
     _, up, back = spur_place()
-    into = pier.high[2]
-    for index, gate in enumerate(numbers.GATES):
-        z = numbers.ZONE.nodes[f"Props/Controls/Control{gate}"][1][2]
-        y = floor - 0.13 - 0.085 * index
-        x = edge - 0.045
-        steel = tint(rng, (0.62, 0.60, 0.57), 0.08)
-        if z > into + 0.05:
-            tube(part, [(x, y, z), (x, y, into - 0.35)], 0.021, 8, steel)
-            turned(cast, (x, y, z + 0.09), (0, 0, -1), [(0.0, 0.0), (0.05, 0.0), (0.05, 0.16), (0.03, 0.18), (0.021, 0.18)], 10,
-                   tint(rng, (0.9, 0.9, 0.86), 0.08))
-            box(cast, HERE, (edge - 0.02, y + 0.02, z), (0.04, 0.18, 0.14), tint(rng, (0.9, 0.9, 0.86), 0.08), 0.008)
-            step = z - 0.6
-            while step > into:
-                box(cast, HERE, (edge - 0.03, y, step), (0.06, 0.055, 0.05), tint(rng, (0.85, 0.85, 0.82), 0.08), 0.006)
-                step -= 0.8
-        else:
-            # This one stands beside the pier.
-            stand_x = numbers.ZONE.nodes[f"Props/Controls/Control{gate}"][1][0]
-            turned(cast, (pier.high[0], floor + 0.24, z), X, [(0.055, 0.0), (0.05, 0.03), (0.026, 0.035), (0.026, stand_x - pier.high[0])],
-                   10, tint(rng, (0.9, 0.9, 0.86), 0.08))
-        # Up through the slab of the pier.
-        px, pz = CASE_X - 0.09 + 0.09 * index, axle[2] + 0.42 + 0.06 * (index % 2)
-        turned(cast, (px, pier.high[1], pz), Y, [(0.05, 0.0), (0.045, 0.03), (0.03, 0.035)], 10, tint(rng, (0.9, 0.9, 0.86), 0.06))
-        tube(part, [(px, pier.high[1], pz), (px, axle[1], pz)], 0.018, 8, steel)
-    # The case of the bevel gears, with a lid that is bolted on.
-    x, y, z = CASE_X, axle[1], axle[2]
-    c = (0.92, 0.92, 0.88)
-    box(cast, HERE, (x, y - 0.02, z + 0.22), (0.26, 0.34, 0.56), c, 0.03)
-    box(cast, HERE, (x, y + 0.165, z + 0.22), (0.285, 0.03, 0.60), shade(c, 0.9), 0.008)
-    box(cast, HERE, (x, y + up / 2 + 0.05, z + back / 2 - 0.02), (0.16, up + 0.2, 0.2 - back), shade(c, 0.85), 0.03)
-    for dx in (-0.12, 0.12):
-        for i in range(4):
-            bolt(part, (x + dx, y + 0.18, z - 0.02 + i * 0.16), Y, 0.014, 0.014, tint(rng, CAST, 0.1))
-    turned(cast, (x, y + 0.02, z + 0.50), Z, [(0.12, 0.0), (0.12, 0.02), (0.07, 0.03), (0.07, 0.055), (0.0, 0.055)], 14, shade(c, 1.05))
-    for k in range(6):
-        a = k * math.tau / 6
-        bolt(part, (x + 0.096 * math.cos(a), y + 0.02 + 0.096 * math.sin(a), z + 0.52), Z, 0.010, 0.010, tint(rng, CAST, 0.1))
+    x, y = edge - OUT, floor - BELOW
+    near, far = numbers.STAND[2], pier.high[2] + BEFORE_PIER
+    top, last = axle[1] + up, axle[2] + back
+    steel = tint(rng, STEEL, 0.05)
+    left = (0.0, 0.0, -1.0)     # along the edge to the gates
+    down = (0.0, -1.0, 0.0)
+
+    def cast_tint():
+        return tint(rng, PAINT, 0.07)
+
+    # From the stand to the edge, under a cover on the floor that nobody stumbles over.
+    c = cast_tint()
+    box(cast, HERE, ((numbers.STAND[0] - 0.09 + edge) / 2, floor + 0.007, near), (numbers.STAND[0] - 0.09 - edge + 0.02, 0.016, 0.21), shade(c, 0.85), 0.004)
+    timber(cast, (numbers.STAND[0] - 0.05, floor + 0.022, near), (edge - 0.015, floor + 0.022, near), 0.11, 0.04, c, Y, 0.018)
+    for dx in (0.05, 0.22, 0.39):
+        for side in (-1, 1):
+            rivet(iron, (edge + dx, floor + 0.015, near + side * 0.082), Y, 0.013, tint(rng, CAST, 0.1), 0.012)
+    # Where the shaft comes out of the edge, and where it goes in again before the pier.
+    for z in (near, far):
+        box(cast, HERE, (edge - 0.010, floor - 0.075, z), (0.024, 0.19, 0.19), cast_tint(), 0.006)
+        for dy, dz in ((-0.145, -0.07), (-0.145, 0.07), (-0.01, -0.07), (-0.01, 0.07)):
+            bolt(iron, (edge - 0.022, floor + dy, z + dz), (-1.0, 0.0, 0.0), 0.012, 0.012, tint(rng, CAST, 0.1))
+        turned(iron, (x + 0.065, y, z), X, [(0.022, 0.0), (0.022, 0.05)], 8, steel)
+    _corner(iron, (x, y, near), X, left, 0.062, 10, tint(rng, STEEL, 0.06))
+    _corner(iron, (x, y, far), Z, X, 0.062, 10, tint(rng, STEEL, 0.06))
+    tube(iron, [(x, y, near - 0.05), (x, y, far + 0.05)], SHAFT_R, 10, steel, False)
+    _coupling(iron, rng, (x, y, (near + far) / 2), Z, 0.15)
+    for z in (near - 0.24, far + 0.24):
+        c = cast_tint()
+        box(cast, HERE, (edge - 0.010, floor - 0.12, z), (0.024, 0.22, 0.09), c, 0.005)
+        beam(cast, (edge - 0.01, floor - 0.2, z), (x, y - 0.03, z), 0.03, 0.045, c, 0.0, Y)
+        beam(cast, (edge - 0.01, y, z), (x, y, z), 0.05, 0.04, c, 0.0, Y)
+        turned(cast, (x, y, z - 0.03), Z, [(0.0, 0.0), (0.05, 0.0), (0.05, 0.06), (0.0, 0.06)], 10, shade(c, 1.05))
+    # The case at the foot of the pier, out of which the upright comes.
+    c = cast_tint()
+    low, high = edge - 0.02, OVER_X + 0.10
+    box(cast, HERE, ((low + high) / 2, floor + 0.05, far), (high - low, 0.10, 0.145), c, 0.02)
+    box(cast, HERE, ((low + high) / 2, floor + 0.008, far), (high - low + 0.03, 0.016, 0.148), shade(c, 0.85), 0.004)
+    turned(cast, (OVER_X, floor + 0.09, far), Y, [(0.062, 0.0), (0.058, 0.03), (0.044, 0.04), (0.044, 0.07), (0.0, 0.07)], 12, shade(c, 1.05))
+    tube(iron, [(OVER_X, floor + 0.1, far), (OVER_X, top - 0.07, far)], SHAFT_R, 10, steel, False)
+    _coupling(iron, rng, (OVER_X, pier.high[1] + 0.28, far), Y)
+    # A bearing on the front of the pier.
+    c, y0 = cast_tint(), floor + 0.60
+    box(cast, HERE, (OVER_X, y0, pier.high[2] + 0.01), (0.16, 0.20, 0.03), c, 0.005)
+    box(cast, HERE, (OVER_X, y0, (far + pier.high[2]) / 2), (0.075, 0.07, BEFORE_PIER), c, 0.006)
+    turned(cast, (OVER_X, y0 - 0.045, far), Y, [(0.0, 0.0), (0.054, 0.0), (0.054, 0.09), (0.0, 0.09)], 10, shade(c, 1.05))
+    for dx in (-0.058, 0.058):
+        for dy in (-0.075, 0.075):
+            bolt(iron, (OVER_X + dx, y0 + dy, pier.high[2] + 0.025), Z, 0.013, 0.012, tint(rng, CAST, 0.1))
+    # The standard on the pier that holds the corner above it.
+    c, z = cast_tint(), far - 0.27
+    foot = pier.high[1]
+    box(cast, HERE, (OVER_X, foot + 0.012, z), (0.20, 0.03, 0.26), c, 0.006)
+    for dz in (-0.10, 0.10):
+        beam(cast, (OVER_X, foot + 0.02, z + dz), (OVER_X, top - 0.02, z + 0.1 * dz), 0.05, 0.045, c, 0.0, X)
+        for dx in (-0.07, 0.07):
+            bolt(iron, (OVER_X + dx, foot + 0.027, z + dz), Y, 0.014, 0.013, tint(rng, CAST, 0.1))
+    for k in (0.33, 0.62):
+        reach = 0.10 * (1 - 0.9 * k)
+        beam(cast, (OVER_X, foot + (top - foot) * k, z - reach), (OVER_X, foot + (top - foot) * k, z + reach), 0.04, 0.04, c, 0.0, Y)
+    arm = top - 0.30
+    beam(cast, (OVER_X, arm, z), (OVER_X, arm, far), 0.045, 0.05, c, 0.0, Y)
+    beam(cast, (OVER_X, arm - 0.22, z + 0.03), (OVER_X, arm - 0.02, far - 0.03), 0.035, 0.035, c, 0.0, Y)
+    turned(cast, (OVER_X, arm - 0.045, far), Y, [(0.0, 0.0), (0.054, 0.0), (0.054, 0.09), (0.0, 0.09)], 10, shade(c, 1.05))
+    turned(cast, (OVER_X, top, z - 0.045), Z, [(0.0, 0.0), (0.056, 0.0), (0.056, 0.09), (0.0, 0.09)], 10, shade(c, 1.05))
+    # Over the pier to the axle.
+    _corner(iron, (OVER_X, top, far), down, left, 0.095, 13, tint(rng, STEEL, 0.06))
+    tube(iron, [(OVER_X, top, far - 0.07), (OVER_X, top, last + 0.07)], SHAFT_R, 10, steel, False)
+    _corner(iron, (OVER_X, top, last), Z, (-1.0, 0.0, 0.0), 0.095, 13, tint(rng, STEEL, 0.06))
+    c, z = cast_tint(), girder.low[2] + 0.06
+    beam(cast, (OVER_X, girder.high[1], z), (OVER_X, top - 0.02, z), 0.06, 0.05, c, 0.0, X)
+    beam(cast, (OVER_X, girder.high[1], z + 0.22), (OVER_X, top - 0.16, z + 0.02), 0.045, 0.04, c, 0.0, X)
+    box(cast, HERE, (OVER_X, girder.high[1] + 0.012, z + 0.1), (0.12, 0.024, 0.30), c, 0.004)
+    turned(cast, (OVER_X, top, z - 0.045), Z, [(0.0, 0.0), (0.056, 0.0), (0.056, 0.09), (0.0, 0.09)], 10, shade(c, 1.05))

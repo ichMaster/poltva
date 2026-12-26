@@ -12,22 +12,42 @@ const MISTS: int = 7
 const SEED: int = 5
 
 
+## What the jet becomes as the pressure behind the dam goes down: a thin stream over the lower edge of
+## the hole.
+class Rest:
+	## As shares of the width and of the height of the hole.
+	var width: float
+	var height: float
+	var speed_m_s: float
+
+	func _init(its_width: float, its_height: float, its_speed_m_s: float) -> void:
+		width = its_width
+		height = its_height
+		speed_m_s = its_speed_m_s
+
+
 ## A thick sheet that falls in a curve, from the middle of the hole down to ends_y. half is half the
 ## width and half the height of the hole. The water of the level covers the lower part of it, more
-## of it the higher it stands.
-static func make_jet(hole: Vector3, half: Vector2, speed_m_s: float, ends_y: float) -> ArrayMesh:
+## of it the higher it stands. CUSTOM0 holds where each point lies in the rest of the jet, and in w how
+## far along it that is, so that the shader can blend between the two.
+static func make_jet(hole: Vector3, half: Vector2, speed_m_s: float, ends_y: float, rest: Rest) -> ArrayMesh:
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
 	var lasts_s: float = sqrt(2.0 * (hole.y + half.y - ends_y) / GRAVITY_M_S2)
 	var outline: Array[Vector2] = _outline()
 	var way_m: float = 0.0
+	var rest_way_m: float = 0.0
+	var rest_begins: Vector3 = Vector3(0.0, half.y * (rest.height - 1.0), 0.0)
 	for step: int in JET_STEPS + 1:
 		var share: float = float(step) / JET_STEPS
 		var passed_s: float = lasts_s * share
 		var falls_m_s: float = GRAVITY_M_S2 * passed_s
-		var middle: Vector3 = Vector3(0.0, -0.5 * falls_m_s * passed_s, speed_m_s * passed_s)
+		var middle: Vector3 = _fallen(speed_m_s, passed_s)
+		var rest_middle: Vector3 = rest_begins + _fallen(rest.speed_m_s, passed_s)
 		# Across the sheet, square to its way.
 		var across: Vector3 = Vector3(0.0, speed_m_s, falls_m_s).normalized()
+		var rest_across: Vector3 = Vector3(0.0, rest.speed_m_s, falls_m_s).normalized()
 		var thick: float = half.y * lerpf(1.0, JET_THINS_TO, sqrt(share))
 		var around_m: float = 0.0
 		for corner: int in outline.size() + 1:
@@ -36,10 +56,19 @@ static func make_jet(hole: Vector3, half: Vector2, speed_m_s: float, ends_y: flo
 				around_m += (at - outline[corner - 1]).length() * half.x
 			tool.set_uv(Vector2(around_m, way_m))
 			tool.set_uv2(Vector2(smoothstep(0.08, 0.75, share), smoothstep(0.78, 1.0, absf(at.x)) * smoothstep(0.0, 0.5, share)))
+			var in_rest: Vector3 = (rest_middle + Vector3(at.x * half.x * rest.width, 0.0, 0.0)
+					+ rest_across * at.y * thick * rest.height)
+			tool.set_custom(0, Color(in_rest.x, in_rest.y, in_rest.z, rest_way_m))
 			tool.add_vertex(middle + Vector3(at.x * half.x, 0.0, 0.0) + across * at.y * thick)
 		way_m += Vector2(speed_m_s, falls_m_s).length() * lasts_s / JET_STEPS
+		rest_way_m += Vector2(rest.speed_m_s, falls_m_s).length() * lasts_s / JET_STEPS
 	_join(tool, JET_STEPS, outline.size() + 1)
 	return tool.commit()
+
+
+## The way of the middle of a jet that leaves the hole level.
+static func _fallen(speed_m_s: float, passed_s: float) -> Vector3:
+	return Vector3(0.0, -0.5 * GRAVITY_M_S2 * passed_s * passed_s, speed_m_s * passed_s)
 
 
 ## The boiling water where the jet comes down, in units of its half width and depth: a low ridge that

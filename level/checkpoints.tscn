@@ -48,3 +48,12 @@ begins_by_story = true
 
 [node name="Place" type="Marker3D" parent="SluicePlatform"]
 transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 0.4, -1.5, 10.2)
+
+[node name="StairLanding" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 5.6, -71)
+script = ExtResource("checkpoint")
+stage = 5
+after_choice = true
+
+[node name="Place" type="Marker3D" parent="StairLanding"]
+transform = Transform3D(-0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, -0.92848, 0, 0, 0)

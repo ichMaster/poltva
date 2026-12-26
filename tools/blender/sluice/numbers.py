@@ -18,6 +18,7 @@ def constants(script):
 ZONE = zone_blocks.read("zone_6_sluice")
 DAM = zone_blocks.read("../dam")
 PULL = zone_blocks.read("../bell_pull")
+CONTROL = zone_blocks.read("../gate_control")
 GATE = constants("gate_control.gd")
 GANGWAY = constants("gangway.gd")
 
@@ -27,6 +28,10 @@ LEVELS = {state: float(re.search(rf"^water_level_{state.lower()}_m = (-?[\d.]+)$
           for state in ("Drought", "Working", "Surge")}
 
 GATES = ("Drought", "Working", "Surge")
+# The leaves could be raised by this much before they jammed. Racks and guides are as long as that needs.
+LIFT_M = 1.7
+# The foot of the stand of the hand wheel. Its user looks from +x to -x.
+STAND = tuple(float(n) for n in ZONE.nodes["Props/Controls/ControlGates"][1])
 
 
 def works(name):

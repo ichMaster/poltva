@@ -7,7 +7,7 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 const RATE: int = 44100
 const STEPS: Array[StringName] = [&"step_stone", &"step_wood", &"step_metal", &"step_soft", &"step_water"]
 const LOOPS: Array[StringName] = [
-	&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood", &"gate_run", &"winch", &"ferry_run",
+	&"crank", &"breath_strained", &"feeler_idle", &"stove", &"dam_flood", &"overflow", &"winch", &"ferry_run",
 	&"outlet_draw",
 ]
 ## The files of the sounds that never stop have a table and tests of their own.
@@ -21,10 +21,11 @@ const LEAST: Dictionary[StringName, int] = {
 	&"wrench_body": 1, &"pickup": 1, &"hurt": 1, &"breath_strained": 1, &"breath_gasp": 1,
 	&"bell": 1, &"feeler_idle": 1, &"feeler_alert": 1, &"feeler_strike": 1, &"feeler_hurt": 1,
 	&"feeler_die": 1, &"guard_alert": 1, &"guard_strike": 1, &"guard_hurt": 1, &"stove": 1,
-	&"dam_crack": 1, &"dam_flood": 1, &"gates_jam": 1, &"gates_shut": 1, &"gangway_break": 1,
+	&"dam_crack": 1, &"dam_flood": 1, &"gates_jam": 1, &"overflow": 1, &"wheel_rusted": 1, &"wheel_rattle": 1,
+	&"sluice_groan": 1, &"sluice_turn": 1, &"gangway_break": 1,
 	&"tier_break": 1, &"brickwork_break": 3, &"bricks_land": 3, &"bricks_sink": 2,
 	&"cable_pull": 1, &"chalk_line": 1, &"menu_move": 1, &"menu_choose": 1,
-	&"bars_slide": 1, &"bars_stop": 1, &"door_open": 1, &"gate_wheel": 1, &"gate_run": 1, &"gate_stop": 1,
+	&"bars_slide": 1, &"bars_stop": 1, &"door_open": 1,
 	&"winch": 1, &"tier_lifts": 1, &"tier_land": 1, &"lid_shut": 2, &"lid_open": 2, &"ferry_start": 1,
 	&"ferry_run": 1, &"ferry_land": 1, &"crawl": 2, &"gangway_creak": 3, &"lamp_crackle": 3, &"lamp_out": 2,
 	&"lamp_break": 2, &"rope_creak": 2, &"load_falls": 1, &"load_splash": 1,
@@ -33,9 +34,10 @@ const LEAST: Dictionary[StringName, int] = {
 ## The least and the greatest length in seconds, for sounds that belong to a movement.
 const LENGTHS: Dictionary[StringName, Vector2] = {
 	&"dam_crack": Vector2(3.5, 4.5), &"dam_flood": Vector2(5.5, 6.1), &"gates_jam": Vector2(0.8, 1.2),
-	&"gates_shut": Vector2(2.5, 3.5), &"gangway_break": Vector2(2.5, 3.5), &"tier_break": Vector2(4.5, 5.5),
+	&"sluice_turn": Vector2(3.1, 3.8), &"sluice_groan": Vector2(1.8, 2.6), &"wheel_rattle": Vector2(2.0, 2.8),
+	&"wheel_rusted": Vector2(0.3, 0.6), &"gangway_break": Vector2(2.5, 3.5), &"tier_break": Vector2(4.5, 5.5),
 	&"cable_pull": Vector2(0.8, 1.2), &"chalk_line": Vector2(1.8, 2.2), &"menu_move": Vector2(0.05, 0.12),
-	&"menu_choose": Vector2(0.05, 0.12), &"door_open": Vector2(1.9, 2.6), &"gate_wheel": Vector2(1.1, 1.6),
+	&"menu_choose": Vector2(0.05, 0.12), &"door_open": Vector2(1.9, 2.6),
 	&"crawl": Vector2(1.2, 1.8), &"lamp_crackle": Vector2(0.15, 0.45), &"map_unfold": Vector2(0.5, 0.9),
 	&"map_fold": Vector2(0.5, 0.9), &"matches_pay": Vector2(0.6, 1.0),
 }
@@ -43,7 +45,8 @@ const LENGTHS: Dictionary[StringName, Vector2] = {
 ## through, on average and in the worst third of a second.
 const UNDER_VOICES: Dictionary[StringName, Vector2] = {
 	&"dam_crack": Vector2(0.85, 0.6), &"dam_flood": Vector2(0.85, 0.85), &"gates_jam": Vector2(0.75, 0.6),
-	&"gates_shut": Vector2(0.75, 0.6), &"gangway_break": Vector2(0.7, 0.4), &"tier_break": Vector2(0.8, 0.5),
+	&"overflow": Vector2(0.85, 0.85), &"wheel_rattle": Vector2(0.85, 0.75), &"sluice_groan": Vector2(0.85, 0.75),
+	&"sluice_turn": Vector2(0.7, 0.4), &"gangway_break": Vector2(0.7, 0.4), &"tier_break": Vector2(0.8, 0.5),
 	&"cable_pull": Vector2(0.85, 0.75), &"chalk_line": Vector2(0.75, 0.7),
 }
 const OSTAP: Array[String] = ["ostap_bell_01", "ostap_bell_02", "ostap_drought_01"]
@@ -185,13 +188,11 @@ func test_the_flood_is_even() -> void:
 
 ## The movements in the level are timed to these moments, tools/sounds/README.md names them.
 func test_the_moments_inside_the_sounds() -> void:
-	var gates: PackedFloat32Array = _samples(_files(&"gates_shut")[0])
-	var hits: Array[float] = _hits(gates, 9.0)
-	assert_eq(hits.size(), 3, "three leaves: %s" % str(hits))
-	if hits.size() == 3:
-		assert_almost_eq(hits[0], 0.72, 0.03)
-		assert_almost_eq(hits[1], 1.27, 0.03)
-		assert_almost_eq(hits[2], 1.88, 0.03)
+	var turning: PackedFloat32Array = _samples(_files(&"sluice_turn")[0])
+	var jerk_s: float = OldSluice.SOUND_TURNS_S / OldSluice.JERKS
+	for jerk: int in OldSluice.JERKS:
+		var one: PackedFloat32Array = turning.slice(int(jerk * jerk_s * RATE), int((jerk + 1) * jerk_s * RATE))
+		assert_almost_eq(_loudest_at(one), OldSluice.STUCK_SHARE * jerk_s, 0.06, "in jerk %d the leaf gives way" % (jerk + 1))
 	assert_almost_eq(_loudest_at(_samples(_files(&"dam_crack")[0])), 0.0, 0.06, "the crack comes first")
 	assert_almost_eq(_loudest_at(_samples(_files(&"tier_break")[0])), 2.05, 0.08, "the floor hits the water")
 	var wheel: PackedFloat32Array = _samples(_files(&"gates_jam")[0])
@@ -202,12 +203,12 @@ func test_the_moments_inside_the_sounds() -> void:
 	assert_almost_eq(_loudest_at(_samples(_files(&"door_open")[0])), BALANCE.door_open_s, 0.06, "the door meets its post")
 	for file: AudioStreamWAV in _files(&"lid_open"):
 		assert_almost_eq(_loudest_at(_samples(file)), 0.80, 0.06, "the lid meets the rail")
-	for name: StringName in [&"bars_stop", &"gate_stop", &"tier_land", &"lid_shut", &"ferry_land"]:
+	for name: StringName in [&"bars_stop", &"tier_land", &"lid_shut", &"ferry_land"]:
 		for file: AudioStreamWAV in _files(name):
 			assert_almost_eq(_loudest_at(_samples(file)), 0.0, 0.06, "%s begins with its blow" % name)
 
 
-## Ostap speaks while the dam breaks, the water runs and the gates shut.
+## Ostap speaks while the dam breaks, the water runs and the old sluice opens.
 func test_voices_can_be_understood_over_the_story() -> void:
 	var voice: PackedFloat32Array = PackedFloat32Array()
 	for octave: int in SPEECH_OCTAVES:

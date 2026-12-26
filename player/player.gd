@@ -111,7 +111,7 @@ func _ready() -> void:
 	_probe = BodyProbe.new(get_world_3d().space)
 	(_shape.shape as CapsuleShape3D).radius = BALANCE.body_radius_m
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
-	_water_height = WaterSystem.get_height()
+	_water_height = WaterSystem.get_height_at(global_position)
 	_feet = global_position
 	_camera.jump_to(_feet, _eye_height())
 	# From here until the level is over only the pause menu frees it.
@@ -139,6 +139,7 @@ func _notification(what: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	_feet = global_position
+	_water_height = WaterSystem.get_height_at(_feet)
 	var before: Vector3 = _feet
 	var interacts: bool = _read_keys(delta)
 	var climbed: bool = _motion == Motion.CLIMB
@@ -339,8 +340,8 @@ func _show_to_others() -> void:
 	_target.eyes = get_eyes()
 
 
-func _on_water_level_changed(height: float) -> void:
-	_water_height = height
+func _on_water_level_changed(_height: float) -> void:
+	_water_height = WaterSystem.get_height_at(global_position)
 	_floats_at_once = _floats_at_once or not WaterSystem.is_moving()
 
 

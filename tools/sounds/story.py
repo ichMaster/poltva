@@ -1,4 +1,4 @@
-"""What breaks, shuts and is pulled in the story, the last line on the wall, and the menu.
+"""What breaks, opens and is pulled in the story, the last line on the wall, and the menu.
 
 People speak while most of this is heard. So the loud moments are short, and what lasts lies
 mostly below 700 Hz, where a voice needs little.
@@ -152,34 +152,103 @@ def gates_jam(rng, _variant):
     return out.data
 
 
-# When each of the three leaves is down, and how hard it hits.
-LEAVES = ((0.72, 0.88), (1.27, 0.94), (1.88, 1.0))
+# A leaf of riveted plates as large as a wall, in guides that have rusted shut.
+LEAF = modes(THINGS, 38.0, 2400.0, 60, 46.0, 0.28, 0.25, 0.30)
+# When each of the three jerks of the wheel gives way, and when it stops. One lasts a second.
+GIVES_WAY, JERK = 0.45, 1.0
 
 
-def gates_shut(rng, _variant):
-    """Three leaves of iron run down in their grooves, faster and faster, and hit the sill one
-    after the other. Then the water stands."""
-    length = 3.4
+def _shriek(rng, length, lowest, highest, width=0.0006):
+    """Rust that is torn between iron and iron: slips so fast that they make a tone, which slides."""
+    rate = lowest * (highest / lowest) ** np.clip(times(length) / length + 0.10 * wander(rng, length, 9.0), 0.0, 1.2)
+    strength = np.maximum(0.65 + 0.5 * wander(rng, length, 26.0), 0.0) * shape(length, (0.0, 0.0), (0.2 * length, 0.6), (0.9 * length, 1.0), (length, 0.0))
+    return unit(ringing(_slips(rng, length, rate, strength, width, 0.07), varied(rng, _above(IRON, 260.0), 0.05), length + 0.35))
+
+
+def _groan(rng, length, slow, fast):
+    """The leaf bends under a load: it slips in its guides, slowly, and all of it sounds."""
+    rate = shape(length, (0.0, slow), (0.55 * length, fast), (length, 0.7 * slow)) * (1.0 + 0.12 * wander(rng, length, 5.0))
+    strength = shape(length, (0.0, 0.0), (0.3 * length, 0.8), (0.65 * length, 1.0), (length, 0.0))
+    return unit(ringing(_slips(rng, length, rate, strength, 0.0026, 0.16), varied(rng, LEAF, 0.05), length + 0.8))
+
+
+def sluice_turn(rng, _variant):
+    """The wheel of the old sluice is turned: three times the iron shrieks and holds, gives way at
+    once, and the leaf comes up by a third with it. The third time the teeth lock."""
+    length = 3.0 * JERK + 1.1
     out = Track(length)
-    for number, (down, strength) in enumerate(LEAVES):
-        way = 0.62
-        t = times(way)
-        faster = (t / way) ** 1.6
-        force = _slips(rng, way, 24.0 + 130.0 * faster, 0.1 + 0.9 * faster, 0.0011, 0.35)
-        rails = unit(ringing(force, varied(rng, _above(IRON, 330.0), 0.06), way))
-        scrape = unit(moving_band(rng, way, 420.0 + 700.0 * faster, 1.5) * faster)
-        out.add(rails, down - way, 0.10 * strength)
-        out.add(scrape, down - way, 0.05 * strength)
-        # Each leaf has a tone of its own, and the water on both sides swallows it.
-        leaf = plate(rng, 61.0 * (1.0, 1.12, 0.92)[number], 90, 1.25, 0.95, 5.0)
-        hit = 0.60 * unit(ringing(rough(rng, 0.0013), leaf, 1.4))
-        hit += Track(1.4).add(unit(ringing(rough(rng, 0.0013), varied(rng, IRON, 0.05), 0.6)), 0.0, 0.45).data
-        hit += 0.45 * unit(ringing(knock(0.009), [(44.0, 0.36, 0.6), (67.0, 0.32, 0.8), (101.0, 0.26, 1.0), (158.0, 0.18, 0.7)], 1.4))
-        out.add(np.tanh(2.4 * hit), down, strength)
-        out.add(unit(_splash(rng, length - down, 0.7)), down + 0.01, 0.11 * strength)
-    settle = shape(length, (0.0, 0.0), (1.9, 0.0), (2.1, 90.0), (2.7, 14.0), (2.95, 0.0), (length, 0.0))
-    out.add(unit(bubbles(rng, length, settle, 4.0, 18.0, 0.8, rise=0.2)), 0.0, 0.10)
+    for number in range(3):
+        start = number * JERK
+        out.add(_shriek(rng, 0.42, 58.0 + 14.0 * number, 210.0 + 60.0 * number), start + 0.02, 0.25)
+        way = start + GIVES_WAY
+        # It breaks loose: a blow through the whole drive.
+        out.add(unit(ringing(rough(rng, 0.0009), varied(rng, IRON, 0.05), 0.7)), way, 0.80)
+        out.add(unit(ringing(knock(0.011), varied(rng, LEAF, 0.05), 1.0)), way + 0.012, 0.75)
+        # Teeth run over each other while the leaf comes up.
+        run = 0.46
+        teeth = Track(run)
+        for tooth in range(7):
+            teeth.add(unit(ringing(rough(rng, 0.0012), varied(rng, _above(IRON, 300.0), 0.07), 0.16)), 0.02 + 0.060 * tooth, rng.uniform(0.5, 1.0))
+        out.add(teeth.data, way + 0.03, 0.26)
+        out.add(_groan(rng, 0.5, 26.0, 52.0 + 8.0 * number), way, 0.30)
+        rust = shape(0.8, (0.0, 240.0), (0.3, 90.0), (0.75, 0.0), (0.8, 0.0))
+        out.add(unit(grains(rng, 0.8, rust, 1300.0, 5200.0, 0.008)), way, 0.07)
+        stop = start + JERK - 0.04
+        out.add(unit(ringing(rough(rng, 0.0010), varied(rng, _above(IRON, 150.0), 0.05), 0.5)), stop, 0.34 + 0.22 * (number == 2))
+    # The pawl falls, and the leaf hangs.
+    out.add(unit(ringing(rough(rng, 0.0010), plate(rng, 57.0, 90, 1.1, 0.95, 5.0), 1.0)), 3.0 * JERK + 0.05, 0.55)
+    return np.tanh(1.5 * out.data)
+
+
+def sluice_groan(rng, _variant):
+    """The water leans on the old leaf: it bends in its guides, and rust falls from it."""
+    length = 2.7
+    out = Track(length)
+    out.add(_groan(rng, 1.7, 13.0, 31.0), 0.05, 0.9)
+    out.add(_groan(rng, 0.9, 34.0, 21.0), 0.75, 0.4)
+    out.add(unit(ringing(knock(0.012), varied(rng, LEAF, 0.05), 1.2)), 0.02, 0.45)
+    out.add(unit(ringing(rough(rng, 0.0014), varied(rng, _above(IRON, 180.0), 0.05), 0.6)), 1.34, 0.22)
+    rust = shape(length, (0.0, 0.0), (0.15, 110.0), (1.4, 160.0), (2.3, 0.0), (length, 0.0))
+    out.add(unit(grains(rng, length, rust, 1400.0, 5200.0, 0.009)), 0.0, 0.07)
+    return out.data * shape(length, (0.0, 1.0), (2.2, 1.0), (length, 0.0))
+
+
+def wheel_rattle(rng, _variant):
+    """The old wheel trembles on its axle while the leaf is under load."""
+    length = 2.5
+    out = Track(length)
+    loose = varied(rng, _above(IRON, 240.0), 0.06)
+    at = 0.03
+    while at < 2.25:
+        strength = float(np.interp(at, (0.0, 0.3, 1.3, 2.3), (0.4, 1.0, 0.7, 0.05)))
+        out.add(unit(ringing(rough(rng, spread(rng, 0.0011, 0.3)), loose, 0.14)), at, strength * rng.uniform(0.45, 1.0))
+        at += rng.uniform(0.075, 0.105)
     return out.data
+
+
+def wheel_rusted(rng, _variant):
+    """A try at a wheel that has rusted in: a dull knock, a short creak, crumbs of rust."""
+    length = 0.62
+    out = Track(length)
+    out.add(unit(ringing(knock(0.0050), [part for part in varied(rng, IRON, 0.05) if part[0] < 900.0], 0.25)), 0.01, 0.75)
+    out.add(unit(ringing(_slips(rng, 0.16, np.full(samples(0.16), 52.0), shape(0.16, (0.0, 0.3), (0.1, 1.0), (0.16, 0.0)), 0.0020), varied(rng, _above(IRON, 110.0), 0.05), 0.35)), 0.06, 0.5)
+    rust = shape(length, (0.0, 0.0), (0.1, 170.0), (0.45, 0.0), (length, 0.0))
+    out.add(unit(grains(rng, length, rust, 1300.0, 4600.0, 0.008)), 0.0, 0.10)
+    return out.data * shape(length, (0.0, 1.0), (0.45, 1.0), (length, 0.0))
+
+
+def overflow(rng, _variant):
+    """Water runs over a stone lip and falls down a drain behind the wall. It lasts as long as the
+    level stands, so nothing in it stands out."""
+    length = 5.0
+    fall_away = moving_band(rng, length, 240.0 * 2.0 ** (0.12 * wander(rng, length, 1.8, loop=True)), 1.8, loop=True)
+    fall_away *= 1.0 + 0.10 * wander(rng, length, 2.4, loop=True)
+    sheet = moving_band(rng, length, 720.0 * 2.0 ** (0.16 * wander(rng, length, 2.6, loop=True)), 2.0, loop=True)
+    sheet *= 1.0 + 0.16 * wander(rng, length, 5.0, loop=True)
+    edge = filtered(hiss(rng, length), joined(high(1900.0), low(4600.0)), loop=True)
+    # The drain is narrow and swallows air.
+    air = bubbles(rng, length, np.full(samples(length), 190.0), 5.0, 26.0, 0.9, loop=True, rise=0.3)
+    return _level(fall_away) + 0.62 * _level(sheet) + 0.07 * _level(edge) + 0.75 * _level(air)
 
 
 def gangway_break(rng, _variant):

@@ -106,7 +106,7 @@ func _layers() -> int:
 
 func _can_strike(at: Target, place: Vector3) -> bool:
 	var way: Vector3 = place - global_position
-	var water: float = WaterSystem.get_height()
+	var water: float = WaterSystem.get_height_at(global_position)
 	if Vector2(way.x, way.z).length() > BALANCE.feeler_reach_m:
 		return false
 	if place.y > water + BALANCE.feeler_reach_up_m:
@@ -144,7 +144,7 @@ func _height_at(_place: Vector3) -> float:
 
 func _may_go(place: Vector3) -> bool:
 	# In its refuge it already keeps to what will be deep enough once the water has fallen.
-	var level: float = WaterSystem.get_height()
+	var level: float = WaterSystem.get_height_at(global_position)
 	if not _is_called_home:
 		level = minf(level, WaterSystem.level_of(WaterSystem.get_state()))
 	var depth: float = _get_depth(place, level)
@@ -163,7 +163,7 @@ func _hunts() -> bool:
 
 ## The height at which it hangs here: just below the surface, or below the ceiling.
 func _get_free_height(place: Vector3) -> float:
-	var height: float = WaterSystem.get_height() - HANGS_M - _dive_m
+	var height: float = WaterSystem.get_height_at(place) - HANGS_M - _dive_m
 	if height <= place.y:
 		return height
 	var ceiling: Dictionary = _cast(place, Vector3(place.x, height + CLEARANCE_M, place.z))
@@ -191,7 +191,7 @@ func _feel_ahead() -> float:
 		return 0.0
 	var there: Vector3 = global_position + ahead.normalized() * FEELS_AHEAD_M
 	for dive: float in DIVES_M:
-		there.y = WaterSystem.get_height() - HANGS_M - dive
+		there.y = WaterSystem.get_height_at(global_position) - HANGS_M - dive
 		if _cast(global_position, there).is_empty():
 			return dive
 	return 0.0
@@ -201,7 +201,7 @@ func _feel_ahead() -> float:
 func _leave_dry_ground() -> void:
 	var ground: float = _find_ground(global_position)
 	# Before the first tick of a level rays find no ground, and that is no reason to go.
-	if ground < INF and WaterSystem.get_height() - ground < BALANCE.feeler_depth_m * 0.5:
+	if ground < INF and WaterSystem.get_height_at(global_position) - ground < BALANCE.feeler_depth_m * 0.5:
 		_put_at(_get_refuge())
 
 

@@ -86,6 +86,8 @@ class LampRecord:
 	## The lamp has gone out in a surge and stays out until it relights.
 	var failed: bool = false
 	var under_water: bool = false
+	## It hangs in the sluice hall, which has filled after the choice. No current comes there any more.
+	var is_cut_off: bool = false
 	var shown: float = 0.0
 	var shadow: float = 0.0
 	var wants_shadow: bool = false
@@ -149,6 +151,7 @@ func _ready() -> void:
 			record.light.add_to_group(WHEEL_GROUP)
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
+	WaterSystem.sluice_level_changed.connect(func(_height: float) -> void: _find_flooded())
 	_water_was_moving = WaterSystem.is_moving()
 	if WaterSystem.get_state() == WaterSystem.State.SURGE and not _water_was_moving:
 		_standing_s = 0.0
@@ -338,8 +341,15 @@ func _follow_water(height: float) -> void:
 	else:
 		var above: float = inverse_lerp(BALANCE.water_level_working_m, BALANCE.water_level_surge_m, height)
 		_current = working_brightness * pow(surge_brightness / working_brightness, clampf(above, 0.0, 1.0))
+	_find_flooded()
+
+
+## The sluice hall can stand higher than the rest of the level.
+func _find_flooded() -> void:
 	for record: LampRecord in _records:
+		var height: float = WaterSystem.get_height_at(record.light.global_position)
 		record.under_water = height > record.glass_y
+		record.is_cut_off = height > WaterSystem.get_height() and not WaterSystem.is_sluice_filling()
 
 
 ## 0 with the current of the working state and more, 1 with that of a drought.
@@ -401,6 +411,8 @@ func _is_out(record: LampRecord) -> bool:
 
 ## 0 while the lamp works, 1 once it has gone out.
 func _failure_progress(record: LampRecord) -> float:
+	if record.is_cut_off:
+		return 1.0
 	if _current < record.relights_below:
 		record.failed = false
 		return 0.0

@@ -7,7 +7,7 @@ import bpy
 from mathutils import Vector, noise
 
 import common
-from props.geo import WHITE, add, box, cross, dot, lerp, mix, mul, norm, shade, sub, tint
+from props.geo import WHITE, add, box, cross, dot, lerp, mix, mul, norm, shade, sub, tint, tube
 
 X, Y, Z = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
 
@@ -160,6 +160,93 @@ def gear(part, teeth, pitch_radius, width, colour, spokes=0, turn=0.0, centre=(0
     hub = pitch_radius * (0.24 if spokes else 0.42)
     for side in (-1, 1):
         turned(part, centre, (side, 0.0, 0.0), [(hub, 0.0), (hub, half + 0.025), (0.0, half + 0.03)], 12, colour)
+
+
+def mitre(part, apex, shaft, other, radius, teeth, colour, gap=False, face=0.36):
+    """One of two equal cone wheels that lead a turn round a right angle. The middle lines of the two
+    shafts meet at the apex. `shaft` points from there along the shaft of this wheel and `other` along
+    that of its partner, both of length 1. A tooth points at the partner, or with `gap` a gap does.
+    `face` is the length of the teeth as a share of the way to the apex."""
+    module, pitch = 2 * radius / teeth, 2 * math.pi / teeth
+    third = cross(shaft, other)
+
+    def ring(scale):
+        """The outline of the teeth where the wheel is `scale` times as big as at its back."""
+        points = []
+        for i in range(teeth):
+            for deep, turn in ((-1.1, -0.30), (0.9, -0.15), (0.9, 0.15), (-1.1, 0.30)):
+                a = (i + turn + (0.5 if gap else 0.0)) * pitch
+                out = add(mul(other, math.cos(a)), mul(third, math.sin(a)))
+                on_cone = mul(add(shaft, out), radius)
+                points.append(add(apex, mul(add(on_cone, mul(sub(out, shaft), deep * module * 0.707)), scale)))
+        return points
+
+    count = 4 * teeth
+    small, big = ring(1.0 - face), ring(1.0)
+    tones = [shade(colour, k) for _ in range(teeth) for k in (0.7, 1.15, 1.15, 0.7)]
+    part.add(small + big, ring_faces(0, count, count), tones * 2)
+    part.add(small, [tuple(reversed(range(count)))], [shade(colour, 0.8)] * count)
+    # The back goes down to the hub.
+    hub, behind = radius * 0.5, radius + module * 1.6
+    inner = []
+    for i in range(count):
+        a = (i + 0.5 - 2.0 + (2.0 if gap else 0.0)) * pitch / 4
+        out = add(mul(other, math.cos(a)), mul(third, math.sin(a)))
+        inner.append(add(apex, add(mul(shaft, behind), mul(out, hub))))
+    part.add(big + inner, ring_faces(0, count, count), tones + [shade(colour, 0.9)] * count)
+    turned(part, apex, shaft, [(hub, behind), (hub * 0.96, behind + radius * 0.35), (0.0, behind + radius * 0.35)], 12, colour)
+
+
+def hull(points):
+    """The corners of the smallest convex outline around points of a plane, counter-clockwise."""
+    points = sorted(set(points))
+
+    def half(row):
+        line = []
+        for p in row:
+            while len(line) > 1 and (line[-1][0] - line[-2][0]) * (p[1] - line[-2][1]) <= (line[-1][1] - line[-2][1]) * (p[0] - line[-2][0]):
+                line.pop()
+            line.append(p)
+        return line[:-1]
+
+    return half(points) + half(reversed(points))
+
+
+def windings(part, rng, centre, u, v, rounds, turns, wire, spacing, colour, sides=3):
+    """Wire wound tightly around round things that lie side by side. `rounds` lists (place along u,
+    place along v, radius) of each. The turns follow each other along u x v, crossing now and then."""
+    axis = cross(u, v)
+
+    def outline(loose):
+        """The corners of one turn, their successors, and the lengths between them."""
+        corners = hull([(a + (r + 1.3 * wire) * loose * math.cos(k * math.tau / 14), b + (r + 1.3 * wire) * loose * math.sin(k * math.tau / 14))
+                        for a, b, r in rounds for k in range(14)])
+        ends = corners[1:] + corners[:1]
+        return corners, ends, [math.dist(p, q) for p, q in zip(corners, ends)]
+
+    # As many steps in each turn, evenly along the outline. The wire is straight between them, so it has
+    # to be that much looser not to go through what it holds.
+    steps, loop = max(10, round(sum(outline(1.0)[2]) / 0.026)), []
+    corners, ends, lengths = outline(1.0 / math.cos(math.pi / steps))
+    for k in range(steps):
+        left = sum(lengths) * k / steps
+        for p, q, length in zip(corners, ends, lengths):
+            if left <= length:
+                loop.append(tuple(lerp(m, n, left / length) for m, n in zip(p, q)))
+                break
+            left -= length
+    path = []
+    slant = 0.0
+    for i in range(turns * steps + 1):
+        if i % steps == 0:
+            slant = rng.uniform(-0.9, 0.9) * spacing
+        a, b = loop[i % steps]
+        t = i / steps
+        # Later turns lie on the earlier ones where they cross.
+        lift = 1.0 + (wire * 1.2 * abs(math.sin(t * 2.3))) / max(0.02, math.hypot(a, b))
+        along = (t - turns / 2) * spacing + slant * math.sin(math.tau * t)
+        path.append(add(centre, add(add(mul(u, a * lift), mul(v, b * lift)), mul(axis, along))))
+    tube(part, path, wire, sides, [tint(rng, colour, 0.25) for _ in range(len(path) * sides)])
 
 
 def sandbag(part, centre, size, yaw, colour, seed=0.0, tilt=0.0, rings=(5, 7)):

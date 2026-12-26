@@ -41,6 +41,7 @@ const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"Stoves/Hideout/Fire/Light": "the fire in the stove of the hideout; it goes out when the water reaches it",
 	"Characters/FootbridgeGuard/Figure/Lantern": "the light of the lantern that the guard holds; its glass belongs to his figure",
 	"Characters/Hnat/Figure/Lantern/Light": "the lantern at Hnat's belt, the sign of his office",
+	"Characters/Ostap/Figure/Lantern/Light": "the lantern that Ostap lights when he stays behind; the flood puts it out",
 	"Enemies/GuardPassage/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
 	"Enemies/GuardChannel/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
 	"Enemies/GuardPlatform/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",

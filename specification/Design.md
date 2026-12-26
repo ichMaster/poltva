@@ -252,7 +252,14 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `lowest_tier_lift_s` | 15 | How long that takes |
 | `lowest_tier_clearance_m` | 0.3 | How far the falling water must be below the beams of the resting tier before the tier comes down |
 | `ferry_crossing_s` | 7 | How long the boat takes from one jetty to the other |
-| `gate_move_s` | 8 | How long a gate leaf in the sluice hall moves |
+| `dam_jet_left` | 0.08 | What is left of the thickness of the jet of the dam once the level stands at the surge: about as much water as leaves through the overflow |
+| `dam_tears_after_truth_s` | 23 | So long after the bell the hole in the dam tears further open and takes the gangway with it. Ostap has crossed it by then |
+| `dam_tears_after_silence_s` | 2.4 | The same after the old sluice has been opened |
+| `sluice_flood_deck_m` | 3 | After the choice only the sluice hall fills further. First the water reaches this height: the floor of the platform and the loft |
+| `sluice_flood_deck_s` | 25 | So long after the choice it stands there. After a very early choice it is some seconds later, because the passage lets the water out until it is full |
+| `sluice_flood_full_m` | 5.25 | The last height of this flood, below the landing of the stairs at 5.6 m |
+| `sluice_flood_full_s` | 60 | So long after the choice it stands there, and stays for good |
+| `sluice_flood_m_s` | 0.25 | It rises no faster than this when it is late |
 | `door_open_s` | 1.5 | How long the door of the upper walkway and the gate of the footbridge take to open |
 | `brickwork_blows` | 3 | Blows with the wrench that break the thin brickwork at the end of the corridor behind zone 5 |
 | `brickwork_blow_s` | 0.6 | How long each of these blows takes; the last one falls 1.4 s after E |
@@ -403,12 +410,13 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `summons_again_s` | 180 | Pause until a resident sends her to him again |
 | `dam_cracks_after_s` | 3 | The dam cracks so long after Ostap's warning |
 | `choice_time_s` | 40 | Time for the choice, from the crack on |
+| `old_wheel_turn_s` | 3 | So long E is held at the wheel of the old sluice until its leaf is up, in three jerks. What is turned stays turned, and whoever has begun in time can finish |
 | `hurry_first_s` | 15 | When Ostap reminds her for the first time, counted from the crack |
 | `hurry_second_s` | 28 | When he does so for the second time |
 | `truth_rings` | 3 | How often the bell rings, one ring after another, when she has pulled the cable |
 | `truth_ring_pause_s` | 5 | Quiet after each of these rings before the next one, so that people can be understood |
-| `ostap_leaves_after_s` | 9 | So long after the truth Ostap leaves his loft if he has not said anything before |
-| `ostap_leaves_m_s` | 1.9 | How fast he walks then |
+| `ostap_leaves_after_s` | 8 | So long after the truth Ostap leaves his loft if he has not said anything before |
+| `ostap_leaves_m_s` | 2.1 | How fast he walks then. He is on the stairs before the water of the sluice hall is over the platform |
 | `tier_breaks_after_s` | 2 | The lowest tier breaks away so long after the surge has reached its height |
 | `ending_after_talk_s` | 15 | The final shots begin so long after somebody in the hall has told her how it has ended |
 | `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |

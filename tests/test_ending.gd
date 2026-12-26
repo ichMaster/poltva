@@ -10,6 +10,7 @@ const ENDING: PackedScene = preload("res://level/ending/ending.tscn")
 const CROWD: PackedScene = preload("res://actors/crowd/crowd_director.tscn")
 const LEVEL: PackedScene = preload("res://level/dry_ford.tscn")
 const PLAYER: PackedScene = preload("res://player/player.tscn")
+const BALANCE: Balance = preload("res://data/balance.tres")
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
 const SURGE: WaterSystem.State = WaterSystem.State.SURGE
 const TRUTH: StringName = QuestState.TRUTH
@@ -24,6 +25,8 @@ const WITHOUT_WORDS_S: Vector2 = Vector2(13.0, 20.0)
 const CUT_M: float = 0.5
 ## The share of a shot for which the camera can stand still. It sets off and arrives softly.
 const STANDS_STILL: float = 0.15
+## The share of the words about somebody during which a post may be before the legs.
+const SHORT_SHARE: float = 0.1
 ## Windows of these shapes: 16:9, the screen of a MacBook, an old monitor, a wide one.
 const SHAPES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(1024, 768), Vector2i(2560, 1080)]
 ## The letters of the longest names, from tools/blender/props/marks.py: 0.40 m for five of them.
@@ -50,7 +53,7 @@ const SHOTS: Dictionary[StringName, Array] = {
 ## Of whom she speaks in a line. They are in the picture then.
 const SPOKEN_OF: Dictionary[StringName, String] = {
 	&"myroslava_epilogue_truth_03": "Hnat", &"myroslava_epilogue_truth_04": "Ostap",
-	&"myroslava_epilogue_silence_03": "Ostap", &"myroslava_epilogue_silence_04": "Hnat",
+	&"myroslava_epilogue_silence_04": "Hnat",
 }
 ## The date of this night in the unsteady hand of the brush, as _picture_of() sees it. Another width
 ## or another random seed of the brush changes single squares: then this has to be painted anew.
@@ -624,7 +627,7 @@ func test_the_camera_goes_softly_through_free_space(choice: StringName = use_par
 		assert_gt(nearest_m, 0.2, "%s: metres to the nearest thing" % named)
 
 
-# Hnat and Ostap
+# Hnat, Ostap and the sluice hall
 
 
 ## Whoever she speaks of can be known by figure and clothes: near enough, and with nothing before
@@ -653,6 +656,8 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 	var largest: Dictionary[StringName, float] = {}
 	var hidden_looks: Dictionary[StringName, int] = {}
 	var covered_looks: Dictionary[StringName, int] = {}
+	var passes: Dictionary[StringName, int] = {}
+	var was_covered: bool = false
 	while ending.get_part() != Ending.Part.WALL:
 		await _wait(0.3)
 		if not SPOKEN_OF.has(line[0]) or not VoicePlayer.is_talking() or _darkness() > 0.5:
@@ -667,8 +672,11 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 		var seen: PackedVector3Array = _seen(body)
 		for upper: Vector3 in body.slice(-2):
 			assert_has(seen, upper, "%s: head and chest at %.1f s" % [named, ending._time_s])
-		if seen.size() < body.size() - 1:
+		var is_covered: bool = seen.size() < body.size() - 1
+		if is_covered:
 			covered_looks[line[0]] = covered_looks.get(line[0], 0) + 1
+			passes[line[0]] = passes.get(line[0], 0) + int(not was_covered)
+		was_covered = is_covered
 		if _is_behind_somebody(person):
 			hidden_looks[line[0]] = hidden_looks.get(line[0], 0) + 1
 	VoicePlayer.line_began.disconnect(note)
@@ -676,31 +684,71 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 		if String(id).contains("_%s_" % choice):
 			assert_gt(looks.get(id, 0), 8, id)
 			assert_gt(largest.get(id, 0.0), 0.25, "%s, as a share of the height of the picture" % SPOKEN_OF[id])
-			assert_lte(covered_looks.get(id, 0), 1, "a post of the railing passes the legs of %s once" % SPOKEN_OF[id])
+			# The camera goes the same way in more time if she speaks longer.
+			assert_lte(passes.get(id, 0), 1, "a post of the railing passes the legs of %s once" % SPOKEN_OF[id])
+			assert_lte(covered_looks.get(id, 0), ceili(looks.get(id, 0) * SHORT_SHARE), "and is soon past")
 			assert_lt(float(hidden_looks.get(id, 0)), looks.get(id, 0) * 0.3, "people pass before %s" % SPOKEN_OF[id])
 
 
-## After the silence the camera moves back from Ostap, over the water behind the gates, until the
-## water lies in the picture between them. Nothing leads over it any more.
-func test_after_the_silence_ostap_is_alone_behind_the_water() -> void:
+## After the silence there is no Ostap any more. The camera is close over the water of the sluice hall,
+## which stands above the loft and the platform, and what floats there is his.
+func test_after_the_silence_the_flooded_hall_and_what_is_left_of_him_are_seen() -> void:
 	await _add_level(SILENCE)
+	var left: LeftBehind = ending.get_node("LeftBehind")
+	assert_false(left.is_visible_in_tree(), "not before its shot")
 	QuestState.end_level()
 	assert_true(await _until(func() -> bool: return ending._shot == 1 and _darkness() < 0.2))
 	_find_solids()
-	var surface: PackedVector3Array = []
-	for x: float in [-2.5, -1.5, -0.5] as Array[float]:
-		for z: float in [-94.0, -94.8, -95.6, -96.4] as Array[float]:
-			surface.append(Vector3(x, WaterSystem.get_height() + 0.02, z))
-	var looks: int = 0
-	while ending._shot == 1 and _darkness() < 0.2:
-		if VoicePlayer.is_talking() and _seen(surface).size() >= 4:
-			looks += 1
-		await _wait(0.2)
-	assert_gte(looks, 8, "the water is in the picture while she speaks of it")
-	var ostap: Character = level.get_node("Characters/Ostap")
-	for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
-		assert_gt(resident.figure.global_position.distance_to(ostap.global_position), 20.0, "nobody is with him")
+	assert_true(left.is_visible_in_tree())
 	assert_true((level.find_child("Gangway", true, false) as Gangway).is_broken())
+	for person: Node in get_tree().get_nodes_in_group(Character.GROUP):
+		assert_gt((person as Node3D).global_position.distance_to(_camera().global_position), 20.0, person.name)
+	for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
+		assert_gt(resident.figure.global_position.distance_to(_camera().global_position), 20.0, "nobody is there")
+	var looks: int = 0
+	var seen: Dictionary[String, int] = {}
+	while ending._shot == 1 and _darkness() < 0.2:
+		looks += 1
+		var eye: Vector3 = _camera().global_position
+		assert_eq(WaterSystem.get_height_at(eye), BALANCE.sluice_flood_full_m)
+		assert_between(eye.y - WaterSystem.get_height_at(eye), 0.2, 1.0, "low over the water")
+		for thing: String in ["Hat", "Basket", "Stool"]:
+			var place: Vector3 = (left.get_node(thing) as Node3D).global_position
+			assert_almost_eq(place.y, BALANCE.sluice_flood_full_m, 0.1, "%s floats" % thing)
+			var above: Vector3 = place + Vector3.UP * 0.25
+			seen[thing] = seen.get(thing, 0) + int(_is_in_picture(above, SHAPES[0]) and not _seen([above]).is_empty())
+		await _wait(0.2)
+	assert_gte(looks, 15)
+	for thing: String in seen:
+		assert_gt(float(seen[thing]), looks * 0.6, "%s is in the picture" % thing)
+	assert_true(await _until(func() -> bool: return ending._shot == 2))
+	assert_false(left.is_visible_in_tree(), "only in this shot")
+
+
+## The feelers live in the water of the sluice hall. They stay until the picture is dark.
+func test_no_enemy_is_in_the_shots(choice: StringName = use_parameters(CHOICES)) -> void:
+	await _add_level(choice, true)
+	var enemies: Array[Node] = get_tree().get_nodes_in_group(Enemy.GROUP)
+	var seen: Array[Node] = enemies.filter(func(enemy: Node) -> bool: return (enemy as Node3D).is_visible_in_tree())
+	assert_gt(seen.size(), 3)
+	QuestState.end_level()
+	while _darkness() < 0.95:
+		for enemy: Node in seen:
+			assert_true((enemy as Node3D).is_visible_in_tree(), "%s does not vanish before the eyes" % enemy.name)
+		await get_tree().physics_frame
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
+	while ending.get_part() != Ending.Part.WALL:
+		for enemy: Node in enemies:
+			assert_false((enemy as Node3D).is_visible_in_tree(), "%s in shot %d" % [enemy.name, ending._shot])
+		await _wait(0.5)
+
+
+func test_after_the_truth_nothing_of_him_floats_anywhere() -> void:
+	await _add_level(TRUTH)
+	QuestState.end_level()
+	while ending.get_part() != Ending.Part.WALL:
+		assert_false((ending.get_node("LeftBehind") as Node3D).is_visible_in_tree())
+		await _wait(1.0)
 
 
 # Helpers
@@ -711,12 +759,13 @@ func _add_ending() -> void:
 	ending.open_credits = func(_tree: SceneTree) -> void: _opened += 1
 
 
-## The level as a saved game after the choice goes on in it, without enemies and without a player:
-## everything that the choice has changed is as it is then.
-func _add_level(choice: StringName) -> void:
+## The level as a saved game after the choice goes on in it, usually without enemies, and without a
+## player: everything that the choice has changed is as it is then.
+func _add_level(choice: StringName, has_enemies: bool = false) -> void:
 	level = add_child_autofree(LEVEL.instantiate())
-	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
-		enemy.free()
+	if not has_enemies:
+		for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+			enemy.free()
 	ending = level.get_node("Ending")
 	ending.open_credits = func(_tree: SceneTree) -> void: _opened += 1
 	var save: SaveGame = SaveGame.new()

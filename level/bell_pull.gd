@@ -101,7 +101,7 @@ func _settle() -> void:
 	_swing_left_s = 0.0
 	_drawn_left_s = 0.0
 	_fall_left_s = 0.0
-	_show_torn(QuestState.get_choice() == QuestState.SILENCE)
+	_show_torn(not QuestState.get_choice().is_empty())
 	_place_parts()
 	set_physics_process(false)
 

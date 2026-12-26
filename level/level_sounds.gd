@@ -1,9 +1,8 @@
 class_name LevelSounds
 extends Node3D
 ## The sounds of things in the level that move or are used and have no sound of their own: the
-## wheels and leaves of the gates, the winches that lift the lowest tier, the lids over its stairs,
-## the ferry, the door of the upper walkway, the boards and the hole under the player, and the lamps
-## that fail in a surge.
+## winches that lift the lowest tier, the lids over its stairs, the ferry, the door of the upper
+## walkway, the boards and the hole under the player, and the lamps that fail in a surge.
 ##
 ## This node only listens. It connects to signals, and where a movement has no signal it looks where
 ## the thing is now. Nothing depends on it. What a saved game or a checkpoint puts somewhere at once
@@ -11,7 +10,7 @@ extends Node3D
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const NAMES: Array[StringName] = [
-	&"gate_wheel", &"gate_run", &"gate_stop", &"winch", &"tier_lifts", &"tier_land", &"lid_shut", &"lid_open",
+	&"winch", &"tier_lifts", &"tier_land", &"lid_shut", &"lid_open",
 	&"door_open", &"ferry_start", &"ferry_run", &"ferry_land", &"crawl", &"gangway_creak",
 	&"lamp_crackle", &"lamp_out",
 ]
@@ -21,11 +20,6 @@ const TIER_BODY_GROUP: StringName = &"lowest_tier_body"
 const LAMP_GROUP: StringName = &"wheel_lamps"
 ## What moves farther than this in one tick was put there and did not go.
 const JUMP_M: float = 0.3
-
-@export_group("Loops")
-## How long the sound of a movement takes to come and to go.
-@export var comes_s: float = 0.4
-@export var goes_s: float = 0.2
 
 @export_group("Lowest tier")
 ## The winches sound as they were made when the tier moves at this speed.
@@ -53,7 +47,6 @@ const JUMP_M: float = 0.3
 ## The filament ticks for so long. After that the player can be used for another lamp.
 @export var lamp_out_s: float = 0.7
 
-var _gates_move: Tween
 var _ferry_crosses: Tween
 ## What one uses on board. It goes along with the boat.
 var _boat: Node3D
@@ -70,9 +63,6 @@ var _surge_stands_s: float = 0.0
 var _lamp_light: Dictionary[OmniLight3D, float] = {}
 var _lamp_stutters: Dictionary[OmniLight3D, bool] = {}
 
-@onready var _gate_wheel: AudioStreamPlayer3D = $GateWheel
-@onready var _gates_run: AudioStreamPlayer3D = $GatesRun
-@onready var _gates_stop: AudioStreamPlayer3D = $GatesStop
 @onready var _winches: Array[Node] = $Winches.get_children()
 @onready var _tier: AudioStreamPlayer3D = $Tier
 @onready var _door: AudioStreamPlayer3D = $Door
@@ -115,9 +105,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _listen_to(thing: Interactable) -> void:
-	if thing.owner is GateControl:
-		thing.used.connect(func(_user: Node3D) -> void: _on_gate_wheel_used(thing))
-	elif thing.owner is OneWayDoor:
+	if thing.owner is OneWayDoor:
 		thing.used.connect(func(_user: Node3D) -> void: _play_at(_door, &"door_open", thing.global_position))
 	elif thing.owner is Ferry:
 		thing.used.connect(_on_ferry_used)
@@ -130,7 +118,7 @@ func _play_at(player: AudioStreamPlayer3D, sound: StringName, place: Vector3) ->
 	Sounds.play_at(player, sound)
 
 
-## Water that is put somewhere at once takes the gates, the tier and the ferry with it.
+## Water that is put somewhere at once takes the tier and the ferry with it.
 func _on_water_state_changed(_state: WaterSystem.State) -> void:
 	# The water goes on for some ticks after the level has left the tree, before it is freed.
 	if not is_inside_tree():
@@ -138,8 +126,6 @@ func _on_water_state_changed(_state: WaterSystem.State) -> void:
 	if not WaterSystem.is_moving():
 		_fall_silent()
 		_stop_ferry()
-	elif QuestState.get_stage() < QuestState.LAST_STAGE:
-		_run_gates()
 
 
 func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
@@ -148,37 +134,11 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 
 
 func _fall_silent() -> void:
-	for tween: Tween in [_gates_move, _lids_fall]:
-		if tween != null:
-			tween.kill()
+	if _lids_fall != null:
+		_lids_fall.kill()
 	_tier_moves = false
-	var loops: Array[Node] = [_gates_run]
-	loops.append_array(_winches)
-	for loop: AudioStreamPlayer3D in loops:
-		loop.stop()
-
-
-# The gates. Once the dam has cracked they shut or jam, and GateControl has the sounds for that.
-
-
-func _on_gate_wheel_used(wheel: Node3D) -> void:
-	if QuestState.get_stage() < QuestState.LAST_STAGE:
-		_play_at(_gate_wheel, &"gate_wheel", wheel.global_position)
-
-
-## One leaf goes up and another one down as soon as the water changes, for gate_move_s.
-func _run_gates() -> void:
-	if _gates_move != null:
-		_gates_move.kill()
-	if not _gates_run.playing:
-		_gates_run.volume_linear = 0.0
-		Sounds.play_at(_gates_run, &"gate_run")
-	_gates_move = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_gates_move.tween_property(_gates_run, ^"volume_linear", 1.0, comes_s)
-	_gates_move.tween_interval(BALANCE.gate_move_s - comes_s)
-	_gates_move.tween_callback(Sounds.play_at.bind(_gates_stop, &"gate_stop"))
-	_gates_move.tween_property(_gates_run, ^"volume_linear", 0.0, goes_s)
-	_gates_move.tween_callback(_gates_run.stop)
+	for winch: AudioStreamPlayer3D in _winches:
+		winch.stop()
 
 
 # The lowest tier and its lids

@@ -33,6 +33,7 @@ const PASSAGE: Vector3 = Vector3(0.0, -1.45, -50.0)
 const PLATFORM: Vector3 = Vector3(5.5, 3.0, -84.0)
 const BESIDE_OSTAP: Vector3 = Vector3(-6.4, 0.3, -89.0)
 const WALKWAY: Vector3 = Vector3(2.7, 5.6, -40.0)
+const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
 ## The ramp from the sluice hall up to the walkway. It belongs to neither of them.
 const RAMP: Vector3 = Vector3(4.1, 4.3, -70.0)
 const PLACES: Dictionary[int, Vector3] = {
@@ -127,6 +128,24 @@ func test_no_bell_calls_her_who_is_there_already() -> void:
 	_her.global_position = IN_THE_HALL
 	await _seconds(BALANCE.arrival_bell_first_s + BALANCE.arrival_bell_every_s * 2.0)
 	assert_eq(_rings, [] as Array[float])
+
+
+## The way between the footbridge and the hall belongs to no zone. The bell calls her there as long as
+## she has not been in the hall.
+func test_a_threshold_counts_as_the_zone_from_which_she_came() -> void:
+	const BETWEEN: Vector3 = Vector3(0.0, 0.3, 24.5)
+	var one_round_s: float = BALANCE.arrival_bell_first_s + BALANCE.arrival_bell_every_s
+	assert_eq(Zone.number_at(get_tree(), BETWEEN), 0)
+	_her.global_position = IN_THE_HALL
+	await _seconds(0.1)
+	_her.global_position = BETWEEN
+	await _seconds(one_round_s)
+	assert_eq(_rings.size(), 0, "she comes from the hall")
+	_her.global_position = FOOTBRIDGE
+	await _seconds(0.1)
+	_her.global_position = BETWEEN
+	await _seconds(one_round_s)
+	assert_eq(_rings.size(), 2, "and now from the footbridge")
 
 
 ## The bell drowns out every word, and the guard gives her the task. So it waits until she goes on
@@ -336,39 +355,6 @@ func test_no_other_pause_writes_the_game() -> void:
 # Stages 3 and 4: drought and sluice
 
 
-func test_the_drought_comes_back_when_she_is_in_the_station() -> void:
-	for stage: int in [2, 3, 4]:
-		_enter(stage)
-		for zone: int in PLACES:
-			for state: WaterSystem.State in [WORKING, SURGE] as Array[WaterSystem.State]:
-				var title: String = "stage %d, zone %d, %s" % [stage, zone, WaterSystem.State.keys()[state]]
-				# Behind the brickwork nobody minds what she does with the water.
-				_her.global_position = PASSAGE
-				await _seconds(0.05)
-				WaterSystem.set_state_immediately(state)
-				_her.global_position = PLACES[zone]
-				await _seconds(0.05)
-				var comes_back: bool = stage > 2 and zone < 5
-				assert_eq(WaterSystem.get_state(), DROUGHT if comes_back else state, title)
-				assert_eq(WaterSystem.is_moving(), comes_back, title)
-				assert_eq(QuestState.get_stage(), stage, title)
-
-
-## A door or a stair between two zones belongs to none of them.
-func test_a_threshold_counts_as_the_zone_from_which_she_came() -> void:
-	const THRESHOLD: Vector3 = Vector3(2.7, 5.6, -23.0)
-	_enter(4)
-	WaterSystem.set_state_immediately(SURGE)
-	_her.global_position = WALKWAY
-	await _seconds(0.1)
-	_her.global_position = THRESHOLD
-	await _seconds(1.0)
-	assert_eq(WaterSystem.get_state(), SURGE, "she comes from the walkway")
-	_her.global_position = Vector3(2.7, 5.6, -22.0)
-	await _seconds(0.1)
-	assert_eq(WaterSystem.get_state(), DROUGHT, "and now she is in the hall")
-
-
 ## The residents see it first, and she says her word when they are done: see test_whispers.gd.
 func test_she_speaks_of_the_drought_when_the_people_have() -> void:
 	_enter(3)
@@ -534,24 +520,6 @@ func test_the_bell_is_silent_while_ostap_is_with_her() -> void:
 	_assert_times(_rings, [left_at + BALANCE.bell_interval_s, left_at + BALANCE.bell_interval_s * 2.0])
 
 
-## At the gates she can raise the water before she talks to him. When the dam cracks there is a
-## surge to come all the same, and the time that belongs to it.
-func test_water_that_she_has_raised_falls_before_the_dam_cracks() -> void:
-	_her.global_position = PLATFORM
-	_enter(4)
-	WaterSystem.set_state_immediately(SURGE)
-	await _seconds(1.0)
-	assert_eq(WaterSystem.get_state(), SURGE, "as long as he has not told her")
-	QuestState.learn(&"dam_will_break")
-	await _seconds(BALANCE.dam_cracks_after_s - 1.5)
-	assert_eq(WaterSystem.get_state(), DROUGHT)
-	assert_true(await _until(func() -> bool: return QuestState.get_stage() == 5, 5.0))
-	assert_eq(WaterSystem.get_state(), SURGE)
-	assert_true(WaterSystem.is_moving())
-	await _seconds(BALANCE.choice_time_s - 1.0)
-	assert_true(WaterSystem.is_moving(), "it rises as long as she has time")
-
-
 # Stage 5: great surge
 
 
@@ -654,7 +622,8 @@ func test_nobody_begins_to_speak_during_the_rings_of_the_truth() -> void:
 						"%s at %.1f s, ring at %.1f s" % [_heard[index], _heard_at[index], ring_at])
 
 
-## The gangway needs a while to fall. In a loaded game it lies there already.
+## The gangway needs a while to fall. In a loaded game it lies there already, and the water has taken him:
+## she calls him without an answer.
 func test_after_the_silence_he_speaks_when_the_gangway_has_fallen() -> void:
 	_her.global_position = PLATFORM
 	_enter(5)
@@ -665,9 +634,9 @@ func test_after_the_silence_he_speaks_when_the_gangway_has_fallen() -> void:
 	assert_eq(_heard.slice(-2), [&"ostap_silence_01", &"myroslava_silence_01"] as Array[StringName])
 	assert_almost_eq(_heard_at[-2], closed_at + 4.7, 0.1)
 	await _load(5, QuestState.SILENCE)
-	_her.global_position = PLATFORM
-	await _seconds(0.5)
-	assert_eq(_heard, [&"ostap_silence_01"] as Array[StringName])
+	_her.global_position = LANDING
+	await _seconds(8.0)
+	assert_eq(_heard, [&"myroslava_silence_01"] as Array[StringName])
 
 
 ## Who runs up the stairs at once is too far away to hear him, and says her own line all the same.

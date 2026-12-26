@@ -17,7 +17,6 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 
 ## The numbers of the zones.
 const ENTRANCE: Array[int] = [1, 2]
-const STATION_AND_ENTRANCE: Array[int] = [1, 2, 3, 4]
 const HALL: int = 3
 const BELL_ROOM: int = 4
 const SLUICE: int = 6
@@ -232,7 +231,6 @@ func _is_offer_open() -> bool:
 
 
 func _go_on_with_drought(her: Target, delta: float) -> void:
-	_ask_for_drought()
 	_stands_s = 0.0 if WaterSystem.is_moving() else _stands_s + delta
 	# The people of the station see it first. She says her word when they have said theirs, and none
 	# once she has found the brickwork.
@@ -254,7 +252,6 @@ func _sees_opening(her: Target) -> bool:
 
 
 func _go_on_with_sluice(her: Target) -> void:
-	_ask_for_drought()
 	var ostap: Character = _find_character(OSTAP)
 	if ostap != null and (ostap.is_talking() or _is_beside(ostap, her)):
 		# It is he who rings, so the bell is silent while she sees what he does.
@@ -263,8 +260,6 @@ func _go_on_with_sluice(her: Target) -> void:
 		# Not while she is anywhere else: the surge would drown her in the passage.
 		if _zone != SLUICE:
 			return
-		# If she has raised the water herself it falls again, so that there is a surge to come.
-		WaterSystem.request_state(WaterSystem.State.DROUGHT)
 		if not _is_between and _quiet_s >= BALANCE.dam_cracks_after_s:
 			QuestState.begin_stage(5)
 		return
@@ -279,13 +274,6 @@ func _go_on_with_sluice(her: Target) -> void:
 
 func _is_beside(character: Character, her: Target) -> bool:
 	return character.global_position.distance_to(her.global_position) <= BALANCE.talk_ends_at_m
-
-
-## The dam of the Masons holds the canal back, so other water lasts only as long as she is at the
-## gates. Without this the way through the passage could stay closed for good.
-func _ask_for_drought() -> void:
-	if _zone in STATION_AND_ENTRANCE:
-		WaterSystem.request_state(WaterSystem.State.DROUGHT)
 
 
 # Stage 5: great surge

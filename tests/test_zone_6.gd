@@ -1,7 +1,8 @@
 extends GutTest
 ## The sluice hall: its size, its ways in every water state, the gates that nobody passes, the
-## three controls that ask for a water state, the gangway and the dam that cracks. Everything is
-## measured on the scene itself. What the choice changes is in test_choice.gd.
+## gangway and the dam that cracks. Everything is measured on the scene itself. The red wheel and its
+## gates are in test_gate_wheel.gd, the old sluice in test_old_sluice.gd, and what the choice changes
+## is in test_choice.gd.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_6_sluice.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -171,16 +172,6 @@ func test_nobody_passes_the_gates() -> void:
 		assert_eq(_ways_through_gates(), 0, WaterSystem.State.keys()[state])
 
 
-func test_nobody_passes_the_gates_while_the_leaves_move() -> void:
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	for part: int in 3:
-		_run(2.0)
-		await wait_physics_frames(2)
-		var lift: float = _leaf(WaterSystem.State.SURGE).bounds().position.y - BED_Y
-		assert_between(lift, 0.1, 1.6, "the leaf is on its way")
-		assert_eq(_ways_through_gates(), 0, "raised by %.2f m" % lift)
-
-
 func test_nobody_gets_behind_the_gates_from_the_sides() -> void:
 	var ball: SphereShape3D = SphereShape3D.new()
 	ball.radius = BODY_RADIUS_M
@@ -206,143 +197,6 @@ func test_nobody_gets_behind_the_gates_from_the_sides() -> void:
 	assert_eq(ways.size(), 0, ", ".join(ways.slice(0, 5)))
 
 
-func test_every_control_is_within_reach_and_has_its_own_state() -> void:
-	var states: Array[WaterSystem.State] = []
-	var prompts: Array[String] = []
-	var cyrillic: RegEx = RegEx.create_from_string("^[А-ЯІЇЄҐ][а-яіїєґ’ ]+$")
-	for control: GateControl in _controls():
-		states.append(control.state)
-		var interactable: Interactable = control.get_node("Interactable")
-		prompts.append(interactable.prompt)
-		assert_not_null(cyrillic.search(interactable.prompt), "prompt '%s'" % interactable.prompt)
-		var feet: Vector3 = control.global_position + control.global_basis.z * 0.9
-		assert_true(_is_free(feet), "there is room to stand before %s" % control.name)
-		assert_almost_eq(_ground_y(feet), feet.y, 0.01, "on the platform")
-		var eyes: Vector3 = feet + Vector3.UP * EYES_M
-		var wheel: Vector3 = (control.get_node("Wheel") as Node3D).global_position
-		var seen: Dictionary = _hit(eyes, eyes + eyes.direction_to(wheel) * BALANCE.reach_m,
-			GROUND | Interactable.PHYSICS_LAYER)
-		assert_eq(seen.get("collider"), interactable, "nothing stands between the eyes and %s" % control.name)
-	states.sort()
-	assert_eq(states, WaterSystem.State.values() as Array[WaterSystem.State])
-	assert_ne(prompts[0], prompts[1])
-	assert_ne(prompts[1], prompts[2])
-	assert_ne(prompts[0], prompts[2])
-
-
-func test_a_control_brings_the_water_to_its_state() -> void:
-	# From the working level to all three, so that each control changes something.
-	for state: WaterSystem.State in [WaterSystem.State.DROUGHT, WaterSystem.State.SURGE, WaterSystem.State.WORKING]:
-		_use(_control(state))
-		assert_eq(WaterSystem.get_state(), state)
-		assert_true(WaterSystem.is_moving(), "the water takes its time")
-		_run(BALANCE.water_transition_s + 0.5)
-		assert_false(WaterSystem.is_moving())
-		assert_almost_eq(WaterSystem.get_height(), WaterSystem.level_of(state), 0.001)
-		await _assert_only_leaf_up(state)
-
-
-func test_the_leaves_follow_the_water_whoever_moves_it() -> void:
-	await _assert_only_leaf_up(WaterSystem.State.WORKING)
-	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
-	await _assert_only_leaf_up(WaterSystem.State.SURGE)
-	WaterSystem.request_state(WaterSystem.State.DROUGHT)
-	_run(BALANCE.water_transition_s)
-	await _assert_only_leaf_up(WaterSystem.State.DROUGHT)
-	# Redirected on the way, and then put at the end at once.
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	_run(3.0)
-	WaterSystem.request_state(WaterSystem.State.WORKING)
-	_run(3.0)
-	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
-	await _assert_only_leaf_up(WaterSystem.State.WORKING)
-
-
-func test_a_leaf_takes_its_time() -> void:
-	var leaf: Block = _leaf(WaterSystem.State.SURGE)
-	var down_y: float = leaf.global_position.y
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	_run(BALANCE.gate_move_s - 0.2)
-	var nearly_up_y: float = leaf.global_position.y
-	_run(0.4)
-	var up_y: float = leaf.global_position.y
-	assert_gt(up_y - down_y, 1.0, "it goes up")
-	assert_lt(nearly_up_y, up_y - 0.001, "still on its way shortly before")
-	_run(1.0)
-	assert_eq(leaf.global_position.y, up_y, "and stands after it")
-
-
-func test_a_leaf_never_jumps_while_the_water_moves() -> void:
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	for state: WaterSystem.State in [WaterSystem.State.DROUGHT, WaterSystem.State.SURGE, WaterSystem.State.WORKING]:
-		for tick: int in 120:
-			var before: Array[float] = _leaf_heights()
-			_tick()
-			var after: Array[float] = _leaf_heights()
-			for index: int in before.size():
-				assert_lt(absf(after[index] - before[index]), 0.01)
-		WaterSystem.request_state(state)
-
-
-func test_a_scene_that_starts_in_another_state_has_the_right_leaf_up() -> void:
-	_zone.free()
-	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
-	_zone = add_child_autofree(ZONE.instantiate())
-	await wait_physics_frames(2)
-	await _assert_only_leaf_up(WaterSystem.State.DROUGHT)
-
-
-func test_the_control_of_the_current_state_changes_nothing() -> void:
-	watch_signals(WaterSystem)
-	var control: GateControl = _control(WaterSystem.State.WORKING)
-	var leaves: Array[float] = _leaf_heights()
-	for time: int in 3:
-		_use(control)
-		_run(0.2)
-	_run(2.0)
-	assert_signal_not_emitted(WaterSystem, "water_state_changed")
-	assert_false(WaterSystem.is_moving())
-	assert_almost_eq(WaterSystem.get_height(), BALANCE.water_level_working_m, 0.001)
-	assert_eq(_leaf_heights(), leaves)
-	# In the middle of a transition it does not start it anew either.
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	_run(BALANCE.water_transition_s * 0.5)
-	_use(_control(WaterSystem.State.SURGE))
-	_run(BALANCE.water_transition_s * 0.5 + 0.1)
-	assert_false(WaterSystem.is_moving(), "arrives in time")
-
-
-func test_the_wheel_turns_when_used_and_while_the_water_moves() -> void:
-	var working: GateControl = _control(WaterSystem.State.WORKING)
-	var surge: GateControl = _control(WaterSystem.State.SURGE)
-	assert_almost_eq(_turned_by(working, 1.0), 0.0, 0.001, "stands still")
-	_use(working)
-	assert_gt(_turned_by(working, 0.5), 0.2, "turns after a use that changes nothing")
-	_run(1.0)
-	assert_almost_eq(_turned_by(working, 1.0), 0.0, 0.001, "and stops")
-	_use(surge)
-	assert_gt(_turned_by(surge, 0.5), 0.2, "raises its leaf")
-	assert_lt(_turned_by(working, 0.5), -0.2, "turns back while its leaf goes down")
-	_run(BALANCE.water_transition_s - 3.0)
-	assert_gt(_turned_by(surge, 0.5), 0.2, "still turns at %.2f m" % WaterSystem.get_height())
-	assert_almost_eq(_turned_by(working, 0.5), 0.0, 0.001, "its leaf is down")
-	_run(3.0)
-	assert_almost_eq(_turned_by(surge, 1.0), 0.0, 0.001, "the water has arrived")
-
-
-func test_the_plates_show_the_levels() -> void:
-	var heights: Array[float] = []
-	for state: WaterSystem.State in WaterSystem.State.values():
-		var control: GateControl = _control(state)
-		var on_control: float = _water_on(control.get_node("PlatePlace/Plate") as Node3D)
-		assert_almost_eq(_water_on(control.leaf.find_child("Plate", true, false) as Node3D), on_control, 0.001,
-			"the leaf carries the same picture")
-		heights.append(on_control)
-	assert_gt(heights[0], 0.01, "drought: a little water")
-	assert_gt(heights[1], heights[0] + 0.1)
-	assert_gt(heights[2], heights[1] + 0.1)
-
-
 ## Ostap waits for the end of a surge on the loft. All else of the hideout is flooded.
 func test_a_surge_covers_the_hideout_but_not_the_loft() -> void:
 	for x: float in _steps(-9.8, -3.2, 0.4):
@@ -363,10 +217,10 @@ func test_a_surge_covers_the_hideout_but_not_the_loft() -> void:
 	assert_true(_hit(Vector3(-8.0, 0.6, -88.0), Vector3(0.0, 0.6, -88.0)).is_empty(), "open toward the channel")
 
 
-func test_controls_handle_and_stairs_are_opposite_the_hideout() -> void:
-	for control: GateControl in _controls():
-		assert_gt(control.global_position.x, CHANNEL_HALF_M)
-		assert_almost_eq(_ground_y(control.global_position + Vector3(0.3, 0.5, 0.0)), PLATFORM_Y, 0.01)
+func test_wheels_handle_and_stairs_are_opposite_the_hideout() -> void:
+	for wheel: Node3D in _wheels():
+		assert_gt(wheel.global_position.x, CHANNEL_HALF_M)
+		assert_almost_eq(_ground_y(wheel.global_position + wheel.global_basis.z * 0.9 + Vector3.UP * 0.5), PLATFORM_Y, 0.01)
 	for part: String in ["Cable", "Handle"]:
 		assert_gt((_zone.get_node("Props/BellPull/" + part) as Block).bounds().position.x, CHANNEL_HALF_M)
 	var handle: AABB = (_zone.get_node("Props/BellPull/Handle") as Block).bounds()
@@ -490,13 +344,15 @@ func test_after_a_failure_the_dam_cracks_once_more() -> void:
 	assert_true(_sees_jet())
 
 
-## Also in a loaded game, whose level begins with the choice made: the water is heard, the stones
-## that broke long ago are not.
+## Also in a loaded game, whose level begins with the choice made: the hole is torn as wide as it gets,
+## the water is heard, and the stones that broke long ago are not.
 func test_the_dam_is_broken_at_once_after_the_choice() -> void:
 	QuestState.begin_stage(5)
 	_run_dam(CRACK_S)
-	var broken: Dictionary[String, AABB] = _stones()
 	assert_true(QuestState.choose(TRUTH))
+	_run_dam(BALANCE.dam_tears_after_truth_s + Dam.TEAR_S + 0.1)
+	var broken: Dictionary[String, AABB] = _stones()
+	assert_false(_dam().is_physics_processing(), "it has come to rest")
 	QuestState.report_failure(&"drowned")
 	assert_eq(_stones(), broken, "it stays")
 	_assert_only_the_flood_sounds()
@@ -724,68 +580,8 @@ func _walk(walker: CharacterBody3D, places: Array[Vector3]) -> float:
 	return steepest
 
 
-func _controls() -> Array[GateControl]:
-	var result: Array[GateControl] = []
-	result.assign(_zone.get_node("Props/Controls").get_children())
-	assert_eq(result.size(), 3)
-	return result
-
-
-func _control(state: WaterSystem.State) -> GateControl:
-	for control: GateControl in _controls():
-		if control.state == state:
-			return control
-	return null
-
-
-func _leaf(state: WaterSystem.State) -> Block:
-	return _control(state).leaf
-
-
-func _leaf_heights() -> Array[float]:
-	var result: Array[float] = []
-	for state: WaterSystem.State in WaterSystem.State.values():
-		result.append(_leaf(state).global_position.y)
-	return result
-
-
-func _use(control: GateControl) -> void:
-	(control.get_node("Interactable") as Interactable).use(control)
-
-
-func _tick() -> void:
-	WaterSystem.advance(TICK_S)
-	for control: GateControl in _controls():
-		control.move_parts(TICK_S)
-
-
-func _run(seconds: float) -> void:
-	for tick: int in roundi(seconds / TICK_S):
-		_tick()
-
-
-## A ray between the bars of the grate ends at a leaf that is down and goes on below one that
-## is up.
-func _assert_only_leaf_up(state: WaterSystem.State) -> void:
-	await wait_physics_frames(2)
-	for of_state: WaterSystem.State in WaterSystem.State.values():
-		var x: float = _leaf(of_state).global_position.x
-		var is_up: bool = _hit(Vector3(x, -0.7, -92.0), Vector3(x, -0.7, -94.0)).is_empty()
-		assert_eq(is_up, of_state == state, "leaf of %s in %s" % [
-			WaterSystem.State.keys()[of_state], WaterSystem.State.keys()[state]])
-
-
-## The angle by which the wheel turns in that time.
-func _turned_by(control: GateControl, seconds: float) -> float:
-	var wheel: Node3D = control.get_node("Wheel")
-	var before: Vector3 = wheel.global_basis.y
-	_run(seconds)
-	return before.signed_angle_to(wheel.global_basis.y, control.global_basis.z)
-
-
-## How high the water stands on a plate, as a share of the plate.
-func _water_on(plate: Node3D) -> float:
-	for view: MeshInstance3D in plate.get_children():
-		if (view.material_override as StandardMaterial3D).albedo_color == GateControl.WATER_COLOR:
-			return (view.mesh as BoxMesh).size.y / GateControl.PLATE_SIZE.y
-	return 0.0
+## What she turns on the platform: the red wheel and the one of the old sluice.
+func _wheels() -> Array[Node3D]:
+	return [
+		_zone.find_children("*", "GateControl", true, false)[0] as Node3D,
+		_zone.find_children("*", "OldSluice", true, false)[0].get_node("Wheel") as Node3D]

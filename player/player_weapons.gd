@@ -366,9 +366,13 @@ func _let_blow_fall() -> void:
 		target.hit(eyes)
 		_view.land(false)
 		_play(_blow_sound, &"wrench_body")
-	elif not WeaponProbe.find_wall(space, eyes, eyes + direction * BALANCE.wrench_reach_m).is_empty():
+		return
+	var wall: Dictionary = WeaponProbe.find_wall(space, eyes, eyes + direction * BALANCE.wrench_reach_m)
+	if not wall.is_empty():
 		_view.land(true)
 		_play(_blow_sound, &"wrench_wall")
+		if wall["collider"] is Block:
+			(wall["collider"] as Block).struck.emit()
 
 
 func _end_blow() -> void:

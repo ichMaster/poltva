@@ -11,23 +11,6 @@ size = Vector3(1.6, 1.4, 1.7)
 [node name="LevelSounds" type="Node3D" groups=["level_sounds"]]
 script = ExtResource("1")
 
-[node name="GateWheel" type="AudioStreamPlayer3D" parent="."]
-unit_size = 5.0
-max_distance = 40.0
-bus = &"World"
-
-[node name="GatesRun" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -93.3)
-unit_size = 7.0
-max_distance = 60.0
-bus = &"World"
-
-[node name="GatesStop" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -93)
-unit_size = 9.0
-max_distance = 70.0
-bus = &"World"
-
 [node name="Winches" type="Node3D" parent="."]
 
 [node name="Winch1" type="AudioStreamPlayer3D" parent="Winches"]

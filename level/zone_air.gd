@@ -84,6 +84,7 @@ func _ready() -> void:
 	_lamp_lit.append(_motes.multimesh.mesh.surface_get_material(0) as ShaderMaterial)
 	_make_instances()
 	_make_drips()
+	WaterSystem.sluice_level_changed.connect(func(_height: float) -> void: _find_water())
 	_show_near()
 
 
@@ -145,6 +146,7 @@ func follow(eye: Vector3, delta: float) -> bool:
 	if zone != 0 and zone != _zone:
 		_zone = zone
 		_show_near()
+		_find_water()
 	for hidden: Zone in _hidden_zones:
 		hidden.visible = not hidden.is_hidden_from(_zone, eye)
 	var step: float = 1.0 if cut else 1.0 - exp(-delta / change_s)
@@ -222,14 +224,24 @@ func _show_near() -> void:
 ## Takes the air of the hall for this height of the water, before any share of a zone.
 func set_air(air: HallAir, water_height: float, is_moving: bool) -> void:
 	_air = air
-	_water_height = water_height
-	for zone: int in _drips_of:
-		(_drips_of[zone].process_material as ShaderMaterial).set_shader_parameter(&"water_height", water_height)
-	_halo_material.set_shader_parameter(&"water_height", water_height)
 	_halo_material.set_shader_parameter(&"strength", air.halo_strength)
-	_mist_material.set_shader_parameter(&"water_height", water_height)
-	_spray.position.y = water_height
+	_find_water()
 	_spray.amount_ratio = spray_moving if is_moving else _spray_at(water_height)
+
+
+## The sluice hall can stand higher than the rest of the level. Drops fall into the water of their own
+## zone, and the haze lies over that before the eyes.
+func _find_water() -> void:
+	for zone: int in _drips_of:
+		(_drips_of[zone].process_material as ShaderMaterial).set_shader_parameter(&"water_height", _get_water_of(zone))
+	_water_height = _get_water_of(_zone)
+	_halo_material.set_shader_parameter(&"water_height", _water_height)
+	_mist_material.set_shader_parameter(&"water_height", _water_height)
+	_spray.position.y = _get_water_of(spray_zone)
+
+
+func _get_water_of(zone: int) -> float:
+	return WaterSystem.get_height_at(_floors[zone].get_center()) if _floors.has(zone) else WaterSystem.get_height()
 
 
 func _spray_at(height: float) -> float:

@@ -10,11 +10,13 @@ extends RefCounted
 static func take(model: PackedScene, names: Array[String], moves: bool) -> Dictionary[String, MeshInstance3D]:
 	var parts: Dictionary[String, MeshInstance3D] = {}
 	var root: Node = model.instantiate()
-	MaterialLibrary.apply(root)
 	for title: String in names:
 		var part: MeshInstance3D = root.get_node(title)
 		part.owner = null
 		root.remove_child(part)
+		# Not on the whole model: with the parts that are freed here, materials would be freed that they
+		# still show, and the engine reports that as an error.
+		MaterialLibrary.apply(part)
 		if moves:
 			MaterialLibrary.let_move(part)
 		parts[title] = part

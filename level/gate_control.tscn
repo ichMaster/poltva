@@ -3,6 +3,24 @@
 [ext_resource type="Script" path="res://level/gate_control.gd" id="control"]
 [ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://level/gate_leaks.gd" id="leaks"]
+[ext_resource type="Shader" path="res://level/dam_jet.gdshader" id="water"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="noise_map"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_relief.png" id="relief_map"]
+
+[sub_resource type="ShaderMaterial" id="sheets"]
+shader = ExtResource("water")
+shader_parameter/noise_map = ExtResource("noise_map")
+shader_parameter/relief_map = ExtResource("relief_map")
+shader_parameter/heave = 0.05
+shader_parameter/streak_m = 2.0
+
+[sub_resource type="ShaderMaterial" id="foam"]
+shader = ExtResource("water")
+shader_parameter/noise_map = ExtResource("noise_map")
+shader_parameter/relief_map = ExtResource("relief_map")
+shader_parameter/heave = 0.06
+shader_parameter/streak_m = 2.0
 
 [node name="GateControl" type="Node3D"]
 script = ExtResource("control")
@@ -17,8 +35,12 @@ heard_as = 4
 [node name="Wheel" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.14)
 
-[node name="PlatePlace" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.07)
+[node name="WheelSolid" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.14)
+script = ExtResource("block")
+size = Vector3(0.6, 0.6, 0.06)
+kind = 6
+heard_as = 4
 
 [node name="Interactable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.05)
@@ -31,3 +53,24 @@ unit_size = 10.0
 max_db = 0.0
 max_distance = 80.0
 bus = &"World"
+
+[node name="ShakeSound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 6.0
+max_db = 0.0
+max_distance = 45.0
+pitch_scale = 0.62
+bus = &"World"
+
+[node name="Leaks" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("leaks")
+
+[node name="Sheets" type="MeshInstance3D" parent="Leaks"]
+material_override = SubResource("sheets")
+cast_shadow = 0
+extra_cull_margin = 0.3
+
+[node name="Foam" type="MeshInstance3D" parent="Leaks"]
+material_override = SubResource("foam")
+cast_shadow = 0
+extra_cull_margin = 0.3

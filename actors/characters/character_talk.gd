@@ -32,6 +32,8 @@ var _next: Talks.Talk
 var _breath_left_s: float = 0.0
 ## What is said now is meant for somebody with a weapon in the hands.
 var _bears_weapon: bool = false
+## What is said now is meant for somebody farther away than a conversation reaches.
+var _is_call: bool = false
 
 @onready var _speaker: Node3D = get_parent()
 
@@ -54,7 +56,7 @@ func _go_on(delta: float) -> void:
 	if _talk == null:
 		return
 	var target: Target = Target.find_player(get_tree())
-	if target == null or (target.holds_weapon and not _bears_weapon) or is_too_far(target):
+	if target == null or (target.holds_weapon and not _bears_weapon) or (is_too_far(target) and not _is_call):
 		break_off()
 	elif _is_asking:
 		if not VoicePlayer.is_asking():
@@ -98,6 +100,12 @@ func break_off() -> void:
 	if is_own_line:
 		VoicePlayer.break_off()
 	ended.emit()
+
+
+## What has just begun is a call: it goes on however far away she is, and whatever she holds.
+func make_call() -> void:
+	_is_call = _talk != null
+	_bears_weapon = _is_call
 
 
 ## Also while the answers are shown.
@@ -176,6 +184,7 @@ func _forget() -> void:
 	_talk = null
 	_next = null
 	_bears_weapon = false
+	_is_call = false
 	_left.clear()
 	_sounds = &""
 	_is_asking = false

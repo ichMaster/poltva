@@ -1,13 +1,13 @@
 extends PlaythroughTest
 ## Criteria 4.1 and 4.2 of phase 4 with the second ending: she plays from the first second to the
-## credits, closes the gates without a word, and cannot ring the bell any more.
+## credits, opens the old sluice without a word, and cannot ring the bell any more.
 
 
 func test_the_story_with_the_silence() -> void:
 	await play_until_the_dam_cracks()
 	await run_to_the_platform()
 	var rings_before: int = play_log.rings
-	await close_the_gates()
+	await open_the_old_sluice()
 	assert_eq(QuestState.get_choice(), SILENCE)
 	# At first the cable still hangs, and then its end lies on the floor.
 	await try_in_vain(AT_HANDLE, handle())

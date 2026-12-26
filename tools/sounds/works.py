@@ -1,4 +1,4 @@
-"""What slides, turns, is wound and lands in the level: gates, doors, winches, lids, the ferry. And the
+"""What slides, turns, is wound and lands in the level: doors, winches, lids, the ferry. And the
 small things that pass through her hands: the map, matches."""
 
 import numpy as np
@@ -17,7 +17,7 @@ BARS = modes(THINGS, 190.0, 8400.0, 78, 230.0, -0.12, 0.4, 0.70)
 RAIL = modes(THINGS, 240.0, 6800.0, 50, 48.0, 0.15, 0.35, 0.12)
 # A door of planks as wide as a cart.
 DOOR = modes(THINGS, 92.0, 4600.0, 58, 10.0, 0.0, 0.3, 0.11)
-# The spindle and the gear of a gate: thick iron that is bolted to a wall.
+# A spindle and its gear: thick iron that is bolted to a wall.
 GEAR = modes(THINGS, 118.0, 6200.0, 60, 58.0, 0.08, 0.3, 0.20)
 # The drum of a winch: wood with an iron rim, on the beam of a floor.
 DRUM = modes(THINGS, 125.0, 4400.0, 50, 12.0, -0.05, 0.3, 0.09)
@@ -129,75 +129,6 @@ def door_open(rng, _variant):
     out.add(unit(ringing(knock(0.010), modes(rng, 58.0, 240.0, 9, 6.0, 0.5), 0.5)), DOOR_S, 0.40)
     dust = shape(length, (0.0, 0.0), (DOOR_S, 0.0), (DOOR_S + 0.05, 130.0), (2.2, 6.0), (length, 0.0))
     out.add(unit(grains(rng, length, dust, 1400.0, 6500.0, 0.007)), 0.0, 0.05)
-    return out.data
-
-
-# The sluice.
-
-
-def gate_wheel(rng, _variant):
-    """Two hands turn a wheel of iron: it has to be torn loose, then the pawl clicks and the spindle
-    groans in its nut."""
-    length = 1.5
-    out = Track(length)
-    out.add(_clack(rng, GEAR[20:], 0.0018), 0.01, 0.35)
-    part = 0.95
-    speed = shape(part, (0.0, 0.1), (0.10, 0.35), (0.20, 1.0), (0.7, 0.85), (part, 0.0))
-    # Grease and rust: the nut sticks and slips, not evenly.
-    rate = 34.0 + 46.0 * speed * (1.0 + 0.10 * wander(rng, part, 6.0))
-    way = np.cumsum(rate) / RATE
-    slips = Track(part)
-    for number in range(1, int(way[-1]) + 1):
-        place = np.searchsorted(way, number + 0.16 * rng.uniform(-1.0, 1.0))
-        if place < len(way):
-            slips.add(rough(rng, rng.uniform(0.0007, 0.0018)), place / RATE, speed[place] * rng.uniform(0.3, 1.0))
-    out.add(unit(ringing(slips.data, varied(rng, GEAR, 0.03, 0.6), part + 0.3)), 0.10, 0.60)
-    out.add(unit(_squeal(rng, part, 620.0 * 2.0 ** (0.25 * speed + 0.05 * wander(rng, part, 9.0)), speed * np.maximum(0.3 + wander(rng, part, 6.0), 0.0))), 0.10, 0.16)
-    for at in (0.32, 0.55, 0.77, 0.98):
-        out.add(_clack(rng, GEAR[12:], 0.0006, 0.3), at + rng.uniform(-0.02, 0.02), rng.uniform(0.55, 0.85))
-    return out.data
-
-
-def gate_run(rng, _variant):
-    """A leaf of planks as high as two men goes up in its iron grooves, and another one goes down.
-    Teeth turn slowly over a rack, wood drags along iron, water runs off."""
-    length = 3.2
-    teeth = Track(length, loop=True)
-    count = 13
-    for number in range(count):
-        at = (number + 0.10 * rng.uniform(-1.0, 1.0)) * length / count
-        hard = rng.uniform(0.45, 1.0)
-        teeth.add(rough(rng, 0.0016), at, hard)
-        teeth.add(rough(rng, 0.0009), at + rng.uniform(0.03, 0.07), 0.4 * hard * rng.random())
-    out = Track(length, loop=True)
-    out.add(unit(_around(teeth.data, varied(rng, GEAR, 0.02))), 0.0, 0.62)
-    load = np.maximum(0.62 + 0.42 * wander(rng, length, 4.0, loop=True), 0.08)
-    dragging = contacts(rng, length, 1500.0 * load, 0.0016)
-    out.add(unit(_around(dragging, varied(rng, DOOR + GEAR[::3], 0.03))), 0.0, 0.40)
-    rumble = moving_band(rng, length, 105.0 * 2.0 ** (0.3 * wander(rng, length, 3.0, loop=True)), 1.5, loop=True) * load
-    out.add(unit(rumble), 0.0, 0.34)
-    groan = Track(length, loop=True)
-    for start in (0.45, 1.95):
-        groan.add(creak(rng, 1.1, 0.03, rng.uniform(0.6, 0.9), 24.0, 58.0), start, rng.uniform(0.6, 1.0))
-    out.add(unit(groan.data), 0.0, 0.26)
-    runs = moving_band(rng, length, 1500.0 * 2.0 ** (0.25 * wander(rng, length, 5.0, loop=True)), 1.8, loop=True)
-    out.add(unit(runs), 0.0, 0.07)
-    drops = bubbles(rng, length, 90.0 * np.maximum(0.8 + 0.5 * wander(rng, length, 4.0, loop=True), 0.1), 0.5, 3.6, 0.6, loop=True, rise=0.25)
-    out.add(unit(drops), 0.0, 0.16)
-    return out.data
-
-
-def gate_stop(rng, _variant):
-    """One leaf comes down on its sill of stone, the other one stops at the top."""
-    length = 1.8
-    out = Track(length)
-    out.add(unit(ringing(knock(0.0065), modes(rng, 54.0, 420.0, 16, 8.0, 0.35), 0.9)), 0.0, 0.70)
-    out.add(_clack(rng, DOOR, 0.0026, 0.6), 0.0, 0.85)
-    out.add(_clack(rng, GEAR, 0.0010, 0.7), 0.055, 0.55)
-    out.add(_clack(rng, GEAR[10:], 0.0008, 0.5), 0.19, 0.20)
-    pressed = shape(length, (0.0, 0.0), (0.03, 1.0), (0.35, 0.35), (1.1, 0.0), (length, 0.0))
-    out.add(unit(moving_band(rng, length, 900.0 + 700.0 * pressed, 2.0) * pressed), 0.0, 0.16)
-    out.add(unit(bubbles(rng, length, 520.0 * pressed, 0.7, 4.5, 0.6, rise=0.25)), 0.0, 0.20)
     return out.data
 
 

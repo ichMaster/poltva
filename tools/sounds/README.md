@@ -45,13 +45,13 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 - **Wrench:** `wrench_swing` 3, `wrench_wall` 3, `wrench_body` 2
 - **Her body:** `hurt` 3, `breath_strained` loop, `breath_gasp` 2
 - **Level:** `bell`, `stove` loop, `outlet_draw` loop (the canal in the bars of its outlet; `level/outlet_sound.tscn` plays it at half its speed)
-- **Gates and doors:** `bars_slide`, `bars_stop`, `door_open`, `gate_wheel`, `gate_run` loop, `gate_stop`
+- **Doors:** `bars_slide`, `bars_stop`, `door_open`
 - **Lowest tier:** `winch` loop, `tier_lifts`, `tier_land`, `lid_shut` 2, `lid_open` 2
 - **Ferry:** `ferry_start`, `ferry_run` loop, `ferry_land`
 - **Ways and lamps:** `crawl` 2, `gangway_creak` 3, `lamp_crackle` 3, `lamp_out` 2
 - **What a harpoon breaks:** `lamp_break` 2, `rope_creak` 2, `load_falls`, `load_splash`
 - **In her hands:** `map_unfold`, `map_fold`, `matches_take`, `matches_pay`
-- **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `gates_shut`, `gangway_break`, `tier_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
+- **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `overflow` loop, `wheel_rusted`, `sluice_turn`, `sluice_groan`, `wheel_rattle`, `gangway_break`, `tier_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
 - **Menu:** `menu_move`, `menu_choose`
 - **Feeler:** `feeler_idle` loop, `feeler_alert` 2, `feeler_strike` 3, `feeler_hurt` 2, `feeler_die`
 - **Guard:** `guard_alert` 3, `guard_strike` 3, `guard_hurt` 3
@@ -65,12 +65,11 @@ Moments inside a sound that a movement can follow, in seconds:
 - `wrench_swing`: fastest at about 0.21. `guard_strike`: at about 0.23. `feeler_strike`: the whisker hits the water at about 0.13.
 - `dam_crack`: the crack at 0, smaller ones until 1.0. Stones fall into the water at 1.12, 1.55, 2.02 and 2.38.
 - `gates_jam`: the wheel gives a little from 0.07 and stops dead at 0.49.
-- `gates_shut`: the leaves are down at 0.72, 1.27 and 1.88, each after 0.6 seconds of running.
+- `sluice_turn`: three jerks of a second each. In each the iron holds until 0.45, gives way, and the wheel stops at 0.96. The pawl falls at 3.05. `old_wheel_turn_s` sets how fast it is played.
 - `gangway_break`: creaks from 0, the wood breaks from 0.34 to 1.3 and most of all at 0.63, the cable snaps at 1.16, planks fall into the water at 1.42, 1.63, 1.94 and 2.22.
 - `tier_break`: creaks from 0, the chains go from 1.38 to 1.70, the floor hits the water at 2.05, its other end at 2.32.
 - `bars_slide`: the lock at 0, then the leaf moves as long as `door_open_s`, fastest in the middle. `bars_stop` begins with the blow.
 - `door_open`: the bolt from 0 to 0.1, the leaf slides from 0 to 1.5 (`door_open_s`) and meets the post at 1.5.
-- `gate_wheel`: the wheel gives way at 0.1 and turns until 1.0. `gate_run` goes on for as long as a leaf moves, and `gate_stop` begins with the blow on the sill.
 - `lid_shut`: begins with the blow. `lid_open`: is lifted from 0 and leans against the rail at 0.80.
 - `tier_lifts`: the ropes tighten at 0.03, 0.31 and 0.52. `tier_land` begins with the blow, the other end follows at 0.13.
 - `ferry_start`: the rope falls into the boat at 0.44, the push follows at 0.45. `ferry_land` begins with the bump.
@@ -80,7 +79,7 @@ Moments inside a sound that a movement can follow, in seconds:
 
 ## Sounds and voices
 
-People speak while the dam breaks, the water runs and the gates shut. A voice has -18 dB in its loud parts. What is louder than that in `story.py` is short, and what lasts lies mostly below 700 Hz, where a voice needs little. `tests/test_sounds.gd` compares the sounds with the recordings of Ostap.
+People speak while the dam breaks, the water runs and the old sluice opens. A voice has -18 dB in its loud parts. What is louder than that in `story.py` is short, and what lasts lies mostly below 700 Hz, where a voice needs little. `tests/test_sounds.gd` compares the sounds with the recordings of Ostap.
 
 ## Sounds that never stop
 

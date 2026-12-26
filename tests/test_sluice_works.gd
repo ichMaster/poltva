@@ -47,69 +47,29 @@ func after_each() -> void:
 
 
 func test_the_model_of_a_leaf_is_where_the_solid_leaf_is() -> void:
-	for control: GateControl in _controls():
-		_assert_covers(control.leaf, Vector3.BACK, 0.05, 1.0, "at rest")
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	_run(BALANCE.gate_move_s * 0.5)
-	for control: GateControl in _controls():
-		_assert_covers(control.leaf, Vector3.BACK, 0.05, 1.0, "on its way")
-	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
-	for control: GateControl in _controls():
-		_assert_covers(control.leaf, Vector3.BACK, 0.05, 1.0, "put at once")
+	var control: GateControl = _control()
+	assert_eq(control.leaves.size(), 3)
+	for leaf: Block in control.leaves:
+		_assert_covers(leaf, Vector3.BACK, 0.05, 1.0, "at rest")
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	_run(4.0)
+	assert_gt(control.get_pressure(), 0.5)
+	for leaf: Block in control.leaves:
+		_assert_covers(leaf, Vector3.BACK, 0.05, 1.0, "while they shake")
 
 
 ## The teeth of the small wheel hold those of the rack, so the wheel cannot slip.
 func test_the_gears_turn_as_far_as_the_rack_moves() -> void:
-	var control: GateControl = _control(WaterSystem.State.SURGE)
-	var pinion: Node3D = control.gear.get_node("Pinion")
-	var spur: Node3D = control.gear.get_node("Spur")
-	var other: Node3D = _control(WaterSystem.State.DROUGHT).gear.get_node("Pinion")
-	var before_y: float = control.leaf.position.y
-	var stood_at: float = _angle_of(other)
-	var at_rack: Vector3 = Vector3.BACK * GateControl.PINION_RADIUS_M
-	var on_wheel: Vector3 = pinion.transform.affine_inverse() * (pinion.transform.origin + at_rack)
-	WaterSystem.request_state(WaterSystem.State.SURGE)
-	_run(0.1)
-	var rose_m: float = control.leaf.position.y - before_y
-	assert_gt(rose_m, 0.005, "the leaf rises")
-	var moved: Vector3 = pinion.transform * on_wheel - pinion.transform.origin - at_rack
-	assert_almost_eq(moved.y, rose_m, 0.004, "the wheel goes along with the rack")
-	_run(BALANCE.gate_move_s + 0.5)
-	assert_almost_eq(control.leaf.position.y - before_y, control.leaf_lift_m, 0.001, "it is up")
-	var turned: float = control.leaf_lift_m / GateControl.PINION_RADIUS_M
-	assert_lt(absf(angle_difference(_angle_of(pinion), -turned)), 0.01, "the small wheel has turned with it")
-	turned *= float(GateControl.PINION_TEETH) / GateControl.SPUR_TEETH
-	assert_lt(absf(angle_difference(_angle_of(spur), turned)), 0.01, "the big one less, and the other way")
-	assert_eq(_angle_of(other), stood_at, "the wheel of a leaf that stands does not turn")
-
-
-func test_the_plates_are_plain_to_read() -> void:
-	var shares: Array[float] = []
-	for control: GateControl in _controls():
-		var on_leaf: Array[Node] = control.leaf.find_children("Plate", "Node3D", true, false)
-		var on_stand: Array[Node] = control.find_children("Plate", "Node3D", true, false)
-		assert_eq([on_leaf.size(), on_stand.size()], [1, 1], "one on the leaf and one at the wheel")
-		var gauges: Array[Mesh] = []
-		for plate: Node in on_leaf + on_stand:
-			var water: MeshInstance3D = plate.get_child(0)
-			var gauge: MeshInstance3D = plate.get_child(1)
-			gauges.append(gauge.mesh)
-			# Nothing of the board covers the water: the marks and waves on it are thin.
-			var covered: int = 0
-			var half: Vector3 = (water.mesh as BoxMesh).size * 0.5
-			var front: float = water.position.z + half.z
-			for step: int in 60:
-				var x: float = lerpf(-half.x, half.x, fposmod(step * 0.618, 1.0)) * 0.94
-				var y: float = water.position.y + lerpf(-half.y, half.y, (step + 0.5) / 60.0)
-				covered += int(_first_in(gauge.mesh, Vector3(x, y, 0.2), Vector3(x, y, front + 0.001)) < INF)
-			assert_lt(covered, 24, "%s: the water is seen" % control.name)
-			shares.append((water.mesh as BoxMesh).size.y / GateControl.PLATE_SIZE.y)
-		assert_same(gauges[0], gauges[1], "both say the same")
-	shares.sort()
-	assert_gt(shares[2] - shares[0], 0.15, "three levels far enough apart")
-	assert_gt(shares[4] - shares[2], 0.15)
-	var board: float = GateControl.ENAMEL.albedo_color.get_luminance()
-	assert_gt(board, GateControl.WATER_COLOR.get_luminance() * 1.5, "light board, dark water")
+	var control: GateControl = _control()
+	control.jerk()
+	_run(control.jerk_stops_s)
+	for index: int in 3:
+		var pinion: Node3D = control.gears[index].get_node("Pinion")
+		var spur: Node3D = control.gears[index].get_node("Spur")
+		var turned: float = control.jerk_lifts_m / GateControl.PINION_RADIUS_M
+		assert_almost_eq(_angle_of(pinion), -turned, 0.001, "the small wheel gives as much as its leaf")
+		turned *= float(GateControl.PINION_TEETH) / GateControl.SPUR_TEETH
+		assert_almost_eq(_angle_of(spur), turned, 0.001, "the big one less, and the other way")
 
 
 # Everything
@@ -283,7 +243,7 @@ func test_the_broken_end_of_the_gangway_shows_when_the_planks_before_it_fall() -
 	var rests_at: float = planks.position.y
 	assert_false(broken_end.is_visible_in_tree(), "the gangway is whole")
 	QuestState.begin_stage(QuestState.LAST_STAGE)
-	assert_true(QuestState.choose(QuestState.SILENCE))
+	gangway.break_away()
 	var too_early: int = 0
 	for tick: int in roundi(BREAKS_S / TICK_S):
 		gangway._physics_process(TICK_S)
@@ -297,17 +257,14 @@ func test_the_broken_end_of_the_gangway_shows_when_the_planks_before_it_fall() -
 # Tools of this test
 
 
-func _controls() -> Array[GateControl]:
-	var result: Array[GateControl] = []
-	result.assign(_zone.get_node("Props/Controls").get_children())
-	return result
+func _control() -> GateControl:
+	return _zone.find_children("*", "GateControl", true, false)[0]
 
 
-func _control(state: WaterSystem.State) -> GateControl:
-	for control: GateControl in _controls():
-		if control.state == state:
-			return control
-	return null
+func _run(seconds: float) -> void:
+	for tick: int in roundi(seconds / TICK_S):
+		WaterSystem.advance(TICK_S)
+		_control().move_parts(TICK_S)
 
 
 func _dam() -> Dam:
@@ -317,13 +274,6 @@ func _dam() -> Dam:
 ## How far a gear wheel is turned around its axle.
 func _angle_of(wheel: Node3D) -> float:
 	return Vector3.BACK.signed_angle_to(wheel.basis.z, Vector3.RIGHT)
-
-
-func _run(seconds: float) -> void:
-	for tick: int in roundi(seconds / TICK_S):
-		WaterSystem.advance(TICK_S)
-		for control: GateControl in _controls():
-			control.move_parts(TICK_S)
 
 
 ## What is seen of the machinery, also the parts that blocks draw themselves.

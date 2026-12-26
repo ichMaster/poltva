@@ -8,8 +8,6 @@ const AT_THE_GATES: Vector3 = Vector3(5.2, PLATFORM_Y, -84.0)
 const LOFT_END: Vector3 = Vector3(-6.6, PLATFORM_Y, -94.85)
 ## Past the end of the gangway.
 const PLATFORM_END: Vector3 = Vector3(3.8, PLATFORM_Y, -94.85)
-const CONTROLS: String = "SluiceHall/Props/Controls/"
-const GATES: String = "SluiceHall/Props/Gates/"
 
 var sounds: LevelSounds
 
@@ -30,39 +28,6 @@ func after_each() -> void:
 func test_there_is_a_file_for_every_sound() -> void:
 	for name: StringName in LevelSounds.NAMES:
 		assert_not_null(Sounds.of(name), name)
-
-
-# The gates
-
-
-func test_the_gates_are_heard_while_their_leaves_move() -> void:
-	player.place_at(AT_THE_GATES)
-	var wheel: Interactable = level.get_node(CONTROLS + "ControlSurge/Interactable")
-	var leaf: Node3D = level.get_node(GATES + "LeafSurge")
-	wheel.use(player)
-	_assert_heard("GateWheel", &"gate_wheel", wheel.global_position)
-	_assert_heard("GatesRun", &"gate_run", (level.get_node(GATES + "GearWorking") as Node3D).global_position)
-	await _let_pass(BALANCE.gate_move_s - 0.5)
-	assert_true(_player("GatesRun").playing, "the leaves still move")
-	assert_false(_is_heard("GatesStop"))
-	var before_y: float = leaf.global_position.y
-	await _let_pass(1.0)
-	assert_gt(leaf.global_position.y, before_y, "it has moved until now")
-	before_y = leaf.global_position.y
-	_assert_heard("GatesStop", &"gate_stop", (level.get_node(GATES + "LeafWorking") as Node3D).global_position, 1.0)
-	assert_false(_player("GatesRun").playing)
-	await _let_pass(0.5)
-	assert_eq(leaf.global_position.y, before_y, "it has arrived")
-
-
-func test_after_the_crack_the_gates_have_the_sounds_of_the_story() -> void:
-	QuestState.begin_stage(QuestState.LAST_STAGE)
-	assert_true(WaterSystem.is_moving())
-	(level.get_node(CONTROLS + "ControlWorking/Interactable") as Interactable).use(player)
-	assert_eq(QuestState.get_choice(), QuestState.SILENCE)
-	await _let_pass(0.5)
-	for title: String in ["GateWheel", "GatesRun", "GatesStop"]:
-		assert_false(_is_heard(title), title)
 
 
 # The lowest tier
@@ -128,7 +93,7 @@ func test_what_is_put_somewhere_at_once_is_not_heard() -> void:
 	WaterSystem.set_state_immediately(SURGE)
 	await _let_pass(0.1)
 	for node: AudioStreamPlayer3D in _players():
-		if node.stream in [Sounds.of(&"gate_run"), Sounds.of(&"winch"), Sounds.of(&"ferry_run")]:
+		if node.stream in [Sounds.of(&"winch"), Sounds.of(&"ferry_run")]:
 			assert_false(node.playing, "%s stops with the water" % node.name)
 	_forget()
 	for state: WaterSystem.State in [WORKING, DROUGHT, SURGE, WORKING]:
@@ -140,9 +105,10 @@ func test_what_is_put_somewhere_at_once_is_not_heard() -> void:
 func test_a_checkpoint_ends_what_was_heard() -> void:
 	WaterSystem.request_state(SURGE)
 	await _let_pass(2.0)
-	assert_true(_player("GatesRun").playing)
+	var winch: AudioStreamPlayer3D = sounds.get_node("Winches").get_child(0)
+	assert_true(winch.playing)
 	QuestState.checkpoint_restored.emit(1, Transform3D(Basis.IDENTITY, AT_THE_GATES))
-	assert_false(_player("GatesRun").playing)
+	assert_false(winch.playing)
 
 
 # The ferry and the door

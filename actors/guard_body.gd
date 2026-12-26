@@ -296,7 +296,7 @@ func _go(moved_m: float, delta: float) -> void:
 func _get_wading() -> float:
 	if pose == Pose.CLIMBING or pose == Pose.SWIMMING:
 		return 0.0
-	return smoothstep(WADES_FROM_M, WADES_M, WaterSystem.get_height() - global_position.y)
+	return smoothstep(WADES_FROM_M, WADES_M, WaterSystem.get_height_at(global_position) - global_position.y)
 
 
 func _mix_posture(delta: float) -> void:

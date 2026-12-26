@@ -20,8 +20,6 @@ const BESIDE_STOVE: Vector3 = Vector3(-8.2, QUAY_Y, -89.7)
 ## the hideout, and from behind its far wall.
 const LOOKOUT: Vector3 = Vector3(-6.0, QUAY_Y, -88.6)
 const FAR_LOOKOUT: Vector3 = Vector3(-6.0, QUAY_Y, -92.2)
-## On the platform, far from the way of the guards who come up when the water rises.
-const BY_THE_WALL: Vector3 = Vector3(9.6, PLATFORM_Y, -81.0)
 const HUGS_WALL_M: float = 0.1
 ## The longest wait for a good moment: three rounds of the slowest guard.
 const PATIENCE_S: float = 100.0
@@ -203,20 +201,3 @@ func wheels_to_stairs() -> Array[WalkStep]:
 		sneak_to(BESIDE_CABLE),
 		sneak_to(Vector3(4.1, PLATFORM_Y, -77.2)),
 		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0))]
-
-
-## The way back when the water rises. The guards from the bed come up by the rungs at the wheels
-## and by those at the stairs. She crosses to the wall, sneaks along it, lets them pass and
-## leaves behind them.
-func wheels_to_stairs_past_the_others() -> Array[WalkStep]:
-	return [
-		sneak_to(Vector3(8.8, PLATFORM_Y, -91.5)),
-		sneak_to(Vector3(9.6, PLATFORM_Y, -90.0)),
-		sneak_to(BY_THE_WALL),
-		wait_for("the guard of the passage has passed", func() -> bool:
-			return sneaker.sees_him_turned_away(passage_guard) \
-					and passage_guard.global_position.y > PLATFORM_Y - 0.1 \
-					and passage_guard.global_position.z < BY_THE_WALL.z),
-		sneak_to(Vector3(6.0, PLATFORM_Y, -78.0)),
-		sneak_to(Vector3(4.1, PLATFORM_Y, -77.2)),
-		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)).within(PATIENCE_S)]

@@ -41,32 +41,20 @@ func after_each() -> void:
 	QuestState.start_level(Transform3D.IDENTITY)
 
 
-## Answer 5 of the owner. In stage 4 she lifts the water at the gates and leaves by the upper
-## walkway, whose door cannot be opened from the hall. The drought opens the passage again, and
-## she comes to the gates a second time.
-func test_whoever_leaves_the_sluice_in_her_own_surge_gets_back_to_it() -> void:
+## Answer 5 of the owner. In stage 4 she leaves by the upper walkway, whose door cannot be opened from
+## the hall. Nothing but the story moves the water, so the way through the passage stays open, and she
+## comes to the gates a second time.
+func test_whoever_leaves_the_sluice_by_the_walkway_gets_back_to_it() -> void:
 	WaterSystem.set_state_immediately(DROUGHT)
 	QuestState.begin_stage(4)
-	player.place_at(Vector3(5.0, PLATFORM_Y, -86.0))
-	var wheel: Interactable = level.find_child("ControlSurge", true, false).get_node("Interactable") as Interactable
-	await _go_on([
-		WalkStep.to(Vector3(4.6, PLATFORM_Y, -93.0)), WalkStep.use(wheel), WalkStep.wait_until(_stands_still)])
-	assert_eq(WaterSystem.get_state(), SURGE)
-
-	var to_hall: Array[WalkStep] = [WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0))]
-	to_hall.append_array(platform_to_hall())
-	# At the door, which is still shut, she waits for a while.
-	to_hall.insert(to_hall.size() - 3, WalkStep.wait(10.0))
-	await _go_on(to_hall.slice(0, -3))
-	assert_eq(WaterSystem.get_state(), SURGE, "on the walkway nothing changes")
-	assert_false((level.find_child("DoorToHall", true, false) as OneWayDoor).is_open())
-	await _go_on(to_hall.slice(-3))
-	assert_eq(WaterSystem.get_state(), DROUGHT, "in the hall the water falls")
-	assert_true(WaterSystem.is_moving())
+	player.place_at(Vector3(5.2, PLATFORM_Y, -84.0))
+	await _go_on(platform_to_hall())
+	assert_eq(WaterSystem.get_state(), DROUGHT)
+	assert_false(WaterSystem.is_moving())
 
 	var back: Array[WalkStep] = [
 		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -11.0)), WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, -11.0)),
-		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, -19.5)), WalkStep.wait_until(_stands_still),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, -19.5)),
 		WalkStep.climb_down(rungs(FAR_LONG_LADDER)), WalkStep.to(Vector3(-4.2, QUAY_Y, -21.4)),
 		WalkStep.to(Vector3(-4.2, QUAY_Y, -20.3)), WalkStep.to(Vector3(-1.9, BED_Y, -20.3)),
 		WalkStep.to(Vector3(0.0, BED_Y, -24.7))]

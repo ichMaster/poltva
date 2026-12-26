@@ -2,8 +2,6 @@ extends PlaythroughTest
 ## Whoever plays the story of phase 4 in an unusual way comes to its end as well: she talks to
 ## nobody in the station but Hnat, and to him only when a resident sends her there, she lets the time
 ## for the choice run out, she drowns after it.
-## That she raises the water herself is in test_playthrough_raised_water.gd, and that she gets back
-## to the gates after leaving in her own surge in test_story_in_level.gd.
 
 
 ## The drought waits for the offer of Hnat, and the final shot comes at the latest time.
@@ -25,7 +23,7 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 	await go_through_the_passage_to_ostap()
 	await hear_everything_from_ostap()
 	await run_to_the_platform()
-	await close_the_gates()
+	await open_the_old_sluice()
 	await go_back_to_the_hall()
 	await go(find_way(Vector3(2.7, MIDDLE_TIER_Y, -11.0)))
 	await go([WalkStep.wait_until(QuestState.is_ended, BALANCE.ending_latest_s + 5.0).named("wait for the final shot")])
@@ -36,8 +34,9 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 
 
 ## In the passage the water reaches the ceiling, and nobody can stay above it there. Before the
-## choice nobody can drown: the time for it is over earlier.
-func test_whoever_comes_too_late_and_whoever_drowns_goes_on_from_the_platform() -> void:
+## choice nobody can drown: the time for it is over earlier. After it the sluice hall is under water, so
+## she goes on from the landing of its stairs.
+func test_whoever_comes_too_late_goes_on_from_the_platform_and_whoever_drowns_from_the_landing() -> void:
 	await play_until_the_dam_cracks()
 	await go([WalkStep.wait_until(func() -> bool: return play_log.failures.size() == 1, BALANCE.choice_time_s + 5.0).named("let the time run out")])
 	assert_eq(QuestState.get_choice(), &"")
@@ -51,7 +50,8 @@ func test_whoever_comes_too_late_and_whoever_drowns_goes_on_from_the_platform() 
 		WalkStep.to(Vector3(0.1, BED_Y, -75.5)).at_any_height(), WalkStep.to(Vector3(0.1, BED_Y, -71.0)).at_any_height(),
 		WalkStep.wait_until(func() -> bool: return play_log.failures.size() == 2, 60.0).named("drown")])
 	assert_eq(QuestState.get_choice(), TRUTH, "the choice stays")
-	await go_back_to_the_hall()
+	assert_gt(player.global_position.y, WaterSystem.get_height_at(player.global_position), "on the landing over the full hall")
+	await go_on_from_the_landing()
 	await ask_how_it_ended("Teofila", Vector3(2.5, MIDDLE_TIER_Y, -15.0))
 	await watch_the_end()
 	gut.p(play_log.describe())

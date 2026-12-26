@@ -21,7 +21,6 @@ const PLACES: Dictionary[StringName, Array] = {
 		["Teofila", 3, Vector3(2.7, MIDDLE_TIER_Y, -20.5)],
 		["Hnat", 3, Vector3(-2.8, MIDDLE_TIER_Y, -19.8)],
 		["Yurchyk", 3, Vector3(2.8, MIDDLE_TIER_Y, 16.6)],
-		["Ostap", 6, Vector3(-8.5, PLATFORM_Y, -93.9)],
 	],
 }
 
@@ -68,8 +67,10 @@ func _place_of(character_name: String, choice: StringName) -> Vector3:
 
 
 func _assert_at_places(choice: StringName, title: String) -> void:
-	for character_name: String in ["Teofila", "Ostap"]:
-		assert_eq(_find(character_name).global_position, _place_of(character_name, choice), "%s, %s" % [character_name, title])
+	assert_eq(_find("Teofila").global_position, _place_of("Teofila", choice), "Teofila, %s" % title)
+	if choice == TRUTH:
+		assert_eq(_find("Ostap").global_position, _place_of("Ostap", choice), "Ostap, %s" % title)
+	_assert_ostap_is_gone(choice == SILENCE, title)
 	var hnat: Character = _find("Hnat")
 	var of_hnat: Vector3 = _place_of("Hnat", TRUTH) if choice == TRUTH else hnat.way[-1].global_position
 	assert_eq(hnat.global_position, of_hnat, "Hnat, %s" % title)
@@ -77,6 +78,17 @@ func _assert_at_places(choice: StringName, title: String) -> void:
 		assert_false(character.is_on_the_way(), "%s, %s" % [character.name, title])
 	var basket: Node3D = level.get_node("Characters").find_child("Basket", true, false)
 	assert_eq(basket.is_visible_in_tree(), choice == SILENCE, "the basket, %s" % title)
+
+
+## Nothing is left of him in the level: no figure, no light, nobody to talk to.
+func _assert_ostap_is_gone(is_gone: bool, title: String) -> void:
+	var ostap: Ostap = _find("Ostap") as Ostap
+	assert_eq(ostap.is_gone(), is_gone, "gone, %s" % title)
+	assert_eq(ostap.is_visible_in_tree(), not is_gone, "seen, %s" % title)
+	assert_eq(ostap in _all(), not is_gone, "among the characters, %s" % title)
+	if is_gone:
+		assert_false(ostap.can_talk(), title)
+		assert_false((ostap.get_node("Interactable") as Interactable).enabled, title)
 
 
 # Places
@@ -92,7 +104,7 @@ func test_the_places_are_dry_and_beside_the_way() -> void:
 			var character: Character = _find(place[0] as String)
 			var name_of: String = "%s after %s" % [place[0], choice]
 			var feet: Vector3 = character.global_position
-			assert_gt(feet.y, WaterSystem.get_height() + 0.1, "%s is dry" % name_of)
+			assert_gt(feet.y, WaterSystem.get_height_at(feet) + 0.1, "%s is dry" % name_of)
 			assert_almost_eq(_ground_below(feet), feet.y, 0.05, "%s stands on the ground" % name_of)
 			assert_eq(_touched(feet, BODY_M - 0.02), PackedStringArray(), "%s is in nothing solid" % name_of)
 			assert_eq(Zone.number_at(get_tree(), feet), place[1] as int, "the zone of %s" % name_of)
@@ -105,7 +117,7 @@ func test_the_places_are_dry_and_beside_the_way() -> void:
 			for shelter: Vector3 in CrowdWays.get_shelters(SURGE):
 				if shelter.distance_to(feet) < FREE_M:
 					fail_test("%s stands where somebody waits for the water to fall, at %.1v" % [name_of, shelter])
-		assert_eq(_lanterns().size(), 1 if choice == TRUTH else 2, "Hnat has lost his with his office")
+		assert_eq(_lanterns().size(), 1 if choice == TRUTH else 2, "Hnat has lost his with his office, and Ostap's is under water")
 		assert_eq(_lamps_lost_to_lanterns(), PackedStringArray(), "the light after %s" % choice)
 
 
@@ -161,30 +173,135 @@ func _walk_past(route: Array[WalkStep], talks: Array[StringName]) -> void:
 	assert_eq(_heard, lines)
 
 
-## She stands at the gates. He comes to the edge and follows her with his eyes. If she swims
-## across he can be spoken to.
-func test_ostap_stays_behind_the_water_after_the_silence() -> void:
+## She stands at the gates. He lights his lantern, comes to the edge and follows her with his eyes until
+## the lantern at his belt goes out under water. Then he is gone as soon as she does not look there.
+## Nobody can talk to him any more.
+func test_ostap_stays_behind_and_his_lantern_goes_out() -> void:
 	player.place_at(Vector3(4.6, PLATFORM_Y, -91.0))
 	_clock.speed_up()
 	await _choose(SILENCE, 30.0)
-	var ostap: Character = _find("Ostap")
-	await wait_physics_frames(60 * 8)
-	_clock.restore()
+	var ostap: Ostap = _find("Ostap") as Ostap
+	assert_eq(_lantern_of(ostap), null, "he has none before")
+	assert_false(ostap.can_talk(), "no talk any more")
+	await wait_physics_frames(60 * 10)
 	assert_almost_eq(ostap.global_position, _place_of("Ostap", SILENCE), Vector3.ONE * 0.01)
 	assert_lt(ostap.global_position.distance_to(Vector3(-7.3, PLATFORM_Y, ostap.global_position.z)), 0.5, "at the edge")
+	assert_not_null(_lantern_of(ostap), "it is seen where he stands")
 	for z: float in [-91.0, -84.0] as Array[float]:
 		player.place_at(Vector3(4.6, PLATFORM_Y, z))
 		await wait_physics_frames(90)
 		var to_her: Vector3 = player.global_position - ostap.global_position
 		to_her.y = 0.0
 		assert_gt(-ostap.get_figure().global_basis.z.normalized().dot(to_her.normalized()), 0.99, "he looks at her at z %.0f" % z)
-	WaterSystem.set_state_immediately(SURGE)
-	player.place_at(Vector3(-5.0, AFLOAT_Y, -90.0))
-	_heard.clear()
-	var result: WalkResult = await walker.walk([
-		WalkStep.climb_up(rungs(Vector3(-7.3, QUAY_Y, -93.7))), _silence(), _talk_to("Ostap"), _silence()] as Array[WalkStep])
-	assert_true(result.is_ok(), result.describe())
-	assert_eq(_heard, Talks.find(&"ostap_silence").lines)
+	_look_at(ostap)
+	var out_at_m: float = 0.0
+	for tick: int in 60 * 60:
+		await get_tree().physics_frame
+		_look_at(ostap)
+		var deep_m: float = WaterSystem.get_height_at(ostap.global_position) - ostap.global_position.y
+		if _lantern_of(ostap) == null:
+			out_at_m = deep_m
+			break
+		assert_false(ostap.is_gone())
+	gut.p("the lantern goes out when the water is %.2f m deep at him" % out_at_m)
+	assert_between(out_at_m, 0.6, 1.1, "at his belt")
+	await wait_physics_frames(30)
+	assert_false(ostap.is_gone(), "not while she looks")
+	for tick: int in 60 * 8:
+		if ostap.is_talking():
+			await get_tree().physics_frame
+	assert_false(ostap.is_talking(), "the last words come to their end")
+	player.turn_to(0.0)
+	await wait_physics_frames(3)
+	_clock.restore()
+	_assert_ostap_is_gone(true, "when she looks away")
+
+
+## His last words come over the water by themselves, although she is far away and holds a weapon: both talks
+## in their order, each once, and to their end. She stands at the wheel or at the foot of the stairs.
+func test_ostap_calls_his_last_words_across_the_water(place: Vector3 = use_parameters([
+		Vector3(4.6, PLATFORM_Y, -86.4), Vector3(4.6, PLATFORM_Y, -80.5)])) -> void:
+	await _have_a_level_without_a_choice()
+	player.place_at(place)
+	var heard: Array[StringName] = []
+	var note: Callable = func(line: StringName) -> void: heard.append(line)
+	VoicePlayer.line_began.connect(note)
+	_clock.speed_up()
+	await _choose(SILENCE, 20.0)
+	heard.clear()
+	player.get_target_body().holds_weapon = true
+	var ostap: Ostap = _find("Ostap") as Ostap
+	var words: Array[StringName] = [&"ostap_silence_01", &"myroslava_silence_01"]
+	words.append_array(Talks.find(&"ostap_surge_1").lines + Talks.find(&"ostap_surge_2").lines)
+	assert_eq(words.size(), 7)
+	var burns_s: float = 0.0
+	var told_s: float = 0.0
+	var last_began_s: float = 0.0
+	for tick: int in 60 * 70:
+		await get_tree().physics_frame
+		if _lantern_of(ostap) != null:
+			burns_s = tick / 60.0
+		if ostap.is_talking():
+			told_s = tick / 60.0
+			if heard.size() < words.size():
+				last_began_s = told_s
+			assert_gt(player.global_position.distance_to(ostap.global_position), BALANCE.talk_ends_at_m)
+		if ostap.is_gone():
+			break
+	_clock.restore()
+	VoicePlayer.line_began.disconnect(note)
+	gut.p("his last word ends after %.2f s, the lantern goes out after %.2f s" % [told_s, burns_s])
+	assert_eq(heard, words)
+	var last_word: AudioStream = load(Lines.find(words[-1]).audio)
+	assert_gt(told_s - last_began_s, last_word.get_length(), "the last one is said to its end")
+	assert_almost_eq(told_s, burns_s, 3.0, "the water ends it")
+	assert_true(ostap.is_gone())
+
+
+## Up on the landing they do not see each other any more.
+func test_he_does_not_call_after_her_when_she_is_gone() -> void:
+	await _have_a_level_without_a_choice()
+	player.place_at(Vector3(4.6, PLATFORM_Y, -91.0))
+	_clock.speed_up()
+	await _choose(SILENCE, 20.0)
+	player.place_at(Vector3(4.1, 5.6, -71.0))
+	var ostap: Ostap = _find("Ostap") as Ostap
+	while not ostap.is_gone():
+		assert_false(ostap.is_talking())
+		await get_tree().physics_frame
+	_clock.restore()
+
+
+## Whoever goes on looking sees nothing but the dark: at the latest he is gone when the water closes
+## over him.
+func test_ostap_is_gone_at_the_latest_when_the_water_closes_over_him() -> void:
+	player.place_at(Vector3(4.6, PLATFORM_Y, -91.0))
+	_clock.speed_up()
+	await _choose(SILENCE, 38.0)
+	var ostap: Ostap = _find("Ostap") as Ostap
+	var deepest_m: float = 0.0
+	for tick: int in 60 * 70:
+		await get_tree().physics_frame
+		_look_at(ostap)
+		if ostap.is_gone():
+			break
+		deepest_m = maxf(deepest_m, WaterSystem.get_height_at(ostap.global_position) - ostap.global_position.y)
+	_clock.restore()
+	_assert_ostap_is_gone(true, "the hall is full")
+	assert_between(deepest_m, 1.2, 1.9)
+
+
+func _look_at(ostap: Ostap) -> void:
+	var way: Vector3 = ostap.global_position + Vector3.UP - player.get_eyes()
+	player.turn_to(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
+
+
+## The light of his lantern, or null if it does not shine.
+func _lantern_of(ostap: Ostap) -> OmniLight3D:
+	for node: Node in ostap.find_children("*", "OmniLight3D", true, false):
+		if (node as OmniLight3D).is_visible_in_tree():
+			return node as OmniLight3D
+	return null
 
 
 # Ostap's way out
@@ -205,7 +322,7 @@ func _follow_ostap(within_s: float) -> Watch:
 		await get_tree().physics_frame
 		var feet: Vector3 = ostap.global_position
 		watch.nearest_to_her = minf(watch.nearest_to_her, feet.distance_to(player.global_position))
-		if feet.y < WaterSystem.get_height() - 0.01:
+		if feet.y < WaterSystem.get_height_at(feet) - 0.01:
 			watch.problems.append("in the water at %.2v" % feet)
 		if feet == _place_of("Ostap", TRUTH):
 			watch.arrived_s = tick / 60.0
@@ -345,9 +462,10 @@ func test_in_the_final_shot_they_stay_and_only_hnat_goes_down() -> void:
 		QuestState.end_level()
 		WaterSystem.set_state_immediately(WORKING)
 		await wait_physics_frames(2)
-		for character_name: String in ["Teofila", "Ostap"]:
-			assert_eq(_find(character_name).global_position, _place_of(character_name, choice), "%s after %s" % [character_name, choice])
+		assert_eq(_find("Teofila").global_position, _place_of("Teofila", choice), "Teofila after %s" % choice)
+		_assert_ostap_is_gone(choice == SILENCE, "%s, in the final shot" % choice)
 		if choice == TRUTH:
+			assert_eq(_find("Ostap").global_position, _place_of("Ostap", TRUTH), "Ostap")
 			assert_eq(_find("Hnat").global_position, _place_of("Hnat", TRUTH))
 		else:
 			assert_almost_eq(_find("Hnat").global_position, Vector3(-3.75, QUAY_Y, -19.0), Vector3.ONE * 0.01, "on the quay again")

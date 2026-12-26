@@ -27,6 +27,9 @@ const PHYSICS_LAYER: int = 1 << 3
 ## The text without the key for as long as the player has no need for what the thing gives.
 ## Empty: it always shows the prompt.
 @export var prompt_without_need: String = ""
+## It is stuck: its text stands without the key, because E achieves nothing here. A try still
+## reaches the owner, who lets it jerk.
+@export var is_stuck: bool = false
 ## What the one who uses it gets, for example &"harpoon" from a harpoon that lies around, or
 ## &"dry_gun" from a stove. Empty: nothing.
 @export var gives: StringName = &""
@@ -63,7 +66,14 @@ func refuse(user: Node3D) -> void:
 
 ## Whether the player has no use for it now. "needless" is what she has no need for, as in "gives".
 func is_needless(needless: Array[StringName]) -> bool:
-	return gives in needless and prompt_without_need != ""
+	return is_stuck or (gives in needless and prompt_without_need != "")
+
+
+## Shows this text, for something that is stuck without the key.
+func say(text: String, stuck: bool = false) -> void:
+	prompt = text
+	prompt_without_need = text if stuck else ""
+	is_stuck = stuck
 
 
 func _rebuild() -> void:

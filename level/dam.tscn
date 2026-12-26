@@ -27,6 +27,7 @@ shader = ExtResource("spray")
 [sub_resource type="ShaderMaterial" id="mist"]
 render_priority = 1
 shader = ExtResource("mist")
+shader_parameter/strength = 0.15
 
 [sub_resource type="QuadMesh" id="quad"]
 

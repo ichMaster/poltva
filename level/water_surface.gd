@@ -2,7 +2,8 @@ extends MeshInstance3D
 ## The water of the whole level: a plane that WaterSystem raises and lowers. The look is in
 ## shaders/water.gdshader; this script feeds it the current, the unrest and the lamps. The child
 ## Below shows the water to eyes under the surface. At its end the canal turns aside into its outlet in
-## zone 2, as CURRENT_FILE tells.
+## zone 2, as CURRENT_FILE tells. After the choice the sluice hall fills higher than the rest of the
+## level: there the shader lifts the plane.
 
 ## How the water runs around the outlet, for the corners of the mesh there. tools/blender/zone_2.py
 ## writes it together with the model of the outlet.
@@ -18,6 +19,8 @@ const MAX_ZONE_LAMPS: int = 8
 ## So often, and after so long a way of the camera, the nearest of them are chosen again.
 const CHOICE_S: float = 0.25
 const CHOICE_WAY_M: float = 1.0
+## The shader has room for so many rooms in which the water stands higher.
+const MAX_RAISED_ROOMS: int = 2
 ## The lamps change slowly and are many, so they are read in one frame of three. The lit air reads
 ## them in the other two.
 const TURNS: int = 3
@@ -102,7 +105,9 @@ func _ready() -> void:
 	# After the player's camera has moved. Otherwise the light of her lamp would lag behind.
 	process_priority = 1
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
+	WaterSystem.sluice_level_changed.connect(_on_sluice_level_changed)
 	_on_water_level_changed(WaterSystem.get_height())
+	_on_sluice_level_changed(WaterSystem.get_sluice_height())
 
 
 ## Two texels for each corner of the mesh, as the shader reads them.
@@ -147,6 +152,19 @@ func _on_water_level_changed(height: float) -> void:
 		_unrest = clampf(way / maxf(WaterSystem.get_time_left(), 0.001) / full_unrest_m_s, 0.0, 1.0)
 
 
+## The box around the plane does not know what the shader lifts, so it is made as much larger.
+func _on_sluice_level_changed(height: float) -> void:
+	if not is_inside_tree():
+		return
+	var rooms: PackedVector4Array = PackedVector4Array()
+	for room: AABB in WaterSystem.get_sluice_rooms():
+		rooms.append(Vector4(room.position.x, room.position.z, room.end.x, room.end.z))
+	rooms.resize(MAX_RAISED_ROOMS)
+	extra_cull_margin = maxf(height - WaterSystem.get_height(), 0.0)
+	_material.set_shader_parameter(&"raised_rooms", rooms)
+	_material.set_shader_parameter(&"raised_m", extra_cull_margin)
+
+
 ## Everything that moves is a distance or a time that grows, so a change of speed is never a jump.
 func _go_on_with_current(delta: float) -> void:
 	_agitation = move_toward(_agitation, _unrest, delta / (roughen_s if _unrest > _agitation else calm_s))
@@ -171,7 +189,7 @@ func _go_on_with_wader(delta: float) -> void:
 	var wanted: float = 0.0
 	if player != null:
 		var place: Vector3 = player.global_position
-		if place.y < global_position.y and delta > 0.0:
+		if place.y < WaterSystem.get_height_at(place) and delta > 0.0:
 			var way: Vector3 = place - _player_place if _player_place.is_finite() else Vector3.ZERO
 			wanted = clampf(stir_standing + stir_moving * Vector2(way.x, way.z).length() / delta, 0.0, 1.0)
 		_player_place = place
@@ -182,11 +200,12 @@ func _go_on_with_wader(delta: float) -> void:
 ## The picture under water costs nothing while the eyes are well above the surface.
 func _update_below() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	var is_near: bool = camera != null and camera.global_position.y < global_position.y + _swell_m + below_margin_m
+	var water_y: float = global_position.y if camera == null else WaterSystem.get_height_at(camera.global_position)
+	var is_near: bool = camera != null and camera.global_position.y < water_y + _swell_m + below_margin_m
 	_below.visible = is_near or Engine.get_process_frames() < _drawn_until_frame
 	if not _below.visible:
 		return
-	_below_material.set_shader_parameter(&"water_height", global_position.y)
+	_below_material.set_shader_parameter(&"water_height", water_y)
 	for parameter: StringName in SHARED:
 		_below_material.set_shader_parameter(parameter, _material.get_shader_parameter(parameter))
 

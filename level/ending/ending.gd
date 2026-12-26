@@ -2,7 +2,8 @@ class_name Ending
 extends Node3D
 ## The end of the level, after QuestState has sent level_ended: the picture goes dark, the water
 ## falls, and Myroslava tells how it has ended, while the shots show what the choice has changed:
-## the hall, Hnat and Ostap, and the wall with the marks of the children and a new water line. The
+## the hall, Hnat and Ostap, and the wall with the marks of the children and a new water line. After the
+## silence there is no Ostap any more, but the water in the sluice hall and what floats on it. The
 ## credits follow.
 ##
 ## The scene has a camera of its own and a cover for the dark. What is seen shows the consequences
@@ -43,14 +44,14 @@ const HALL_WAYS: Dictionary[StringName, Array] = {
 ## them after the choice. After the truth the camera goes over the canal along the middle tier:
 ## from Hnat, who stands apart, to Ostap among the people. The first line is about Hnat and the
 ## second about Ostap, and in the middle of the way both are in the picture. After the silence it
-## moves back from Ostap in his loft, until what is left of the gangway and the water behind the
-## gates lie between them. Then it passes Hnat at his place on the quay, between him and the water
-## wheel: from there he is seen from the front or from the side, whichever way he has turned.
+## moves back over the black water of the sluice hall, which stands above the loft and the platform, and
+## what floats there comes into the picture. Then it passes Hnat at his place on the quay, between him and
+## the water wheel: from there he is seen from the front or from the side, whichever way he has turned.
 const PEOPLE_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
 		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 6.9, -15.0), Vector3(3.2, 6.5, -13.4)]],
 	QuestState.SILENCE: [
-		[Vector3(-1.3, 4.9, -95.55), Vector3(-7.0, 3.1, -93.6), Vector3(3.3, 4.9, -95.7), Vector3(-3.2, 1.9, -94.05)],
+		[Vector3(0.5, 5.75, -83.2), Vector3(-0.6, 5.35, -86.4), Vector3(1.6, 5.95, -80.6), Vector3(-0.5, 5.4, -87.5)],
 		[Vector3(-1.75, 1.9, -21.8), Vector3(-3.6, 1.3, -19.0), Vector3(-1.6, 1.8, -20.3), Vector3(-3.7, 1.3, -18.95)]],
 }
 ## The same before the wall. It stays above the heads of those who pass on the quay, so that nobody
@@ -64,8 +65,7 @@ const PEOPLE_VIEW_DEG: float = 84.0
 const WALL_VIEW_DEG: float = 99.0
 const USUAL_SHAPE: float = 16.0 / 9.0
 ## The light at the camera is weak: it only makes the nearest things readable, and is stronger for
-## the black coat of Hnat and for Ostap in the dark sluice hall. It is a spot light, which does not
-## count among the 8 omni lights of a mesh.
+## the black coat of Hnat. It is a spot light, which does not count among the 8 omni lights of a mesh.
 const HALL_LIGHT: float = 1.5
 const PEOPLE_LIGHT: float = 4.0
 const WALL_LIGHT: float = 0.7
@@ -132,6 +132,7 @@ var _hint_left_s: float = 0.0
 @onready var _camera: Camera3D = $Camera
 @onready var _light: SpotLight3D = $Camera/Light
 @onready var _line: NewWaterLine = $NewWaterLine
+@onready var _left_behind: LeftBehind = $LeftBehind
 @onready var _screen: CanvasLayer = $Screen
 @onready var _dark: ColorRect = $Screen/Dark
 @onready var _hint: Label = $Screen/Hint
@@ -218,6 +219,8 @@ func _begin(part: Part) -> void:
 func _begin_hall() -> void:
 	_shot = 0
 	_begin_shot(Part.HALL)
+	# After the silence they would hang in the water before the camera.
+	get_tree().call_group(Enemy.GROUP, &"hide")
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 	_take(HALL_WAYS[_choice], _get_length(HALL_S), HALL_VIEW_DEG, HALL_LIGHT)
 	_camera.make_current()
@@ -226,6 +229,7 @@ func _begin_hall() -> void:
 
 func _begin_next() -> void:
 	_shot += 1
+	_left_behind.visible = _shot == 1 and _choice == QuestState.SILENCE
 	var ways: Array = PEOPLE_WAYS[_choice]
 	if _shot > ways.size():
 		_begin_wall()

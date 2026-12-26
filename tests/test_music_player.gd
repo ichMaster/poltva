@@ -35,7 +35,7 @@ const MOMENTS: Array[Array] = [
 	[3, &"", false, false, DROUGHT, 5, ["passage"]],
 	[4, &"", false, false, DROUGHT, 6, ["sluice"]],
 	[4, &"", false, false, WORKING, 7, ["sluice"]],
-	# She has raised the water herself.
+	# Only with a debug key.
 	[4, &"", false, false, SURGE, 6, ["surge"]],
 	[5, &"", false, false, SURGE, 6, ["surge"]],
 	# The way back over the walkway.

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://level/ending/ending.gd" id="1"]
 [ext_resource type="Script" path="res://level/ending/new_water_line.gd" id="2"]
 [ext_resource type="Script" path="res://level/ending/drawn_mark.gd" id="3"]
+[ext_resource type="PackedScene" path="res://level/ending/left_behind.tscn" id="4"]
 
 [node name="Ending" type="Node3D"]
 script = ExtResource("1")
@@ -37,6 +38,9 @@ script = ExtResource("3")
 unit_size = 4.0
 bus = &"World"
 area_mask = 0
+
+[node name="LeftBehind" parent="." instance=ExtResource("4")]
+visible = false
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 2

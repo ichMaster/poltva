@@ -296,7 +296,7 @@ func test_the_bell_is_told_as_long_as_it_drowns_everything() -> void:
 	assert_eq(_read_after(), ["[мацак поруч, попереду]"], "at once")
 
 
-## The lamps and the gates sound through LevelSounds. When it plays what is in test_level_sounds.gd.
+## The lamps sound through LevelSounds. When it plays what is in test_level_sounds.gd.
 func test_lamps_that_fail_near_her() -> void:
 	var level_sounds: LevelSounds = LEVEL_SOUNDS.instantiate()
 	add_child_autofree(level_sounds)
@@ -308,19 +308,6 @@ func test_lamps_that_fail_near_her() -> void:
 	assert_eq(_read_after(), ["[лампи потріскують і гаснуть, праворуч]"])
 	(lamps[1] as AudioStreamPlayer3D).stop()
 	assert_eq(_read_after(3.0), [])
-
-
-func test_the_gates_as_long_as_they_move() -> void:
-	var level_sounds: LevelSounds = LEVEL_SOUNDS.instantiate()
-	add_child_autofree(level_sounds)
-	var gates: AudioStreamPlayer3D = level_sounds.get_node("GatesRun")
-	_begin()
-	_play_there(gates, &"gate_run", 45.0)
-	assert_eq(_read_after(), [], "far away")
-	_play_there(gates, &"gate_run", 15.0)
-	assert_eq(_read_after(), ["[засуви рухаються, праворуч]"])
-	gates.stop()
-	assert_eq(_read_after(shortest_text_s()), [])
 
 
 func shortest_text_s() -> float:
@@ -491,8 +478,8 @@ func test_the_texts_themselves() -> void:
 # In the game
 
 
-## The last stage on the platform: the dam, the wheel that closes the gates, and the gangway.
-func test_what_breaks_and_shuts_in_the_sluice_hall() -> void:
+## The last stage on the platform: the dam, the old sluice, and the gangway.
+func test_what_breaks_and_opens_in_the_sluice_hall() -> void:
 	var game: Node3D = add_child_autofree(GAME.instantiate())
 	var player: Player = game.get_node("Player")
 	_captions = game.get_node("Captions")
@@ -509,10 +496,11 @@ func test_what_breaks_and_shuts_in_the_sluice_hall() -> void:
 	var texts: Array = _read_after()
 	assert_has(texts, "[гребля тріщить, попереду]")
 	assert_has(texts, "[вода прибуває]")
-	game.find_children("*", "GateControl", true, false)[0].get_node("Interactable").call(&"use", player)
-	assert_eq(QuestState.get_choice(), QuestState.SILENCE)
+	var sluice: OldSluice = game.find_children("*", "OldSluice", true, false)[0]
+	Sounds.play_at(sluice.get_node("Wheel/Sound") as AudioStreamPlayer3D, OldSluice.TURN_SOUND)
 	_captions.check()
-	assert_true(_shows("[засуви падають"), str(_captions.get_texts()))
+	assert_true(_shows("[старий шлюз підіймається"), str(_captions.get_texts()))
+	QuestState.choose(QuestState.SILENCE)
 	# From here on they listen by themselves: three texts of more importance have to go first.
 	_timer().start()
 	assert_true(await wait_until(_shows.bind("[місток ламається"), PATIENCE_S), str(_captions.get_texts()))

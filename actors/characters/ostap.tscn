@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://actors/characters/character.tscn" id="character"]
 [ext_resource type="Script" path="res://actors/characters/ostap.gd" id="script"]
+[ext_resource type="PackedScene" path="res://actors/characters/belt_lantern.tscn" id="lantern"]
 
 [node name="Ostap" instance=ExtResource("character")]
 script = ExtResource("script")
@@ -11,3 +12,6 @@ rest_clips = Array[StringName]([&"sit", &"idle"])
 rest_turns_deg = Array[float]([0.0, 127.7])
 minds_bell = false
 up_in = 4
+
+[node name="Lantern" parent="." instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.86, -0.23)

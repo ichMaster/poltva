@@ -123,7 +123,7 @@ func _watch_fall(before: Vector3) -> void:
 	if falls and not _is_falling:
 		_is_falling = true
 		_fell_from_y = before.y
-		_can_splash = WaterSystem.get_height() - before.y <= BALANCE.wade_from_m
+		_can_splash = WaterSystem.get_height_at(before) - before.y <= BALANCE.wade_from_m
 	if not _is_falling:
 		return
 	if _is_in_water():

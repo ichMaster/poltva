@@ -1,28 +1,24 @@
 extends LevelWalkTest
-## Criterion 4.2 of phase 4 at the things themselves: the handle of the bell cable, the three hand
-## wheels and the gangway behind the gates, in the whole level and with the real player. Whoever
-## does the one cannot do the other any more, and nothing that the choice breaks traps her.
+## Criterion 4.2 of phase 4 at the things themselves: the handle of the bell cable, the wheel of the old
+## sluice, the red wheel of the gates and the gangway behind them, in the whole level and with the real
+## player. Whoever does the one cannot do the other any more, and nothing that the choice breaks traps
+## her.
 
 const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
-const CONTROLS: Array[String] = ["ControlDrought", "ControlWorking", "ControlSurge"]
-const LEAVES: Array[String] = ["LeafDrought", "LeafWorking", "LeafSurge"]
 const RING: String = "E – Ударити в дзвін"
-const CLOSE: String = "E – Закрити засуви"
-## Where one stands before the handle and before the wheel in the middle.
+const OPEN: String = "E – " + OldSluice.OPEN_TEXT
+## Where one stands before the handle.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
-const AT_WHEEL: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
 const GANGWAY_Z: float = -94.85
 const AT_GANGWAY: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
 const ON_LOFT: Vector3 = Vector3(-8.2, PLATFORM_Y, -94.3)
-const RUNGS_FAR: Vector3 = Vector3(3.0, BED_Y, -88.0)
 const LOFT_RUNGS: Vector3 = Vector3(-7.3, QUAY_Y, -93.7)
 ## The bed behind the gates.
 const DEEP_BED_Y: float = -2.6
-## By then everything that the choice moves has come to rest, and before that Ostap already speaks
-## of the gangway as gone: its middle and the cable.
-const SETTLED_S: float = 7.0
-const MIDDLE_GONE_S: float = 6.0
+## The gangway is gone so long after the hole in the dam has begun to tear further open: its middle
+## and the cable. By then Ostap already speaks of it.
+const GANGWAY_FALLS_S: float = 3.0
 const STORY: PackedScene = preload("res://level/story/story.tscn")
 
 var _rings: int = 0
@@ -65,47 +61,45 @@ func test_before_the_crack_the_handle_only_swings() -> void:
 
 ## She looks at the thing already when the dam cracks.
 func test_the_prompts_change_the_moment_the_dam_cracks() -> void:
-	for control: String in CONTROLS:
-		await _stand_at(control)
-		assert_eq(_prompt(), "E – " + (_control(control) as GateControl).prompt)
+	await _stand_at(_red_wheel())
+	assert_eq(_prompt(), GateControl.JAMMED_TEXT)
+	await _stand_at(_old_wheel())
+	assert_eq(_prompt(), OldSluice.REST_TEXT, "without a key")
 	QuestState.begin_stage(5)
 	await wait_physics_frames(2)
-	assert_eq(_prompt(), CLOSE, "without looking away")
-	for control: String in CONTROLS:
-		await _stand_at(control)
-		assert_eq(_prompt(), CLOSE)
+	assert_eq(_prompt(), OPEN, "without looking away")
+	await _stand_at(_red_wheel())
+	assert_eq(_prompt(), GateControl.JAMMED_TEXT, "this one stays jammed")
 	await _stand(AT_HANDLE, _handle())
 	assert_eq(_prompt(), RING)
 
 
-func test_who_rings_the_bell_cannot_close_the_gates() -> void:
+func test_the_old_wheel_does_not_give_way_before_the_crack() -> void:
+	await _stand_at(_old_wheel())
+	await _hold_e(BALANCE.old_wheel_turn_s + 0.5)
+	assert_eq(_sluice().get_lift(), 0.0)
+	assert_same(_wheel_sound().stream, Sounds.of(OldSluice.RUST_SOUND), "it only grates")
+	assert_eq(QuestState.get_choice(), &"")
+
+
+func test_who_rings_the_bell_cannot_open_the_old_sluice() -> void:
 	QuestState.begin_stage(5)
 	await _stand(AT_HANDLE, _handle())
 	await _press_e()
 	assert_eq(QuestState.get_choice(), TRUTH)
 	_assert_sounds(_pull(), &"cable_pull")
 	assert_eq(_prompt(), "Дзвін уже бив")
-	await walker.walk([WalkStep.wait((BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s) * BALANCE.truth_rings)])
-	assert_eq(_rings, BALANCE.truth_rings, "it rings by itself after one pull")
-	for control: String in CONTROLS:
-		await _stand_at(control)
-		assert_eq(_prompt(), "E – Засуви заклинило")
-		var wheel: Node3D = _control(control).get_node("Wheel")
-		var before: Basis = wheel.basis
-		await _press_e()
-		_assert_sounds(_control(control), &"gates_jam")
-		var most: float = 0.0
-		for tick: int in 60:
-			await get_tree().physics_frame
-			most = maxf(most, before.y.angle_to(wheel.basis.y))
-		assert_between(rad_to_deg(most), 3.0, 20.0, "it only jerks")
-		assert_true(wheel.basis.is_equal_approx(before), "and is where it was")
+	await _stand_at(_old_wheel())
+	assert_eq(_prompt(), GateControl.JAMMED_TEXT)
+	await _hold_e(BALANCE.old_wheel_turn_s + 0.5)
+	assert_eq(_sluice().get_lift(), 0.0)
+	await _stand_at(_red_wheel())
+	await _press_e()
+	_assert_sounds(_red_wheel(), &"gates_jam")
 	assert_eq(QuestState.get_choice(), TRUTH)
 	assert_eq(WaterSystem.get_state(), SURGE)
-	await _assert_leaves_up([true, true, true])
-	await _stand(AT_HANDLE, _handle())
-	await _press_e()
-	assert_eq(_rings, BALANCE.truth_rings, "no ring more")
+	await walker.walk([WalkStep.wait((BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s) * BALANCE.truth_rings)])
+	assert_eq(_rings, BALANCE.truth_rings, "it rings by itself after one pull")
 
 
 ## The handle hangs on the cable of the bell, so every ring draws it down and lets it up again,
@@ -144,18 +138,17 @@ func test_the_handle_goes_down_and_up_with_every_ring() -> void:
 	assert_almost_eq(handle.global_position.y, hangs_y, 0.001)
 
 
-func test_who_closes_the_gates_cannot_ring_the_bell(control: String = use_parameters(CONTROLS)) -> void:
+func test_who_opens_the_old_sluice_cannot_ring_the_bell() -> void:
 	QuestState.begin_stage(5)
-	await _stand_at(control)
-	await _press_e()
+	await _stand_at(_old_wheel())
+	await _hold_e(BALANCE.old_wheel_turn_s + 0.5)
 	assert_eq(QuestState.get_choice(), SILENCE)
-	_assert_sounds(_control(control), &"gates_shut")
-	assert_eq(_prompt(), "Засуви закрито")
-	await _press_e()
+	assert_eq(_sluice().get_lift(), 1.0)
+	assert_eq(_prompt(), OldSluice.OPENED_TEXT)
 	await _stand(AT_HANDLE, _handle())
 	assert_false(_prompt().begins_with("E"), "the cable may still hang: '%s'" % _prompt())
 	await _press_e()
-	await walker.walk([WalkStep.wait(SETTLED_S)])
+	await walker.walk([WalkStep.wait(BALANCE.dam_tears_after_silence_s + GANGWAY_FALLS_S)])
 	assert_true(_pull().is_torn())
 	_look_at(_handle())
 	await wait_physics_frames(2)
@@ -164,24 +157,44 @@ func test_who_closes_the_gates_cannot_ring_the_bell(control: String = use_parame
 	assert_eq(_rings, 0)
 	assert_eq(QuestState.get_choice(), SILENCE)
 	assert_eq(WaterSystem.get_state(), SURGE, "the surge comes all the same")
-	await _assert_leaves_up([false, false, false])
 
 
-## The water of stage 5 comes with the stage. No wheel sends it elsewhere, whenever it is used.
-func test_no_wheel_moves_the_water_in_stage_5() -> void:
+## The leaf comes up with every jerk. What she has turned stays turned when she lets go or looks away,
+## and nothing is chosen before the last jerk is done.
+func test_who_lets_go_of_the_old_wheel_goes_on_where_it_stands() -> void:
 	QuestState.begin_stage(5)
-	for control: String in CONTROLS:
-		# Also without a look at it, as if two presses came in one tick.
-		_thing(control).used.emit(player)
-		assert_eq(WaterSystem.get_state(), SURGE)
+	await _stand_at(_old_wheel())
+	await _hold_e(BALANCE.old_wheel_turn_s / OldSluice.JERKS + 0.1)
+	assert_false(_sluice().is_turning())
+	var after_one: float = _sluice().get_lift()
+	assert_between(after_one, 0.3, 0.6)
+	await walker.walk([WalkStep.wait(1.0)])
+	assert_eq(_sluice().get_lift(), after_one, "it stays")
+	Input.action_press(&"interact")
+	await wait_physics_frames(20)
+	assert_true(_sluice().is_turning())
+	player.turn_to(0.0)
+	await wait_physics_frames(4)
+	assert_false(_sluice().is_turning(), "whoever looks away lets go")
+	Input.action_release(&"interact")
+	assert_eq(QuestState.get_choice(), &"")
+	await _stand_at(_old_wheel())
+	await _hold_e(BALANCE.old_wheel_turn_s)
+	assert_eq(_sluice().get_lift(), 1.0, "she does not begin anew")
 	assert_eq(QuestState.get_choice(), SILENCE)
-	QuestState.start_level(Transform3D.IDENTITY)
-	WaterSystem.set_state_immediately(DROUGHT)
-	QuestState.begin_stage(5)
-	QuestState.choose(TRUTH)
-	for control: String in CONTROLS:
-		_thing(control).used.emit(player)
-		assert_eq(WaterSystem.get_state(), SURGE)
+
+
+## With the wrench in her hand, as she strikes at any wall.
+func test_the_red_wheel_clanks_under_the_wrench() -> void:
+	await _stand_at(_red_wheel())
+	assert_false(_sound_of(_red_wheel()).playing)
+	var blow: InputEventAction = InputEventAction.new()
+	blow.action = &"strike"
+	blow.pressed = true
+	Input.parse_input_event(blow)
+	Input.flush_buffered_events()
+	await walker.walk([WalkStep.wait(BALANCE.wrench_swing_s)])
+	_assert_sounds(_red_wheel(), &"gates_jam")
 
 
 func test_after_the_time_neither_can_be_done_until_the_dam_cracks_again() -> void:
@@ -189,12 +202,12 @@ func test_after_the_time_neither_can_be_done_until_the_dam_cracks_again() -> voi
 	# The player herself would go back to the checkpoint, and the clock would start anew.
 	player.free()
 	walker.free()
-	var things: Array[Interactable] = [_handle(), _thing(CONTROLS[0]), _thing(CONTROLS[1]), _thing(CONTROLS[2])]
+	var things: Array[Interactable] = [_handle(), _thing(_old_wheel())]
 	var offered: Array[String] = []
 	var look: Callable = func() -> void:
 		for thing: Interactable in things:
 			thing.use(level)
-			if thing.enabled and not thing.only_tells:
+			if thing.enabled and not thing.only_tells and not thing.is_stuck:
 				offered.append(thing.prompt)
 	QuestState.choice_missed.connect(look)
 	var clock: WalkClock = WalkClock.new()
@@ -207,44 +220,18 @@ func test_after_the_time_neither_can_be_done_until_the_dam_cracks_again() -> voi
 	QuestState.report_failure(&"too_late")
 	assert_true(QuestState.can_choose())
 	for thing: Interactable in things:
-		assert_true(thing.enabled and not thing.only_tells)
-		assert_eq("E – " + thing.prompt, RING if thing == _handle() else CLOSE)
-	await _assert_leaves_up([true, true, true])
+		assert_true(thing.enabled and not thing.only_tells and not thing.is_stuck)
+		assert_eq("E – " + thing.prompt, RING if thing == _handle() else OPEN)
 
 
-# The leaves
-
-
-func test_the_pressure_lifts_all_leaves_and_the_choice_drops_them() -> void:
-	await _assert_leaves_up([true, false, false])
+## The time goes on while she is on her way to the wheel, but not while she turns it.
+func test_the_time_waits_while_she_turns_the_old_wheel() -> void:
 	QuestState.begin_stage(5)
-	await walker.walk([WalkStep.wait(BALANCE.gate_move_s + 0.2)])
-	await _assert_leaves_up([true, true, true])
-	QuestState.choose(SILENCE)
-	var last: Array[float] = _leaf_heights()
-	var down_at_s: Array[float] = [INF, INF, INF]
-	for tick: int in 180:
-		await get_tree().physics_frame
-		var now: Array[float] = _leaf_heights()
-		for index: int in 3:
-			assert_true(now[index] <= last[index] + 0.001, "never up again")
-			if is_inf(down_at_s[index]) and now[index] < _leaf(index).size.y * 0.5 + BED_Y + 0.01:
-				down_at_s[index] = tick / 60.0
-		last = now
-	gut.p("the leaves are down after %s s" % [down_at_s])
-	# The hits in the sound gates_shut.
-	for index: int in 3:
-		assert_almost_eq(down_at_s[index], [0.72, 1.27, 1.88][index], 0.06)
-	await _assert_leaves_up([false, false, false])
-
-
-## Straight after the crack two of them have hardly begun to rise.
-func test_leaves_on_their_way_up_drop_as_well() -> void:
-	QuestState.begin_stage(5)
-	await walker.walk([WalkStep.wait(1.0)])
-	QuestState.choose(SILENCE)
-	await walker.walk([WalkStep.wait(2.5)])
-	await _assert_leaves_up([false, false, false])
+	await _stand_at(_old_wheel())
+	await walker.walk([WalkStep.wait(BALANCE.choice_time_s - 1.0)])
+	assert_true(QuestState.can_choose(), "there is a second left")
+	await _hold_e(BALANCE.old_wheel_turn_s + 0.3)
+	assert_eq(QuestState.get_choice(), SILENCE)
 
 
 # The gangway
@@ -274,56 +261,55 @@ func test_the_loft_and_the_gangway_lead_from_the_hideout_to_the_platform() -> vo
 	assert_almost_eq(result.position.y, QUAY_Y, 0.05)
 
 
-func test_the_gangway_stands_after_the_truth() -> void:
+## He crosses it before the hole tears further open.
+func test_the_gangway_stands_after_the_truth_until_the_hole_tears_further_open() -> void:
 	QuestState.begin_stage(5)
 	QuestState.choose(TRUTH)
-	await walker.walk([WalkStep.wait_until(func() -> bool: return not WaterSystem.is_moving()).named("wait for the surge")])
-	player.place_at(AT_GANGWAY)
-	var result: WalkResult = await walker.walk(_over_gangway(true))
-	assert_true(result.is_ok(), result.describe())
+	await walker.walk([WalkStep.wait(BALANCE.dam_tears_after_truth_s - 1.0)])
 	assert_false(_pull().is_torn())
 	assert_false(_gangway().is_broken())
+	assert_false(_dam().is_torn_open())
 	assert_false(_sound_of(_gangway()).playing)
+	assert_eq(_solid_places(), 13)
 	_assert_cable_whole()
+	await walker.walk([WalkStep.wait(1.0 + GANGWAY_FALLS_S)])
+	assert_true(_dam().is_torn_open())
+	await _assert_broken()
 
 
 ## She still stands at the wheel then. By the time Ostap speaks of it the middle is gone.
 func test_the_gangway_breaks_away_after_the_silence() -> void:
 	QuestState.begin_stage(5)
-	player.place_at(AT_WHEEL)
-	await wait_physics_frames(2)
+	await _stand_at(_old_wheel())
 	assert_eq(_solid_places(), 13, "from bank to bank")
 	QuestState.choose(SILENCE)
-	await walker.walk([WalkStep.wait(2.0)])
-	assert_eq(_solid_places(), 13, "it stands until the leaves are down")
+	var tears_at_s: float = BALANCE.dam_tears_after_silence_s
+	await walker.walk([WalkStep.wait(tears_at_s - 0.3)])
+	assert_eq(_solid_places(), 13, "it stands until the hole tears further open")
 	assert_false(_sound_of(_gangway()).playing, "and is silent until then")
 	_assert_cable_whole()
-	var sounds_at_s: float = INF
 	var began_at_s: float = INF
 	var torn_at_s: float = INF
 	var gone_at_s: float = INF
-	for tick: int in roundi((MIDDLE_GONE_S - 2.0) * 60.0):
+	for tick: int in roundi(GANGWAY_FALLS_S * 60.0):
 		await get_tree().physics_frame
-		var now_s: float = 2.0 + tick / 60.0
-		if is_inf(sounds_at_s) and _sound_of(_gangway()).playing:
-			sounds_at_s = now_s
-			_assert_sounds(_gangway(), &"gangway_break")
+		var now_s: float = tears_at_s - 0.3 + tick / 60.0
 		if is_inf(began_at_s) and _solid_places() < 13:
 			began_at_s = now_s
 		if is_inf(torn_at_s) and _pull().is_torn():
 			torn_at_s = now_s
 		if is_inf(gone_at_s) and _solid_places() == 0:
 			gone_at_s = now_s
+	_assert_sounds(_gangway(), &"gangway_break")
 	gut.p("it falls after %.2f s, the cable tears after %.2f s, it is gone after %.2f s" % [began_at_s, torn_at_s, gone_at_s])
-	assert_between(began_at_s, 2.5, 3.7, "about 3 s after the choice")
-	assert_between(began_at_s - sounds_at_s, 0.0, 1.0, "the wood is heard before the first piece falls")
-	assert_between(torn_at_s, began_at_s, MIDDLE_GONE_S)
+	assert_between(began_at_s, tears_at_s, tears_at_s + 1.2, "with the new hole")
+	assert_between(torn_at_s, began_at_s, gone_at_s + 0.5)
 	assert_eq(_solid_places(), 0)
 	var story: Story = autofree(STORY.instantiate())
 	assert_between(story.gangway_falls_s, gone_at_s, gone_at_s + 1.5, "then Ostap speaks of it")
 	for piece: Node3D in _pieces():
 		assert_gt(absf(piece.position.x), 1.0, "the middle is gone")
-	await walker.walk([WalkStep.wait(SETTLED_S - MIDDLE_GONE_S)])
+	await walker.walk([WalkStep.wait(2.0)])
 	assert_eq(_pieces().size(), 0)
 	await _assert_broken()
 
@@ -333,7 +319,7 @@ func test_the_gangway_breaks_in_a_standing_surge_too() -> void:
 	QuestState.begin_stage(5)
 	WaterSystem.set_state_immediately(SURGE)
 	QuestState.choose(SILENCE)
-	await walker.walk([WalkStep.wait(SETTLED_S)])
+	await walker.walk([WalkStep.wait(BALANCE.dam_tears_after_silence_s + GANGWAY_FALLS_S)])
 	await _assert_broken()
 
 
@@ -365,30 +351,29 @@ func _assert_as_after(choice: StringName) -> void:
 	# One step for the physics, and nothing may move after it.
 	await wait_physics_frames(2)
 	var is_silence: bool = choice == SILENCE
-	assert_eq(_gangway().is_broken(), is_silence)
-	assert_eq(_pull().is_torn(), is_silence)
+	assert_true(_gangway().is_broken())
+	assert_true(_pull().is_torn())
+	assert_true(_dam().is_torn_open())
+	assert_eq(_dam().get_strength(), 1.0, "the jet is strong again")
 	assert_false(_gangway().is_physics_processing())
 	assert_false(_pull().is_physics_processing())
-	assert_eq(_solid_places(), 0 if is_silence else 13)
+	assert_eq(_solid_places(), 0)
 	assert_false(_sound_of(_gangway()).playing)
-	var up: bool = not is_silence
-	await _assert_leaves_up([up, up, up])
-	if is_silence:
-		await _assert_broken()
-	else:
-		_assert_cable_whole()
-	assert_eq(_handle().prompt, "Трос обірвано" if is_silence else "Дзвін уже бив")
+	await _assert_broken()
+	assert_eq(_handle().prompt, "Трос обірвано")
 	assert_true(_handle().only_tells)
-	for control: String in CONTROLS:
-		assert_eq(_thing(control).prompt, "Засуви закрито" if is_silence else "Засуви заклинило")
-		assert_eq(_thing(control).only_tells, is_silence)
+	assert_eq(_sluice().get_lift(), 1.0 if is_silence else 0.0)
+	assert_eq(_thing(_old_wheel()).prompt, OldSluice.OPENED_TEXT if is_silence else GateControl.JAMMED_TEXT)
+	assert_eq(_thing(_old_wheel()).only_tells, is_silence)
+	assert_eq(_thing(_old_wheel()).is_stuck, not is_silence)
 
 
 # No trap
 
 
 ## She has run onto the gangway when it falls. Right after the crack the water behind the gates is
-## hardly deep enough to swim in, at the end it stands just below the platform. Every pair is where
+## hardly deep enough to swim in, at the end it stands just below the platform. From there on
+## test_level_sluice_flood.gd goes with her. Every pair is where
 ## she stands and how long after the crack she chooses. Close to the platform she takes hold of the
 ## rungs as soon as the planks are gone from above them.
 func test_who_falls_with_the_gangway_gets_out(fall: Array = use_parameters([
@@ -410,44 +395,6 @@ func test_who_falls_with_the_gangway_gets_out(fall: Array = use_parameters([
 	assert_true(result.is_ok(), title + result.describe())
 	assert_lt(result.under_water_s, 1.0, title + "her eyes stay above the water")
 	assert_eq((player.get_node("Condition") as PlayerCondition).get_hits(), 0, title + "the fall does not hurt")
-
-
-func test_every_place_has_a_way_out_after_the_silence() -> void:
-	QuestState.begin_stage(5)
-	QuestState.choose(SILENCE)
-	QuestState.report_failure(&"hits")
-	assert_eq(WaterSystem.get_state(), SURGE)
-	var around: Array[WalkStep] = [
-		WalkStep.to(Vector3(-1.5, 0.0, -88.0)).at_any_height(),
-		WalkStep.climb_up(rungs(RUNGS_FAR)), WalkStep.to(AT_HANDLE)]
-	# From the far bank and the channel by the rungs of the platform.
-	for from: Vector3 in [Vector3(-8.0, AFLOAT_Y, -80.0), Vector3(-5.0, AFLOAT_Y, -97.0), Vector3(0.0, AFLOAT_Y, -91.5)]:
-		var route: Array[WalkStep] = []
-		if from.z < -92.0:
-			route.append(WalkStep.to(Vector3(-5.0, 0.0, -90.0)).at_any_height())
-		await _get_out("from %.1v" % from, from, route + around)
-	# From the loft down its rungs, or over the end of what is left of the gangway.
-	await _get_out("down from the loft", ON_LOFT, [
-		WalkStep.climb_down(rungs(LOFT_RUNGS)),
-		WalkStep.to(Vector3(-5.0, 0.0, -90.0)).at_any_height()] as Array[WalkStep] + around)
-	await _get_out("over the torn end", ON_LOFT, [
-		WalkStep.to(Vector3(-6.8, PLATFORM_Y, GANGWAY_Z)),
-		WalkStep.to(Vector3(-2.0, 0.0, GANGWAY_Z)).at_any_height()] as Array[WalkStep] + _out_from_behind_the_gates())
-	# Over the edge of the platform, where the gangway was.
-	await _get_out("from behind the gates", Vector3(0.0, AFLOAT_Y, -96.5), _out_from_behind_the_gates())
-	# And from the platform on to the hall.
-	var result: WalkResult = await walker.walk(platform_to_hall())
-	assert_true(result.is_ok(), result.describe())
-	assert_eq(result.zones[-1], 3)
-
-
-func _get_out(title: String, from: Vector3, route: Array[WalkStep]) -> void:
-	player.place_at(from)
-	var result: WalkResult = await walker.walk(route)
-	gut.p("%s: %s" % [title, result.describe()])
-	assert_true(result.is_ok(), "%s: %s" % [title, result.describe()])
-	assert_gt(result.position.y, PLATFORM_Y - 0.05, title + ": on the platform")
-	assert_lt(result.under_water_s, 1.0, title)
 
 
 ## She may hold the rungs already: falling past them she takes hold.
@@ -479,30 +426,28 @@ func _handle() -> Interactable:
 	return _pull().get_node("Interactable")
 
 
-func _control(control: String) -> GateControl:
-	return level.get_node("SluiceHall/Props/Controls/" + control)
+func _dam() -> Dam:
+	return level.get_node("SluiceHall/Props/Dam")
 
 
-func _thing(control: String) -> Interactable:
-	return _control(control).get_node("Interactable")
+func _red_wheel() -> Node3D:
+	return level.find_children("*", "GateControl", true, false)[0]
 
 
-func _leaf(index: int) -> Block:
-	return level.get_node("SluiceHall/Props/Gates/" + LEAVES[index])
+func _sluice() -> OldSluice:
+	return level.find_children("*", "OldSluice", true, false)[0]
 
 
-func _leaf_heights() -> Array[float]:
-	return [_leaf(0).global_position.y, _leaf(1).global_position.y, _leaf(2).global_position.y]
+func _old_wheel() -> Node3D:
+	return _sluice().get_node("Wheel")
 
 
-## A ray between the bars of the grate ends at a leaf that is down.
-func _assert_leaves_up(expected: Array[bool]) -> void:
-	await wait_physics_frames(2)
-	var up: Array[bool] = []
-	for index: int in 3:
-		var x: float = _leaf(index).global_position.x
-		up.append(_hit(Vector3(x, -0.7, -92.0), Vector3(x, -0.7, -94.0)).is_empty())
-	assert_eq(up, expected, "drought, working, surge")
+func _wheel_sound() -> AudioStreamPlayer3D:
+	return _sound_of(_old_wheel())
+
+
+func _thing(wheel: Node3D) -> Interactable:
+	return wheel.get_node("Interactable")
 
 
 func _sound_of(thing: Node3D) -> AudioStreamPlayer3D:
@@ -592,8 +537,9 @@ func _count_ring(_duration: float) -> void:
 	_rings += 1
 
 
-func _stand_at(control: String) -> void:
-	await _stand(_control(control).to_global(Vector3(0.0, 0.0, 1.0)), _thing(control))
+## Before a wheel, where its user stands.
+func _stand_at(wheel: Node3D) -> void:
+	await _stand(wheel.to_global(Vector3(0.0, 0.0, 1.0)), _thing(wheel))
 
 
 func _stand(feet: Vector3, thing: Interactable) -> void:
@@ -622,3 +568,14 @@ func _press_e() -> void:
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 		await wait_physics_frames(3)
+
+
+func _hold_e(seconds: float) -> void:
+	Input.action_press(&"interact")
+	await get_tree().physics_frame
+	var clock: WalkClock = WalkClock.new()
+	clock.speed_up()
+	await wait_physics_frames(roundi(seconds * 60.0))
+	clock.restore()
+	Input.action_release(&"interact")
+	await wait_physics_frames(3)

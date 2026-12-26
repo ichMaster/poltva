@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dgcx3tis1p1hh"
-path="res://.godot/imported/gate_wheel.wav-438dc9c5cf529da71c511539a934bffb.sample"
+uid="uid://bl5gxpknokui7"
+path="res://.godot/imported/overflow.wav-276ae6ef2b99038def45bf6f5e0cf300.sample"
 
 [deps]
 
-source_file="res://audio/effects/gate_wheel.wav"
-dest_files=["res://.godot/imported/gate_wheel.wav-438dc9c5cf529da71c511539a934bffb.sample"]
+source_file="res://audio/effects/overflow.wav"
+dest_files=["res://.godot/imported/overflow.wav-276ae6ef2b99038def45bf6f5e0cf300.sample"]
 
 [params]
 

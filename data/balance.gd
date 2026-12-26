@@ -17,9 +17,23 @@ extends Resource
 ## How long the boat takes from one jetty to the other.
 @export var ferry_crossing_s: float
 
-## How long a leaf in the sluice hall moves, and how long the door of the upper walkway
-## and the gate of the footbridge open.
-@export var gate_move_s: float
+## Once the level stands at the surge, so much is left of the jet that comes through the broken dam,
+## as a share of its thickness: about as much water as leaves through the overflow.
+@export var dam_jet_left: float
+## So long after the bell, and so long after the old sluice has been opened, the hole in the dam tears
+## further open and takes the gangway with it.
+@export var dam_tears_after_truth_s: float
+@export var dam_tears_after_silence_s: float
+## The flood of the sluice hall after the choice: so high it stands so long after it. First it reaches
+## the floor of the platform and the loft, and then its last height below the landing of the stairs.
+@export var sluice_flood_deck_m: float
+@export var sluice_flood_deck_s: float
+@export var sluice_flood_full_m: float
+@export var sluice_flood_full_s: float
+## It rises no faster than this if the passage out of the hall has held it up.
+@export var sluice_flood_m_s: float
+
+## How long the door of the upper walkway and the gate of the footbridge open.
 @export var door_open_s: float
 ## How many blows with the wrench break the thin brickwork at the end of the corridor behind the
 ## passage, and how long each of them takes.
@@ -277,8 +291,11 @@ extends Resource
 @export var summons_again_s: float
 ## The dam cracks so long after Ostap has said what it is about.
 @export var dam_cracks_after_s: float
-## From the crack on she has so long to ring the bell or to close the gates.
+## From the crack on she has so long to ring the bell or to open the old sluice.
 @export var choice_time_s: float
+## So long she holds the key at the wheel of the old sluice until its leaf is up, in three jerks.
+## Whoever has begun in time can finish.
+@export var old_wheel_turn_s: float
 ## When Ostap reminds her for the first and for the second time, counted from the crack.
 @export var hurry_first_s: float
 @export var hurry_second_s: float

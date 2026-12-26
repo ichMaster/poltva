@@ -4,6 +4,9 @@ extends StaticBody3D
 ## One simple block of the grey box: a box or a ramp that can be seen and stood on.
 ## The position is the middle of the block.
 
+## A blow with the wrench has landed on it.
+signal struck
+
 enum Kind { STONE, BRICK, FRESH_BRICK, WOOD, METAL, SOFT, HIDDEN }
 enum Form {
 	BOX,

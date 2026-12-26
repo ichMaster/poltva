@@ -58,13 +58,20 @@ BAYS = 6            # of the walls, between the main girders
 BAY = (NEAR_Z - END_Z) / BAYS
 THIRDS = 3          # parts of the hall along its length, so that not all of it is always drawn
 
-# The blind arches in the walls: once openings of the old overflow, long since closed.
+# The blind arches in the walls: once openings of the old overflow, most of them long since closed.
 ARCH_R, SPRING_Y, RING = 1.3, 5.5, 0.24
 SILL_BANK, SILL_PLATFORM = 2.86, 4.0
 # From the entrance to the gates and on to the end wall.
-BANK_ARCHES = ("blind", "grate", "alcove", "patched", "alcove", "grate")
+# Two are still open. Their lips, which the scene places, are a little lower than a surge stands.
+BANK_ARCHES = ("blind", "overflow", "alcove", "patched", "alcove", "overflow")
 PLATFORM_ARCHES = ("patched", "blind", "grate", "blind", "boards", "patched")
 ARCH_DEPTH = {"blind": 0.2, "patched": 0.11, "alcove": 0.24, "boards": 0.32, "grate": 0.62}
+OVERFLOWS = {name: tuple(float(n) for n in ZONE.nodes[f"Props/{name}"][1]) for name in ("OverflowNear", "OverflowFar", "Spillway")}
+LIP_Y = OVERFLOWS["OverflowNear"][1]
+# The lip is as deep as the wall. Behind it a drain leads down, and after so much of it nothing is seen.
+LIP_DEPTH, DRAIN_DEPTH, DRAIN_FALL = 0.5, 1.9, 0.8
+# The opening in the wall behind the gates, which leads the water to the far overflow.
+SPILLWAY_Z, SPILLWAY_HALF, SPILLWAY_TOP_Y = OVERFLOWS["Spillway"][2], 1.25, 3.72
 SHAFT_FOOT_Y, SHAFT_OUT, SHAFT_HALF = PLATFORM_Y + OVERHEAD + 0.03, 0.28, 0.35
 
 # The mouth through which the water used to come. The dam of the Masons stands in it.
@@ -86,6 +93,17 @@ STREAKS = []
 
 def streak(point, width, length):
     STREAKS.append((*point, width, length))
+
+
+def slime(x, y, z):
+    """How much of the slime of the overflows lies on a place of the bank wall, 0 to 1: it hangs in
+    streaks from their lips, where the last water of every surge drips off."""
+    for _, lip_y, lip_z in (OVERFLOWS["OverflowNear"], OVERFLOWS["OverflowFar"]):
+        beside = abs(z - lip_z) - ARCH_R
+        if abs(x - LEFT_X) < 0.12 and beside < 0.25 and y < lip_y + 0.02:
+            long = 1.15 + 0.95 * noise(3, lip_z, z * 3.1, 1.0)
+            return smoothstep(0.25, -0.1, beside) * smoothstep(lip_y - long - 0.5, lip_y - long * 0.35, y) * (0.72 + 0.5 * noise(z * 5.5, y * 0.4, 8, 1.0))
+    return 0.0
 
 
 def noise(x, y, z, scale):
@@ -112,6 +130,8 @@ def weather(p):
             wander = 0.75 + 0.5 * noise(x * 6, y, z * 6, 0.8)
             strength = min(1.0, smoothstep(width, width * 0.2, away) * smoothstep(sy - length, sy, y) * wander)
             colour = tuple(c * (1 - s * strength) for c, s in zip(colour, (0.42, 0.64, 0.78)))
+    green = min(1.0, slime(x, y, z))
+    colour = tuple(c * (1 - s * green) for c, s in zip(colour, (0.78, 0.62, 0.80)))
     # The smoke of the stove comes out at its door and at the joints of the pipe.
     reach = 0.55 + 0.17 * max(y - 1.3, 0.0)
     away = math.hypot(x - PIPE_X, (z - PIPE_Z) * (1.0 + 0.3 * noise(3, y, z, 0.8)))
@@ -523,7 +543,11 @@ def build_channel_walls(batch, rng):
         top = stop[1] - (0.0 if is_low else 0.1)
         far = END_Z - UNDER if name == "WallBehindGates" else start[2]
         sides = ["-x", "+x"] + ([] if is_low else ["+z", "-z"])
-        solid(part, (start[0], start[1] - (0.5 if not is_low else 0.4), far), (stop[0], top, stop[2]), sides, 0.95)
+        foot = start[1] - (0.5 if not is_low else 0.4)
+        if name == "WallBehindGates":
+            spillway(lambda m: batch.part("BehindGates", m), (start[0], foot, far), (stop[0], top, stop[2]), random.Random(720))
+        else:
+            solid(part, (start[0], foot, far), (stop[0], top, stop[2]), sides, 0.95)
         if is_low:
             # The planks of the gangway lie on it.
             solid(part, start, (stop[0], top, stop[2]), ["+y"], 0.7)
@@ -533,6 +557,26 @@ def build_channel_walls(batch, rng):
             lift = rng.uniform(-0.006, 0.004)
             stone(cap, lambda a, b, c: (b, c, -a), (z0 + 0.004, z1 - 0.004), (start[0] - 0.03, stop[0] + 0.03), (top - 0.01, stop[1] + lift),
                   mottled(rng, 1.0, 0.12), 0.016, True)
+
+
+def spillway(part_of, start, stop, rng):
+    """The wall behind the gates with its barred opening at the height of the overflows: what stands
+    behind closed gates runs through it to the far one."""
+    bricks, slab = part_of("brick_wall"), part_of("zone_6_slab")
+    z0, z1, lintel = SPILLWAY_Z - SPILLWAY_HALF, SPILLWAY_Z + SPILLWAY_HALF, 0.2
+    solid(bricks, start, (stop[0], LIP_Y - 0.03, stop[2]), ["-x", "+x"], 0.95)
+    solid(bricks, (start[0], LIP_Y - 0.03, start[2]), (stop[0], stop[1], z0), ["-x", "+x", "+z"], 0.95)
+    solid(bricks, (start[0], LIP_Y - 0.03, z1), (stop[0], stop[1], stop[2]), ["-x", "+x", "-z", "+z"], 0.95)
+    solid(bricks, (start[0], start[1], stop[2] - 0.001), (stop[0], LIP_Y, stop[2]), ["+z"], 0.95)
+    if stop[1] - SPILLWAY_TOP_Y - lintel > 0.01:
+        solid(bricks, (start[0], SPILLWAY_TOP_Y + lintel - 0.02, z0 - 0.02), (stop[0], stop[1], z1 + 0.02), ["-x", "+x"], 0.95)
+    # One long stone carries the wall over the opening.
+    stone(slab, lambda a, b, c: (a, b, c), (start[0] - 0.02, stop[0] + 0.02), (SPILLWAY_TOP_Y, min(SPILLWAY_TOP_Y + lintel, stop[1] + 0.02)),
+          (z0 - 0.22, z1 + 0.22), mottled(rng, 0.96), 0.014, True)
+    wall = Wall("z", stop[0], 1)
+    lip(part_of, wall, SPILLWAY_Z, SPILLWAY_HALF, LIP_Y, stop[0] - start[0], rng, False)
+    alongs = [z0 + 2 * SPILLWAY_HALF * k / 10 for k in range(1, 10)]
+    bars(part_of("rust"), wall, alongs, LIP_Y - 0.02, [SPILLWAY_TOP_Y + 0.02] * 9, [(z0, z1, LIP_Y + 0.85)], rng, -0.2)
 
 
 def build_far_bank(batch, rng):
@@ -599,16 +643,16 @@ def build_platform(batch, rng):
 def niche(part_of, wall, a, sill, filling, rng):
     """A blind arch: its hole is cut by the wall, this adds the sides, the ring, the sill and what
     closes it."""
-    bricks, depth = part_of("brick_wall"), ARCH_DEPTH[filling]
+    bricks = part_of("brick_wall")
+    if filling == "overflow":
+        ring_of_bricks(bricks, wall, a, rng)
+        overflow(part_of, wall, a, sill, random.Random(700 + round(-a)))
+        return
+    depth = ARCH_DEPTH[filling]
     path = arch_outline(a, sill, SPRING_Y, ARCH_R)
     middle = wall(a, (sill + SPRING_Y) / 2 + 0.6, -depth / 2)
     patch(bricks, [[wall(p, q, out) for p, q in path] for out in (0.0, -depth / 2, -depth)], lambda p: sub(middle, p), 0.72)
-    count = 41
-    for i in range(count):
-        t0, t1 = math.pi * i / count + 0.003, math.pi * (i + 1) / count - 0.003
-        slip = rng.uniform(-0.006, 0.006)
-        stone(bricks, lambda t, r, out: wall(a + r * math.cos(t), SPRING_Y + r * math.sin(t), out), (t0, t1),
-              (ARCH_R - 0.012 + slip, ARCH_R + RING + slip), (-0.08, 0.032 + rng.uniform(-0.008, 0.008)), mottled(rng, 0.92, 0.2), 0.006)
+    ring_of_bricks(bricks, wall, a, rng)
     slab = part_of("zone_6_slab")
     stone(slab, wall, (a - ARCH_R - 0.12, a + 0.02 + rng.uniform(-0.3, 0.3)), (sill - 0.15, sill), (-depth - 0.02, 0.045), mottled(rng, 1.0), 0.014)
     stone(slab, wall, (a - 0.35, a + ARCH_R + 0.12), (sill - 0.148, sill - 0.003), (-depth - 0.02, 0.041), mottled(rng, 0.95), 0.014)
@@ -656,6 +700,95 @@ def niche(part_of, wall, a, sill, filling, rng):
             beam(wood, wall(a + x, sill, -0.066), wall(a + x + 0.05, SPRING_Y + 0.7, -0.066), 0.035, 0.12, (0.5, 0.44, 0.38), 0.006)
 
 
+def lip(part_of, wall, a, half, y, depth, rng, back_falls=True):
+    """The sill of an overflow: four slabs through the whole wall, worn hollow by the water, with
+    moss hanging from their edge. Without back_falls both edges look alike."""
+    slab, moss = part_of("zone_6_slab"), part_of("moss")
+    ends = [a - half - 0.1 + (2 * half + 0.2) * k / 4 + (rng.uniform(-0.06, 0.06) if 0 < k < 4 else 0) for k in range(5)]
+    front = [(0.0, 0.17), (0.038, 0.16), (0.046, 0.07), (0.03, 0.022), (-0.03, 0.004)]
+    back = [(-depth + 0.03, 0.02), (-depth, 0.06), (-depth - 0.05, 0.16)] if back_falls else [(-depth - o, d) for o, d in reversed(front)]
+    profile = front + [(-depth * 0.5, 0.0)] + back
+
+    def top_at(x):
+        return y - 0.02 * max(0.0, 1 - ((x - a) / half) ** 2) + 0.004 * noise(x, y, 2, 2.3)
+    for start, stop in zip(ends, ends[1:]):
+        level = mottled(rng, 0.8, 0.12)
+        stations = [start, start + 0.012] + steps(start + 0.012, stop - 0.012, 0.16)[1:-1] + [stop - 0.012, stop]
+        rows = []
+        for k, x in enumerate(stations):
+            sunk = 0.014 if k in (0, len(stations) - 1) else 0.0
+            rows.append([wall(x, top_at(x) - down - sunk, out) for out, down in profile])
+        middle = wall((start + stop) / 2, y - 0.12, -depth / 2)
+        # Dark and green where the water always runs.
+        patch(slab, rows, lambda p, m=middle: sub(p, m), lambda p, k=level: tuple(c * f * g for c, f, g in zip(weather(p), k, (0.78, 0.86, 0.68))))
+    seed = rng.uniform(0, 50)
+    for sign, foot in ((1, 0.0),) if back_falls else ((1, 0.0), (-1, -depth)):
+        rows, shades = [[] for _ in range(5)], [[] for _ in range(5)]
+        for x in steps(a - half, a + half, 0.05):
+            thick = smoothstep(-0.4, 0.35, noise(x, seed, 0.0, 1.4) + 0.5 * noise(x, seed, 3.0, 5.0))
+            long = 0.05 + 0.3 * thick * (0.75 + 0.6 * noise(x, seed, 7.0, 8.0))
+            for v, (out, down) in enumerate(((-0.12, -0.006 + 0.012 * (1 - thick)), (0.02, 0.006), (0.052 + 0.012 * thick, 0.05), (0.036 + 0.012 * thick, long * 0.6), (0.004, long))):
+                k = (0.75 + 0.35 * noise(x, seed, v, 2.5)) * (1.0 if v < 3 else 0.8)
+                rows[v].append(wall(x, top_at(x) - down, foot + sign * out))
+                shades[v].append((k, k, k * 0.9))
+        points, flat_shades, wide = [q for row in rows for q in row], [c for row in shades for c in row], len(rows[0])
+        faces = [(r * wide + c, r * wide + c + 1, (r + 1) * wide + c + 1, (r + 1) * wide + c) for r in range(4) for c in range(wide - 1)]
+        moss.add(points, turned(points, faces, add(mul(wall.normal, sign), (0, 1, 0))), flat_shades, True)
+
+
+def bars(part, wall, alongs, foot, tops, beams, rng, out=-0.13):
+    """Upright bars, some of them bent, and the flat irons that hold them: (from, to, height)."""
+    tone = (0.72, 0.6, 0.52)
+    for k, (x, top) in enumerate(zip(alongs, tops)):
+        bent = rng.uniform(-0.04, 0.04) if k % 4 == 2 else 0.0
+        tube(part, [wall(x, foot, out), wall(x + bent, (foot + top) / 2, out + abs(bent)), wall(x, top, out)], 0.017, 5, tone, False)
+    for start, stop, y in beams:
+        beam(part, wall(start, y, out + 0.025), wall(stop, y, out + 0.025), 0.022, 0.06, tone, ends=False)
+
+
+def overflow(part_of, wall, a, sill, rng):
+    """An arch of the old overflow that is still open. When a surge stands above its lip, the water
+    runs through the bars and down a drain into the dark."""
+    bricks, stones = part_of("brick_wall"), part_of("stone")
+    middle = wall(a, (sill + SPRING_Y) / 2 + 0.6, -DRAIN_DEPTH / 2)
+
+    def fading(p):
+        """The light ends a little behind the wall."""
+        deep = abs((p[0] if wall.axis == "z" else p[2]) - wall.place)
+        k = 0.74 * smoothstep(DRAIN_DEPTH - 0.1, 0.35, deep)
+        return tuple(c * k * f for c, f in zip(weather(p), (0.95, 1.0, 0.9)))
+    path = arch_outline(a, sill - 0.03, SPRING_Y, ARCH_R)
+    patch(bricks, [[wall(p, q, out) for p, q in path] for out in (0.0, -LIP_DEPTH / 2, -LIP_DEPTH - 0.02)], lambda p: sub(middle, p), fading)
+    foot = sill - DRAIN_FALL * (DRAIN_DEPTH - LIP_DEPTH) - 0.1
+    inner = arch_outline(a, foot, SPRING_Y, ARCH_R)
+    patch(bricks, [[wall(p, q, -d) for p, q in inner] for d in steps(LIP_DEPTH, DRAIN_DEPTH, 0.3)], lambda p: sub(middle, p), fading)
+    # The drain begins under the edge of the lip.
+    chute = [[wall(x, sill - 0.05 - DRAIN_FALL * (d - LIP_DEPTH), -d) for x in steps(a - ARCH_R - 0.03, a + ARCH_R + 0.03, 0.3)]
+             for d in steps(LIP_DEPTH - 0.04, DRAIN_DEPTH, 0.24)]
+    patch(stones, chute, (0, 1, 0), lambda p: tuple(c * f for c, f in zip(fading(p), (0.7, 0.8, 0.55))))
+    flat(part_of("darkness"), [wall(p, q, -DRAIN_DEPTH + 0.02) for p, q in arch_outline(a, foot, SPRING_Y, ARCH_R + 0.02)], wall.normal)
+    lip(part_of, wall, a, ARCH_R, sill, LIP_DEPTH, rng)
+    alongs = [a - ARCH_R + 2 * ARCH_R * k / 12 for k in range(1, 12)]
+    bars(part_of("rust"), wall, alongs, sill - 0.02, [SPRING_Y + math.sqrt(ARCH_R ** 2 - (x - a) ** 2) for x in alongs],
+         [(a - ARCH_R, a + ARCH_R, y) for y in (sill + 0.85, (sill + SPRING_Y) / 2 + 0.55, SPRING_Y)], rng)
+    # What the last surges have left at the bars.
+    for _ in range(9):
+        x, long = a + rng.gauss(0, 0.55), rng.uniform(0.2, 0.55)
+        lean, up = rng.uniform(-0.8, 0.8), sill + rng.uniform(0.02, 0.2)
+        if abs(x - a) + long < ARCH_R:
+            tube(part_of("rope"), [wall(x, up, -0.09), wall(x + long * 0.5, up + 0.05 * lean, -0.085), wall(x + long, up + 0.12 * lean, -0.1)],
+                 rng.uniform(0.004, 0.009), 4, tint(rng, (0.42, 0.35, 0.24), 0.2), False)
+
+
+def ring_of_bricks(bricks, wall, a, rng):
+    count = 41
+    for i in range(count):
+        t0, t1 = math.pi * i / count + 0.003, math.pi * (i + 1) / count - 0.003
+        slip = rng.uniform(-0.006, 0.006)
+        stone(bricks, lambda t, r, out: wall(a + r * math.cos(t), SPRING_Y + r * math.sin(t), out), (t0, t1),
+              (ARCH_R - 0.012 + slip, ARCH_R + RING + slip), (-0.08, 0.032 + rng.uniform(-0.008, 0.008)), mottled(rng, 0.92, 0.2), 0.006)
+
+
 def shaft(part_of, wall, a, foot, rng, half=SHAFT_HALF, top=GIRDER_Y):
     """A buttress. Up to above people's heads it barely stands out; from there stones carry a deeper
     one that takes the end of a girder."""
@@ -696,6 +829,9 @@ def build_side_walls(batch, rng):
             (Wall("z", LEFT_X, 1), "BankWall", BANK_Y, SILL_BANK, BANK_ARCHES),
             (Wall("z", RIGHT_X, -1), "PlatformWall", PLATFORM_Y, SILL_PLATFORM, PLATFORM_ARCHES)):
         middles = [NEAR_Z - BAY * (i + 0.5) for i in range(BAYS)]
+        sills = [LIP_Y if filling == "overflow" else sill for filling in fillings]
+        open_at = [z for z, filling in zip(middles, fillings) if filling == "overflow"]
+        assert not open_at or np.allclose(open_at, [OVERFLOWS[n][2] for n in ("OverflowNear", "OverflowFar")], atol=0.01), open_at
         for i, z in enumerate(middles):
             if fillings[i] == "grate":
                 for off in (-0.7, 0.45):
@@ -710,10 +846,11 @@ def build_side_walls(batch, rng):
                 return batch.part(f"{name}_{n}", material)
             mine = range(i, i + BAYS // THIRDS)
             near = [(middles[k] + off, sill - 1.7, sill - 0.2) for k in mine if fillings[k] == "grate" for off in (-0.7, 0.45)]
+            near += [(middles[k] + off, LIP_Y - 1.9, LIP_Y - 0.1) for k in mine if fillings[k] == "overflow" for off in (-1.2, -0.6, 0.0, 0.6, 1.2)]
             brickwork(part_of("brick_wall"), wall, [(z0, foot - UNDER), (z0, CEILING_Y - 0.02), (z1, CEILING_Y - 0.02), (z1, foot - UNDER)],
-                      [arch_outline(middles[k], sill, SPRING_Y, ARCH_R) for k in mine], 1.0, 0.55, [n for n in near if n[1] > foot])
+                      [arch_outline(middles[k], sills[k], SPRING_Y, ARCH_R) for k in mine], 1.0, 0.55, [n for n in near if n[1] > foot])
             for k in mine:
-                niche(part_of, wall, middles[k], sill, fillings[k], rng)
+                niche(part_of, wall, middles[k], sills[k], fillings[k], rng)
                 # The stones from which the arches spring.
                 for side in (-1, 1):
                     start = middles[k] + side * (ARCH_R + 0.005)
@@ -722,7 +859,10 @@ def build_side_walls(batch, rng):
                 if k:
                     shaft(part_of, wall, NEAR_Z - BAY * k, foot, rng)
             if name == "BankWall":
-                band(lambda a: part_of("zone_6_slab"), wall, z1, z0, 2.62, 2.84, 0.06, rng)
+                # The course of stones ends at the open arches.
+                ends = [z1] + sorted(z + side * ARCH_R for z in open_at if z1 < z < z0 for side in (-1, 1)) + [z0]
+                for start, stop in zip(ends[::2], ends[1::2]):
+                    band(lambda a: part_of("zone_6_slab"), wall, start, stop, 2.62, 2.84, 0.06, rng)
 
 
 def build_near_wall(batch, rng):
@@ -1555,7 +1695,7 @@ def flood_debris(batch, rng):
     wall = Wall("z", LEFT_X, 1)
     for _ in range(11):
         z = rng.uniform(END_Z + 0.5, NEAR_Z - 0.5)
-        if -92.4 < z < -84.6:
+        if -92.4 < z < -84.6 or any(abs(z - lip_z) < ARCH_R + 0.35 for _, _, lip_z in OVERFLOWS.values()):
             continue
         part = batch.part(f"BankWall_{third(z)}", "rope")
         for _ in range(rng.randint(5, 10)):
@@ -1565,7 +1705,7 @@ def flood_debris(batch, rng):
             droop = rng.uniform(-0.02, 0.14)
             tube(part, [start, add(start, (0.02, 0.008 - droop * 0.2, long * 0.5 * lean + 0.05)), add(start, (0.035, -droop, long * lean + 0.08))],
                  rng.uniform(0.002, 0.005), 3, tint(rng, (0.52, 0.44, 0.3), 0.2), False)
-    for z in (-79.6, -98.3):
+    for z in (-79.6, -97.8):
         f, tone = Frame(wall(z, 2.86, 0.05), math.pi / 2), (0.42, 0.38, 0.3)
         phase = rng.uniform(0, 6)
 

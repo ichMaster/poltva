@@ -1,4 +1,4 @@
-"""The machinery of the sluice hall: gates, gears, hand wheels, railing, the dam, the gangway and the
+"""The machinery of the sluice hall: gates, gears, the red hand wheel, railing, the dam, the gangway and the
 cable of the bell. The parts are in tools/blender/sluice/. What stands still goes into
 sluice_works.glb in the coordinates of the level. What a script of the level moves, hides or breaks
 goes into a file of its own, and the script puts the parts in their places."""

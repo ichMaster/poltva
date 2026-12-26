@@ -52,8 +52,6 @@ const CHANGED_IN_COPIES: Dictionary[String, PackedStringArray] = {
 	"res://materials/small_things_flames.tres": ["shader_parameter/strength"],
 	"res://materials/small_things_glow.tres": ["albedo_color"],
 	"res://materials/small_things_spill.tres": ["albedo_color"],
-	# GateControl: the water on the gauge is blue enamel.
-	"res://materials/sluice_works_enamel.tres": ["albedo_color", "emission"],
 	# WaterMarks and NewWaterLine: the mark of today and the line of this night are fresh paint.
 	"res://materials/paint.tres": [
 		"shader_parameter/color", "shader_parameter/wear", "shader_parameter/mottle",
@@ -82,9 +80,11 @@ const OWN_SHADERS: Dictionary[String, String] = {
 	"res://shaders/atmosphere_steam.gdshader": "steam of the cauldron, and spray at the gates",
 	"res://shaders/atmosphere_drop.gdshader": "drops from the vault",
 	"res://shaders/atmosphere_ring.gdshader": "the rings of these drops on the water",
-	"res://level/dam_jet.gdshader": "the jet through the broken dam, and its foam",
+	"res://level/dam_jet.gdshader": "the jet through the broken dam, the water through the gates, and their foam",
 	"res://level/dam_spray.gdshader": "drops over the foam",
 	"res://level/dam_mist.gdshader": "mist over the foam",
+	"res://level/overflow.gdshader": "water that runs over the lip of an overflow",
+	"res://level/old_sluice_rust.gdshader": "rust that trickles from the leaf of the old sluice",
 	"res://level/lowest_tier_chains.gdshader": "chain.tres that can also swing, once the tier has broken away",
 }
 ## Materials without a shader that stand somewhere else.
@@ -93,6 +93,7 @@ const OWN_MATERIALS: Dictionary[String, String] = {
 	"res://actors/characters/belt_lantern.tscn::glass": "its glass, lit from inside",
 	"res://actors/characters/belt_lantern.tscn::flame": "its flame",
 	"res://actors/characters/yurchyk.tscn::paper": "the sheet before Yurchyk, with the picture of his map",
+	"res://level/ending/left_behind.tscn::film": "bubbles on the still water, at most 5 cm wide",
 	"res://level/intro/intro.tscn::rain_material": "drops of rain on the street, 3 mm wide",
 	"res://player/weapons/water_drop.tres": "drops from the wet gun",
 }

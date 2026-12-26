@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/ending/left_behind.gd" id="script"]
+[ext_resource type="PackedScene" path="res://actors/characters/stool.tscn" id="stool"]
+
+[sub_resource type="StandardMaterial3D" id="film"]
+transparency = 1
+albedo_color = Color(0.62, 0.68, 0.6, 0.3)
+metallic_specular = 0.9
+roughness = 0.08
+rim_enabled = true
+rim = 0.7
+
+[sub_resource type="SphereMesh" id="dome"]
+material = SubResource("film")
+radius = 1.0
+height = 1.0
+radial_segments = 12
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="MultiMesh" id="bubbles"]
+transform_format = 1
+mesh = SubResource("dome")
+
+[node name="LeftBehind" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Hat" type="Node3D" parent="."]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.15, 0.008, -85.3)
+
+[node name="Basket" type="Node3D" parent="."]
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -1.75, 0, -86.6)
+
+[node name="Floating" type="Node3D" parent="Basket"]
+transform = Transform3D(0.96593, -0.25882, 0, 0.25882, 0.96593, 0, 0, 0, 1, 0, -0.09, 0)
+
+[node name="Stool" type="Node3D" parent="."]
+transform = Transform3D(0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, 0.42262, 1.35, 0, -87.9)
+
+[node name="Floating" parent="Stool" instance=ExtResource("stool")]
+transform = Transform3D(0.17365, 0.98481, 0, -0.98481, 0.17365, 0, 0, 0, 1, -0.2, 0.06, 0)
+
+[node name="Bubbles" type="MultiMeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -85.7)
+cast_shadow = 0
+multimesh = SubResource("bubbles")

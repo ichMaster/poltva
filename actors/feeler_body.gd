@@ -314,7 +314,7 @@ func _choose_pose(delta: float, speed: float) -> float:
 	var bend: float = 0.02 + 0.045 * minf(speed, 2.5)
 	var breaths_hz: float = 0.24
 	var lash: float = -1.0
-	_floor_y = WaterSystem.get_height()
+	_floor_y = WaterSystem.get_height_at(global_position)
 	_goal = _calm
 	if _feeler.is_dead():
 		_goal = _dead
@@ -386,7 +386,7 @@ func _place_whiskers(weight: float) -> void:
 	var slack: float = _goal.way.w
 	var is_calm: bool = _goal == _calm
 	# Those that float in the water end below its surface.
-	var highest_y: float = WaterSystem.get_height() - 0.03 if _is_afloat() else INF
+	var highest_y: float = WaterSystem.get_height_at(global_position) - 0.03 if _is_afloat() else INF
 	# In a blow all of them arrive together.
 	var is_exact: bool = weight >= 1.0 or _goal == _striking
 	var highest: float = -INF
@@ -497,7 +497,7 @@ func _is_afloat() -> bool:
 
 ## Not while it dives, and not once it lies on the ground.
 func _is_at_surface() -> bool:
-	return global_position.y > WaterSystem.get_height() - Feeler.HANGS_M - 0.1
+	return global_position.y > WaterSystem.get_height_at(global_position) - Feeler.HANGS_M - 0.1
 
 
 # Rings on the water
@@ -536,7 +536,7 @@ func _draw() -> void:
 	_skin.set_shader_parameter(&"motion", Vector4(_swim_turns, _bend_m, _breath_turns, _time_s))
 	_skin.set_shader_parameter(&"whiskers_lie_at", -1000.0 if _is_afloat() else _floor_y)
 	_ring.set_shader_parameter(&"now", _time_s)
-	_ring.set_shader_parameter(&"water_height", WaterSystem.get_height())
+	_ring.set_shader_parameter(&"water_height", WaterSystem.get_height_at(global_position))
 
 
 func _on_strike_began() -> void:

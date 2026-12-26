@@ -50,7 +50,8 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"dam_cracks": ["гребля тріщить", -28.0],
 	&"bell": ["дзвін", 0.0],
 	&"water_rises": ["вода прибуває", 0.0],
-	&"gates_shut": ["засуви падають", -28.0],
+	&"sluice_turns": ["старий шлюз підіймається", -28.0],
+	&"sluice_groans": ["старий шлюз стогне", -28.0],
 	&"gangway_breaks": ["місток ламається", -28.0],
 	&"tier_breaks": ["нижній ярус ламається", -28.0],
 	&"load_falls": ["вантаж падає", -28.0],
@@ -61,7 +62,6 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"guard_hurt": ["охоронця поранено", -28.0],
 	&"lamps_fail": ["лампи потріскують і гаснуть", -26.0],
 	&"water_falls": ["вода спадає", 0.0],
-	&"gates_move": ["засуви рухаються", -18.0],
 	&"lamp_breaks": ["лампа розбивається", -26.0],
 	&"misfire": ["осічка", -20.0],
 	&"own_strike": ["удар гарпуна чути далеко", 0.0],
@@ -82,11 +82,11 @@ const SOUNDS: Dictionary[StringName, Dictionary] = {
 		&"step_metal": &"guard_steps", &"step_soft": &"guard_steps", &"step_water": &"guard_steps",
 	},
 	&"zones": {
-		&"dam_crack": &"dam_cracks", &"gates_shut": &"gates_shut", &"gangway_break": &"gangway_breaks",
+		&"dam_crack": &"dam_cracks", &"sluice_turn": &"sluice_turns", &"sluice_groan": &"sluice_groans", &"gangway_break": &"gangway_breaks",
 		&"tier_break": &"tier_breaks",
 	},
 	&"level_sounds": {
-		&"gate_run": &"gates_move", &"gate_stop": &"gates_move", &"lamp_crackle": &"lamps_fail",
+		&"lamp_crackle": &"lamps_fail",
 		&"lamp_out": &"lamps_fail",
 	},
 	&"light_grid": {&"lamp_break": &"lamp_breaks"},
@@ -103,7 +103,7 @@ const OWN: Dictionary[StringName, StringName] = {
 
 ## Their texts go in the moment in which the sound is over: after the bell every step can be heard
 ## again, and water that turns round does not rise and fall at once.
-const END_AT_ONCE: Array[StringName] = [&"bell", &"water_rises", &"water_falls", &"gates_move"]
+const END_AT_ONCE: Array[StringName] = [&"bell", &"water_rises", &"water_falls"]
 
 ## The directions, by the angle to the right of where she looks.
 const SIDES: Dictionary[String, float] = {
@@ -318,6 +318,8 @@ func _place_of_bell() -> Vector3:
 
 
 func _watch_water() -> void:
+	if WaterSystem.is_sluice_filling() and WaterSystem.get_height_at(_ears) != WaterSystem.get_height():
+		_hear(&"water_rises")
 	if not WaterSystem.is_moving():
 		return
 	var rises: bool = WaterSystem.level_of(WaterSystem.get_state()) > WaterSystem.get_height()

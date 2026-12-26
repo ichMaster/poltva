@@ -7,8 +7,8 @@ extends Node
 ## and 5 with an event that Story decides about. Each beginning is the checkpoint to which a
 ## failure leads back.
 ##
-## In stage 5 the dam has cracked, and the player has choice_time_s to ring the bell or to close
-## the gates. Whoever does one of them cannot do the other any more.
+## In stage 5 the dam has cracked, and the player has choice_time_s to ring the bell or to open the
+## old sluice. Whoever does one of them cannot do the other any more.
 
 ## The bell begins to ring and drowns out everything for "duration" seconds.
 signal bell_rang(duration: float)
@@ -42,7 +42,7 @@ signal loaded(save: SaveGame)
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const SAVE_FILE: String = "user://save.json"
-## She has rung the bell and told the truth, or has closed the gates without a word.
+## She has rung the bell and told the truth, or has opened the old sluice without a word.
 const TRUTH: StringName = &"truth"
 const SILENCE: StringName = &"silence"
 ## What she knows from then on, for the conditions of lines and talks.
@@ -50,6 +50,8 @@ const CHOICE_FACTS: Dictionary[StringName, StringName] = {
 	TRUTH: &"bell_was_rung", SILENCE: &"gates_were_closed",
 }
 const LAST_STAGE: int = 5
+## The place of the last stage from the choice on is kept under this number.
+const AFTER_CHOICE: int = LAST_STAGE + 1
 ## Ostap rings at his set interval in these stages.
 const BELL_STAGES: Array[int] = [3, 4]
 ## The water to which a failure leads back. Stages 3 and 5 begin with an event, whatever the water
@@ -68,6 +70,8 @@ var _place: Transform3D = Transform3D.IDENTITY
 var _water: WaterSystem.State = WaterSystem.State.WORKING
 var _choice: StringName = &""
 var _choice_left_s: float = 0.0
+## She is at work on a choice that takes a while.
+var _is_choosing: bool = false
 var _rings_left: int = 0
 var _until_next_ring_s: float = 0.0
 var _is_ended: bool = false
@@ -129,6 +133,12 @@ func get_played_s() -> float:
 ## Checkpoints say where their stage begins, before the level starts.
 func set_place(stage: int, place: Transform3D) -> void:
 	_places[stage] = place
+
+
+## From the choice on a failure leads back to here, and a saved game goes on here: the sluice hall is
+## under water then.
+func set_place_after_choice(place: Transform3D) -> void:
+	_places[AFTER_CHOICE] = place
 
 
 ## Called by the checkpoints of the level. One from an earlier stage, or the same one again,
@@ -213,6 +223,7 @@ func _begin_stage() -> void:
 func _put_back() -> void:
 	# Before the water, so that nobody can choose in answer to it.
 	_choice_left_s = 0.0
+	_is_choosing = false
 	_rings_left = 0
 	_put_water_back(_water)
 	checkpoint_restored.emit(_stage, _place)
@@ -238,6 +249,7 @@ func _forget() -> void:
 	_water = WaterSystem.State.WORKING
 	_choice = &""
 	_choice_left_s = 0.0
+	_is_choosing = false
 	_rings_left = 0
 	_is_ended = false
 	_is_in_intro = false
@@ -250,15 +262,17 @@ func _forget() -> void:
 # The choice
 
 
-## The player rings the bell (TRUTH) or closes the gates (SILENCE). False if she cannot any
+## The player rings the bell (TRUTH) or has opened the old sluice (SILENCE). False if she cannot any
 ## more, or not yet.
 func choose(choice: StringName) -> bool:
 	if not can_choose() or not CHOICE_FACTS.has(choice):
 		return false
 	_choice = choice
 	_choice_left_s = 0.0
+	_is_choosing = false
 	# From here on the surge is there, whatever happens to her.
 	_water = WaterSystem.State.SURGE
+	_place = _places.get(AFTER_CHOICE, _place)
 	learn(CHOICE_FACTS[choice])
 	if choice == TRUTH:
 		_rings_left = BALANCE.truth_rings
@@ -271,6 +285,12 @@ func choose(choice: StringName) -> bool:
 ## Whether the dam has cracked and she has done neither yet.
 func can_choose() -> bool:
 	return _stage == LAST_STAGE and _choice.is_empty() and _choice_left_s > 0.0
+
+
+## Her choice takes a while, and she is at work on it or lets go of it. The time does not run out under
+## her hands: whoever has begun in time can finish, and it is over as soon as she lets go.
+func keep_choosing(is_at_work: bool) -> void:
+	_is_choosing = is_at_work and can_choose()
 
 
 ## TRUTH, SILENCE, or empty before the choice.
@@ -287,6 +307,8 @@ func _go_on_choosing(delta: float) -> void:
 	if _choice_left_s <= 0.0:
 		return
 	_choice_left_s -= delta
+	if _is_choosing:
+		_choice_left_s = maxf(_choice_left_s, delta)
 	if _choice_left_s <= 0.0:
 		_choice_left_s = 0.0
 		choice_missed.emit()
@@ -423,6 +445,8 @@ func _go_on_with(save: SaveGame) -> void:
 	_stage = save.stage
 	_place = _places.get(save.stage, _place)
 	_choice = save.choice
+	if not _choice.is_empty():
+		_place = _places.get(AFTER_CHOICE, _place)
 	_water = _water_of(save)
 	_facts = save.facts_known.duplicate()
 	_lines_heard = save.lines_heard.duplicate()

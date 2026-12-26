@@ -19,6 +19,9 @@
 // tells for the corners of the mesh there how the water runs, so that everything it carries follows
 // the bend. A corner reads it once, and a pixel takes a few numbers more from its corners.
 //
+// The surface can stand higher in some rooms than everywhere else, so there the corners of the mesh are
+// lifted. The steep strip around such a room lies inside of its walls.
+//
 // From below the surface is not drawn at all; water_below.gdshader shows it then.
 shader_type spatial;
 render_mode unshaded, depth_draw_always, cull_back;
@@ -48,6 +51,10 @@ uniform sampler2D outlet_current : filter_nearest, repeat_disable, hint_default_
 uniform vec3 outlet_corner = vec3(0.0, 0.0, 2.0);
 /** Columns and rows of the table. Without them the water runs straight on everywhere. */
 uniform ivec2 outlet_size = ivec2(0);
+/** The rooms in which the water stands higher: x and z of one corner, and of the opposite one. */
+uniform vec4 raised_rooms[2];
+/** So many metres higher. */
+uniform float raised_m = 0.0;
 /** Where the player stands in the water, x and z, and how strongly she stirs it. */
 uniform vec3 wader = vec3(0.0);
 /** Position of each lamp in the world, and its energy. The station lamps come first, and the
@@ -186,6 +193,10 @@ void vertex() {
 		current = vec4(mix(vec2(0.0, 1.0), line.zw, shown), look.yw * shown);
 		wave.z -= look.x * shown;
 		daylight = look.z;
+	}
+	for (int i = 0; i < raised_rooms.length(); i++) {
+		vec4 room = raised_rooms[i];
+		wave.z += all(greaterThan(place, room.xy)) && all(lessThan(place, room.zw)) ? raised_m : 0.0;
 	}
 	VERTEX.y += wave.z;
 	world_position.y += wave.z;

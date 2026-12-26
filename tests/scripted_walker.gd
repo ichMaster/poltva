@@ -96,7 +96,7 @@ func _do(step: WalkStep) -> String:
 		WalkStep.Kind.CLIMB_DOWN:
 			return await _climb_down(step)
 		WalkStep.Kind.USE:
-			return await _use(step)
+			return await _use(step) if not step.condition.is_valid() else await _keep_using(step)
 		_:
 			return await _wait(step)
 
@@ -212,6 +212,20 @@ func _use(step: WalkStep) -> String:
 	if uses.is_empty():
 		return "E did nothing, %.2f m from her eyes" % _player.get_eyes().distance_to(step.thing.global_position)
 	return "" if uses == [_player] else "used by %s" % [uses]
+
+
+func _keep_using(step: WalkStep) -> String:
+	_result.target = step.thing.global_position
+	while not step.condition.call():
+		if _step_s >= step.limit_s:
+			return "E was held in vain, %.2f m from her eyes" % _player.get_eyes().distance_to(step.thing.global_position)
+		_look_at(step.thing.global_position)
+		var keys: Array[StringName] = []
+		if _step_s >= USE_TICKS / 60.0:
+			keys.append(&"interact")
+		_hold(keys)
+		await _tick()
+	return ""
 
 
 func _wait(step: WalkStep) -> String:

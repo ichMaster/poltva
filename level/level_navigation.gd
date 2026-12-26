@@ -92,6 +92,10 @@ func get_active_state() -> WaterSystem.State:
 ## surface, not on the bed below.
 func find_path(from: Vector3, to: Vector3, layers: int = EVERYTHING) -> PackedVector3Array:
 	_look_at_doors()
+	if layers == DEEP:
+		# The mesh lies on the water of the whole level, and the flooded sluice hall stands higher.
+		from.y -= WaterSystem.get_height_at(from) - WaterSystem.get_height()
+		to.y -= WaterSystem.get_height_at(to) - WaterSystem.get_height()
 	if _map_changed:
 		# The server takes over changes in the next physics frame. This does it now.
 		NavigationServer3D.map_force_update(_map)

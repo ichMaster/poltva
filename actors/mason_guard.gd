@@ -386,7 +386,7 @@ func _follows_to(place: Vector3) -> bool:
 
 
 func _speed_in_water(speed: float) -> float:
-	var depth: float = WaterSystem.get_height() - global_position.y
+	var depth: float = WaterSystem.get_height_at(global_position) - global_position.y
 	var share: float = clampf(inverse_lerp(BALANCE.wade_from_m, BALANCE.swim_from_m, depth), 0.0, 1.0)
 	return lerpf(speed, minf(speed, BALANCE.wade_speed_m_s), share)
 
@@ -432,7 +432,7 @@ func _can_be(place: Vector3) -> bool:
 	var nearest: Vector3 = NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, place)
 	if Vector2(nearest.x - place.x, nearest.z - place.z).length() >= 0.1:
 		return false
-	if WaterSystem.get_height() - global_position.y >= BALANCE.swim_from_m - SMALL_STEP_M:
+	if WaterSystem.get_height_at(global_position) - global_position.y >= BALANCE.swim_from_m - SMALL_STEP_M:
 		return true
 	_ray.from = place + Vector3.UP * GROUND_ABOVE_M
 	_ray.to = place + Vector3.DOWN * SMALL_STEP_M
@@ -449,7 +449,7 @@ func _settle(delta: float) -> void:
 	if y == -INF:
 		# Before the first tick of a level rays find no ground.
 		return
-	var floating_y: float = WaterSystem.get_height() - BALANCE.swim_from_m
+	var floating_y: float = WaterSystem.get_height_at(global_position) - BALANCE.swim_from_m
 	if floating_y > y:
 		y = maxf(y, minf(floating_y, _find_height(from_y, floating_y + HEIGHT_M, INF) - HEIGHT_M))
 	global_position.y = maxf(y, global_position.y - FALL_M_S * delta)
@@ -713,7 +713,7 @@ func _come_back() -> void:
 func _choose_pose(is_climbing: bool) -> GuardBody.Pose:
 	if is_climbing:
 		return GuardBody.Pose.CLIMBING
-	if WaterSystem.get_height() - global_position.y > BALANCE.swim_from_m - 0.01:
+	if WaterSystem.get_height_at(global_position) - global_position.y > BALANCE.swim_from_m - 0.01:
 		return GuardBody.Pose.SWIMMING
 	if get_state() == State.RETREAT:
 		return GuardBody.Pose.WOUNDED
@@ -734,7 +734,7 @@ func _choose_pose(is_climbing: bool) -> GuardBody.Pose:
 
 func _show_to_others() -> void:
 	_target.eyes = get_eyes()
-	_target.depth_m = maxf(WaterSystem.get_height() - global_position.y, 0.0)
+	_target.depth_m = maxf(WaterSystem.get_height_at(global_position) - global_position.y, 0.0)
 
 
 ## After an attack he only searches again: that is no new alarm.
@@ -757,5 +757,5 @@ func _on_strike_fell(_has_struck: bool) -> void:
 
 
 func _on_stepped() -> void:
-	var is_wading: bool = WaterSystem.get_height() - global_position.y > BALANCE.wade_from_m
+	var is_wading: bool = WaterSystem.get_height_at(global_position) - global_position.y > BALANCE.wade_from_m
 	Sounds.play_at(_steps, &"step_water" if is_wading else &"step_stone")

@@ -114,7 +114,7 @@ func vanish() -> void:
 
 
 func _fly(delta: float) -> void:
-	var was_above: bool = _place.y >= WaterSystem.get_height()
+	var was_above: bool = _place.y >= WaterSystem.get_height_at(_place)
 	if not was_above:
 		_speed_m_s *= exp(-BALANCE.harpoon_water_drag * delta)
 	var way: float = minf(_speed_m_s * delta, BALANCE.harpoon_range_m - _way_m)
@@ -123,7 +123,7 @@ func _fly(delta: float) -> void:
 	var wall: Dictionary = WeaponProbe.find_wall(space, _place, end)
 	if not wall.is_empty():
 		end = wall["position"]
-	if was_above and end.y < WaterSystem.get_height():
+	if was_above and end.y < WaterSystem.get_height_at(_place):
 		_strike_water(end)
 	for hit: Dictionary in WeaponProbe.find_shootables(space, _place, end):
 		var thing: Shootable = hit["collider"]
@@ -151,7 +151,7 @@ func _fly(delta: float) -> void:
 
 
 func _strike_water(end: Vector3) -> void:
-	var share: float = inverse_lerp(_place.y, end.y, WaterSystem.get_height())
+	var share: float = inverse_lerp(_place.y, end.y, WaterSystem.get_height_at(_place))
 	global_position = _place.lerp(end, share)
 	_play(&"harpoon_water")
 	_make_noise(global_position, BALANCE.harpoon_strike_noise_radius_m)
@@ -175,14 +175,14 @@ func _begin_to_fall() -> void:
 ## Straight down, and slowly in water. On its way it turns level.
 func _fall(delta: float) -> void:
 	_speed_m_s += _gravity * delta
-	if _place.y < WaterSystem.get_height():
+	if _place.y < WaterSystem.get_height_at(_place):
 		_speed_m_s *= exp(-BALANCE.harpoon_water_drag * delta)
 	var end: Vector3 = _place + Vector3.DOWN * _speed_m_s * delta
 	var ground: Dictionary = WeaponProbe.find_wall(get_world_3d().direct_space_state, _place, end)
 	if not ground.is_empty():
 		_lie_on(ground)
 		return
-	if _place.y >= WaterSystem.get_height() and end.y < WaterSystem.get_height():
+	if _place.y >= WaterSystem.get_height_at(_place) and end.y < WaterSystem.get_height_at(_place):
 		_strike_water(end)
 	_place = end
 	global_transform = Transform3D(

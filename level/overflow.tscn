@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/overflow.gd" id="overflow"]
+[ext_resource type="Shader" path="res://level/overflow.gdshader" id="water"]
+[ext_resource type="Shader" path="res://level/dam_mist.gdshader" id="mist"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="noise_map"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_relief.png" id="relief_map"]
+
+[sub_resource type="ShaderMaterial" id="sheet"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("water")
+shader_parameter/noise_map = ExtResource("noise_map")
+shader_parameter/relief_map = ExtResource("relief_map")
+
+[sub_resource type="ShaderMaterial" id="spray"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("mist")
+shader_parameter/strength = 0.2
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="MultiMesh" id="mist_places"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("quad")
+
+[node name="Overflow" type="Node3D"]
+script = ExtResource("overflow")
+
+[node name="Sheet" type="MeshInstance3D" parent="."]
+material_override = SubResource("sheet")
+cast_shadow = 0
+
+[node name="Mist" type="MultiMeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("spray")
+cast_shadow = 0
+extra_cull_margin = 1.0
+multimesh = SubResource("mist_places")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.6)
+unit_size = 5.4
+max_db = 0.0
+max_distance = 45.0
+bus = &"World"

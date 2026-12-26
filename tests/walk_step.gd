@@ -3,7 +3,7 @@ extends RefCounted
 ## One step of a route for the ScriptedWalker. The static functions make the steps:
 ##   WalkStep.to(point), run_to(point), crouch_to(point)
 ##   WalkStep.climb_up(rungs), climb_down(rungs)
-##   WalkStep.use(thing)
+##   WalkStep.use(thing), hold(thing, is_done)
 ##   WalkStep.wait(seconds), wait_until(condition), ride_until(condition)
 ## The others change a step and return it: WalkStep.to(point).within(20.0).
 
@@ -22,7 +22,7 @@ var tolerance_m: float = TOLERANCE_M
 var height_tolerance_m: float = HEIGHT_TOLERANCE_M
 var rungs: Rungs
 var thing: Interactable
-## Ends a waiting step when it returns true.
+## Ends a step that waits, or that keeps E pressed, when it returns true.
 var condition: Callable
 var wait_s: float = 0.0
 ## The step fails after this time. Zero: the walker takes a limit that fits the distance.
@@ -73,6 +73,15 @@ static func use(what: Interactable) -> WalkStep:
 	var step: WalkStep = WalkStep.new(Kind.USE, "use %s" % what.name)
 	step.thing = what
 	step.target = what.global_position
+	return step
+
+
+## Looks at a thing and keeps E pressed until something is done.
+static func hold(what: Interactable, is_done: Callable, limit: float) -> WalkStep:
+	var step: WalkStep = use(what)
+	step.name = "hold E at %s" % what.name
+	step.condition = is_done
+	step.limit_s = limit
 	return step
 
 

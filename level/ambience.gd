@@ -40,11 +40,14 @@ const WATERS: Dictionary[Rect2, float] = {
 	Rect2(-1.5, -76.5, 3.0, 50.0): -1.45,
 	Rect2(-3.0, -101.5, 6.0, 25.0): -1.45,
 	Rect2(-10.0, -101.5, 7.0, 25.0): 0.3,
+	Rect2(3.0, -101.5, 7.0, 25.0): 3.0,
 }
 ## The channel beside the upper walkway. A wall hides it from every other zone, and the canal from
 ## whoever stands there.
 const SHAFT: Dictionary[Rect2, float] = {Rect2(3.7, -64.2, 3.0, 39.7): -1.45}
 const SHAFT_ZONE: int = 7
+## It fills further after the choice, over its platform.
+const SLUICE_ZONE: int = 6
 ## The floor of the entrance tunnel climbs from its lower end: the z and the height of that end,
 ## and metres up for each metre along. A surge comes up here.
 const TUNNEL_FOOT: Vector2 = Vector2(36.5, 0.3)
@@ -248,15 +251,18 @@ func _zone_at(place: Vector3) -> int:
 ## The share of the fastest change there is, from the drought to the surge: above 0 while the water
 ## rises, below 0 while it falls.
 func get_water_speed() -> float:
+	var fastest: float = (BALANCE.water_level_surge_m - BALANCE.water_level_drought_m) / BALANCE.water_transition_s
+	if WaterSystem.is_sluice_filling() and _zone == SLUICE_ZONE:
+		var rise_m: float = BALANCE.sluice_flood_full_m - BALANCE.sluice_flood_deck_m
+		return rise_m / (BALANCE.sluice_flood_full_s - BALANCE.sluice_flood_deck_s) / fastest
 	if not WaterSystem.is_moving():
 		return 0.0
 	var way: float = WaterSystem.level_of(WaterSystem.get_state()) - WaterSystem.get_height()
-	var fastest: float = (BALANCE.water_level_surge_m - BALANCE.water_level_drought_m) / BALANCE.water_transition_s
 	return way / maxf(WaterSystem.get_time_left(), 0.01) / fastest
 
 
 func _hear_water(delta: float, step_m: float) -> void:
-	var height: float = WaterSystem.get_height()
+	var height: float = WaterSystem.get_height_at(_ear)
 	var low: float = clampf(inverse_lerp(BALANCE.water_level_working_m, BALANCE.water_level_drought_m, height), 0.0, 1.0)
 	var high: float = clampf(inverse_lerp(BALANCE.water_level_working_m, BALANCE.water_level_surge_m, height), 0.0, 1.0)
 	var speed: float = get_water_speed()
@@ -413,7 +419,7 @@ func _let_drops_fall(delta: float) -> void:
 	if ground.is_empty():
 		return
 	place = ground["position"]
-	var height: float = WaterSystem.get_height()
+	var height: float = WaterSystem.get_height_at(place)
 	var body: Node = ground["collider"]
 	var is_wood: bool = body.is_in_group(Block.SURFACES[Block.Kind.WOOD])
 	if place.y < height:
