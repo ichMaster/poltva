@@ -30,6 +30,8 @@ var figure: Figure
 var body: Target
 ## A rumour is being told or a word is whispered, so this person stands still and moves the hands.
 var is_speaking: bool = false
+## Somebody answers this person, who stands still and looks at her, but with quiet hands.
+var is_listening: bool = false
 
 # Kept by CrowdDirector, which is the only one to read what follows.
 

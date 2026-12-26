@@ -12,7 +12,8 @@ extends Node3D
 ##
 ## All times are counted in physics ticks. What is seen in her hands is in WeaponView.
 
-## For tests: what is heard now, by its name in Sounds.
+## What is heard now, by its name in Sounds. For Asides, which listens to shots that miss and to a
+## gun that does not fire, and for tests.
 signal sounded(sound: StringName)
 
 enum Blow { NONE, STRIKE, HELD_BACK }

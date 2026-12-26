@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://actors/enemies.tscn" id="enemies"]
 [ext_resource type="PackedScene" path="res://actors/characters/characters.tscn" id="characters"]
 [ext_resource type="PackedScene" path="res://level/story/story.tscn" id="story"]
+[ext_resource type="PackedScene" path="res://level/asides/asides.tscn" id="asides"]
 [ext_resource type="PackedScene" path="res://level/ending/ending.tscn" id="ending"]
 [ext_resource type="PackedScene" path="res://level/ambience.tscn" id="ambience"]
 [ext_resource type="PackedScene" path="res://level/level_sounds.tscn" id="sounds"]
@@ -73,6 +74,8 @@ script = ExtResource("wet")
 [node name="Characters" parent="." instance=ExtResource("characters")]
 
 [node name="Story" parent="." instance=ExtResource("story")]
+
+[node name="Asides" parent="." instance=ExtResource("asides")]
 
 [node name="Ending" parent="." instance=ExtResource("ending")]
 

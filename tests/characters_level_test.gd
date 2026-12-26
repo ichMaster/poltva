@@ -10,14 +10,15 @@ const BODY_M: float = 0.3
 
 ## All lines of conversations that began, in order.
 var _heard: Array[StringName] = []
-## The lines that Story says by itself, for example about the arrival.
+## The lines that Story says by itself, for example about the arrival, and what Myroslava says to
+## herself.
 var _events: Array[StringName] = []
 var _clock: WalkClock = WalkClock.new()
 
 
 func before_all() -> void:
 	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(Lines.FILE)):
-		if entry["kind"] == "event":
+		if entry["kind"] in ["event", "aside"]:
 			_events.append(StringName(entry["id"] as String))
 
 
@@ -35,7 +36,7 @@ func after_each() -> void:
 
 
 ## What the residents tell each other meanwhile does not belong to the conversations, nor does
-## what Story says.
+## what Story says, nor what she says to herself.
 func _on_line_began(id: StringName) -> void:
 	if not Lines.find(id).is_rumour and not Lines.find(id).is_whisper and not id in _events:
 		_heard.append(id)

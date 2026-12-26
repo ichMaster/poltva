@@ -184,7 +184,7 @@ func play(id: StringName, speaker: Node3D) -> void:
 	break_off_rumour()
 
 
-## A resident says something. False if somebody else is speaking, while an answer is awaited,
+## A resident says something, or Myroslava to herself. False if somebody else is speaking, while an answer is awaited,
 ## while the bell rings, or if there is no such line.
 func play_rumour(id: StringName, speaker: Node3D) -> bool:
 	if is_busy() or is_asking() or _bell_left_s > 0.0:

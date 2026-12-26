@@ -421,6 +421,15 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `ending_after_talk_s` | 15 | The final shots begin so long after somebody in the hall has told her how it has ended |
 | `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
 | `ending_latest_s` | 110 | The final shots begin at the latest so long after she has come back into the hall |
+| `aside_pause_s` | 25 | Shortest pause before a remark that Myroslava makes to herself |
+| `aside_shout_pause_s` | 8 | Shortest pause between two of her short shouts, for example after a bite |
+| `aside_turns_every` | 3 | What happens again and again she comments on only every so many times |
+| `aside_idle_after_s` | 35 | She has a remark about it when the player has done nothing for so long. Shorter than `drought_after_s`, or the drought would break it off |
+| `aside_lamp_below_s` | 15 | Charge of the lamp, in seconds, at which she scolds it |
+| `aside_bell_rings` | 5 | After so many rings she has had enough of the bell |
+| `quarrel_at_fish_m` | 2.5 | The quarrel at the fish cages begins when she stands so near to a place where the cages are tended |
+| `quarrel_after_s` | 1.5 | And has stood there for so long |
+| `quarrel_ends_at_m` | 4 | It is broken off when she has gone this far from the resident |
 
 The number of harpoons, feelers and guards is set by placing them in the level scenes, not in `balance.tres`.
 

@@ -247,7 +247,7 @@
 			{ "from_s": 310, "at": "stool_2_left_1" },
 			{ "from_s": 385, "at": "porch_2_right_3" }
 		] },
-		{ "who": "Dries fish on the left quay", "home": "home_1_left_9", "day": [
+		{ "who": "Dries fish on the left quay", "home": "home_1_left_9", "voice": "resident_1", "day": [
 			{ "from_s": 115, "at": "quay_left_talk_b", "in_surge": "middle_2_talk_b" },
 			{ "from_s": 190, "at": "cage_left_1", "in_drought": "cage_right_1_from_below", "in_surge": "porch_2_left_7" },
 			{ "from_s": 295, "at": "stool_2_left_3" },
@@ -262,7 +262,7 @@
 			{ "from_s": 355, "at": "porch_1_left_2", "in_surge": "rail_2_left_2" },
 			{ "from_s": 425, "at": "home" }
 		] },
-		{ "who": "Keeps fish near the arrival", "home": "home_2_left_11", "day": [
+		{ "who": "Keeps fish near the arrival", "home": "home_2_left_11", "voice": "resident_1", "day": [
 			{ "from_s": 55, "at": "home" },
 			{ "from_s": 145, "at": "porch_1_left_4", "in_surge": "porch_3_left_5" },
 			{ "from_s": 230, "at": "talk_1_right_1a", "in_surge": "talk_3_left_1a" },
@@ -270,14 +270,14 @@
 			{ "from_s": 375, "at": "stool_2_left_3" },
 			{ "from_s": 450, "at": "cage_left_1", "in_drought": "cage_left_1_from_below", "in_surge": "porch_2_left_9" }
 		] },
-		{ "who": "Keeps fish on the right quay", "home": "home_1_right_5", "day": [
+		{ "who": "Keeps fish on the right quay", "home": "home_1_right_5", "voice": "resident_1", "day": [
 			{ "from_s": 35, "at": "home", "in_surge": "home_3_left_7" },
 			{ "from_s": 125, "at": "porch_1_right_6", "in_surge": "rail_3_left_1" },
 			{ "from_s": 300, "at": "stove_bench_1", "in_surge": "bench_left_2a" },
 			{ "from_s": 375, "at": "cage_right_2", "in_drought": "cage_right_2_from_below", "in_surge": "porch_3_left_2" },
 			{ "from_s": 440, "at": "quay_right_talk_b", "in_surge": "middle_3_talk_a" }
 		] },
-		{ "who": "Keeps fish at the far end of the left quay", "home": "home_2_left_5", "day": [
+		{ "who": "Keeps fish at the far end of the left quay", "home": "home_2_left_5", "voice": "resident_1", "day": [
 			{ "from_s": 105, "at": "pot_stall_front_2", "in_surge": "talk_3_right_2b" },
 			{ "from_s": 180, "at": "cage_left_4", "in_drought": "cage_right_5_from_below", "in_surge": "porch_2_left_4" },
 			{ "from_s": 300, "at": "home" },

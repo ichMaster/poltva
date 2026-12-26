@@ -317,6 +317,23 @@ extends Resource
 @export var ending_waits_for_ostap_s: float
 @export var ending_latest_s: float
 
+@export_group("Asides")
+## The shortest pause before a remark that Myroslava makes to herself, and between two short shouts.
+@export var aside_pause_s: float
+@export var aside_shout_pause_s: float
+## What happens again and again she has a word for only every so many times.
+@export var aside_turns_every: int
+## She has done nothing for so long.
+@export var aside_idle_after_s: float
+## The charge of the lamp at which she begins to scold it.
+@export var aside_lamp_below_s: float
+## The bell has rung so often that she has had enough of it.
+@export var aside_bell_rings: int
+## The quarrel at the fish cages: how near to one she stands, for how long, and how far she has to
+## go away to end it.
+@export var quarrel_at_fish_m: float
+@export var quarrel_after_s: float
+@export var quarrel_ends_at_m: float
 
 ## When a blow at the thin brickwork falls: at the same share of its time as any blow with the wrench.
 func get_brickwork_windup_s() -> float:

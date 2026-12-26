@@ -333,7 +333,7 @@ func _live(resident: Resident, delta: float) -> void:
 		_begin_to_look(resident, _notices_fall_after_s(resident), LOOKS_S)
 		_look_down(resident, delta)
 		return
-	if (resident.is_speaking or _speaks_to_buyer(resident)) and _is_out(resident):
+	if (resident.is_speaking or resident.is_listening or _speaks_to_buyer(resident)) and _is_out(resident):
 		_speak(resident, delta)
 		return
 	if _looks_at_fall(resident) and _is_out(resident):
@@ -477,7 +477,7 @@ func _speak(resident: Resident, delta: float) -> void:
 		return
 	if _player != null and not _turn(resident, _player.global_position - resident.walker.position, delta):
 		return
-	_stand(resident, &"talk", delta)
+	_stand(resident, &"idle" if resident.is_listening else &"talk", delta)
 
 
 # --- The bell -------------------------------------------------------------------------------
