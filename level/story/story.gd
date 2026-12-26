@@ -23,13 +23,14 @@ const BELL_ROOM: int = 4
 const SLUICE: int = 6
 
 const BELL_WAS_SEEN: StringName = &"bell_was_seen_ringing"
+## She has heard what Hnat offers for the answer. The drought follows some minutes later, and as long
+## as she has not talked to him there is none: see Summons.
+const OFFER: StringName = &"hnat_pays_for_the_answer"
+## The people of the station have whispered that the water leaves: see Whispers.
+const STATION_SAW_IT: StringName = &"station_saw_water_leave"
 const DAM_WILL_BREAK: StringName = &"dam_will_break"
 const TOLD_HOW_IT_ENDED: StringName = &"told_how_it_ended"
 const OSTAP_TOLD: StringName = &"ostap_told_the_end"
-## The drought follows when she knows all of them.
-const FACTS_BEFORE_DROUGHT: Array[StringName] = [
-	BELL_WAS_SEEN, &"bell_rings_by_itself", &"hnat_pays_for_the_answer",
-]
 
 const HEROINE: StringName = &"myroslava"
 const OSTAP: StringName = &"ostap"
@@ -55,6 +56,10 @@ const ONLY_AT_GATES: StringName = &"myroslava_truth_01"
 ## So long after the gates are closed the gangway has fallen, and there is something to say. Whoever
 ## runs up the stairs at once must still hear it.
 @export var gangway_falls_s: float = 4.7
+## So long after the last whisper of the residents she says a word about the water herself: that it
+## runs away. If it has stood still for longer than the second time by then, she says nothing.
+@export var after_whispers_s: float = 1.5
+@export var speaks_of_drought_s: float = 20.0
 ## What is said after a ring of the bell begins so long after its end.
 @export var after_ring_s: float = 0.3
 
@@ -70,8 +75,6 @@ class Cue:
 
 ## The stage that this node goes on with, or 0 before the first tick.
 var _stage: int = 0
-## How long it has lasted. A failure does not set it back.
-var _stage_s: float = 0.0
 ## The beginning of the stage still has to be spoken of.
 var _is_beginning: bool = false
 ## The zone in which she was last. The thresholds between two zones belong to none of them.
@@ -91,8 +94,10 @@ var _until_silent_s: float = 0.0
 var _sounds: StringName = &""
 
 var _until_ring_s: float = BALANCE.arrival_bell_first_s
-## How long she has known all that comes before the drought.
-var _knows_all_s: float = 0.0
+## How long ago she has heard Hnat's offer. The saved game keeps it, and a failure does not set it back.
+var _since_offer_s: float = 0.0
+## How long the water has stood since it fell before her eyes in the drought. INF if it did not.
+var _stands_s: float = INF
 ## She has talked to Ostap and has not gone away from him since.
 var _is_with_ostap: bool = false
 ## How often Ostap has reminded her since the dam cracked.
@@ -112,11 +117,20 @@ func _ready() -> void:
 	QuestState.bell_rang.connect(_on_bell_rang)
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
 	QuestState.choice_made.connect(_on_choice_made)
+	QuestState.saving.connect(_on_saving)
+	QuestState.loaded.connect(_on_loaded)
 	VoicePlayer.line_ended.connect(_on_line_ended)
 
 
 func _exit_tree() -> void:
 	_fall_silent()
+
+
+## Whoever leaves the game between Hnat's offer and the drought goes through the pause or closes the
+## window. The game that goes on later has the same time left.
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST) and _is_offer_open():
+		QuestState.save_game()
 
 
 func _physics_process(delta: float) -> void:
@@ -131,7 +145,7 @@ func _physics_process(delta: float) -> void:
 		2:
 			_go_on_with_station(delta)
 		3:
-			_go_on_with_drought(her)
+			_go_on_with_drought(her, delta)
 		4:
 			_go_on_with_sluice(her)
 		_:
@@ -143,9 +157,7 @@ func _physics_process(delta: float) -> void:
 func _watch(her: Target, delta: float) -> void:
 	if QuestState.get_stage() != _stage:
 		_stage = QuestState.get_stage()
-		_stage_s = 0.0
 		_begin_anew()
-	_stage_s += delta
 	_is_in_conversation = false
 	for character: Node in get_tree().get_nodes_in_group(Character.GROUP):
 		if (character as Character).is_talking():
@@ -162,7 +174,7 @@ func _watch(her: Target, delta: float) -> void:
 func _begin_anew() -> void:
 	_is_beginning = true
 	_until_ring_s = BALANCE.arrival_bell_first_s
-	_knows_all_s = 0.0
+	_stands_s = INF
 	_is_with_ostap = false
 	_hurries = 0
 	_is_back = false
@@ -200,19 +212,34 @@ func _go_on_with_station(delta: float) -> void:
 		QuestState.ring_bell()
 		QuestState.learn(BELL_WAS_SEEN)
 		_say_after_ring(ALONE_LINES)
-	_knows_all_s = _knows_all_s + delta if FACTS_BEFORE_DROUGHT.all(QuestState.knows) else 0.0
-	var is_time: bool = _knows_all_s >= BALANCE.drought_after_s or _stage_s >= BALANCE.drought_latest_s
-	if is_time and not _somebody_talks():
+	if not _is_offer_open():
+		_since_offer_s = 0.0
+		return
+	if _since_offer_s == 0.0:
+		# Otherwise a saved game would send her to Hnat once more.
+		QuestState.save_game()
+	_since_offer_s += delta
+	if _since_offer_s >= BALANCE.drought_after_offer_s and not _somebody_talks():
 		QuestState.begin_stage(3)
+
+
+## She has heard the offer, and the drought has not begun yet.
+func _is_offer_open() -> bool:
+	return QuestState.get_stage() == 2 and QuestState.knows(OFFER)
 
 
 # Stages 3 and 4: drought and sluice
 
 
-func _go_on_with_drought(her: Target) -> void:
-	if _is_beginning:
-		_say(DROUGHT_LINES)
+func _go_on_with_drought(her: Target, delta: float) -> void:
 	_ask_for_drought()
+	_stands_s = 0.0 if WaterSystem.is_moving() else _stands_s + delta
+	# The people of the station see it first. She says her word when they have said theirs, and none
+	# once she has found the brickwork.
+	if (QuestState.knows(STATION_SAW_IT) and _stands_s < speaks_of_drought_s
+			and not QuestState.has_heard(DROUGHT_LINES[0]) and not QuestState.has_heard(BRICKS_LINES[0])
+			and not _somebody_talks() and not VoicePlayer.is_busy()):
+		_say(DROUGHT_LINES, after_whispers_s)
 	if _zone == SLUICE and WaterSystem.get_state() == WaterSystem.State.DROUGHT:
 		# She was so fast that the checkpoint behind the brickwork did not count yet, because
 		# the water was still falling.
@@ -406,6 +433,14 @@ func _on_line_ended(line: StringName) -> void:
 
 
 # What QuestState tells
+
+
+func _on_saving(save: SaveGame) -> void:
+	save.since_offer_s = _since_offer_s
+
+
+func _on_loaded(save: SaveGame) -> void:
+	_since_offer_s = save.since_offer_s
 
 
 func _on_checkpoint_restored(_restored_stage: int, _place: Transform3D) -> void:

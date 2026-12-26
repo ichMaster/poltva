@@ -2,7 +2,12 @@ class_name CrowdDirector
 extends Node3D
 ## Leads the thirty residents through their cycle of work, meals, trade and sleep, and makes
 ## them react. What a person does now follows one order: rising water goes before a drawn
-## weapon, the weapon before the bell, and the bell before the routine.
+## weapon, the weapon before the bell, the bell before water that runs away, and that before the
+## routine.
+##
+## When the canal runs empty everybody falls silent, one after the other, and those near a rail go
+## there and look down. That happens each time. What they whisper is said only once in a game, see
+## Whispers, and until then they stay at the rails.
 ##
 ## Once she has told the truth the lowest tier breaks away. From the choice on they live as in a
 ## surge, on the two upper tiers, whatever the water does, and nobody goes below the middle one.
@@ -85,6 +90,34 @@ const ARM_FOR_M: Vector2 = Vector2(1.8, 2.4)
 const SHELTER_ROOM_M: float = 0.8
 ## A helper does not wait nearer than this to the end of a ladder: others come up there.
 const LADDER_ROOM_M: float = 1.2
+## Water that runs away is noticed first by whoever stands at the edge over it: after the first time,
+## and up to so much later by chance, and by the others so much later for each metre from the edge.
+const SEES_FALL_AFTER_S: float = 0.2
+const SEES_FALL_WITHIN_S: float = 0.7
+const SEES_FALL_LATER_S_PER_M: float = 0.45
+## Whoever comes out of a home in the first seconds of the fall looks too.
+const FALL_IS_NEW_S: float = 10.0
+## They listen for so long, at least and at most, before they go to the rail, and give up the way
+## there after the last time.
+const LISTENS_S: Vector2 = Vector2(0.5, 1.4)
+const LONGEST_WAY_S: float = 14.0
+## So long they look down. If there have been whispers, they go one after the other within the second
+## time after them.
+const LOOKS_S: Vector2 = Vector2(16.0, 38.0)
+const LINGERS_S: Vector2 = Vector2(2.0, 18.0)
+## At the rail they look at the water for so long, then lean over to a neighbour for so long. A
+## neighbour is no farther away than this.
+const LOOKS_AT_WATER_S: Vector2 = Vector2(2.5, 8.0)
+const LEANS_OVER_S: Vector2 = Vector2(2.5, 6.0)
+const NEIGHBOUR_M: float = 1.3
+## How far they turn from the water to the neighbour: 0 not at all, 1 fully.
+const TURNS_TO_NEIGHBOUR: float = 0.7
+## In a drought somebody who is no farther from the rail than this stops there now and then, and
+## looks down for so long. Of those near the player it is one who is no farther away than the last.
+const GLANCES_EVERY_S: Vector2 = Vector2(14.0, 32.0)
+const GLANCES_FROM_M: float = 3.0
+const GLANCES_S: Vector2 = Vector2(5.0, 9.0)
+const GLANCE_IS_SEEN_M: float = 18.0
 
 
 ## Somebody who is not led from here, or a thing that stands in the way. The walker only stands
@@ -146,6 +179,9 @@ var _step: int = 0
 var _lived: WaterSystem.State = WaterSystem.State.WORKING
 var _player: Target
 var _bell_left_s: float = 0.0
+## So long the fall of the water is still new.
+var _fall_is_new_s: float = 0.0
+var _until_glance_s: float = GLANCES_EVERY_S.y
 ## From the beginning of a surge until the water stands, and how long that has been.
 var _is_alarm: bool = false
 var _alarm_s: float = 0.0
@@ -162,6 +198,9 @@ var _rag_offer: RagOffer
 var _rag_seller: Resident
 var _used_usec: int = 0
 var _has_monitor: bool = false
+
+## Null in tests without the scene.
+@onready var _whispers: Whispers = get_node_or_null(^"Whispers") as Whispers
 
 
 func _enter_tree() -> void:
@@ -197,6 +236,7 @@ func _ready() -> void:
 	for place: Vector3 in find_shelters.call(WaterSystem.State.SURGE):
 		if place.y > _middle_y - 0.5:
 			_shelters.append(place)
+	CrowdRail.lines()
 	set_time_s(begins_at_s)
 
 
@@ -236,6 +276,7 @@ func advance(delta: float) -> void:
 	_step += 1
 	_time_s = fposmod(_time_s + delta, BALANCE.crowd_cycle_s)
 	_bell_left_s -= delta
+	_fall_is_new_s -= delta
 	_lived = _state_to_live_in()
 	if _is_alarm:
 		_alarm_s += delta
@@ -246,6 +287,7 @@ func advance(delta: float) -> void:
 	_player = Target.find_player(get_tree())
 	_make_way_for_others()
 	_look_for_weapon()
+	_let_somebody_glance(delta)
 	_starts_left = STARTS_PER_STEP
 	var is_rising: bool = WaterSystem.is_moving() and WaterSystem.level_of(WaterSystem.get_state()) > WaterSystem.get_height()
 	for resident: Resident in _order if _is_alarm else _residents:
@@ -257,8 +299,12 @@ func advance(delta: float) -> void:
 				_back_away(resident, delta)
 			Resident.Mood.WATCHING:
 				_watch_water(resident, delta)
+			Resident.Mood.LOOKING:
+				_look_down(resident, delta)
 			_:
 				_flee(resident, delta)
+		if resident.figure.is_close:
+			_move_face(resident, delta)
 		resident.body.is_active = not is_rising and _is_in_her_way(resident)
 	_turn_heads_to_fall(delta)
 	_open_rag_offer()
@@ -282,6 +328,10 @@ func _live(resident: Resident, delta: float) -> void:
 	if _bell_left_s > 0.0 and _is_out(resident):
 		_begin(resident, Resident.Mood.WATCHING, _random.randf_range(0.0, BALANCE.crowd_notices_within_s))
 		_watch_water(resident, delta)
+		return
+	if _is_time_to_look() and _is_out(resident):
+		_begin_to_look(resident, _notices_fall_after_s(resident), LOOKS_S)
+		_look_down(resident, delta)
 		return
 	if (resident.is_speaking or _speaks_to_buyer(resident)) and _is_out(resident):
 		_speak(resident, delta)
@@ -497,6 +547,199 @@ func _turn_heads_to_fall(delta: float) -> void:
 	for resident: Resident in _fall_watchers:
 		var looks: bool = _looks_at_fall(resident) and resident.mood == Resident.Mood.ROUTINE
 		resident.figure.watch(_fall_at, delta, looks)
+
+
+# --- Water that runs away -------------------------------------------------------------------
+
+
+## Whether the residents whisper about the water now, or are about to between two whispers.
+func is_whispering() -> bool:
+	return _whispers != null and _whispers.is_going_on()
+
+
+## Whether somebody has a free view of a point.
+func sees(resident: Resident, point: Vector3) -> bool:
+	return _room.sees(resident.walker.position, point)
+
+
+## Sends somebody who looks at the water along the rail to a place that is nearer to a point. False
+## if there is none.
+func send_along_rail(resident: Resident, toward: Vector3) -> bool:
+	var feet: Vector3 = resident.walker.position
+	var place: Vector3 = CrowdRail.find_place(
+			Vector3(feet.x, feet.y, toward.z), BALANCE.water_draws_from_m, _taken_at_rail(resident))
+	if not place.is_finite() or place.distance_to(toward) > feet.distance_to(toward) - CrowdRail.BESIDE_M:
+		return false
+	resident.rail = place
+	resident.look = Resident.Look.WALKING
+	resident.leans_to = -1
+	resident.is_halted = true
+	resident.way_left_s = LONGEST_WAY_S
+	return true
+
+
+## The canal has begun to run empty, or the whispers about it have not been heard yet.
+func _is_time_to_look() -> bool:
+	return WaterSystem.get_state() == WaterSystem.State.DROUGHT and not _is_tier_lost() \
+			and (_fall_is_new_s > 0.0 or _is_whisper_due())
+
+
+func _is_whisper_due() -> bool:
+	return _whispers != null and _whispers.is_due()
+
+
+func _notices_fall_after_s(resident: Resident) -> float:
+	return SEES_FALL_AFTER_S + CrowdRoom.way_to_edge_m(resident.walker.position) * SEES_FALL_LATER_S_PER_M \
+			+ _random.randf_range(0.0, SEES_FALL_WITHIN_S)
+
+
+func _begin_to_look(resident: Resident, after_s: float, looks_s: Vector2) -> void:
+	_begin(resident, Resident.Mood.LOOKING, after_s)
+	resident.look = Resident.Look.LISTENING
+	resident.rail = Vector3.INF
+	resident.looks_left_s = _random.randf_range(looks_s.x, looks_s.y)
+	resident.lingers_s = _random.randf_range(LINGERS_S.x, LINGERS_S.y)
+	resident.leans_to = -1
+	resident.leans_left_s = _random.randf_range(LISTENS_S.x, LISTENS_S.y)
+
+
+func _look_down(resident: Resident, delta: float) -> void:
+	if resident.wait_s > 0.0:
+		_carry_on(resident, delta)
+		return
+	resident.looks_left_s -= delta
+	if _is_whisper_due():
+		resident.looks_left_s = maxf(resident.looks_left_s, resident.lingers_s)
+	if resident.looks_left_s <= 0.0 and not resident.is_speaking:
+		_go_on(resident, 0.0)
+	elif resident.look == Resident.Look.LISTENING:
+		_listen(resident, delta)
+	elif resident.look == Resident.Look.WALKING and _bell_left_s <= 0.0:
+		_walk_to_rail(resident, delta)
+	elif _halt(resident, delta):
+		_stand_and_look(resident, delta)
+
+
+## Stops, turns to the water, and after a moment sets out for the rail if there is one near by.
+func _listen(resident: Resident, delta: float) -> void:
+	if not _halt(resident, delta):
+		return
+	_look_at_water(resident, delta)
+	resident.leans_left_s -= delta
+	if resident.leans_left_s > 0.0 or resident.is_speaking or _starts_left == 0:
+		return
+	_starts_left -= 1
+	resident.look = Resident.Look.STANDING
+	resident.leans_left_s = _random.randf_range(LOOKS_AT_WATER_S.x, LOOKS_AT_WATER_S.y)
+	var feet: Vector3 = resident.walker.position
+	if CrowdRoom.is_at_edge(feet) and not CrowdRoom.is_on_bridge(feet):
+		resident.rail = feet
+		return
+	resident.rail = CrowdRail.find_place(feet, BALANCE.water_draws_from_m, _taken_at_rail(resident))
+	if resident.rail.is_finite():
+		resident.look = Resident.Look.WALKING
+		resident.way_left_s = LONGEST_WAY_S
+
+
+## Where others stand at the rail or go to.
+func _taken_at_rail(own: Resident) -> PackedVector3Array:
+	var taken: PackedVector3Array = []
+	for other: Resident in _residents:
+		if other != own and _is_out(other):
+			taken.append(other.rail if other.mood == Resident.Mood.LOOKING and other.rail.is_finite() else other.walker.position)
+	for bystander: Bystander in _bystanders + ([_her] as Array[Bystander]):
+		taken.append(bystander.place)
+	return taken
+
+
+func _walk_to_rail(resident: Resident, delta: float) -> void:
+	if resident.is_halted:
+		resident.is_halted = false
+		resident.is_there = false
+		if not resident.walker.go_to(resident.rail):
+			resident.look = Resident.Look.STANDING
+			return
+		resident.walker.cruise_speed = BALANCE.resident_fastest_m_s
+	_walk(resident, delta)
+	resident.way_left_s -= delta
+	if resident.walker.has_arrived() or resident.way_left_s <= 0.0:
+		resident.look = Resident.Look.STANDING
+
+
+## At the rail they look down, and now and then two who stand side by side put their heads together.
+func _stand_and_look(resident: Resident, delta: float) -> void:
+	resident.leans_left_s -= delta
+	var neighbour: Resident = _residents[resident.leans_to] if resident.leans_to >= 0 else null
+	var is_over: bool = neighbour != null and (resident.leans_left_s <= 0.0 and not resident.is_speaking
+			or not _stands_beside(resident, neighbour))
+	if is_over or _bell_left_s > 0.0:
+		resident.leans_to = -1
+		resident.leans_left_s = _random.randf_range(LOOKS_AT_WATER_S.x, LOOKS_AT_WATER_S.y)
+		resident.looks_to = Vector3.ZERO
+		neighbour = null
+	elif neighbour == null and (resident.leans_left_s <= 0.0 or resident.is_speaking):
+		neighbour = _find_neighbour(resident)
+		_lean_over(resident, neighbour)
+	if neighbour == null:
+		_look_at_water(resident, delta)
+		return
+	var to_water: Vector3 = CrowdRoom.way_to_water(resident.walker.position)
+	var to_neighbour: Vector3 = (neighbour.walker.position - resident.walker.position) * Vector3(1.0, 0.0, 1.0)
+	if _turn(resident, to_water.lerp(to_neighbour.normalized(), TURNS_TO_NEIGHBOUR), delta):
+		_stand(resident, &"talk" if resident.is_speaking else &"look", delta)
+
+
+## Both turn to each other, unless the other one leans to somebody already.
+func _lean_over(resident: Resident, neighbour: Resident) -> void:
+	resident.leans_left_s = _random.randf_range(LEANS_OVER_S.x, LEANS_OVER_S.y)
+	if neighbour == null:
+		return
+	resident.leans_to = neighbour.index
+	if neighbour.leans_to < 0:
+		neighbour.leans_to = resident.index
+		neighbour.leans_left_s = resident.leans_left_s
+
+
+func _find_neighbour(resident: Resident) -> Resident:
+	var nearest: Resident = null
+	var least: float = INF
+	for other: Resident in _residents:
+		if other != resident and _stands_beside(resident, other):
+			var way_m: float = resident.walker.position.distance_to(other.walker.position)
+			if way_m < least:
+				least = way_m
+				nearest = other
+	return nearest
+
+
+func _stands_beside(resident: Resident, other: Resident) -> bool:
+	return other.has_seen_water() and other.look == Resident.Look.STANDING \
+			and resident.walker.position.distance_to(other.walker.position) < NEIGHBOUR_M
+
+
+## In a drought the people have not forgotten the water: now and then somebody stops and looks down.
+func _let_somebody_glance(delta: float) -> void:
+	if WaterSystem.get_state() != WaterSystem.State.DROUGHT or WaterSystem.is_moving() or _is_tier_lost():
+		return
+	_until_glance_s -= delta
+	if _until_glance_s > 0.0:
+		return
+	_until_glance_s = _random.randf_range(GLANCES_EVERY_S.x, GLANCES_EVERY_S.y)
+	var near: Array[Resident] = _residents.filter(_can_glance)
+	if _player != null:
+		var seen: Array[Resident] = near.filter(func(resident: Resident) -> bool:
+				return resident.walker.position.distance_to(_player.global_position) < GLANCE_IS_SEEN_M)
+		if not seen.is_empty():
+			near = seen
+	if not near.is_empty():
+		_begin_to_look(near[_random.randi_range(0, near.size() - 1)], 0.0, GLANCES_S)
+
+
+## Whoever sells something to the player stays where she can find them.
+func _can_glance(resident: Resident) -> bool:
+	return resident.mood == Resident.Mood.ROUTINE and _is_out(resident) and not resident.is_speaking \
+			and resident != _rag_seller and not resident.walker.is_on_stairs() and resident.walker.position.y > 0.0 \
+			and CrowdRoom.way_to_edge_m(resident.walker.position) < GLANCES_FROM_M
 
 
 # --- The weapon -----------------------------------------------------------------------------
@@ -836,7 +1079,7 @@ func _on_water_state_changed(state: WaterSystem.State) -> void:
 		_put_everybody_in_place()
 	elif WaterSystem.level_of(state) < WaterSystem.get_height():
 		# Nobody uses a place yet that falls dry now.
-		return
+		_fall_is_new_s = FALL_IS_NEW_S if state == WaterSystem.State.DROUGHT else 0.0
 	elif _lived == WaterSystem.State.SURGE and not _residents.any(_is_below):
 		return
 	elif state == WaterSystem.State.SURGE:
@@ -1001,6 +1244,7 @@ func _put_everybody_in_place() -> void:
 	_lived = _state_to_live_in()
 	_is_alarm = false
 	_bell_left_s = 0.0
+	_fall_is_new_s = 0.0
 	for resident: Resident in _residents:
 		resident.mood = Resident.Mood.ROUTINE
 		_silence(resident)
@@ -1083,6 +1327,17 @@ func _pose(resident: Resident, clip: StringName, speed: float, delta: float) -> 
 		figure.act(clip, delta)
 	else:
 		figure.animate_as(clip, speed, delta)
+
+
+## Those right before the camera turn the head to whom they lean over, and move the mouth when they
+## speak.
+func _move_face(resident: Resident, delta: float) -> void:
+	var is_leaning: bool = resident.mood == Resident.Mood.LOOKING and resident.leans_to >= 0
+	var eyes: Vector3 = Vector3.ZERO
+	if is_leaning:
+		eyes = _residents[resident.leans_to].walker.position + Vector3.UP * CrowdRoom.EYES_M
+	resident.figure.watch(eyes, delta, is_leaning)
+	resident.figure.speak(resident.is_speaking, delta)
 
 
 # --- Who they are ---------------------------------------------------------------------------

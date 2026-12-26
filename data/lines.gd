@@ -29,6 +29,8 @@ class Line:
 	var id: StringName
 	var speaker: StringName
 	var is_rumour: bool = false
+	## The residents say it to each other when the water runs away before their eyes, and never again.
+	var is_whisper: bool = false
 	## The subtitle, in Ukrainian.
 	var text: String = ""
 	## Path of the recording.
@@ -57,11 +59,12 @@ static func get_ids() -> Array[StringName]:
 
 
 static func get_rumours() -> Array[Line]:
-	var found: Array[Line] = []
-	for line: Line in _all().values():
-		if line.is_rumour:
-			found.append(line)
-	return found
+	return _all_that(func(line: Line) -> bool: return line.is_rumour)
+
+
+## In the order in which they are said, which is that of the file.
+static func get_whispers() -> Array[Line]:
+	return _all_that(func(line: Line) -> bool: return line.is_whisper)
 
 
 ## The name of a speaker as far as the player knows it.
@@ -101,11 +104,18 @@ static func _all() -> Dictionary[StringName, Line]:
 	return _lines
 
 
+static func _all_that(is_one: Callable) -> Array[Line]:
+	var found: Array[Line] = []
+	found.assign(_all().values().filter(is_one))
+	return found
+
+
 static func _read(entry: Dictionary) -> Line:
 	var line: Line = Line.new()
 	line.id = StringName(entry["id"] as String)
 	line.speaker = StringName(entry["speaker"] as String)
 	line.is_rumour = entry.get("kind", "") == "rumour"
+	line.is_whisper = entry.get("kind", "") == "whisper"
 	line.text = entry["text_uk"]
 	line.audio = "res://" + (entry["audio"] as String)
 	line.stage = int(entry["stage"])

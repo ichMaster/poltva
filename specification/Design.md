@@ -381,6 +381,12 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `rumour_radius_m` | 5 | How near to the player a resident tells a rumour |
 | `rumour_shortest_pause_s` | 12 | Shortest pause between two rumours |
 | `rumour_longest_pause_s` | 25 | Longest pause between two rumours |
+| `water_draws_from_m` | 5 | When the water runs away, residents go to a rail or an edge that is this near |
+| `whisper_first_s` | 2.5 | The first whisper about it comes so long after the beginning |
+| `whisper_radius_m` | 12 | How near to the player somebody whispers |
+| `whisper_pause_s` | 1.4 | Pause between two of the first and of the last whispers |
+| `whisper_overlap_s` | 1.5 | In the middle the next whisper begins so long before the end of the one before |
+| `whisper_holds_s` | 12 | What is whispered about running water is said until so long after it has come to a stand |
 | `talk_ends_at_m` | 5 | Distance at which a conversation ends because the player has gone away |
 | `voice_heard_m` | 25 | How far a conversation is heard and has subtitles |
 | `rumour_heard_m` | 14 | The same for a rumour |
@@ -392,8 +398,9 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `arrival_bell_first_s` | 4 | Time from the start of the level to the first ring of the bell |
 | `arrival_bell_every_s` | 20 | Time between the rings until she has passed the guard |
 | `bell_alone_after_s` | 2 | In stage 2 the bell rings by itself when she has been in its room for so long |
-| `drought_after_s` | 45 | The drought begins so long after she has seen that and has heard Teofila and Hnat |
-| `drought_latest_s` | 420 | The drought begins at the latest so long after the beginning of stage 2 |
+| `drought_after_offer_s` | 180 | The drought begins so long after she has heard Hnat's offer, and never without it |
+| `summons_first_s` | 300 | If she has not talked to Hnat so long after the beginning of stage 2, a resident sends her to him |
+| `summons_again_s` | 180 | Pause until a resident sends her to him again |
 | `dam_cracks_after_s` | 3 | The dam cracks so long after Ostap's warning |
 | `choice_time_s` | 40 | Time for the choice, from the crack on |
 | `hurry_first_s` | 15 | When Ostap reminds her for the first time, counted from the crack |

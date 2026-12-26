@@ -34,6 +34,22 @@ bus = &"EchoSmall"
 area_mask = 0
 attenuation_filter_db = -12.0
 
+[node name="WhisperSounds" type="Node3D" parent="."]
+
+[node name="Whisper1" type="AudioStreamPlayer3D" parent="WhisperSounds"]
+unit_size = 4.0
+max_db = -2.0
+bus = &"EchoSmall"
+area_mask = 0
+attenuation_filter_db = -12.0
+
+[node name="Whisper2" type="AudioStreamPlayer3D" parent="WhisperSounds"]
+unit_size = 4.0
+max_db = -2.0
+bus = &"EchoSmall"
+area_mask = 0
+attenuation_filter_db = -12.0
+
 [node name="Subtitle" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 1

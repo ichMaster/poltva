@@ -43,6 +43,11 @@ var choice: StringName = &""
 var things_taken: Array[StringName] = []
 ## The door from the upper walkway to the hall.
 var door_is_open: bool = false
+## How long ago she has heard Hnat's offer, before the drought. A file that was written before there
+## was this field goes on with 0.
+var since_offer_s: float = 0.0:
+	set(value):
+		since_offer_s = roundf(value * 1000.0) / 1000.0
 ## Seconds in the level.
 var played_s: float = 0.0:
 	set(value):
@@ -110,13 +115,14 @@ func to_text() -> String:
 		"choice": null if choice.is_empty() else choice,
 		"things_taken": things_taken,
 		"door_is_open": door_is_open,
+		"since_offer_s": since_offer_s,
 		"played_s": played_s,
 	}
 	return JSON.stringify(fields, "  ", false)
 
 
 ## Null if the text is no saved game of this version: cut off, no JSON, an unknown version, or
-## a field that is missing or makes no sense.
+## a field that is missing or makes no sense. Only "since_offer_s" may be missing.
 static func from_text(text: String) -> SaveGame:
 	var json: JSON = JSON.new()
 	var error: Error = _quietly(json.parse.bind(text))
@@ -133,6 +139,7 @@ static func from_text(text: String) -> SaveGame:
 	save.choice = StringName(fields["choice"] as String) if fields["choice"] != null else &""
 	save.things_taken = _names(fields["things_taken"])
 	save.door_is_open = fields["door_is_open"]
+	save.since_offer_s = fields.get("since_offer_s", 0.0)
 	save.played_s = fields["played_s"]
 	var equipment: Dictionary = fields["equipment"]
 	save.harpoons = int(equipment["harpoons"] as float)
@@ -163,6 +170,7 @@ static func _is_complete(fields: Dictionary) -> bool:
 		and _is_choice(fields["choice"], fields["stage"])
 		and _are_names(fields.get("things_taken"))
 		and fields.get("door_is_open") is bool
+		and _is_time(fields.get("since_offer_s", 0.0))
 		and _is_time(fields.get("played_s"))
 	)
 

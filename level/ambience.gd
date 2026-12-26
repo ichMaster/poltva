@@ -8,7 +8,9 @@ extends Node3D
 ## heard at once and in every zone: the player Change is never farther away than change_within_m.
 ##
 ## The people behind the curtains do what the residents in front of them do, whose moods are read
-## through the node group of the crowd: they fall silent with them and cry out with them.
+## through the node group of the crowd: they fall silent with them and cry out with them. When the
+## water runs away before the eyes of the residents their talk and their work end little by little, as
+## one after the other sees it, and while they whisper there is a murmur of many whispers around her.
 ##
 ## Every loop runs in several players at different speeds, and single sounds come by chance, so
 ## nothing here repeats in a way that can be recognised. The loudness of each loop is set in the
@@ -113,11 +115,17 @@ class Loop:
 @export var homes_y: Vector2 = Vector2(3.0, 9.6)
 ## The murmur when everybody sleeps, as a share of the one when all are awake.
 @export_range(0.0, 1.0) var asleep_share: float = 0.2
-@export_range(0.0, 1.0) var drought_share: float = 0.75
+@export_range(0.0, 1.0) var drought_share: float = 0.5
 @export_range(1.0, 3.0) var alarm_share: float = 1.7
 @export_range(0.8, 1.3) var alarm_pitch: float = 1.08
 @export var falls_silent_s: float = 0.4
 @export var talks_again_s: float = 4.0
+## Everybody is silent once this share of those who are awake has seen the water run away.
+@export_range(0.1, 1.0) var silent_from_share: float = 0.7
+## The murmur of the whispers comes and goes in these times. It is so far from her to both sides.
+@export var whispers_rise_s: float = 6.0
+@export var whispers_fade_s: float = 9.0
+@export var whispers_apart_m: float = 5.0
 ## The time between two blows of a hammer.
 @export var hammer_s: float = 0.52
 
@@ -131,6 +139,9 @@ class Loop:
 var _awake: float = 1.0
 var _hushed: Array[Resident] = []
 var _fleeing: Array[Resident] = []
+## 1 while the station talks and works as usual, 0 when everybody looks at the water that runs away.
+var _is_as_usual: float = 1.0
+var _they_whisper: bool = false
 var _bell_left_s: float = 0.0
 
 var _update_in_s: float = 0.0
@@ -166,6 +177,7 @@ var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 @onready var _wind: Loop = Loop.new($Wind)
 @onready var _rain: Loop = Loop.new($Rain)
 @onready var _crowd: Array[Loop] = _loops($CrowdLeft, $CrowdRight)
+@onready var _whispers: Array[Loop] = _loops($WhispersUp, $WhispersDown)
 
 
 func _ready() -> void:
@@ -421,13 +433,19 @@ func _let_drops_fall(delta: float) -> void:
 func _ask_residents() -> void:
 	_hushed.clear()
 	_fleeing.clear()
+	_is_as_usual = 1.0
+	_they_whisper = false
 	var director: CrowdDirector = get_tree().get_first_node_in_group(CrowdDirector.GROUP) as CrowdDirector
 	if director == null:
 		return
+	_they_whisper = director.is_whispering()
 	var awake: int = 0
+	var looking: int = 0
 	for resident: Resident in director.get_residents():
 		if not resident.is_hidden:
 			awake += 1
+		if resident.has_seen_water():
+			looking += 1
 		match resident.mood:
 			Resident.Mood.HUSHED:
 				_hushed.append(resident)
@@ -436,6 +454,8 @@ func _ask_residents() -> void:
 			_:
 				pass
 	_awake = awake / float(CrowdDirector.RESIDENTS)
+	# One or two who stop at the rail in a drought change nothing.
+	_is_as_usual = 1.0 - smoothstep(0.1, silent_from_share, looking / maxf(awake, 1.0))
 
 
 ## How loud the station talks, as a share of its usual loudness. 0 is silence.
@@ -445,7 +465,7 @@ func get_murmur() -> float:
 	if not _fleeing.is_empty():
 		return alarm_share
 	var is_dark: bool = WaterSystem.get_state() == WaterSystem.State.DROUGHT
-	return lerpf(asleep_share, 1.0, _awake) * (drought_share if is_dark else 1.0)
+	return lerpf(asleep_share, 1.0, _awake) * (drought_share if is_dark else 1.0) * _is_as_usual
 
 
 func _hear_crowd(delta: float, step_m: float) -> void:
@@ -466,6 +486,24 @@ func _hear_crowd(delta: float, step_m: float) -> void:
 		)
 		_move(loop.player, _heard_at(home, water_width_m), step_m)
 		loop.go_to(murmur, delta / takes_s, station_db[_zone] + _voices_db)
+	_hear_whispers(delta, step_m)
+
+
+## Many people whisper up and down the hall, too many to understand one of them. The bell and a weapon
+## silence them as they silence everybody.
+func _hear_whispers(delta: float, step_m: float) -> void:
+	var is_silenced: bool = _bell_left_s > 0.0 or not _hushed.is_empty() or not _fleeing.is_empty()
+	var wanted: float = 1.0 if _they_whisper and not is_silenced else 0.0
+	var takes_s: float = falls_silent_s if is_silenced else whispers_rise_s if wanted > 0.0 else whispers_fade_s
+	for number: int in 2:
+		var loop: Loop = _whispers[number]
+		var place: Vector3 = Vector3(
+			0.0,
+			clampf(_ear.y, homes_y.x, homes_y.y),
+			clampf(_ear.z, -homes.y, homes.y) + whispers_apart_m * (1.0 if number == 0 else -1.0)
+		)
+		_move(loop.player, _heard_at(place, water_width_m), step_m)
+		loop.go_to(wanted, delta / takes_s, station_db[_zone] + _voices_db)
 
 
 ## What people do, and the tiers on their chains under them.
@@ -504,6 +542,7 @@ func _hear_station(delta: float) -> void:
 
 ## The sounds of a household, each from one of the homes.
 func _let_them_work(delta: float, walls_db: float) -> void:
+	delta *= _is_as_usual
 	if _happens(0.05, delta):
 		_play(&"ambience_cough", _in_home(), walls_db + randf_range(-9.0, -2.0), randf_range(0.92, 1.1))
 	if _happens(0.10 * _awake, delta):

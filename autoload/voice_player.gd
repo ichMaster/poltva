@@ -2,7 +2,8 @@ extends CanvasLayer
 ## Plays the lines of data/lines.json with their subtitles, and asks the player for an answer.
 ##
 ## A line of a conversation waits until the one before it has ended. A rumour is told only while
-## nobody else speaks. A conversation breaks it off, and the bell makes it pause.
+## nobody else speaks. A conversation breaks it off, and the bell makes it pause. For the whispers of
+## the residents the same holds, but two of them may sound at once.
 ##
 ## The time of a line is counted in physics steps and not taken from the sound, so everything
 ## goes the same way without a sound card and in a test that runs faster than the clock.
@@ -25,6 +26,8 @@ class Turn:
 	var id: StringName
 	## Null if there is no line with this id.
 	var line: Lines.Line
+	## The player that it sounds from. Null while it waits.
+	var sound: AudioStreamPlayer3D
 	## Can be freed at any time.
 	var speaker: Node3D
 	## The mouth of the speaker, or where it was last.
@@ -94,6 +97,8 @@ const RUMOUR_TINT: Color = Color(1.0, 1.0, 1.0, 0.82)
 var _waiting: Array[Turn] = []
 var _story: Turn
 var _rumour: Turn
+## The whispers that sound now. The one that began last is at the end.
+var _whispers: Array[Turn] = []
 var _bell_left_s: float = 0.0
 var _options: PackedStringArray = []
 ## What the subtitle says now.
@@ -102,6 +107,7 @@ var _written_part: String = ""
 
 var _story_sound: AudioStreamPlayer3D
 var _rumour_sound: AudioStreamPlayer3D
+var _whisper_sounds: Array[AudioStreamPlayer3D] = []
 var _subtitle: Control
 var _name: Label
 var _first_row: Label
@@ -116,6 +122,7 @@ func _ready() -> void:
 	add_child(parts)
 	_story_sound = parts.get_node("StorySound")
 	_rumour_sound = parts.get_node("RumourSound")
+	_whisper_sounds.assign(parts.get_node("WhisperSounds").get_children())
 	_story_sound.max_distance = BALANCE.voice_heard_m
 	_rumour_sound.max_distance = BALANCE.rumour_heard_m
 	_subtitle = parts.get_node("Subtitle")
@@ -133,7 +140,7 @@ func _physics_process(delta: float) -> void:
 	if _bell_left_s > 0.0:
 		_bell_left_s -= delta
 		if _bell_left_s <= 0.0:
-			_rumour_sound.stream_paused = false
+			_let_residents_pause(false)
 	if _story != null:
 		_story.left_s -= delta
 		if _story.left_s <= 0.0:
@@ -144,10 +151,13 @@ func _physics_process(delta: float) -> void:
 		_rumour.left_s -= delta
 		if _rumour.left_s <= 0.0:
 			_end_rumour()
-	if _story != null:
-		_follow(_story, _story_sound)
-	if _rumour != null:
-		_follow(_rumour, _rumour_sound)
+	if _bell_left_s <= 0.0:
+		for whisper: Turn in _whispers.duplicate():
+			whisper.left_s -= delta
+			if whisper.left_s <= 0.0:
+				_end_whisper(whisper)
+	for turn: Turn in _sounding():
+		_follow(turn)
 	_update_subtitle()
 
 
@@ -167,11 +177,11 @@ func _input(event: InputEvent) -> void:
 
 
 ## A line of a conversation. It comes from the speaker, and waits until the one before it has
-## ended. A rumour that sounds is broken off.
+## ended. What the residents say is broken off.
 func play(id: StringName, speaker: Node3D) -> void:
 	# It waits already when the rumour ends, so nobody can begin another rumour in answer.
 	_waiting.append(_prepare(id, speaker))
-	_end_rumour()
+	break_off_rumour()
 
 
 ## A resident says something. False if somebody else is speaking, while an answer is awaited,
@@ -189,6 +199,32 @@ func play_rumour(id: StringName, speaker: Node3D) -> bool:
 	return true
 
 
+## A resident whispers. This is refused like a rumour, but the whisper of somebody else may still
+## sound: at most two are heard at once, and the subtitle belongs to the one that began last. With
+## louder_db it is called out and heard as far as a conversation. Returns the seconds that it
+## takes, or 0 if it cannot be said now.
+func play_whisper(id: StringName, speaker: Node3D, louder_db: float = 0.0) -> float:
+	if is_talking() or is_asking() or _rumour != null or _bell_left_s > 0.0:
+		return 0.0
+	var free: Array[AudioStreamPlayer3D] = _whisper_sounds.duplicate()
+	for whisper: Turn in _whispers:
+		if whisper.speaker == speaker:
+			return 0.0
+		free.erase(whisper.sound)
+	if free.is_empty():
+		return 0.0
+	var turn: Turn = _prepare(id, speaker)
+	if turn.line == null:
+		return 0.0
+	free[0].volume_db = louder_db
+	free[0].max_distance = BALANCE.voice_heard_m if louder_db > 0.0 else BALANCE.rumour_heard_m
+	_whispers.append(turn)
+	_say(turn, free[0])
+	QuestState.hear(id)
+	line_began.emit(id)
+	return turn.length_s
+
+
 ## Whether a line of a conversation sounds or waits.
 func is_talking() -> bool:
 	return _story != null or not _waiting.is_empty()
@@ -196,7 +232,7 @@ func is_talking() -> bool:
 
 ## Whether anybody speaks at all.
 func is_busy() -> bool:
-	return is_talking() or _rumour != null
+	return is_talking() or _rumour != null or not _whispers.is_empty()
 
 
 ## Ends the conversation at once: she has gone away, or a weapon is drawn.
@@ -206,9 +242,11 @@ func break_off() -> void:
 	_end_story()
 
 
-## Ends the rumour at once.
+## Ends at once what the residents say: the rumour or the whispers.
 func break_off_rumour() -> void:
 	_end_rumour()
+	for whisper: Turn in _whispers.duplicate():
+		_end_whisper(whisper)
 
 
 ## Shows up to three short answers to choose from with the keys 1, 2 and 3 (the actions
@@ -325,9 +363,34 @@ func _end_rumour() -> void:
 	line_ended.emit(id)
 
 
+func _end_whisper(whisper: Turn) -> void:
+	# An answer to the end of another one may have broken it off already.
+	if not whisper in _whispers:
+		return
+	_whispers.erase(whisper)
+	whisper.sound.stop()
+	_update_subtitle()
+	line_ended.emit(whisper.id)
+
+
+## Every line that sounds now.
+func _sounding() -> Array[Turn]:
+	var turns: Array[Turn] = _whispers.duplicate()
+	for turn: Turn in [_story, _rumour] as Array[Turn]:
+		if turn != null and turn.sound != null:
+			turns.append(turn)
+	return turns
+
+
+func _let_residents_pause(is_paused: bool) -> void:
+	_rumour_sound.stream_paused = is_paused
+	for sound: AudioStreamPlayer3D in _whisper_sounds:
+		sound.stream_paused = is_paused
+
+
 func _on_bell_rang(duration: float) -> void:
 	_bell_left_s = maxf(_bell_left_s, duration)
-	_rumour_sound.stream_paused = true
+	_let_residents_pause(true)
 	_update_subtitle()
 
 
@@ -336,7 +399,8 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 	var is_there: bool = is_instance_valid(turn.speaker) and turn.speaker.is_inside_tree()
 	# Her own voice is at her ears, where the smallest step would throw it from side to side.
 	var is_own: bool = is_there and turn.speaker.is_in_group(PLAYER_GROUP)
-	_follow(turn, sound)
+	turn.sound = sound
+	_follow(turn)
 	sound.panning_strength = 0.0 if is_own else 1.0
 	sound.bus = DRY_BUS if _is_narration() else ZoneEcho.bus_at(get_tree(), turn.place)
 	sound.stream = load(turn.line.audio) as AudioStream if ResourceLoader.exists(turn.line.audio) else null
@@ -358,10 +422,10 @@ func _is_narration() -> bool:
 
 
 ## Moves the sound along with the speaker. Without one it stays where it was.
-func _follow(turn: Turn, sound: AudioStreamPlayer3D) -> void:
+func _follow(turn: Turn) -> void:
 	if is_instance_valid(turn.speaker) and turn.speaker.is_inside_tree():
 		turn.place = _mouth_of(turn.speaker)
-	sound.global_position = turn.place
+	turn.sound.global_position = turn.place
 
 
 func _mouth_of(speaker: Node3D) -> Vector3:
@@ -395,16 +459,17 @@ func _write_subtitle(turn: Turn) -> void:
 	_subtitle.modulate = Color.WHITE if turn == _story else RUMOUR_TINT
 
 
-## A subtitle shows what can be heard: not a rumour that waits for the bell, and nobody who has
-## gone too far away.
+## A subtitle shows what can be heard: not a resident who waits for the bell, and nobody who has
+## gone too far away. Of two whispers it shows the one that began last.
 func _update_subtitle() -> void:
 	if _subtitle == null:
 		return
 	var turn: Turn = _story if _story != null else _rumour
-	var sound: AudioStreamPlayer3D = _story_sound if _story != null else _rumour_sound
-	var is_waiting: bool = turn == _rumour and _bell_left_s > 0.0
-	_subtitle.visible = (Settings.subtitles_on and turn != null and turn.line != null
-			and not is_waiting and _is_near(sound))
+	if turn == null and not _whispers.is_empty():
+		turn = _whispers[-1]
+	var is_waiting: bool = turn != _story and _bell_left_s > 0.0
+	_subtitle.visible = (Settings.subtitles_on and turn != null and turn.sound != null
+			and not is_waiting and _is_near(turn.sound))
 	if _subtitle.visible:
 		_write_subtitle(turn)
 
@@ -426,8 +491,7 @@ func _on_settings_changed() -> void:
 		row.add_theme_font_size_override(&"font_size", mini(
 				roundi(ANSWER_LETTER_SIZE * Settings.text_scale), MOST_ANSWER_LETTER_SIZE))
 	ask(_options)
-	for turn: Turn in [_story, _rumour]:
-		if turn != null and turn.line != null:
-			_divide(turn)
+	for turn: Turn in _sounding():
+		_divide(turn)
 	_written = null
 	_update_subtitle()

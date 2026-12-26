@@ -15,6 +15,7 @@ const MOUTH_M: float = 1.55
 ## The longest rumour, 6.4 s, and three lines of a conversation.
 const RUMOUR: StringName = &"resident_1_ladders_01"
 const TALK: Array[StringName] = [&"guard_mark_01", &"myroslava_mark_01", &"guard_mark_02"]
+const WHISPERS: Array[StringName] = [&"resident_1_whisper_01", &"resident_3_whisper_01", &"resident_4_whisper_01"]
 const COLOURS: PackedStringArray = ["Біла", "Помаранчева", "Синя"]
 ## Not in the data; only this test knows it.
 const SILENT: StringName = &"test_without_recording"
@@ -163,6 +164,83 @@ func test_a_story_line_breaks_off_a_rumour() -> void:
 
 
 # Without a recording
+
+
+## Two residents at most, never the same one twice, and only while nobody else says anything.
+func test_two_whispers_may_sound_at_once() -> void:
+	var others: Array[Node3D] = []
+	for number: int in 3:
+		others.append(add_child_autofree(Node3D.new()) as Node3D)
+	var length_s: float = VoicePlayer.play_whisper(WHISPERS[0], others[0])
+	assert_almost_eq(length_s, (load(Lines.find(WHISPERS[0]).audio) as AudioStream).get_length(), 0.5)
+	assert_true(VoicePlayer.is_busy())
+	assert_false(VoicePlayer.is_talking(), "it is no conversation")
+	assert_true(QuestState.has_heard(WHISPERS[0]))
+	assert_eq(VoicePlayer.play_whisper(WHISPERS[1], others[0]), 0.0, "the same person")
+	assert_gt(VoicePlayer.play_whisper(WHISPERS[1], others[1]), 0.0)
+	assert_eq(VoicePlayer.play_whisper(WHISPERS[2], others[2]), 0.0, "a third one")
+	assert_false(VoicePlayer.play_rumour(RUMOUR, others[2]), "nor a rumour")
+	assert_eq(_told(), [["began", WHISPERS[0]], ["began", WHISPERS[1]]])
+	var sounds: Array[Node] = _part("WhisperSounds").get_children()
+	assert_ne((sounds[0] as AudioStreamPlayer3D).stream, (sounds[1] as AudioStreamPlayer3D).stream)
+	assert_true(await _until(func() -> bool: return _count("ended") == 2, 15.0))
+	assert_false(VoicePlayer.is_busy())
+	assert_gt(VoicePlayer.play_whisper(WHISPERS[2], others[2]), 0.0)
+
+
+func test_the_subtitle_belongs_to_the_whisper_that_began_last() -> void:
+	var other: Node3D = add_child_autofree(Node3D.new())
+	VoicePlayer.play_whisper(WHISPERS[0], _speaker)
+	await _ticks(1)
+	assert_string_contains(_shown(), Lines.find(WHISPERS[0]).text.left(12))
+	assert_eq(_subtitle().modulate, VoicePlayer.RUMOUR_TINT, "in the style of a rumour")
+	await _ticks(60)
+	VoicePlayer.play_whisper(WHISPERS[1], other)
+	await _ticks(1)
+	assert_string_contains(_shown(), Lines.find(WHISPERS[1]).text.left(12))
+
+
+func test_a_whisper_is_refused_while_somebody_else_speaks_and_during_the_bell() -> void:
+	VoicePlayer.play(TALK[0], _speaker)
+	assert_eq(VoicePlayer.play_whisper(WHISPERS[0], _speaker), 0.0, "a conversation")
+	VoicePlayer.break_off()
+	VoicePlayer.ask(COLOURS)
+	assert_eq(VoicePlayer.play_whisper(WHISPERS[0], _speaker), 0.0, "an answer is awaited")
+	VoicePlayer.break_off()
+	VoicePlayer.play_rumour(RUMOUR, _speaker)
+	assert_eq(VoicePlayer.play_whisper(WHISPERS[0], _speaker), 0.0, "a rumour")
+	VoicePlayer.break_off_rumour()
+	QuestState.bell_rang.emit(BELL_S)
+	assert_eq(VoicePlayer.play_whisper(WHISPERS[0], _speaker), 0.0, "the bell")
+
+
+func test_a_conversation_breaks_off_all_whispers_and_the_bell_makes_them_pause() -> void:
+	var other: Node3D = add_child_autofree(Node3D.new())
+	VoicePlayer.play_whisper(WHISPERS[0], _speaker)
+	VoicePlayer.play_whisper(WHISPERS[1], other)
+	await _ticks(2)
+	QuestState.bell_rang.emit(BELL_S)
+	assert_false(_subtitle().visible, "nobody can understand it")
+	for sound: AudioStreamPlayer3D in _part("WhisperSounds").get_children():
+		assert_true(sound.stream_paused)
+	await _ticks(roundi(BELL_S / TICK_S) + 1)
+	for sound: AudioStreamPlayer3D in _part("WhisperSounds").get_children():
+		assert_false(sound.stream_paused)
+	assert_true(_subtitle().visible)
+	assert_eq(_count("ended"), 0)
+	VoicePlayer.play(TALK[0], _speaker)
+	assert_eq(_count("ended"), 2)
+	assert_true(VoicePlayer.is_talking())
+
+
+func test_a_whisper_that_is_called_out_is_heard_farther_away() -> void:
+	VoicePlayer.play_whisper(WHISPERS[0], _speaker)
+	var other: Node3D = add_child_autofree(Node3D.new())
+	VoicePlayer.play_whisper(WHISPERS[1], other, 5.0)
+	var sounds: Array[Node] = _part("WhisperSounds").get_children()
+	assert_eq((sounds[0] as AudioStreamPlayer3D).max_distance, BALANCE.rumour_heard_m)
+	assert_eq((sounds[1] as AudioStreamPlayer3D).max_distance, BALANCE.voice_heard_m)
+	assert_eq((sounds[1] as AudioStreamPlayer3D).volume_db - (sounds[0] as AudioStreamPlayer3D).volume_db, 5.0)
 
 
 func test_a_missing_recording_leaves_the_subtitle() -> void:

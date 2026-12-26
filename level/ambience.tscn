@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://audio/effects/ambience_wind.wav" id="wind"]
 [ext_resource type="AudioStream" path="res://audio/effects/ambience_rain.wav" id="rain"]
 [ext_resource type="AudioStream" path="res://audio/effects/ambience_crowd.wav" id="crowd"]
+[ext_resource type="AudioStream" path="res://audio/effects/ambience_whispers.wav" id="whispers"]
 
 [node name="Ambience" type="Node3D"]
 script = ExtResource("1")
@@ -167,6 +168,28 @@ unit_size = 4.0
 max_db = 0.0
 pitch_scale = 1.04
 attenuation_filter_db = -12.0
+panning_strength = 0.7
+bus = &"World"
+area_mask = 0
+
+[node name="WhispersUp" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("whispers")
+volume_db = -9.0
+unit_size = 4.0
+max_db = 0.0
+pitch_scale = 0.667
+attenuation_filter_db = -10.0
+panning_strength = 0.7
+bus = &"World"
+area_mask = 0
+
+[node name="WhispersDown" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("whispers")
+volume_db = -9.0
+unit_size = 4.0
+max_db = 0.0
+pitch_scale = 0.71
+attenuation_filter_db = -10.0
 panning_strength = 0.7
 bus = &"World"
 area_mask = 0

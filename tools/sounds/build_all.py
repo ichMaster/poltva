@@ -18,6 +18,7 @@ import equipment  # noqa: E402
 import places  # noqa: E402
 import story  # noqa: E402
 import synth  # noqa: E402
+import whispers  # noqa: E402
 import works  # noqa: E402
 
 EFFECTS = FOLDER.parents[1] / "audio" / "effects"
@@ -99,6 +100,7 @@ SOUNDS = {
     "ambience_wind": Sound(ambience.wind, LOOP, -34.0),
     "ambience_rain": Sound(ambience.rain, LOOP, -34.0),
     "ambience_crowd": Sound(ambience.crowd, LOOP, -34.0),
+    "ambience_whispers": Sound(whispers.murmur, LOOP, -34.0),
     "ambience_call": Sound(ambience.call, 4, -30.0),
     "ambience_cough": Sound(ambience.cough, 3, -33.0),
     "ambience_shuffle": Sound(ambience.shuffle, 3, -34.0),

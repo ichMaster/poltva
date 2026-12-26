@@ -1,6 +1,6 @@
 # Sounds
 
-Every sound in `audio/effects/` is computed by the Python scripts in this folder. There are no recordings and no material from others. To change a sound, change its function and build it again; the WAV files are never edited by hand.
+Every sound in `audio/effects/` is computed by the Python scripts in this folder. There is no material from others, and no recordings but one exception: the murmur of the whispers is made from the voices of the game, see `whispers.py`. To change a sound, change its function and build it again; the WAV files are never edited by hand.
 
 ```
 tools/make_sounds.sh              # all sounds, under a minute, and their import
@@ -19,6 +19,7 @@ The scripts run in the Python of Blender, which has numpy. The random numbers ha
 | `places.py` | Bell and stove |
 | `story.py` | What breaks, shuts and is pulled in the story, the last line on the wall, the menu |
 | `ambience.py` | What is heard all the time: water, drops, rain, wind, the crowd, wood and chains |
+| `whispers.py` | The murmur of many whispering people, from the rumours in `audio/voice/`. Build it again after these have been recorded anew |
 | `works.py` | What slides, turns, is wound and lands in the level: gates, doors, winches, lids, the ferry. Lamps that fail, the map, matches |
 | `echo_meter.gd`, `measure_echo.gd` | Measure the echo of each zone; run by `tools/measure_echo.sh` |
 
@@ -85,10 +86,10 @@ People speak while the dam breaks, the water runs and the gates shut. A voice ha
 
 The files `ambience_*` belong to `level/ambience.tscn`, which plays them, and are checked by `tests/test_ambience.gd`.
 
-- **Loops:** `ambience_canal`, `ambience_trickle`, `ambience_rush`, `ambience_rain`, `ambience_wind`, `ambience_crowd`
+- **Loops:** `ambience_canal`, `ambience_trickle`, `ambience_rush`, `ambience_rain`, `ambience_wind`, `ambience_crowd`, `ambience_whispers`
 - **Single sounds:** `ambience_gurgle` 3, `ambience_drop_water` 5, `ambience_drop_stone` 4, `ambience_call` 4, `ambience_cough` 3, `ambience_shuffle` 3, `ambience_creak` 4, `ambience_chain` 3, `ambience_hammer` 2, `ambience_pot` 3, `ambience_paddle` 3
 
-The loops of water, rain and wind sound too fast and too high in an ordinary player: they are stored that way to take less room, and the scene plays them at 0.28 to 0.63 of their speed. A round then lasts 15 seconds or longer. Several players share one file at different speeds, so what is heard together does not come back.
+The loops of water, rain, wind and whispers sound too fast and too high in an ordinary player: they are stored that way to take less room, and the scene plays them at 0.28 to 0.71 of their speed. A round then lasts 15 seconds or longer. Several players share one file at different speeds, so what is heard together does not come back.
 
 ## Adding a sound
 

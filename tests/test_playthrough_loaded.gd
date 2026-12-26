@@ -150,12 +150,14 @@ func _close_and_open(when: String) -> void:
 			assert_almost_eq(player.global_position, (node as Checkpoint).get_place().origin, Vector3.ONE * 0.01)
 
 
-## The modules have written their parts already.
+## The modules have written their parts already. Within stages 2 and 3 the game is saved once more:
+## after the offer of Hnat and after the whispers about the water. Here only the beginning counts.
 func _note(_save: SaveGame) -> void:
 	var when: String = "stage %d" % QuestState.get_stage()
 	if not QuestState.get_choice().is_empty():
 		when = AFTER_TRUTH if QuestState.get_choice() == TRUTH else AFTER_SILENCE
-	_saved[when] = _look()
+	if not when in ["stage 2", "stage 3"] or not _saved.has(when):
+		_saved[when] = _look()
 
 
 ## Every field of the file, as the modules of the level have it now.
@@ -183,6 +185,7 @@ func _look() -> Dictionary[String, Variant]:
 		"things taken": taken,
 		"door is open": door().is_open(),
 		"choice": QuestState.get_choice(),
+		"since the offer": snappedf((level.get_node("Story") as Story)._since_offer_s, 0.001),
 		"time played": snappedf(QuestState.get_played_s(), 0.001),
 	}
 

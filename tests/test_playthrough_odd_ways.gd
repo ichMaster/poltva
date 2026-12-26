@@ -1,15 +1,25 @@
 extends PlaythroughTest
 ## Whoever plays the story of phase 4 in an unusual way comes to its end as well: she talks to
-## nobody in the station, she lets the time for the choice run out, she drowns after it.
+## nobody in the station but Hnat, and to him only when a resident sends her there, she lets the time
+## for the choice run out, she drowns after it.
 ## That she raises the water herself is in test_playthrough_raised_water.gd, and that she gets back
 ## to the gates after leaving in her own surge in test_story_in_level.gd.
 
 
-## The drought comes at the latest time, and the final shot does as well.
-func test_whoever_talks_to_nobody_sees_the_end_all_the_same() -> void:
+## The drought waits for the offer of Hnat, and the final shot comes at the latest time.
+func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> void:
 	await come_to_the_guard_and_answer()
-	await go(end_bridge_to_canal_stair() + ([stage_begins(3, BALANCE.drought_latest_s + 1.0)] as Array[WalkStep]))
-	assert_false(QuestState.knows(&"hnat_pays_for_the_answer") or QuestState.knows(&"bell_rings_by_itself"))
+	await go(end_bridge_to_canal_stair())
+	await go([
+		WalkStep.wait_until(QuestState.has_heard.bind(Summons.LINE), BALANCE.summons_first_s + 60.0).named("wait until somebody sends her to Hnat"),
+		WalkStep.wait(BALANCE.drought_after_offer_s)])
+	assert_eq(QuestState.get_stage(), 2, "no drought without his offer")
+	await go(find_way(END_BRIDGE))
+	await talk_to_hnat()
+	var heard_at_s: float = QuestState.get_played_s()
+	await go(find_way(END_BRIDGE) + end_bridge_to_canal_stair() + ([stage_begins(3, BALANCE.drought_after_offer_s)] as Array[WalkStep]))
+	assert_between(QuestState.get_played_s() - heard_at_s, BALANCE.drought_after_offer_s - 15.0, BALANCE.drought_after_offer_s + 1.0)
+	assert_false(QuestState.knows(&"bell_rings_by_itself") or QuestState.knows(&"bell_was_seen_ringing"))
 	await go([WalkStep.wait_until(stands_still).named("wait until the water has fallen")])
 	await go(canal_stair_to_wheel() + wheel_to_brickwork())
 	await go_through_the_passage_to_ostap()
@@ -22,7 +32,6 @@ func test_whoever_talks_to_nobody_sees_the_end_all_the_same() -> void:
 	assert_false(QuestState.knows(&"told_how_it_ended"))
 	await watch_the_end()
 	assert_whole_story(SILENCE)
-	assert_almost_eq(play_log.get_length_s(2), BALANCE.drought_latest_s, 1.0)
 	assert_eq(play_log.failures, [] as Array[int])
 
 

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://actors/crowd/crowd_director.gd" id="1"]
 [ext_resource type="Script" path="res://actors/crowd/rumours.gd" id="2"]
 [ext_resource type="PackedScene" path="res://level/trade/rag_offer.tscn" id="3"]
+[ext_resource type="Script" path="res://actors/crowd/whispers.gd" id="4"]
+[ext_resource type="Script" path="res://actors/crowd/summons.gd" id="5"]
 
 [node name="CrowdDirector" type="Node3D"]
 script = ExtResource("1")
@@ -11,3 +13,9 @@ begins_at_s = 30.0
 
 [node name="Rumours" type="Node" parent="."]
 script = ExtResource("2")
+
+[node name="Whispers" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Summons" type="Node" parent="."]
+script = ExtResource("5")

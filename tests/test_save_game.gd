@@ -55,6 +55,7 @@ func _full_save() -> SaveGame:
 	save.choice = QuestState.TRUTH
 	save.things_taken = [&"Pickups/Tunnel", &"Matches/TopTier"]
 	save.door_is_open = true
+	save.since_offer_s = 500.0 / 7.0
 	save.played_s = 1234.0 + 1.0 / 60.0
 	return save
 
@@ -85,7 +86,7 @@ func test_every_field_comes_back_from_the_file() -> void:
 	var save: SaveGame = _full_save()
 	var values: Dictionary = _values_of(save)
 	var usual: Dictionary = _values_of(SaveGame.new())
-	assert_eq(values.size(), 16, "the fields of the class")
+	assert_eq(values.size(), 17, "the fields of the class")
 	for field: String in values:
 		assert_ne(values[field], usual[field], "%s is not the usual value, so its loss is seen" % field)
 	assert_true(save.write_to(_file))
@@ -229,7 +230,11 @@ func test_every_field_must_be_there() -> void:
 		for field: String in part.keys():
 			var value: Variant = part[field]
 			part.erase(field)
-			assert_null(SaveGame.from_text(JSON.stringify(fields)), "without %s" % field)
+			if field == "since_offer_s":
+				# Files that were written before there was this field.
+				assert_eq(SaveGame.from_text(JSON.stringify(fields)).since_offer_s, 0.0)
+			else:
+				assert_null(SaveGame.from_text(JSON.stringify(fields)), "without %s" % field)
 			part[field] = value
 	assert_not_null(SaveGame.from_text(JSON.stringify(fields)), "all of them are there again")
 
@@ -240,7 +245,7 @@ func test_every_field_must_make_sense() -> void:
 		"version": NO_COUNT + [0, 2], "stage": NO_COUNT + [0, 6], "water": NO_WATER + [null],
 		"equipment": [null, 1, "a", [], {}],
 		"lines_heard": NO_NAMES, "facts_known": NO_NAMES, "things_taken": NO_NAMES,
-		"choice": ["", "lie", "TRUTH", "none", 0, false, [], {}], "door_is_open": NO_FLAG, "played_s": NO_TIME,
+		"choice": ["", "lie", "TRUTH", "none", 0, false, [], {}], "door_is_open": NO_FLAG, "since_offer_s": NO_TIME, "played_s": NO_TIME,
 	}
 	assert_eq(_sorted(wrong.keys()), _sorted(fields.keys()), "all fields are tried")
 	_expect_refused(fields, fields, wrong)

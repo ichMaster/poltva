@@ -12,7 +12,7 @@ const RATE: int = 44100
 const PREFIX: String = "ambience_"
 const LOOPS: Array[StringName] = [
 	&"ambience_canal", &"ambience_trickle", &"ambience_rush", &"ambience_wind", &"ambience_rain",
-	&"ambience_crowd",
+	&"ambience_crowd", &"ambience_whispers",
 ]
 ## The single sounds with the number of their files.
 const SINGLE: Dictionary[StringName, int] = {
@@ -117,7 +117,7 @@ func test_loops_have_no_rhythm_and_are_long() -> void:
 	for player: AudioStreamPlayer3D in _players_of(scene):
 		if player.stream != null:
 			assert_gt(player.stream.get_length() / player.pitch_scale, 14.9, "seconds of a round of %s" % player.name)
-	for title: String in ["Water/Canal1", "Water/Trickle1", "Water/Rush1", "Rain", "CrowdLeft"]:
+	for title: String in ["Water/Canal1", "Water/Trickle1", "Water/Rush1", "Rain", "CrowdLeft", "WhispersUp"]:
 		# In steps of a fiftieth of a second as it is played. A swell is like itself for up to a
 		# second; what repeats sooner than that shows later as well.
 		var player: AudioStreamPlayer3D = scene.get_node(title)
@@ -394,6 +394,74 @@ func test_the_crowd_and_the_murmur_fall_silent_together() -> void:
 	assert_false(_murmurs())
 
 
+## One after the other sees that the water runs away, and with them the talk and the work end.
+func test_the_station_falls_silent_while_everybody_looks_at_the_water() -> void:
+	_put_level()
+	_stand(EYES[3], WORKING)
+	var usual: float = _ambience.get_murmur()
+	var awake: Array[Resident] = _director.get_residents().filter(func(who: Resident) -> bool: return not who.is_hidden)
+	var before: float = usual
+	for share: float in [0.4, 0.6, 1.0]:
+		for resident: Resident in awake.slice(0, roundi(awake.size() * share)):
+			resident.mood = Resident.Mood.LOOKING
+			resident.wait_s = 0.0
+		_ambience._ask_residents()
+		assert_lt(_ambience.get_murmur(), before, "%d of 100 look" % roundi(share * 100.0))
+		before = _ambience.get_murmur()
+	assert_eq(before, 0.0)
+	for step: int in 50:
+		_ambience.update(STEP_S)
+	assert_false(_murmurs())
+	_take_singles()
+	for step: int in 200:
+		_ambience.update(STEP_S)
+		for single: AudioStreamPlayer3D in _take_singles():
+			assert_does_not_have([&"ambience_cough", &"ambience_pot", &"ambience_hammer", &"ambience_call"].map(Sounds.of), single.stream)
+	for resident: Resident in awake.slice(1):
+		resident.mood = Resident.Mood.ROUTINE
+	_ambience._ask_residents()
+	assert_almost_eq(_ambience.get_murmur(), usual, 0.001, "one who looks down changes nothing")
+
+
+func test_the_station_is_quieter_in_a_drought() -> void:
+	_put_level()
+	_stand(EYES[3], WORKING)
+	var usual: float = _ambience.get_murmur()
+	_stand(EYES[3], WaterSystem.State.DROUGHT)
+	assert_between(_ambience.get_murmur(), 0.3 * usual, 0.6 * usual)
+
+
+func test_a_murmur_of_whispers_rises_stays_and_fades() -> void:
+	_put_level()
+	_stand(EYES[3], WORKING)
+	var up: AudioStreamPlayer3D = _ambience.get_node("WhispersUp")
+	var down: AudioStreamPlayer3D = _ambience.get_node("WhispersDown")
+	assert_false(up.playing or down.playing)
+	var whispers: Whispers = _director.get_node("Whispers")
+	whispers._is_going_on = true
+	_ambience._ask_residents()
+	var loop: Ambience.Loop = _ambience._whispers[0]
+	_hear_for(_ambience.whispers_rise_s * 0.5)
+	assert_true(up.playing and down.playing)
+	assert_between(loop.share, 0.3, 0.7, "it rises")
+	_hear_for(_ambience.whispers_rise_s)
+	assert_eq(loop.share, 1.0)
+	assert_gt(up.global_position.z, EYES[3].z, "on both sides of her")
+	assert_lt(down.global_position.z, EYES[3].z)
+	QuestState.ring_bell()
+	_hear_for(1.0)
+	assert_false(up.playing, "the bell silences them")
+	_ambience._physics_process(BALANCE.bell_mask_s)
+	_hear_for(_ambience.whispers_rise_s + 1.0)
+	assert_true(up.playing)
+	whispers._is_going_on = false
+	_ambience._ask_residents()
+	_hear_for(_ambience.whispers_fade_s * 0.5)
+	assert_between(loop.share, 0.3, 0.7, "it fades")
+	_hear_for(_ambience.whispers_fade_s)
+	assert_false(up.playing or down.playing)
+
+
 func test_the_bell_silences_everybody_for_as_long_as_it_rings() -> void:
 	_put_level()
 	_stand(EYES[3], WORKING)
@@ -515,6 +583,11 @@ func _stand(place: Vector3, state: WaterSystem.State) -> void:
 	for step: int in 100:
 		_ambience.update(STEP_S)
 	_take_singles()
+
+
+func _hear_for(seconds: float) -> void:
+	for step: int in roundi(seconds / STEP_S):
+		_ambience.update(STEP_S)
 
 
 func _murmurs() -> bool:

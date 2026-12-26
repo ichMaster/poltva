@@ -50,8 +50,9 @@ const LINES: Dictionary[StringName, StringName] = {
 	&"ostap_truth_01": &"ostap", &"myroslava_truth_01": &"myroslava", &"ostap_came_01": &"ostap",
 	&"ostap_silence_01": &"ostap", &"myroslava_silence_01": &"myroslava",
 }
+const OFFER: StringName = &"hnat_pays_for_the_answer"
 const FACTS_OF_THE_STATION: Array[StringName] = [
-	&"bell_was_seen_ringing", &"bell_rings_by_itself", &"hnat_pays_for_the_answer",
+	&"bell_was_seen_ringing", &"bell_rings_by_itself", OFFER,
 ]
 
 var _her: Node3D
@@ -212,67 +213,124 @@ func test_without_teofila_only_she_speaks() -> void:
 	assert_eq(_heard, [&"myroslava_alone_01"] as Array[StringName])
 
 
-func test_the_drought_follows_what_she_has_learned() -> void:
+## Nothing else begins it: neither what she has seen and heard of the bell nor the time.
+func test_the_drought_follows_the_offer_of_hnat() -> void:
 	_enter(2)
+	QuestState.learn(&"bell_was_seen_ringing")
+	QuestState.learn(&"bell_rings_by_itself")
 	_her.global_position = IN_THE_HALL
-	await _seconds(20.0)
-	for fact: StringName in FACTS_OF_THE_STATION:
-		assert_eq(_stages, [2] as Array[int], "before %s" % fact)
-		QuestState.learn(fact)
-		await _seconds(BALANCE.drought_after_s - 1.0)
+	await _seconds(BALANCE.drought_after_offer_s * 3.0)
+	assert_eq(_stages, [2] as Array[int], "as long as she has not talked to him")
+	QuestState.learn(OFFER)
+	await _seconds(BALANCE.drought_after_offer_s - 1.0)
 	assert_eq(_stages, [2] as Array[int])
 	assert_eq(WaterSystem.get_state(), WORKING)
 	await _seconds(1.1)
 	assert_eq(_stages, [2, 3] as Array[int])
 	assert_eq(WaterSystem.get_state(), DROUGHT)
 	assert_true(WaterSystem.is_moving(), "it falls before her eyes")
+
+
+func test_the_offer_alone_is_enough_and_its_time_runs_in_every_zone() -> void:
+	_enter(2)
+	QuestState.learn(OFFER)
+	for zone: int in [3, 4, 2, 1]:
+		_her.global_position = PLACES[zone]
+		await _seconds(BALANCE.drought_after_offer_s / 4.0 - 0.5)
+		assert_eq(_stages, [2] as Array[int], "zone %d" % zone)
+	_her.global_position = BELL_ROOM
+	await _seconds(2.1)
+	assert_eq(_stages, [2, 3] as Array[int])
+
+
+func test_the_time_stands_still_in_a_pause() -> void:
+	_enter(2)
+	_her.global_position = IN_THE_HALL
+	QuestState.learn(OFFER)
+	await _seconds(BALANCE.drought_after_offer_s - 1.0)
+	get_tree().paused = true
 	await _seconds(5.0)
-	assert_eq(_heard, [&"myroslava_drought_01"] as Array[StringName])
+	get_tree().paused = false
+	await _seconds(0.5)
+	assert_eq(_stages, [2] as Array[int])
+	await _seconds(0.6)
+	assert_eq(_stages, [2, 3] as Array[int])
 
 
-## The last fact comes at the end of a talk with Hnat, and she goes on talking to him.
+## She goes on talking to Hnat.
 func test_the_drought_does_not_begin_in_the_middle_of_a_conversation() -> void:
 	_enter(2)
 	_her.global_position = BESIDE_HNAT
-	for fact: StringName in FACTS_OF_THE_STATION:
-		QuestState.learn(fact)
-	await _seconds(BALANCE.drought_after_s - 2.0)
+	QuestState.learn(OFFER)
+	await _seconds(BALANCE.drought_after_offer_s - 2.0)
 	var hnat: Character = _character(&"hnat")
 	hnat.begin_talk(_her)
 	assert_true(await _until(func() -> bool: return not hnat.is_talking(), 90.0))
 	var ended_at: float = _now()
-	assert_gt(ended_at, BALANCE.drought_after_s + 1.0, "it was time already")
+	assert_gt(ended_at, BALANCE.drought_after_offer_s + 1.0, "it was time already")
 	await _seconds(0.1)
 	assert_eq(_stages, [2, 3] as Array[int])
 	assert_almost_eq(_stages_at[1], ended_at, EXACT_S)
 
 
-## Whoever finds out nothing does not stay in the station for good. A failure on the way takes
-## no time away from her and gives her none.
-func test_the_drought_comes_at_the_latest_time_in_any_case() -> void:
+## A failure on the way takes no time away from her and gives her none.
+func test_a_failure_does_not_set_back_the_time_before_the_drought() -> void:
 	_enter(2)
 	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.drought_latest_s * 0.5)
+	QuestState.learn(OFFER)
+	await _seconds(BALANCE.drought_after_offer_s - 1.0)
 	QuestState.report_failure(&"restart")
 	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.drought_latest_s * 0.5 - 1.0)
+	await _seconds(0.5)
 	assert_eq(_stages, [2] as Array[int])
-	await _seconds(1.1)
+	await _seconds(0.7)
 	assert_eq(_stages, [2, 3] as Array[int])
 
 
-func test_after_a_failure_she_has_the_whole_time_before_the_drought_again() -> void:
+## The file is written when she has heard the offer, and once more when she stops the game or closes
+## the window.
+func test_a_loaded_game_goes_on_with_the_time_that_is_left() -> void:
+	QuestState.save_file = ScratchFiles.path_of("story.json")
 	_enter(2)
 	_her.global_position = IN_THE_HALL
-	for fact: StringName in FACTS_OF_THE_STATION:
-		QuestState.learn(fact)
-	await _seconds(BALANCE.drought_after_s - 1.0)
-	QuestState.report_failure(&"restart")
+	await _seconds(1.0)
+	QuestState.learn(OFFER)
+	await _seconds(0.1)
+	var save: SaveGame = SaveGame.read_from(QuestState.save_file)
+	assert_true(OFFER in save.facts_known, "she has not to hear it again")
+	assert_almost_eq(save.since_offer_s, 0.0, EXACT_S)
+	await _seconds(60.0)
+	get_tree().paused = true
+	get_tree().paused = false
+	assert_almost_eq(SaveGame.read_from(QuestState.save_file).since_offer_s, 60.0, 0.2)
+	await _seconds(60.0)
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	save = SaveGame.read_from(QuestState.save_file)
+	QuestState.delete_save()
+	QuestState.save_file = ""
+	assert_eq(save.stage, 2)
+	assert_almost_eq(save.since_offer_s, 120.0, 0.2)
+	await _load(2, &"", save.facts_known, [], save.since_offer_s)
 	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.drought_after_s - 1.0)
-	assert_eq(_stages, [2] as Array[int])
-	await _seconds(1.1)
-	assert_eq(_stages, [2, 3] as Array[int])
+	await _seconds(BALANCE.drought_after_offer_s - save.since_offer_s - 1.0)
+	assert_eq(_stages, [] as Array[int])
+	await _seconds(1.2)
+	assert_eq(_stages, [3] as Array[int])
+
+
+func test_no_other_pause_writes_the_game() -> void:
+	QuestState.save_file = ScratchFiles.path_of("story.json")
+	for stage: int in [1, 2, 3, 4]:
+		if stage > 1:
+			_enter(stage)
+		if stage == 3:
+			QuestState.learn(OFFER)
+		await _seconds(0.1)
+		QuestState.delete_save()
+		get_tree().paused = true
+		get_tree().paused = false
+		assert_false(QuestState.has_save(), "stage %d" % stage)
+	QuestState.save_file = ""
 
 
 # Stages 3 and 4: drought and sluice
@@ -311,23 +369,50 @@ func test_a_threshold_counts_as_the_zone_from_which_she_came() -> void:
 	assert_eq(WaterSystem.get_state(), DROUGHT, "and now she is in the hall")
 
 
+## The residents see it first, and she says her word when they are done: see test_whispers.gd.
+func test_she_speaks_of_the_drought_when_the_people_have() -> void:
+	_enter(3)
+	_her.global_position = IN_THE_HALL
+	await _seconds(20.0)
+	assert_eq(_heard, [] as Array[StringName])
+	QuestState.learn(Story.STATION_SAW_IT)
+	var learned_at: float = _now()
+	await _seconds(12.0)
+	assert_eq(_heard, [&"myroslava_drought_01"] as Array[StringName])
+	assert_between(_heard_at[0] - learned_at, 1.0, 2.0)
+	QuestState.report_failure(&"restart")
+	_her.global_position = IN_THE_HALL
+	await _seconds(12.0)
+	assert_eq(_heard.size(), 1, "once")
+
+
+## She says that it runs away. That is not true any more.
+func test_she_says_nothing_of_the_drought_when_the_water_has_stood_for_long() -> void:
+	_enter(3)
+	_her.global_position = IN_THE_HALL
+	await _seconds(BALANCE.water_transition_s + 21.0)
+	QuestState.learn(Story.STATION_SAW_IT)
+	await _seconds(5.0)
+	assert_eq(_heard, [] as Array[StringName])
+
+
 func test_at_the_brickwork_she_speaks_once_and_not_before_the_water_has_uncovered_it() -> void:
 	const AT_THE_OPENING: Vector3 = Vector3(0.0, -1.45, -24.7)
 	_enter(3)
-	_her.global_position = Vector3(0.0, -1.45, -16.5)
-	await _seconds(6.0)
-	assert_eq(_heard, [&"myroslava_drought_01"] as Array[StringName])
 	_her.global_position = AT_THE_OPENING
-	await _seconds(1.0)
-	assert_eq(_heard.size(), 1, "the opening is still under water")
-	assert_true(await _until(func() -> bool: return _heard.size() == 2, 30.0))
-	assert_eq(_heard[1], &"myroslava_bricks_01")
+	await _seconds(7.0)
+	assert_eq(_heard.size(), 0, "the opening is still under water")
+	assert_true(await _until(func() -> bool: return _heard.size() == 1, 30.0))
+	assert_eq(_heard[0], &"myroslava_bricks_01")
 	assert_lt(WaterSystem.get_height(), -0.35)
 	_her.global_position = Vector3(0.0, -1.45, -16.5)
 	await _seconds(5.0)
 	_her.global_position = AT_THE_OPENING
 	await _seconds(5.0)
-	assert_eq(_heard.size(), 2, "once")
+	assert_eq(_heard.size(), 1, "once")
+	QuestState.learn(Story.STATION_SAW_IT)
+	await _seconds(5.0)
+	assert_eq(_heard.size(), 1, "whoever has seen the opening has nothing more to say about the water")
 
 
 func test_ostap_calls_after_her_who_leaves_him_too_early() -> void:
@@ -730,14 +815,18 @@ func test_a_loaded_game_goes_on_in_every_stage() -> void:
 	_her.global_position = BELL_ROOM
 	await _seconds(BALANCE.bell_alone_after_s + 0.5)
 	assert_eq(_rings.size(), 1, "stage 2: the bell rings by itself")
-	QuestState.learn(&"bell_rings_by_itself")
-	QuestState.learn(&"hnat_pays_for_the_answer")
-	assert_true(await _until(func() -> bool: return QuestState.get_stage() == 3, 60.0))
+	QuestState.learn(OFFER)
+	assert_true(await _until(
+			func() -> bool: return QuestState.get_stage() == 3, BALANCE.drought_after_offer_s + 10.0))
 
 	await _load(3)
 	assert_eq(WaterSystem.get_height(), WaterSystem.level_of(DROUGHT))
+	QuestState.learn(Story.STATION_SAW_IT)
 	await _seconds(5.0)
-	assert_eq(_heard, [&"myroslava_drought_01"] as Array[StringName], "stage 3: it was saved before she spoke")
+	assert_eq(_heard, [] as Array[StringName], "stage 3: the water stands, and nobody says that it runs away")
+	_her.global_position = Vector3(0.0, -1.45, -24.7)
+	await _seconds(5.0)
+	assert_eq(_heard, [&"myroslava_bricks_01"] as Array[StringName], "she sees the opening")
 
 	await _load(4)
 	_her.global_position = BESIDE_OSTAP
@@ -761,11 +850,12 @@ func test_what_is_in_the_saved_game_does_not_happen_again() -> void:
 	var lines: Array[StringName] = LINES.keys()
 	await _load(2, &"", FACTS_OF_THE_STATION, lines)
 	_her.global_position = BELL_ROOM
-	await _seconds(BALANCE.drought_after_s - 1.0)
+	await _seconds(BALANCE.drought_after_offer_s - 1.0)
 	assert_eq(_rings.size(), 0)
 	assert_eq(_stages, [] as Array[int])
 	await _seconds(1.1)
 	assert_eq(_stages, [3] as Array[int])
+	QuestState.learn(Story.STATION_SAW_IT)
 	_her.global_position = Vector3(0.0, -1.45, -24.7)
 	await _seconds(20.0)
 	await _load(5, QuestState.TRUTH, FACTS_OF_THE_STATION, lines)
@@ -829,7 +919,8 @@ func test_a_line_that_is_missing_does_not_stop_the_story() -> void:
 
 func test_leaving_the_level_ends_its_line() -> void:
 	_enter(3)
-	assert_true(await _until(VoicePlayer.is_talking, 1.0))
+	QuestState.learn(Story.STATION_SAW_IT)
+	assert_true(await _until(VoicePlayer.is_talking, 3.0))
 	for node: Node in get_children():
 		if node is Story:
 			node.free()
@@ -856,13 +947,17 @@ func _choose_and_wait_for_the_surge(choice: StringName) -> void:
 
 ## What the app does with a saved game, without the file. The level is a new one then, so
 ## whatever remembers something is a new one here too.
-func _load(stage: int, choice: StringName = &"", facts: Array[StringName] = [], lines: Array[StringName] = []) -> void:
+func _load(
+	stage: int, choice: StringName = &"", facts: Array[StringName] = [], lines: Array[StringName] = [],
+	since_offer_s: float = 0.0,
+) -> void:
 	var save: SaveGame = SaveGame.new()
 	save.stage = stage
 	save.choice = choice
 	save.water = SURGE if not choice.is_empty() else DROUGHT if stage > 2 else WORKING
 	save.facts_known = facts
 	save.lines_heard = lines
+	save.since_offer_s = since_offer_s
 	for node: Node in get_children():
 		if node is Story or node is Characters:
 			node.free()

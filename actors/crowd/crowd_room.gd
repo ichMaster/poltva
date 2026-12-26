@@ -67,7 +67,7 @@ func _hit(from: Vector3, to: Vector3) -> Dictionary:
 
 ## The direction from a place in the hall to the water of the canal, level and of length 1.
 static func way_to_water(feet: Vector3) -> Vector3:
-	if _is_on_bridge(feet):
+	if is_on_bridge(feet):
 		var middle: float = _middle_of_bridge(feet)
 		# The end bridge has the hall on one side only.
 		return Vector3.FORWARD if is_equal_approx(middle, _end_bridge_z()) or feet.z < middle else Vector3.BACK
@@ -81,10 +81,15 @@ static func way_to_water(feet: Vector3) -> Vector3:
 static func is_at_edge(feet: Vector3) -> bool:
 	if feet.y < 0.0:
 		return false
-	if _is_on_bridge(feet):
+	if is_on_bridge(feet):
 		var half: float = float(HallLayout.section("end_bridge")["width"]) * 0.5
 		return not is_equal_approx(_middle_of_bridge(feet), _end_bridge_z()) or feet.z - _end_bridge_z() < LEANS_FROM_M - half
 	return absf(feet.x) - _edge_x(feet) < LEANS_FROM_M
+
+
+## How far it is from the feet to the edge over the water, across the hall. Zero on a bridge and in the bed.
+static func way_to_edge_m(feet: Vector3) -> float:
+	return maxf(absf(feet.x) - _edge_x(feet), 0.0) if feet.y >= 0.0 else 0.0
 
 
 ## How far it is through the air from the quay or the bed to the nearest ladder that leads up.
@@ -98,7 +103,8 @@ static func way_to_ladder_m(feet: Vector3) -> float:
 	return nearest
 
 
-static func _is_on_bridge(feet: Vector3) -> bool:
+## On one of the bridges over the canal, between the two sides of the hall.
+static func is_on_bridge(feet: Vector3) -> bool:
 	return feet.y >= 0.0 and absf(feet.x) < _edge_x(feet) and absf(feet.z - _middle_of_bridge(feet)) < 1.0
 
 

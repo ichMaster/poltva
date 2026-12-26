@@ -235,6 +235,18 @@ extends Resource
 @export var rumour_radius_m: float
 @export var rumour_shortest_pause_s: float
 @export var rumour_longest_pause_s: float
+## When the water begins to fall in stage 3 the residents go to a rail that is this near.
+@export var water_draws_from_m: float
+## The first whisper comes so long after the beginning of the fall, from somebody this near to the
+## player.
+@export var whisper_first_s: float
+@export var whisper_radius_m: float
+## The pause after the first whispers and before the last ones. In the middle the next one begins so
+## long before the end of the one before.
+@export var whisper_pause_s: float
+@export var whisper_overlap_s: float
+## What is said of water that runs is still said for so long after it has come to a stand.
+@export var whisper_holds_s: float
 ## A conversation ends when the player is farther away than this.
 @export var talk_ends_at_m: float
 ## How far a conversation can be heard, and how far a rumour. The subtitles reach as far.
@@ -257,10 +269,12 @@ extends Resource
 @export var arrival_bell_every_s: float
 ## In stage 2 the bell rings by itself when she has been in its room for so long.
 @export var bell_alone_after_s: float
-## The drought begins so long after she has seen that and has heard Teofila and Hnat, and in any
-## case so long after the beginning of stage 2.
-@export var drought_after_s: float
-@export var drought_latest_s: float
+## The drought begins so long after she has heard Hnat's offer, and never without it.
+@export var drought_after_offer_s: float
+## Until she has heard it a resident sends her to him, for the first time so long after the beginning
+## of stage 2, and again after every such time.
+@export var summons_first_s: float
+@export var summons_again_s: float
 ## The dam cracks so long after Ostap has said what it is about.
 @export var dam_cracks_after_s: float
 ## From the crack on she has so long to ring the bell or to close the gates.

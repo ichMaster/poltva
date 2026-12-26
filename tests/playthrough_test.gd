@@ -207,7 +207,7 @@ func see_the_bell_ring_and_talk_to_teofila() -> void:
 
 
 func wait_for_the_drought() -> void:
-	await go([stage_begins(3, BALANCE.drought_after_s + 45.0), silence()])
+	await go([stage_begins(3, BALANCE.drought_after_offer_s + 45.0), silence()])
 
 
 func go_to_the_brickwork() -> void:

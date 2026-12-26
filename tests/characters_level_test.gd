@@ -37,7 +37,7 @@ func after_each() -> void:
 ## What the residents tell each other meanwhile does not belong to the conversations, nor does
 ## what Story says.
 func _on_line_began(id: StringName) -> void:
-	if not Lines.find(id).is_rumour and not id in _events:
+	if not Lines.find(id).is_rumour and not Lines.find(id).is_whisper and not id in _events:
 		_heard.append(id)
 
 
