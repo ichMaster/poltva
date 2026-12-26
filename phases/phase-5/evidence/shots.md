@@ -25,18 +25,18 @@ Sheets of pictures. Every sheet names its pictures from left to right and from t
 
 | Sheet | Pictures |
 | --- | --- |
-| [Working state](zones_working.jpg) | Zone 1: the start of the tunnel, its middle, the first water marks. Zone 2: the footbridge from the tunnel, the footbridge towards the hall. Zone 4: the bell room, its table. Zone 5: the passage. Zone 6: the platform, the dam, Ostap's hideout. Zone 7: the shaft, the walkway |
-| [Drought](zones_drought.jpg) | Zone 1: the start, the middle, the marks. Zone 2: both views. Zone 4: the bell room, its table. Zone 5: the passage, the brickwork, the first pool, the second pool. Zone 6: the entry, the platform, the dam, the hideout. Zone 7: the shaft, the walkway |
-| [Surge](zones_surge.jpg) | Zone 1: the start. Zone 4: the bell room, its table. Zone 5: the passage. Zone 6: the platform, the dam. Zone 7: the shaft, the walkway. The lamps have not failed yet |
+| [Working state](zones_working.jpg) | Zone 1: the first water marks at the footbridge, the middle of the tunnel, its start. Zone 2: the footbridge from the tunnel, with the river's outlet behind bars on the left; the footbridge towards the hall. Zone 4: the bell room, its table. Zone 5: the passage. Zone 6: the back passage, the bank with the old sluice gate, the dam, the view from Ostap's door, Ostap's room, the machine room, the platform, the settling tanks, the old wheel. Zone 7: the shaft, the walkway |
+| [Drought](zones_drought.jpg) | Zone 1: the marks, the middle, the start. Zone 2: both views. Zone 4: the bell room, its table. Zone 5: the bricked-up way, the passage, the first pool, the second pool. Zone 6: the back passage, the bank, the dam, the entry, the view from Ostap's door, the gates, Ostap's room, the machine room, the old sluice, the platform, the settling chamber, the settling tanks, the old wheel. Zone 7: the shaft, the walkway |
+| [Surge](zones_surge.jpg) | Zone 1: the start. Zone 4: the bell room, its table. Zone 5: the passage. Zone 6: the back passage, the dam, the view from Ostap's door, Ostap's room, the platform, the settling tanks, the old wheel. Zone 7: the shaft, the walkway. The lamps have not failed yet |
 
-The player's lamp is on in none of these pictures. In a drought only the narrow light of the lamps that barely glow is left, as Design.md asks, so zones 1, 5 and 7 are dark without it.
+The player's lamp is on in none of these pictures. In a drought only the narrow light of the lamps that barely glow is left, as Design.md asks, so zones 1, 5 and 7 are dark without it. The sluice hall is dark in every state of the water: its entry, the bank, the settling chamber and the tanks show almost nothing here, because she needs her lamp there (D91).
 
 # The introduction and the endings
 
-Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The sheet of the introduction shows the one of the evening of Dec 26 (D4, D40). The two of the endings are a few hours older than the others: since then the lamps have lost the glow that the engine added (D52), so they are a little sharper in the game.
+Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. All three sheets show the version of the evening of Dec 26.
 
 | Sheet | Pictures |
 | --- | --- |
 | [Introduction](introduction.jpg) | The eight shots in their order: the street grating with the ruin above it, the locked grate and the old door, the river under the vault, the second grating with the bare stones, the water wheel, the black water with the rings, the dark tunnel, the bell in Teofila's room |
-| [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the residents on the middle tier, Hnat without his keys, Ostap among the people, the new mark above all others, the last line |
-| [Ending "silence"](ending_silence.jpg) | The hall with all tiers, Ostap alone at the sluice, the same from above, Hnat on the quay, the new mark level with the old one, the last line |
+| [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the water rising to the middle tier, Hnat without his lantern, Ostap among the people, the new mark above all others, the last line |
+| [Ending "silence"](ending_silence.jpg) | The hall with all tiers, Ostap's hat, basket and stool on the water of the flooded sluice hall over the swarm of feelers, the same from farther back, Hnat on the quay, the old mark before the new date is written, the last line with the new mark level with the old one |

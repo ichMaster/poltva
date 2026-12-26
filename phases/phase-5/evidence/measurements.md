@@ -172,6 +172,29 @@ NOTE: other programs were busy, so the times may be too high
 Result: every limit is kept in every zone that was measured
 ```
 
+## Criterion 5.4: the build of the evening is not measured
+
+The build of the evening of Dec 26, commit `5b1e496`, holds everything that the owner asked for since the measurements above: a new sluice hall with its tunnels, more feelers, other models in zones 1, 5, 6 and 7. **Criterion 5.4 is not checked for it.** The screen of the Mac was locked from the evening on, and then `tools/measure.sh` refuses to run, because no picture reaches the screen. The tables above are of older builds and prove nothing about this one. It takes four commands, one after another, with the screen unlocked and no other work on the machine:
+
+```
+tools/measure.sh
+tools/measure.sh --zones
+tools/measure.sh --walk
+tools/measure.sh --first-start
+```
+
+A rough look with the locked screen, Dec 26, 23:00, commit `8dc5e95`: the graphics run, which needs no screen, in three zones. It does not count: it is a part of the measurement, a copy of the tool without its check of the lock made it, and the Mac was at work with other programs.
+
+| Zone | Graphics, ms | Limit, ms |
+| --- | --- | --- |
+| 3, working | 3.76 | 4.5 |
+| 3, surge | 4.04 | 4.5 |
+| 6, drought | 2.87 | 4.5 |
+| 6, surge | 3.43 | 4.5 |
+| 7, surge | 3.94 | 4.5 |
+
+The entrance of the hall during the surge took 4.67 ms by itself, as in the morning. "Other logic" had grown from 0.40 to 0.55 ms of the 0.6 ms allowed. 0.12 ms of it was the hiding of parts of the sluice hall in every frame, which is fixed in this build.
+
 ## The hall
 
 The same morning at 07:38 and 07:40, `tools/measure.sh`, exit code 0 both times. The camera stands at the five viewpoints of the hall with its 30 residents, water at the working level. The second run:
@@ -242,6 +265,8 @@ zone  bus           room, s  echo, s  sound over echo, dB  first 50 ms over the 
    7  EchoWalkway      2.44     1.96                  5.9                           6.3
 ```
 
+The same command gave the same numbers again at 22:57, after the sluice hall had been rebuilt.
+
 In the hall (zone 3) the echo lasts twice as long as in the walled-up passage (zone 5), 2.46 s against 1.19 s, and it is 5 dB louder beside the voice, 2.9 dB below it against 7.9 dB. The tunnel (zone 1) and the walkway (zone 7) lie between them. So the criterion holds. A voice goes through the bus of the zone in which its speaker stands, which `test_voice_player` checks, and `test_zone_echo` checks that the hall echoes longer and stronger than zones 1, 2, 4, 5 and 7.
 
 ## Logs
@@ -254,3 +279,5 @@ Criterion C-3, Dec 26, 2026, 08:00, `tools/measure.sh --soak 5` with the build a
 | The debug version | Exit code 0: the same |
 
 Both ran again on Dec 26 at 14:12 with the new background story, again with exit code 0 and without errors or warnings.
+
+The build of the evening ran at 23:21, both ways at the same time, again with exit code 0 and without errors or warnings. The screen was locked: everything was drawn, but not shown.

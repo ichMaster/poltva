@@ -13,7 +13,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | --- | --- | --- | --- |
 | Dec 25, 2026, 22:13 | Dec 26, 2026, 08:12 | 9 h 59 min | The phase, up to its commit |
 | Dec 26, 2026, 13:20 | Dec 26, 2026, 14:19 | 59 min | The new background story and the confirmed decisions. About 2 minutes of it waited for the owner to approve the text |
-| Dec 26, 2026, 15:42 | @@END@@ | @@SUM@@ | The owner's wishes 12 to 34 |
+| Dec 26, 2026, 15:42 | Dec 26, 2026, 23:28 | 7 h 46 min | The owner's wishes 12 to 34 |
 
 ## Answers before the start
 
