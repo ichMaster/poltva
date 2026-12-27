@@ -31,6 +31,7 @@ const EVENTS: Dictionary[StringName, int] = {
 	&"myroslava_intro_04": 1, &"myroslava_intro_05": 1, &"myroslava_intro_06": 1,
 	&"myroslava_intro_07": 1, &"myroslava_intro_08": 1, &"myroslava_intro_09": 1,
 	&"myroslava_intro_10": 1, &"myroslava_intro_11": 1, &"myroslava_intro_12": 1,
+	&"myroslava_intro_13": 1, &"myroslava_intro_14": 1,
 	&"myroslava_arrival_01": 1,
 	&"myroslava_alone_01": 2, &"teofila_alone_01": 2, &"resident_1_calls_01": 2,
 	&"resident_1_quarrel_01": 2, &"myroslava_quarrel_01": 2, &"resident_1_quarrel_02": 2,
@@ -92,6 +93,10 @@ const FINAL: Array[String] = ["voice", "by hand"]
 const HEARD: String = "res://tools/voices/recordings_check.tsv"
 ## The part of the letters that must agree. Rare words and names are heard with a letter wrong.
 const AGREES: float = 0.9
+## The beginning of the ids of the introduction, and how far the voice may move in it: the range of its
+## notes in semitones and half that of its strength in decibels. The lines before had 21 on average.
+const INTRODUCTION: String = "myroslava_intro_"
+const CALM: float = 17.0
 ## The descriptions from which the voices were designed, and the request that makes them speak.
 const CAST: String = "res://tools/voices/cast.py"
 const REQUESTS: String = "res://tools/voices/eleven.py"
@@ -453,6 +458,29 @@ func test_every_recording_was_heard_and_says_its_line() -> void:
 			assert_eq(heard[id][columns.find("text")], entry["text_uk"], "%s: heard with this text" % id)
 			assert_gte(heard[id][columns.find("agreement")].to_float(), AGREES,
 					"%s: heard as \"%s\"" % [id, heard[id][columns.find("transcript")]])
+
+
+## The owner's wish of Dec 27, 2026: in the introduction she thinks aloud, sad and quiet. One mood from
+## the first line to the last, no laugh, no sigh, and a voice that moves little.
+func test_the_introduction_is_said_calmly() -> void:
+	var rows: PackedStringArray = FileAccess.get_file_as_string(HEARD).strip_edges().split("\n")
+	var columns: PackedStringArray = rows[0].split("\t")
+	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
+	var turns: Dictionary[StringName, Array] = _turns()
+	var acts: Dictionary[StringName, int] = _acts()
+	var count: int = 0
+	for row: String in rows.slice(1):
+		var fields: PackedStringArray = row.split("\t")
+		var id: String = fields[columns.find("id")]
+		if not id.begins_with(INTRODUCTION):
+			continue
+		count += 1
+		assert_false(turns.has(StringName(id)) or acts.has(StringName(id)), "%s: one calm direction" % id)
+		if built[id]["made_by"] != "voice":
+			continue
+		assert_lt(fields[columns.find("liveliness")].to_float(), CALM, "%s: the voice moves" % id)
+		assert_null(RegEx.create_from_string("[(\\[]").search(fields[columns.find("transcript")]), "%s: only words are heard" % id)
+	assert_eq(count, 14)
 
 
 func test_a_recording_that_is_not_final_is_found() -> void:

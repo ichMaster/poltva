@@ -18,7 +18,7 @@ The scripts run in the Python of Blender, which has numpy and can write OGG Vorb
 
 Recording needs a key of an ElevenLabs account that has the voices, in a plan that allows sound with 48 kHz (Pro or higher). The script takes it from the environment variable `ELEVENLABS_API_KEY`. If that is not set, it reads a YAML file: `ELEVENLABS_KEY_FILE` is its path and `ELEVENLABS_KEY_FIELD` the name of the field, `elevenlabs_api_key` if not set. The key is never printed and belongs in no file of this repository.
 
-Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from. All 398 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
+Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four. All 400 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
 
 ## What is where
 
@@ -62,13 +62,29 @@ What was tried, with what it brought:
 
 A change of the text, the direction or the voice makes the recording out of date.
 
+## Calm lines
+
+The way above looks for movement. The introduction is the opposite, at the owner's wish of Dec 27, 2026: Myroslava thinks aloud, sad and quiet, without jokes, sighs or whispers. `CALM` in `cast.py` holds the beginnings of the ids of such lines, at present `myroslava_intro_`. For them:
+
+- All have the same direction, and `TURNS` has nothing for them: one mood from the first line to the last.
+- The stability is 0.8 instead of 0.3 (`CALM_SETTINGS` in `eleven.py`). In a trial with this direction and 12 takes 0.5, 0.8 and 1.0 differed little; 0.3 was not tried with it.
+- A line that nothing comes before gets a calm one of the same speaker as context, so that no other mood is sent with it.
+- There are at least four takes. Of those without a fault the one is kept that moves least and whose pace is nearest to 8.5 letters a second, so that all lines go on at about the same pace.
+- A quiet voice creaks at the end of a sentence, and the measure reads a creak as a note an octave too low. In calm lines these notes are put back before the movement is measured. The column `liveliness` in `recordings_check.tsv` holds that value.
+
+In the introduction the movement fell from 21.4 to 13.7 on average, both measured without creaks, and the range of the notes from 12.0 to 5.7 semitones. The middle note of the lines lies between 148 and 178 Hz, where it was 160 to 235 Hz before. Whether it sounds sad is for a listener to say.
+
+The lines 11 and 12 of the introduction are the halves of one take, and so are 13 and 14: a subtitle holds at most 90 characters, and the whole text had more. Each take was cut in the middle of the pause of 0.9 s between two sentences, and each half was finished, heard and noted like a take of its own. In `built.json` they have `cut_from`, the text that was spoken in one go. If one of them changes or is named in a call, it is recorded alone.
+
+Only the calm lines have these settings in what makes a recording out of date. If a line becomes calm or stops being so, it alone is recorded again.
+
 ## How a recording is made
 
-1. `eleven_v4` speaks the line with 48 kHz, three times.
+1. `eleven_v4` speaks the line with 48 kHz, three times, a calm one four times.
 2. The silence at the ends is cut to 0.06 and 0.09 s, what lies below 50 Hz is taken away, and the loudness is set: -18 dB in the parts with a voice, 2 dB more for a shout, 2.5 dB less for a whisper (`LEVELS` in `cast.py`).
 3. `scribe_v3` writes down what it hears. The words are compared without case, punctuation, stress and spaces.
 4. The length, the pauses, the noise, cut ends, the level and the movement of the voice are measured.
-5. While all takes have other words or something out of its limits, there is another one, up to eight in all. Of those without a fault the liveliest is kept, and its row in `recordings_check.tsv` says what is still wrong.
+5. While all takes have other words or something out of its limits, there is another one, up to eight in all. Of those without a fault the liveliest is kept, or the calmest of a calm line, and its row in `recordings_check.tsv` says what is still wrong.
 
 The comparison finds missing, added and misread words. It does not hear a wrong stress or whether a line is well played. For that someone has to listen.
 

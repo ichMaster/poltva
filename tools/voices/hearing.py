@@ -22,6 +22,7 @@ OPEN = -45.0  # a raw recording that is louder than this at an end was cut there
 CLIPPED = 0.0005  # the part of the samples at the limit
 VOICE = (60.0, 500.0)  # hertz: the lowest and the highest note of a voice
 VOICED = 0.6  # how much a piece of sound with a note is like itself one period later
+CREAK = 8.0  # a note that lies so many semitones below the middle one is a creak
 
 
 def _strength(sound):
@@ -103,14 +104,17 @@ def _notes(sound):
     return 12.0 * np.log2(rate / period[voiced]), strength[voiced]
 
 
-def liveliness(sound):
+def liveliness(sound, with_creaks=True):
     """How far the voice moves: the range of its notes in semitones and half that of its strength in
     decibels, each without the highest and the lowest tenth. For a whisper, which has no notes, only
-    the strength counts."""
+    the strength counts. A quiet voice creaks at the end of a sentence, and a creak is read as a note an
+    octave too low. Without creaks these notes are put back, so that they do not count as movement."""
     notes, strength = _notes(sound)
     if len(notes) < 20:
         strength = _strength(sound)
         return 0.5 * float(np.ptp(np.percentile(strength[strength > loud_of(strength) - 28.0], (10, 90))))
+    if not with_creaks:
+        notes = np.where(notes < np.median(notes) - CREAK, notes + 12.0, notes)
     return float(np.ptp(np.percentile(notes, (10, 90))) + 0.5 * np.ptp(np.percentile(strength, (10, 90))))
 
 

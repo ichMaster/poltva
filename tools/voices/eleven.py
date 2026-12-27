@@ -23,6 +23,7 @@ SPEECH = "eleven_v4"
 # The lower the stability, the freer the voice plays. In a trial with 16 lines and four ways 0.3 kept
 # the words and the voice as well as 0.5; with 0.0 every fifth take said something else.
 SETTINGS = {"stability": 0.3, "similarity_boost": 0.75}
+CALM_SETTINGS = {"stability": 0.8, "similarity_boost": 0.75}  # for the lines under CALM in cast.py
 LISTENER = "scribe_v3"
 RATE = 48000
 BUSY = (409, 429, 500, 502, 503)
@@ -69,11 +70,11 @@ def _ask(path, data, kind):
         time.sleep(2.0 * 2 ** at)
 
 
-def speak(voice, text, seed, before):
+def speak(voice, text, seed, before, settings):
     """The samples and the credits. The line before gives the melody its place in the talk. The line
     after it is not sent: with it the model leaves out the end of the last word."""
     body = {
-        "text": text, "model_id": SPEECH, "language_code": "uk", "seed": seed, "voice_settings": SETTINGS,
+        "text": text, "model_id": SPEECH, "language_code": "uk", "seed": seed, "voice_settings": settings,
         "previous_text": before,
     }
     sound, credits = _ask(

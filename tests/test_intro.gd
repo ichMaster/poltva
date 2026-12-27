@@ -16,12 +16,13 @@ const WORDS: Array[StringName] = [
 	&"myroslava_intro_01", &"myroslava_intro_02", &"myroslava_intro_03", &"myroslava_intro_04",
 	&"myroslava_intro_05", &"myroslava_intro_06", &"myroslava_intro_07", &"myroslava_intro_08",
 	&"myroslava_intro_09", &"myroslava_intro_10", &"myroslava_intro_11", &"myroslava_intro_12",
+	&"myroslava_intro_13", &"myroslava_intro_14",
 ]
 const RUMOUR: StringName = &"myroslava_intro_10"
 const ARRIVAL: StringName = &"myroslava_arrival_01"
 const STEP_S: float = WalkClock.STEP_S
 ## Longer than the scene may take.
-const PATIENCE_S: float = 120.0
+const PATIENCE_S: float = 140.0
 ## What the keys of UX.md do to the player, and the debug keys. E and Esc cut the scene short.
 const KEYS: Array[Key] = [
 	KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_E, KEY_F, KEY_R, KEY_Q, KEY_M, KEY_1, KEY_2,
@@ -189,7 +190,7 @@ func test_the_words_the_shots_and_the_dark_between_them() -> void:
 	assert_lt(unread, WORDS.size() * 3, "ticks in which she speaks without a subtitle")
 	for index: int in shots.size():
 		assert_eq(brightest[index], 1.0, "shot %d is seen without any dark over it" % (index + 1))
-	assert_between(seconds, 80.0, 100.0)
+	assert_between(seconds, 85.0, 120.0)
 	gut.p("the introduction takes %.1f s" % seconds)
 	assert_gt(darkness, 0.9, "the last one ends in the dark too")
 	assert_eq(_darkness(), 1.0)
@@ -229,10 +230,29 @@ func test_a_shot_waits_as_long_as_she_speaks() -> void:
 	var number: int = intro.get_number()
 	assert_gt(number, 0)
 	assert_ne(intro.get_shots()[number], shot)
-	assert_gt(await _count_until(func() -> bool: return not VoicePlayer.is_talking()), 20.0)
+	var is_silent: Callable = func() -> bool: return not VoicePlayer.is_talking()
+	assert_gt(await _count_until(is_silent), 20.0)
 	assert_eq(intro.get_number(), number)
 	assert_lt(_darkness(), 0.1, "the picture stays")
+	assert_true(await _until(func() -> bool: return WORDS[3] in _told, 3.0))
+	await _count_until(is_silent)
+	assert_eq(intro.get_number(), number, "for the second line too")
+	assert_lt(_darkness(), 0.1)
 	assert_true(await _until(func() -> bool: return intro.get_number() == number + 1, 3.0))
+
+
+## She thinks aloud: between two lines of a shot there is time for a thought, and the picture stays.
+func test_she_pauses_between_two_lines_of_a_shot() -> void:
+	_add_intro()
+	assert_eq(intro.get_shots()[0].lines.size(), 2)
+	assert_true(await _until(VoicePlayer.is_talking))
+	await _count_until(func() -> bool: return not VoicePlayer.is_talking())
+	assert_eq(_told, WORDS.slice(0, 1))
+	var seconds: float = await _count_until(func() -> bool: return WORDS[1] in _told)
+	assert_between(seconds, 0.5, 1.2)
+	assert_eq(_told, WORDS.slice(0, 2))
+	assert_eq(intro.get_number(), 0)
+	assert_eq(_darkness(), 0.0)
 
 
 ## The rumour speaks of a threat in the river. Dark water with rings is seen meanwhile, and nothing

@@ -231,7 +231,7 @@ Every line on the level is voiced in Ukrainian: the conversations of Myroslava, 
 
 | Who | Manner |
 | --- | --- |
-| Myroslava | In her early twenties, haughty, sarcastic and quick: thinks she is cleverer than everybody, answers back, swears ("чорт", "зараза", "трясця"). Half sentences, no book words. She tells the introduction and the ending in the same way, like to a friend. When it is about the water or her family, the jokes stop |
+| Myroslava | In her early twenties, haughty, sarcastic and quick: thinks she is cleverer than everybody, answers back, swears ("чорт", "зараза", "трясця"). Half sentences, no book words. Only in the introduction she is somebody else: alone with her thoughts, she speaks slowly, low and sadly, without a joke. The ending she tells as to a friend. When it is about the water or her family, the jokes stop |
 | Teofila | Loud and tender, "дитинко", "йой"; hears half and answers something else |
 | Hnat | A pompous official, "за порядком", "не передбачено", until his anger breaks through |
 | Yurchyk | Fast and cheeky, swears "бігме", laughs at his own jokes |

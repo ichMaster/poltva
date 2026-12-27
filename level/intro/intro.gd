@@ -44,6 +44,8 @@ const USUAL_SHAPE: float = 16.0 / 9.0
 const DARK_S: float = 0.2
 const OPENS_S: float = 0.8
 const SPEAKS_AFTER_S: float = 0.4
+## Between two lines of a shot she thinks for so long, about as long as between two of her sentences.
+const BETWEEN_LINES_S: float = 0.7
 const AFTER_WORDS_S: float = 0.35
 const CLOSES_S: float = 0.5
 ## A shot whose lines are missing lasts so long.
@@ -94,11 +96,11 @@ var _shots: Array[Shot] = [
 	Shot.new([&"myroslava_intro_10"],
 		[Vector3(-1.6, 1.0, -81.2), Vector3(1.6, -0.9, -78.6), Vector3(-1.4, 0.9, -81.0), Vector3(1.6, -0.9, -78.5)], 62.0, 0.0),
 	# The dark tunnel as she sees it when she walks.
-	Shot.new([&"myroslava_intro_11"],
+	Shot.new([&"myroslava_intro_11", &"myroslava_intro_12"],
 		[Vector3(0.3, 3.9, 74.0), Vector3(-0.2, 2.4, 54.0), Vector3(0.15, 3.9, 71.0), Vector3(-0.2, 2.4, 51.0)], 75.0, 1.0),
 	# The keeper of the bell over her ledger, beside the heights of the water on the wall, and up to
 	# the bell.
-	Shot.new([&"myroslava_intro_12"],
+	Shot.new([&"myroslava_intro_13", &"myroslava_intro_14"],
 		[Vector3(0.6, 6.6, 27.6), Vector3(3.8, 7.1, 26.7), Vector3(0.9, 6.5, 27.4), Vector3(2.8, 8.15, 26.5)], 75.0, 0.4),
 ]
 
@@ -108,7 +110,8 @@ var _number: int = 0
 var _time_s: float = 0.0
 ## How long the way of the camera takes in this shot.
 var _way_s: float = 1.0
-var _has_spoken: bool = false
+## How many lines of the shot she has begun.
+var _said: int = 0
 var _silent_s: float = 0.0
 var _closing_s: float = 0.0
 var _returns_in_s: float = RETURNS_S
@@ -229,7 +232,7 @@ func _begin_shot(number: int) -> void:
 	_part = Part.SHOT
 	_number = number
 	_time_s = 0.0
-	_has_spoken = false
+	_said = 0
 	_silent_s = 0.0
 	_closing_s = 0.0
 	_set_darkness(1.0)
@@ -247,11 +250,12 @@ func _begin_shot(number: int) -> void:
 ## It closes when her last word is over, and the next one begins in the dark.
 func _go_on_with_shot(delta: float) -> void:
 	var shot: Shot = _shots[_number]
-	if not _has_spoken and _time_s >= shot.speaks_after_s:
-		_has_spoken = true
-		_say(shot)
 	_silent_s = 0.0 if VoicePlayer.is_talking() else _silent_s + delta
-	var is_said: bool = _has_spoken and _silent_s >= AFTER_WORDS_S
+	if _said < shot.lines.size() and _time_s >= shot.speaks_after_s and (_said == 0 or _silent_s >= BETWEEN_LINES_S):
+		_say(shot.lines[_said])
+		_said += 1
+		_silent_s = 0.0
+	var is_said: bool = _said == shot.lines.size() and _silent_s >= AFTER_WORDS_S
 	if is_said and _time_s >= shot.dark_s + WITHOUT_WORDS_S:
 		_closing_s += delta
 	_set_darkness(maxf(1.0 - (_time_s - shot.dark_s) / shot.opens_s, _closing_s / CLOSES_S))
@@ -317,17 +321,16 @@ func _caption_at(time_s: float) -> float:
 
 
 ## They come from the camera: the child Mouth is before it.
-func _say(shot: Shot) -> void:
-	for id: StringName in shot.lines:
-		if Lines.find(id) == null:
-			push_error("Intro: there is no line \"%s\"" % id)
-			continue
-		VoicePlayer.play(id, _camera)
+func _say(id: StringName) -> void:
+	if Lines.find(id) == null:
+		push_error("Intro: there is no line \"%s\"" % id)
+		return
+	VoicePlayer.play(id, _camera)
 
 
-## How long VoicePlayer will take for the lines of a shot.
+## How long the lines of a shot will take, with the pauses between them.
 func _speaking_s(shot: Shot) -> float:
-	var sum_s: float = 0.0
+	var sum_s: float = BETWEEN_LINES_S * (shot.lines.size() - 1)
 	for id: StringName in shot.lines:
 		var line: Lines.Line = Lines.find(id)
 		if line == null:

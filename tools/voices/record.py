@@ -5,7 +5,7 @@
     tools/make_voices.sh --check              tells which recordings are out of date; asks nobody
 Every recording is written down by ElevenLabs and compared with the line. If it says something
 else or has a fault that can be measured, it is made again. Of three takes without a fault the one
-in which the voice moves most is kept.
+in which the voice moves most is kept, and of four takes of a calm line the one in which it moves least.
 """
 
 import concurrent.futures
@@ -43,6 +43,8 @@ NOT_OURS = "the file is not the one that was recorded"
 ONLY_DRAFT = "there is only a draft"
 MISSING, NEW_TEXT = "the recording is missing", "the text has changed"
 TAKES = 3  # of each line at least, to choose from
+CALM_TAKES = 4  # of a calm line
+CALM_PACE = 8.5  # letters a second. A calm take that is one faster or slower has to move one semitone less
 TRIES = 8
 FAULT = 0.05  # a take with a fault is only better than one without if this much more of it agrees
 AT_ONCE = 10
@@ -90,9 +92,13 @@ def script(line):
     return f"{cast.direction(line)} {text}"
 
 
+def settings_of(line):
+    return eleven.CALM_SETTINGS if cast.is_calm(line) else eleven.SETTINGS
+
+
 def source_of(line):
-    """Changes when the text, the direction, the voice or the model changes."""
-    parts = [script(line), cast.VOICES[line["speaker"]].id, eleven.SPEECH, eleven.SETTINGS]
+    """Changes when the text, the direction, the voice, the model or its settings change."""
+    parts = [script(line), cast.VOICES[line["speaker"]].id, eleven.SPEECH, settings_of(line)]
     return checksum(json.dumps(parts, ensure_ascii=False).encode())
 
 
@@ -128,7 +134,7 @@ def out_of_date(lines, built):
 def lines_before(lines):
     """For each line the text that is said before it, in its first talk or in its row of events. A
     line that nothing comes before gets another one of its speaker: without any, the first word is
-    sometimes misread."""
+    sometimes misread. It is a calm one for a calm line, because its mood would be heard."""
     rows = [talk["lines"] for talk in json.loads(TALKS.read_text(encoding="utf-8"))]
     events = {}
     for name in lines:
@@ -141,23 +147,24 @@ def lines_before(lines):
                 before.setdefault(name, lines[earlier]["text_uk"])
     last = {}
     for name, line in list(lines.items()) * 2:
-        if name not in before and last.get(line["speaker"], name) != name:
-            before[name] = lines[last[line["speaker"]]]["text_uk"]
-        last[line["speaker"]] = name
+        voice = (line["speaker"], cast.is_calm(line))
+        if name not in before and last.get(voice, name) != name:
+            before[name] = lines[last[voice]]["text_uk"]
+        last[voice] = name
     return before
 
 
 def recorded(line, before, first):
-    """Runs beside others. The liveliest of the best among TAKES recordings, or more while none is
-    without a fault, with what there is to say about it. If a later one fails, the best so far has
-    been paid for and counts."""
-    text, best = line["text_uk"], None
+    """Runs beside others. The liveliest of the best among TAKES recordings, or the calmest among
+    CALM_TAKES, or more while none is without a fault, with what there is to say about it. If a later
+    one fails, the best so far has been paid for and counts."""
+    text, best, is_calm = line["text_uk"], None, cast.is_calm(line)
     voice, credits = cast.VOICES[line["speaker"]].id, 0
     for tries in range(1, TRIES + 1):
         seed = (zlib.crc32(line["id"].encode()) + first + tries - 1) % 2 ** 32
         # The line before sometimes costs the first sound, so every second take goes without it.
         try:
-            raw, cost = eleven.speak(voice, script(line), seed, before if tries % 2 else "")
+            raw, cost = eleven.speak(voice, script(line), seed, before if tries % 2 else "", settings_of(line))
             credits += cost
             sound = hearing.finished(raw, cast.level(line))
             transcript = eleven.heard(sound)
@@ -171,11 +178,13 @@ def recorded(line, before, first):
         remarks = list(hearing.faults(raw, sound, len(text) + ACT_LETTERS * besides))
         if not besides:
             remarks += [f"besides speech: {noise}" for noise in hearing.noises(transcript)]
-        worth = (agrees - FAULT * len(remarks), hearing.liveliness(sound))
+        lively = hearing.liveliness(sound, with_creaks=not is_calm)
+        pace = len(text) * hearing.RATE / len(sound)
+        worth = (agrees - FAULT * len(remarks), -lively - abs(pace - CALM_PACE) if is_calm else lively)
         if best is None or worth > best["worth"]:
             best = {"sound": sound, "transcript": transcript, "agreement": agrees, "remarks": remarks,
-                    "take": first + tries - 1, "worth": worth}
-        if tries >= TAKES and best["agreement"] == 1.0 and not best["remarks"]:
+                    "take": first + tries - 1, "worth": worth, "liveliness": lively}
+        if tries >= (CALM_TAKES if is_calm else TAKES) and best["agreement"] == 1.0 and not best["remarks"]:
             break
     return best | {"tries": tries, "tried": first + tries - 1, "credits": credits}
 
@@ -248,7 +257,7 @@ def keep(line, found, built):
     seconds = len(found["sound"]) / hearing.RATE
     return {
         "id": line["id"], "agreement": f"{found['agreement']:.2f}", "tries": found["tries"],
-        "liveliness": f"{found['worth'][1]:.1f}",
+        "liveliness": f"{found['liveliness']:.1f}",
         "seconds": f"{seconds:.2f}", "letters_a_second": f"{len(line['text_uk']) / seconds:.1f}",
         "remarks": "; ".join(found["remarks"]), "text": line["text_uk"], "transcript": found["transcript"],
     }

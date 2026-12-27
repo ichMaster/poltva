@@ -114,6 +114,12 @@ VOICES = {
     ),
 }
 
+# Lines that somebody says calmly, by the beginnings of their ids. They are spoken with a higher
+# stability, and the calmest take is kept instead of the liveliest. Their directions name one mood for
+# all of them, and TURNS has nothing for them.
+CALM = ("myroslava_intro_",)
+_THINKING_ALOUD = "very slow, quiet, sad, low and even, thinking aloud, long pauses"
+
 # How a line begins, where it is not the usual mood of its speaker. The directions are in English
 # and change the sound, never the words.
 DIRECTIONS = {
@@ -370,18 +376,20 @@ DIRECTIONS = {
     "myroslava_cable_02": "reproachful",
     "myroslava_water_01": "suspicious",
     "myroslava_water_02": "slowly understanding",
-    "myroslava_intro_01": "telling a friend, awkward",
-    "myroslava_intro_02": "telling a friend, shaken",
-    "myroslava_intro_03": "telling a friend, hesitating",
-    "myroslava_intro_04": "telling a friend, sad, slow",
-    "myroslava_intro_05": "telling a friend, livelier",
-    "myroslava_intro_06": "telling a friend, wondering",
-    "myroslava_intro_07": "telling a friend, thoughtful",
-    "myroslava_intro_08": "telling a friend, hushed",
-    "myroslava_intro_09": "telling a friend, amused by her own words",
-    "myroslava_intro_10": "telling a friend, lowering her voice, uneasy",
-    "myroslava_intro_11": "telling a friend, cocky",
-    "myroslava_intro_12": "telling a friend, serious",
+    "myroslava_intro_01": _THINKING_ALOUD,
+    "myroslava_intro_02": _THINKING_ALOUD,
+    "myroslava_intro_03": _THINKING_ALOUD,
+    "myroslava_intro_04": _THINKING_ALOUD,
+    "myroslava_intro_05": _THINKING_ALOUD,
+    "myroslava_intro_06": _THINKING_ALOUD,
+    "myroslava_intro_07": _THINKING_ALOUD,
+    "myroslava_intro_08": _THINKING_ALOUD,
+    "myroslava_intro_09": _THINKING_ALOUD,
+    "myroslava_intro_10": _THINKING_ALOUD,
+    "myroslava_intro_11": _THINKING_ALOUD,
+    "myroslava_intro_12": _THINKING_ALOUD,
+    "myroslava_intro_13": _THINKING_ALOUD,
+    "myroslava_intro_14": _THINKING_ALOUD,
     "myroslava_arrival_01": "listening",
     "myroslava_alone_01": "puzzled, hushed",
     "myroslava_drought_01": "uneasy",
@@ -744,26 +752,6 @@ TURNS = {
     "myroslava_ostap_04": (("Гнат", "scoffing"), ("А ви", "suspicious")),
     "myroslava_cable_02": (("Ногами", "sarcastic, exasperated"), ("Ніяк", "sharp")),
     "myroslava_water_01": (("Теж", "sharp"),),
-    "myroslava_intro_01": (("У дві", "quiet, slow"), ("Ядерна", "hollow")),
-    "myroslava_intro_02": (("і не", "barely audible"),),
-    "myroslava_intro_03": (("Та хто", "shrugging, bitter"), ("Нема", "sighs")),
-    "myroslava_intro_04": (("Давно", "shaking it off"),),
-    "myroslava_intro_05": (("Бо", "warm"),),
-    "myroslava_intro_06": (("Живуть", "warm, fond"), ("як колись", "wistful")),
-    "myroslava_intro_07": (("Туди", "matter-of-fact"), ("Нема", "flat")),
-    "myroslava_intro_08": (("Шістдесят", "awed, very quiet"),),
-    "myroslava_intro_09": (("Ото", "short laugh"),),
-    "myroslava_intro_10": (("Живе", "afraid"), ("Що", "whispering")),
-    "myroslava_intro_11": (
-        ("найкраща", "smug, smirking"),
-        ("А глибокої", "embarrassed, quiet"),
-        ("Смішно", "short laugh"),
-    ),
-    "myroslava_intro_12": (
-        ("А за два", "intrigued, quiet"),
-        ("Хто", "mocking, singsong"),
-        ("Я,", "sighs, proud"),
-    ),
     "myroslava_arrival_01": (("І коло", "sarcastic"), ("Ну-ну", "amused")),
     "myroslava_alone_01": (("І трос", "amazed"), ("Чудово", "sarcastic"), ("Просто", "sighs, sarcastic")),
     "myroslava_drought_01": (("І світло", "alarmed"), ("Що воно", "whispering, frightened")),
@@ -911,6 +899,10 @@ SOUNDS = {
 def direction(line):
     """The words in brackets that stand before the text of a line."""
     return f"[{DIRECTIONS.get(line['id'], VOICES[line['speaker']].mood)}]"
+
+
+def is_calm(line):
+    return line["id"].startswith(CALM)
 
 
 def sounds_besides(line):
