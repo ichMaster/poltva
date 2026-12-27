@@ -6,8 +6,8 @@ extends TeaserShot
 ## Where the poster begins, as a share of the width of the screen: before the right edge of the sluice.
 const POSTER_FROM: float = 0.485
 ## The current gets weak at these times, and is gone at the last one. film.plan has the sounds for them.
-const FAINT_S: Array[float] = [4.45, 5.0]
-const OUT_S: float = 5.55
+const FAINT_S: Array[float] = [5.95, 6.5]
+const OUT_S: float = 7.05
 
 var darkness: float = 0.0
 var _poster: TextureRect
@@ -60,4 +60,4 @@ func show_at(time_s: float, _step_s: float) -> void:
 	for look: ShaderMaterial in _glowing:
 		look.set_shader_parameter(&"strength", _glowing[look] * left)
 	(_poster.material as ShaderMaterial).set_shader_parameter(&"light", 0.03 + 0.97 * left)
-	darkness = maxf(1.0 - ease_between(0.0, 1.1, time_s), ease_between(OUT_S + 0.15, length_s - 0.1, time_s))
+	darkness = maxf(1.0 - ease_between(0.0, 0.7, time_s), ease_between(OUT_S + 0.15, length_s - 0.1, time_s))

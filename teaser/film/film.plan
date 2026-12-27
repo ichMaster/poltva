@@ -14,8 +14,8 @@
 		{"name": "10_flight", "exposures": 8, "from": 46.7, "to": 50.0},
 		{"name": "11_run", "exposures": 8, "from": 50.0, "to": 53.4},
 		{"name": "12_bridge", "exposures": 8, "from": 53.4, "to": 56.367},
-		{"name": "13_black", "from": 56.367, "to": 58.4},
-		{"name": "14_title", "from": 58.4, "to": 64.8}
+		{"name": "13_black", "from": 56.367, "to": 56.9},
+		{"name": "14_title", "from": 56.9, "to": 64.8}
 	],
 	"sounds": [
 		{"file": "ambience_drop_water_1", "at": 0.35, "db": -6},
@@ -61,7 +61,7 @@
 		{"file": "gangway_break", "at": 54.0, "db": -11, "for": 2.0, "fade_out": 0.15},
 		{"file": "dam_flood", "at": 53.4, "db": -4, "for": 2.97, "fade_in": 0.4, "fade_out": 0.12},
 		{"file": "ambience_drop_water_2", "at": 58.7, "db": -9},
-		{"file": "sluice_groan", "at": 58.75, "db": -13, "for": 2.6, "fade_in": 0.15, "fade_out": 0.5},
+		{"file": "sluice_groan", "at": 57.6, "db": -13, "for": 2.6, "fade_in": 0.15, "fade_out": 0.5},
 		{"file": "ambience_drop_water_5", "at": 61.6, "db": -9},
 		{"file": "lamp_crackle_1", "at": 62.8, "db": -14},
 		{"file": "lamp_crackle_3", "at": 63.35, "db": -14},

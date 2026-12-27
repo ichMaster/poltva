@@ -21,9 +21,9 @@ The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s, with a
 | 09_wave | 43.4 | 46.7 | A dark tunnel. Water comes round the bend, fills it and rushes toward the camera |
 | 10_flight | 46.7 | 50.0 | People run over bridges and stairs with lanterns in their hands, while the water breaks into the town below them |
 | 11_run | 50.0 | 53.4 | The camera runs behind Myroslava, who has a child at her hand. The water overtakes the camera from behind and reaches for their heels. The child may look back, she does not |
-| 12_bridge | 53.4 | 56.7 | From behind and a little above: a plank bridge breaks under the water behind them. She pushes the child ahead and leaps away from the camera |
-| 13_black | 56.7 | 58.4 | Black. Only the voice |
-| 14_title | 58.4 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. It rules the picture up to an old sluice at its left and passes softly into it. The leaf of the sluice carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The picture stands still. The lamps flicker twice and go out |
+| 12_bridge | 53.4 | 56.4 | From behind and a little above: a plank bridge breaks under the water behind them. She pushes the child ahead and leaps away from the camera |
+| 13_black | 56.4 | 56.9 | Black, for half a second. Only the voice |
+| 14_title | 56.9 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. It rules the picture up to an old sluice at its left and passes softly into it. The leaf of the sluice carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The picture stands still. The lamps flicker twice and go out |
 
 ## Parts and who builds them
 
