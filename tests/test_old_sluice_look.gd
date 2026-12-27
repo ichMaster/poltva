@@ -10,34 +10,36 @@ const MATERIALS: String = "res://materials/"
 const PALE: String = "zone_7_calcite"
 ## Every part and the space that it may take, around its own origin.
 const PARTS: Dictionary[StringName, AABB] = {
-	&"Fixed": AABB(Vector3(-0.55, -0.2, -2.52), Vector3(5.1, 11.4, 5.04)),
-	&"Leaf": AABB(Vector3(0.05, 0.0, -2.15), Vector3(0.35, 7.9, 4.3)),
+	&"Fixed": AABB(Vector3(-0.55, -0.2, -2.52), Vector3(9.25, 11.95, 5.04)),
+	&"Leaf": AABB(Vector3(0.05, 0.0, -2.15), Vector3(0.35, 11.1, 4.3)),
 	&"Pinions": AABB(Vector3(-0.19, -0.19, -2.5), Vector3(0.38, 0.38, 5.0)),
-	&"Upright": AABB(Vector3(-0.14, 0.0, -0.14), Vector3(0.28, 2.0, 0.28)),
-	&"Shaft": AABB(Vector3(0.2, -0.14, -0.14), Vector3(8.3, 0.28, 0.28)),
+	&"Upright": AABB(Vector3(-0.14, 0.0, -0.14), Vector3(0.28, 1.67, 0.28)),
+	&"Shaft": AABB(Vector3(0.0, -0.14, -0.14), Vector3(7.96, 0.28, 0.28)),
+	&"Cross": AABB(Vector3(-0.14, -0.14, -2.24), Vector3(0.28, 0.28, 2.24)),
 	&"Wheel": AABB(Vector3(-0.83, -0.83, -0.2), Vector3(1.66, 1.66, 0.4)),
 	&"Stand": AABB(Vector3(-1.2, 0.0, -0.2), Vector3(2.4, 1.7, 0.4)),
 	&"Drain": AABB(Vector3(-4.05, -3.5, -2.05), Vector3(3.65, 7.9, 4.1)),
 }
 const MOST_TRIANGLES: int = 45_000
 ## The racks stand upright before the wall. There the vault of the tower begins.
-const VAULT_Y: float = 10.95
+const VAULT_Y: float = 14.1
 ## Nobody may bump into the stones beside the leaf. Higher things are over people's heads.
 const PROUD_M: float = 0.12
 const HEAD_M: float = 2.2
 const AXLE_RADIUS_M: float = 0.045
 const TEETH: int = 12
-const RACK_Z: float = 1.7
+const RACK_Z: float = 1.8
 const HALF_LEAF_M: float = 2.1
 ## Only the shelves of the leaf and its racks stand out farther from the wall than this.
 const PLATES_X: float = 0.205
 ## The plate with the name, inside its rim. What stands out farther than its blisters and its rim are letters.
-const PLATE: AABB = AABB(Vector3(0.15, 2.42, -1.48), Vector3(0.2, 1.66, 2.96))
+const PLATE: AABB = AABB(Vector3(0.15, 6.25, -1.57), Vector3(0.2, 1.8, 3.14))
 const GROUND_X: float = 0.215
 const LETTERS_X: float = 0.243
-## They are read in the settling chamber, 10 m away: the name, and the year below it.
-const NAME_M: float = 0.6
-const YEAR_M: float = 0.4
+## They are read from the iron walkway, 3 m away, and from the wheel, 9 m away: the name, and the year below it.
+## How large they are on the screen is in test_old_sluice_name.gd.
+const NAME_M: float = 0.75
+const YEAR_M: float = 0.5
 const ACCENT_M: float = 0.12
 ## The letters are of the same rusty iron as the plate, so she reads them by their relief and because they are
 ## less dark.
@@ -46,7 +48,7 @@ const LESS_DARK: float = 1.7
 ## All that is left of the old light paint.
 const MOST_PAINT_M2: float = 0.02
 ## Over the drive the wall is bare, beside the cases of its gears.
-const OVER_DRIVE: AABB = AABB(Vector3(-0.1, 9.75, 0.4), Vector3(0.4, 1.4, 1.5))
+const OVER_DRIVE: AABB = AABB(Vector3(-0.1, 11.0, 0.4), Vector3(0.4, 1.6, 1.3))
 
 var _sluice: OldSluice
 
@@ -88,7 +90,8 @@ func test_the_scene_shows_every_part_once() -> void:
 	var wanted: Array[StringName] = PARTS.keys()
 	wanted.sort()
 	assert_eq(shown, wanted)
-	for path: String in ["Bars", "Leaf/Solid", "Wheel/StandLeft", "Wheel/StandRight", "Wheel/StandBeam", "Wheel/Rim"]:
+	for path: String in ["Bars", "Leaf/Solid", "Wheel/StandLeft", "Wheel/StandRight", "Wheel/StandBeam", "Wheel/Rim",
+			"Drive/CrossSolid", "Drive/Pedestal"]:
 		var block: Block = _sluice.get_node(path)
 		assert_eq([block.kind, block.heard_as], [Block.Kind.HIDDEN, Block.Kind.METAL], path)
 	# What stops the player is what is seen.
@@ -159,21 +162,43 @@ func test_nobody_bumps_into_the_portal() -> void:
 	assert_eq(wrong.size(), 0, "stands out: %s" % [wrong.slice(0, 5)])
 
 
-## The upright shaft carries the turning of the wheel down to the axle of the pinions.
-func test_the_drive_goes_from_the_pinions_up_to_the_wheel() -> void:
-	var pinions: Node3D = _sluice.get_node("Drive/Pinions")
-	var upright: Node3D = _sluice.get_node("Drive/Upright")
-	var shaft: Node3D = _sluice.get_node("Drive/Shaft")
-	assert_eq(upright.position, pinions.position, "from the axle")
-	assert_eq(Vector2(shaft.position.x, shaft.position.z), Vector2(upright.position.x, upright.position.z), "up to the shaft")
-	var reaches: float = upright.position.y + OldSluicePart.mesh_of(&"Upright").get_aabb().end.y
-	# The bevel gears are in a case.
-	assert_between(shaft.position.y - reaches, 0.0, 0.35)
-	var wheel: Node3D = _sluice.get_node("Wheel/Turning")
-	var along: float = shaft.position.x + OldSluicePart.mesh_of(&"Shaft").get_aabb().end.x
-	assert_almost_eq(along, _sluice.to_local(wheel.global_position).x, 0.12, "the shaft ends in the hub")
-	_sluice.turn(BALANCE.old_wheel_turn_s * 0.5)
-	assert_almost_eq(absf(upright.rotation.y), absf(pinions.rotation.z), 0.001, "they turn together")
+## The drive goes around the leaf: from the wheel to the side, along the side wall, up at the far wall, and over the
+## leaf. At each of the four corners the two shafts end in the same case, in which their bevel gears are.
+func test_the_drive_goes_from_the_wheel_around_to_the_pinions() -> void:
+	var wheel: Vector3 = _sluice.to_local((_sluice.get_node("Wheel/Turning") as Node3D).global_position)
+	var cross: AABB = _in_sluice(&"Cross")
+	var shaft: AABB = _in_sluice(&"Shaft")
+	var upright: AABB = _in_sluice(&"Upright")
+	var axle: AABB = _in_sluice(&"Pinions")
+	var at: Array[Vector3] = [
+		(_sluice.get_node("Drive/Cross") as Node3D).position, Vector3.ZERO, (_sluice.get_node("Drive/Shaft") as Node3D).position, Vector3.ZERO]
+	at[1] = Vector3(at[0].x, at[2].y, at[2].z)
+	at[3] = Vector3(at[2].x, (_sluice.get_node("Drive/Pinions") as Node3D).position.y, at[2].z)
+	assert_almost_eq(Vector2(wheel.y, wheel.z), Vector2(at[0].y, at[0].z), Vector2.ONE * 0.001, "the first is behind the hub")
+	assert_between(wheel.x - at[0].x, 0.2, 0.6)
+	assert_almost_eq(at[0].y, at[1].y, 0.001, "the cross shaft lies level")
+	assert_eq((_sluice.get_node("Drive/Upright") as Node3D).position, at[2], "the upright shaft stands on the long one")
+	assert_almost_eq((_sluice.get_node("Drive/Pinions") as Node3D).position.x, at[2].x, 0.001, "and ends at the axle")
+	for gap: Array in [
+			["wheel to cross shaft", at[0].z - cross.end.z], ["cross shaft to long shaft", cross.position.z - at[1].z],
+			["long shaft to cross shaft", at[1].x - shaft.end.x], ["long shaft to upright", shaft.position.x - at[2].x],
+			["upright to long shaft", upright.position.y - at[2].y], ["upright to axle", at[3].y - upright.end.y],
+			["axle to upright", axle.position.z - at[3].z]]:
+		assert_between(gap[1] as float, 0.0, 0.25, "%s: it ends in the case" % gap[0])
+	for corner: Vector3 in at:
+		var there: int = 0
+		for place: Vector3 in _points(&"Fixed"):
+			there += int(place.distance_to(corner) < 0.32)
+		assert_gt(there, 20, "a case at %.2v" % corner)
+
+
+## Nothing of the drive that is as high as the name is before the leaf, so it cannot be before the name.
+func test_no_shaft_crosses_the_leaf_below_its_axle() -> void:
+	for part: StringName in [&"Cross", &"Shaft", &"Upright"] as Array[StringName]:
+		var takes: AABB = _in_sluice(part)
+		var is_beside: bool = takes.position.z > HALF_LEAF_M or takes.end.z < -HALF_LEAF_M
+		assert_true(is_beside or takes.position.x > 8.0, "%s takes %s" % [part, takes])
+	assert_gt(_in_sluice(&"Pinions").position.y, (_sluice.get_node("Leaf/Solid") as Block).size.y + 1.5, "the axle is over the leaf")
 
 
 func test_racks_and_pinions_have_the_same_teeth() -> void:
@@ -209,19 +234,24 @@ func test_the_teeth_never_meet() -> void:
 	assert_gt(_sluice.get_lift(), 0.6, "the leaf has moved")
 
 
-## They are one piece of iron.
-func test_shaft_and_wheel_turn_alike() -> void:
-	var shaft: Node3D = _sluice.get_node("Drive/Shaft")
+## Two bevel gears of one size turn by the same angle. Where their teeth meet both move the same way, so of two
+## shafts that leave a corner one turns to the right as seen from the corner, and the other one to the left. The
+## wheel lies toward +X of its corner, the cross shaft leads from there toward -Z, and the long shaft toward -X.
+func test_the_shafts_turn_with_the_wheel() -> void:
 	var wheel: Node3D = _sluice.get_node("Wheel/Turning")
-	assert_almost_eq(wheel.global_position.y, shaft.global_position.y, 0.001, "on one axis")
-	assert_almost_eq(wheel.global_position.z, shaft.global_position.z, 0.001, "on one axis")
+	var cross: Node3D = _sluice.get_node("Drive/Cross")
+	var shaft: Node3D = _sluice.get_node("Drive/Shaft")
+	var upright: Node3D = _sluice.get_node("Drive/Upright")
+	var pinions: Node3D = _sluice.get_node("Drive/Pinions")
 	assert_almost_eq(wheel.global_basis.z.dot(Vector3.RIGHT), 1.0, 0.001)
-	var on_shaft: Vector3 = shaft.global_basis.inverse() * Vector3.UP
-	var on_wheel: Vector3 = wheel.global_basis.inverse() * Vector3.UP
 	for step: int in 11:
 		_sluice.turn(BALANCE.old_wheel_turn_s * 0.08)
-		var apart: float = (shaft.global_basis * on_shaft).angle_to(wheel.global_basis * on_wheel)
-		assert_lt(apart, 0.04, "at %.2f of the way" % _sluice.get_lift())
+		var title: String = "at %.2f of the way" % _sluice.get_lift()
+		assert_almost_eq(cross.rotation.z, wheel.rotation.z, 0.04, "the cross shaft, " + title)
+		assert_almost_eq(shaft.rotation.x, cross.rotation.z, 0.001, "the long shaft, " + title)
+		# Here the gears are not of one size.
+		assert_true(is_zero_approx(_sluice.get_lift()) or signf(upright.rotation.y) == -signf(shaft.rotation.x), "the upright one, " + title)
+		assert_almost_eq(absf(upright.rotation.y), absf(pinions.rotation.z), 0.001, "the axle, " + title)
 	assert_gt(absf(shaft.rotation.x), 3.0, "they have turned")
 
 
@@ -302,6 +332,12 @@ func test_the_wheel_is_not_like_the_red_one() -> void:
 
 
 # Tools of this test
+
+
+## The space that a part of the drive takes in the sluice.
+func _in_sluice(part: StringName) -> AABB:
+	var holder: Node3D = _sluice.get_node("Drive/" + part)
+	return Transform3D(Basis.IDENTITY, holder.position) * OldSluicePart.mesh_of(part).get_aabb()
 
 
 func _slots(part: StringName) -> Array[String]:

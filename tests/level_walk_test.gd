@@ -37,7 +37,7 @@ const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -80.6)
 ## From the gangway beside the dam down to the left bank, where the old waterworks begin.
 const GANGWAY_LADDER: Vector3 = Vector3(-6.2, QUAY_Y, -94.4)
 ## From the bed of the settling chamber into the room of the first keepers.
-const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.5)
+const SETTLING_RUNGS: Vector3 = Vector3(-23.9, -2.0, -97.2)
 ## The corridor behind the rungs at the hall end of the passage: where it turns to the hall, the place
 ## before the brickwork that closes it, and the quay below that.
 const CORRIDOR_BEND: Vector3 = Vector3(-7.4, 3.1, -27.6)
@@ -211,14 +211,26 @@ func sluice_to_settling() -> Array[WalkStep]:
 		WalkStep.crouch_to(Vector3(-22.0, QUAY_Y, -80.4))] as Array[WalkStep])
 
 
-## Through the water of a drought from one island to the next and up the rungs.
+## Through the water of a drought from one island to the next, up the rungs to the iron walkway before the
+## sluice, and along it to the doorway of the keepers.
 func through_settling() -> Array[WalkStep]:
+	return to_settling_rungs() + ([WalkStep.climb_up(rungs(SETTLING_RUNGS))] as Array[WalkStep]) + settling_walkway()
+
+
+## The part of that way which is in the water. It goes behind the second island and to the foot of the rungs.
+func to_settling_rungs() -> Array[WalkStep]:
 	return [
 		WalkStep.to(Vector3(-24.0, QUAY_Y, -81.2)), WalkStep.to(Vector3(-24.2, -2.0, -85.2)),
 		WalkStep.to(Vector3(-25.6, -1.0, -89.4)), WalkStep.to(Vector3(-24.2, -2.0, -92.0)),
 		WalkStep.to(Vector3(-23.6, -1.5, -95.0)), WalkStep.to(Vector3(-22.2, -1.0, -95.0)),
-		WalkStep.to(Vector3(-22.6, -2.0, -98.4)),
-		WalkStep.climb_up(rungs(SETTLING_RUNGS))]
+		WalkStep.to(Vector3(-22.7, -2.0, -97.1))]
+
+
+## From the head of the rungs, where she sees the whole leaf, along the walkway to the room of the keepers.
+func settling_walkway() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(-21.95, PLATFORM_Y, -97.75)), WalkStep.to(Vector3(-21.95, PLATFORM_Y, -99.8)),
+		WalkStep.to(Vector3(-20.2, PLATFORM_Y, -99.8))]
 
 
 func settling_to_ostap() -> Array[WalkStep]:

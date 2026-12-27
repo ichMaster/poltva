@@ -212,9 +212,9 @@ func tunnel_to_drain() -> Array[WalkStep]:
 
 
 ## Three rings of the bell bring her through the water in which the feelers are: from the shore to
-## the rim, on to the pump, and to the rungs.
+## the rim, on to the pump, and to the rungs. Then she goes along the walkway.
 func drain_to_keepers() -> Array[WalkStep]:
-	return [
+	return ([
 		sneak_to(Vector3(-24.0, QUAY_Y, -81.2)),
 		sneak_to(SETTLING_SHORE),
 		wait_for("the bell", has_just_rung),
@@ -225,8 +225,8 @@ func drain_to_keepers() -> Array[WalkStep]:
 		WalkStep.to(Vector3(-23.6, -1.5, -95.0)).within(PATIENCE_S),
 		WalkStep.to(ON_PUMP).within(PATIENCE_S),
 		wait_for("the bell", has_just_rung),
-		WalkStep.to(Vector3(-22.6, -2.0, -98.4)).within(PATIENCE_S),
-		WalkStep.climb_up(rungs(SETTLING_RUNGS))]
+		WalkStep.to(Vector3(-22.7, -2.0, -97.1)).within(PATIENCE_S),
+		WalkStep.climb_up(rungs(SETTLING_RUNGS))] as Array[WalkStep]) + patiently(settling_walkway())
 
 
 ## The whole search for Ostap from the corner on.

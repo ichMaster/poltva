@@ -61,7 +61,7 @@ ROOMS = (
     ("Settling_2", (-26.9, -2.5, SETTLING_CUTS[1]), (-20.9, 6.0, SETTLING_CUTS[0])),
     ("Settling_3", (-26.9, -2.5, -101.5), (-20.9, 6.0, SETTLING_CUTS[1])),
     # The tower over the end of the settling chamber, and the balcony in it.
-    ("Tower", (-26.9, 5.9, -101.5), (-20.9, 9.7, -92.95)),
+    ("Tower", (-26.9, 5.9, -101.5), (-20.9, 12.85, -92.95)),
     ("Loggia", (-26.9, 5.9, -92.95), (-20.9, 9.7, -88.6)),
 )
 # These rooms are a model of their own, zone_6_tower.py.

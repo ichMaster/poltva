@@ -319,6 +319,9 @@ def build_tank(model, rng):
                 for b in steps(foot + 0.18, y1 - 0.17, 0.2):
                     t.rivet(here, wall(a + way * 0.036, b, 0.03), wall.normal, 0.018)
     flat(black, [(x0 + 0.01, y1 - 0.05, z0 + 0.01), (x1 - 0.01, y1 - 0.05, z0 + 0.01), (x1 - 0.01, y1 - 0.05, z1 - 0.01), (x0 + 0.01, y1 - 0.05, z1 - 0.01)], Y)
+    # From the ramp to the long tunnel one looks over its edge at the inner side of the plates.
+    for wall, (a0, a1) in faces:
+        flat(rust, [wall(a, b, -0.01) for a, b in ((a0, y1 - 0.05), (a1, y1 - 0.05), (a1, y1), (a0, y1))], [-n for n in wall.normal], (0.5, 0.45, 0.4))
     # Rust has eaten holes into its lower plates.
     for wall, a, b, wide, tall in ((faces[0][0], -81.35, 5.74, 0.5, 0.34), (faces[3][0], -16.7, 5.7, 0.62, 0.3), (faces[3][0], -15.35, 5.86, 0.24, 0.2)):
         t.crust(rust, wall, a, b, wide * 1.35, tall * 1.5, rng, (1.0, 0.72, 0.5), 0.0275, 13, 0.4)

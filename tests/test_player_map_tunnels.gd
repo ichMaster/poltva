@@ -118,6 +118,8 @@ func test_the_things_are_where_they_stand_in_the_level() -> void:
 			assert_false(_is_solid(Vector3(MapTunnels.PLATFORM_WALL_X, 5.0, outside)), "the wall on the platform ends at z %.1f" % z)
 	var ladder: Vector3 = _node("RungsSettling").global_position
 	assert_almost_eq(MapTunnels.LADDER, Vector2(ladder.x, ladder.z), Vector2.ONE * NEAR)
+	_assert_place("Walkway", MapTunnels.BASIN_PLANKS)
+	_assert_place("WalkwayBranch", MapTunnels.BASIN_PLANKS_TO_DOOR)
 
 
 ## Up to the platform, over the planks and down to the bank with the door to the lower rooms. No other way leads out

@@ -127,22 +127,57 @@ func test_the_blocks_are_solid_and_heard_but_not_seen() -> void:
 	assert_gt(checked, 80, "blocks of the rooms")
 
 
-## The grating of the iron walkway is where one stands.
-func test_the_walkway_lies_on_its_block() -> void:
-	var block: Block = _zone.get_node("Props/Walkway")
-	var top: float = block.global_position.y + block.size.y / 2.0
+## The grating of the iron walkway is where one stands: across the chamber, and along the wall to the doorway.
+func test_the_walkway_lies_on_its_blocks() -> void:
 	var bars: MeshInstance3D = _zone.get_node("Model/Tower/Tower_Walkway")
 	var bounds: AABB = bars.global_transform * bars.get_aabb()
-	assert_almost_eq(bounds.size.x, block.size.x, 0.05, "from wall to wall")
-	var highest: float = -INF
-	var on_top: int = 0
-	for point: Vector3 in bars.mesh.get_faces():
-		var at: Vector3 = bars.global_transform * point
-		if absf(at.z - block.global_position.z) < block.size.z / 2.0 - 0.04 and at.y < top + 0.3:
-			highest = maxf(highest, at.y)
+	assert_almost_eq(bounds.size.x, (_zone.get_node("Props/Walkway") as Block).size.x, 0.06, "from wall to wall")
+	# With the number of its bars at least, four corners each.
+	for part: Array in [["Props/Walkway", 50], ["Props/WalkwayBranch", 20]]:
+		var block: Block = _zone.get_node(part[0] as String)
+		var top: float = block.global_position.y + block.size.y / 2.0
+		var on_top: int = 0
+		var reaches: Rect2 = Rect2(block.global_position.x, block.global_position.z, 0.0, 0.0)
+		for point: Vector3 in bars.mesh.get_faces():
+			var at: Vector3 = bars.global_transform * point
+			var beside: Vector3 = (at - block.global_position).abs()
+			if beside.x > block.size.x / 2.0 - 0.04 or beside.z > block.size.z / 2.0 - 0.04 or absf(at.y - top) > 0.3:
+				continue
 			on_top += int(absf(at.y - top) < 0.02)
-	assert_almost_eq(highest, top, 0.02, "the upper side")
-	assert_gt(on_top, 50 * 4, "bars")
+			reaches = reaches.expand(Vector2(at.x, at.z))
+		# Between the flanges of the posts along its edges.
+		var steps_on: int = 0
+		var between: Vector3 = block.size / 2.0 - Vector3.ONE * 0.12
+		for x: float in _steps(-between.x, between.x, 0.03):
+			for z: float in _steps(-between.z, between.z, 0.03):
+				var hit: Dictionary = _seen.intersect_ray(Vector3(block.global_position.x + x, top + 0.5, block.global_position.z + z), Vector3.DOWN)
+				if hit.is_empty() or (hit["position"] as Vector3).y < top - 0.05:
+					continue
+				steps_on += 1
+				assert_almost_eq((hit["position"] as Vector3).y, top, 0.021, "the upper side of %s" % block.name)
+		assert_gt(steps_on, 30, "places on the bars of %s" % block.name)
+		assert_gt(on_top, (part[1] as int) * 4, "bars of %s" % block.name)
+		assert_almost_eq(reaches.size, Vector2(block.size.x, block.size.z), Vector2.ONE * 0.2, "all over %s" % block.name)
+
+
+## One climbs up to it by a ladder that stands free in the water before its edge. Its rungs are where the climber's
+## hands and feet go, and something solid is behind them.
+func test_the_ladder_to_the_walkway_stands_at_its_rungs() -> void:
+	var climbs: Rungs = _zone.get_node("Connections/RungsSettling")
+	assert_false(climbs.shown, "its rungs are in the model")
+	var solid: AABB = (_zone.get_node("Props/WalkwayLadder") as Block).bounds()
+	assert_almost_eq(solid.get_center().x, climbs.global_position.x, 0.01)
+	assert_almost_eq(solid.position.y, climbs.global_position.y, 0.01, "from the floor of the chamber")
+	# From the climber's side, one centimetre after the other up to the edge.
+	var last_y: float = solid.position.y
+	var farthest_apart: float = 0.0
+	for y: float in _steps(solid.position.y + 0.05, solid.end.y, 0.01):
+		var hit: Dictionary = _seen.intersect_ray(Vector3(climbs.global_position.x + 0.1, y, climbs.global_position.z + 0.6), Vector3.FORWARD)
+		if not hit.is_empty() and absf((hit["position"] as Vector3).z - climbs.global_position.z - Rungs.RUNG_Z_M) < 0.03:
+			farthest_apart = maxf(farthest_apart, y - last_y)
+			last_y = y
+	assert_lt(farthest_apart, Rungs.STEP_M + 0.05, "from one rung to the next")
+	assert_gt(last_y, solid.end.y - Rungs.STEP_M, "the last one is near the edge")
 
 
 func test_every_surface_has_a_material_of_the_library() -> void:
@@ -197,13 +232,15 @@ func test_no_holes_seen_from_inside() -> void:
 	var eyes: Array[Vector3] = [
 		Vector3(-12.4, 1.88, -77.9), Vector3(-15.3, 1.88, -78.2), Vector3(-18.9, 1.88, -83.0), Vector3(-15.1, 1.6, -82.9), Vector3(-18.9, 3.9, -77.6),
 		Vector3(-15.8, 1.88, -85.0), Vector3(-17.3, 1.3, -87.6), Vector3(-20.5, 0.9, -80.4), Vector3(-22.4, 1.88, -79.8), Vector3(-25.8, 4.6, -78.6),
-		Vector3(-25.9, 1.3, -78.8), Vector3(-24.0, -0.4, -86.5), Vector3(-22.2, 0.6, -90.5), Vector3(-25.5, -0.4, -98.0), Vector3(-22.0, 2.9, -99.4),
+		Vector3(-25.9, 1.3, -78.8), Vector3(-24.0, -0.4, -86.5), Vector3(-22.2, 0.6, -90.5), Vector3(-25.5, -0.4, -98.0), Vector3(-22.0, 2.6, -99.4),
 		Vector3(-19.5, 4.6, -99.0), Vector3(-15.8, 4.6, -96.2), Vector3(-16.7, 4.6, -92.0), Vector3(-12.0, 4.6, -89.7), Vector3(-15.0, 4.3, -91.0),
 		Vector3(-16.4, 4.6, -87.6), Vector3(-19.0, 6.4, -85.2), Vector3(-18.9, 6.88, -78.2), Vector3(-18.6, 6.88, -83.1), Vector3(-12.4, 6.88, -82.6),
 		Vector3(-11.1, 6.88, -85.4), Vector3(-12.6, 6.88, -92.8), Vector3(-13.3, 5.6, -95.2), Vector3(-13.3, 4.6, -97.2), Vector3(-11.1, 4.6, -94.0), Vector3(-10.9, 4.0, -97.2),
-		# The tower, the balcony, the iron walkway, the opening of the tank room and that of the back door.
-		Vector3(-24.6, 2.8, -96.0), Vector3(-23.9, 7.78, -91.2), Vector3(-25.9, 7.78, -89.5), Vector3(-21.8, 7.78, -92.5), Vector3(-22.6, 4.58, -100.35),
-		Vector3(-26.0, 4.58, -100.2), Vector3(-19.8, 6.95, -79.2), Vector3(-20.4, 7.35, -78.9), Vector3(-14.5, 4.4, -97.25),
+		# The tower, the balcony, the iron walkway, the opening of the tank room and that of the back door, and again
+		# the walkway and the water before the leaf.
+		Vector3(-24.6, 2.8, -96.0), Vector3(-23.9, 7.78, -91.2), Vector3(-25.9, 7.78, -89.5), Vector3(-21.8, 7.78, -92.5), Vector3(-21.95, 4.58, -99.8),
+		Vector3(-26.0, 4.58, -97.75), Vector3(-19.8, 6.95, -79.2), Vector3(-20.4, 7.35, -78.9), Vector3(-14.5, 4.4, -97.25),
+		Vector3(-23.9, 4.58, -97.65), Vector3(-25.0, 1.3, -99.6),
 	]
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = 61
@@ -358,7 +395,7 @@ func test_the_cable_of_the_bell_goes_through_every_room() -> void:
 	var spots: Array[Array] = [
 		[Vector3(-12.6, 0.3, -77.8), Vector3.BACK], [Vector3(-16.4, 0.3, -77.5), Vector3.BACK], [Vector3(-19.1, 0.3, -78.6), Vector3.LEFT],
 		[Vector3(-20.5, 0.3, -80.4), Vector3.BACK, 0.6, 1.0], [Vector3(-22.0, 0.3, -80.6), Vector3.RIGHT, 2.0, 2.8],
-		[Vector3(-22.0, -2.0, -84.5), Vector3.RIGHT, 4.6, 5.1], [Vector3(-22.0, -2.0, -91.0), Vector3.RIGHT, 4.6, 5.1], [Vector3(-22.0, -2.0, -98.5), Vector3.RIGHT, 4.6, 5.1],
+		[Vector3(-22.0, -2.0, -84.5), Vector3.RIGHT, 4.6, 5.1], [Vector3(-22.0, -2.0, -91.0), Vector3.RIGHT, 4.6, 5.1], [Vector3(-22.0, -2.0, -98.5), Vector3.RIGHT, 5.1, 5.45],
 		[Vector3(-20.4, 3.0, -98.2), Vector3.LEFT], [Vector3(-19.0, 3.0, -95.9), Vector3.BACK], [Vector3(-16.9, 3.0, -92.3), Vector3.LEFT], [Vector3(-18.0, 3.0, -88.1), Vector3.FORWARD],
 		[Vector3(-19.1, 4.1, -86.3), Vector3.LEFT], [Vector3(-19.1, 5.3, -80.6), Vector3.LEFT], [Vector3(-16.0, 5.3, -77.5), Vector3.BACK], [Vector3(-11.0, 5.3, -79.2), Vector3.RIGHT],
 		[Vector3(-11.0, 5.3, -84.9), Vector3.RIGHT], [Vector3(-12.4, 5.3, -92.7), Vector3.BACK], [Vector3(-13.4, 4.1, -95.1), Vector3.LEFT],

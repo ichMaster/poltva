@@ -1,9 +1,13 @@
 class_name OldSluice
 extends Node3D
-## The old sluice at the end of the settling chamber: an iron leaf in the far wall of a tower, which two
-## racks lift, a drive high up under the vault, and a wheel of its own on the balcony opposite. Nobody has
-## turned it for decades. The origin is the middle of its sill on the face of the wall, and +X points into
-## the tower.
+## The old sluice at the end of the settling chamber: an iron leaf, 8.6 m high, in the far wall of a
+## tower. Its name stands on it in large letters, a little above the eyes of whoever is on the iron walkway before
+## it. Two racks lift it, and it has a wheel of its own on the balcony opposite. Nobody has turned it for decades.
+## The origin is the middle of its sill on the face of the wall, and +X points into the tower.
+##
+## The drive goes around the leaf, so that nothing stands before its name for whoever is at the wheel or on the
+## walkway: from the wheel a cross shaft goes to the side wall, a shaft along that wall to the far one, and an
+## upright shaft there up to the axle of the pinions. The gears between them are in cases.
 ##
 ## Before stage 5 the wheel is rusted in. When the dam has cracked the leaf groans, rust trickles from
 ## it and the wheel trembles, so that whoever looks for the wheel that Ostap means finds it. It turns
@@ -11,8 +15,8 @@ extends Node3D
 ## turned. Once the leaf is up, the choice QuestState.SILENCE is made. After the other choice the wheel
 ## is jammed as the leaf stands.
 ##
-## The leaf, the drive and the wheel are nodes of their own, so that the scene of the zone can move the
-## wheel. The blocks in this scene are solid. What is seen of them comes from models/old_sluice.glb.
+## The leaf, the shafts and the wheel are nodes of their own, because each of them moves. The blocks in this
+## scene are solid. What is seen of them comes from models/old_sluice.glb.
 
 const REST_TEXT: String = "Вентиль. Приржавів"
 const OPEN_TEXT: String = "Відкрити шлюз"
@@ -28,8 +32,11 @@ const JERKS: int = 3
 const SOUND_TURNS_S: float = 3.0
 const STUCK_SHARE: float = 0.45
 const RUST_GRAINS: int = 120
-## Most of the rust falls from the racks above the leaf, the rest from the shaft before the wheel.
+## Most of the rust falls from the racks above the leaf, the rest from the cross shaft beside the wheel.
 const RUST_AT_WHEEL: float = 0.4
+## The colour of such a grain in the shader: it ends on the balcony and not in the water.
+const ENDS_ON_BALCONY: Color = Color(1.0, 0.0, 0.0)
+const ENDS_IN_WATER: Color = Color(0.0, 0.0, 0.0)
 const DROPS: int = 70
 const SEED: int = 17
 
@@ -37,7 +44,9 @@ const SEED: int = 17
 @export var leaf_lift_m: float = 3.0
 @export var half_width_m: float = 2.0
 @export_group("Drive")
-## How far the wheel and the shaft turn until the leaf is up, and the small gear wheels at the racks.
+## How often the wheel turns until the leaf is up, and with it the cross shaft and the shaft along the wall, and
+## the radius of the small gear wheels at the racks. The wheel ends with the gap between two of its grips at the top,
+## so that nothing is before the name on the raised leaf.
 @export var wheel_turns: float = 1.5
 @export var shaft_turns: float = 1.5
 @export var pinion_radius_m: float = 0.16
@@ -76,6 +85,7 @@ var _runs_s: float = 0.0
 
 @onready var _leaf: Node3D = $Leaf
 @onready var _pinions: Node3D = $Drive/Pinions
+@onready var _cross: Node3D = $Drive/Cross
 @onready var _shaft: Node3D = $Drive/Shaft
 @onready var _upright: Node3D = $Drive/Upright
 @onready var _wheel: Node3D = $Wheel/Turning
@@ -227,6 +237,8 @@ func _put_leaf() -> void:
 	_let_trickle(_trickle.playing and _lift <= 0.0)
 	_pinions.rotation.z = -leaf_lift_m * _lift / pinion_radius_m
 	_upright.rotation.y = -_pinions.rotation.z
+	# Two bevel gears of the same size at each corner, so all three turn by the same angle.
+	_cross.rotation.z = TAU * shaft_turns * _lift
 	_shaft.rotation.x = TAU * shaft_turns * _lift
 	_let_water_through()
 	_place_wheel()
@@ -332,18 +344,26 @@ func _let_trickle(is_heard: bool) -> void:
 		_trickle.stop()
 
 
+## Where a grain of rust comes off, in the space of the sluice: somewhere before the leaf from its upper edge to the
+## ends of the racks, or below the cross shaft beside the wheel. Each part of "share" is from 0 to 1.
+func rust_from(share: Vector3, is_at_wheel: bool) -> Vector3:
+	if is_at_wheel:
+		var along: float = lerpf(_cross.position.z, _shaft.position.z, share.z)
+		return Vector3(_cross.position.x + 0.1 * share.x - 0.05, _cross.position.y - 0.06, along)
+	var racks: AABB = AABB(Vector3(0.24, 8.8, -half_width_m), Vector3(0.2, 2.3, 2.0 * half_width_m))
+	return racks.position + racks.size * share
+
+
 func _scatter() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = SEED
 	_rust.multimesh.instance_count = RUST_GRAINS
-	var racks: AABB = AABB(Vector3(0.0, 4.6, -half_width_m), Vector3(0.2, 3.2, 2.0 * half_width_m))
-	var before_wheel: Vector3 = $Wheel/Turning.global_position * global_transform
+	_rust_material.set_shader_parameter(&"balcony_y", ($Wheel as Node3D).global_position.y)
 	for index: int in RUST_GRAINS:
-		var share: Vector3 = Vector3(random.randf(), random.randf(), random.randf())
-		var place: Vector3 = racks.position + racks.size * share
-		if index < RUST_GRAINS * RUST_AT_WHEEL:
-			place = before_wheel + Vector3(-0.5 - 2.5 * share.x, -0.06, 0.1 * share.z - 0.05) - _rust.position
+		var is_at_wheel: bool = index < RUST_GRAINS * RUST_AT_WHEEL
+		var place: Vector3 = rust_from(Vector3(random.randf(), random.randf(), random.randf()), is_at_wheel) - _rust.position
 		_rust.multimesh.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * random.randf_range(0.006, 0.018)), place))
+		_rust.multimesh.set_instance_color(index, ENDS_ON_BALCONY if is_at_wheel else ENDS_IN_WATER)
 		_rust.multimesh.set_instance_custom_data(index, Color(random.randf(), random.randf_range(0.05, 0.35), random.randf_range(-0.12, 0.12), random.randf()))
 	_drops.multimesh.instance_count = DROPS
 	for index: int in DROPS:

@@ -1,6 +1,6 @@
 """What is in the settling chamber: the slope into the water, the mouths of three drains, two islands, the
-rungs at the far end, and what the feelers that live here have left. The tower over its end and the balcony
-are in tower.py."""
+sill of the way out at the far end, and what the feelers that live here have left. The tower over its end with the
+walkway and its ladder, and the balcony, are in tower.py."""
 
 import math
 
@@ -16,7 +16,6 @@ from .things import X, Y, Z, Rusting, beam, box, stone
 GROUND, LANDING = -2.0, 0.3
 WEST, EAST = Wall("z", -26.4, 1), Wall("z", -21.4, -1)
 NORTH = Wall("x", -77.6, -1)
-RUNGS_Z = marker("Connections/RungsSettling")[2]
 MOUTH_R, MOUTH_DEEP = 0.45, 0.4
 MOUTHS = [(WEST if marker(f"Props/{name}")[0] < -24 else EAST, marker(f"Props/{name}")[2], marker(f"Props/{name}")[1]) for name in ("DrainWestNear", "DrainWestFar", "DrainEast")]
 SLIMY = (0.5, 0.53, 0.42)
@@ -32,8 +31,6 @@ def streaks():
     for z in RIBS_Z:
         streak((-26.4, RIB_SPRING - 0.3, z + 0.1), 0.25, 1.2)
         streak((-21.4, RIB_SPRING - 0.3, z - 0.1), 0.25, 1.0)
-    for x, z in ((-21.4, -99.56), (-21.4, -100.24)):
-        streak((x, 1.6, z), 0.2, 1.8)
 
 
 def build_slope(model, rng):
@@ -250,28 +247,11 @@ def build_sunk_pump(model, rng):
         rubble_on(part, at, half, long, rng, 9, ((a0 + a1) / 2,))
 
 
-def build_rungs(model, rng):
-    """The way out: pale stones up beside the rungs, and two bars that hands have kept bright."""
-    part = model.of("Settling_3")
-    slab, metal = part("zone_6_slab"), part("paint")
-    y = GROUND
-    long = True
-    while y < 2.86:
-        tall = min(rng.uniform(0.34, 0.46), 2.98 - y)
-        for side in (-1, 1):
-            wide = 0.52 if long == (side > 0) else 0.36
-            level = 1.3 if y > 0.1 else 0.95
-            tone = mottled(rng, level, 0.07)
-            stone(slab, EAST, tuple(sorted((RUNGS_Z + side * 0.005, RUNGS_Z + side * (0.3 + wide * 0.6)))), (y + 0.004, y + tall - 0.004), (-0.05, 0.026 + rng.uniform(-0.005, 0.005)),
-                  tone if y > 0.1 else tuple(c * s for c, s in zip(tone, SLIMY)), 0.012)
-        y, long = y + tall, not long
-    # The sill, hollow from the knees of three generations.
+def build_sill(model, rng):
+    """The sill of the opening of the first keepers, hollow from the boots of three generations."""
+    slab = model.of("Settling_3")("zone_6_slab")
     for a, b in ((-100.86, -99.82), (-99.82, -98.76)):
         stone(slab, EAST, (a + 0.004, b - 0.004), (2.84, 3.006), (-0.5, 0.055), mottled(rng, 1.35, 0.04), 0.03)
-    for side in (-1, 1):
-        z = RUNGS_Z + side * 0.36
-        tube(metal, [EAST(z, 0.25, -0.02), EAST(z, 0.3, 0.048), EAST(z, 1.5, 0.05), EAST(z, 2.68, 0.048), EAST(z, 2.74, -0.02)], 0.014, 5, (0.64, 0.68, 0.72), False)
-        t.clip(part("rust"), EAST, z, 1.5, 0.014)
 
 
 def gauge(model, rng):
@@ -355,5 +335,5 @@ def build_traces(model, rng):
 
 
 def build(model, rng_of):
-    for number, make in enumerate((build_slope, build_mouths, build_rim, build_sunk_pump, build_rungs, gauge, build_traces)):
+    for number, make in enumerate((build_slope, build_mouths, build_rim, build_sunk_pump, build_sill, gauge, build_traces)):
         make(model, rng_of(40 + number))

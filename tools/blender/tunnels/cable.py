@@ -24,6 +24,7 @@ def legs():
     settling_x = low("Floor/DrainFloor")[0]
     foot, top = low("Floor/ValveStair")[2], high("Floor/ValveStair")[2]
     door_z = high("Walls/SettlingWallEast2")[2]
+    walkway_z = high("Props/Walkway")[2]
     way_z0, way_z1 = high("Walls/MachineWallWest5")[2], low("Walls/MachineWallWest6")[2]
     # Two such ways from an edge are still less than 6 cm away from it.
     e = 0.028
@@ -34,8 +35,10 @@ def legs():
         (Wall("z", inside_x, 1), (-79.72, 1.95), (drain_z - e, 1.08)),
         (Wall("x", drain_z, -1), (inside_x - 0.12, 1.06), (settling_x + 0.12, 1.06)),
         (Wall("z", settling_x, -1), (drain_z - e, 1.08), (-79.74, 2.78)),
-        (Wall("z", settling_x, -1), (-80.0, 2.9), (door_z + 0.12, 2.92)),
-        (Wall("z", settling_x, -1), (door_z + 0.06, 3.3), (door_z + 0.05, 4.8), 0.051),
+        # It passes the iron walkway a little above its grating and below its rail.
+        (Wall("z", settling_x, -1), (-80.0, 2.9), (walkway_z + 0.55, 2.92)),
+        (Wall("z", settling_x, -1), (walkway_z + 0.2, 3.24), (door_z + 0.14, 3.26)),
+        (Wall("z", settling_x, -1), (door_z + 0.06, 3.5), (door_z + 0.05, 4.8), 0.051),
         # Around the corner stones.
         (Wall("z", settling_x, -1), (door_z - 0.045, 4.85), (door_z - 0.055, 4.88), 0.062),
         (Wall("x", door_z, -1), (settling_x + 0.03, 4.93), (-20.9 - 0.03, 4.95)),

@@ -4,7 +4,7 @@ extends SneakingTest
 ## waits for the bell. Here is what happens to whoever does not, and how she saves herself.
 
 ## Lines across the chamber: before the rim, between the two islands, and before the rungs.
-const ACROSS_Z: Array[float] = [-86.2, -92.0, -98.4]
+const ACROSS_Z: Array[float] = [-86.2, -92.0, -97.1]
 const WALLS_X: Vector2 = Vector2(-26.4, -21.4)
 ## So long she stands on the rim with the feelers around her.
 const STANDS_S: float = 20.0
@@ -70,7 +70,7 @@ func test_whoever_runs_through_is_attacked_and_survives(after_s: float = use_par
 	watch_signals(QuestState)
 	player.place_at(SETTLING_SHORE)
 	var route: Array[WalkStep] = [WalkStep.wait(after_s)]
-	for step: WalkStep in through_settling().slice(1, -1):
+	for step: WalkStep in to_settling_rungs().slice(1):
 		route.append(WalkStep.run_to(step.target))
 	route.append(WalkStep.climb_up(rungs(SETTLING_RUNGS)))
 	var result: WalkResult = await sneaker.walk(route)

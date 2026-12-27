@@ -191,7 +191,7 @@ func test_drips_fall_from_a_ceiling_to_a_floor() -> void:
 					checked += 1
 					var where: String = "zone %d, area %d at %.1v" % [look.zone, index, place]
 					assert_almost_eq(_hit_y(place, Vector3.UP * 3.0), top, 0.2, "ceiling: " + where)
-					var ground: float = _hit_y(place, Vector3.DOWN * 14.0)
+					var ground: float = _hit_y(place, Vector3.DOWN * 16.0)
 					assert_lte(ground, top - 1.0, "room to fall: " + where)
 					assert_gte(ground, bottom - 0.2, "never below the floor: " + where)
 	assert_gt(checked, 50)

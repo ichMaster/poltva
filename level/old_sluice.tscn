@@ -19,6 +19,7 @@ shader = ExtResource("spray")
 
 [sub_resource type="MultiMesh" id="grain_places"]
 transform_format = 1
+use_colors = true
 use_custom_data = true
 mesh = SubResource("quad")
 
@@ -29,7 +30,8 @@ mesh = SubResource("quad")
 
 [node name="OldSluice" type="Node3D"]
 script = ExtResource("sluice")
-shaft_turns = -1.5
+wheel_turns = 1.5416667
+shaft_turns = -1.5416667
 
 [node name="Fixed" type="MeshInstance3D" parent="."]
 cast_shadow = 0
@@ -50,9 +52,9 @@ heard_as = 4
 [node name="Leaf" type="Node3D" parent="."]
 
 [node name="Solid" type="StaticBody3D" parent="Leaf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 2.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 4.3, 0)
 script = ExtResource("block")
-size = Vector3(0.14, 4.4, 4.2)
+size = Vector3(0.14, 8.6, 4.2)
 kind = 6
 heard_as = 4
 
@@ -62,12 +64,12 @@ part = &"Leaf"
 moves = true
 
 [node name="AsideSluice" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 7.15, 0)
 
 [node name="Drive" type="Node3D" parent="."]
 
 [node name="Pinions" type="Node3D" parent="Drive"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 7.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 10.75, 0)
 
 [node name="Look" type="MeshInstance3D" parent="Drive/Pinions"]
 script = ExtResource("part")
@@ -75,7 +77,7 @@ part = &"Pinions"
 moves = true
 
 [node name="Upright" type="Node3D" parent="Drive"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 7.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 9.08, -2.24)
 
 [node name="Look" type="MeshInstance3D" parent="Drive/Upright"]
 script = ExtResource("part")
@@ -83,12 +85,34 @@ part = &"Upright"
 moves = true
 
 [node name="Shaft" type="Node3D" parent="Drive"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 9.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 9.08, -2.24)
 
 [node name="Look" type="MeshInstance3D" parent="Drive/Shaft"]
 script = ExtResource("part")
 part = &"Shaft"
 moves = true
+
+[node name="Cross" type="Node3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 9.08, 0)
+
+[node name="Look" type="MeshInstance3D" parent="Drive/Cross"]
+script = ExtResource("part")
+part = &"Cross"
+moves = true
+
+[node name="CrossSolid" type="StaticBody3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 9.08, -1.52)
+script = ExtResource("block")
+size = Vector3(0.1, 0.1, 1.05)
+kind = 6
+heard_as = 4
+
+[node name="Pedestal" type="StaticBody3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.36, 8.725, -2.27)
+script = ExtResource("block")
+size = Vector3(0.52, 1.05, 0.46)
+kind = 6
+heard_as = 4
 
 [node name="Wheel" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.6, 8.2, 0)
@@ -112,7 +136,7 @@ kind = 6
 heard_as = 4
 
 [node name="StandBeam" type="StaticBody3D" parent="Wheel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
 script = ExtResource("block")
 size = Vector3(1.86, 0.14, 0.12)
 kind = 6
@@ -126,7 +150,7 @@ kind = 6
 heard_as = 4
 
 [node name="Turning" type="Node3D" parent="Wheel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0.32)
 
 [node name="Look" type="MeshInstance3D" parent="Wheel/Turning"]
 script = ExtResource("part")
@@ -134,27 +158,27 @@ part = &"Wheel"
 moves = true
 
 [node name="Interactable" type="Area3D" parent="Wheel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.3)
 script = ExtResource("interactable")
-size = Vector3(1.7, 1.7, 0.4)
+size = Vector3(1.7, 1.2, 0.4)
 prompt = "Вентиль. Приржавів"
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Wheel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0.3)
 unit_size = 10.0
 max_db = 0.0
 max_distance = 80.0
 bus = &"World"
 
 [node name="RattleSound" type="AudioStreamPlayer3D" parent="Wheel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0.3)
 unit_size = 6.0
 max_db = 0.0
 max_distance = 60.0
 bus = &"World"
 
 [node name="LeafSound" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 5.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 6.5, 0)
 unit_size = 14.0
 max_db = 0.0
 max_distance = 90.0
@@ -184,7 +208,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 0)
 visible = false
 material_override = SubResource("grains")
 cast_shadow = 0
-extra_cull_margin = 1.0
+custom_aabb = AABB(-0.5, -0.5, -2.5, 9.5, 12, 5)
 multimesh = SubResource("grain_places")
 
 [node name="Drops" type="MultiMeshInstance3D" parent="."]

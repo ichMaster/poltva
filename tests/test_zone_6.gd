@@ -33,7 +33,7 @@ const TUNNELS: Dictionary[String, AABB] = {
 	"store": AABB(Vector3(-19.6, 0.3, -88.6), Vector3(5.0, 2.5, 4.4)),
 	"settling": AABB(Vector3(-26.4, -2.0, -93.0), Vector3(5.0, 7.6, 15.4)),
 	# The end of the settling chamber is open up to the vault of the tower. In its far wall is the sluice.
-	"tower": AABB(Vector3(-26.4, -2.0, -101.0), Vector3(5.0, 11.6, 8.0)),
+	"tower": AABB(Vector3(-26.4, -2.0, -101.0), Vector3(5.0, 14.8, 8.0)),
 	"balcony": AABB(Vector3(-26.4, 6.2, -93.0), Vector3(5.0, 2.8, 4.0)),
 	"keepers": AABB(Vector3(-20.9, 3.0, -101.0), Vector3(5.7, 2.6, 5.6)),
 	"pipe": AABB(Vector3(-17.4, 3.0, -95.0), Vector3(1.4, 2.6, 6.0)),
@@ -77,7 +77,7 @@ const DOOR_SLOT: AABB = AABB(Vector3(-14.7, 4.9, -97.76), Vector3(0.3, 0.3, 1.02
 const LOW_ROOMS: Array[StringName] = [&"service", &"machine", &"store", &"drain", &"settling landing", &"entry",
 	&"near bank", &"far bank", &"bank by the dam"]
 const DRY_ROOMS: Array[StringName] = [&"keepers", &"pipe", &"lamps", &"valves", &"tank", &"outlet", &"stair", &"porch",
-	&"walkway", &"balcony",
+	&"walkway", &"walkway branch", &"balcony",
 	&"end of the porch", &"ostap", &"near gallery", &"far gallery", &"platform", &"platform behind the wall",
 	&"platform behind the arch"]
 
@@ -224,7 +224,7 @@ func test_rungs_lead_from_floor_to_floor() -> void:
 	var all: Array[Node] = _zone.find_children("*", "Area3D", true, false).filter(
 		func(node: Node) -> bool: return node is Rungs)
 	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -80.6), Vector3(3.0, BED_Y, -88.2), FAR_BANK_LADDER,
-		Vector3(3.0, -2.6, GANGWAY_Z), Vector3(-21.4, -2.0, -99.5), Vector3(-24.9, 0.3, -78.7), Vector3(-17.8, 0.3, -78.2)]
+		Vector3(3.0, -2.6, GANGWAY_Z), Vector3(-23.9, -2.0, -97.2), Vector3(-24.9, 0.3, -78.7), Vector3(-17.8, 0.3, -78.2)]
 	# The planks of the gangway cover the last ones. How they open is in test_choice.gd.
 	var below_gangway: Rungs = _zone.get_node("Connections/RungsBehindGates")
 	assert_false(below_gangway.is_open())

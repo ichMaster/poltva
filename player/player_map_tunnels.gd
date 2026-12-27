@@ -142,8 +142,12 @@ const BASIN_LEDGE: Rect2 = Rect2(-26.4, -79.8, 1.5, 2.2)
 const BASIN_SLOPE_Z: Vector2 = Vector2(-81.4, -84.8)
 const ISLANDS: Array[Rect2] = [Rect2(-26.4, -91.4, 2.9, 4.0), Rect2(-24.3, -97.0, 2.9, 4.0)]
 const DRAINS: Array[Vector3] = [Vector3(-26.4, -86.2, -1.0), Vector3(-21.4, -91.4, 1.0), Vector3(-26.4, -96.0, -1.0)]
-## The only ladder between the two plans. Those in the old hall are further up.
-const LADDER: Vector2 = Vector2(-21.4, -99.5)
+## The only ladder between the two plans, in the middle of the basin. Those in the old hall are further up. It
+## leads to iron planks that lie across the basin and along its wall to the door of the old rooms. What stands
+## behind them nobody has told him.
+const LADDER: Vector2 = Vector2(-23.9, -97.2)
+const BASIN_PLANKS: Rect2 = Rect2(-26.4, -98.3, 5.0, 1.1)
+const BASIN_PLANKS_TO_DOOR: Rect2 = Rect2(-22.6, -100.65, 1.2, 2.35)
 ## Heights over the working level, to know what the water covers: the floor of the rooms below and of the bank
 ## in the old hall, and the bottom of the slope in the basin.
 const LOWER_FLOOR_Y: float = 0.3
@@ -162,8 +166,8 @@ const NAMES: Array[Array] = [
 	["СТАРІ", Vector2(1367.0, 219.0), SMALL],
 	["КІМНАТИ", Vector2(1370.0, 240.5), SMALL],
 	["ЗАЛА", Vector2(1461.5, 236.0), SMALL],
-	["ВНИЗ", Vector2(1547.5, 128.0), SMALL],
-	["ВЕЛИКИЙ БАСЕЙН", Vector2(1444.0, 396.0), SMALL],
+	["ВНИЗ", Vector2(1543.0, 102.0), SMALL],
+	["ВЕЛИКИЙ БАСЕЙН", Vector2(1440.5, 396.0), SMALL],
 	["ВГОРУ", Vector2(1530.0, 433.0), SMALL],
 	["НИЖНІ", Vector2(1518.0, 474.0), SMALL],
 	["КІМНАТИ", Vector2(1518.0, 494.0), SMALL],

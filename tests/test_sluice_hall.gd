@@ -25,11 +25,11 @@ const BESIDE_OSTAP: Array[Vector3] = [
 ]
 ## Where she stands to turn the wheel of the sluice, and the middle of the wheel.
 const AT_WHEEL: Vector3 = Vector3(-23.9, 6.2, -91.2)
-const WHEEL: Vector3 = Vector3(-23.9, 7.55, -92.08)
+const WHEEL: Vector3 = Vector3(-23.9, 7.08, -92.08)
 ## What she sees from there: the plate with the name of the sluice on its leaf, as the middle and the half of
 ## the size.
-const NAME_PLATE: Vector3 = Vector3(-23.9, 1.25, -100.8)
-const HALF_PLATE: Vector2 = Vector2(1.5, 0.85)
+const NAME_PLATE: Vector3 = Vector3(-23.9, 5.15, -100.8)
+const HALF_PLATE: Vector2 = Vector2(1.6, 0.95)
 ## The board with the way to Dry Ford, beside the opening from the tank room to the tunnel. She sees it as soon
 ## as she has come around the vessel from the hall, and when she has walked a few steps from the valves.
 const BOARD: Vector3 = Vector3(-19.55, 6.72, -77.65)

@@ -96,6 +96,30 @@ func test_it_draws_the_look_to_it_from_the_crack_to_the_choice() -> void:
 	assert_false(rust.visible, "it is jammed for good")
 
 
+## The rust that comes off the racks falls into the water, and what comes off the cross shaft beside the wheel ends on
+## the floor of the balcony.
+func test_the_rust_ends_where_something_is_below_it() -> void:
+	await wait_physics_frames(2)
+	var rust: MultiMeshInstance3D = _sluice().get_node("Rust")
+	var ends_y: float = (rust.material_override as ShaderMaterial).get_shader_parameter(&"balcony_y")
+	assert_almost_eq(ends_y, (_sluice().get_node("Wheel") as Node3D).global_position.y, 0.001, "the floor under the wheel")
+	assert_true(rust.multimesh.use_colors, "the colour of a grain tells where it ends")
+	for is_at_wheel: bool in [false, true]:
+		for step: int in 27:
+			@warning_ignore("integer_division")
+			var share: Vector3 = Vector3(step % 3, step / 3 % 3, step / 9) * 0.5
+			var place: Vector3 = _sluice().to_global(_sluice().rust_from(share, is_at_wheel))
+			assert_true(rust.custom_aabb.has_point(rust.to_local(place)), "it is drawn at %.2v" % place)
+			var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(place, Vector3(place.x, -2.5, place.z), 1)
+			var below: Dictionary = _zone.get_world_3d().direct_space_state.intersect_ray(ray)
+			var floor_y: float = (below["position"] as Vector3).y
+			if is_at_wheel:
+				assert_almost_eq(floor_y, ends_y, 0.001, "on the balcony from %.2v" % place)
+			# The walkway is a grating, through which such small grains fall.
+			elif below["collider"] != _zone.get_node("Props/WalkwayBranch"):
+				assert_lt(floor_y, BALANCE.water_level_drought_m, "into the water from %.2v" % place)
+
+
 ## The leaf stands in the quiet water of the drought and of the working state. High water comes through its joints.
 ## The water goes out with it.
 func test_the_water_runs_through_as_far_as_the_leaf_is_up_until_the_flood_covers_it() -> void:

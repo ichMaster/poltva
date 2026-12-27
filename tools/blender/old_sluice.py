@@ -1,7 +1,8 @@
 """The old sluice at the end of the settling chamber, for level/old_sluice.tscn: the stone portal, an iron
-leaf between two guides with its name in large letters, the racks and pinions that lift it, the shafts high
-up in the tower, and the wheel on its stand on the balcony. Nobody has worked it for decades, so all of its
-iron is bare rust, and the plate with the name most of all.
+leaf between two guides, twice as high as the opening behind it, with its name in large letters, the racks and
+pinions that lift it, the shafts that go around it along the side wall, and the wheel on its stand on the
+balcony. Nobody has worked it for decades, so all of its iron is bare rust, and the plate with the name most of
+all.
 
 What stands still or moves on the wall is in the coordinates of that scene: the origin is the middle of
 the sill on the face of the wall, and +X points into the tower. The wheel and its stand are in those of
@@ -31,9 +32,12 @@ def place_of(node):
 
 
 AXLE = place_of("Drive/Pinions")
-UPRIGHT = place_of("Drive/Upright")
 SHAFT = place_of("Drive/Shaft")
+CROSS = place_of("Drive/Cross")
 WHEEL = place_of("Wheel")
+# At these places a gear case joins two shafts: the end of the hub, the corner on the balcony, and the two ends
+# of the upright shaft.
+CORNER, TOP = (CROSS[0], CROSS[1], SHAFT[2]), (AXLE[0], AXLE[1], SHAFT[2])
 # In the coordinates of the wheel.
 HUB = tuple(float(n) for n in SCENE.nodes["Wheel"][0].T @ (SCENE.nodes["Wheel/Turning"][1] - SCENE.nodes["Wheel"][1]))
 
@@ -41,13 +45,16 @@ HERE = Frame((0.0, 0.0, 0.0))
 # The wall as the reader sees it: to the right, up, and out of the wall.
 WALL = Frame((0.0, 0.0, 0.0), math.pi / 2)
 
-OPENING_H, ARCH_H = 4.3, 0.78
+# The opening in the wall. The portal before it goes on up to the upper edge of the leaf, so that the gate looks
+# as high as the leaf is. What the leaf covers above the opening is wall, and nobody ever sees it.
+OPENING_H, PORTAL_H, ARCH_H = 4.3, 8.5, 0.78
 # The side walls of the tower. The stones of the portal end a little before them.
 SIDE = 2.5
 # The leaf runs between these two planes before the wall, and its racks before them.
-LEAF_HALF, LEAF_H, LEAF_BACK, LEAF_FRONT = 2.1, 4.4, 0.06, 0.19
-# The racks stand on the upper edge of the leaf, and what is on it below them is free for the letters.
-RACKS, RACK_BACK, RACK_LOW, RACK_TOP = (-1.7, 1.7), 0.2, 4.14, 7.82
+LEAF_HALF, LEAF_H, LEAF_BACK, LEAF_FRONT = 2.1, 8.6, 0.06, 0.19
+# The racks stand on the leaf beside the plate with the name, and far enough above it that the axle of the
+# pinions is over the name also when the leaf is up.
+RACKS, RACK_BACK, RACK_LOW, RACK_TOP = (-1.8, 1.8), 0.2, 7.55, 11.07
 TEETH = 12
 MODULE = 2 * PINION_R / TEETH
 PITCH = math.pi * MODULE
@@ -55,9 +62,9 @@ CONTACT = AXLE[0] - PINION_R
 # Behind the leaf nothing may stand out farther than this, and nobody may bump into anything lower
 # than OVERHEAD that stands out farther than the other.
 BEHIND_LEAF, PROUD, OVERHEAD = 0.05, 0.118, 2.2
-GUIDE_TOP = 7.62
-# The bearings of the axle stand between the guides and the side walls.
-BEARINGS = (-2.36, 2.36)
+GUIDE_TOP = 11.7
+# The axle lies in a bearing between the left guide and the side wall. Its other end is in a gear case.
+BEARING_Z = 2.36
 # The stones beside the leaf.
 FACE = 0.098
 # The water has stood up to here for long times, and above it the iron is dry.
@@ -183,6 +190,18 @@ def dome(part, place, axis, radius, level=1.0, sides=6):
                  [(0.35, 0.32, 0.30)] * sides + [(1.0, 1.0, 1.0)] * (sides + 1), True)
 
 
+def small_dome(part, place, axis, radius, level=1.0):
+    dome(part, place, axis, radius, level, 5)
+
+
+def rivet(part, place, axis, radius, level=1.0):
+    """The head of a rivet that nobody comes close to: five faces that are shaded as if they were round."""
+    with Rusting(part, level) as here:
+        u, v, w = basis(axis)
+        ring = [add(place, add(mul(u, radius * math.cos(k * math.tau / 5)), mul(v, radius * math.sin(k * math.tau / 5)))) for k in range(5)]
+        here.add(ring + [add(place, mul(w, radius * 0.75))], [(k, (k + 1) % 5, 5) for k in range(5)], [(0.42, 0.38, 0.36)] * 5 + [(1.1, 1.1, 1.1)], True)
+
+
 def nut(part, place, axis, radius=0.02, height=0.018, level=0.8):
     with Rusting(part, level) as here:
         turned(here, place, axis, [(radius, 0.0), (radius, height), (0.0, height * 1.05)], 6)
@@ -296,12 +315,12 @@ def text_width(text, height):
 
 
 # The rows of the plate: the text, its foot over the lower edge, its height, and how far it stands out. The
-# letters pass close behind the posts on the walkway when the leaf rises, so they cannot stand out farther.
-ROWS_OF_NAME = [(NAME, 0.665, 0.73, 0.076), (YEAR, 0.125, 0.48, 0.066)]
+# letters pass close behind the axle when the leaf rises, so they cannot stand out farther.
+ROWS_OF_NAME = [(NAME, 0.735, 0.80, 0.080), (YEAR, 0.135, 0.54, 0.070)]
 # What has broken off: the letter, its number in the row, the place in its box and the radius of the hole.
 LOST = {(NAME, 4): (0.66, 0.0, 0.15), (NAME, 0): (0.04, 0.25, 0.10), (YEAR, 3): (0.05, 0.25, 0.12)}
 # The corner of the plate that is gone, to the right below: along the lower edge and up the side.
-BROKEN = (0.46, 0.38)
+BROKEN = (0.48, 0.40)
 
 
 class Stroke:
@@ -331,7 +350,7 @@ def strokes():
                 lost = (left + lost[0] * height, low + lost[1] * height, lost[2] * height)
             for line, closed, *breadth in lines:
                 # The accent, the only line with a breadth of its own, would be lost under dark scales.
-                result.append(Stroke([(left + x * height, low + y * height) for x, y in line], closed, (breadth or [STROKE])[0] * height, high, lost, 0.2 if breadth else 1.0))
+                result.append(Stroke([(left + x * height, low + y * height) for x, y in line], closed, (breadth or [STROKE])[0] * height, high, lost, 0.2 if breadth else 0.75))
             left += (width + LETTER_GAP) * height
     return result
 
@@ -480,7 +499,7 @@ def name_plate(batch, rng):
            (a0 + near, b0 + cut + 0.03), (a0 + cut + 0.03, b0 + near), (a1 - BROKEN[0] - 0.04, b0 + near)]
     corroded(rust, rim, False, 0.075, 0.034, 0.085, level=0.72)
     for stroke in letters:
-        corroded(rust, stroke.line, stroke.closed, stroke.breadth, stroke.high, 0.045, stroke.kept, dark=stroke.dark)
+        corroded(rust, stroke.line, stroke.closed, stroke.breadth, stroke.high, 0.05, stroke.kept, dark=stroke.dark)
     for x, y in ((a0 + 0.235, b0 + 0.235), (a0 + 0.235, b1 - 0.235), (a1 - 0.235, b1 - 0.235)):
         dome(rust, WALL(x, y, PLATE_OUT), WALL.z, 0.040, 0.8, 7)
 
@@ -510,7 +529,7 @@ def name_plate(batch, rng):
             x, y = rng.choice(feet if rng.random() < 0.75 else spots)
             y -= stroke.breadth * 0.45
             # Down to the rim, but not between the figures of the year.
-            ends = year if y > year and abs(x - a) < 0.76 else b0 + 0.05
+            ends = year if y > year and abs(x - a) < 0.86 else b0 + 0.05
             if y - ends > 0.06:
                 run(ochre, WALL, x + rng.uniform(-0.3, 0.3) * stroke.breadth, y, min(y - ends, rng.uniform(0.12, 0.45)), rng.uniform(0.010, 0.030), rng, lambda _p, _q: PLATE_OUT + 0.003,
                     tint(rng, (0.62, 0.74, 0.80), 0.25))
@@ -544,38 +563,41 @@ def build_portal(batch, rng):
     # Long and short stones on both sides. Behind the leaf they step back.
     for side in (-1, 1):
         b, long = 0.0, side > 0
-        while b < OPENING_H - 0.01:
-            high = rng.uniform(0.44, 0.58)
-            if OPENING_H - b - high < 0.3:
-                high = OPENING_H - b
+        while b < PORTAL_H - 0.01:
+            high = rng.uniform(0.46, 0.60)
+            for line in (OPENING_H, PORTAL_H):
+                if b < line - 0.01 and line - b - high < 0.3:
+                    high = line - b
+                    break
             colour = aged(mottled(rng), b + high / 2)
             joint, wide = 0.006, SIDE - HALF - (0.012 if long else 0.10) + rng.uniform(-0.01, 0.01)
 
             def across(p, q):
                 return (p, q) if side > 0 else (-q, -p)
             rows = (b + joint, b + high - joint)
-            slab(part, WALL, across(HALF, HALF + 0.24), rows, (-0.5, BEHIND_LEAF - 0.008), shade(colour, 0.94), 0.010)
+            # The reveal of the opening. Above it the stones only cover the wall.
+            slab(part, WALL, across(HALF, HALF + 0.24), rows, (-0.5 if b < OPENING_H - 0.01 else -0.05, BEHIND_LEAF - 0.008), shade(colour, 0.94), 0.010)
             slab(part, WALL, across(HALF + 0.2, HALF + wide), rows, (-0.05, FACE + rng.uniform(-0.012, 0.006)), colour, 0.022)
             b, long = b + high, not long
     # A flat arch of wedges. The joints point to one place far below.
-    count, top = 11, OPENING_H + ARCH_H
+    count, top = 11, PORTAL_H + ARCH_H
     half = HALF + 0.24
     for k in range(count):
         t0, t1 = (2 * k / count - 1), (2 * (k + 1) / count - 1)
         key = k == count // 2
         up = top + (0.20 if key else 0.0)
-        spread0, spread1 = (1 + 0.12 * (up - OPENING_H) / ARCH_H for _ in range(2))
+        spread0, spread1 = (1 + 0.12 * (up - PORTAL_H) / ARCH_H for _ in range(2))
         j = 0.005
-        outline = [(t0 * half + j, OPENING_H), (t1 * half - j, OPENING_H), (t1 * half * spread1 - j, up), (t0 * half * spread0 + j, up)]
-        prism(part, WALL, outline, -0.5, BEHIND_LEAF - (0.0 if key else rng.uniform(0.008, 0.018)), mottled(rng), 0.012)
+        outline = [(t0 * half + j, PORTAL_H), (t1 * half - j, PORTAL_H), (t1 * half * spread1 - j, up), (t0 * half * spread0 + j, up)]
+        prism(part, WALL, outline, -0.05, BEHIND_LEAF - (0.0 if key else rng.uniform(0.008, 0.018)), mottled(rng), 0.012)
     _sill(part, rng)
     # Lime that has come out of the joints, and what has grown at the foot.
     lime, moss = batch.part("Fixed", LIME), batch.part("Fixed", SLIME)
-    for _ in range(26):
-        side = rng.choice((-1, 1))
-        a, b = side * rng.uniform(HALF + 0.29, HALF + 0.37), rng.uniform(1.6, OPENING_H)
-        run(lime, WALL, a, b, rng.uniform(0.15, 0.7), rng.uniform(0.012, 0.03), rng, lambda _a, _b: FACE + 0.006, tint(rng, (0.62, 0.58, 0.48), 0.1))
     for _ in range(40):
+        side = rng.choice((-1, 1))
+        a, b = side * rng.uniform(HALF + 0.29, HALF + 0.37), rng.uniform(1.6, PORTAL_H)
+        run(lime, WALL, a, b, rng.uniform(0.15, 0.7), rng.uniform(0.012, 0.03), rng, lambda _a, _b: FACE + 0.006, tint(rng, (0.62, 0.58, 0.48), 0.1))
+    for _ in range(30):
         side = rng.choice((-1, 1))
         a, b = side * rng.uniform(HALF + 0.29, HALF + 0.38), rng.uniform(0.15, 1.9)
         thread(moss, WALL(a, b, FACE - 0.004), min(b, rng.uniform(0.1, 0.35)), rng, 0.006)
@@ -611,19 +633,19 @@ def build_guides(batch, rng):
             return WALL(side * a, b, out)
         t = 0.024
         bar(part, at(edge + t / 2, 0.0, PROUD / 2), at(edge + t / 2, OVERHEAD, PROUD / 2), t, PROUD, WALL.z)
-        bar(part, at(edge + t / 2, OVERHEAD, 0.135), at(edge + t / 2, GUIDE_TOP, 0.135), t, 0.27, WALL.z)
-        bar(part, at(edge - 0.045, OVERHEAD + 0.05, 0.258), at(edge - 0.045, GUIDE_TOP, 0.258), 0.14, t, WALL.z)
-        foot = OPENING_H + ARCH_H
-        bar(part, at(edge + 0.085, 0.0, FACE + 0.004), at(edge + 0.085, OPENING_H, FACE + 0.004), 0.13, 0.012, WALL.z)
+        bar(part, at(edge + t / 2, OVERHEAD, 0.135), at(edge + t / 2, GUIDE_TOP, 0.135), t, 0.27, WALL.z, 0.6)
+        bar(part, at(edge - 0.045, OVERHEAD + 0.05, 0.258), at(edge - 0.045, GUIDE_TOP, 0.258), 0.14, t, WALL.z, 0.6)
+        foot = PORTAL_H + ARCH_H
+        bar(part, at(edge + 0.085, 0.0, FACE + 0.004), at(edge + 0.085, PORTAL_H, FACE + 0.004), 0.13, 0.012, WALL.z, 0.6)
         bar(part, at(edge + 0.085, foot, 0.012), at(edge + 0.085, GUIDE_TOP, 0.012), 0.16, 0.024, WALL.z)
         b = 0.22
         while b < GUIDE_TOP - 0.1:
-            if b < OPENING_H or b > foot + 0.05:
-                dome(part, at(edge + 0.10, b, FACE + 0.009 if b < OPENING_H else 0.024), WALL.z, 0.015 if b < OPENING_H else 0.02)
+            if b < PORTAL_H or b > foot + 0.05:
+                rivet(part, at(edge + 0.10, b, FACE + 0.009 if b < PORTAL_H else 0.024), WALL.z, 0.017)
             b += 0.34
-        # Ribs that hold the upper part on the wall.
-        for b in (2.45, 3.05, 5.45, 6.2, 6.95):
-            deep = FACE if b < OPENING_H else 0.0
+        # Ribs that hold the upper part on the wall. The places of the brackets of the drive are left free.
+        for b in (2.45, 3.35, 4.6, 5.9, 7.2, 8.3, 9.8, 11.35):
+            deep = FACE if b < PORTAL_H else 0.0
             with Rusting(part, 0.9) as here:
                 outline = [(edge + t, deep), (edge + t + 0.20, deep), (edge + t + 0.20, deep + 0.03), (edge + t + 0.02, 0.26), (edge + t, 0.26)]
                 for face in (-0.012, 0.012):
@@ -635,9 +657,8 @@ def build_guides(batch, rng):
                 here.add(points, [(i, n + i, n + (i + 1) % n, (i + 1) % n) if side > 0 else ((i + 1) % n, n + (i + 1) % n, n + i, i) for i in range(n)])
 
 
-def bearing_bracket(part, z, face, rng):
-    """A cast arm from the wall to a bearing of the axle: a plate, two ribs and a cap with bolts."""
-    x, y, _ = AXLE
+def bracket(part, x, y, z, face, bears=True):
+    """A cast arm from the wall to a bearing of the axle, or to a gear case: a plate, two ribs and a cap with bolts."""
     a = -z
     with Rusting(part, 0.95) as here:
         slab(here, WALL, (a - 0.125, a + 0.125), (y - 0.62, y + 0.30), (face - 0.02, face + 0.035), (1, 1, 1), 0.008)
@@ -650,93 +671,84 @@ def bearing_bracket(part, z, face, rng):
         for (px, py), (qx, qy) in zip(lower, lower[1:]):
             beam(here, (px, py, z), (qx, qy, z), 0.11, 0.024, (1, 1, 1), 0.0)
         beam(here, (face, y + 0.13, z), (x - 0.06, y + 0.035, z), 0.11, 0.024)
-    iron(part, (x, y, z - 0.075), Z, [(0.0, 0.0), (0.088, 0.0), (0.088, 0.15), (0.0, 0.15)], 14)
-    with Rusting(part, 0.9) as here:
-        box(here, HERE, (x, y, z), (0.27, 0.05, 0.12), (1, 1, 1), 0.008)
-    for s in (-1, 1):
-        nut(part, (x + s * 0.112, y + 0.025, z), Y, 0.02, 0.022)
+    if bears:
+        iron(part, (x, y, z - 0.075), Z, [(0.0, 0.0), (0.088, 0.0), (0.088, 0.15), (0.0, 0.15)], 14)
+        with Rusting(part, 0.9) as here:
+            box(here, HERE, (x, y, z), (0.27, 0.05, 0.12), (1, 1, 1), 0.008)
+        for s in (-1, 1):
+            nut(part, (x + s * 0.112, y + 0.025, z), Y, 0.02, 0.022)
     for da in (-0.085, 0.085):
         for b in (y - 0.54, y - 0.25, y + 0.22):
             nut(part, WALL(a + da, b, face + 0.035), WALL.z, 0.02, 0.02)
 
 
-def gear_case(part, lime, centre, openings, rng):
-    """The case of two bevel gears: a box with a lid, and a flanged sleeve for each shaft that leaves it."""
+def gear_case(part, lime, centre, openings, rng, size, near=True, above=0.21):
+    """The case of two bevel gears: a box with a lid, and a flanged sleeve for each shaft that leaves it. One that
+    nobody comes near to has fewer nuts. "above" says how far the box stands above the shafts."""
     x, y, z = centre
     with Rusting(part, 0.95) as here:
-        box(here, HERE, (x, y - 0.02, z), (0.40, 0.46, 0.44), (1, 1, 1), 0.05)
-        box(here, HERE, (x, y, z), (0.47, 0.045, 0.52), (1, 1, 1), 0.008)
-    for dx in (-0.21, 0.21):
-        for dz in (-0.2, 0.0, 0.2):
-            nut(part, (x + dx, y + 0.022, z + dz), Y, 0.016)
-    for dz in (-0.235, 0.235):
-        nut(part, (x, y + 0.022, z + dz), Y, 0.016)
+        box(here, HERE, (x, y + (above - 0.25) / 2 * size, z), (0.40 * size, (above + 0.25) * size, 0.44 * size), (1, 1, 1), 0.05 * size)
+        box(here, HERE, (x, y, z), (0.47 * size, 0.045 * size, 0.52 * size), (1, 1, 1), 0.006)
+    places = [(dx, dz) for dx in (-0.21, 0.21) for dz in ((-0.2, 0.0, 0.2) if near else (-0.2, 0.2))]
+    for dx, dz in places:
+        nut(part, (x + dx * size, y + 0.022 * size, z + dz * size), Y, 0.016 * size, 0.018 * size)
     for axis in openings:
         u, v, _ = basis(axis)
-        iron(part, centre, axis, [(0.17, 0.0), (0.17, 0.225), (0.14, 0.235), (0.10, 0.30), (0.085, 0.31), (0.085, 0.35), (0.0, 0.35)], 16)
-        for k in range(6):
+        # The sleeve comes out of the box, so that nobody sees its foot.
+        sleeve = [(0.17, 0.17), (0.17, 0.225), (0.10, 0.28), (0.085, 0.35), (0.0, 0.35)]
+        iron(part, centre, axis, [(r * size, h * size) for r, h in sleeve], 12 if near else 9)
+        for k in range(6 if near else 0):
             turn = (k + 0.5) * math.tau / 6
-            nut(part, add(centre, add(mul(axis, 0.232), add(mul(u, 0.152 * math.cos(turn)), mul(v, 0.152 * math.sin(turn))))), axis, 0.012, 0.014)
+            nut(part, add(centre, mul(add(mul(axis, 0.232), add(mul(u, 0.152 * math.cos(turn)), mul(v, 0.152 * math.sin(turn)))), size)), axis, 0.012 * size, 0.014 * size)
     # Old grease and lime below the joint of the lid.
-    for _ in range(5):
-        run(lime, Frame((x + 0.2, 0, z), math.pi / 2), rng.uniform(-0.14, 0.14), y - 0.03, rng.uniform(0.08, 0.18), 0.03, rng, lambda _a, _b: 0.002, (0.7, 0.66, 0.58))
+    for _ in range(4):
+        run(lime, Frame((x + 0.2 * size, 0, z), math.pi / 2), rng.uniform(-0.14, 0.14) * size, y - 0.03, rng.uniform(0.08, 0.18) * size, 0.03 * size, rng, lambda _a, _b: 0.002, (0.7, 0.66, 0.58))
 
 
 def build_gears(batch, rng):
-    """Two cases on the wall. In the upper one the shaft of the wheel meets the upright shaft, and in the
-    lower one that meets the axle of the racks. Beside the lower case nothing may be in the way of the leaf,
-    so it hangs on arms from above."""
+    """Four cases, in each of which one shaft turns the next. The first hangs behind the bearing of the wheel. The
+    second stands on a pedestal on the balcony, at the side wall. The other two are on arms on the far wall,
+    between the right guide and the side wall, so that the leaf goes up beside them."""
     part, lime = batch.part("Fixed", FRAME), batch.part("Fixed", LIME)
-    gear_case(part, lime, SHAFT, ((1.0, 0.0, 0.0), (0.0, -1.0, 0.0)), rng)
-    gear_case(part, lime, AXLE, ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)), rng)
-    x, y, _ = SHAFT
-    with Rusting(part, 0.9) as here:
-        for z in (-0.27, 0.27):
-            # Under the upper case: a post on the wall, an arm and a stay.
-            box(here, HERE, (0.02, y - 0.42, z), (0.04, 1.0, 0.13), (1, 1, 1), 0.006)
-            beam(here, (0.03, y - 0.27, z), (x + 0.20, y - 0.27, z), 0.06, 0.07)
-            beam(here, (0.03, y - 0.78, z), (x + 0.12, y - 0.29, z), 0.05, 0.05)
-    x, y, _ = AXLE
-    with Rusting(part, 0.9) as here:
-        for z in (-0.27, 0.27):
-            box(here, HERE, (0.02, y + 0.50, z), (0.04, 0.70, 0.13), (1, 1, 1), 0.006)
-            beam(here, (0.03, y + 0.21, z), (x + 0.20, y + 0.21, z), 0.06, 0.06)
-            beam(here, (0.03, y + 0.76, z), (x + 0.14, y + 0.23, z), 0.05, 0.05)
-        # Behind each rack a shoe on the wall, against which its pinion presses it.
-        for a in RACKS:
-            slab(here, WALL, (a - 0.12, a + 0.12), (y - 0.055, y + 0.26), (-0.02, RACK_BACK - 0.012), (1, 1, 1), 0.01)
-    for a in (-0.27, 0.27):
-        for b in (SHAFT[1] - 0.86, SHAFT[1] - 0.10, AXLE[1] + 0.40, AXLE[1] + 0.80):
-            nut(part, WALL(a, b, 0.04), WALL.z, 0.022, 0.02)
-
-
-def build_bearer(batch, rng):
-    """A riveted girder from wall to wall, on which the shaft lies half way to the wheel."""
-    part = batch.part("Fixed", FRAME)
-    x, y, z = BEARER_X, SHAFT[1], SHAFT[2]
-    low, high = y - 0.34, y - 0.12
-    for b in (low, high):
-        bar(part, (x, b, -SIDE), (x, b, SIDE), 0.15, 0.018, longest=0.5)
-    bar(part, (x, low, 0.0), (x, high, 0.0), 0.02, 2 * SIDE, Z, longest=0.4, level=0.7)
-    for side in (-1, 1):
-        with Rusting(part) as here:
-            box(here, HERE, (x, (low + high) / 2, side * (SIDE - 0.012)), (0.34, 0.38, 0.03), (1, 1, 1), 0.006)
-        for dx in (-0.12, 0.12):
-            for b in (low - 0.02, high + 0.02):
-                nut(part, (x + dx, b, side * (SIDE - 0.027)), (0, 0, -side), 0.022)
-        for i in range(12):
-            for b in (low + 0.03, high - 0.03):
-                dome(part, (x + side * 0.012, b, -2.2 + 0.4 * i), (side, 0, 0), 0.014)
-    # The bearing: a block with a cap.
+    right, left, up, down, back, ahead = (0.0, 0.0, -1.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)
+    # It is flat, because whoever is at the wheel reads the year on the leaf over it.
+    gear_case(part, lime, CROSS, (back, right), rng, 0.58, True, 0.17)
+    gear_case(part, lime, CORNER, (left, ahead), rng, 0.80)
+    gear_case(part, lime, SHAFT, (back, up), rng, ON_WALL, False)
+    gear_case(part, lime, TOP, (down, left), rng, ON_WALL, False)
+    for (x, y, _), face in ((SHAFT, BEHIND_LEAF), (TOP, 0.03)):
+        bracket(part, x, y, -2.30, face, False)
+    bracket(part, AXLE[0], AXLE[1], BEARING_Z, 0.03)
+    # The pedestal.
+    x, y, z = CORNER
+    floor = WHEEL[1]
     with Rusting(part, 0.95) as here:
-        box(here, HERE, (x, y - 0.06, z), (0.14, 0.11, 0.26), (1, 1, 1), 0.01)
-        box(here, HERE, (x, y, z), (0.12, 0.045, 0.32), (1, 1, 1), 0.006)
-    iron(part, (x - 0.08, y, z), X, [(0.0, 0.0), (0.082, 0.0), (0.082, 0.16), (0.0, 0.16)], 12)
-    for s in (-1, 1):
-        nut(part, (x, y + 0.022, z + s * 0.125), Y, 0.02, 0.025)
+        box(here, HERE, (x, floor + 0.025, z), (0.44, 0.05, 0.42), (1, 1, 1), 0.01)
+        box(here, HERE, (x, floor + 0.075, z), (0.34, 0.05, 0.34), (1, 1, 1), 0.01)
+        box(here, HERE, (x, (floor + y) / 2 - 0.05, z), (0.23, y - floor - 0.25, 0.23), (1, 1, 1), 0.03)
+        box(here, HERE, (x, y - 0.215, z), (0.33, 0.04, 0.34), (1, 1, 1), 0.008)
+    for dx in (-0.17, 0.17):
+        for dz in (-0.16, 0.16):
+            nut(part, (x + dx, floor + 0.05, z + dz), Y, 0.018, 0.02)
+    # The bearings of the shaft along the wall, each on an arm that a stay holds from below.
+    for x in ARMS_X:
+        with Rusting(part, 0.95) as here:
+            box(here, HERE, (x, y - 0.16, -SIDE + 0.015), (0.20, 0.62, 0.03), (1, 1, 1), 0.006)
+            beam(here, (x, y - 0.085, -SIDE + 0.02), (x, y - 0.085, z + 0.07), 0.10, 0.045)
+            beam(here, (x, y - 0.40, -SIDE + 0.02), (x, y - 0.10, z + 0.02), 0.045, 0.045)
+            box(here, HERE, (x, y, z), (0.10, 0.04, 0.22), (1, 1, 1), 0.006)
+        iron(part, (x - 0.07, y, z), X, [(0.0, 0.0), (0.075, 0.0), (0.075, 0.14), (0.0, 0.14)], 12)
+        for dz in (-0.09, 0.09):
+            nut(part, (x, y + 0.02, z + dz), Y, 0.016, 0.02)
+        for dx in (-0.07, 0.07):
+            for b in (y - 0.42, y + 0.09):
+                nut(part, (x + dx, b, -SIDE + 0.03), left, 0.016, 0.018)
 
 
-BEARER_X = 4.3
+# How large the cases on the far wall are, compared with the first drawing. There is no room for more beside the leaf.
+ON_WALL = 0.72
+# Where the arms of the shaft along the wall are.
+ARMS_X = (2.7, 5.5)
 
 
 def build_bars(batch, rng):
@@ -759,26 +771,27 @@ BAR_GAP = 0.25
 def build_fixed(batch, rng):
     build_portal(batch, rng)
     build_guides(batch, rng)
-    part = batch.part("Fixed", FRAME)
-    for z in BEARINGS:
-        bearing_bracket(part, z, 0.03, rng)
     build_gears(batch, rng)
-    build_bearer(batch, rng)
     build_bars(batch, rng)
 
 
 # --- The leaf -----------------------------------------------------------------------------------------
 
-ROWS = [0.0, 1.12, 2.22, 3.34, LEAF_H]
-SEAMS = ([-0.75, 0.62], [-0.42, 0.98], [-0.78, 0.55], [-0.5, 0.9])
-SHELVES = (0.10, 0.80, 1.55, 2.26, 4.24)
-PLATE = ((0.0, 3.245), (3.14, 1.82))    # the middle and the size of the name plate, between two shelves
+ROWS = [0.0, 1.10, 2.20, 3.28, 4.36, 5.42, 6.48, 7.54, LEAF_H]
+SEAMS = ([-0.75, 0.62], [-0.42, 0.98], [-0.78, 0.55], [-0.5, 0.9], [-0.86, 0.48], [-0.38, 0.84], [-0.7, 0.6], [-0.45, 0.95])
+# The rows of plates that the water has always reached are divided finely, because one wades close to them.
+WET_ROWS = 2
+# The stiffeners. Below, where the water presses most, they are close together.
+SHELVES = (0.10, 0.80, 1.55, 2.26, 2.90, 3.82, 4.90, 6.01, 8.36)
+# The middle and the size of the name plate, between the last two of them: a little above the eyes of somebody
+# on the walkway, and over the rail of the balcony for somebody at the wheel.
+PLATE = ((0.0, 7.15), (3.36, 2.02))
 
 
 def leaf_out(a, b):
     """How far the plates stand out at a place. Every second row lies over its neighbours."""
     row = max(0, sum(b >= r - (0.05 if k % 2 == 0 else -0.05) for k, r in enumerate(ROWS)) - 1)
-    row = min(row, 3)
+    row = min(row, len(ROWS) - 2)
     return LEAF_FRONT - (0.0 if row % 2 == 0 else 0.020) + 0.004 * rough((a, b, 0), 1.6, 4)
 
 
@@ -787,10 +800,10 @@ def build_leaf(batch, rng):
 
     def is_wet(_a, b):
         """The two lower rows of plates. The seam above them is where the water has stood."""
-        return b < ROWS[2]
+        return b < ROWS[WET_ROWS]
 
     def iron_at(b):
-        return wet if b < ROWS[2] else rust
+        return wet if b < ROWS[WET_ROWS] else rust
 
     def tone(p):
         b = p[1]
@@ -810,41 +823,43 @@ def build_leaf(batch, rng):
         here.add([WALL(a, b, LEAF_BACK) for a, b in ((LEAF_HALF, 0.0), (-LEAF_HALF, 0.0), (-LEAF_HALF, LEAF_H), (LEAF_HALF, LEAF_H))], [(0, 1, 2, 3)])
     for row, (low, high) in enumerate(zip(ROWS, ROWS[1:])):
         over = 0.05 if row % 2 == 0 else -0.05
-        b0, b1 = low - (over if row else 0.0), high + (over if row < 3 else 0.0)
+        b0, b1 = low - (over if row else 0.0), high + (over if row < len(ROWS) - 2 else 0.0)
         edges = [-LEAF_HALF + 0.004] + SEAMS[row] + [LEAF_HALF - 0.004]
         for column, (a0, a1) in enumerate(zip(edges, edges[1:])):
             proud = 0.007 if column % 2 else 0.0
             level = (0.80, 1.0, 0.88, 1.06, 0.84, 0.97)[(row * 2 + column * 3 + row // 2) % 6]
-            _plate_of_leaf(rust, wet, (a0 - (0.03 if proud else 0), a1 + (0.03 if proud else 0)), (b0, b1), proud, is_wet,
+            _plate_of_leaf(rust, wet, (a0 - (0.03 if proud else 0), a1 + (0.03 if proud else 0)), (b0, b1), proud, 0.13 if row < WET_ROWS else 0.18, is_wet,
                            lambda p, k=level: shade(tone(p), k))
     _rivets(rust, wet, rng, is_wet)
     # Stiffeners: a flat iron with a shelf. Between the racks and the pinions there is room for the shelf only at the sides.
     for b in SHELVES:
         part = iron_at(b)
-        bar(part, WALL(-1.98, b, LEAF_FRONT + 0.006), WALL(1.98, b, LEAF_FRONT + 0.006), 0.014, 0.10, longest=0.22, level=0.70)
+        fine = 0.28 if b < ROWS[WET_ROWS] else 0.5
+        bar(part, WALL(-1.98, b, LEAF_FRONT + 0.006), WALL(1.98, b, LEAF_FRONT + 0.006), 0.014, 0.10, longest=fine, level=0.70)
         spans = [(-1.98, 1.98)] if b < RACK_LOW - 0.1 else [(-1.98, RACKS[0] - 0.16), (RACKS[0] + 0.16, RACKS[1] - 0.16), (RACKS[1] + 0.16, 1.98)]
         for a0, a1 in spans:
-            bar(part, WALL(a0, b + 0.045, LEAF_FRONT + 0.025), WALL(a1, b + 0.045, LEAF_FRONT + 0.025), 0.05, 0.016, longest=0.22, level=1.1)
+            bar(part, WALL(a0, b + 0.045, LEAF_FRONT + 0.025), WALL(a1, b + 0.045, LEAF_FRONT + 0.025), 0.05, 0.016, longest=fine, level=1.1)
         for i in range(20):
             a = -1.9 + 0.2 * i
             if min(abs(a - r) for r in RACKS) > 0.1 or b < RACK_LOW:
-                dome(part, WALL(a, b - 0.010, LEAF_FRONT + 0.013), WALL.z, 0.024)
+                (small_dome if part is wet else rivet)(part, WALL(a, b - 0.010, LEAF_FRONT + 0.013), WALL.z, 0.024)
     for a in RACKS:
         _rack(batch.part("Leaf", RUST), a, rng)
         # The strap that goes on below the rack.
-        for part, low, high in ((wet, 0.02, ROWS[2]), (rust, ROWS[2], RACK_LOW + 0.1)):
-            bar(part, WALL(a, low, LEAF_FRONT + 0.012), WALL(a, high, LEAF_FRONT + 0.012), 0.15, 0.018, WALL.z, 0.2)
-        for i in range(22):
+        for part, low, high, longest in ((wet, 0.02, ROWS[WET_ROWS], 0.25), (rust, ROWS[WET_ROWS], RACK_LOW + 0.1, 0.45)):
+            bar(part, WALL(a, low, LEAF_FRONT + 0.012), WALL(a, high, LEAF_FRONT + 0.012), 0.15, 0.018, WALL.z, longest)
+        for i in range(int((RACK_LOW - 0.3) / 0.18)):
+            b = 0.2 + 0.18 * i
             for s in (-0.045, 0.045):
-                dome(iron_at(0.2 + 0.18 * i), WALL(a + s, 0.2 + 0.18 * i, LEAF_FRONT + 0.021), WALL.z, 0.017)
+                (small_dome if b < ROWS[WET_ROWS] else rivet)(iron_at(b), WALL(a + s, b, LEAF_FRONT + 0.021), WALL.z, 0.017)
     name_plate(batch, rng)
     _what_runs_down(batch, rng)
 
 
-def _plate_of_leaf(rust, wet, across, up, proud, is_wet, tone):
-    """A plate of the leaf without what the plate with the name hides."""
+def _plate_of_leaf(rust, wet, across, up, proud, longest, is_wet, tone):
+    """A plate of the leaf without what the plate with the name hides. longest is the size of its faces."""
     (a0, a1), (b0, b1) = across, up
-    na, nb = max(2, round((a1 - a0) / 0.125)), max(2, round((b1 - b0) / 0.125))
+    na, nb = max(2, round((a1 - a0) / longest)), max(2, round((b1 - b0) / longest))
 
     def point(i, j):
         a, b = lerp(a0, a1, i / na), lerp(b0, b1, j / nb)
@@ -863,7 +878,7 @@ def _plate_of_leaf(rust, wet, across, up, proud, is_wet, tone):
         for j in range(nb):
             for i in range(na):
                 a, b = lerp(a0, a1, (i + 0.5) / na), lerp(b0, b1, (j + 0.5) / nb)
-                if is_wet(a, b) == wanted and not (abs(a) < PLATE[1][0] / 2 - 0.5 and abs(b - PLATE[0][1]) < PLATE[1][1] / 2 - 0.15):
+                if is_wet(a, b) == wanted and not (abs(a) < PLATE[1][0] / 2 - 0.6 and abs(b - PLATE[0][1]) < PLATE[1][1] / 2 - 0.18):
                     faces.append((number(i, j), number(i + 1, j), number(i + 1, j + 1), number(i, j + 1)))
         if faces:
             part.add(points, faces, [tone(p) for p in points], True)
@@ -883,7 +898,7 @@ def _rivets(rust, wet, rng, is_wet):
         for seam in SEAMS[row]:
             places += [(seam + d, low + 0.15 + 0.13 * i) for i in range(int((high - low - 0.25) / 0.13) + 1) for d in (-0.036, 0.036)]
     for side in (-1, 1):
-        places += [(side * 2.04, 0.07 + 0.13 * i) for i in range(33)]
+        places += [(side * 2.04, 0.07 + 0.13 * i) for i in range(int((LEAF_H - 0.1) / 0.13))]
     (pa, pb), (pw, ph) = PLATE
     for a, b in places:
         behind = abs(a - pa) < pw / 2 + 0.02 and abs(b - pb) < ph / 2 + 0.02
@@ -898,7 +913,7 @@ def _rivets(rust, wet, rng, is_wet):
             hole = [WALL(a + 0.018 * math.cos(k * math.tau / 7), b + 0.018 * math.sin(k * math.tau / 7), out + 0.0045) for k in range(7)]
             part.add(hole, [tuple(range(7))], (0.06, 0.05, 0.05))
         else:
-            dome(part, WALL(a, b, out + 0.001), WALL.z, 0.026 * rng.uniform(0.92, 1.06), rng.uniform(0.85, 1.15))
+            (small_dome if part is wet else rivet)(part, WALL(a, b, out + 0.001), WALL.z, 0.026 * rng.uniform(0.92, 1.06), rng.uniform(0.85, 1.15))
 
 
 def _rack(part, a, rng):
@@ -933,8 +948,8 @@ def _what_runs_down(batch, rng):
         return b < RACK_LOW or min(abs(a - r) for r in RACKS) > 0.19
     # Out of the seams the lime comes in many places close together.
     done = 0
-    while done < 9:
-        a, b = rng.uniform(-1.95, 1.95), rng.choice([4.20, 4.20, 1.50, 1.07])
+    while done < 11:
+        a, b = rng.uniform(-1.95, 1.95), rng.choice([8.32, 8.32, 5.37, 4.86, 3.78, 2.86, 1.50, 1.07])
         wide = rng.uniform(0.10, 0.40)
         if not free(a, b, 0.5):
             continue
@@ -942,19 +957,19 @@ def _what_runs_down(batch, rng):
         for _ in range(rng.randint(3, 8)):
             run(lime, WALL, a + rng.uniform(-0.5, 0.5) * wide, b, rng.uniform(0.05, 0.6) ** 1.3, rng.uniform(0.008, 0.026), rng, lambda p, q: leaf_out(p, q) + 0.005, shade(colour, rng.uniform(0.6, 1.0)))
         done += 1
-    # Rust from the plate with the name, over the two lower rows of plates.
+    # Rust from the plate with the name, over the rows of plates below it.
     (pa, _), (pw, _) = PLATE
-    for _ in range(30):
-        a, b = pa + rng.uniform(-0.5, 0.5) * pw, rng.choice((2.205, 2.205, 1.50))
+    for _ in range(52):
+        a, b = pa + rng.uniform(-0.5, 0.5) * pw, rng.choice((5.96, 5.96, 5.96, 4.85, 4.85, 3.77, 2.205, 1.50))
         run(ochre, WALL, a, b, rng.uniform(0.15, 0.85), rng.uniform(0.010, 0.034), rng, lambda p, q: leaf_out(p, q) + 0.009, tint(rng, (0.54, 0.52, 0.50), 0.3))
     # Weed at the foot, and threads of slime from the shelves that lie below the line of the water.
-    for shelf, count, longest in ((0.86, 62, 0.62), (0.16, 40, 0.15), (1.61, 44, 0.42), (0.52, 34, 0.34)):
+    for shelf, count, longest in ((0.86, 48, 0.62), (0.16, 26, 0.15), (1.61, 36, 0.42), (0.52, 24, 0.34)):
         for _ in range(count):
             a = rng.uniform(-1.98, 1.98)
             out = LEAF_FRONT + (0.052 if shelf != 0.52 else 0.004)
             thread(slime, WALL(a, shelf, out), min(shelf - 0.01, rng.uniform(0.25, 1.0) * longest), rng, rng.uniform(0.004, 0.009))
-    for _ in range(110):
-        a, b = rng.uniform(-1.9, 1.9), rng.uniform(1.0, 4.3)
+    for _ in range(170):
+        a, b = rng.uniform(-1.9, 1.9), rng.uniform(1.0, LEAF_H - 0.1)
         if free(a, b, 0.05):
             chip(rust, WALL, a, b, leaf_out(a, b) + 0.003, rng.uniform(0.015, 0.045), rng)
 
@@ -965,66 +980,77 @@ def build_pinions(batch, rng):
     part = batch.part("Pinions", RUST)
     batch.set_origin("Pinions", AXLE)
     x, y, _ = AXLE
-    round_bar(part, (x, y, -SIDE + 0.03), (x, y, SIDE - 0.03), 0.045, 10)
+    round_bar(part, (x, y, TOP[2] + 0.12), (x, y, SIDE - 0.03), 0.045, 10)
     for a in RACKS:
         with Rusting(part) as here:
             moved(here, lambda p: gear(p, TEETH, PINION_R, 0.19, (1.0, 0.94, 0.86)), about_z((x, y, -a)))
         for s in (-1, 1):
             iron(part, (x, y, -a + s * 0.12), (0, 0, s), [(0.075, 0.0), (0.075, 0.05), (0.0, 0.05)], 10)
-    for z in BEARINGS:
-        s = -1 if z > 0 else 1
-        iron(part, (x, y, z + s * 0.085), (0, 0, s), [(0.066, 0.0), (0.066, 0.035), (0.0, 0.035)], 10)
+    iron(part, (x, y, BEARING_Z - 0.085), (0, 0, -1), [(0.066, 0.0), (0.066, 0.035), (0.0, 0.035)], 10)
 
 
-def coupling(part, centre, axis):
-    """Two flanges with nuts, where one shaft goes on in the next."""
+def coupling(part, centre, axis, near=True):
+    """Two flanges with nuts, where one shaft goes on in the next. One that nobody comes near to has fewer faces."""
     u, v, _ = basis(axis)
     for s in (-1, 1):
-        iron(part, centre, mul(axis, s), [(0.125, 0.004), (0.125, 0.032), (0.070, 0.036), (0.070, 0.12), (0.045, 0.125)], 14)
-        for k in range(6):
+        iron(part, centre, mul(axis, s), [(0.125, 0.004), (0.125, 0.032), (0.070, 0.036), (0.070, 0.12), (0.045, 0.125)], 14 if near else 9)
+        for k in range(6) if near else (0, 2, 4):
             t = k * math.tau / 6
             nut(part, add(add(centre, mul(axis, s * 0.032)), add(mul(u, 0.098 * math.cos(t)), mul(v, 0.098 * math.sin(t)))), mul(axis, s), 0.014, 0.018)
 
 
-def build_upright(batch, rng):
-    """The upright shaft between the two gear cases."""
-    part = batch.part("Upright", RUST)
-    batch.set_origin("Upright", UPRIGHT)
-    x, y, z = UPRIGHT
-    round_bar(part, (x, y + 0.28, z), (x, SHAFT[1] - 0.28, z), 0.045, 10, 0.3)
-    coupling(part, (x, (y + SHAFT[1]) / 2, z), Y)
-
-
-def build_shaft(batch, rng):
-    """High over the water to the wheel. The couplings and the crust on it show that it turns."""
-    part = batch.part("Shaft", RUST)
-    batch.set_origin("Shaft", SHAFT)
-    x0, y, z = SHAFT
-    # In the coordinates of the scene the hub is on this axis.
-    end = WHEEL[0] + HUB[2] - 0.06
-    round_bar(part, (x0 + 0.3, y, z), (end, y, z), 0.045, 10, 0.45)
-    x = x0 + 1.9
-    while x < end - 1.2:
-        coupling(part, (x, y, z), X)
-        x += 3.0
-    for _ in range(90):
-        turn, x = rng.uniform(0, math.tau), rng.uniform(x0 + 0.6, end - 0.5)
-        up, side = math.cos(turn), math.sin(turn)
-        radius, size = 0.045, rng.uniform(0.012, 0.035)
+def scales(part, start, stop, count, rng):
+    """Scales of rust on a shaft that stand off on one side. They and the couplings show that it turns."""
+    u, v, along = basis(sub(stop, start))
+    long, radius = math.dist(start, stop), 0.045
+    for _ in range(count):
+        turn, at, size = rng.uniform(0, math.tau), rng.uniform(0.0, long), rng.uniform(0.012, 0.035)
         points = []
         for k in range(5):
             t = k * math.tau / 5
-            along, around = size * 1.6 * math.cos(t), size * 0.7 * math.sin(t)
-            lift = radius + 0.002 + max(0.0, along) * 0.35
+            ahead, around = size * 1.6 * math.cos(t), size * 0.7 * math.sin(t)
+            lift = radius + 0.002 + max(0.0, ahead) * 0.35
             c = turn + around / radius
-            points.append((x + along, y + lift * math.cos(c), z + lift * math.sin(c)))
+            points.append(add(add(start, mul(along, at + ahead)), add(mul(v, lift * math.cos(c)), mul(u, -lift * math.sin(c)))))
         part.add(points, [(4, 3, 2, 1, 0)], rng.choice([(1.0, 0.95, 0.85), (0.5, 0.42, 0.38)]))
+
+
+def build_upright(batch, rng):
+    """The upright shaft between the two gear cases on the far wall."""
+    part = batch.part("Upright", RUST)
+    batch.set_origin("Upright", place_of("Drive/Upright"))
+    x, y, z = SHAFT
+    round_bar(part, (x, y + 0.2, z), (x, TOP[1] - 0.2, z), 0.045, 10, 0.3)
+    coupling(part, (x, (y + TOP[1]) / 2, z), Y, False)
+
+
+def build_cross(batch, rng):
+    """Behind the stand of the wheel to the side wall."""
+    part = batch.part("Cross", RUST)
+    batch.set_origin("Cross", CROSS)
+    x, y, z = CROSS
+    start, stop = (x, y, z - 0.18), (x, y, CORNER[2] + 0.2)
+    round_bar(part, start, stop, 0.045, 10, 0.3)
+    coupling(part, (x, y, lerp(z, CORNER[2], 0.68)), Z, False)
+    scales(part, add(start, (0, 0, -0.1)), add(stop, (0, 0, 0.1)), 26, rng)
+
+
+def build_shaft(batch, rng):
+    """Along the side wall, high over the water and over the walkway."""
+    part = batch.part("Shaft", RUST)
+    batch.set_origin("Shaft", SHAFT)
+    x0, y, z = SHAFT
+    end = CORNER[0]
+    round_bar(part, (x0 + 0.2, y, z), (end - 0.22, y, z), 0.045, 10, 0.45)
+    for x in ((ARMS_X[0] + x0) / 2, sum(ARMS_X) / 2, (ARMS_X[1] + end) / 2):
+        coupling(part, (x, y, z), X, False)
+    scales(part, (x0 + 0.4, y, z), (end - 0.4, y, z), 80, rng)
 
 
 # --- The wheel and its column ----------------------------------------------------------------------------
 
 RIM_IN, RIM_OUT, RIM_HALF, GRIPS_R = 0.595, 0.665, 0.032, 0.80
-# Four spokes that stand like an X, so that both plates of the sluice are seen between them.
+# Four spokes that stand like an X, so that the name on the leaf is seen between the two upper ones.
 SPOKES, GRIPS, BENT = 4, 12, 2
 
 
@@ -1115,8 +1141,8 @@ def _flat_bar(part, line, wide, thick):
 
 
 def build_stand(batch, rng):
-    """Two fluted posts with a girder between them, which carries the end of the shaft. Below it the view
-    of the sluice stays free for whoever stands at the wheel."""
+    """Two fluted posts with a girder between them, which carries the wheel. It is so low that whoever stands at the
+    wheel sees the name on the leaf over it, between the hub and the rim."""
     part, lime = batch.part("Stand", RUST), batch.part("Stand", LIME)
     y = HUB[1]
     flutes = 12
@@ -1136,16 +1162,17 @@ def build_stand(batch, rng):
             faces = [tuple(reversed(f)) for i in range(len(profile) - 1) for f in ring_faces(i * count, (i + 1) * count, count)]
             here.add(points, faces, [(1, 1, 1) if j % 2 else (0.55, 0.52, 0.50) for _ in profile for j in range(count)])
         iron(part, foot, Y, [(0.05, 1.10), (0.075, 1.12), (0.075, 1.15), (0.062, 1.16), (0.062, 1.46), (0.075, 1.47), (0.075, 1.50), (0.045, 1.52), (0.032, 1.55), (0.052, 1.60), (0.035, 1.645), (0.0, 1.655)], 14)
-        # A bent stay from the post to the girder.
+        # The ring that holds the girder, and a bent stay from the post to it.
+        iron(part, foot, Y, [(0.058, y - 0.085), (0.080, y - 0.075), (0.080, y + 0.075), (0.058, y + 0.085)], 14)
         side = -1 if x > 0 else 1
-        curve = [(x + side * (0.05 + 0.30 * math.sin(t * math.pi / 2)), 0.94 + 0.34 * (1 - math.cos(t * math.pi / 2)), 0.0) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        curve = [(x + side * (0.05 + 0.30 * math.sin(t * math.pi / 2)), y - 0.41 + 0.34 * (1 - math.cos(t * math.pi / 2)), 0.0) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
         with Rusting(part) as here:
             tube(here, curve, 0.016, 6)
         for _ in range(16):
             t, b = rng.uniform(0, math.tau), rng.uniform(0.2, 1.05)
             chip(part, Frame((x + 0.058 * math.sin(t), 0, 0.058 * math.cos(t)), t), 0.0, b, -0.003, rng.uniform(0.008, 0.018), rng)
         for _ in range(7):
-            t, b = rng.uniform(0, math.tau), rng.choice([1.46, 1.10, 0.95])
+            t, b = rng.uniform(0, math.tau), rng.choice([1.46, 1.10, 1.10])
             at = 0.0635 if b == 1.46 else 0.058
             run(lime, Frame((x, 0, 0), t), 0.0, b, rng.uniform(0.08, 0.26), rng.uniform(0.007, 0.013), rng, lambda _a, _b, at=at: at, tint(rng, (0.62, 0.54, 0.42), 0.1))
     # The girder, and the bearing in its middle.
@@ -1155,14 +1182,14 @@ def build_stand(batch, rng):
     bar(part, (-reach, y, 0.0), (reach, y, 0.0), 0.016, 0.10, longest=0.25, level=0.8)
     for i in range(9):
         for s in (-1, 1):
-            dome(part, (-0.8 + 0.2 * i, y, s * 0.008), (0, 0, s), 0.012)
+            small_dome(part, (-0.8 + 0.2 * i, y, s * 0.008), (0, 0, s), 0.012)
     iron(part, (0, y, -0.17), Z, [(0.0, 0.0), (0.070, 0.0), (0.085, 0.012), (0.085, 0.05), (0.105, 0.06), (0.105, 0.28), (0.085, 0.29), (0.075, 0.35), (0.0, 0.35)], 16, 0.95)
     for k in range(6):
         t = k * math.tau / 6
         nut(part, (0.095 * math.cos(t), y + 0.095 * math.sin(t), 0.11), Z, 0.010, 0.014)
     # A cobweb between a post and the girder.
     x = 1.0
-    web(lime, [(x - 0.03, 1.28, -0.03), (x - 0.18, 1.28, -0.03), (x - 0.34, 1.27, -0.02), (x - 0.24, 1.10, 0.0), (x - 0.10, 0.97, 0.0), (x - 0.05, 1.08, 0.0)], rng, 5)
+    web(lime, [(x - 0.03, y - 0.07, -0.03), (x - 0.18, y - 0.07, -0.03), (x - 0.34, y - 0.08, -0.02), (x - 0.24, y - 0.25, 0.0), (x - 0.10, y - 0.38, 0.0), (x - 0.05, y - 0.27, 0.0)], rng, 5)
 
 
 # --- The drain ---------------------------------------------------------------------------------------------
@@ -1200,7 +1227,7 @@ def build_drain(batch, rng):
 def build():
     batch = Batch()
     for make, seed in ((build_fixed, 1889), (build_leaf, 1890), (build_pinions, 1891), (build_shaft, 1892), (build_wheel, 1893),
-                       (build_stand, 1894), (build_drain, 1895), (build_upright, 1896)):
+                       (build_stand, 1894), (build_drain, 1895), (build_upright, 1896), (build_cross, 1897)):
         make(batch, random.Random(seed))
     batch.build()
     triangles = batch.triangles()

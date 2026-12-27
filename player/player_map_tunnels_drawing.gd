@@ -13,13 +13,17 @@ const BELOW: Color = Color(PENCIL, 0.38)
 ## So far apart are steps, boards and waves.
 const STEP: float = 4.4
 const WAVES_APART: float = 9.0
-## The sign of the ladder in the basin, and how much of an island looks out of the water.
+## The sign of the ladder in the basin, how far its middle lies from the ladder, and how much of an island looks
+## out of the water.
 const LADDER_DOWN: float = 17.0
+const LADDER_UNDER_PLANKS: Vector2 = Vector2(9.0, 0.0)
 const HEAP: float = 0.5
 ## The signs of the ladders in the old hall, and how far their middles lie from the ladders.
 const HALL_LADDER: float = 13.0
 const LADDER_ON_PLATFORM: Vector2 = Vector2(0.0, -7.0)
 const LADDER_ON_BANK: Vector2 = Vector2(-6.0, 0.0)
+## The same for the one that leads down from the planks over the great basin.
+const LADDER_ON_PLANKS: Vector2 = Vector2(-7.0, 0.0)
 
 
 func _draw_tunnels(state: WaterSystem.State) -> void:
@@ -215,7 +219,12 @@ func _draw_old_rooms() -> void:
 		_box(MapTunnels.space(thing), LIGHT, FINE)
 	var pipes: Rect2 = MapTunnels.space(MapTunnels.ROOMS[&"pipes"])
 	_line([Vector2(pipes.position.x, pipes.position.y + 2.8), Vector2(pipes.end.x, pipes.position.y + 2.8)], LIGHT, FINE)
-	_draw_sign(&"ladder", MapTunnels.at(MapTunnels.LADDER + Vector2(1.9, 0.2)), 13.0, PENCIL, FINE)
+	# The planks over the great basin, with the ladder down into it.
+	var planks: Rect2 = MapTunnels.space(MapTunnels.BASIN_PLANKS)
+	_draw_steps(planks, false, LIGHT)
+	_box(planks, PENCIL, FINE)
+	_box(MapTunnels.space(MapTunnels.BASIN_PLANKS_TO_DOOR), PENCIL, FINE)
+	_draw_sign(&"ladder", MapTunnels.at(MapTunnels.LADDER) + LADDER_ON_PLANKS, HALL_LADDER, PENCIL, FINE)
 
 
 func _draw_lower_rooms() -> void:
@@ -331,7 +340,7 @@ func _get_heap(island: Rect2) -> Rect2:
 
 
 func _get_ladder_down() -> Vector2:
-	return MapTunnels.LOWER.at(MapTunnels.LADDER) + Vector2(0.0, -10.0)
+	return MapTunnels.LOWER.at(MapTunnels.LADDER) + LADDER_UNDER_PLANKS
 
 
 ## A heap of stones that looks out of the water, at the upper wall of the basin or at the lower one.

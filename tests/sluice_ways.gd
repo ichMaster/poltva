@@ -19,15 +19,17 @@ const ROOMS: Dictionary[StringName, AABB] = {
 	&"store": AABB(Vector3(-19.6, 0.3, -88.6), Vector3(5.0, 2.5, 4.4)),
 	&"drain": AABB(Vector3(-21.4, 0.3, -80.9), Vector3(1.8, 1.2, 1.0)),
 	&"settling landing": AABB(Vector3(-26.4, 0.3, -81.4), Vector3(5.0, 5.3, 3.8)),
-	# Up to the iron walkway before the sluice.
-	&"settling": AABB(Vector3(-26.4, -2.0, -100.0), Vector3(5.0, 7.6, 15.2)),
+	# Up to the iron walkway across it, and behind that the water before the leaf of the sluice.
+	&"settling": AABB(Vector3(-26.4, -2.0, -97.2), Vector3(5.0, 7.6, 12.4)),
+	&"before the leaf": AABB(Vector3(-26.4, -2.0, -100.7), Vector3(3.8, 7.6, 2.4)),
 	&"keepers": AABB(Vector3(-20.9, 3.0, -101.0), Vector3(5.7, 2.6, 5.6)),
 	&"pipe": AABB(Vector3(-17.4, 3.0, -95.4), Vector3(1.4, 2.6, 6.8)),
 	&"lamps": AABB(Vector3(-15.5, 3.0, -91.7), Vector3(4.5, 2.6, 2.7)),
 	&"valves": AABB(Vector3(-18.4, 3.0, -88.6), Vector3(3.8, 4.5, 4.4)),
-	# The iron walkway before the sluice, over the end of the settling chamber: the part before the doorway to
-	# the keepers. The way from its far end is in test_level_no_traps_sluice.gd.
-	&"walkway": AABB(Vector3(-22.3, 3.0, -100.75), Vector3(0.9, 2.5, 0.7)),
+	# The iron walkway: the part across the settling chamber, at the head of the rungs, and the part along the
+	# wall to the doorway of the keepers.
+	&"walkway": AABB(Vector3(-26.4, 3.0, -98.2), Vector3(5.0, 2.5, 0.95)),
+	&"walkway branch": AABB(Vector3(-22.5, 3.0, -100.65), Vector3(1.1, 2.5, 2.35)),
 	&"tank": AABB(Vector3(-19.6, 5.3, -83.6), Vector3(9.1, 2.2, 6.6)),
 	&"outlet": AABB(Vector3(-11.7, 5.3, -87.2), Vector3(1.2, 2.2, 3.6)),
 	&"stair": AABB(Vector3(-13.9, 5.3, -93.4), Vector3(3.4, 2.2, 1.2)),
@@ -70,14 +72,16 @@ const OFF_LEDGES: Dictionary[StringName, Vector2] = {
 }
 
 ## The rooms whose way is the longest come first: it leads through many of the others.
-const OUTER_FIRST: Array[StringName] = [&"balcony", &"way back", &"walkway", &"store", &"drain", &"settling landing", &"lamps", &"ostap", &"porch", &"machine",
-	&"service", &"settling", &"keepers", &"pipe", &"valves", &"tank", &"outlet", &"end of the porch", &"stair",
+const OUTER_FIRST: Array[StringName] = [&"balcony", &"way back", &"before the leaf", &"store", &"drain", &"settling landing", &"lamps", &"ostap", &"porch", &"machine",
+	&"service", &"settling", &"walkway", &"walkway branch", &"keepers", &"pipe", &"valves", &"tank", &"outlet", &"end of the porch", &"stair",
 	&"far gallery", &"near gallery", &"entry", &"far bank", &"channel before the gates", &"near bank", &"near channel",
 	&"bank by the dam", &"channel behind the gates", &"platform behind the arch", &"platform behind the wall", &"platform"]
 
 const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
-## Below the iron walkway, in the corner that is the farthest from the rungs.
-const UNDER_WALKWAY: Vector3 = Vector3(-25.9, -2.0, -100.4)
+## Below the iron walkway: at the wall, as far from the rungs as she can be, and below the part along the other
+## wall, in the corner beside the leaf. With the room to which each belongs.
+const UNDER_WALKWAY: Dictionary[StringName, Vector3] = {
+	&"settling": Vector3(-25.9, -2.0, -97.75), &"before the leaf": Vector3(-21.9, -2.0, -100.2)}
 ## The edge at the end of the long tunnel, from which she jumps down into the corridor of zone 5.
 const MOUTH: Vector3 = Vector3(-9.0, 5.4, -28.0)
 const TUNNEL_X: float = -23.9
@@ -86,10 +90,16 @@ const ENDS: Dictionary[StringName, Vector3] = {&"landing": LANDING, &"mouth": MO
 const GANGWAY_Z: float = -94.85
 const PLATFORM_RUNGS: Vector3 = Vector3(3.0, -1.45, -88.2)
 const RUNGS_BEHIND_GATES: Vector3 = Vector3(3.0, -2.6, GANGWAY_Z)
-const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.5)
+const SETTLING_RUNGS: Vector3 = Vector3(-23.9, -2.0, -97.2)
 ## Up to this height of the water she climbs by the rungs whose top is at 3.0 metres. When it stands
 ## higher she swims over the edge.
 const RUNGS_TO_M: float = 3.9
+## Up to this height of the water she passes below the iron walkway with her eyes above the surface. When it
+## stands higher she comes against the steps that hang before the end of its rail, and climbs out over them.
+const BELOW_WALKWAY_TO_M: float = 2.6
+## The part of the walkway along the wall begins here. Whoever is below it comes out in the middle of its open side.
+const WALKWAY_BRANCH_X: float = -22.6
+const BESIDE_BRANCH: Array[Vector2] = [Vector2(-22.1, -99.0), Vector2(-23.1, -99.0)]
 ## A swimmer needs so much air above the water.
 const AIR_M: float = 0.22
 ## Put into the water a little deeper than a swimmer hangs in it, she swims at once and does not fall.
@@ -169,6 +179,8 @@ func leave(room: StringName) -> Escape:
 		var route: Array[WalkStep] = []
 		if now == room and tries == 0 and is_on_ledge(room, _test.player.global_position):
 			_go(route, [OFF_LEDGES[room]])
+		if now == &"before the leaf" and _test.player.global_position.x > WALKWAY_BRANCH_X:
+			_go(route, BESIDE_BRANCH)
 		if now == &"bank by the dam" and WaterSystem.get_sluice_height() >= HELD_FROM_M:
 			route.append(WalkStep.wait_until(func() -> bool:
 				return _hut().is_broken() or WaterSystem.get_sluice_height() >= HELD_TO_M).named("float until the hut has gone"))
@@ -259,17 +271,27 @@ func _add_leg(room: StringName, height_m: float, by_the_porch: bool, route: Arra
 			_go(route, [Vector2(-24.0, -82.0), Vector2(-24.0, -86.0)])
 			return &"settling"
 		&"settling":
-			_go(route, [Vector2(-22.6, -98.4)])
+			_go(route, [Vector2(-23.9, -96.2)])
 			if climbs:
 				route.append(WalkStep.climb_up(_test.rungs(SETTLING_RUNGS)))
 			else:
-				_go(route, [Vector2(-22.4, -99.5), Vector2(-20.2, -99.5)])
-			return &"keepers"
+				_go(route, [Vector2(-23.9, -97.75)])
+			return &"walkway"
+		&"before the leaf":
+			if height_m < BELOW_WALKWAY_TO_M:
+				_go(route, [Vector2(-22.8, -97.75), Vector2(-22.8, -96.4)])
+				return &"settling"
+			# Between the end of the rail and the leaf.
+			_go(route, [Vector2(-23.1, -100.2), Vector2(-21.95, -100.2)])
+			return &"walkway branch"
 		&"keepers":
 			_go(route, [Vector2(-18.0, -98.8), Vector2(-16.7, -96.4)])
 			return &"pipe"
 		&"walkway":
-			_go(route, [Vector2(-21.7, -100.2), Vector2(-20.2, -99.9)])
+			_go(route, [Vector2(-21.95, -97.75), Vector2(-21.95, -98.9)])
+			return &"walkway branch"
+		&"walkway branch":
+			_go(route, [Vector2(-21.95, -99.8), Vector2(-20.2, -99.8)])
 			return &"keepers"
 		&"balcony":
 			_go(route, [Vector2(TUNNEL_X, -89.8), Vector2(TUNNEL_X, -87.4)])
