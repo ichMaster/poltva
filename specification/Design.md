@@ -225,7 +225,7 @@ The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 56 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
+Every line on the level is voiced in Ukrainian: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 58 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
 
 **How people speak.** Nobody speaks like a book. Everybody has a manner of their own, in the words and in the voice, and people laugh, sigh, cough, stammer and lose their temper:
 
@@ -246,6 +246,8 @@ Every line on the level is voiced in Ukrainian: the conversations of Myroslava, 
 They are all native speakers of Ukrainian without a foreign accent; the difference lies in the words, the pace and the temper.
 
 **What she says to herself.** Myroslava comments on what happens to her: a map held upside down, a missed shot, a bite, a stove, a guard who runs away. On the way in, in the hall and while she waits, several such lines follow each other. She does not speak over anybody, over the bell or when an enemy is about to strike, does not say the same again before all lines for a moment have been heard, and never tells where to go. What happens again and again she comments on only every third time. From the talk with Ostap on she makes no jokes, except in pain. Once she quarrels with a woman who tends the fish cages; the player can walk away.
+
+**Her mantra.** In dark places she calms herself down with two lines of the chorus of «Тихо, Полтво», which she whispers: one time «Тихо, Полтво, тихо, не буди нам лиха», the next time «Хто тебе розбудить — того вже не буде». She does it first after 10 to 20 seconds of walking in the dark, then every 90 to 150 seconds; never near an enemy or within sight of a guard, never among people, and never between the talk with Ostap and the choice. After the silence she does it once more on the way back. It is no noise for the enemies.
 
 **What everybody hides.** All know that something goes on behind the hall, and nobody tells her. On the map it is «Закинуті тунелі». Who has a map can ask the guard, Teofila, Hnat, Yurchyk and Sych about it, each once, and each evades it in their own way; four rumours are about it too. The word «шлюз» is said by nobody before Ostap, except by Myroslava herself once she stands in front of it.
 

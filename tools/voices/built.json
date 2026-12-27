@@ -751,6 +751,22 @@
   "take": 2,
   "tried": 2
  },
+ "myroslava_aside_mantra_01": {
+  "made_by": "voice",
+  "text": "Ти́хо, По́лтво, ти́хо, не буди́ нам ли́ха.",
+  "file": "8923e45a899b952ab388",
+  "source": "44ebf48ed2f896cf0e6b",
+  "take": 2,
+  "tried": 5
+ },
+ "myroslava_aside_mantra_02": {
+  "made_by": "voice",
+  "text": "Хто тебе́ розбу́дить — того́ вже не бу́де.",
+  "file": "d5911730570c79bfc8a5",
+  "source": "aa3ba3fc9023b4ba1749",
+  "take": 2,
+  "tried": 5
+ },
  "myroslava_aside_map_01": {
   "made_by": "voice",
   "text": "Так, ма́па. Де тут верх? Хто його́ вчив малюва́ти, ку́рка?",

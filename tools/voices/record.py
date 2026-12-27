@@ -6,6 +6,7 @@
 Every recording is written down by ElevenLabs and compared with the line. If it says something
 else or has a fault that can be measured, it is made again. Of three takes without a fault the one
 in which the voice moves most is kept, and of four takes of a calm line the one in which it moves least.
+Of a line that is whispered there are six, and of those without any voice the slowest is kept.
 """
 
 import concurrent.futures
@@ -45,6 +46,7 @@ MISSING, NEW_TEXT = "the recording is missing", "the text has changed"
 TAKES = 3  # of each line at least, to choose from
 CALM_TAKES = 4  # of a calm line
 CALM_PACE = 8.5  # letters a second. A calm take that is one faster or slower has to move one semitone less
+WHISPERED_TAKES = 6  # of a whispered line
 TRIES = 8
 FAULT = 0.05  # a take with a fault is only better than one without if this much more of it agrees
 AT_ONCE = 10
@@ -156,15 +158,19 @@ def lines_before(lines):
 
 def recorded(line, before, first):
     """Runs beside others. The liveliest of the best among TAKES recordings, or the calmest among
-    CALM_TAKES, or more while none is without a fault, with what there is to say about it. If a later
-    one fails, the best so far has been paid for and counts."""
+    CALM_TAKES, or the slowest among WHISPERED_TAKES, or more while none is without a fault, with what
+    there is to say about it. If a later one fails, the best so far has been paid for and counts."""
     text, best, is_calm = line["text_uk"], None, cast.is_calm(line)
+    is_whispered = cast.is_whispered(line)
+    takes = WHISPERED_TAKES if is_whispered else CALM_TAKES if is_calm else TAKES
     voice, credits = cast.VOICES[line["speaker"]].id, 0
     for tries in range(1, TRIES + 1):
         seed = (zlib.crc32(line["id"].encode()) + first + tries - 1) % 2 ** 32
-        # The line before sometimes costs the first sound, so every second take goes without it.
+        # The line before sometimes costs the first sound, so every second take goes without it. A whisper
+        # follows nothing that was spoken aloud.
+        context = before if tries % 2 and not is_whispered else ""
         try:
-            raw, cost = eleven.speak(voice, script(line), seed, before if tries % 2 else "", settings_of(line))
+            raw, cost = eleven.speak(voice, script(line), seed, context, settings_of(line))
             credits += cost
             sound = hearing.finished(raw, cast.level(line))
             transcript = eleven.heard(sound)
@@ -180,11 +186,14 @@ def recorded(line, before, first):
             remarks += [f"besides speech: {noise}" for noise in hearing.noises(transcript)]
         lively = hearing.liveliness(sound, with_creaks=not is_calm)
         pace = len(text) * hearing.RATE / len(sound)
-        worth = (agrees - FAULT * len(remarks), -lively - abs(pace - CALM_PACE) if is_calm else lively)
+        likes = -pace if is_whispered else -lively - abs(pace - CALM_PACE) if is_calm else lively
+        if is_whispered and hearing.voice_in(sound) > hearing.WHISPERED:
+            remarks.append(f"no whisper, {hearing.voice_in(sound):.0%} of it has a voice")
+        worth = (agrees - FAULT * len(remarks), likes)
         if best is None or worth > best["worth"]:
             best = {"sound": sound, "transcript": transcript, "agreement": agrees, "remarks": remarks,
                     "take": first + tries - 1, "worth": worth, "liveliness": lively}
-        if tries >= (CALM_TAKES if is_calm else TAKES) and best["agreement"] == 1.0 and not best["remarks"]:
+        if tries >= takes and best["agreement"] == 1.0 and not best["remarks"]:
             break
     return best | {"tries": tries, "tried": first + tries - 1, "credits": credits}
 

@@ -16,6 +16,7 @@ const MOUTH_M: float = 1.55
 const RUMOUR: StringName = &"resident_1_ladders_01"
 const TALK: Array[StringName] = [&"guard_mark_01", &"myroslava_mark_01", &"guard_mark_02"]
 const WHISPERS: Array[StringName] = [&"resident_1_whisper_01", &"resident_3_whisper_01", &"resident_4_whisper_01"]
+const MANTRA: StringName = &"myroslava_aside_mantra_01"
 const COLOURS: PackedStringArray = ["Біла", "Помаранчева", "Синя"]
 ## Not in the data; only this test knows it.
 const SILENT: StringName = &"test_without_recording"
@@ -145,6 +146,74 @@ func test_a_rumour_waits_for_nobody() -> void:
 	assert_false(VoicePlayer.play_rumour(RUMOUR, _speaker), "the bell rings")
 	await _ticks(int(BALANCE.bell_mask_s / TICK_S) + 2)
 	assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
+
+
+## Her mantra keeps nobody waiting: whoever begins ends it, and it dies away.
+func test_everything_breaks_the_mantra_off(
+		what: String = use_parameters(["talk", "rumour", "whisper", "question", "bell", "end"])) -> void:
+	assert_true(VoicePlayer.play_mantra(MANTRA, _speaker))
+	assert_false(VoicePlayer.play_mantra(MANTRA, _speaker), "once is enough")
+	await _ticks(60)
+	assert_false(VoicePlayer.is_busy())
+	assert_false(VoicePlayer.is_talking())
+	assert_true(_mantra_sound().playing)
+	var volume: float = _mantra_sound().volume_linear
+	match what:
+		"talk":
+			VoicePlayer.play(TALK[0], _speaker)
+		"rumour":
+			assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
+		"whisper":
+			assert_gt(VoicePlayer.play_whisper(WHISPERS[0], _speaker), 0.0)
+		"question":
+			VoicePlayer.ask(COLOURS)
+		"bell":
+			QuestState.ring_bell()
+		"end":
+			VoicePlayer.break_off_rumour()
+	assert_eq(_told().slice(0, 2), [["began", MANTRA], ["ended", MANTRA]], "at once")
+	await _ticks(6)
+	assert_true(_mantra_sound().playing, "the voice does not stop with a jerk")
+	assert_between(_mantra_sound().volume_linear, volume * 0.2, volume * 0.8)
+	await _ticks(10)
+	assert_false(_mantra_sound().playing)
+	VoicePlayer.break_off()
+	VoicePlayer.break_off_rumour()
+	VoicePlayer._physics_process(60.0)
+	assert_true(VoicePlayer.play_mantra(MANTRA, _speaker))
+	assert_almost_eq(_mantra_sound().volume_linear, volume, 0.001, "as loud as before")
+
+
+func test_the_mantra_waits_like_a_rumour() -> void:
+	VoicePlayer.play(TALK[0], _speaker)
+	assert_false(VoicePlayer.play_mantra(MANTRA, _speaker), "somebody speaks")
+	VoicePlayer.break_off()
+	VoicePlayer.ask(COLOURS)
+	assert_false(VoicePlayer.play_mantra(MANTRA, _speaker), "somebody waits for an answer")
+	VoicePlayer.break_off()
+	QuestState.ring_bell()
+	assert_false(VoicePlayer.play_mantra(MANTRA, _speaker), "the bell rings")
+
+
+## She hears it at her own ears. The recording is about as loud as one of her remarks, so 6 dB less make it
+## as quiet as the quietest of them.
+func test_the_mantra_is_quieter_than_a_remark_and_has_the_same_subtitle() -> void:
+	_speaker.add_to_group(&"player")
+	assert_true(VoicePlayer.play_rumour(&"myroslava_aside_idle_01", _speaker))
+	await _ticks(2)
+	var size: int = _letter_size("Subtitle/Rows/First/Text")
+	var tint: Color = _subtitle().modulate
+	VoicePlayer.break_off_rumour()
+	assert_true(VoicePlayer.play_mantra(MANTRA, _speaker))
+	await _ticks(2)
+	assert_eq(_mantra_sound().attenuation_model, AudioStreamPlayer3D.ATTENUATION_DISABLED)
+	assert_almost_eq(_mantra_sound().volume_db, _rumour_sound().max_db - 6.0, 0.1)
+	assert_eq(_mantra_sound().panning_strength, 0.0)
+	assert_eq(_letter_size("Subtitle/Rows/First/Text"), size)
+	assert_eq(_subtitle().modulate, tint)
+	assert_true(_subtitle().visible)
+	assert_eq((_part("Subtitle/Rows/First/Text") as Label).text, "Тихо, Полтво,")
+	assert_eq((_part("Subtitle/Rows/Second") as Label).text, "тихо, не буди нам лиха.")
 
 
 func test_a_story_line_breaks_off_a_rumour() -> void:
@@ -425,7 +494,7 @@ func test_how_far_voices_are_heard() -> void:
 ## The scene has no distance of its own, so that nobody changes the wrong one.
 func test_only_the_balance_says_how_far_voices_are_heard() -> void:
 	var parts: Node = autofree(VoicePlayer.PARTS.instantiate())
-	for path: String in ["StorySound", "RumourSound"]:
+	for path: String in ["StorySound", "RumourSound", "MantraSound"]:
 		assert_eq((parts.get_node(path) as AudioStreamPlayer3D).max_distance, 0.0, path)
 
 
@@ -857,6 +926,10 @@ func _story_sound() -> AudioStreamPlayer3D:
 
 func _rumour_sound() -> AudioStreamPlayer3D:
 	return _part("RumourSound") as AudioStreamPlayer3D
+
+
+func _mantra_sound() -> AudioStreamPlayer3D:
+	return _part("MantraSound") as AudioStreamPlayer3D
 
 
 func _subtitle() -> Control:

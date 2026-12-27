@@ -12,6 +12,8 @@ const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 ## No moment belongs to the footbridge alone.
 const NOWHERE_SPECIAL: int = 2
 const DRY_Y: float = 0.3
+## No water comes up here after the choice either.
+const HIGH_Y: float = 6.2
 ## The longest line and a little more.
 const LINE_S: float = 12.0
 ## Longer than any remark waits.
@@ -635,6 +637,236 @@ func test_she_does_not_begin_before_a_ring_that_would_drown_it_out() -> void:
 	assert_eq(await hear(BALANCE.bell_mask_s + 3.0), line_of(&"sych"), "it waits while the bell rings")
 
 
+# The mantra
+
+
+## The first time after a walk of 10 to 20 s, then after every pause, and never the same verses twice.
+func test_in_the_dark_she_whispers_her_mantra_and_the_next_verses_after_a_pause() -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await hear(LONG_S), &"", "she stands")
+	var walked_from: int = _tick
+	assert_eq(await stroll(30.0), mantra(1))
+	assert_between((_began_at[0] - walked_from) * TICK_S, asides.mantra_first_s.x, asides.mantra_first_s.y + 0.5)
+	assert_false(VoicePlayer.is_busy(), "nobody has to wait for it")
+	for time: int in 3:
+		assert_eq(await stroll(200.0), mantra(2 if time % 2 == 0 else 1))
+		assert_almost_eq((_ended_at[time] - _began_at[time]) * TICK_S, asides._length_of(_said[time]) + 0.15, 0.1, "to its end")
+		assert_between((_began_at[time + 1] - _ended_at[time]) * TICK_S, asides.mantra_pause_s.x,
+				asides.mantra_pause_s.y + asides.mantra_walk_s + 1.0)
+
+
+## Outside of all zones lies the long tunnel back to the hall.
+func test_where_it_comes(zone: int = use_parameters([0, 1, 5, 6, 7])) -> void:
+	await begin(zone if zone > 0 else NOWHERE_SPECIAL)
+	if zone == 0:
+		(place.get_node("Zone") as Zone).remove_from_group(Zone.GROUP)
+	QuestState.hear(line_of(&"passage"))
+	assert_eq(await stroll(30.0), mantra(1))
+
+
+## People live in the zones 2 to 4.
+func test_not_among_people(zone: int = use_parameters([2, 3, 4])) -> void:
+	await begin(zone)
+	for line: StringName in lines_of(&"hall"):
+		QuestState.hear(line)
+	assert_eq(await stroll(LONG_S), &"")
+
+
+func test_not_in_the_light_of_a_lamp_of_the_station() -> void:
+	await begin(Asides.TUNNEL)
+	var light: OmniLight3D = OmniLight3D.new()
+	light.omni_range = 60.0
+	light.light_energy = 100.0
+	light.position = Vector3(0.0, 8.0, 0.0)
+	light.add_to_group(PlayerLamp.LAMP_GROUP)
+	place.add_child(light)
+	assert_eq(await stroll(LONG_S), &"")
+	light.hide()
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_charge_s(BALANCE.lamp_charge_s)
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	assert_eq(await stroll(30.0), mantra(1), "her own lamp does not count")
+
+
+func test_not_while_she_runs_or_swims(how: String = use_parameters(["runs", "swims"])) -> void:
+	await begin(Asides.TUNNEL, 2, water_y() - 4.0 if how == "swims" else DRY_Y)
+	QuestState.hear(line_of(&"swim"))
+	QuestState.hear(line_of(&"wade"))
+	if how == "runs":
+		press(KEY_SHIFT)
+	assert_eq(await stroll(LONG_S), &"")
+	if how == "runs":
+		release(KEY_SHIFT)
+		assert_eq(await stroll(30.0), mantra(1))
+		press(KEY_W)
+		press(KEY_SHIFT)
+		await ticks(40)
+		assert_eq(_ended_at.size(), 1, "she needs her breath")
+
+
+func test_not_near_an_enemy(what: String = use_parameters(["feeler", "guard", "hunter"])) -> void:
+	await begin(Asides.TUNNEL)
+	var enemy: Enemy = add_enemy(FEELER if what == "feeler" else GUARD, Vector3.ZERO)
+	var is_there: Callable = func() -> void:
+		match what:
+			"feeler":
+				enemy.global_position = player.global_position + Vector3(asides.mantra_begins_m - 0.5, 0.0, 0.0)
+			"guard":
+				enemy.global_position = player.global_position + Vector3(BALANCE.guard_sees_lamp_m - 1.0, 0.0, 0.0)
+			"hunter":
+				enemy.global_position = player.global_position + Vector3(asides.mantra_hunted_m - 1.0, 0.0, 0.0)
+				enemy._state = Enemy.State.SEARCH
+	get_tree().physics_frame.connect(is_there)
+	QuestState.hear(line_of(&"hiding"))
+	assert_eq(await stroll(LONG_S), &"")
+	get_tree().physics_frame.disconnect(is_there)
+	enemy._state = Enemy.State.IDLE
+	enemy.global_position = Vector3(0.0, -60.0, 0.0)
+	assert_eq(await stroll(5.0), mantra(1), "and as soon as it has gone")
+
+
+## She falls silent in the middle of a word, and it does not come again for a long time.
+func test_an_enemy_who_comes_breaks_it_off(what: String = use_parameters(["feeler", "guard", "blow"])) -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(120)
+	var from: int = _tick
+	match what:
+		"feeler":
+			add_enemy(FEELER, player.global_position + Vector3(asides.mantra_ends_m - 0.5, 0.0, 0.0))
+		"guard":
+			add_enemy(GUARD, player.global_position + Vector3(BALANCE.guard_sees_lamp_m - 1.0, 0.0, 0.0))
+		"blow":
+			player.get_target_body().hit(player.global_position + Vector3.UP * 3.0)
+	var sound: AudioStreamPlayer3D = VoicePlayer._mantra_sound
+	assert_true(await until(func() -> bool: return _ended_at.size() == 1, 0.2))
+	assert_true(sound.playing, "it dies away")
+	assert_true(await until(func() -> bool: return not sound.playing, 1.0))
+	assert_lte((_tick - from) * TICK_S, 0.35)
+	assert_between(asides._mantra_pause_left_s, asides.mantra_pause_s.x * asides.mantra_after_danger_times - 1.0,
+			asides.mantra_pause_s.y * asides.mantra_after_danger_times)
+
+
+func test_after_danger_it_does_not_come_for_a_while(what: String = use_parameters(["hunter", "blow"])) -> void:
+	await begin(Asides.TUNNEL)
+	for line: StringName in lines_of(&"hiding"):
+		QuestState.hear(line)
+	if what == "hunter":
+		var hunter: Enemy = add_enemy(FEELER, player.global_position + Vector3(asides.searched_within_m - 1.0, 0.0, 0.0))
+		hunter._state = Enemy.State.SEARCH
+		await ticks(20)
+		hunter.free()
+	else:
+		player.get_target_body().hit(player.global_position + Vector3.UP * 3.0)
+	assert_eq(await stroll(asides.mantra_pause_s.x - 1.0), &"")
+	assert_eq(await stroll(30.0), mantra(1))
+
+
+## Whoever wants to speak begins at once, and so does the bell.
+func test_whatever_else_is_said_breaks_it_off(
+		what: String = use_parameters(["talk", "question", "rumour", "whisper", "bell", "shot"])) -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(120)
+	match what:
+		"talk":
+			VoicePlayer.play(&"myroslava_arrival_01", player)
+			await ticks(1)
+			assert_true(VoicePlayer.is_talking())
+		"question":
+			VoicePlayer.ask(["1", "2"])
+		"rumour":
+			assert_true(VoicePlayer.play_rumour(&"resident_1_boat_01", null))
+		"whisper":
+			assert_gt(VoicePlayer.play_whisper(&"resident_1_whisper_01", null), 0.0)
+		"bell":
+			QuestState.ring_bell()
+		"shot":
+			weapons.sounded.emit(&"harpoon_shot")
+	assert_eq(_ended_at.size(), 1, "at once")
+	VoicePlayer.break_off()
+	assert_eq(await stroll(LONG_S), &"", "and the rest of it is not said")
+
+
+## Her own remark comes after a breath, and the pause after a remark does not begin with the mantra.
+func test_a_remark_breaks_the_mantra_off() -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(120)
+	QuestState.learn(&"sych_sells_maps")
+	assert_eq(await hear(2.0), line_of(&"sych"))
+	assert_almost_eq((_began_at[1] - _ended_at[0]) * TICK_S, asides.quiet_before_s, 0.2)
+
+
+## The bell rings there every 20 s, and is silent for 14 of them.
+func test_in_the_entrance_tunnel_it_fits_between_two_rings() -> void:
+	await begin(Asides.TUNNEL, 1)
+	QuestState.hear(Asides.ARRIVAL)
+	for line: StringName in lines_of(&"tunnel"):
+		QuestState.hear(line)
+	var every: int = roundi(BALANCE.arrival_bell_every_s / TICK_S)
+	var rings_at: Array[int] = []
+	var ring: Callable = func() -> void:
+		if rings_at.is_empty() or _tick - rings_at[-1] >= every:
+			rings_at.append(_tick)
+			QuestState.ring_bell()
+	get_tree().physics_frame.connect(ring)
+	assert_eq(await stroll(90.0), mantra(1))
+	await stroll(30.0)
+	get_tree().physics_frame.disconnect(ring)
+	assert_almost_eq((_ended_at[0] - _began_at[0]) * TICK_S, asides._length_of(mantra(1)) + 0.15, 0.1, "no ring has cut it off")
+
+
+func test_not_from_the_talk_with_ostap_until_the_choice_and_not_after_the_bell(
+		when: String = use_parameters(["he is known", "stage 5", "truth"])) -> void:
+	await begin(Asides.WALKWAY, 4, HIGH_Y)
+	if when == "he is known":
+		QuestState.learn(Asides.OSTAP_IS_KNOWN[0])
+	else:
+		choose(QuestState.TRUTH if when == "truth" else &"")
+	assert_eq(await stroll(LONG_S * 2.0), &"")
+
+
+## After the silence once more, on the way back alone.
+func test_once_after_the_silence(zone: int = use_parameters([0, 7])) -> void:
+	await begin(Asides.SLUICE, 4, HIGH_Y)
+	choose(QuestState.SILENCE)
+	assert_eq(await stroll(LONG_S), &"", "not while she gets away")
+	var ground: Zone = place.get_node("Zone")
+	ground.number = Asides.WALKWAY
+	if zone == 0:
+		ground.remove_from_group(Zone.GROUP)
+	assert_eq(await stroll(LONG_S), mantra(1))
+	assert_eq(await stroll(200.0), &"", "never again")
+	assert_almost_eq((_ended_at[0] - _began_at[0]) * TICK_S, asides._length_of(mantra(1)) + 0.15, 0.1, "to its end")
+
+
+## Whatever hunts by sound does not hear it. She stands still, because her steps are a noise.
+func test_it_is_no_noise() -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(60)
+	watch_signals(NoiseBus)
+	await ticks(roundi(3.0 / TICK_S))
+	assert_eq(_ended_at.size(), 0, "she still whispers")
+	assert_signal_not_emitted(NoiseBus, "noise_emitted")
+
+
+func test_after_loading_it_does_not_come_at_once() -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(60)
+	QuestState.save_file = _file
+	QuestState.save_game()
+	assert_true(QuestState.prepare_saved_game())
+	QuestState.save_file = ""
+	asides.free()
+	player.free()
+	await begin_again()
+	var from: int = _tick
+	assert_eq(await stroll(200.0), mantra(2), "another one than before")
+	assert_gte((_began_at[1] - from) * TICK_S, asides.mantra_pause_s.x)
+
+
 # The saved game
 
 
@@ -727,6 +959,32 @@ func _listen() -> void:
 	asides = ASIDES.instantiate()
 	place.add_child(asides)
 	await ticks(2)
+
+
+## Her mantra. The recordings are counted from 1.
+func mantra(number: int) -> StringName:
+	return line_of(Asides.MANTRA, number - 1)
+
+
+## She walks to and fro on the floor until she begins a line, or for so long. The same as hear().
+func stroll(seconds: float) -> StringName:
+	press(KEY_W)
+	for index: int in ceili(seconds / TICK_S):
+		if _said.size() > _told:
+			break
+		if absf(player.global_position.z) > 12.0:
+			player.turn_to(0.0 if player.global_position.z > 0.0 else PI)
+		await get_tree().physics_frame
+	release(KEY_W)
+	return await hear(0.0)
+
+
+## The dam has cracked, and she has done this, or nothing yet.
+func choose(choice: StringName) -> void:
+	QuestState.learn(Asides.OSTAP_IS_KNOWN[0])
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	if not choice.is_empty():
+		assert_true(QuestState.choose(choice))
 
 
 ## The next line that she says to herself, if it has begun by then, or empty. So no line goes
