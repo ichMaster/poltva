@@ -18,6 +18,8 @@ uniform float relief_strength : hint_range(0.0, 2.0) = 0.8;
 uniform float roughness_metal : hint_range(0.0, 1.0) = 0.38;
 uniform float roughness_rust : hint_range(0.0, 1.0) = 0.85;
 uniform float wet : hint_range(0.0, 1.0) = 0.4;
+// The colour of the model is that of the paint, and rust takes only a part of it. On bare iron it is that of all.
+uniform bool all_bare = false;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -38,8 +40,9 @@ void fragment() {
 	float metal = ramp(0.85 - bare_edge * 0.5 - bare, 0.85 + bare_edge * 0.5 - bare, worth) * (1.0 - relief.a * pits);
 	vec3 rust = mix(deep_rust_color, rust_color, clamp(relief.b * 1.3 - 0.75 + patches.a * 0.8, 0.0, 1.0)) * (1.0 - 0.5 * relief.a);
 	float stain = ramp(0.16, 0.0, worth - 0.85 + bare) * 0.6 + patches.b * 0.35 * (1.0 - bare);
-	// The colour of the model is that of the paint. Rust takes only a part of it.
-	vec3 albedo = mix(rust * mix(vec3(1.0), COLOR.rgb, 0.3), mix(metal_color * (0.75 + 0.5 * patches.a) * COLOR.rgb, rust_color * 0.8, stain), metal);
+	vec3 paint = all_bare ? vec3(1.0) : COLOR.rgb;
+	vec3 albedo = mix(rust * mix(vec3(1.0), paint, 0.3), mix(metal_color * (0.75 + 0.5 * patches.a) * paint, rust_color * 0.8, stain), metal);
+	albedo *= all_bare ? COLOR.rgb : vec3(1.0);
 	float damp = max(ramp(0.5, 0.75, patches.g) * wet, clamp(1.0 - world_position.y * 2.0, 0.0, 1.0));
 	NORMAL = normalize(mat3(VIEW_MATRIX) * lean_normal(normal, place, (relief.xy * 2.0 - 1.0) * relief_strength * (1.0 - 0.6 * metal) * (1.0 - 0.5 * damp)));
 	ALBEDO = albedo * (1.0 - damp * 0.45);

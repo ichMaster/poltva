@@ -115,7 +115,7 @@ func _next_shot() -> void:
 	TeaserSet.raise_quality(_stage)
 	_shot.length_s = float(entry["to"]) - float(entry["from"])
 	_shot.build()
-	_shot.lay_over($Print/Poster as TextureRect, $Print/Title as TextureRect, _size)
+	_shot.lay_over($Print/Poster as TextureRect, _size)
 	_grade.set_shader_parameter(&"shape", _shot.shape)
 	_shot.take_clocks()
 	_her = _find_her()

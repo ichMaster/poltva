@@ -28,10 +28,9 @@ func build() -> void:
 	pass
 
 
-## What lies flat over the picture: the poster and the title. Only the last shot shows them.
-func lay_over(poster: TextureRect, title: TextureRect, _size: Vector2) -> void:
+## The poster lies flat over the picture. Only the last shot shows it.
+func lay_over(poster: TextureRect, _size: Vector2) -> void:
 	poster.visible = false
-	title.visible = false
 
 
 ## Finds everything below that moves by itself and stops it. Called after build().
