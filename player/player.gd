@@ -284,10 +284,11 @@ func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 
 ## She pays before she gets something. What she cannot pay, or has no need for, she does not buy.
 func _use(thing: Interactable) -> void:
-	if thing.price > 0 and not thing.only_tells:
+	# A map can also cost nothing. She has no need for another one all the same.
+	if (thing.price > 0 or thing.gives in PlayerPurse.MAPS) and not thing.only_tells:
 		if thing.is_needless(_needless):
 			return
-		if not _purse.pay(thing.price):
+		if thing.price > 0 and not _purse.pay(thing.price):
 			thing.refuse(self)
 			return
 	thing.use(self)

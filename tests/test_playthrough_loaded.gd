@@ -4,8 +4,8 @@ extends PlaythroughTest
 ## and the story goes on from there to the end.
 ##
 ## So that no field is compared only with what it is at the beginning anyway, she looks around
-## more than she has to: she finds things, buys a rag and a map, wets her gun, uses up some of the
-## light and opens the door of the upper walkway.
+## more than she has to: she finds things, buys a rag and a map, takes one from Yurchyk too, wets
+## her gun, uses up some of the light and opens the door of the upper walkway.
 
 const AFTER_TRUTH: String = "after the truth"
 const AFTER_SILENCE: String = "after the silence"
@@ -45,7 +45,7 @@ func test_the_story_goes_on_from_every_file() -> void:
 	await wait_for_the_drought()
 	_close_and_open("stage 3")
 
-	await _buy_a_map_of_the_drought()
+	await _get_both_maps_of_the_drought()
 	await go_to_the_brickwork()
 	await _fetch_the_harpoon_in_the_bed()
 	await go(through_the_gap())
@@ -113,12 +113,14 @@ func _look_around_in_the_station() -> void:
 	await go(find_way(END_BRIDGE))
 
 
-func _buy_a_map_of_the_drought() -> void:
+func _get_both_maps_of_the_drought() -> void:
 	var under_the_bridge: Rungs = rungs(Vector3(1.2, BED_Y, 28.4))
 	await go([
 		WalkStep.to(Vector3(0.0, QUAY_Y, 28.4)), WalkStep.climb_down(under_the_bridge),
 		WalkStep.to(Vector3(1.8, BED_Y, 27.6)), WalkStep.use(thing_at("Matches/Footbridge")),
 		WalkStep.climb_up(under_the_bridge), WalkStep.to(Vector3(0.0, QUAY_Y, 23.0)), WalkStep.to(END_BRIDGE)])
+	await fetch(level.get_node("Characters/Sych/MapOffer") as Interactable, Vector3(-5.3, QUAY_Y, 21.0))
+	await go([put_the_map_away(), WalkStep.to(END_BRIDGE)])
 	await go(end_bridge_to_bell_room().slice(0, 4))
 	await fetch(level.get_node("Characters/Yurchyk/MapOffer") as Interactable, Vector3(2.7, MIDDLE_TIER_Y, 15.4))
 	await go([put_the_map_away()])
@@ -206,7 +208,8 @@ func _look() -> Dictionary[String, Variant]:
 		"damp gun": weapons.is_damp(),
 		"matches": purse.get_matches(),
 		"rags": purse.get_rags(),
-		"map": purse.get_map_state() if purse.has_map() else -1,
+		"map of Sych": purse.get_map_state(PlayerPurse.TRUE_MAP) if purse.has_map(PlayerPurse.TRUE_MAP) else -1,
+		"map of Yurchyk": purse.get_map_state(PlayerPurse.FREE_MAP) if purse.has_map(PlayerPurse.FREE_MAP) else -1,
 		"lines heard": Lines.get_ids().filter(QuestState.has_heard),
 		"facts known": QuestState.get_facts(),
 		"things taken": taken,

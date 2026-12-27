@@ -10,7 +10,10 @@ var lines: Array[PackedVector2Array] = []
 var colors: Array[Color] = []
 ## The signs that are drawn, each with its place and its colour.
 var signs: Array[Array] = []
-var waves: int = 0
+## The places through which the waves go.
+var waves: PackedVector2Array = []
+## The walls that have earth behind them.
+var earth: Array[PackedVector2Array] = []
 
 
 func forget() -> void:
@@ -20,7 +23,8 @@ func forget() -> void:
 	lines.clear()
 	colors.clear()
 	signs.clear()
-	waves = 0
+	waves.clear()
+	earth.clear()
 
 
 ## The places of all red lines.
@@ -43,8 +47,13 @@ func _draw_cross(middle: Vector2, half: float) -> void:
 
 
 func _draw_wave(points: PackedVector2Array) -> void:
-	waves += 1
+	waves.append_array(points)
 	super(points)
+
+
+func _draw_earth(points: PackedVector2Array, side: float) -> void:
+	earth.append(points)
+	super(points, side)
 
 
 func _draw_sign(sign_name: StringName, middle: Vector2, size: float, color: Color, width: float = 2.3) -> void:

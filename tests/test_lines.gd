@@ -12,16 +12,18 @@ const FIELDS: Array[String] = [
 	"id", "speaker", "kind", "text_uk", "spoken_uk", "audio", "stage", "water", "requires"]
 const KINDS: Array[String] = ["talk", "rumour", "event", "whisper", "aside"]
 ## What Myroslava says to herself: the id names the moment, and several for one moment are counted.
-const ASIDES: String = "^myroslava_aside_[a-z]+_[0-9]{2}$"
+const ASIDES: String = "^myroslava_aside_[a-z]+(_[a-z]+)*_[0-9]{2}$"
 const CHARACTERS: Array[StringName] = [&"guard", &"sych", &"teofila", &"hnat", &"yurchyk", &"ostap"]
 const RESIDENTS: Array[StringName] = [&"resident_1", &"resident_2", &"resident_3", &"resident_4"]
 const WATERS: Array[StringName] = [&"drought", &"working", &"surge"]
 const TRUTH: StringName = &"bell_was_rung"
 const SILENCE: StringName = &"gates_were_closed"
 ## Learned from what happens and not from somebody. The choice gives its facts in QuestState.
-## The map shows the tunnels as soon as she has bought one.
+## The map of Sych shows the tunnels as soon as she has bought one, and she says to herself that they are missing
+## on the one that Yurchyk hands out, see Asides.
 const MAP_FACT: StringName = &"tunnels_are_on_the_map"
-const SEEN: Array[StringName] = [&"bell_was_seen_ringing", MAP_FACT]
+const MAPS_DIFFER: StringName = &"maps_differ"
+const SEEN: Array[StringName] = [&"bell_was_seen_ringing", MAP_FACT, MAPS_DIFFER]
 ## The same after the truth, when the lowest tier has broken away. Until then nobody knows it.
 const TIER_IS_LOST: StringName = LowestTier.LOST_FACT
 ## The lines that Story and Ending play, with the stage to which their event belongs, from the
@@ -75,7 +77,8 @@ const OUTCOMES: Dictionary[StringName, Dictionary] = {
 ## A talk is short, so that she can listen standing. The one before the choice may be longer: it
 ## has to hold the dam, who is guilty, and the price of both ways.
 const MOST_LINES: int = 6
-const MOST_LINES_OF: Dictionary[StringName, int] = {&"ostap_dam": 14, &"ostap_water": 8}
+## In the one about the maps the seventh is a whisper of Yurchyk, by the owner's wish of Dec 27, 2026.
+const MOST_LINES_OF: Dictionary[StringName, int] = {&"ostap_dam": 14, &"ostap_water": 8, &"yurchyk_maps": 7}
 ## Letters a second, the pauses included, in recordings that are neither cut off nor stretched. A
 ## few words are said slowly and have the silence at both ends.
 const SLOWEST: float = 6.0
@@ -86,7 +89,7 @@ const FASTEST: float = 18.0
 const ACT_LETTERS: int = 15
 ## Said by those who sell something, by Sych to whoever passes, and by the guard to a drawn weapon,
 ## not in a talk.
-const OUTSIDE_TALKS: String = "^((yurchyk|sych|resident_2)_(sold|poor)|sych_call|guard_weapon)_"
+const OUTSIDE_TALKS: String = "^((yurchyk|sych|resident_2)_sold|(sych|resident_2)_poor|sych_call|guard_weapon)_"
 ## How each recording was made, the text it says and the checksum of the file.
 const BUILT: String = "res://tools/voices/built.json"
 ## Made with the designed voices, or by a person and noted with tools/make_voices.sh --by-hand.
@@ -565,6 +568,16 @@ func test_every_line_is_used_exactly_once_as_a_kind() -> void:
 		assert_eq(Lines.find(id).requires, [] as Array[StringName], "%s: the moment decides" % id)
 
 
+## The owner's wish of Dec 27, 2026: Yurchyk's maps cost nothing, and only Sych speaks of a price.
+func test_nobody_asks_matches_for_the_maps_of_yurchyk() -> void:
+	for id: StringName in Lines.get_ids():
+		if Lines.find(id).speaker == &"yurchyk":
+			for word: String in ["сірник", "дешев", "купи", "борг", "плат"]:
+				assert_false(Lines.find(id).text.to_lower().contains(word), "%s: %s" % [id, Lines.find(id).text])
+	assert_string_contains(Lines.find(&"sych_offer_01").text, "В Юрчика задурно, а в Сича три сірники")
+	assert_eq((load("res://data/balance.tres") as Balance).map_price_matches, 3, "as he says")
+
+
 func test_every_event_of_the_story_has_its_line() -> void:
 	var kinds: Dictionary[StringName, String] = {}
 	for entry: Dictionary in _entries(Lines.FILE):
@@ -826,7 +839,7 @@ func test_the_choice_changes_at_once_what_is_said() -> void:
 ## Goes through everything that can be learned in the game, one talk after the other. Whatever
 ## she hears first, no rumour is lost to her: when nobody has anything new to teach, she knows
 ## what each of them asks for. The choice comes when Ostap has told her of the dam. She can buy a
-## map at any time.
+## map at any time, and compares it at once with the one that Yurchyk gives her.
 ##
 ## Some facts only note that a talk has been held: nothing else asks for them. Such a talk takes
 ## away nothing but itself, so it is held as soon as it can be, and not in every possible order.
@@ -856,6 +869,8 @@ func test_every_talk_and_every_rumour_can_be_heard() -> void:
 					return _allows(line.water, line.requires, line.unless, water, facts)):
 				heard[id] = true
 		var notes: Array[StringName] = []
+		if MAP_FACT in facts and not MAPS_DIFFER in facts and not has_chosen:
+			notes.append(MAPS_DIFFER)
 		for who: StringName in CHARACTERS:
 			for water: StringName in waters:
 				for talk: Talks.Talk in _next(who, water, facts):
@@ -1031,5 +1046,7 @@ func test_nobody_admits_that_there_is_a_sluice() -> void:
 	for who: StringName in [&"sych", &"guard", &"teofila", &"hnat", &"yurchyk"] as Array[StringName]:
 		var talk: Talks.Talk = Talks.find(StringName("%s_tunnels" % who))
 		assert_not_null(talk, "%s is asked" % who)
-		assert_true(&"tunnels_are_on_the_map" in talk.requires, "%s: she has seen them on a map" % who)
+		# Yurchyk is asked why they are not on his.
+		var seen: StringName = MAPS_DIFFER if who == &"yurchyk" else MAP_FACT
+		assert_true(seen in talk.requires, "%s: she has seen them on a map" % who)
 		assert_true(&"ostap_is_alive" in talk.unless, "%s: she does not know better yet" % who)

@@ -1,61 +1,31 @@
 class_name MapSheet
-extends Control
-## The sheet of paper with the map that Yurchyk has drawn, for one water state. MapPlaces says what
-## stands where, MapWays which ways are open: these are red. A closed one has a cross.
+extends MapTunnelsDrawing
+## The sheet of paper with a map that Yurchyk has drawn, for one water state. MapPlaces says what stands
+## where, MapWays which ways are open: these are red. A closed one has a cross.
 ##
-## The end wall of the hall is the end of what the people talk about. Behind the boards at the end of the
-## middle tier there are abandoned tunnels, they say, and nobody has been there: the boy has drawn a
-## broken line around nothing, and a question mark. No way leads there. What the player finds behind the
-## wall never comes on the map.
+## There are two maps of the same station. The true one, from the crate of Sych, shows the abandoned tunnels
+## behind the boards at the end of the middle tier. On the other one, from Yurchyk's own board, he has to
+## leave them out: there is earth behind the wall, as everywhere, and nothing tells that something is missing.
+## In both of them no way leads there, and behind the end wall of the hall there is nothing at the canal. What
+## the player finds there never comes on the map.
 ##
 ## This node draws what the boy has drawn. shaders/hands_ink.gdshader gives the lines the grain of the
 ## paper, and shaders/hands_paper.gdshader is the paper below them.
 
-const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
-const WORKING: WaterSystem.State = WaterSystem.State.WORKING
-const SURGE: WaterSystem.State = WaterSystem.State.SURGE
-
 const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
 	DROUGHT: "МАЛА ВОДА", WORKING: "ЗВИЧАЙНА ВОДА", SURGE: "ВЕЛИКА ВОДА",
 }
-const PENCIL: Color = Color(0.15, 0.125, 0.11)
-const RED: Color = Color(0.72, 0.13, 0.08)
-const BLUE: Color = Color(0.13, 0.32, 0.55)
-## So long is a straight piece of a line that is drawn by hand, and so far it goes astray.
-const PIECE: float = 22.0
-const ASTRAY: float = 1.1
-## A wall is a line drawn twice, and the second one is lighter.
-const AGAIN: float = 0.45
-## Beside a wall there is earth: short lines at this distance, so long.
-const EARTH_GAP: float = 8.5
-const EARTH: float = 7.0
-## How high a wave is.
-const WAVE: float = 2.4
-## Nothing else is drawn so near to a name.
-const ROOM: float = 3.0
-
 const WIDTH: float = 1590.0
 const HEIGHT: float = 860.0
 
 const TITLE: Array = ["СУХИЙ БРІД", Vector2(170.0, 60.0), 34.0]
+## Under the title: from whom she has it. The key goes from one map to the other.
+const WHOSE: Dictionary[bool, String] = {true: "МАПА СИЧА", false: "МАПА ЮРЧИКА"}
+const WHOSE_AT: Vector2 = Vector2(170.0, 99.0)
+const WHOSE_HEIGHT: float = 18.0
 const WATER_NAME: Vector2 = Vector2(1428.0, 62.0)
 const WATER_NAME_HEIGHT: float = 25.0
 const WATER_LINE_GAP: float = 40.0
-
-## The tunnels that nobody knows: pieces of an outline with gaps between them, short lines inside, the name
-## and the question mark.
-const UNKNOWN_NAME: Array[Array] = [
-	["ЗАКИНУТІ", Vector2(1440.0, 262.0), 23.0], ["ТУНЕЛІ", Vector2(1440.0, 296.0), 23.0],
-]
-const UNKNOWN_SIGN: Array = ["?", Vector2(1530.0, 330.0), 40.0]
-const UNKNOWN_OUTLINE: Array[Array] = [
-	[Vector2(1312.0, 262.0), Vector2(1330.0, 238.0), Vector2(1366.0, 226.0)],
-	[Vector2(1392.0, 219.0), Vector2(1446.0, 224.0), Vector2(1470.0, 214.0)],
-	[Vector2(1502.0, 222.0), Vector2(1532.0, 232.0)],
-	[Vector2(1310.0, 304.0), Vector2(1322.0, 330.0), Vector2(1350.0, 344.0)],
-	[Vector2(1378.0, 350.0), Vector2(1424.0, 342.0), Vector2(1448.0, 352.0)],
-]
-const UNKNOWN_SPACE: Rect2 = Rect2(1322.0, 236.0, 226.0, 104.0)
 
 ## What the red line, the cross and the signs without a name mean: the text, the middle of the sign and the
 ## sign, or none for the first two.
@@ -71,13 +41,13 @@ const LEGEND: Array[Array] = [
 ]
 
 var _state: WaterSystem.State = WORKING
-var _random: RandomNumberGenerator = RandomNumberGenerator.new()
-## The boxes of all names and signs. Waves, boards, homes and red lines keep out of them.
-var _taken: Array[Rect2] = []
+var _is_true: bool = true
 
 
-func show_state(state: WaterSystem.State) -> void:
+## With the abandoned tunnels if it is a true one.
+func show_map(state: WaterSystem.State, is_true: bool) -> void:
 	_state = state
+	_is_true = is_true
 	queue_redraw()
 
 
@@ -85,21 +55,27 @@ func get_state() -> WaterSystem.State:
 	return _state
 
 
+func is_true_one() -> bool:
+	return _is_true
+
+
 ## The names that are on it: the text, the box that it fills and the height of its letters.
 func get_names() -> Array[Array]:
 	var names: Array[Array] = [_name_at(TITLE[0] as String, TITLE[1] as Vector2, TITLE[2] as float)]
+	names.append(_name_at(WHOSE[_is_true], WHOSE_AT, WHOSE_HEIGHT))
 	names.append(_name_at(WATER_NAMES[_state], WATER_NAME, WATER_NAME_HEIGHT))
 	for entry: Array in MapPlaces.NAMES:
 		names.append(_name_at(entry[0] as String, MapPlaces.at(entry[1] as StringName, entry[2] as Vector2), entry[3] as float))
 	for thing: MapPlaces.Thing in MapPlaces.get_things(_state):
 		if thing.text != "":
 			names.append(_name_at(thing.text, get_sign_place(thing) + thing.text_at, thing.height))
-	for entry: Array in UNKNOWN_NAME + [UNKNOWN_SIGN] as Array[Array]:
-		names.append(_name_at(entry[0] as String, entry[1] as Vector2, entry[2] as float))
 	for entry: Array in LEGEND:
 		var size: Vector2 = Vector2(MapLetters.measure(entry[0] as String, MapPlaces.SMALL), MapPlaces.SMALL)
 		var start: Vector2 = (entry[1] as Vector2) + Vector2(LEGEND_TEXT, -size.y * 0.5)
 		names.append([entry[0], Rect2(start, size), MapPlaces.SMALL])
+	if _is_true:
+		for entry: Array in MapTunnels.get_names():
+			names.append(_name_at(entry[0] as String, entry[1] as Vector2, entry[2] as float))
 	return names
 
 
@@ -109,18 +85,14 @@ static func get_sign_place(thing: MapPlaces.Thing) -> Vector2:
 
 ## All words of all sheets, for the test of the letters.
 static func get_words() -> PackedStringArray:
-	var words: PackedStringArray = [TITLE[0] as String, UNKNOWN_SIGN[0] as String]
-	for entry: Array in MapPlaces.NAMES + UNKNOWN_NAME + LEGEND:
+	var words: PackedStringArray = [TITLE[0] as String]
+	for entry: Array in MapPlaces.NAMES + LEGEND + MapTunnels.get_names():
 		words.append(entry[0] as String)
 	for thing: MapPlaces.Thing in MapPlaces.THINGS:
 		words.append(thing.text)
 	words.append_array(WATER_NAMES.values())
+	words.append_array(WHOSE.values())
 	return words
-
-
-func _name_at(text: String, middle: Vector2, height: float) -> Array:
-	var size: Vector2 = Vector2(MapLetters.measure(text, height), height)
-	return [text, Rect2(middle - size * 0.5, size), height]
 
 
 func _draw() -> void:
@@ -133,7 +105,6 @@ func _draw() -> void:
 	_draw_quays()
 	for tier: StringName in [MapPlaces.LOWEST, MapPlaces.MIDDLE, MapPlaces.TOP]:
 		_draw_tier(tier)
-	_draw_unknown()
 	for way: StringName in MapWays.get_ways():
 		if MapWays.is_open(way, _state):
 			_draw_way(way)
@@ -143,6 +114,8 @@ func _draw() -> void:
 	for thing: MapPlaces.Thing in MapPlaces.get_things(_state):
 		_draw_thing(thing)
 	_draw_legend()
+	if _is_true:
+		_draw_tunnels(_state)
 	for entry: Array in get_names():
 		var is_water: bool = entry[0] == WATER_NAMES[_state]
 		_write(entry[0] as String, (entry[1] as Rect2).position, entry[2] as float, BLUE if is_water else PENCIL)
@@ -155,13 +128,6 @@ func _find_what_is_taken() -> void:
 	for thing: MapPlaces.Thing in MapPlaces.get_things(_state):
 		if thing.sign_name != &"":
 			_taken.append(Rect2(get_sign_place(thing), Vector2.ZERO).grow(thing.get_sign_size() * 0.5))
-
-
-func _is_taken(point: Vector2) -> bool:
-	for box: Rect2 in _taken:
-		if box.has_point(point):
-			return true
-	return false
 
 
 # Water
@@ -186,45 +152,6 @@ func _draw_water() -> void:
 				Vector2(-MapPlaces.FOOTBRIDGE_HALF, MapPlaces.FOOTBRIDGE_Z.x), Vector2(MapPlaces.FOOTBRIDGE_HALF, MapPlaces.FOOTBRIDGE_Z.y)))
 			_draw_waves(MapPlaces.PLANS[MapPlaces.TUNNEL].space(
 				Vector2(-MapPlaces.TUNNEL_HALF, MapPlaces.SURGE_REACHES_Z), Vector2(MapPlaces.TUNNEL_HALF, MapPlaces.TUNNEL_Z.y)))
-
-
-func _draw_waves(space: Rect2) -> void:
-	var area: Rect2 = space.grow_individual(-7.0, -7.0, -7.0, -3.0)
-	var y: float = area.position.y + 4.0
-	while y < area.end.y:
-		# From left to right between the boxes that this wave would run into.
-		var free: PackedVector2Array = [Vector2(area.position.x, area.end.x)]
-		for box: Rect2 in _taken:
-			if box.position.y < y + WAVE and box.end.y > y - WAVE:
-				free = _without(free, box.position.x, box.end.x)
-		var shift: float = _random.randf() * TAU
-		for span: Vector2 in free:
-			var points: PackedVector2Array = []
-			var x: float = span.x
-			while x <= span.y:
-				points.append(Vector2(x, y + sin(x * 0.23 + shift) * WAVE + _random.randf_range(-0.5, 0.5)))
-				x += 7.0
-			if points.size() > 2:
-				_draw_wave(points)
-		y += 14.0
-
-
-func _draw_wave(points: PackedVector2Array) -> void:
-	draw_polyline(points, Color(BLUE, 0.5), 1.9, true)
-
-
-## What is left of these spans without the one between two places. A span is its start and its end.
-func _without(spans: PackedVector2Array, from: float, to: float) -> PackedVector2Array:
-	var left: PackedVector2Array = []
-	for span: Vector2 in spans:
-		if to <= span.x or from >= span.y:
-			left.append(span)
-			continue
-		if from > span.x:
-			left.append(Vector2(span.x, from))
-		if to < span.y:
-			left.append(Vector2(to, span.y))
-	return left
 
 
 # Places
@@ -295,11 +222,18 @@ func _draw_tier(tier: StringName) -> void:
 	if tier != MapPlaces.MIDDLE:
 		return
 	# The landings before the two doors, and the boards that are nailed over the second one.
-	for door: Vector2 in [MapPlaces.BELL_DOOR, MapPlaces.BOARDED_DOOR]:
+	var doors: Array[Vector2] = [MapPlaces.BELL_DOOR]
+	if _is_true:
+		doors.append(MapPlaces.BOARDED_DOOR)
+		_draw_boarded_door(plan.at(MapPlaces.BOARDED_DOOR))
+	else:
+		# He has to leave the second one out, and draws the earth behind a wall there.
+		_draw_earth([
+			plan.at(Vector2(MapPlaces.RAIL_X, -end_z)), plan.at(Vector2(MapPlaces.OUTER_X, -end_z))], -1.0)
+	for door: Vector2 in doors:
 		var landing: float = signf(door.y) * end_z
 		for x: float in [door.x - 0.8, door.x + 0.8]:
 			_line([plan.at(Vector2(x, landing)), plan.at(Vector2(x, door.y))], PENCIL, 2.2)
-	_draw_boarded_door(plan.at(MapPlaces.BOARDED_DOOR))
 
 
 ## One home beside the other, and beds in some of them.
@@ -324,41 +258,6 @@ func _draw_boarded_door(middle: Vector2) -> void:
 		_line([middle + Vector2(x, -17.0), middle + Vector2(x, 17.0)], PENCIL, 3.0)
 	for y: float in [-13.0, -5.0, 3.0, 11.0]:
 		_line([middle + Vector2(-19.0, y + _random.randf_range(-4.0, 4.0)), middle + Vector2(20.0, y + _random.randf_range(-4.0, 4.0))], PENCIL, 2.6)
-
-
-func _draw_unknown() -> void:
-	for piece: Array in UNKNOWN_OUTLINE:
-		_line(PackedVector2Array(piece), Color(PENCIL, 0.7), 2.4)
-	var x: float = UNKNOWN_SPACE.position.x
-	while x < UNKNOWN_SPACE.end.x:
-		var start: Vector2 = Vector2(x, UNKNOWN_SPACE.position.y + _random.randf_range(0.0, 74.0))
-		var end: Vector2 = start + Vector2(-13.0, 26.0) * _random.randf_range(0.7, 1.2)
-		if not _is_taken(start) and not _is_taken(end) and not _is_taken((start + end) * 0.5):
-			_line([start, end], Color(PENCIL, 0.35), 1.8)
-		x += 9.0
-
-
-## A wall with the earth behind it. "side" is 1 if the earth is on the right of whoever walks along the points.
-func _draw_wall(points: PackedVector2Array, side: float) -> void:
-	_line(points, PENCIL, 3.5)
-	_line(points, Color(PENCIL, AGAIN), 2.0)
-	for index: int in points.size() - 1:
-		var along: Vector2 = points[index].direction_to(points[index + 1])
-		var out: Vector2 = Vector2(-along.y, along.x) * side
-		for step: int in int(points[index].distance_to(points[index + 1]) / EARTH_GAP):
-			var foot: Vector2 = points[index] + along * (step + 0.5) * EARTH_GAP
-			var end: Vector2 = foot + (out + along * 0.6) * EARTH * _random.randf_range(0.7, 1.2)
-			if not _is_taken(end):
-				draw_line(foot, end + _astray(ASTRAY), Color(PENCIL, AGAIN), 1.8, true)
-
-
-## The boards of a bridge or a jetty, drawn across the way that leads over it.
-func _draw_boards(space: Rect2) -> void:
-	_box(space, PENCIL, 2.2)
-	var y: float = space.position.y + 8.0
-	while y < space.end.y - 2.0:
-		_line([Vector2(space.position.x, y), Vector2(space.end.x, y)], Color(PENCIL, 0.7), 1.6)
-		y += 8.0
 
 
 func _draw_cage(middle: Vector2) -> void:
@@ -396,14 +295,6 @@ func _draw_thing(thing: MapPlaces.Thing) -> void:
 	_draw_sign(thing.sign_name, place, thing.get_sign_size(), RED if is_open else PENCIL)
 	if thing.way != &"" and not is_open:
 		_draw_cross(place, 13.0)
-
-
-func _draw_sign(sign_name: StringName, middle: Vector2, size: float, color: Color, width: float = 2.3) -> void:
-	for stroke: PackedVector2Array in MapSigns.write(sign_name, size):
-		var points: PackedVector2Array = []
-		for point: Vector2 in stroke:
-			points.append(middle + point + _astray(0.6))
-		draw_polyline(points, color, width, true)
 
 
 func _draw_legend() -> void:
@@ -453,39 +344,3 @@ func _draw_arrow(tip: Vector2, direction: Vector2) -> void:
 		return
 	var back: Vector2 = -direction.normalized() * 12.0
 	_line([tip + back.rotated(0.55), tip, tip + back.rotated(-0.55)], RED, 3.4)
-
-
-func _draw_cross(middle: Vector2, half: float) -> void:
-	_line([middle + Vector2(-half, -half), middle + Vector2(half, half)], PENCIL, 4.6)
-	_line([middle + Vector2(half, -half), middle + Vector2(-half, half)], PENCIL, 4.6)
-
-
-# The hand
-
-
-func _write(text: String, place: Vector2, height: float, color: Color) -> void:
-	for stroke: PackedVector2Array in MapLetters.write(text, height, _random):
-		var points: PackedVector2Array = []
-		for point: Vector2 in stroke:
-			points.append(place + point)
-		draw_polyline(points, color, maxf(height * 0.11, 2.3), true)
-
-
-func _box(area: Rect2, color: Color, width: float) -> void:
-	_line([
-		area.position, Vector2(area.end.x, area.position.y), area.end,
-		Vector2(area.position.x, area.end.y), area.position], color, width)
-
-
-## A line as a hand draws it, never quite straight.
-func _line(points: PackedVector2Array, color: Color, width: float) -> void:
-	var drawn: PackedVector2Array = [points[0] + _astray(ASTRAY)]
-	for index: int in points.size() - 1:
-		var pieces: int = maxi(ceili(points[index].distance_to(points[index + 1]) / PIECE), 1)
-		for piece: int in pieces:
-			drawn.append(points[index].lerp(points[index + 1], (piece + 1.0) / pieces) + _astray(ASTRAY))
-	draw_polyline(drawn, color, width, true)
-
-
-func _astray(most: float) -> Vector2:
-	return Vector2(_random.randf_range(-most, most), _random.randf_range(-most, most))

@@ -297,14 +297,21 @@ func test_her_thumbs_cover_no_word_of_the_map() -> void:
 	if picture.is_compressed():
 		picture.decompress()
 	var pixels: float = picture.get_width() / map.hand_size
-	var boxes: Dictionary[Rect2, String] = {MapSheet.UNKNOWN_SPACE: "the abandoned tunnels"}
+	var boxes: Dictionary[Rect2, String] = {}
 	var sheet: MapSheet = MapSheet.new()
 	add_child_autofree(sheet)
 	for state: WaterSystem.State in MapSheet.WATER_NAMES:
-		sheet.show_state(state)
-		for entry: Array in sheet.get_names():
-			boxes[entry[1] as Rect2] = entry[0]
+		for is_true: bool in [true, false]:
+			sheet.show_map(state, is_true)
+			for entry: Array in sheet.get_names():
+				boxes[entry[1] as Rect2] = entry[0]
 	# Everything else that is drawn is inside of the plans.
+	boxes[MapTunnels.space(MapTunnels.HALL)] = "old hall"
+	for room: StringName in MapTunnels.ROOMS:
+		boxes[MapTunnels.space(MapTunnels.ROOMS[room])] = String(room)
+	for room: StringName in MapTunnels.LOWER_ROOMS:
+		var area: Rect2 = MapTunnels.LOWER_ROOMS[room]
+		boxes[MapTunnels.LOWER.space(area.position, area.end)] = String(room)
 	boxes[MapPlaces.PLANS[MapPlaces.BELL_ROOM].space(MapPlaces.BELL_ROOM_SPACE.position, MapPlaces.BELL_ROOM_SPACE.end)] = "bell room"
 	boxes[MapPlaces.PLANS[MapPlaces.TUNNEL].space(
 		Vector2(-MapPlaces.TUNNEL_HALF, MapPlaces.TUNNEL_Z.x), Vector2(MapPlaces.TUNNEL_HALF, MapPlaces.TUNNEL_Z.y))] = "tunnel"

@@ -6,7 +6,8 @@ extends PlayerTest
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
 const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 const SURGE: WaterSystem.State = WaterSystem.State.SURGE
-const MAP_OFFER: PackedScene = preload("res://level/trade/map_offer.tscn")
+const MAP_CRATE: PackedScene = preload("res://level/trade/map_crate.tscn")
+const MAP_BOARD: PackedScene = preload("res://level/trade/map_offer.tscn")
 const PLACE: Vector3 = Vector3(3.0, 0.0, 2.0)
 const PLACE_YAW: float = 1.1
 
@@ -58,6 +59,8 @@ func _rich_save(stage: int = 4) -> SaveGame:
 	save.rags = 2
 	save.has_map = true
 	save.map_water = SURGE
+	save.has_free_map = true
+	save.free_map_water = DROUGHT
 	return save
 
 
@@ -72,6 +75,7 @@ func _hers_in(save: SaveGame) -> Dictionary[String, Variant]:
 	return {
 		"harpoons": save.harpoons, "wrench": save.has_wrench, "lamp": save.lamp_charge_s, "damp": save.gun_is_damp,
 		"matches": save.matches, "rags": save.rags, "map": save.has_map, "map water": save.map_water,
+		"free map": save.has_free_map, "free map water": save.free_map_water,
 	}
 
 
@@ -81,7 +85,8 @@ func _hers() -> Dictionary[String, Variant]:
 		# The file keeps thousandths of a second.
 		"lamp": snappedf(lamp.get_charge_s(), 0.001),
 		"damp": weapons.is_damp(), "matches": purse.get_matches(), "rags": purse.get_rags(),
-		"map": purse.has_map(), "map water": purse.get_map_state(),
+		"map": purse.has_map(PlayerPurse.TRUE_MAP), "map water": purse.get_map_state(PlayerPurse.TRUE_MAP),
+		"free map": purse.has_map(PlayerPurse.FREE_MAP), "free map water": purse.get_map_state(PlayerPurse.FREE_MAP),
 	}
 
 
@@ -96,7 +101,7 @@ func test_what_she_has_got_in_the_game_is_there_in_the_next_level() -> void:
 	_start_level()
 	await ticks(3)
 	assert_eq(weapons.get_harpoons(), BALANCE.harpoon_start_count)
-	for gift: StringName in [&"harpoon", &"matches", &"rag", &"map"]:
+	for gift: StringName in [&"harpoon", &"matches", &"rag", &"true_map", &"free_map"]:
 		var thing: Interactable = Interactable.new()
 		thing.position = Vector3(0.0, 1.5, -1.2)
 		thing.gives = gift
@@ -105,12 +110,15 @@ func test_what_she_has_got_in_the_game_is_there_in_the_next_level() -> void:
 		await ticks(2)
 		await tap(KEY_E)
 		thing.enabled = false
+		if (player.get_node("Map") as PlayerMap).is_unfolded():
+			# Otherwise she cannot reach for the next thing.
+			await tap(KEY_M)
 	await tap(KEY_F)
 	await ticks(300)
 	weapons.set_damp(true)
 	var before: Dictionary[String, Variant] = _hers()
 	assert_eq([before["harpoons"], before["matches"], before["rags"]], [BALANCE.harpoon_start_count + 3, BALANCE.matches_at_start + 3, 3])
-	assert_eq([before["map"], before["map water"]], [true, WORKING])
+	assert_eq([before["map"], before["map water"], before["free map"], before["free map water"]], [true, WORKING, true, WORKING])
 	assert_lt(float(before["lamp"]), BALANCE.lamp_start_charge_s - 4.0)
 	var save: SaveGame = _save_now()
 	_start_level()
@@ -139,9 +147,11 @@ func test_a_loaded_game_begins_at_its_place_unhurt_and_with_free_hands() -> void
 	assert_false(lamp.is_lit())
 
 
-## A game saved before there was such a fact has the map and not the fact.
-func test_a_map_in_a_loaded_game_shows_her_the_tunnels() -> void:
-	for save: SaveGame in [_rich_save(), _poor_save()]:
+## A game saved before there was such a fact has the map and not the fact. The one from Yurchyk has no tunnels.
+func test_a_map_of_sych_in_a_loaded_game_shows_her_the_tunnels() -> void:
+	var only_the_free_one: SaveGame = _poor_save()
+	only_the_free_one.has_free_map = true
+	for save: SaveGame in [_rich_save(), _poor_save(), only_the_free_one]:
 		assert_false(PlayerPurse.ON_THE_MAP in save.facts_known)
 		_start_level(save)
 		assert_eq(QuestState.knows(PlayerPurse.ON_THE_MAP), save.has_map)
@@ -177,6 +187,7 @@ func test_the_hints_of_the_lamp_come_only_in_the_first_stage() -> void:
 func test_the_key_of_the_map_is_not_told_again() -> void:
 	var save: SaveGame = _rich_save()
 	save.matches = 3
+	save.has_free_map = false
 	_start_level(save)
 	player.place_at(Vector3.ZERO)
 	await _offer_map()
@@ -195,10 +206,16 @@ func test_what_she_does_not_need_is_known_at_once() -> void:
 		assert_eq(WaterSystem.get_state(), DROUGHT)
 		player.place_at(Vector3.ZERO)
 		var offer: Interactable = await _offer_map()
-		var prompt: String = (player.get_node("Screen/Reach") as Label).text
-		assert_eq(prompt, "Мапа на цю воду вже є" if map_water == DROUGHT else "E – Мапа – 3 сірники")
-		offer.enabled = false
+		var reach: Label = player.get_node("Screen/Reach")
+		assert_eq(reach.text, "Мапа на цю воду вже є" if map_water == DROUGHT else "E – Мапа – 3 сірники")
+		# Both are solid.
+		remove_child(offer)
+		offer = await _offer_map(MAP_BOARD)
+		assert_eq(reach.text, "Мапа на цю воду вже є", "her map from Yurchyk is for the drought in both")
+		# Both are solid.
+		remove_child(offer)
 		var sheet: MapSheet = player.get_node("Map/Paper/Sheet")
+		assert_true(sheet.is_true_one(), "the first one lies ready")
 		assert_eq(sheet.get_state(), map_water, "the sheet is drawn for it")
 	# The same for the stove, which dries the gun.
 	for is_damp: bool in [true, false]:
@@ -217,8 +234,8 @@ func test_what_she_does_not_need_is_known_at_once() -> void:
 		stove.enabled = false
 
 
-func _offer_map() -> Interactable:
-	var offer: Interactable = MAP_OFFER.instantiate()
+func _offer_map(scene: PackedScene = MAP_CRATE) -> Interactable:
+	var offer: Interactable = scene.instantiate()
 	offer.position = Vector3(0.0, 0.0, -1.3)
 	offer.rotation.y = PI
 	add_child_autofree(offer)

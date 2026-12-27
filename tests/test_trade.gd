@@ -7,7 +7,11 @@ extends GutTest
 class TestPurchases:
 	extends PlayerTest
 
-	const MAP_OFFER: PackedScene = preload("res://level/trade/map_offer.tscn")
+	## Sych sells the maps from his crate, and from the board of Yurchyk she takes them for nothing.
+	const MAP_CRATE: PackedScene = preload("res://level/trade/map_crate.tscn")
+	const MAP_BOARD: PackedScene = preload("res://level/trade/map_offer.tscn")
+	const SYCH: StringName = PlayerPurse.TRUE_MAP
+	const YURCHYK: StringName = PlayerPurse.FREE_MAP
 	const RAG_OFFER: PackedScene = preload("res://level/trade/rag_offer.tscn")
 	## A line of a conversation that the seller has nothing to do with.
 	const OF_OTHERS: StringName = &"hnat_offer_01"
@@ -81,7 +85,7 @@ class TestPurchases:
 		[5, "E – Мапа – 3 сірники"], [3, "E – Мапа – 3 сірники"],
 		[2, "Мапа – 3 сірники (є лише 2)"], [0, "Мапа – 3 сірники (немає жодного)"],
 	])) -> void:
-		var is_bought: bool = await _buy(MAP_OFFER, case[0] as int, case[1] as String, BALANCE.map_price_matches)
+		var is_bought: bool = await _buy(MAP_CRATE, case[0] as int, case[1] as String, BALANCE.map_price_matches)
 		assert_eq(is_bought, (case[0] as int) >= 3)
 		assert_eq(purse.has_map(), is_bought)
 		assert_eq(purse.get_rags(), 0)
@@ -138,7 +142,7 @@ class TestPurchases:
 
 	func test_no_second_map_for_the_same_water() -> void:
 		purse.add_matches(8)
-		var offer: MapOffer = await _offer(MAP_OFFER)
+		var offer: MapOffer = await _offer(MAP_CRATE)
 		await tap(KEY_E)
 		await tap(KEY_M)
 		assert_eq(_prompt(), "Мапа на цю воду вже є")
@@ -156,6 +160,7 @@ class TestPurchases:
 		await tap(KEY_E)
 		assert_eq(purse.get_matches(), 2)
 		assert_eq(purse.get_map_state(), DROUGHT)
+		await _see_map()
 		assert_eq(_sheet().get_state(), DROUGHT)
 		await tap(KEY_M)
 		assert_eq(_prompt(), "Мапа на цю воду вже є")
@@ -170,12 +175,13 @@ class TestPurchases:
 			var floor_y: float = WaterSystem.get_height() + 0.5
 			add_block(Vector3(0.0, floor_y, 0.0), Vector3(6.0, 0.3, 6.0))
 			player.place_at(Vector3(0.0, floor_y, 0.0))
-			var offer: Interactable = await _offer(MAP_OFFER)
+			var offer: Interactable = await _offer(MAP_CRATE)
 			offer.position.y = floor_y
 			await ticks(3)
 			purse.add_matches(BALANCE.map_price_matches)
 			await tap(KEY_E)
 			assert_eq(purse.get_map_state(), state)
+			await _see_map()
 			assert_eq(_sheet().get_state(), state)
 			await tap(KEY_M)
 			# Not freed before the end: GUT watches it, and goes round and round for good when a
@@ -381,10 +387,11 @@ class TestPurchases:
 		purse.add_matches(9)
 		purse.add_rags(2)
 		purse.set_map(DROUGHT)
+		purse.set_map(SURGE, YURCHYK)
 		player.player_failed.emit(&"hits")
 		await ticks(3)
-		assert_eq([purse.get_matches(), purse.get_rags(), purse.has_map()], [9, 2, true])
-		assert_eq(purse.get_map_state(), DROUGHT)
+		assert_eq([purse.get_matches(), purse.get_rags(), purse.get_maps()], [9, 2, [SYCH, YURCHYK]])
+		assert_eq([purse.get_map_state(SYCH), purse.get_map_state(YURCHYK)], [DROUGHT, SURGE])
 
 	# The rag
 
@@ -449,7 +456,7 @@ class TestPurchases:
 	## The owner's wish of Dec 27, 2026. The key that puts it away is told until she has done so.
 	func test_a_map_that_she_buys_unfolds_by_itself() -> void:
 		purse.add_matches(3)
-		await _offer(MAP_OFFER)
+		await _offer(MAP_CRATE)
 		await tap(KEY_E)
 		assert_true(map.is_unfolded(), "without a key")
 		assert_eq(_sheet().get_state(), WORKING)
@@ -467,11 +474,166 @@ class TestPurchases:
 		purse.set_map(DROUGHT)
 		assert_false(map.is_unfolded(), "a map that nobody sold her stays away, as in a loaded game")
 		purse.add_matches(3)
-		await _offer(MAP_OFFER)
+		await _offer(MAP_CRATE)
 		await tap(KEY_E)
 		assert_true(map.is_unfolded())
 		assert_eq(_sheet().get_state(), WORKING)
 		assert_eq(_note(), "Сірники: 0", "she knows the key")
+
+	# The maps of Yurchyk, which cost nothing, and what she does with two. The owner's wish of Dec 27, 2026.
+
+	## Takes a map from there with E. The offer is not freed before the end, see
+	## test_a_map_for_each_state_of_the_water.
+	func _get_map(scene: PackedScene, prompt: String) -> void:
+		var offer: Interactable = await _offer(scene)
+		assert_eq(_prompt(), prompt)
+		await tap(KEY_E)
+		assert_signal_emit_count(offer.used, 1)
+		remove_child(offer)
+
+	func _get_map_of_sych() -> void:
+		purse.add_matches(BALANCE.map_price_matches)
+		await _get_map(MAP_CRATE, "E – Мапа – 3 сірники")
+
+	func _get_map_of_yurchyk() -> void:
+		await _get_map(MAP_BOARD, "E – Узяти мапу")
+
+	## The kind that she looks at, and whether the sheet is that of Sych, once the paper is up.
+	func _see_map() -> Array:
+		await _until_the_paper_is_up()
+		return [map.get_kind(), _sheet().is_true_one()]
+
+	## The paper moves with the pictures, and seconds of the game can pass between two of them.
+	func _until_the_paper_is_up() -> void:
+		for index: int in 1000:
+			if map.get("_drawn") == map.get("_kind") and is_equal_approx(map.get("_shown") as float, 1.0):
+				return
+			await get_tree().process_frame
+		fail_test("the paper stays down")
+
+	func test_a_map_of_yurchyk_costs_nothing(count: int = use_parameters([0, 2, 5])) -> void:
+		purse.add_matches(count)
+		var offer: MapOffer = await _offer(MAP_BOARD)
+		assert_eq(offer.price, 0)
+		assert_eq(_prompt(), "E – Узяти мапу", "no number")
+		await tap(KEY_E)
+		assert_eq(purse.get_matches(), count)
+		assert_signal_emit_count(offer.sold, 1)
+		assert_eq(purse.get_maps(), [YURCHYK] as Array[StringName])
+		assert_true(map.is_unfolded(), "without a key")
+		assert_eq(await _see_map(), [YURCHYK, false])
+		assert_eq(_sheet().get_state(), WORKING)
+		assert_eq(_note(), "M – скласти", "her matches are the same, so nothing is told about them")
+		assert_false(QuestState.knows(PlayerPurse.ON_THE_MAP), "the tunnels are not on it")
+		await tap(KEY_M)
+		assert_false(map.is_unfolded(), "with one map the key folds it")
+		assert_eq(_note(), "M – мапа")
+
+	func test_yurchyk_gives_a_new_one_only_for_another_water() -> void:
+		await _get_map_of_yurchyk()
+		await tap(KEY_M)
+		var offer: MapOffer = await _offer(MAP_BOARD)
+		assert_eq(_prompt(), "Мапа на цю воду вже є")
+		await tap(KEY_E)
+		assert_signal_emit_count(offer.sold, 0)
+		WaterSystem.request_state(DROUGHT)
+		await ticks(3)
+		assert_eq(_prompt(), "E – Узяти мапу", "for nothing again")
+		await tap(KEY_E)
+		assert_signal_emit_count(offer.sold, 1)
+		assert_eq(purse.get_map_state(YURCHYK), DROUGHT)
+		assert_eq(await _see_map(), [YURCHYK, false])
+		assert_eq(_sheet().get_state(), DROUGHT)
+		assert_eq(purse.get_maps(), [YURCHYK] as Array[StringName], "instead of the old one")
+
+	## Neither takes the other one away, and each keeps the water for which it was drawn.
+	func test_she_keeps_one_of_each_kind(sych_is_first: bool = use_parameters([true, false])) -> void:
+		if sych_is_first:
+			await _get_map_of_sych()
+		else:
+			await _get_map_of_yurchyk()
+		await tap(KEY_M)
+		# For the same water, too.
+		if sych_is_first:
+			await _get_map_of_yurchyk()
+		else:
+			await _get_map_of_sych()
+		assert_eq(purse.get_maps(), [SYCH, YURCHYK] as Array[StringName])
+		assert_eq([purse.get_map_state(SYCH), purse.get_map_state(YURCHYK)], [WORKING, WORKING])
+		assert_eq(purse.get_matches(), 0)
+		var second: StringName = YURCHYK if sych_is_first else SYCH
+		assert_eq(purse.get_newest_map(), second)
+		assert_true(map.is_unfolded(), "the new one unfolds, whichever it is")
+		assert_eq(await _see_map(), [second, not sych_is_first])
+		player.set_held(true)
+		await ticks(3)
+		player.set_held(false)
+		WaterSystem.request_state(DROUGHT)
+		await ticks(3)
+		if sych_is_first:
+			await _get_map_of_yurchyk()
+			assert_eq([purse.get_map_state(SYCH), purse.get_map_state(YURCHYK)], [WORKING, DROUGHT])
+		else:
+			await _get_map_of_sych()
+			assert_eq([purse.get_map_state(SYCH), purse.get_map_state(YURCHYK)], [DROUGHT, WORKING])
+		await _see_map()
+		assert_eq(_sheet().get_state(), DROUGHT)
+
+	func test_the_key_goes_through_both_maps() -> void:
+		purse.set_map(DROUGHT, YURCHYK)
+		purse.set_map(SURGE, SYCH)
+		assert_eq(_note(), "")
+		for round_number: int in 2:
+			await tap(KEY_M)
+			assert_eq(await _see_map(), [SYCH, true], "that of Sych comes first")
+			assert_eq(_sheet().get_state(), SURGE)
+			assert_eq(_note(), "M – мапа Юрчика")
+			await tap(KEY_M)
+			assert_true(map.is_unfolded())
+			assert_eq(_note(), "M – скласти")
+			assert_eq(await _see_map(), [YURCHYK, false])
+			assert_eq(_sheet().get_state(), DROUGHT)
+			await tap(KEY_M)
+			assert_false(map.is_unfolded())
+			assert_eq(map.get_kind(), &"")
+			assert_eq(_note(), "", "she knows how to take them out")
+
+	func test_the_key_is_told_as_long_as_she_looks_at_one_of_two() -> void:
+		purse.set_map(DROUGHT, YURCHYK)
+		purse.set_map(SURGE, SYCH)
+		await tap(KEY_M)
+		await ticks(roundi((purse.hint_shown_s + 1.0) * Engine.physics_ticks_per_second))
+		assert_eq(_note(), "M – мапа Юрчика")
+		await tap(KEY_Q)
+		await ticks(30)
+		assert_false(map.is_unfolded())
+		assert_eq(_note(), "", "a weapon puts them away, and the note as well")
+
+	func test_what_she_has_paid_stands_over_the_key() -> void:
+		purse.set_map(WORKING, YURCHYK)
+		await _get_map_of_sych()
+		assert_eq(_note(), "Сірники: 0\nM – мапа Юрчика")
+		await tap(KEY_M)
+		assert_eq(await _see_map(), [YURCHYK, false])
+		assert_eq(_note(), "Сірники: 0\nM – скласти")
+
+	## The paper goes down with the one and comes up with the other.
+	func test_the_other_map_comes_up_from_below() -> void:
+		purse.set_map(DROUGHT, YURCHYK)
+		purse.set_map(SURGE, SYCH)
+		await tap(KEY_M)
+		await _until_the_paper_is_up()
+		press(KEY_M)
+		release(KEY_M)
+		assert_eq(map.get_kind(), YURCHYK)
+		assert_true(_sheet().is_true_one(), "still up")
+		while _sheet().is_true_one():
+			await get_tree().process_frame
+		# The signal comes before the paper moves again.
+		assert_eq(map.get("_shown") as float, 0.0, "nobody sees how the sheet changes")
+		assert_true((map.get_node("Screen/Picture") as CanvasItem).visible)
+		await _until_the_paper_is_up()
+		assert_true(map.is_unfolded())
 
 	func test_m_unfolds_and_folds_the_map() -> void:
 		# Without a window the screen would be a square.
@@ -620,7 +782,7 @@ class TestPurchases:
 		add_child_autofree(sheet)
 		for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
 			sheet.forget()
-			sheet.show_state(state)
+			sheet.show_map(state, true)
 			await wait_process_frames(2)
 			var title: String = WaterSystem.State.keys()[state]
 			for way: StringName in MapWays.get_ways():

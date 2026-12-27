@@ -1,15 +1,15 @@
 class_name PlayerMap
 extends Node
-## The map that she has bought. She unfolds it over most of the view as soon as she has it, and the
-## game goes on behind it. M puts it away and takes it out again, and so does a weapon in her hands. She needs both hands to
-## swim and to climb, so then it is folded as well.
+## The maps that she has got, see PlayerPurse. She unfolds a new one over most of the view as soon as she has it,
+## and the game goes on behind it. M goes round: the first map, the other one if she has two, and away. A weapon
+## in her hands folds it too. She needs both hands to swim and to climb, so then it is folded as well.
 ##
-## The map shows the water state in which it was bought and does not follow the water. It is
-## drawn once, into a texture, whenever she gets a new one. What she finds out herself never comes on
+## A map shows the water state in which she got it and does not follow the water. It is drawn once, into a
+## texture, when she gets it or takes it out instead of the other one. What she finds out herself never comes on
 ## it: the boy has drawn it. Her hands on its edges are a picture as well, from
 ## tools/blender/player_map_hands.py: a model would be behind the paper, also with its thumb.
 
-## It has been unfolded or folded.
+## It has been unfolded or folded, or she takes out another one.
 signal turned(is_unfolded: bool)
 
 const SHEET: Vector2 = Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)
@@ -32,7 +32,7 @@ const SHEET: Vector2 = Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)
 
 ## Where the edge of the paper meets each hand, in the measure of the sheet. No thumb lies on a name there.
 @export var left_hand_at: Vector2 = Vector2(9.0, 470.0)
-@export var right_hand_at: Vector2 = Vector2(1581.0, 480.0)
+@export var right_hand_at: Vector2 = Vector2(1581.0, 740.0)
 ## The same place in the picture of the hand, as a share of its size, and the size on the sheet.
 @export var hand_edge: Vector2 = Vector2(0.4130, 0.3478)
 @export var hand_size: float = 560.0
@@ -40,6 +40,10 @@ const SHEET: Vector2 = Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)
 @export_range(0.0, 1.0) var hand_brightness: float = 0.86
 
 var _is_unfolded: bool = false
+## The kind of the map that she looks at, and of the one that is drawn now. While they differ she puts that one
+## down and takes up the other.
+var _kind: StringName = &""
+var _drawn: StringName = &""
 ## From 0, below the edge of the screen, to 1.
 var _shown: float = 0.0
 var _brightness: float = 0.0
@@ -65,17 +69,18 @@ func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
 	_player.weapon_drawn.connect(_on_weapon_drawn)
-	_purse.map_changed.connect(_draw_map)
-	_purse.map_bought.connect(unfold)
+	_purse.map_changed.connect(_on_map_changed)
+	_purse.map_taken.connect(unfold)
 	Sounds.load_early([&"map_unfold", &"map_fold"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"map") and _player.takes_keys():
-		if _is_unfolded:
+		var next: StringName = get_next()
+		if next.is_empty():
 			fold()
 		else:
-			unfold()
+			unfold(next)
 
 
 ## Runs only while the map is unfolded.
@@ -91,7 +96,9 @@ func _physics_process(delta: float) -> void:
 
 ## Runs only while the map is seen.
 func _process(delta: float) -> void:
-	_shown = move_toward(_shown, 1.0 if _is_unfolded else 0.0, delta / unfold_s)
+	_shown = move_toward(_shown, 1.0 if _is_unfolded and _drawn == _kind else 0.0, delta / unfold_s)
+	if _shown <= 0.0 and _is_unfolded:
+		_draw(_kind)
 	_brightness = lerpf(_brightness, _wanted_brightness, 1.0 - exp(-delta / light_check_s))
 	_show()
 	if _shown <= 0.0 and not _is_unfolded:
@@ -103,21 +110,40 @@ func is_unfolded() -> bool:
 	return _is_unfolded
 
 
-## Without a map nothing happens.
-func unfold() -> void:
-	if _is_unfolded or not _purse.has_map() or not _has_free_hands():
+## The kind of the map that she looks at, or empty.
+func get_kind() -> StringName:
+	return _kind if _is_unfolded else &""
+
+
+## The kind of the map that the key takes out next. Empty: it folds the one that is unfolded, or she has none.
+func get_next() -> StringName:
+	var maps: Array[StringName] = _purse.get_maps()
+	var index: int = maps.find(_kind) + 1 if _is_unfolded else 0
+	return maps[index] if index < maps.size() else &""
+
+
+## Takes out the map of this kind, or the first one if she looks at none. Without a map nothing happens.
+func unfold(kind: StringName = &"") -> void:
+	if kind.is_empty():
+		if _is_unfolded:
+			return
+		kind = get_next()
+	if not _purse.has_map(kind) or not _has_free_hands():
 		return
-	_weapons.put_away()
-	_is_unfolded = true
+	_kind = kind
 	Sounds.play(_sound, &"map_unfold")
-	_until_light_check_s = light_check_s
-	_wanted_brightness = _find_brightness()
-	if not _picture.visible:
-		_brightness = _wanted_brightness
-		_picture.visible = true
-		_show()
-	set_process(true)
-	set_physics_process(true)
+	if not _is_unfolded:
+		_weapons.put_away()
+		_is_unfolded = true
+		_until_light_check_s = light_check_s
+		_wanted_brightness = _find_brightness()
+		if not _picture.visible:
+			_draw(kind)
+			_brightness = _wanted_brightness
+			_picture.visible = true
+			_show()
+		set_process(true)
+		set_physics_process(true)
 	turned.emit(true)
 
 
@@ -166,9 +192,21 @@ func _on_weapon_drawn(is_drawn: bool) -> void:
 		fold()
 
 
-func _draw_map() -> void:
-	if not _purse.has_map():
+## The one that the key takes out first is drawn at once, so that it need not be done while she unfolds it.
+func _on_map_changed(kind: StringName) -> void:
+	if kind == _drawn:
+		_drawn = &""
+	if not _picture.visible:
+		_draw(get_next())
+
+
+func _draw(kind: StringName) -> void:
+	if kind == _drawn:
 		return
-	_sheet.show_state(_purse.get_map_state())
-	(_ground.material as ShaderMaterial).set_shader_parameter(&"number", float(_purse.get_map_state()))
+	_drawn = kind
+	var state: WaterSystem.State = _purse.get_map_state(kind)
+	_sheet.show_map(state, kind == PlayerPurse.TRUE_MAP)
+	# Each of the two has stains of its own.
+	var number: int = state + PlayerPurse.MAPS.find(kind) * WaterSystem.State.size()
+	(_ground.material as ShaderMaterial).set_shader_parameter(&"number", float(number))
 	_paper.render_target_update_mode = SubViewport.UPDATE_ONCE

@@ -109,15 +109,15 @@ poltva/
 | OutletSound | `level/` | The water in the bars of the outlet; steps back while somebody speaks | none | `water_level_changed` |
 | Checkpoint | `level/` | A place on the route that tells QuestState when the player gets there while the water stands still. `after_choice` names the choice after which this is the place to come back to, through `QuestState.set_place_after_choice()`; those with a `step` lie on the way through a stage | none | `water_level_changed` |
 | FootbridgeGate | `level/` | The gate behind the guard of the footbridge. It asks QuestState whether the guard has been answered | none | `checkpoint_restored` |
-| Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy. MapOffer has two scenes: `map_offer.tscn`, the board of Yurchyk, and `map_crate.tscn`, the crate of Sych | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored`; Matches: `saving`, `loaded` |
+| Matches, RagOffer, MapOffer | `level/`, `level/trade/` | Matches to find, and the two goods to buy. MapOffer has two scenes: `map_offer.tscn`, the board of Yurchyk, gives `free_map` for nothing, and `map_crate.tscn`, the crate of Sych, gives `true_map` for `map_price_matches` | MapOffer: `sold`; RagOffer: `spoke` | RagOffer: `line_began`, `line_ended`, `checkpoint_restored`; Matches: `saving`, `loaded` |
 | Stove, HarpoonPickup | `level/` | Things that dry the harpoon gun and that hold one to three harpoons | none | Stove: `water_state_changed`, `water_level_changed`; HarpoonPickup: `saving`, `loaded` |
 | HangingLoad | `level/` | A load on a rope that a harpoon brings down | none | `was_struck`, `checkpoint_restored` and, through `LevelChange`, `saving`, `loaded`, `checkpoint_reached` |
-| Asides | `level/asides/` | What Myroslava says to herself: the list of the moments, when each has come, what it waits for, and her mantra in the dark | none | `bell_rang`, `fact_learned`, `loaded`, `checkpoint_restored`, `water_state_changed`, `line_ended`, `was_hit`, `used`, `sounded` |
+| Asides | `level/asides/` | What Myroslava says to herself: the list of the moments, when each has come, what it waits for, and her mantra in the dark. It teaches one fact itself, `maps_differ`, when she says that her two maps differ | none | `bell_rang`, `fact_learned`, `loaded`, `checkpoint_restored`, `water_state_changed`, `line_ended`, `was_hit`, `used`, `sounded` |
 | WaterSurface | `level/` | The plane of the water, its shader and its glints, the current, foam and wakes, and the view under water. Near the outlet in zone 2 the current follows `level/outlet_current.json`, which `tools/blender/zone_2.py` writes | none | `water_level_changed`, `sluice_level_changed` |
 | WetWalls | `level/` | Tells the surface shaders where the water stands and what it has left wet | none | `water_level_changed` |
 | HallAtmosphere | `level/` | Haze, mist, dust, dripping and the grading of the picture, by the height of the water, and the brightness of the settings | none | `water_level_changed`, `changed` |
 | CrowdDirector | `actors/crowd/` | Schedule, ways, reactions, rumours, whispers and the quarrel of 30 residents, and the call that sends her to Hnat | none | `water_state_changed`, `bell_rang`, `choice_made`, `checkpoint_restored`, `line_began`, `line_ended`, `fell` |
-| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place. `MapSeller` is a character with a MapOffer, and `Sych` a MapSeller who calls her | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
+| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place. `MapSeller` is a character with a MapOffer who sells maps or hands them out, and `Sych` a MapSeller who calls her | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
 | EnemyAI | `actors/` | States idle, search, attack, retreat; navigation. `Enemy` is the base of `Feeler` and `MasonGuard` | `state_changed` | `water_state_changed`, `water_level_changed`, `noise_emitted`, `bell_rang`, `stage_changed`, `level_ended`, `checkpoint_restored` |
 | Player | `player/` | Movement, lamp, weapons, damp, steps, hits and air, matches, rags and the map | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_state_changed`, `water_level_changed`, `checkpoint_reached`, `checkpoint_restored`, `stage_changed`, `choice_missed`, `intro_began`, `intro_ended`, `level_ended`, `saving`, `loaded`, `changed` |
 | App, MainMenu, PauseMenu, SettingsMenu, Credits | `menu/` | The ways between the menus and the game, loading, the pause | SettingsMenu: `closed` | SettingsMenu, PauseMenu: `changed`. PauseMenu asks QuestState whether the level has ended and whether there is a saved game, and begins again from the checkpoint with `QuestState.report_failure()` |
@@ -258,7 +258,8 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 - `Figure.act()` shows a clip on the spot, `Figure.animate_as()` one whose steps follow the speed. The names of the clips are the keys of `FigureModel.clips`; `FigureModel.shared()` bakes them once for everybody. The scripts of the bodies and clips are in `tools/blender/figures/`.
 - The named characters in `actors/characters/` use the same figures, but each moves by itself on a way of a few markers. They are in the node group `characters`, and the residents walk round them. A solid thing that belongs to a character, such as the crate of Sych, counts as a bystander at its own position.
 - `CharacterTalk.call_out()` says a line to somebody who is too far away for a conversation.
-- `PlayerPurse.set_map()` is the only place where the player gets a map, and it teaches the fact `tunnels_are_on_the_map`, also in a loaded game.
+- `PlayerPurse.set_map(state, kind)` is the only place where the player gets a map. She keeps one of each kind, `true_map` and `free_map`. Only `true_map` teaches the fact `tunnels_are_on_the_map`, also in a loaded game. `map_changed(kind)` and `map_taken(kind)` tell PlayerMap.
+- The sheet is drawn by `MapSheet` with `MapPlaces` and `MapWays`. The tunnels are in `MapTunnels` (places) and `MapTunnelsDrawing` (drawing), and `MapPen` holds the strokes that all of them share. A test holds `MapTunnels` against the walls of the level.
 
 ## Enemy AI
 
@@ -361,7 +362,7 @@ Example:
   "water": "drought",
   "equipment": {
     "harpoons": 5, "wrench": true, "lamp_charge_s": 180.0, "gun_damp": false,
-    "matches": 4, "rags": 0, "map": null
+    "matches": 4, "rags": 0, "map": null, "free_map": null
   },
   "lines_heard": ["teofila_bell_01"],
   "facts_known": ["bell_rings_by_itself"],
@@ -375,7 +376,7 @@ Example:
 }
 ```
 
-`map` is null or the name of the water for which her map was drawn. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork once the way is open, lamps shot out and loads that have come down. `step` is the last checkpoint on the way through the stage, and 0 is its beginning. `since_offer_s` is the seconds since Hnat's offer. `floors_visited` holds the floors on which she has been before the drought, and `since_floors_s` the seconds since the last of all five. All four may be missing in older files; then the numbers count as 0, and she has been on no floor. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
+`map` is null or the name of the water for which her map from Sych was drawn, and `free_map` the same for the one from Yurchyk. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork once the way is open, lamps shot out and loads that have come down. `step` is the last checkpoint on the way through the stage, and 0 is its beginning. `since_offer_s` is the seconds since Hnat's offer. `floors_visited` holds the floors on which she has been before the drought, and `since_floors_s` the seconds since the last of all five. All four may be missing in older files; then the numbers count as 0, and she has been on no floor. `free_map` may be missing too; then she has none from Yurchyk. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
 
 A file with an unknown `version` is treated as corrupted.
 

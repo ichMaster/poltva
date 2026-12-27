@@ -255,11 +255,13 @@ func test_from_the_tunnel_past_the_guard_and_yurchyk_to_teofila() -> void:
 	route.insert(route.size() - 2, _talk_to("Yurchyk"))
 	route.insert(route.size() - 2, _silence())
 	route.append_array([WalkStep.to(Vector3(3.6, MIDDLE_TIER_Y, 26.2)), _talk_to("Teofila"), _silence()] as Array[WalkStep])
-	(player.get_node("Purse") as PlayerPurse).add_matches(BALANCE.map_price_matches)
+	var purse: PlayerPurse = player.get_node("Purse")
+	purse.pay(purse.get_matches())
 	var heard: Array[StringName] = [&"sych_call_01", &"sych_call_02", &"yurchyk_sold_01"]
 	heard.append_array(_lines_of([&"yurchyk_maps", &"teofila_bell"]))
 	await _assert_walk(WORKING, Vector3(0.0, 0.8, 46.0), route, heard)
 	await wait_physics_frames(2)
+	assert_true(purse.has_map(PlayerPurse.FREE_MAP), "without a single match")
 	assert_true(QuestState.knows(&"maps_get_old"))
 	assert_true(QuestState.knows(&"bell_rings_by_itself"))
 

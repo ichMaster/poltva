@@ -302,7 +302,7 @@ class TestAlone:
 		await _come_to_the_crate()
 		assert_true(await _until_silent())
 		await tap(KEY_Q)
-		assert_true(await until(func() -> bool: return _prompt() == MapSeller.OFFER_WITH_WEAPON, 3.0))
+		assert_true(await until(func() -> bool: return _prompt() == "Сховайте зброю, щоб купити мапу", 3.0))
 		_heard.clear()
 		await tap(KEY_E)
 		await ticks(30)

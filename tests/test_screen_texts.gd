@@ -119,6 +119,51 @@ func test_the_display_lies_over_a_corner_of_the_map_and_leaves_the_text_about_sk
 			assert_gt(display.position.y, skip.offset_bottom)
 
 
+## With two maps, and with a new one, the note about the key stands there as long as she looks at it.
+func test_the_note_over_a_map_covers_none_of_its_words() -> void:
+	var purse: PlayerPurse = _player.get_node("Purse")
+	var map: PlayerMap = _player.get_node("Map")
+	var sheet: MapSheet = map.get_node("Paper/Sheet")
+	var picture: TextureRect = map.get_node("Screen/Picture")
+	var note: Label = _label(NOTE)
+	for kind: StringName in PlayerPurse.MAPS:
+		purse.set_map(WaterSystem.State.WORKING, kind)
+	picture.visible = true
+	map._is_unfolded = true
+	map._shown = 1.0
+	for screen: Vector2i in WINDOWS:
+		get_window().size = screen
+		for kind: StringName in PlayerPurse.MAPS:
+			map._kind = kind
+			map._draw(kind)
+			for paid: PackedStringArray in [[], ["Сірники: 12"]] as Array[PackedStringArray]:
+				purse._show_note(paid, &"map")
+				await wait_process_frames(2)
+				map._show()
+				var written: Rect2 = _letters_of(note)
+				assert_eq(note.get_line_count(), paid.size() + 1)
+				assert_true(get_viewport().get_visible_rect().encloses(written))
+				var enlarged: float = picture.size.x / MapSheet.WIDTH
+				for entry: Array in sheet.get_names():
+					var box: Rect2 = entry[1]
+					box = Rect2(picture.get_global_rect().position + box.position * enlarged, box.size * enlarged)
+					assert_false(written.intersects(box), "%s %s over %s %s in %s" % [note.text, written, entry[0], box, screen])
+	map._is_unfolded = false
+	purse._show_note([], &"map")
+	await wait_process_frames(2)
+	assert_almost_eq(note.get_global_rect().end.y, get_viewport().get_visible_rect().size.y - 120.0, 0.5, "back at its usual place")
+
+
+## In the right lower corner of the note, without the empty strip over the letters of the first row.
+func _letters_of(note: Label) -> Rect2:
+	var font: Font = note.get_theme_font(&"font")
+	var font_size: int = note.get_theme_font_size(&"font_size")
+	var size: Vector2 = Vector2(0.0, note.get_line_count() * note.get_line_height() - font.get_descent(font_size))
+	for row: String in note.text.split("\n"):
+		size.x = maxf(size.x, font.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x)
+	return Rect2(note.get_global_rect().end - size, size)
+
+
 ## Every key and button with a name of its own in Settings, the numbers beside them, and those
 ## with the longest names of the engine.
 func _all_events() -> Array[InputEvent]:

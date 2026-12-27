@@ -2,7 +2,8 @@ class_name Asides
 extends Node
 ## What Myroslava says to herself: dry remarks at certain moments. This node only looks and listens:
 ## at where she is, what her hands do, the enemies around her, and the signals of QuestState, of the
-## player and of the weapons. The one thing that it asks for is a line from VoicePlayer.
+## player and of the weapons. It asks for nothing but a line from VoicePlayer, and tells QuestState the one
+## fact that she finds out for herself: that her two maps differ.
 ##
 ## Every line of the kind "aside" in data/lines.json names its moment: myroslava_aside_<moment>_<nn>.
 ## make_moments() is the list of the moments. Here is decided when each of them has come.
@@ -59,19 +60,21 @@ const SHOUTS: Array[StringName] = [&"bitten", &"struck", &"miss", &"killed", &"f
 ## she shouts at the wall that closes the way back.
 const TO_THE_END: Array[StringName] = [&"bitten", &"struck", &"bricked"]
 ## These would be too late after the long pause between two remarks. The short one is enough.
-const SOON: Array[StringName] = [&"hall", &"again"]
+const SOON: Array[StringName] = [&"hall", &"again", &"maps_differ"]
 ## These wait for silence only. After any other pause she has gone on.
 const AT_ONCE: Array[StringName] = [&"sluice", &"wayback", &"bricked"]
 ## If something has cut these rows short, she says the rest when she comes back. What they tell matters.
 const GOES_ON_LATER: Array[StringName] = [&"sluice", &"bricked"]
 ## Their time stands still during a conversation and while the bell rings.
-const AFTER_TALK: Array[StringName] = [&"guard", &"sych", &"teofila", &"hnat", &"yurchyk", &"hide"]
+const AFTER_TALK: Array[StringName] = [&"guard", &"sych", &"teofila", &"hnat", &"yurchyk", &"hide", &"maps_differ"]
 
 ## What she learns in the first talk with somebody, and the moment that follows it.
 const FIRST_TALKS: Dictionary[StringName, StringName] = {
 	&"water_mark_answered": &"guard", &"sych_sells_maps": &"sych", &"bell_rings_by_itself": &"teofila",
 	&"hnat_pays_for_the_answer": &"hnat", &"maps_get_old": &"yurchyk",
 }
+## She has two maps, and the tunnels are only on that of Sych. She learns it when she says so.
+const MAPS_DIFFER: StringName = &"maps_differ"
 ## With <who> in front: this person has said nothing about the tunnels on the map.
 const HIDES_TUNNELS: String = "_hides_the_tunnels"
 ## How many people have done so when she says the first and the second line about it.
@@ -211,6 +214,7 @@ var _view: PlayerView
 var _lamp: PlayerLamp
 var _weapons: PlayerWeapons
 var _map: PlayerMap
+var _purse: PlayerPurse
 ## What she did when it was looked at last.
 var _was_at: Vector3
 var _view_was: Vector2
@@ -285,6 +289,8 @@ static func make_moments() -> Array[Moment]:
 		Moment.new(&"crank", Kind.ONCE, 4.0, 3.0),
 		Moment.new(&"matches", Kind.ONCE, 4.0),
 		Moment.new(&"stove", Kind.ONCE, 4.0),
+		# As long as she looks at the map. Which of its lines fits depends on the map, see _next_line().
+		Moment.new(&"maps_differ", Kind.ONCE, 30.0, 0.5),
 		Moment.new(&"map", Kind.ONCE, 5.0, 1.0),
 		Moment.new(&"weapon", Kind.ONCE, 5.0, 1.0),
 		Moment.new(&"boat", Kind.ONCE, 4.0, 1.0),
@@ -420,6 +426,7 @@ func _meet(her: Target) -> void:
 	_lamp = _player.get_node("Camera/Lamp")
 	_weapons = _player.get_node("Camera/Weapons")
 	_map = _player.get_node("Map")
+	_purse = _player.get_node("Purse")
 	_player.used.connect(_on_used)
 	_weapons.sounded.connect(_on_weapon_sounded)
 
@@ -469,6 +476,9 @@ func _look_at_herself(her: Target) -> void:
 	_while(&"lamp", _lamp.is_switched_on() and _lamp.get_charge_s() <= BALANCE.aside_lamp_below_s)
 	_while(&"crank", _lamp.is_cranking())
 	_while(&"map", _map.is_unfolded())
+	# With the one in her hands that came second: with the first one there is nothing to wonder about.
+	_while(MAPS_DIFFER, _map.is_unfolded() and _purse.get_maps().size() > 1
+			and _map.get_kind() == _purse.get_newest_map() and not QuestState.knows(MAPS_DIFFER))
 	if _weapons.is_loaded() and not _gun_was_loaded and _weapons.get_harpoons() == 1:
 		_happens(&"last")
 	_gun_was_loaded = _weapons.is_loaded()
@@ -670,6 +680,9 @@ func _next_line(moment: Moment) -> StringName:
 			var left: int = moment.lines.find_custom(func(line: StringName) -> bool: return not QuestState.has_heard(line))
 			return moment.lines[left] if left >= 0 else &""
 		return &"" if moment.lines.any(QuestState.has_heard) else moment.lines[0]
+	if moment.name == MAPS_DIFFER:
+		# The tunnels are missing on the one, or they are there on the other.
+		return moment.lines[0 if _map.get_kind() == PlayerPurse.FREE_MAP else 1]
 	for line: StringName in moment.lines:
 		if not QuestState.has_heard(line):
 			return line
@@ -699,6 +712,8 @@ func _say(line: StringName, moment: Moment, her: Target) -> void:
 	_sounds = line
 	_speaks_of = moment
 	moment.times = 0
+	if moment.name == MAPS_DIFFER:
+		QuestState.learn(MAPS_DIFFER)
 	if moment.kind != Kind.ROW:
 		moment.left_s = 0.0
 	elif moment != _row:

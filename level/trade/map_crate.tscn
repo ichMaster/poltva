@@ -22,7 +22,7 @@ size = Vector3(0.8, 0.9, 0.6)
 middle = Vector3(0, 0.45, 0)
 prompt = "Мапа"
 prompt_without_need = "Мапа на цю воду вже є"
-gives = &"map"
+gives = &"true_map"
 
 [node name="Crate" type="MeshInstance3D" parent="."]
 cast_shadow = 0

@@ -1114,7 +1114,8 @@
       "yurchyk_maps_02",
       "yurchyk_maps_03",
       "myroslava_maps_02",
-      "yurchyk_maps_04"
+      "yurchyk_maps_04",
+      "yurchyk_maps_05"
     ],
     "teaches": [
       "maps_get_old"
@@ -1166,7 +1167,7 @@
     "with": "yurchyk",
     "water": "any",
     "requires": [
-      "tunnels_are_on_the_map"
+      "maps_differ"
     ],
     "unless": [
       "yurchyk_hides_the_tunnels",

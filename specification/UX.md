@@ -52,8 +52,8 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | That a load can be brought down | Its lantern, its slow swing and the creak of the rope |
 | Harpoons left | A small count appears for two seconds when it changes and when the gun comes out |
 | A wet harpoon gun | Water drips from the gun, and a misfire makes a wet click |
-| Matches and rags | A short line at the edge of the screen for two seconds when the number changes. After the first rag it also names its key, E, for six seconds. After the first map it says «M – скласти» as long as she holds it, and then «M – мапа» for six seconds |
-| Which ways are open and what stands where | The map, for the water state in which it was bought |
+| Matches and rags | A short line at the edge of the screen for two seconds when the number changes. After the first rag it also names its key, E, for six seconds. After the first map it says «M – скласти» as long as she holds it, and then «M – мапа» for six seconds. With two maps the note names what the key does next, «M – мапа Юрчика» and then «M – скласти», as long as she looks at one. While a map is open the note stands below its legend. A free map shows no number of matches |
+| Which ways are open and what stands where | The map, for the water state in which she got it |
 | Damage taken | The screen edge darkens after a hit and clears slowly |
 | Air under water | Sound becomes muffled, the view narrows, Myroslava's breathing becomes strained |
 | Where the harpoon will fly | Straight along the middle of the view; there is no crosshair |
@@ -93,7 +93,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held.
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs.
 - With a wet harpoon gun in her hands and nothing within reach that E would use, it wipes it dry with an oiled rag, if she has one.
-- A map unfolds by itself as soon as she has bought it. It covers about nine tenths of the height of the view while the game goes on. M or drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded.
+- A map unfolds by itself as soon as she has got it, whichever it is. It covers about nine tenths of the height of the view while the game goes on. M puts it away, or takes out the other one first if she has two: folded, Sych's, Yurchyk's, folded. Drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded.
 - Esc opens the pause menu. It also opens when the window loses the focus. During the introduction and the final shots Esc belongs to them, and only a lost focus stops the game. The game holds the mouse while it is played and gives it back in every menu.
 - Started with `--debug-keys`, the app has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, F4 for the crack of the dam, H for the text about all this.
 
@@ -102,8 +102,8 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - E talks, trades and picks up. The thin brickwork has no prompt and does not answer to E: it falls under blows of the wrench, as in a fight. At the wheel of the old sluice it is held for about 3 seconds.
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
-- Nobody talks or trades while she holds a weapon. Beside a named character, the board and the crate with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself.
-- One character speaks first: Sych calls her from a dark corner behind the footbridge, twice at most. No lamp lights him, so she finds him by his voice and with her own lamp. Five matches at the beginning let her buy a map at once and learn how trade works.
+- Nobody talks or trades while she holds a weapon. Beside a named character, the board and the crate with the maps a text without a key asks her to put it away; at Yurchyk's board it is «Сховайте зброю, щоб узяти мапу». The guard of the footbridge says it himself.
+- One character speaks first: Sych calls her from a dark corner behind the footbridge, twice at most. No lamp lights him, so she finds him by his voice and with her own lamp. Five matches at the beginning let her buy a map from him at once and learn how trade works.
 - Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or opening the old sluice.
 
 ## How the station reacts

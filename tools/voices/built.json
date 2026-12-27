@@ -791,6 +791,22 @@
   "take": 2,
   "tried": 2
  },
+ "myroslava_aside_maps_differ_01": {
+  "made_by": "voice",
+  "text": "Стрива́й. А туне́лі де? В Сича́ вони́ були́.",
+  "file": "9b54b2454468df38ce8b",
+  "source": "e972164263eba88b51d1",
+  "take": 7,
+  "tried": 7
+ },
+ "myroslava_aside_maps_differ_02": {
+  "made_by": "voice",
+  "text": "О, туне́лі! А в мало́го їх нема́. Ну-ну.",
+  "file": "c4a5b36cb005bd40fce1",
+  "source": "ef87e113cc6f85aeb100",
+  "take": 0,
+  "tried": 2
+ },
  "myroslava_aside_mason_01": {
   "made_by": "voice",
   "text": "Дя́дьку, дава́йте поговори́мо! Ні? Ну й ду́рень.",
@@ -1805,11 +1821,11 @@
  },
  "myroslava_tunnels_07": {
   "made_by": "voice",
-  "text": "А це що в те́бе? «Заки́нуті туне́лі».",
-  "file": "9fa2964c8026630792d3",
-  "source": "1e240f28630c6027ab53",
-  "take": 5,
-  "tried": 5
+  "text": "А туне́лі ти чого́ не намалюва́в? В Сича́ вони́ є.",
+  "file": "d500b8863c4624a9f9b4",
+  "source": "cd8ba97ede122121779f",
+  "take": 14,
+  "tried": 16
  },
  "myroslava_tunnels_08": {
   "made_by": "voice",
@@ -2669,11 +2685,11 @@
  },
  "sych_offer_01": {
   "made_by": "voice",
-  "text": "Ма́па! Ю́рчик малю́є, а Сич продає́. Три сірники́. І не пита́й, чого́ в те́мному.",
-  "file": "10639b9c0fdc1bcd3592",
-  "source": "ff026a9c34b633c10ede",
-  "take": 5,
-  "tried": 5
+  "text": "Ма́па! В Ю́рчика заду́рно, а в Сича́ три сірники́. І не пита́й, чого́ в те́мному.",
+  "file": "4acf4dd5167ba5fbeadf",
+  "source": "be2a554ca64662a68bf6",
+  "take": 7,
+  "tried": 8
  },
  "sych_offer_02": {
   "made_by": "voice",
@@ -3045,11 +3061,11 @@
  },
  "yurchyk_maps_01": {
   "made_by": "voice",
-  "text": "Ма́пи, ма́пи, сві́жі ма́пи! Цю вчо́ра малюва́в, бігме́!",
-  "file": "592f7d07e8ef31023dc4",
-  "source": "a5eb58466e5b8accaf16",
-  "take": 7,
-  "tried": 9
+  "text": "Ма́пи, ма́пи, сві́жі ма́пи! Заду́рно, бігме́! Цю вчо́ра малюва́в!",
+  "file": "e2d095c5893f4271779c",
+  "source": "ab77a32c265338586ded",
+  "take": 11,
+  "tried": 12
  },
  "yurchyk_maps_02": {
   "made_by": "voice",
@@ -3075,29 +3091,21 @@
   "take": 9,
   "tried": 9
  },
- "yurchyk_poor_01": {
+ "yurchyk_maps_05": {
   "made_by": "voice",
-  "text": "Е, ні, ні. Цього́ й на пів ма́пи не ста́не!",
-  "file": "044fcf6b7c27e6cea17a",
-  "source": "780b760730d575d10945",
-  "take": 20,
-  "tried": 22
- },
- "yurchyk_poor_02": {
-  "made_by": "voice",
-  "text": "У борг? У борг я вже малюва́в. Тепе́р шука́ю тих люде́й.",
-  "file": "ba64826014c0474bc5b3",
-  "source": "0b651d58b52cc45b4a34",
-  "take": 9,
-  "tried": 11
+  "text": "Тс-с… Правди́ву хо́чете — то не в ме́не. Я малю́ю, що веля́ть, а не що є.",
+  "file": "ada95ad080de44ff1893",
+  "source": "c8a44f6b770f4ed8bf76",
+  "take": 5,
+  "tried": 5
  },
  "yurchyk_short_01": {
   "made_by": "voice",
-  "text": "Ма́пи! Деше́вше, ніж блука́ти! Хто блука́в, той зна́є!",
-  "file": "11858a867ca63984d9dc",
-  "source": "c8c0febe91e418d1e494",
-  "take": 10,
-  "tried": 12
+  "text": "Ма́пи! Заду́рно! Хто блука́в, той зна́є!",
+  "file": "a494bf0b7c8475613ca0",
+  "source": "ddaf9678e6ccd6302545",
+  "take": 13,
+  "tried": 15
  },
  "yurchyk_short_02": {
   "made_by": "voice",
@@ -3253,11 +3261,11 @@
  },
  "yurchyk_tunnels_01": {
   "made_by": "voice",
-  "text": "Де? А-а… То пля́ма! Чорни́ло розли́в!",
-  "file": "d157a0c1ee877bfc8874",
-  "source": "513baab870b8ee17dcd4",
-  "take": 10,
-  "tried": 11
+  "text": "Де? А-а… То в Сича́ пля́ма! Чорни́ло розли́в!",
+  "file": "c6fefe6f9889144fce53",
+  "source": "15793271790435fe021e",
+  "take": 18,
+  "tried": 18
  },
  "yurchyk_tunnels_02": {
   "made_by": "voice",

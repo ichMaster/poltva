@@ -34,9 +34,12 @@ var lamp_charge_s: float = 0.0:
 var gun_is_damp: bool = false
 var matches: int = 0
 var rags: int = 0
-## Whether she has a map, and the water state for which it was drawn.
+## Whether she has a map from Sych, and the water state for which it was drawn.
 var has_map: bool = false
 var map_water: WaterSystem.State = WaterSystem.State.WORKING
+## The same for the one that Yurchyk hands out. A file that was written before there was this field has none.
+var has_free_map: bool = false
+var free_map_water: WaterSystem.State = WaterSystem.State.WORKING
 var lines_heard: Array[StringName] = []
 var facts_known: Array[StringName] = []
 ## &"truth", &"silence", or empty.
@@ -121,6 +124,7 @@ func to_text() -> String:
 			"matches": matches,
 			"rags": rags,
 			"map": Lines.name_of(map_water) if has_map else null,
+			"free_map": Lines.name_of(free_map_water) if has_free_map else null,
 		},
 		"lines_heard": lines_heard,
 		"facts_known": facts_known,
@@ -136,8 +140,8 @@ func to_text() -> String:
 
 
 ## Null if the text is no saved game of this version: cut off, no JSON, an unknown version, or
-## a field that is missing or makes no sense. Only "step", "since_offer_s", "floors_visited" and
-## "since_floors_s" may be missing.
+## a field that is missing or makes no sense. Only "step", "free_map", "since_offer_s",
+## "floors_visited" and "since_floors_s" may be missing.
 static func from_text(text: String) -> SaveGame:
 	var json: JSON = JSON.new()
 	var error: Error = _quietly(json.parse.bind(text))
@@ -169,6 +173,9 @@ static func from_text(text: String) -> SaveGame:
 	save.has_map = equipment["map"] != null
 	if save.has_map:
 		save.map_water = _water_called(equipment["map"])
+	save.has_free_map = equipment.get("free_map") != null
+	if save.has_free_map:
+		save.free_map_water = _water_called(equipment["free_map"])
 	return save
 
 
@@ -206,6 +213,7 @@ static func _is_equipment(fields: Dictionary) -> bool:
 		and _is_count(fields.get("rags"))
 		and fields.has("map")
 		and (fields["map"] == null or _is_water(fields["map"]))
+		and (fields.get("free_map") == null or _is_water(fields["free_map"]))
 	)
 
 

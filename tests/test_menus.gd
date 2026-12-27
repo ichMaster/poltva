@@ -637,7 +637,9 @@ func test_every_field_of_the_file_is_there_in_the_running_game(moment: Array = u
 	assert_eq(purse.get_matches(), 7)
 	assert_eq(purse.get_rags(), 2)
 	assert_true(purse.has_map(), "she has a map")
-	assert_eq(purse.get_map_state(), WaterSystem.State.SURGE)
+	assert_eq(purse.get_maps(), PlayerPurse.MAPS, "one from Sych and one from Yurchyk")
+	assert_eq(purse.get_map_state(PlayerPurse.TRUE_MAP), WaterSystem.State.SURGE)
+	assert_eq(purse.get_map_state(PlayerPurse.FREE_MAP), WaterSystem.State.DROUGHT)
 	assert_true((scene().find_children("*", "OneWayDoor", true, false)[0] as OneWayDoor).is_open(), "the door is open")
 	assert_eq(_things_gone(), ["Matches/Tunnel", "Pickups/QuayNet", "Pickups/Tunnel"] as Array[String])
 	assert_eq(QuestState.get_facts(), _names(before["facts_known"]))
@@ -671,7 +673,7 @@ func _file_with_everything(stage: int, choice: StringName) -> Dictionary:
 		"water": "drought" if choice.is_empty() else "surge",
 		"equipment": {
 			"harpoons": 5, "wrench": false, "lamp_charge_s": 123.5, "gun_damp": true,
-			"matches": 7, "rags": 2, "map": "surge",
+			"matches": 7, "rags": 2, "map": "surge", "free_map": "drought",
 		},
 		"lines_heard": ["myroslava_arrival_01", "guard_mark_01", "myroslava_drought_01"],
 		"facts_known": ["bell_was_seen_ringing", "hnat_pays_for_the_answer", "tunnels_are_on_the_map"],

@@ -1,7 +1,8 @@
 extends LevelWalkTest
-## What is drawn on the map, held against the level: every thing stands where it is, in every water, and the
-## map tells nothing that the people of the station would not tell her. Which ways are open in which water,
-## how the map is bought and how it is held are in tests/test_trade.gd.
+## What is drawn on the two maps, held against the level: every thing stands where it is, in every water, and
+## neither of them tells what the people of the station would not tell her. Which ways are open in which water,
+## how she gets a map and how it is held are in tests/test_trade.gd, and the abandoned tunnels, which are only on
+## the true one, in tests/test_player_map_tunnels.gd.
 
 const STATES: Array[WaterSystem.State] = [DROUGHT, WORKING, SURGE]
 ## So far a thing may stand from its place in the level, and so far the name from the thing, on the sheet.
@@ -116,15 +117,16 @@ func test_the_plans_have_the_measures_of_the_level() -> void:
 	assert_true(MapPlaces.BELL_ROOM_SPACE.has_point(Vector2(bell_room.x, bell_room.z)))
 
 
-## Nobody has told the boy more than this: something is boarded up at the end of the middle tier, and there
-## are abandoned tunnels behind it. In every water the same.
+## On the true map something is boarded up at the end of the middle tier, and there are abandoned tunnels
+## behind it. In every water the same. Nobody has told the boy how to get in.
 func test_the_boarded_door_has_its_name_and_no_way_leads_through_it() -> void:
 	var boarded: Vector2 = MapPlaces.at(MapPlaces.MIDDLE, MapPlaces.BOARDED_DOOR)
 	for state: WaterSystem.State in STATES:
 		var sheet: WatchedMapSheet = await _drawn(state)
 		var title: String = _name(state)
-		for word: String in ["ЗАКИНУТІ", "ТУНЕЛІ", "?"]:
+		for word: String in ["ЗАКИНУТІ", "ТУНЕЛІ", "МАПА СИЧА"]:
 			assert_eq(sheet.words.count(word), 1, "%s: %s" % [title, word])
+		assert_gt(sheet.words.count("?"), 0, "%s: he does not know all of it" % title)
 		var name_box: Rect2 = _box_of(sheet, "ЗАКИНУТІ").merge(_box_of(sheet, "ТУНЕЛІ"))
 		assert_lt(_distance_to(name_box, boarded), 110.0, "%s: the name stands beside the door" % title)
 		assert_gt(name_box.position.x, boarded.x, "%s: behind the end wall of the hall" % title)
@@ -141,12 +143,54 @@ func test_the_boarded_door_has_its_name_and_no_way_leads_through_it() -> void:
 				assert_lt(point.distance_to(MapSheet.LEGEND[0][1] as Vector2), 25.0, "%s: no way leads behind the end wall" % title)
 
 
+## Yurchyk hands out what he is told to draw: a wall with the earth behind it, as everywhere.
+func test_the_map_of_yurchyk_leaves_the_tunnels_out() -> void:
+	var boarded: Vector2 = MapPlaces.at(MapPlaces.MIDDLE, MapPlaces.BOARDED_DOOR)
+	var middle: MapPlaces.Plan = MapPlaces.PLANS[MapPlaces.MIDDLE]
+	var end_of_gallery: Vector2 = middle.at(Vector2(2.7, -MapPlaces.TIER_END_Z))
+	# The paper right of the hall, below the name of the water and above the legend.
+	var free: Rect2 = Rect2(end_of_gallery.x + 12.0, 95.0, MapSheet.WIDTH, 405.0)
+	for state: WaterSystem.State in STATES:
+		var sheet: WatchedMapSheet = await _drawn(state, false)
+		var title: String = _name(state)
+		assert_has(sheet.words, "МАПА ЮРЧИКА", title)
+		for word: String in ["ЗАКИНУТІ", "ТУНЕЛІ", "?", "НЕ ХОДИ!", "МАПА СИЧА"]:
+			assert_does_not_have(sheet.words, word, title)
+		var drawn: PackedVector2Array = sheet.waves.duplicate()
+		drawn.append_array(sheet.crosses)
+		for line: PackedVector2Array in sheet.lines:
+			drawn.append_array(line)
+		for entry: Array in sheet.signs:
+			drawn.append(entry[1] as Vector2)
+		for entry: Array in sheet.get_names():
+			drawn.append((entry[1] as Rect2).get_center())
+		for point: Vector2 in drawn:
+			assert_false(free.has_point(point), "%s: something is drawn at %.0v" % [title, point])
+		# The wall is the same as that of the hall below: nothing tells that a door is there.
+		assert_true(_has_earth(sheet, end_of_gallery), "%s: earth behind the wall" % title)
+		var on_the_true_one: WatchedMapSheet = await _drawn(state)
+		assert_false(_has_earth(on_the_true_one, end_of_gallery), title)
+		for line: PackedVector2Array in sheet.lines:
+			assert_false(line[0].distance_to(boarded) < 26.0 and line[-1].distance_to(boarded) < 26.0, "%s: no boards" % title)
+		# Everything else is the same.
+		var other_words: Array[String] = on_the_true_one.words.duplicate()
+		for entry: Array in MapTunnels.get_names():
+			other_words.erase(entry[0] as String)
+		other_words[other_words.find("МАПА СИЧА")] = "МАПА ЮРЧИКА"
+		assert_eq(_sorted(sheet.words), _sorted(other_words), title)
+		assert_eq(sheet.ways, on_the_true_one.ways, title)
+		assert_eq(sheet.get_red_points().size(), on_the_true_one.get_red_points().size(), title)
+
+
 ## The people know what is in their station, and each of them would keep quiet about the rest.
-func test_the_map_tells_nothing_that_she_has_to_find_out() -> void:
+func test_neither_map_tells_what_she_has_to_find_out(is_true: bool = use_parameters([true, false])) -> void:
 	var quays: MapPlaces.Plan = MapPlaces.PLANS[MapPlaces.QUAYS]
 	var bed: Rect2 = quays.space(Vector2(-2.6, 20.0), Vector2(2.6, -22.4))
+	var basins: Array[Rect2] = [
+		MapTunnels.space(MapTunnels.HALL_BASIN),
+		MapTunnels.LOWER.space(MapTunnels.LOWER_ROOMS[&"basin"].position, MapTunnels.LOWER_ROOMS[&"basin"].end)]
 	for state: WaterSystem.State in STATES:
-		var sheet: WatchedMapSheet = await _drawn(state)
+		var sheet: WatchedMapSheet = await _drawn(state, is_true)
 		var title: String = _name(state)
 		for word: String in sheet.words:
 			for part: String in FORBIDDEN:
@@ -161,20 +205,62 @@ func test_the_map_tells_nothing_that_she_has_to_find_out() -> void:
 				# On the paper right of the hall there is the earth beside its wall and then the legend.
 				if point.y > 520.0 and point.x > quays.at(Vector2(0.0, -23.2)).x:
 					assert_gt(point.x, 1325.0, "%s: nothing is drawn behind the end wall at the canal" % title)
-		assert_eq(sheet.waves > 0, state != DROUGHT, "%s: the canal has no water in a drought, and no pools are drawn" % title)
+		var in_basins: int = 0
+		for point: Vector2 in sheet.waves:
+			var is_in_basin: bool = basins.any(func(basin: Rect2) -> bool: return basin.has_point(point))
+			in_basins += int(is_in_basin)
+			assert_true(state != DROUGHT or is_in_basin, "%s: the canal has no water in a drought, and no pools are drawn, %.0v" % [title, point])
+		assert_eq(in_basins > 0, is_true, "%s: the basins behind the wall" % title)
+		assert_eq(sheet.waves.size() > in_basins, state != DROUGHT, title)
 	for thing: MapPlaces.Thing in MapPlaces.THINGS:
 		assert_between(thing.place.y, -22.5, 97.2, "%s is in front of the end wall" % thing.id)
 
 
+## On the true map. What is behind the wall is drawn without a red line, with no sign but ladders, and with
+## nothing of what she is to find there: the gates, the dam, the old wheel, the bolt, the cable and the room of
+## the one who hides. Each of them has a place where something is missing or a wall is drawn.
+func test_the_tunnels_give_none_of_their_secrets_away() -> void:
+	var hall: Rect2 = MapTunnels.space(MapTunnels.HALL)
+	var old_passage: Rect2 = MapTunnels.space(MapTunnels.OLD_PASSAGE)
+	for state: WaterSystem.State in STATES:
+		var sheet: WatchedMapSheet = await _drawn(state)
+		var title: String = _name(state)
+		var behind: float = MapPlaces.at(MapPlaces.MIDDLE, MapPlaces.BOARDED_DOOR).x + 26.0
+		for entry: Array in sheet.signs:
+			var place: Vector2 = entry[1]
+			if place.x > behind and place.y < 520.0:
+				assert_eq(entry[0], &"ladder", "%s: the sign at %.0v" % [title, place])
+				assert_eq(entry[2], MapSheet.PENCIL, title)
+		for index: int in sheet.lines.size():
+			for point: Vector2 in sheet.lines[index]:
+				if point.x > behind and point.y > 95.0 and point.y < 530.0:
+					assert_ne(sheet.colors[index], MapSheet.RED, "%s: no way, %.0v" % [title, point])
+		assert_eq(sheet.crosses.filter(func(cross: Vector2) -> bool: return cross.x > behind and cross.y < 520.0), [] as Array[Vector2], title)
+		# The passage under the canal: only its end at the old hall, and a question mark before the other one.
+		assert_true(MapTunnels.QUESTIONS.any(func(mark: Vector2) -> bool:
+			return mark.x < old_passage.position.x and absf(mark.y - old_passage.get_center().y) < 10.0), "he does not know how it goes on")
+		assert_gt(old_passage.position.x - behind, 50.0, "far from the hall")
+	# One who hides there: his door in the wall of the bank, and the back door of his room, are drawn as walls.
+	for secret: String in ["KeeperDoor", "BackDoor"]:
+		var there: Vector3 = (_zone(6).get_node("Props/" + secret) as Node3D).global_position
+		for door: StringName in MapTunnels.DOORS:
+			var space: Rect2 = MapTunnels.DOORS[door].space
+			assert_false(space.grow(0.4).has_point(Vector2(there.x, there.z)), "%s is on the map as %s" % [secret, door])
+	assert_true(hall.has_point(MapTunnels.at(Vector2(0.0, -93.0))), "the gates are in the hall")
+	var said: String = FileAccess.get_file_as_string("res://player/player_map_tunnels_drawing.gd").to_lower()
+	for secret: String in ["gate", "dam", "sluice", "wheel", "bolt", "bell", "keeper_", "ostap"]:
+		assert_false(said.contains("maptunnels.%s" % secret) or said.contains("_draw_%s" % secret), "nothing draws %s" % secret)
+
+
 ## The names of the floors and the banks, of the ways in and of the most important things.
-func test_what_a_newcomer_looks_for_is_on_it() -> void:
+func test_what_a_newcomer_looks_for_is_on_it(is_true: bool = use_parameters([true, false])) -> void:
 	var always: Array[String] = [
 		"СУХИЙ БРІД", "ВЕРХНІЙ ЯРУС", "СЕРЕДНІЙ ЯРУС", "НИЖНІЙ ЯРУС", "ЛІВИЙ БЕРІГ", "ПРАВИЙ БЕРІГ", "ВХІД", "МІСТОК", "ВАРТА",
 		"ДЗВІН", "ТЕОФІЛА", "СТАРШИНА ГНАТ", "ОЛІЯ", "КОЛЕСО", "ЧОВЕН", "НАРИ", "СХОДИ", "ДРАБИНА", "РИНОК", "Є ХІД",
 		"НЕМА ХОДУ", "ПЕРЕВІЗ",
 	]
 	for state: WaterSystem.State in STATES:
-		var sheet: WatchedMapSheet = await _drawn(state)
+		var sheet: WatchedMapSheet = await _drawn(state, is_true)
 		for word: String in always:
 			assert_has(sheet.words, word, _name(state))
 		for word: String in ["ПІЧ", "ЇЖА", "РИБА", "КРЕС-САЛАТ", "ПОЗНАЧКИ"]:
@@ -183,9 +269,9 @@ func test_what_a_newcomer_looks_for_is_on_it() -> void:
 		assert_gt(sheet.signs.filter(func(entry: Array) -> bool: return entry[0] == &"bunk").size(), 20, "the homes on the tiers")
 
 
-func test_every_name_can_be_read() -> void:
+func test_every_name_can_be_read(is_true: bool = use_parameters([true, false])) -> void:
 	for state: WaterSystem.State in STATES:
-		var sheet: WatchedMapSheet = await _drawn(state)
+		var sheet: WatchedMapSheet = await _drawn(state, is_true)
 		var paper: Rect2 = Rect2(Vector2.ZERO, Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)).grow(-18.0)
 		var names: Array[Array] = sheet.get_names()
 		for index: int in names.size():
@@ -226,12 +312,13 @@ func test_every_sign_can_be_drawn() -> void:
 
 
 ## Wherever she has been, and whatever she has seen: the map stays the one that the boy has drawn.
-func test_her_own_map_is_the_same_wherever_she_has_been() -> void:
+func test_her_own_map_is_the_same_wherever_she_has_been(kind: StringName = use_parameters(PlayerPurse.MAPS)) -> void:
 	var purse: PlayerPurse = player.get_node("Purse")
 	var sheet: MapSheet = player.get_node("Map/Paper/Sheet")
 	for state: WaterSystem.State in STATES:
-		purse.set_map(state)
+		purse.set_map(state, kind)
 		assert_eq(sheet.get_state(), state)
+		assert_eq(sheet.is_true_one(), kind == PlayerPurse.TRUE_MAP)
 		var before: Array[Array] = sheet.get_names()
 		for place: Vector3 in [Vector3(0.0, BED_Y, -40.0), Vector3(5.2, PLATFORM_Y, -80.0), Vector3(2.7, MIDDLE_TIER_Y, -40.0)]:
 			WaterSystem.set_state_immediately(DROUGHT)
@@ -245,14 +332,29 @@ func test_her_own_map_is_the_same_wherever_she_has_been() -> void:
 
 # --- Helpers ------------------------------------------------------------------------------
 
-func _drawn(state: WaterSystem.State) -> WatchedMapSheet:
+func _drawn(state: WaterSystem.State, is_true: bool = true) -> WatchedMapSheet:
 	var sheet: WatchedMapSheet = WatchedMapSheet.new()
 	add_child_autofree(sheet)
-	sheet.show_state(state)
+	sheet.show_map(state, is_true)
 	sheet.size = Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)
 	await wait_process_frames(2)
 	assert_gt(sheet.words.size(), 0, "it is drawn")
 	return sheet
+
+
+## Whether a wall with earth behind it goes through this point.
+func _has_earth(sheet: WatchedMapSheet, point: Vector2) -> bool:
+	for wall: PackedVector2Array in sheet.earth:
+		for index: int in wall.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(point, wall[index], wall[index + 1]).distance_to(point) < 2.0:
+				return true
+	return false
+
+
+func _sorted(words: Array[String]) -> Array[String]:
+	var sorted: Array[String] = words.duplicate()
+	sorted.sort()
+	return sorted
 
 
 func _name(state: WaterSystem.State) -> String:

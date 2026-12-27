@@ -326,19 +326,19 @@ func test_beside_a_character_the_wet_gun_can_be_wiped() -> void:
 	assert_eq(purse.get_rags(), 0)
 
 
-func test_no_map_is_sold_to_a_weapon() -> void:
+func test_no_map_is_given_to_a_weapon() -> void:
 	await _come_to_the_board(BALANCE.map_price_matches)
 	var purse: PlayerPurse = player.get_node("Purse")
 	await _draw_weapon()
 	await ticks(3)
-	assert_eq(_prompt(), MapSeller.OFFER_WITH_WEAPON)
+	assert_eq(_prompt(), "Сховайте зброю, щоб узяти мапу", "nobody buys one here")
 	await tap(KEY_E)
 	assert_false(purse.has_map())
-	assert_eq(purse.get_matches(), BALANCE.map_price_matches)
 	await tap(KEY_Q)
-	assert_true(await until(func() -> bool: return _prompt().begins_with("E – Мапа"), 3.0), "the weapon is away")
+	assert_true(await until(func() -> bool: return _prompt() == "E – Узяти мапу", 3.0), "the weapon is away")
 	await tap(KEY_E)
-	assert_true(purse.has_map())
+	assert_true(purse.has_map(PlayerPurse.FREE_MAP))
+	assert_eq(purse.get_matches(), BALANCE.map_price_matches)
 
 
 func test_with_a_weapon_there_is_no_prompt_while_somebody_talks() -> void:
@@ -1188,49 +1188,63 @@ func _look_at(thing: Interactable) -> void:
 	await ticks(3)
 
 
-func test_yurchyk_says_something_about_every_trade() -> void:
-	await _come_to_the_board(BALANCE.map_price_matches - 1)
-	# Pressing on while he says it gets no other answer.
-	for time: int in 5:
+## The owner's wish of Dec 27, 2026: his maps cost nothing, and she can come without a single match.
+func test_yurchyk_says_something_about_every_map() -> void:
+	await _come_to_the_board(0)
+	var purse: PlayerPurse = player.get_node("Purse")
+	assert_eq(_prompt(), "E – Узяти мапу")
+	await tap(KEY_E)
+	assert_true(purse.has_map(PlayerPurse.FREE_MAP))
+	assert_true(await _until_heard(&"yurchyk_sold_01", 1.0))
+	await tap(KEY_M)
+	# There is another map only for another water.
+	for time: int in 3:
 		await tap(KEY_E)
 	assert_true(await _until_silent())
 	await ticks(5)
-	assert_eq(_heard, [&"yurchyk_poor_01"] as Array[StringName])
-	await tap(KEY_E)
-	assert_true(await _until_heard(&"yurchyk_poor_02", 1.0), "not always the same")
-	# What he says about the sale waits until he has said the other.
-	var purse: PlayerPurse = player.get_node("Purse")
-	purse.add_matches(1 + BALANCE.map_price_matches)
-	await tap(KEY_E)
-	assert_true(purse.has_map())
-	assert_false(&"yurchyk_sold_01" in _heard)
-	assert_true(await _until_heard(&"yurchyk_sold_01", 10.0))
-	assert_true(await _until_silent())
-	# There is another map to buy only for another water.
+	assert_eq(_heard, [&"yurchyk_sold_01"] as Array[StringName])
 	WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
 	await ticks(3)
 	await tap(KEY_E)
-	assert_true(await _until_heard(&"yurchyk_sold_02", 1.0), "nor here")
-	assert_eq(_heard.size(), 4)
+	assert_true(await _until_heard(&"yurchyk_sold_02", 1.0), "not always the same")
+	assert_eq(_heard.size(), 2)
+	assert_eq(purse.get_map_state(PlayerPurse.FREE_MAP), WaterSystem.State.DROUGHT)
 	assert_eq(purse.get_matches(), 0)
-	assert_eq(QuestState.get_facts(), [PlayerPurse.ON_THE_MAP] as Array[StringName], "she sees the tunnels on the map")
 
 
-## At once, and not only when he has said something about the sale.
-func test_a_map_from_yurchyk_shows_her_the_tunnels() -> void:
-	await _come_to_the_board(BALANCE.map_price_matches)
-	assert_false(QuestState.knows(PlayerPurse.ON_THE_MAP))
+## They are drawn only on the one that Sych sells.
+func test_a_map_from_yurchyk_does_not_show_her_the_tunnels() -> void:
+	await _come_to_the_board(0)
 	await tap(KEY_E)
 	assert_true((player.get_node("Purse") as PlayerPurse).has_map())
-	assert_true(QuestState.knows(PlayerPurse.ON_THE_MAP))
+	assert_true(await _until_silent())
+	assert_eq(QuestState.get_facts(), [] as Array[StringName])
+
+
+## She has to have seen that they are missing on his map.
+func test_yurchyk_is_asked_about_the_tunnels_once_her_maps_differ() -> void:
+	await _meet(&"yurchyk")
+	# He has told her everything else, and she has the map of Sych.
+	for fact: StringName in [&"maps_get_old", &"yurchyk_told_of_the_passage", &"yurchyk_wants_higher", PlayerPurse.ON_THE_MAP]:
+		QuestState.learn(fact)
+	await tap(KEY_E)
+	assert_true(await _until_silent())
+	assert_eq(_heard, [&"yurchyk_short_01"] as Array[StringName])
+	QuestState.learn(Asides.MAPS_DIFFER)
+	await ticks(3)
+	_heard.clear()
+	await tap(KEY_E)
+	assert_true(await _until_silent())
+	assert_eq(_heard, Talks.find(&"yurchyk_tunnels").lines)
 
 
 func test_yurchyk_ends_his_talk_before_he_says_it() -> void:
-	var yurchyk: MapSeller = await _come_to_the_board(BALANCE.map_price_matches)
+	var yurchyk: MapSeller = await _come_to_the_board(0)
 	await _look_at(yurchyk.get_node("Interactable") as Interactable)
 	assert_eq(_prompt(), "E – Поговорити")
 	await tap(KEY_E)
-	assert_true(await _until_heard(&"yurchyk_maps_04"))
+	# The whisper is the last line.
+	assert_true(await _until_heard(&"yurchyk_maps_05"))
 	await _look_at(yurchyk.get_node("MapOffer") as Interactable)
 	await tap(KEY_E)
 	assert_true((player.get_node("Purse") as PlayerPurse).has_map())
@@ -1240,7 +1254,7 @@ func test_yurchyk_ends_his_talk_before_he_says_it() -> void:
 
 
 func test_the_talk_goes_on_while_she_looks_at_her_map() -> void:
-	var yurchyk: MapSeller = await _come_to_the_board(BALANCE.map_price_matches)
+	var yurchyk: MapSeller = await _come_to_the_board(0)
 	await tap(KEY_E)
 	assert_true(await _until_heard(&"yurchyk_sold_01", 2.0))
 	assert_true(await _until_silent())

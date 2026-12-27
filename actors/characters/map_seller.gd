@@ -1,12 +1,13 @@
 class_name MapSeller
 extends Character
-## Somebody who sells maps. The maps lie on a thing of its own, MapOffer, which takes the matches.
-## The seller only says something about it, and nothing is sold where the seller is not.
-
-const OFFER_WITH_WEAPON: String = "Сховайте зброю, щоб купити мапу"
+## Somebody who sells maps or hands them out. The maps lie on a thing of its own, MapOffer, which takes the
+## matches. The seller only says something about it, and nobody gets a map where the seller is not.
 
 @export_group("Trade")
-## What is said by turns after a purchase, and when she has too few matches.
+## The text beside the maps while she has a weapon in her hands.
+@export var offer_with_weapon: String = "Сховайте зброю, щоб купити мапу"
+## What is said by turns when she has got a map, and when she has too few matches. Whoever takes no matches needs
+## no line for the second.
 @export var sold_lines: Array[StringName] = []
 @export var poor_lines: Array[StringName] = []
 ## The talk that goes on by itself after a purchase, if it is true then. Empty: none.
@@ -35,7 +36,7 @@ func _live(delta: float) -> void:
 	super(delta)
 	var her: Target = Target.find_player(get_tree())
 	_offer.only_tells = her != null and her.holds_weapon
-	_offer.prompt = OFFER_WITH_WEAPON if _offer.only_tells else _offer_prompt
+	_offer.prompt = offer_with_weapon if _offer.only_tells else _offer_prompt
 	if _to_say == &"":
 		return
 	if her == null or her.holds_weapon or _talk.is_too_far(her):

@@ -457,6 +457,79 @@ func test_the_map_the_matches_and_the_stove() -> void:
 	assert_eq(await hear(5.0), line_of(&"stove"))
 
 
+## The owner's wish of Dec 27, 2026: once, and what she says depends on the map that came second.
+func test_her_two_maps_differ(second: StringName = use_parameters([PlayerPurse.FREE_MAP, PlayerPurse.TRUE_MAP])) -> void:
+	await begin()
+	QuestState.hear(line_of(&"map"))
+	var purse: PlayerPurse = player.get_node("Purse")
+	var map: PlayerMap = player.get_node("Map")
+	var is_free: bool = second == PlayerPurse.FREE_MAP
+	var first: StringName = PlayerPurse.TRUE_MAP if is_free else PlayerPurse.FREE_MAP
+	purse.set_map(WORKING, first)
+	map.unfold()
+	assert_eq(await hear(LONG_S), &"", "with one map there is nothing to compare")
+	map.fold()
+	purse.set_map(WORKING, second)
+	assert_eq(await hear(LONG_S), &"", "she looks at none")
+	assert_false(QuestState.knows(Asides.MAPS_DIFFER))
+	# As when somebody has just given it to her.
+	purse.map_taken.emit(second)
+	assert_eq(map.get_kind(), second)
+	assert_eq(await hear(5.0), line_of(&"maps_differ", 0 if is_free else 1))
+	assert_true(QuestState.knows(Asides.MAPS_DIFFER))
+	await let_pause_pass()
+	for kind: StringName in PlayerPurse.MAPS:
+		purse.set_map(DROUGHT, kind)
+		map.unfold(kind)
+		assert_eq(await hear(LONG_S), &"", "only once, and the other line never")
+
+
+func test_she_compares_her_maps_after_a_talk_and_with_the_new_one_in_her_hands() -> void:
+	await begin()
+	QuestState.hear(line_of(&"map"))
+	var purse: PlayerPurse = player.get_node("Purse")
+	var map: PlayerMap = player.get_node("Map")
+	purse.set_map(WORKING, PlayerPurse.FREE_MAP)
+	purse.set_map(WORKING, PlayerPurse.TRUE_MAP)
+	map.unfold(PlayerPurse.FREE_MAP)
+	assert_eq(await hear(LONG_S), &"", "the one that she knows already")
+	VoicePlayer.play(&"myroslava_arrival_01", null)
+	map.unfold(PlayerPurse.TRUE_MAP)
+	await ticks(60)
+	assert_eq(await hear(1.0), &"", "somebody talks")
+	map.fold()
+	VoicePlayer.break_off()
+	assert_eq(await hear(5.0), &"", "she has put it away")
+	assert_false(QuestState.knows(Asides.MAPS_DIFFER))
+	VoicePlayer.play(&"myroslava_arrival_01", null)
+	map.unfold(PlayerPurse.TRUE_MAP)
+	await ticks(60)
+	VoicePlayer.break_off()
+	assert_eq(await hear(5.0), line_of(&"maps_differ", 1), "after the talk")
+
+
+func test_her_two_maps_differ_only_once_also_after_loading() -> void:
+	await begin()
+	QuestState.hear(line_of(&"map"))
+	var purse: PlayerPurse = player.get_node("Purse")
+	purse.set_map(WORKING, PlayerPurse.TRUE_MAP)
+	purse.set_map(WORKING, PlayerPurse.FREE_MAP)
+	(player.get_node("Map") as PlayerMap).unfold(PlayerPurse.FREE_MAP)
+	assert_eq(await hear(5.0), line_of(&"maps_differ"))
+	QuestState.save_file = _file
+	QuestState.save_game()
+	assert_true(QuestState.prepare_saved_game())
+	QuestState.save_file = ""
+	asides.free()
+	player.free()
+	await begin_again()
+	var map: PlayerMap = player.get_node("Map")
+	for kind: StringName in PlayerPurse.MAPS:
+		map.unfold(kind)
+		assert_eq(map.get_kind(), kind, "she still has both")
+		assert_eq(await hear(LONG_S), &"")
+
+
 func test_the_second_long_ladder() -> void:
 	WaterSystem.set_state_immediately(DROUGHT)
 	add_block(Vector3(0.0, 6.0, -5.0), Vector3(10.0, 5.5, 10.0))

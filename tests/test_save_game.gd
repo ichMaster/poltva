@@ -51,6 +51,8 @@ func _full_save() -> SaveGame:
 	save.rags = 2
 	save.has_map = true
 	save.map_water = DROUGHT
+	save.has_free_map = true
+	save.free_map_water = SURGE
 	save.lines_heard = [&"teofila_bell_01", &"hnat_offer_01"]
 	save.facts_known = [&"bell_rings_by_itself", &"bell_was_rung"]
 	save.choice = QuestState.TRUTH
@@ -89,7 +91,7 @@ func test_every_field_comes_back_from_the_file() -> void:
 	var save: SaveGame = _full_save()
 	var values: Dictionary = _values_of(save)
 	var usual: Dictionary = _values_of(SaveGame.new())
-	assert_eq(values.size(), 20, "the fields of the class")
+	assert_eq(values.size(), 22, "the fields of the class")
 	for field: String in values:
 		assert_ne(values[field], usual[field], "%s is not the usual value, so its loss is seen" % field)
 	assert_true(save.write_to(_file))
@@ -114,6 +116,8 @@ func test_every_stage_water_and_choice_comes_back() -> void:
 				save.choice = choice
 				save.has_map = true
 				save.map_water = water
+				save.has_free_map = stage % 2 == 0
+				save.free_map_water = water if save.has_free_map else WORKING
 				var back: SaveGame = SaveGame.from_text(save.to_text())
 				assert_eq(_values_of(back), _values_of(save), "stage %d, water %d, %s" % [stage, water, choice])
 
@@ -141,7 +145,7 @@ func test_a_person_can_read_the_file() -> void:
 	var save: SaveGame = _full_save()
 	var text: String = save.to_text()
 	assert_eq(save.to_text(), text, "the order is always the same")
-	assert_eq(Array(text.split("\n")).slice(0, 13), [
+	assert_eq(Array(text.split("\n")).slice(0, 14), [
 		"{",
 		"  \"version\": 1,",
 		"  \"stage\": 5,",
@@ -154,7 +158,8 @@ func test_a_person_can_read_the_file() -> void:
 		"    \"gun_damp\": true,",
 		"    \"matches\": 12,",
 		"    \"rags\": 2,",
-		"    \"map\": \"drought\"",
+		"    \"map\": \"drought\",",
+		"    \"free_map\": \"surge\"",
 	])
 	assert_string_contains(text, "\n  \"choice\": \"truth\",\n")
 	assert_string_contains(SaveGame.new().to_text(), "\n  \"choice\": null,\n")
@@ -240,6 +245,8 @@ func test_every_field_must_be_there() -> void:
 				assert_not_null(older, "without %s" % field)
 				if older != null:
 					assert_eq(older.get(field), SaveGame.new().get(field), field)
+			elif field == "free_map":
+				assert_not_null(SaveGame.from_text(JSON.stringify(fields)), "without %s" % field)
 			else:
 				assert_null(SaveGame.from_text(JSON.stringify(fields)), "without %s" % field)
 			part[field] = value
@@ -258,6 +265,21 @@ func test_a_file_that_knows_nothing_of_floors_is_a_saved_game() -> void:
 	assert_eq(save.since_offer_s, 71.429)
 
 
+## A game from before there were two kinds of maps. The one in it is as good as that of Sych.
+func test_a_file_that_knows_only_one_kind_of_map_holds_that_of_sych() -> void:
+	for map: Variant in ["surge", null]:
+		var fields: Dictionary = JSON.parse_string(_full_save().to_text())
+		var equipment: Dictionary = fields["equipment"]
+		equipment["map"] = map
+		equipment.erase("free_map")
+		var save: SaveGame = SaveGame.from_text(JSON.stringify(fields))
+		assert_not_null(save)
+		assert_eq(save.has_map, map != null)
+		if save.has_map:
+			assert_eq(save.map_water, SURGE)
+		assert_false(save.has_free_map)
+
+
 func test_every_field_must_make_sense() -> void:
 	var fields: Dictionary = JSON.parse_string(_full_save().to_text())
 	var wrong: Dictionary[String, Array] = {
@@ -272,7 +294,7 @@ func test_every_field_must_make_sense() -> void:
 	var equipment: Dictionary = fields["equipment"]
 	var wrong_equipment: Dictionary[String, Array] = {
 		"harpoons": NO_COUNT, "wrench": NO_FLAG, "lamp_charge_s": NO_TIME, "gun_damp": NO_FLAG,
-		"matches": NO_COUNT, "rags": NO_COUNT, "map": NO_WATER,
+		"matches": NO_COUNT, "rags": NO_COUNT, "map": NO_WATER, "free_map": NO_WATER,
 	}
 	assert_eq(_sorted(wrong_equipment.keys()), _sorted(equipment.keys()), "all of the equipment is tried")
 	_expect_refused(fields, equipment, wrong_equipment)

@@ -1,6 +1,6 @@
 class_name PlayerPurse
 extends Node
-## What the player pays with and what she has bought: dry matches, a map, oiled rags. She brings
+## What the player pays with and what she has got for it: dry matches, maps, oiled rags. She brings
 ## some matches along, and gets the rest from things that she uses, by Interactable.gives. A
 ## failure takes nothing away.
 ##
@@ -9,13 +9,19 @@ extends Node
 ## long for it, such as the name of a mouse button, goes on in another row above the edge.
 
 signal matches_changed(count: int)
-## She has another map than before: bought, or from a saved game.
-signal map_changed
-## She has just bought one, and holds it in her hand.
-signal map_bought
+## She has another map of this kind than before: a new one, or one from a saved game.
+signal map_changed(kind: StringName)
+## She has just got one of this kind, and holds it in her hand.
+signal map_taken(kind: StringName)
 
 const BALANCE: Balance = preload("res://data/balance.tres")
-## The abandoned tunnels are drawn on every map, and she can ask about them from now on.
+## The two kinds of maps, as Interactable.gives has them: the true one that Sych sells, and the one that Yurchyk
+## hands out for nothing, without the abandoned tunnels. She keeps one of each. The key goes through them in
+## this order.
+const TRUE_MAP: StringName = &"true_map"
+const FREE_MAP: StringName = &"free_map"
+const MAPS: Array[StringName] = [TRUE_MAP, FREE_MAP]
+## The abandoned tunnels are drawn only on a true map, and she can ask about them from now on.
 const ON_THE_MAP: StringName = &"tunnels_are_on_the_map"
 
 ## How long a note about a number is seen.
@@ -24,14 +30,19 @@ const ON_THE_MAP: StringName = &"tunnels_are_on_the_map"
 @export var hint_shown_s: float = 6.0
 ## With the key in front. The first one is for the map in her hands.
 @export var fold_hint: String = "%s – скласти"
+## While she looks at the first of two maps. The other one is always the one of Yurchyk.
+@export var next_map_hint: String = "%s – мапа Юрчика"
 @export var map_hint: String = "%s – мапа"
 @export var rag_hint: String = "%s – протерти рушницю"
+## So far the note stands from the lower edge of the screen while she looks at a map: below its last word, and
+## no higher, because then the note stays there.
+@export var edge_over_map: float = 10.0
 
 var _matches: int = BALANCE.matches_at_start
 var _rags: int = 0
-var _has_map: bool = false
-## The water state for which her map was drawn.
-var _map_state: WaterSystem.State = WaterSystem.State.WORKING
+## The maps that she has, by their kind, with the water state for which each was drawn.
+var _maps: Dictionary[StringName, WaterSystem.State] = {}
+var _newest_map: StringName = &""
 var _note_left_s: float = 0.0
 ## What the note tells, and the action whose key its last line tells, or empty.
 var _note_lines: PackedStringArray = []
@@ -41,6 +52,7 @@ var _note_action: StringName = &""
 @onready var _weapons: PlayerWeapons = _player.get_node("Camera/Weapons")
 @onready var _map: PlayerMap = _player.get_node("Map")
 @onready var _note: Label = $Screen/Note
+@onready var _usual_edge: float = -_note.offset_bottom
 @onready var _pickup_sound: AudioStreamPlayer = $PickupSound
 
 
@@ -82,23 +94,35 @@ func pay(count: int) -> bool:
 	return true
 
 
-func has_map() -> bool:
-	return _has_map
+## Whether she has a map of this kind, or any at all.
+func has_map(kind: StringName = &"") -> bool:
+	return not _maps.is_empty() if kind.is_empty() else _maps.has(kind)
 
 
-## The water state for which her map was drawn. Ask has_map() first.
-func get_map_state() -> WaterSystem.State:
-	return _map_state
+## The kinds that she has, in the order in which the key goes through them.
+func get_maps() -> Array[StringName]:
+	return MAPS.filter(func(kind: StringName) -> bool: return _maps.has(kind))
 
 
-## Gives her a map for a water state, instead of the one she has. Whoever sold it and also in a
-## loaded game, she knows what is drawn on it.
-func set_map(state: WaterSystem.State) -> void:
-	_has_map = true
-	_map_state = state
-	QuestState.learn(ON_THE_MAP)
-	_note_need_for_map()
-	map_changed.emit()
+## The kind that she got last, or empty.
+func get_newest_map() -> StringName:
+	return _newest_map
+
+
+## The water state for which her map of this kind was drawn. Ask has_map() first.
+func get_map_state(kind: StringName = TRUE_MAP) -> WaterSystem.State:
+	return _maps.get(kind, WaterSystem.State.WORKING)
+
+
+## Gives her a map for a water state, instead of the one of the same kind that she has. She knows what is drawn
+## on a true one, also in a loaded game.
+func set_map(state: WaterSystem.State, kind: StringName = TRUE_MAP) -> void:
+	_maps[kind] = state
+	_newest_map = kind
+	if kind == TRUE_MAP:
+		QuestState.learn(ON_THE_MAP)
+	_note_need_for_maps()
+	map_changed.emit(kind)
 
 
 func get_rags() -> int:
@@ -148,17 +172,27 @@ func _on_used(thing: Interactable) -> void:
 		&"matches":
 			add_matches(thing.amount)
 			_show_note([_describe_matches()])
-		&"map":
-			var is_first: bool = not _has_map
-			set_map(WaterSystem.get_state())
-			_show_note([_describe_matches()], &"map" if is_first else &"")
-			map_bought.emit()
+		TRUE_MAP, FREE_MAP:
+			_take_map(thing)
 		&"rag":
 			add_rags(thing.amount)
 			_show_note([_describe_matches(), _describe_rags()], &"interact" if _can_wipe() else &"")
 		_:
 			return
-	Sounds.play(_pickup_sound, &"matches_take" if thing.gives == &"matches" else &"matches_pay")
+	if thing.gives == &"matches":
+		Sounds.play(_pickup_sound, &"matches_take")
+	elif thing.price > 0:
+		Sounds.play(_pickup_sound, &"matches_pay")
+
+
+## The key is told with the first map. With the second one _on_map_turned() tells it, as long as she looks at one.
+func _take_map(offer: Interactable) -> void:
+	var is_first: bool = not has_map()
+	set_map(WaterSystem.get_state(), offer.gives)
+	var paid: PackedStringArray = [_describe_matches()] if offer.price > 0 else []
+	if is_first or not paid.is_empty():
+		_show_note(paid, &"map" if is_first else &"")
+	map_taken.emit(offer.gives)
 
 
 ## The key is told each time the wet gun comes out, because she seldom needs it.
@@ -170,8 +204,10 @@ func _on_weapon_drawn(_is_drawn: bool) -> void:
 func _on_saving(save: SaveGame) -> void:
 	save.matches = _matches
 	save.rags = _rags
-	save.has_map = _has_map
-	save.map_water = _map_state
+	save.has_map = has_map(TRUE_MAP)
+	save.map_water = get_map_state(TRUE_MAP)
+	save.has_free_map = has_map(FREE_MAP)
+	save.free_map_water = get_map_state(FREE_MAP)
 
 
 ## Without a note: nothing here is new to her.
@@ -180,15 +216,18 @@ func _on_loaded(save: SaveGame) -> void:
 	_rags = save.rags
 	if save.has_map:
 		set_map(save.map_water)
+	if save.has_free_map:
+		set_map(save.free_map_water, FREE_MAP)
 
 
 func _on_water_state_changed(_state: WaterSystem.State) -> void:
-	_note_need_for_map()
+	_note_need_for_maps()
 
 
-## She needs no second map for the same water. While the water moves, the new state counts.
-func _note_need_for_map() -> void:
-	_player.set_need(&"map", not _has_map or _map_state != WaterSystem.get_state())
+## She needs no second map of the same kind for the same water. While the water moves, the new state counts.
+func _note_need_for_maps() -> void:
+	for kind: StringName in MAPS:
+		_player.set_need(kind, not _maps.has(kind) or get_map_state(kind) != WaterSystem.get_state())
 
 
 func _describe_matches() -> String:
@@ -209,7 +248,13 @@ func _show_note(lines: PackedStringArray, action: StringName = &"") -> void:
 	set_physics_process(true)
 
 
-func _on_map_turned(_is_unfolded: bool) -> void:
+## As long as she looks at one of two maps the note tells what the key does next. It goes away with the map.
+func _on_map_turned(is_unfolded: bool) -> void:
+	if is_unfolded and _maps.size() > 1:
+		_show_note(_note_lines if _note.visible else PackedStringArray(), &"map")
+		_note_left_s = 0.0
+	elif not is_unfolded and _note_left_s <= 0.0:
+		_note.visible = false
 	_write_note()
 
 
@@ -219,6 +264,11 @@ func _write_note() -> void:
 	if not _note_action.is_empty():
 		var hint: String = rag_hint
 		if _note_action == &"map":
-			hint = fold_hint if _map.is_unfolded() else map_hint
+			hint = map_hint
+			if _map.is_unfolded():
+				hint = fold_hint if _map.get_next().is_empty() else next_map_hint
 		lines.append(hint % Settings.key_name(_note_action))
 	_note.text = "\n".join(lines)
+	var height: float = _note.offset_bottom - _note.offset_top
+	_note.offset_bottom = -(edge_over_map if _map.is_unfolded() else _usual_edge)
+	_note.offset_top = _note.offset_bottom - height

@@ -334,6 +334,7 @@ extends Resource
 ## What she brings along at the beginning of a new game.
 @export var matches_at_start: int
 @export var matches_in_tube: int
+## A map from the crate of Sych. The ones that Yurchyk hands out cost nothing.
 @export var map_price_matches: int
 @export var rag_price_matches: int
 
