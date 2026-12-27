@@ -47,7 +47,7 @@ To change a decision, name its number and say what you want instead.
 | D39 | The main menu also has «Титри». «Продовжити» tells the stage and the minutes played. With a broken file it stays there and leads to the offer to begin the level anew; the file is kept until then | Low | Confirmed |
 | D40 | «Нова гра» asks only from stage 2 on, because in stage 1 there is nothing to lose. All questions begin on «Назад» | Low | Confirmed |
 | D41 | The pause menu also opens when the window loses the focus | Low | Confirmed |
-| D42 | The credits name no author, because no name was given. The owner leaves it so | Low | Confirmed |
+| D42 | The credits name the author, Vitalii Bondarenko. Until Dec 27, 2026 they named nobody, because no name was given and the owner left it so | Low | Changed by the owner, Dec 27, 2026 |
 | D43 | The fleeing guards run slower than she does, so she can meet them on the stairs and pass them. Each is gone when she has not seen him for a moment, or at the hall end of the walkway. After a failure in stage 5 those out of her sight are gone at once | Numbers in `actors/mason_guard.gd` | Confirmed |
 | D44 | After the truth Ostap walks a little more slowly than she does, needs about a minute to the hall, lets her pass, and can be spoken to only when he has arrived | A number | Confirmed |
 | D45 | Hnat stands alone without his lantern after the truth. He does not sit, because his cape shows a fault in that pose | Low; the figure is due in Phase 5 | Confirmed |

@@ -153,7 +153,10 @@ func test_the_table_and_the_script_know_the_same_pieces() -> void:
 	var chosen: PackedStringArray = PackedStringArray()
 	for constant: Variant in MusicPlayerScript.get_script_constant_map().values():
 		if constant is Array and (constant as Array).get_typed_builtin() == TYPE_STRING_NAME:
-			chosen.append_array(PackedStringArray(constant))
+			for piece: String in constant:
+				# The song stands in the menu and in the credits.
+				if not piece in chosen:
+					chosen.append(piece)
 	chosen.sort()
 	assert_eq(chosen, _known_pieces(), "chosen by the script")
 	for piece: StringName in PIECES.seconds:
@@ -217,23 +220,39 @@ func test_the_zones_of_the_level_have_their_pieces() -> void:
 		assert_has(_music._fitting, StringName(ZONES_IN_DROUGHT[zone]), zone)
 
 
-func test_the_menu_and_the_credits_have_pieces_of_their_own() -> void:
+func test_the_song_goes_on_from_the_menu_to_the_credits_and_back() -> void:
+	_music.scene = App.MENU
+	_let_pass(20.0)
+	assert_eq(_music.get_piece(), &"song")
+	var loudness: float = _loudness()
+	for scene: String in [App.CREDITS, App.MENU, App.LOADING]:
+		var at_s: float = _music._now.at_s
+		_music.scene = scene
+		_let_pass(5.0)
+		assert_eq(_music.get_piece(), &"song", scene)
+		assert_almost_eq(_music._now.at_s, at_s + 5.0, 0.2, "it does not begin again")
+		assert_eq(_music._before.piece, &"", "nothing else sounds")
+		assert_almost_eq(_loudness(), loudness, 0.1, "as loud as before")
+
+
+## Whoever opens them while the piece without words sounds still hears the song in the credits.
+func test_the_credits_have_the_song_also_after_the_piece_without_words() -> void:
 	_music.scene = App.MENU
 	_let_pass(2.0)
-	assert_eq(_music.get_piece(), &"song")
-	_music.scene = App.LOADING
+	_let_pass_until(func() -> bool: return _music.get_piece() == &"menu", PIECES.seconds[&"song"] + 30.0)
 	_let_pass(5.0)
-	assert_eq(_music.get_piece(), &"song", "it goes on until the level is there")
 	_music.scene = App.CREDITS
-	_let_pass(1.0)
-	assert_eq(_music.get_piece(), &"credits")
-	assert_eq(_music._before.piece, &"song", "they overlap")
-	_let_pass(3.0)
-	assert_eq(_music._before.piece, &"")
-	_let_pass(PIECES.seconds[&"credits"] - 5.0)
-	_let_pass_until(func() -> bool: return _music.get_piece() == &"", 5.0)
+	_let_pass(5.0)
+	assert_eq(_music.get_piece(), &"song")
+
+
+func test_the_credits_begin_with_the_song_and_go_on_without_words() -> void:
+	_music.scene = App.CREDITS
+	_let_pass(2.0)
+	assert_eq(_music.get_piece(), &"song")
+	_let_pass_until(func() -> bool: return _music.get_piece() == &"", PIECES.seconds[&"song"] + 5.0)
 	var pause_s: float = _let_pass_until(func() -> bool: return _music.get_piece() == &"credits", 20.0)
-	assert_between(pause_s, _music.shortest_pause_s - 0.1, _music.longest_pause_s + 0.1, "again after a pause")
+	assert_between(pause_s, _music.shortest_pause_s - 0.1, _music.longest_pause_s + 0.1, "after a pause")
 
 
 ## Whoever leaves the menu open does not hear the song over and over.
@@ -450,7 +469,8 @@ func test_the_music_lasts_until_the_credits(left_s: float = use_parameters([15.0
 	assert_eq(_music._now.at_s < 60.0, is_new, "it has begun only once")
 	_music.scene = App.CREDITS
 	_let_pass(1.0)
-	assert_eq(_music.get_piece(), &"credits")
+	assert_eq(_music.get_piece(), &"song")
+	assert_lt(_music._now.at_s, 1.1, "from its beginning")
 	assert_eq(_music._before.piece, &"truth", "they overlap")
 
 

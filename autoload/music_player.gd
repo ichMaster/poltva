@@ -23,7 +23,9 @@ const PLAYER_GROUP: StringName = &"player"
 
 ## The song first. Whoever stays longer hears the piece without words after it, and then the song again.
 const MENU: Array[StringName] = [&"song", &"menu"]
-const CREDITS: Array[StringName] = [&"credits"]
+## The song goes on when the credits are opened from the menu, and back. After the end of the level
+## it begins with them.
+const CREDITS: Array[StringName] = [&"song", &"credits"]
 const INTRO: Array[StringName] = [&"intro"]
 const TUNNEL: Array[StringName] = [&"tunnel"]
 const STATION: Array[StringName] = [&"station_1", &"station_2", &"station_3"]
@@ -54,7 +56,8 @@ const LOOK_EVERY_S: float = 0.35
 ## In the passage she has to hear the feelers before they hear her.
 @export var passage_db: float = -13.0
 @export var menu_db: float = -5.0
-@export var credits_db: float = -4.0
+## As loud as in the menu, because the song goes on from one to the other.
+@export var credits_db: float = -5.0
 ## Under her voice during the introduction, and during the final shots, in which there is hardly
 ## any other sound.
 @export var intro_db: float = -8.0
@@ -234,6 +237,9 @@ func _look_around() -> void:
 	if scene != _scene:
 		_forget_scene(App.GAME in [_scene, scene])
 		_scene = scene
+		if scene == App.CREDITS and _now.piece != CREDITS[0]:
+			# They have the song first, also when the menu has gone on to the piece without words.
+			_began_s.erase(CREDITS[0])
 		if scene == App.GAME:
 			# The introduction may begin a moment after the level has come.
 			return

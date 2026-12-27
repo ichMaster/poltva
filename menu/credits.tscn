@@ -60,6 +60,40 @@ theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
 theme_override_font_sizes/font_size = 46
 text = "Сухий Брід"
 
+[node name="SpaceAuthor" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AuthorHeading" type="Label" parent="Roll"]
+layout_mode = 2
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 34
+text = "Автор гри"
+
+[node name="Author" type="Label" parent="Roll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 46
+text = "Vitalii Bondarenko"
+
+[node name="SpaceMaker" type="Control" parent="Roll"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MakerHeading" type="Label" parent="Roll"]
+layout_mode = 2
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 34
+text = "Гру згенеровано в Claude Code"
+
+[node name="Maker" type="Label" parent="Roll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 46
+text = "Модель Claude Opus 5.6"
+
 [node name="Space1" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2

@@ -25,14 +25,14 @@ An inhabited storm drain at night: dark, sparse, slow and humane. People live he
 - **Instruments.** A hammered dulcimer, the tsymbaly of Galicia, for the people. Bass clarinet and duduk for single persons. Felt piano and plucked cello for what is dry and bare. Violas, cellos and basses below all of it. A wordless low choir only in the surge.
 - **Key.** Everything rests on D, because the bell does: its strike note is a D, with F and A among its partials (`tools/sounds/places.py`). The station has D minor and D dorian. Under the station the ground sinks: the first piece of the drought has the notes of D dorian over an E, and the second one, the passage and the sluice have the notes of D phrygian over a G. After the truth D minor turns to D major. After the silence it stays minor.
 - **Tempo.** 60 beats a minute or no beat at all. The surge alone has a pulse, twice as fast.
-- **No** drum kit, no sung or spoken words except in the song of the menu, and no bells, water, steps or creaking: these are sounds of the game, and a player must be able to trust them.
+- **No** drum kit, no sung or spoken words except in the song «Тихо, Полтво», and no bells, water, steps or creaking: these are sounds of the game, and a player must be able to trust them.
 - **Motifs.** Myroslava's is D, F, E, A, slowly, on the tsymbaly. That of the bell is the falling fifth from A to D. The words of the pieces ask for them, but the service does not follow single notes reliably.
 
 ## Where each piece plays
 
 | Piece | Where | What it is |
 | --- | --- | --- |
-| `song` | Main menu, first | The ballad «Тихо, Полтво», sung by Myroslava, from Suno: see [title_song.md](title_song.md) |
+| `song` | Main menu and credits, first | The ballad «Тихо, Полтво», sung by Myroslava, from Suno: see [title_song.md](title_song.md) |
 | `menu` | Main menu, after the song | Tsymbaly alone over soft strings, then the bass clarinet |
 | `intro` | Introduction of a new game, under Myroslava's voice | A piano chord every six seconds, ends on D |
 | `tunnel` | Zone 1 | A held D and A, later a far duduk |
@@ -42,7 +42,7 @@ An inhabited storm drain at night: dark, sparse, slow and humane. People live he
 | `sluice` | Zones 6 and 7 | Piano and bass clarinet, waiting |
 | `surge` | The surge, wherever she is | A restless figure of the strings, the choir swells above it. It has no end |
 | `truth`, `silence` | The hall after the choice, and the final shots | A chorale in D major; a lone viola, then a piano |
-| `credits` | Credits | Broken chords on the tsymbaly |
+| `credits` | Credits, after the song | Broken chords on the tsymbaly |
 
 ## Takes
 

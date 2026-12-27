@@ -1055,6 +1055,9 @@ func test_the_credits_run_by_themselves_and_lead_to_the_menu() -> void:
 	var fast: float = await _speed_of(roll)
 	key(KEY_DOWN, false)
 	assert_gt(fast, slow * 4.0, "with the arrow")
+	assert_eq((roll.get_node("%Author") as Label).text, "Vitalii Bondarenko")
+	assert_string_contains((roll.get_node("MakerHeading") as Label).text, "Claude Code")
+	assert_string_contains((roll.get_node("%Maker") as Label).text, "Opus 5.6")
 	assert_string_contains((roll.get_node("%Licence") as Label).text, "Permission is hereby granted")
 	await until_scene(MainMenu, 120.0)
 
@@ -1070,6 +1073,8 @@ func test_esc_leaves_the_credits() -> void:
 	App.open_credits(get_tree())
 	await until_scene(Credits)
 	pictures_often()
+	# This picture may still be making up for the time that the loading took, with many ticks at once.
+	await get_tree().process_frame
 	strike(KEY_ESCAPE)
 	await until_scene(MainMenu, 1.0)
 

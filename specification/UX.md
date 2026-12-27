@@ -158,7 +158,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.
 - Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the flooded sluice hall with what is left of him.
 - The final shots take about 45 to 50 seconds: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
-- Credits follow the final shot, then the main menu.
+- Credits follow the final shot, then the main menu. They name the author and what the game was made with. The song «Тихо, Полтво» begins with them. Opened from the main menu, they let the song go on where it is.
 
 ## Menus and settings
 

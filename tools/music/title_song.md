@@ -125,7 +125,7 @@ The song is heard before the first game. It names the stones above, the matches,
 
 ## In the game
 
-The owner made the song on December 27, 2026. It is 3 minutes and 36 seconds long and is the piece `song` of the main menu, see [README.md](README.md#the-song).
+The owner made the song on December 27, 2026. It is 3 minutes and 36 seconds long and is the piece `song` of the main menu and of the credits, see [README.md](README.md#the-song).
 
 ## Before the song goes into the game
 
