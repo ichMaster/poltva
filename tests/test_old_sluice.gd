@@ -1,6 +1,6 @@
 extends GutTest
 ## The old sluice in the tower: rusted in until the dam cracks, then groaning under the pressure, and opened
-## in three jerks by whoever turns its wheel, once the bolt has been knocked out. That she does it with her own keys is in test_choice.gd.
+## in three jerks by whoever turns its wheel. That she does it with her own keys is in test_choice.gd.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_6_sluice.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -94,28 +94,6 @@ func test_it_draws_the_look_to_it_from_the_crack_to_the_choice() -> void:
 	QuestState.choose(QuestState.TRUTH)
 	_let_pass(0.1)
 	assert_false(rust.visible, "it is jammed for good")
-
-
-## Ostap stands at the bolt. It is out before the leaf comes up, and as long as it is in the leaf stays down.
-func test_the_bolt_goes_out_as_the_first_jerk_begins() -> void:
-	var bolt: Node3D = _sluice().get_node("Bolt")
-	var bolted: Vector3 = bolt.position
-	QuestState.begin_stage(QuestState.LAST_STAGE)
-	_let_pass(1.0)
-	assert_eq(bolt.position, bolted, "it holds against the pressure")
-	assert_false(_player("Bolt/Sound").playing)
-	_sluice().turn(TICK_S)
-	assert_true(_player("Bolt/Sound").playing, "it is heard")
-	while _sluice().get_lift() == 0.0:
-		_sluice().turn(TICK_S)
-	assert_eq(_sluice().get_bolt_out(), 1.0, "out before the leaf moves")
-	assert_almost_eq(bolt.position.distance_to(bolted), _sluice().bolt_slides_m, 0.001)
-	QuestState.report_failure(&"too_late")
-	assert_eq(bolt.position, bolted, "in again after a failure")
-	_turn_one_jerk()
-	QuestState.choose(QuestState.TRUTH)
-	_let_pass(1.0)
-	assert_eq(_sluice().get_bolt_out(), 1.0, "it stays out after the bell")
 
 
 ## The leaf stands in the quiet water of the drought and of the working state. High water comes through its joints.

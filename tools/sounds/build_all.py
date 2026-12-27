@@ -91,6 +91,7 @@ SOUNDS = {
     "sluice_turn": Sound(story.sluice_turn, 1, -18.5),
     "gangway_break": Sound(story.gangway_break, 1, -18.0),
     "tier_break": Sound(story.tier_break, 1, -16.0),
+    "hut_break": Sound(story.hut_break, 1, -15.0),
     "brickwork_break": Sound(story.brickwork_break, 3, -19.0),
     "bricks_land": Sound(story.bricks_land, 3, -20.0),
     "bricks_sink": Sound(story.bricks_sink, 2, -21.0),

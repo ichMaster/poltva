@@ -20,6 +20,7 @@ from tunnels.things import SharpEdges  # noqa: E402
 
 def make(name, of_tower):
     """Builds all rooms and exports those of the tower or the others."""
+    place.use_weather()
     place.STREAKS.clear()
     model = place.Model()
     # Each part has random numbers of its own, so that a change in one does not move the others.

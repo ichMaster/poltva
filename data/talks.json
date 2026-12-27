@@ -1281,37 +1281,6 @@
     "turns": true
   },
   {
-    "id": "ostap_surge_1",
-    "with": "ostap",
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [],
-    "lines": [
-      "ostap_surge_01",
-      "myroslava_stairs_01",
-      "ostap_surge_02"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "ostap_surge_2",
-    "with": "ostap",
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [],
-    "lines": [
-      "ostap_surge_03",
-      "myroslava_stairs_02"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
     "id": "ostap_guessed",
     "with": "ostap",
     "water": "any",
@@ -1443,6 +1412,48 @@
     ]
   },
   {
+    "id": "ostap_look",
+    "with": "ostap",
+    "water": "drought",
+    "requires": [
+      "dam_will_break"
+    ],
+    "unless": [],
+    "lines": [
+      "ostap_look_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_drought_1",
+    "with": "ostap",
+    "water": "drought",
+    "requires": [
+      "dam_will_break"
+    ],
+    "unless": [],
+    "lines": [
+      "ostap_drought_01"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
+    "id": "ostap_drought_2",
+    "with": "ostap",
+    "water": "drought",
+    "requires": [
+      "dam_will_break"
+    ],
+    "unless": [],
+    "lines": [
+      "ostap_drought_02"
+    ],
+    "teaches": [],
+    "turns": true
+  },
+  {
     "id": "ostap_now_1",
     "with": "ostap",
     "water": "surge",
@@ -1466,30 +1477,6 @@
     "unless": [],
     "lines": [
       "ostap_now_02"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "ostap_drought_1",
-    "with": "ostap",
-    "water": "drought",
-    "requires": [],
-    "unless": [],
-    "lines": [
-      "ostap_drought_01"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "ostap_drought_2",
-    "with": "ostap",
-    "water": "drought",
-    "requires": [],
-    "unless": [],
-    "lines": [
-      "ostap_drought_02"
     ],
     "teaches": [],
     "turns": true

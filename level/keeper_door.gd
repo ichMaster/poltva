@@ -1,10 +1,10 @@
 class_name KeeperDoor
 extends Node3D
-## The door between the room of the sluice keeper and the gangway. Its leaf is lifted in guides by a
-## counterweight, as the gates of the sluice are, and it is bolted on the -x side of this node, where the
-## room is. From the gangway it cannot be opened. Whoever is in the room draws the bolt, and Ostap does it
-## himself as soon as he has told about the dam: from then on the way over the gangway is open for good,
-## also in a loaded game. So nobody has to go back through the tunnels in the last stage.
+## The door between the hut of the sluice keeper and the gangway. Its leaf is lifted in guides by a
+## counterweight, as the gates of the sluice are, and it is bolted on the -x side of this node, where he
+## lives. Nobody else can open it, from neither side: the bolt does not give way to her. He draws it when
+## the dam cracks. From then on the way over the gangway is open, also after a failure and in a loaded
+## game, so nobody has to go back through the tunnels in the last stage.
 ##
 ## The origin is the middle of the threshold.
 
@@ -13,8 +13,6 @@ signal opened
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const OPEN_SOUND: StringName = &"door_open"
-## What she knows once Ostap has told her about the dam.
-const TOLD: StringName = &"dam_will_break"
 
 ## How far the leaf goes up, and how far the counterweight comes down meanwhile.
 @export var lift_m: float = 1.92
@@ -28,8 +26,7 @@ var _is_open: bool = false
 @onready var _leaf: Block = $Leaf
 @onready var _weight: Node3D = $Weight
 @onready var _bolt: Node3D = $Leaf/Bolt
-@onready var _inside: Interactable = $OpenFromInside
-@onready var _outside: Interactable = $BoltedInside
+@onready var _texts: Array[Interactable] = [$StuckInside, $BoltedInside]
 @onready var _sound: AudioStreamPlayer3D = $Sound
 @onready var _rope_of_leaf: Node3D = $RopeOfLeaf
 @onready var _rope_of_weight: Node3D = $RopeOfWeight
@@ -45,18 +42,26 @@ func _ready() -> void:
 		for mesh: MeshInstance3D in moving.find_children("*", "MeshInstance3D", true, false):
 			MaterialLibrary.let_move(mesh)
 	set_process(false)
-	_inside.used.connect(func(_user: Node3D) -> void: open())
-	QuestState.fact_learned.connect(func(fact: StringName) -> void:
-		if fact == TOLD:
-			open())
-	QuestState.stage_changed.connect(func(_stage: int) -> void: _look_at_story())
-	QuestState.checkpoint_restored.connect(func(_stage: int, _place: Transform3D) -> void: _look_at_story())
+	QuestState.stage_changed.connect(func(stage: int) -> void:
+		if stage == QuestState.LAST_STAGE:
+			_open_later())
+	QuestState.checkpoint_restored.connect(func(stage: int, _place: Transform3D) -> void:
+		if stage == QuestState.LAST_STAGE:
+			_open_at_once())
 
 
 ## Both ropes reach from their pulley to what hangs on them. A model of one metre is made as long.
 func _process(_delta: float) -> void:
 	_rope_of_leaf.scale.y = _rope_of_leaf.position.y - _leaf.position.y - _to_eye_m.x
 	_rope_of_weight.scale.y = _rope_of_weight.position.y - _weight.position.y - _to_eye_m.y
+
+
+## Not at once: the raised leaf covers the dam for whoever stands at the stair to the gallery, and she is to
+## see it break.
+func _open_later() -> void:
+	var wait: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	wait.tween_interval(BALANCE.keeper_door_waits_s)
+	wait.tween_callback(open)
 
 
 func open() -> void:
@@ -83,8 +88,8 @@ func is_open() -> bool:
 func _begin() -> void:
 	_is_opening = true
 	set_process(true)
-	_inside.enabled = false
-	_outside.enabled = false
+	for text: Interactable in _texts:
+		text.enabled = false
 
 
 func _finish() -> void:
@@ -95,8 +100,8 @@ func _finish() -> void:
 
 
 ## In a loaded game, or after a failure in the last stage, nobody waits for the leaf.
-func _look_at_story() -> void:
-	if _is_opening or not (QuestState.knows(TOLD) or QuestState.get_stage() == QuestState.LAST_STAGE):
+func _open_at_once() -> void:
+	if _is_opening:
 		return
 	_begin()
 	_bolt.position.z += bolt_m

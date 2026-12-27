@@ -610,13 +610,13 @@ func test_a_subtitle_shows_who_speaks_and_only_while_somebody_does() -> void:
 ## The name in the subtitle would tell her who he is before he does, also in a surge.
 func test_ostap_is_a_stranger_until_she_knows_who_he_is() -> void:
 	QuestState.start_level(Transform3D.IDENTITY)
-	for id: StringName in [&"ostap_first_01", &"ostap_surge_02"] as Array[StringName]:
+	for id: StringName in [&"ostap_first_01", &"ostap_now_02"] as Array[StringName]:
 		VoicePlayer.play(id, _speaker)
 		await _ticks(2)
 		assert_eq(_shown(), "Незнайомець: " + Lines.find(id).text)
 		VoicePlayer.break_off()
 	QuestState.learn(&"ostap_is_known")
-	for id: StringName in [&"ostap_first_01", &"ostap_surge_02"] as Array[StringName]:
+	for id: StringName in [&"ostap_first_01", &"ostap_now_02"] as Array[StringName]:
 		VoicePlayer.play(id, _speaker)
 		await _ticks(2)
 		assert_eq(_shown(), "Остап: " + Lines.find(id).text)

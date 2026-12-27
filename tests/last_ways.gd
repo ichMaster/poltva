@@ -1,8 +1,9 @@
 class_name LastWays
 extends RefCounted
-## The way of the silence in the last stage, for the tests: from the room of Ostap back through the porch,
-## the gallery, the outlet and the room of the tank, up to the wheel of the sluice, and from there through
-## the long tunnel into the corridor behind the thin brickwork.
+## The ways of the last stage, for the tests: from the hut of Ostap through the porch up to the far gallery,
+## from which one sees the dam, and down again to him. The way of the silence: from the gallery through the
+## outlet and the room of the tank, up to the wheel of the sluice, and from there through the long tunnel into
+## the corridor behind the thin brickwork.
 
 const TUNNEL_Y: float = 6.2
 ## Where the opening beside the tank comes out into the tunnel.
@@ -13,6 +14,11 @@ const TURN: Vector3 = Vector3(-23.9, TUNNEL_Y, -28.0)
 const MOUTH: Vector3 = Vector3(-9.0, 5.4, -28.0)
 ## Where she lands behind the drop.
 const BELOW_MOUTH: Vector3 = Vector3(-7.2, 3.1, -28.0)
+## Here the dam cracks before her eyes.
+const FAR_GALLERY: Vector3 = Vector3(-9.3, 5.3, -91.2)
+## The places of TO_WHEEL that lead up to the gallery.
+const UP_TO_GALLERY: int = 5
+const BESIDE_OSTAP: Vector3 = Vector3(-8.7, 3.0, -94.85)
 ## From the place where she talks to Ostap. The last two are JUNCTION and AT_WHEEL.
 const TO_WHEEL: Array[Vector3] = [
 	Vector3(-11.0, 3.0, -94.85), Vector3(-11.0, 3.0, -96.9), Vector3(-13.3, 3.0, -97.2), Vector3(-13.3, 5.3, -92.8),
@@ -24,11 +30,27 @@ static func to_wheel(gait: WalkStep.Gait = WalkStep.Gait.WALK) -> Array[WalkStep
 	return _along(TO_WHEEL, gait)
 
 
-## The same way back to the room of Ostap, from the wheel.
+## Up to the gallery from which one sees the dam, from the place where she talks to Ostap.
+static func to_gallery(gait: WalkStep.Gait = WalkStep.Gait.WALK) -> Array[WalkStep]:
+	return _along(TO_WHEEL.slice(0, UP_TO_GALLERY) + ([FAR_GALLERY] as Array[Vector3]), gait)
+
+
+static func gallery_to_wheel(gait: WalkStep.Gait = WalkStep.Gait.WALK) -> Array[WalkStep]:
+	return _along(TO_WHEEL.slice(UP_TO_GALLERY), gait)
+
+
+static func gallery_to_ostap(gait: WalkStep.Gait = WalkStep.Gait.WALK) -> Array[WalkStep]:
+	var places: Array[Vector3] = TO_WHEEL.slice(0, UP_TO_GALLERY)
+	places.reverse()
+	places.append(BESIDE_OSTAP)
+	return _along(places, gait)
+
+
+## The way back to the place beside Ostap, from the wheel.
 static func back_to_ostap(gait: WalkStep.Gait = WalkStep.Gait.WALK) -> Array[WalkStep]:
 	var places: Array[Vector3] = TO_WHEEL.slice(0, -1)
 	places.reverse()
-	places.append(Vector3(-8.7, 3.0, -94.85))
+	places.append(BESIDE_OSTAP)
 	return _along(places, gait)
 
 

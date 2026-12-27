@@ -15,6 +15,8 @@ const ZONES: Array[PackedScene] = [
 const BALANCE: Balance = preload("res://data/balance.tres")
 const TICK_S: float = 1.0 / 30.0
 const GROUND: int = 1
+## A light that belongs to no lamp: the hut of Ostap has it, and LightGrid does not know it.
+const WITHOUT_GRID: String = "KeeperHut/OverRoof"
 ## Places of an eye in every zone, the first number is that of the zone.
 const EYES: Dictionary[int, Array] = {
 	1: [Vector3(0.4, 4.7, 94.8), Vector3(0.0, 3.1, 62.0), Vector3(-0.8, 1.95, 40.0)],
@@ -335,11 +337,14 @@ func _shadows() -> Array[OmniLight3D]:
 	return found
 
 
-## Of all lamps that burn near enough, those of the hall included.
+## Of all lamps that burn near enough and may have one, those of the hall included.
 func _assert_nearest_have_shadows(eye: Vector3, places: int) -> void:
 	var near: Array[OmniLight3D] = []
 	for node: Node in _root.find_children("*", "OmniLight3D", true, false):
 		var light: OmniLight3D = node as OmniLight3D
+		if str(_root.get_path_to(light)).ends_with(WITHOUT_GRID) or light is ZoneLamp and not (light as ZoneLamp).casts_shadow:
+			assert_false(light.shadow_enabled, "%s has no shadow" % light.name)
+			continue
 		if light.visible and light.global_position.distance_to(eye) < _grid.shadow_reach_m - 1.0:
 			near.append(light)
 	near.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:

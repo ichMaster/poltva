@@ -9,6 +9,7 @@ import zone_6
 from props.geo import Frame, add, beam, box, lerp, sub, tint, tube
 
 from . import numbers
+from .letters import cast_text, raised
 from .shapes import CAST, RUSTY, X, Y, Z, bolt, turned
 
 HERE = Frame((0.0, 0.0, 0.0))
@@ -63,8 +64,8 @@ def _plate(batch):
         a0, a1, b0, b1, cut = -wide / 2, wide / 2, middle - high / 2, middle + high / 2, 0.03
         outline = [(a0 + cut, b0), (a1 - cut, b0), (a1, b0 + cut), (a1, b1 - cut), (a1 - cut, b1), (a0 + cut, b1), (a0, b1 - cut), (a0, b0 + cut)]
         old_sluice.prism(white, face, outline, R, R + thick, (1.0, 1.0, 1.0), 0.004)
-        old_sluice._raised(red, red, face, old_sluice.inset(outline, 0.022), True, 0.014, R + thick, 0.002, (1.0, 1.0, 1.0))
-        old_sluice.cast_text(red, red, face, "ДЗВІН", 0.0, middle - 0.055, 0.115, R + thick, 0.004, _Even())
+        raised(red, red, face, old_sluice.inset(outline, 0.022), True, 0.014, R + thick, 0.002, (1.0, 1.0, 1.0))
+        cast_text(red, red, face, "ДЗВІН", 0.0, middle - 0.055, 0.115, R + thick, 0.004, _Even())
     for y in (middle - high / 2, middle + high / 2):
         box(rust, HERE, (0, y, 0), (2 * R + 2 * thick + 0.008, 0.024, 0.05), CAST, 0.003)
 

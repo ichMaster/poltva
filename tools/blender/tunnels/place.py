@@ -139,4 +139,6 @@ def weather(p):
     return colour
 
 
-masonry.use_weather(weather, FLOOD_Y)
+def use_weather():
+    """Every model calls this before it makes anything: another one may have been built before it."""
+    masonry.use_weather(weather, FLOOD_Y)

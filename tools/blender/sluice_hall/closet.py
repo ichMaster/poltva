@@ -1,5 +1,6 @@
-"""The room of Ostap, the last keeper: 2.4 m by 2.2 m, once the chamber of the keeper of the sluice, and
-crammed with everything he owns. What stands out from its walls stands on or over his furniture."""
+"""The room of Ostap, the last keeper, in his hut: 2.4 m by 2.9 m, crammed with everything he owns. What
+stands out from its walls stands on or over his furniture. Everything goes into the piece of the hut with
+which the water carries it away, see hut.py; only the curtain hangs on the masonry and stays."""
 
 import math
 
@@ -7,13 +8,13 @@ from props import cloth, furniture as fu
 from props.geo import Frame, beam, box, grid, lathe, lerp, norm, shade, smoothstep, tint, tube
 
 from .masonry import Wall, flat, mottled, noise, patch, solid, steps, stone, turned
-from .place import CEILING_Y, HIDEOUT, KEEPER_HIGH, LEFT_X, PIPE_X, PIPE_Z, PLATFORM_Y, high, low, marker
+from .place import HIDEOUT, LEFT_X, PIPE_X, PIPE_Z, PLATFORM_Y, ROOM_HIGH, ROOM_LOW, high, hut_high, low, marker
 from .shell import IRON, WEST_DOOR
 
 # Inside of the walls.
-X0, X1 = LEFT_X, low("Walls/KeeperWallChannel1")[0]
-Z0, Z1 = high("Walls/KeeperWallFar")[2], low("Walls/KeeperWallNear")[2]
-LID = low("Walls/KeeperRoof")[1]
+(X0, _, Z0), (X1, _, Z1) = ROOM_LOW, ROOM_HIGH
+# The pipe of the stove goes with the roof from here on.
+PIPE_JOINT, PIPE_R = 5.02, 0.075
 
 
 def candle(kit, frame, rng):
@@ -100,7 +101,7 @@ def long_coat(kit, f, rng):
         lathe(kit("lamp_metal"), Frame(f(0.075, y, 0.1)), [(0.011, -0.004), (0.011, 0.004), (0, 0.006)], 6, (0.8, 0.72, 0.5))
 
 def build_floor(kit, rng):
-    """Boards over the stones of the pier, laid from wall to wall."""
+    """Boards laid from wall to wall, which one sees from below as well. The joists under them are in hut.py."""
     z = Z0
     while z < Z1 - 0.02:
         wide = min(rng.uniform(0.15, 0.24), Z1 - z)
@@ -108,11 +109,11 @@ def build_floor(kit, rng):
         cut = rng.uniform(X0 + 0.7, X1 - 0.7)
         for a, b in ((X0 - 0.02, cut), (cut, X1 + 0.02)):
             tone = tuple(c * (0.72 + 0.2 * noise(a, 0, z, 1.0)) for c in fu.wood(rng))
-            box(kit("wood_dark"), Frame(((a + b) / 2, PLATFORM_Y - 0.012 + rng.uniform(-0.003, 0.002), z + wide / 2)), (0, 0, 0), (b - a - 0.006, 0.024, wide - 0.007), tone, hide=("-y",))
+            box(kit("wood_dark"), Frame(((a + b) / 2, PLATFORM_Y - 0.012 + rng.uniform(-0.003, 0.002), z + wide / 2)), (0, 0, 0), (b - a - 0.006, 0.024, wide - 0.007), tone)
         z += wide
     # The threshold under the door, as deep as the wall.
-    door_z, wall_x = marker("Props/KeeperDoor")[2], high("Walls/KeeperWallChannel1")[0]
-    box(kit("wood_dark"), Frame(((X1 + wall_x) / 2, PLATFORM_Y - 0.02, door_z)), (0, 0, 0), (wall_x - X1 + 0.04, 0.045, 1.0), (0.5, 0.42, 0.34), 0.004, hide=("-y",))
+    door_z, wall_x = marker("Props/KeeperDoor")[2], hut_high("WallChannel1")[0]
+    box(kit("wood_dark"), Frame(((X1 + wall_x) / 2, PLATFORM_Y - 0.02, door_z)), (0, 0, 0), (wall_x - X1 + 0.04, 0.045, 1.0), (0.5, 0.42, 0.34), 0.004)
     flat(kit("darkness"), [(X0, PLATFORM_Y - 0.02, Z0), (X1, PLATFORM_Y - 0.02, Z0), (X1, PLATFORM_Y - 0.02, Z1), (X0, PLATFORM_Y - 0.02, Z1)], (0, 1, 0), lambda p: (1.0, 1.0, 1.0))
 
 
@@ -279,24 +280,19 @@ def build_stove(kit, rng):
     fu.kettle(kit, f.moved(0.14, 0.004, 0.14, 2.2), rng)
     fu.pot(kit, f.moved(-0.2, 0.0, 0.16, 0.4), rng, 0.095, True, 10)
 
-    # The pipe goes up through the roof of the room and through the vault of the hall. Its joints leak smoke.
-    foot, ends = stop[1] - 0.02, CEILING_Y + 0.05
-    joints = [foot, 4.62, LID + 0.36, 6.7, ends]
-    lean = [0.0, 0.01, -0.008, 0.012, 0.0]
-    radius = 0.075
-    for i in range(4):
-        a, b = joints[i], joints[i + 1]
-        dark = 0.6 if i < 2 else 0.8
-        tube(rust, [(PIPE_X + lean[i], a, PIPE_Z), (PIPE_X + lean[i + 1], b, PIPE_Z)], radius, 12, (0.66 * dark, 0.55 * dark, 0.5 * dark), False)
-        if i:
-            tube(rust, [(PIPE_X + lean[i], a - 0.045, PIPE_Z), (PIPE_X + lean[i], a + 0.045, PIPE_Z)], radius + 0.01, 12, (0.5, 0.42, 0.38), smooth=False)
-    for y in (LID - 0.01, KEEPER_HIGH[1] + 0.01):
-        tube(rust, [(PIPE_X, y - 0.015, PIPE_Z), (PIPE_X, y + 0.015, PIPE_Z)], 0.14, 12, (0.45, 0.38, 0.35), smooth=False)
-    beam(rust, (LEFT_X - 0.02, 6.9, PIPE_Z), (PIPE_X - 0.08, 6.9, PIPE_Z), 0.03, 0.012, tone, ends=False)
+    pipe(rust, [stop[1] - 0.02, 4.62, PIPE_JOINT], [0.0, 0.01, -0.008], 0.6)
     # Her gun or anybody's socks can dry on this rail before the stove; it stands out as far as the plate.
     for z in (start[2] + 0.02, stop[2] - 0.02):
         beam(rust, (front - 0.02, top - 0.03, z), (stop[0] + 0.045, top - 0.03, z), 0.012, 0.012, tone, ends=False)
     tube(rust, [(stop[0] + 0.045, top - 0.03, start[2] + 0.01), (stop[0] + 0.045, top - 0.03, stop[2] - 0.01)], 0.007, 5, tone)
+
+
+def pipe(rust, joints, lean, dark):
+    """The pipe of the stove, from the first height to the last. Its joints leak smoke."""
+    for i, (a, b) in enumerate(zip(joints, joints[1:])):
+        tube(rust, [(PIPE_X + lean[i], a, PIPE_Z), (PIPE_X + lean[i + 1], b, PIPE_Z)], PIPE_R, 12, (0.66 * dark, 0.55 * dark, 0.5 * dark), False)
+        if i:
+            tube(rust, [(PIPE_X + lean[i], a - 0.045, PIPE_Z), (PIPE_X + lean[i], a + 0.045, PIPE_Z)], PIPE_R + 0.01, 12, (0.5, 0.42, 0.38), smooth=False)
 
 
 def build_map(kit, rng):
@@ -371,6 +367,8 @@ def build_curtain(kit, rng):
 
 
 def build(batch, rng_of):
-    kit = fu.Kit(batch, "Closet", "ClosetCloth")
-    for number, make in enumerate((build_floor, build_bunk, build_above_bunk, build_table, build_stove, build_map, build_curtain)):
-        make(kit, rng_of(number))
+    """What the water carries away, each thing with the piece of the hut on which it stands or hangs."""
+    pieces = ((build_floor, "Inside"), (build_bunk, "Inside"), (build_above_bunk, "WallFar"), (build_table, "Inside"), (build_stove, "Inside"),
+              (build_map, "WallNear"))
+    for number, (make, piece) in enumerate(pieces):
+        make(fu.Kit(batch, piece), rng_of(number))

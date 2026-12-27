@@ -27,19 +27,21 @@ IRON, HERE = (0.58, 0.5, 0.45), Frame((0.0, 0.0, 0.0))
 
 
 def build_frame(batch, rng):
-    """The guides stand in the wall, so they are seen above the roof only."""
+    """The guides stand between the posts of the hut and reach out over its roof."""
     rust, wood = batch.part("Frame", "rust"), batch.part("Frame", "wood_dark")
-    foot, top = 2.28, PULLEY[1] + 0.02
+    foot, roof, top = -0.06, 2.06, PULLEY[1] + 0.02
     for side in (-1, 1):
         z = side * (WIDE / 2 + 0.035)
-        box(rust, HERE, (0, (foot + top) / 2, z), (THICK + 0.09, top - foot, 0.014), IRON)
+        box(rust, HERE, (0, (foot + top) / 2, z), (THICK + 0.042, top - foot, 0.014), IRON)
         for x in (-1, 1):
-            box(rust, HERE, (x * (THICK / 2 + 0.03), (foot + top) / 2, z - side * 0.035), (0.014, top - foot, 0.07), shade(IRON, 0.9))
-        box(rust, HERE, (0, foot + 0.02, z + side * 0.06), (0.3, 0.03, 0.2), IRON)
-        beam(rust, (0.0, foot + 0.05, z + side * 0.16), (0.0, foot + 0.75, z + side * 0.02), 0.035, 0.012, IRON, ends=False)
+            box(rust, HERE, (x * (THICK / 2 + 0.014), (foot + top) / 2, z - side * 0.028), (0.014, top - foot, 0.056), shade(IRON, 0.9))
+        # Straps to the post beside it, and an arm from there above the roof.
+        for y in (0.35, 1.0, 1.65):
+            box(rust, HERE, (THICK / 2 + 0.024, y, z + side * 0.05), (0.006, 0.05, 0.2), IRON)
+        beam(rust, (0.0, roof - 0.1, z + side * 0.13), (0.0, roof + 0.7, z + side * 0.015), 0.035, 0.012, IRON, ends=False)
     # The beam reaches out over the wall, where the weight hangs.
-    beam(wood, (0.0, top + 0.09, WIDE / 2 + 0.2), (0.0, top + 0.09, -WIDE / 2 - 0.35), 0.13, 0.16, (0.62, 0.54, 0.46), 0.012)
-    beam(wood, (-0.12, top + 0.23, WEIGHT[2]), (WEIGHT[0] + 0.14, top + 0.23, WEIGHT[2]), 0.1, 0.12, (0.6, 0.52, 0.44), 0.012)
+    beam(wood, (0.0, top + 0.07, WIDE / 2 + 0.2), (0.0, top + 0.07, -WIDE / 2 - 0.35), 0.1, 0.12, (0.62, 0.54, 0.46), 0.012)
+    beam(wood, (-0.12, top + 0.175, WEIGHT[2]), (WEIGHT[0] + 0.14, top + 0.175, WEIGHT[2]), 0.09, 0.09, (0.6, 0.52, 0.44), 0.012)
     for x, z in ((0.0, 0.0), (WEIGHT[0], WEIGHT[2])):
         # A wheel in a fork, across the beam.
         tube(rust, [(x - 0.028, PULLEY[1], z), (x + 0.028, PULLEY[1], z)], 0.075, 16, shade(IRON, 1.15), smooth=False)

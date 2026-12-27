@@ -61,20 +61,6 @@ script = ExtResource("part")
 part = &"Leaf"
 moves = true
 
-[node name="Bolt" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.342, 5.85, -0.68)
-
-[node name="Look" type="MeshInstance3D" parent="Bolt"]
-script = ExtResource("part")
-part = &"Bolt"
-moves = true
-
-[node name="Sound" type="AudioStreamPlayer3D" parent="Bolt"]
-unit_size = 12.0
-max_db = 0.0
-max_distance = 80.0
-bus = &"World"
-
 [node name="AsideSluice" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.4, 0)
 

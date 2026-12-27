@@ -19,6 +19,7 @@
 		{"name": "z6_bell_pull", "zone": 6, "water": ["drought", "working", "surge"], "position": [5.8, 4.65, -89.8], "target": [4.0, 4.6, -84.6]},
 		{"name": "z6_from_ostap", "zone": 6, "water": ["drought", "working", "surge"], "position": [-6.8, 4.65, -94.85], "target": [4.0, 4.2, -85.2]},
 		{"name": "z6_hideout", "zone": 6, "water": ["drought", "working", "surge"], "position": [-10.2, 4.65, -94.9], "target": [-7.8, 3.9, -94.1]},
+		{"name": "z6_gallery_dam", "zone": 6, "water": ["drought", "working", "surge"], "position": [-8.9, 6.95, -91.9], "target": [-5.2, 4.0, -99.0]},
 		{"name": "z6_back_passage", "zone": 6, "water": ["drought", "working", "surge"], "position": [8.4, 4.65, -99.8], "target": [8.2, 4.2, -84.0]},
 		{"name": "z6_dam", "zone": 6, "water": ["drought", "working", "surge"], "position": [3.6, 4.65, -97.4], "target": [-1.2, 0.6, -101.5]},
 		{"name": "z6_machine", "zone": 6, "water": ["drought", "working"], "position": [-15.4, 1.95, -82.6], "target": [-18.6, 1.5, -78.4]},

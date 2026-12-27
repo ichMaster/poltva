@@ -285,6 +285,49 @@ def gangway_break(rng, _variant):
     return np.tanh(1.5 * out.data)
 
 
+# When the roof of the hut comes down.
+ROOF_FALLS = 1.0
+
+
+def hut_break(rng, _variant):
+    """The water takes the hut of Ostap: it strikes the wall of boards, nails are drawn out of the beams, the
+    posts of the crib break one after another, and the roof with its sheets of iron comes down into the water."""
+    length = 3.1
+    out = Track(length)
+    blow = ringing(knock(0.018), [(34.0, 0.7, 0.8), (52.0, 0.6, 1.0), (79.0, 0.45, 0.9), (118.0, 0.32, 0.6), (176.0, 0.2, 0.4)], 1.2)
+    out.add(unit(blow), 0.0, 0.62)
+    out.add(unit(_splash(rng, 2.2, 2.6)), 0.0, 0.62)
+    out.add(unit(ringing(knock(0.0026), varied(rng, BEAM, 0.09), 0.5)), 0.01, 0.42)
+    # The frame leans over: slow creaks that get faster, and nails that shriek out of the wood.
+    for at, part, slow, fast, strength in ((0.04, 0.55, 17.0, 58.0, 0.30), (0.42, 0.62, 28.0, 90.0, 0.34)):
+        creak = _slips(rng, part, shape(part, (0.0, slow), (part, fast)), shape(part, (0.0, 0.2), (0.8 * part, 1.0), (part, 0.3)), 0.0028, 0.25)
+        out.add(unit(ringing(creak, varied(rng, BEAM, 0.08), part + 0.25)), at, strength)
+    for at, part, start, stop, strength in ((0.20, 0.22, 420.0, 720.0, 0.10), (0.55, 0.30, 330.0, 610.0, 0.13), (0.80, 0.18, 520.0, 800.0, 0.09)):
+        rate = shape(part, (0.0, start), (part, stop))
+        force = _slips(rng, part, rate, shape(part, (0.0, 0.2), (0.5 * part, 1.0), (part, 0.0)), 0.0004, 0.15)
+        out.add(unit(ringing(force, [(f, d, w) for f, d, w in varied(rng, PLANK, 0.06) if f > 260.0], 0.3)), at, strength)
+    breaks = ((0.10, 0.75, BEAM), (0.24, 0.50, PLANK), (0.31, 0.85, BEAM), (0.43, 0.70, PLANK), (0.52, 0.45, PLANK), (0.61, 0.90, BEAM), (0.71, 0.60, PLANK),
+              (0.81, 0.80, BEAM), (0.90, 0.60, PLANK), (1.13, 0.75, BEAM), (1.21, 0.5, PLANK), (1.42, 0.55, PLANK), (1.68, 0.40, BEAM))
+    for at, strength, wood in breaks:
+        out.add(unit(_break(rng, 0.6, wood, spread(rng, 0.0013, 0.3), 0.18, 420.0, 2500.0)), at, 0.62 * strength)
+    # The roof: boards flat on the water, and sheets of iron that boom and rattle.
+    left = length - ROOF_FALLS
+    sheet = [(f, d * 0.6, w) for f, d, w in modes(rng, 74.0, 2600.0, 40, 5.0, 0.34, 0.5)]
+    out.add(unit(ringing(knock(0.006), sheet, 1.4)), ROOF_FALLS + 0.02, 0.34)
+    for at, strength in ((0.0, 1.0), (0.07, 0.6), (0.15, 0.75), (0.24, 0.5), (0.42, 0.55)):
+        out.add(unit(ringing(knock(0.0020), varied(rng, PLANK, 0.09), 0.4)), ROOF_FALLS + at, 0.5 * strength)
+    for at, size, strength in ((0.02, 2.4, 0.8), (0.24, 1.4, 0.5), (0.55, 1.0, 0.36)):
+        out.add(unit(_splash(rng, left - at, size)), ROOF_FALLS + at, strength)
+    # The water runs through the place where the hut stood and carries the boards along.
+    rush = moving_band(rng, length, shape(length, (0.0, 300.0), (0.8, 640.0), (2.0, 500.0), (length, 280.0)), 1.8)
+    rush *= shape(length, (0.0, 0.0), (0.35, 0.8), (1.3, 1.0), (2.3, 0.5), (length, 0.0))
+    out.add(unit(rush), 0.0, 0.34)
+    for at, strength in ((1.95, 0.9), (2.18, 0.5), (2.46, 0.7)):
+        out.add(unit(ringing(knock(0.0032), varied(rng, _above(BEAM, 98.0), 0.09), 0.5)), at, 0.17 * strength)
+    out.add(unit(ringing(knock(0.003), [(f, d * 0.4, w) for f, d, w in sheet if f > 160.0], 0.7)), 2.1, 0.07)
+    return np.tanh(1.35 * out.data) * shape(length, (0.0, 1.0), (length - 0.8, 1.0), (length, 0.0))
+
+
 # When the mass of the floor hits the water.
 TIER_HITS = 2.05
 

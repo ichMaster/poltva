@@ -1,4 +1,4 @@
-"""The tower at the end of the old waterworks, with the balcony of the sluice, the iron walkway at its bolt, and the
+"""The tower at the end of the old waterworks, with the balcony of the sluice, the iron walkway before it, and the
 opening from the tank room to the long tunnel. The rooms before it are zone_6_tunnels.py, the sluice itself is
 old_sluice.py, and the tunnel way_back.py. What is seen here is made in tunnels/tower.py."""
 

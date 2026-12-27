@@ -16,12 +16,14 @@ const MACHINERY: Array[String] = [
 ]
 ## Models that stand in openings of the hall, so that one sees no hole there.
 const BEHIND_OPENINGS: Array[String] = ["Model/Tunnels"]
+## The hut of Ostap is built onto the hall, and the water can take it away. Its pieces are a model of their own.
+const HUT: String = "Props/KeeperHut"
 ## The ramps on which one walks up steps.
 const RAMPS: Array[String] = ["StairRamp", "BankSteps"]
 ## Cloth and paper are single sheets that one may see from behind. They close no wall.
-const SHEETS: Array[String] = ["sailcloth", "laundry", "coat", "paper", "sluice_works_sacking"]
-## Openings nobody walks through: what lies on these walls lies in nobody's way.
-const SILLS: Array[String] = ["CrossWall7", "PlatformWall6"]
+const SHEETS: Array[String] = ["sailcloth", "laundry", "coat", "paper", "sluice_works_sacking", "raincoat"]
+## Openings nobody walks through, and the roof of the hut: what lies on them lies in nobody's way.
+const SILLS: Array[String] = ["CrossWall7", "PlatformWall6", "Roof"]
 const GROUND: int = 1
 const MAX_TRIANGLES: int = 150_000
 const MAX_LAMPS: int = 8
@@ -61,7 +63,7 @@ func before_each() -> void:
 	await wait_physics_frames(2)
 	if _seen != null:
 		return
-	var closing: Array[MeshInstance3D] = _meshes()
+	var closing: Array[MeshInstance3D] = _meshes() + _meshes(HUT)
 	for path: String in BEHIND_OPENINGS:
 		closing.append_array(_meshes(path))
 	for instance: MeshInstance3D in closing:
@@ -99,12 +101,16 @@ func test_the_blocks_are_solid_and_heard_but_not_seen() -> void:
 func test_every_surface_has_a_material_of_the_library() -> void:
 	var slots: Dictionary[String, bool] = {}
 	var triangles: int = 0
-	for instance: MeshInstance3D in _meshes():
+	for instance: MeshInstance3D in _meshes() + _meshes(HUT):
 		for surface: int in instance.mesh.get_surface_count():
 			var slot: String = instance.mesh.surface_get_material(surface).resource_name
 			var given: Material = instance.get_surface_override_material(surface)
 			assert_not_null(given, "%s of %s" % [slot, instance.name])
-			if given != null:
+			if given != null and _zone.get_node(HUT).is_ancestor_of(instance) and given.resource_path.is_empty():
+				# What the water carries away has copies, which know that they move.
+				var of_library: ShaderMaterial = load("res://materials/%s.tres" % slot) as ShaderMaterial
+				assert_eq((given as ShaderMaterial).shader, of_library.shader, "%s of %s" % [slot, instance.name])
+			elif given != null:
 				assert_eq(given.resource_path, "res://materials/%s.tres" % slot, instance.name)
 			slots[slot] = true
 			var indices: PackedInt32Array = instance.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX]
@@ -119,7 +125,7 @@ func test_no_part_is_reached_by_more_lamps_than_are_drawn() -> void:
 	for scene: PackedScene in NEIGHBOURS:
 		lamps.append_array((add_child_autofree(scene.instantiate()) as Node).find_children("*", "OmniLight3D", true, false))
 	assert_gt(lamps.size(), 6, "lamps of the zone and its neighbours")
-	for instance: MeshInstance3D in _meshes():
+	for instance: MeshInstance3D in _meshes() + _meshes(HUT):
 		var bounds: AABB = instance.global_transform * instance.get_aabb()
 		var count: int = 0
 		for node: Node in lamps:
@@ -154,6 +160,7 @@ func test_no_holes_seen_from_inside() -> void:
 		for x: float in _steps(-9.25, 9.25, 0.31):
 			if _solids_around(Vector3(x, 7.4, z)).is_empty():
 				_look(Vector3(x, 7.4, z), Vector3.UP, holes)
+	gut.p("\n".join(holes))
 	assert_eq(holes.size(), 0, "\n".join(holes.slice(0, 8)))
 
 
@@ -232,7 +239,7 @@ func test_nothing_stands_in_the_way() -> void:
 	var done: Dictionary[Vector3i, bool] = {}
 	var wrong: Array[String] = []
 	var free: int = 0
-	for instance: MeshInstance3D in _meshes():
+	for instance: MeshInstance3D in _meshes() + _meshes(HUT):
 		for surface: int in instance.mesh.get_surface_count():
 			var points: PackedVector3Array = instance.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 			for point: Vector3 in points:
@@ -279,25 +286,26 @@ func test_the_ceiling_stays_above_everything() -> void:
 func test_the_papers_of_the_keeper_stay_dry() -> void:
 	var flood: float = WaterSystem.level_of(WaterSystem.State.SURGE)
 	var dry: int = 0
-	for instance: MeshInstance3D in _meshes():
+	for instance: MeshInstance3D in _meshes() + _meshes(HUT):
 		for surface: int in instance.mesh.get_surface_count():
 			if instance.mesh.surface_get_material(surface).resource_name != "paper":
 				continue
 			for point: Vector3 in instance.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-				if point.y > flood + 0.3:
+				if (instance.global_transform * point).y > flood + 0.3:
 					dry += 1
 	assert_gt(dry, 100, "books and the map above the flood")
 
 
 # --- Measuring ---
 
-## The model without the machinery.
+## The model without the machinery. Of the hut only what is there before it breaks.
 func _meshes(below: String = "Model/Building") -> Array[MeshInstance3D]:
 	var result: Array[MeshInstance3D] = []
 	if _zone.get_node(below) is MeshInstance3D:
 		result.append(_zone.get_node(below) as MeshInstance3D)
 	for node: Node in _zone.get_node(below).find_children("*", "MeshInstance3D", true, false):
-		result.append(node as MeshInstance3D)
+		if (node as MeshInstance3D).is_visible_in_tree():
+			result.append(node as MeshInstance3D)
 	return result
 
 
@@ -308,7 +316,8 @@ func _is_machinery(node: Node) -> bool:
 
 ## Things lie on the furniture, and nobody walks over it or over the gates.
 func _is_furniture(node: Node) -> bool:
-	return str(_zone.get_path_to(node)).begins_with("Props/") and node.name != "PoolKerb"
+	var path: String = str(_zone.get_path_to(node))
+	return path.begins_with("Props/") and not path.begins_with(HUT) and node.name != "PoolKerb"
 
 
 ## Bedding and pots are higher than their solid block and may hang over its edge a little.
@@ -366,7 +375,10 @@ func _check_wall(from: Vector3, direction: Vector3, deeper: float, wrong: Array[
 	if _is_solid(from):
 		return 0
 	var solid: Dictionary = _solid_hit(from, from + direction * 14.0)
-	if solid.is_empty() or absf((solid["normal"] as Vector3).dot(direction)) < 0.99 or _is_furniture(solid["collider"] as Node):
+	if solid.is_empty() or absf((solid["normal"] as Vector3).dot(direction)) < 0.99:
+		return 0
+	# The walls of boards and the posts of the hut are looked at in test_keeper_hut.gd.
+	if _is_furniture(solid["collider"] as Node) or _zone.get_node(HUT).is_ancestor_of(solid["collider"] as Node):
 		return 0
 	var at: Vector3 = solid["position"]
 	if at.x > 9.9 and at.y > 3.9:

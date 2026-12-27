@@ -14,7 +14,6 @@ const PARTS: Dictionary[StringName, AABB] = {
 	&"Leaf": AABB(Vector3(0.05, 0.0, -2.15), Vector3(0.35, 7.9, 4.3)),
 	&"Pinions": AABB(Vector3(-0.19, -0.19, -2.5), Vector3(0.38, 0.38, 5.0)),
 	&"Upright": AABB(Vector3(-0.14, 0.0, -0.14), Vector3(0.28, 2.0, 0.28)),
-	&"Bolt": AABB(Vector3(-0.1, -0.15, -0.6), Vector3(0.2, 0.3, 1.2)),
 	&"Shaft": AABB(Vector3(0.2, -0.14, -0.14), Vector3(8.3, 0.28, 0.28)),
 	&"Wheel": AABB(Vector3(-0.83, -0.83, -0.2), Vector3(1.66, 1.66, 0.4)),
 	&"Stand": AABB(Vector3(-1.2, 0.0, -0.2), Vector3(2.4, 1.7, 0.4)),
@@ -30,7 +29,7 @@ const AXLE_RADIUS_M: float = 0.045
 const TEETH: int = 12
 const RACK_Z: float = 1.7
 const HALF_LEAF_M: float = 2.1
-## Only the shelves of the leaf, its racks and the tongue stand out farther from the wall than this.
+## Only the shelves of the leaf and its racks stand out farther from the wall than this.
 const PLATES_X: float = 0.205
 ## The plate with the name, inside its rim. What stands out farther than its blisters and its rim are letters.
 const PLATE: AABB = AABB(Vector3(0.15, 2.42, -1.48), Vector3(0.2, 1.66, 2.96))
@@ -48,8 +47,6 @@ const LESS_DARK: float = 1.7
 const MOST_PAINT_M2: float = 0.02
 ## Over the drive the wall is bare, beside the cases of its gears.
 const OVER_DRIVE: AABB = AABB(Vector3(-0.1, 9.75, 0.4), Vector3(0.4, 1.4, 1.5))
-## The bolt is above this height.
-const BOLT_LOW_Y: float = 5.6
 
 var _sluice: OldSluice
 
@@ -118,7 +115,6 @@ func test_the_leaf_has_a_free_way_up() -> void:
 	var nearest: float = INF
 	var farthest: float = 0.0
 	var at_pinions: float = 0.0
-	var tongue: AABB = _tongue()
 	var plates: float = (_sluice.get_node("Leaf/Solid") as Block).size.y
 	# The upper side of the shelves and of the nuts on them, in columns of 10 cm along z.
 	var shelves: Dictionary[int, float] = {}
@@ -126,7 +122,7 @@ func test_the_leaf_has_a_free_way_up() -> void:
 		highest = maxf(highest, place.y)
 		nearest = minf(nearest, place.x)
 		var beside_rack: float = absf(absf(place.z) - RACK_Z)
-		if beside_rack > 0.1 and not tongue.has_point(place):
+		if beside_rack > 0.1:
 			farthest = maxf(farthest, place.x)
 			if place.x > PLATES_X and place.y < plates and beside_rack > 0.2:
 				var column: int = roundi(place.z * 10.0)
@@ -140,7 +136,7 @@ func test_the_leaf_has_a_free_way_up() -> void:
 	var wrong: Array[Vector3] = []
 	for place: Vector3 in _points(&"Fixed"):
 		var before_wall: bool = place.x > nearest and place.x < farthest and place.y > 0.03
-		# Its shelves end below its upper edge, and over that go only its racks and the tongue.
+		# Its shelves end below its upper edge, and over that go only its racks.
 		var goes_to: float = plates
 		if place.x > PLATES_X:
 			goes_to = 0.0
@@ -148,8 +144,6 @@ func test_the_leaf_has_a_free_way_up() -> void:
 				goes_to = maxf(goes_to, shelves.get(roundi(place.z * 10.0) + beside, 0.0))
 		if absf(absf(place.z) - RACK_Z) < 0.1:
 			goes_to = highest
-		elif place.z > tongue.position.z and place.z < tongue.end.z:
-			goes_to = tongue.end.y
 		if before_wall and absf(place.z) < HALF_LEAF_M and place.y < goes_to + _sluice.leaf_lift_m:
 			# The guides reach around its edge, in front of the plates and beside the shelves.
 			if absf(place.z) < 1.99 or place.x < PLATES_X:
@@ -163,20 +157,6 @@ func test_nobody_bumps_into_the_portal() -> void:
 		if place.x > PROUD_M and place.y > 0.03 and place.y < HEAD_M:
 			wrong.append(place)
 	assert_eq(wrong.size(), 0, "stands out: %s" % [wrong.slice(0, 5)])
-
-
-## It goes through the iron tongue of the leaf, and it is drawn clear of it.
-func test_the_bolt_holds_the_leaf_until_it_is_out() -> void:
-	var bolt: Node3D = _sluice.get_node("Bolt")
-	var tongue: AABB = _tongue()
-	var bar: AABB = OldSluicePart.mesh_of(&"Bolt").get_aabb()
-	var held: AABB = AABB(bar.position + bolt.position, bar.size)
-	assert_true(held.position.z < tongue.position.z and held.end.z > tongue.end.z, "it goes through: %s, %s" % [held, tongue])
-	assert_true(held.intersects(tongue))
-	_sluice.turn(BALANCE.old_wheel_turn_s * OldSluice.BOLT_SHARE / OldSluice.JERKS + 0.001)
-	assert_eq(_sluice.get_lift(), 0.0)
-	var drawn: AABB = AABB(bar.position + bolt.position, bar.size)
-	assert_false(drawn.intersects(tongue), "clear of it: %s, %s" % [drawn, tongue])
 
 
 ## The upright shaft carries the turning of the wheel down to the axle of the pinions.
@@ -374,18 +354,6 @@ func _pinion_teeth(z: float) -> Array[float]:
 		result.append(tooth * step + tips[tooth].x / tips[tooth].y)
 	result.sort()
 	return result
-
-
-## The space of the iron tongue on top of the leaf.
-func _tongue() -> AABB:
-	var points: Array[Vector3] = []
-	for place: Vector3 in _points(&"Leaf"):
-		if place.y > BOLT_LOW_Y and absf(absf(place.z) - RACK_Z) > 0.2:
-			points.append(place)
-	var result: AABB = AABB(points[0], Vector3.ZERO)
-	for place: Vector3 in points:
-		result = result.expand(place)
-	return result.grow(0.001)
 
 
 ## The corners of the raised letters, three for every triangle.

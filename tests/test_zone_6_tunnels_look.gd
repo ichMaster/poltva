@@ -129,7 +129,7 @@ func test_the_blocks_are_solid_and_heard_but_not_seen() -> void:
 
 ## The grating of the iron walkway is where one stands.
 func test_the_walkway_lies_on_its_block() -> void:
-	var block: Block = _zone.get_node("Props/BoltLedge")
+	var block: Block = _zone.get_node("Props/Walkway")
 	var top: float = block.global_position.y + block.size.y / 2.0
 	var bars: MeshInstance3D = _zone.get_node("Model/Tower/Tower_Walkway")
 	var bounds: AABB = bars.global_transform * bars.get_aabb()

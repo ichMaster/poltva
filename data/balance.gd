@@ -35,6 +35,8 @@ extends Resource
 
 ## How long the door of the upper walkway and the gate of the footbridge open.
 @export var door_open_s: float
+## Ostap opens the door of his hut so long after the dam has cracked.
+@export var keeper_door_waits_s: float
 ## How many blows with the wrench break the thin brickwork at the end of the corridor behind the
 ## passage.
 @export var brickwork_blows: int
@@ -358,16 +360,24 @@ extends Resource
 ## of stage 2, and again after every such time.
 @export var summons_first_s: float
 @export var summons_again_s: float
-## The dam cracks so long after Ostap has said what it is about.
+## Ostap has sent her up to look at the dam. On the far gallery it cracks once she has looked toward it for
+## so long, and at the latest so long after she has come there.
+@export var dam_cracks_seen_s: float
+@export var dam_cracks_up_there_s: float
+## If she does not go there it cracks so long after she has heard of it, as soon as nobody has talked for the
+## second time.
+@export var dam_cracks_latest_s: float
 @export var dam_cracks_after_s: float
 ## From the crack on she has so long to ring the bell or to open the old sluice.
 @export var choice_time_s: float
 ## So long she holds the key at the wheel of the old sluice until its leaf is up, in three jerks.
 ## Whoever has begun in time can finish.
 @export var old_wheel_turn_s: float
-## When Ostap reminds her for the first and for the second time, counted from the crack.
+## When she reminds herself for the first and for the second time, counted from the crack.
 @export var hurry_first_s: float
 @export var hurry_second_s: float
+## After the silence she cries after Ostap so long after the water has begun to take his hut.
+@export var cry_after_hut_s: float
 ## How often the bell rings, one ring after another, when she has pulled the cable.
 @export var truth_rings: int
 ## Between them it is quiet for so long, so that people can be understood.

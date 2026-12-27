@@ -1,5 +1,5 @@
 """The far end of the settling chamber, where the ceiling is open up to the vault of a tower: the balcony with
-the wheel of the sluice, the iron walkway at which the bolt of the sluice is, and the way there from the
+the wheel of the sluice, the iron walkway before the leaf of the sluice, and the way there from the
 tank room with its sign. The sluice itself with its drive and its wheel is old_sluice.py.
 
 The tunnel behind the balcony and beyond the ramp from the tank room is a model of its own, way_back.py. It
@@ -37,7 +37,7 @@ STEPS, RISE, RUN = 6, 0.15, 0.3
 BEARER_Z, BEARER_Y = FAR_Z + 4.3, 7.2
 WEST, EAST, FAR = Wall("z", SIDES[0], 1), Wall("z", SIDES[1], -1), Wall("x", FAR_Z, 1)
 EDGE = Wall("x", EDGE_Z, -1)
-WALKWAY = "Props/BoltLedge"
+WALKWAY = "Props/Walkway"
 # Stones that nobody comes closer to than 5 m have sharp edges.
 FAR_EDGE = 0.0
 
@@ -143,7 +143,7 @@ def rail(part, top, middle, floor, rng, count):
             cast(here, (x, up + lean(x, 2) + 0.02, z + lean(x, 5)), Y, [(0.032, 0.0), (0.03, 0.03), (0.0, 0.045)], 6, (0.95, 0.88, 0.8))
 
 
-# --- The walkway at the bolt ------------------------------------------------------------------
+# --- The walkway before the sluice ------------------------------------------------------------
 
 def build_walkway(model, rng):
     """Two girders from wall to wall with a grating on them. The water is seen through it."""
@@ -168,7 +168,7 @@ def build_walkway(model, rng):
             beam(here, wall(z1 - 0.03, y0 - 0.62, 0.0), add(wall(z1 - 0.03, y0, 0.0), (way * 0.62, 0.0, 0.0)), 0.05, 0.05, (0.85, 0.78, 0.72), ends=False)
             for z in (z0 + 0.04, z1 + 0.02):
                 t.rivet(here, wall(z, y0 - 0.09, 0.03), wall.normal, 0.03)
-    rail(part, "Props/BoltRailTop", "Props/BoltRailMiddle", y1, rng, 5)
+    rail(part, "Props/WalkwayRailTop", "Props/WalkwayRailMiddle", y1, rng, 5)
     for x in (-25.9, -25.2, -24.4, -23.6, -22.2):
         t.thread(part("moss"), (x + rng.uniform(-0.1, 0.1), y0, rng.choice((z0, z1))), rng.uniform(0.12, 0.45), rng, 0.008)
 

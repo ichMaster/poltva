@@ -22,7 +22,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 1. Entrance | 3 | Curiosity and unease | Darkness, a distant bell, then the first yellow light, the guard's question and the task he gives |
 | 2. Station | 8 | Being a stranger among people | The crowd, rumours, trade, the bell ringing by itself |
 | 3. Drought | 4 | Tension | The hall falls silent and whispers, station lamps dim, the canal bed opens, the player relies mostly on their own lamp |
-| 4. Sluice | 12 | Discovery | The search through dark rooms, Ostap's closet and the truth about the dam |
+| 4. Sluice | 12 | Discovery | The search through dark rooms, Ostap's hut and the truth about the dam |
 | 5. Great surge | 4 | Urgency, then a hard choice | Rising water, light that flares and fails, the bell cable and the old rusty wheel |
 
 ## Arrival as the tutorial
@@ -144,20 +144,20 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 - After three hits or 20 seconds under water the player returns to the last checkpoint.
 - Each checkpoint restores all hits. There is no other healing.
-- Checkpoints sit at the boundaries of the five story stages and at two places on the way to Ostap, before the water of the settling chamber and behind it. There the player goes on after a failure. Stage 5 begins again in the doorway of Ostap's room; after the choice it is the landing of the stairs for whoever rang the bell and the beginning of the long tunnel for whoever opened the sluice. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
+- Checkpoints sit at the boundaries of the five story stages and at two places on the way to Ostap, before the water of the settling chamber and behind it. There the player goes on after a failure. Stage 5 begins again on the gallery above Ostap's hut, before the dam; after the choice it is the landing of the stairs for whoever rang the bell and the beginning of the long tunnel for whoever opened the sluice. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
 - On failure the screen fades out and back in at the checkpoint, with no menu in between.
 - A corrupted save does not stop the game: it offers to restart the level.
 
 ## The choice and the ending
 
 - The player rings the bell to tell the truth, or silently opens the old sluice. There is time for only one.
-- Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice comes to his mind only afterwards and with doubt, because nobody has opened it for a hundred years, it may not even work, and nobody knows whether it takes all the water. He also says that a bolt down at the gate has to be knocked out meanwhile, that he will do that himself, and that a tunnel leads from there back to Dry Ford. So the player chooses knowingly, but not with certainty.
-- The two ways lie on two sides of his room: the bell over the gangway, by the stairs; the sluice back through the porch and up behind the tank, where the lantern at its wheel is seen from the top of the steps. No marker is shown on the screen for either.
+- Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice comes to his mind only afterwards and with doubt, because nobody has opened it for a hundred years, it may not even work, and nobody knows whether it takes all the water. He also says where its wheel is and that a tunnel leads from there back to Dry Ford. Then he sends her up to look at the dam. So the player chooses knowingly, but not with certainty.
+- Both ways begin on the gallery above his hut: the bell down through the hut and over the gangway, by the stairs; the sluice up behind the tank, where the lantern at its wheel is seen from the top of the steps. No marker is shown on the screen for either.
 - The wheel to turn is told by its look and by his words: the old one is large and rusty and stands alone on a balcony above the sluice, the red one is jammed.
-- No clock counts the 48 seconds. Ostap shouts twice how little time is left and where the handle and the wheel are, and at every new try he says first what it is about.
+- No clock counts the 48 seconds. Ostap shouts once that the dam has broken. Then Myroslava repeats to herself, while she runs, what the two ways out are, and twice where the handle and the wheel are. At every new try he shouts again.
 - Both are physical actions with no confirmation dialog.
 - The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.
-- Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the flooded sluice hall with what is left of him.
+- Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the dark water where his hut stood, with its boards and his hat.
 - The final shots take about 45 to 50 seconds: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
 - Credits follow the final shot, then the main menu. They name the author and what the game was made with. The song «Тихо, Полтво» begins with them. Opened from the main menu, they let the song go on where it is.
 

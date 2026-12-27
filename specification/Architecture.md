@@ -83,24 +83,27 @@ poltva/
 | Hall | `level/` | Materials of the hall's models and the wheel that turns | none | `water_level_changed` |
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
-| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
+| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `washed_away`, `saving`, `loaded` |
 | Intro | `level/intro/` | The introduction of a new game: its own camera, eight shots that follow the recordings, the rings on the water in one of them (`StirredWater`), skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
 | Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
 | Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds`, LightGrid, the hanging loads and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
 | MusicPlayer | autoload, `autoload/` | Chooses the music by scene, water, stage, choice and zone; steps back for voices, the bell, hunting enemies and the pause | none | `bell_rang`, `checkpoint_restored`, `intro_ended`, `level_ended`, `line_began`, `line_ended`, `state_changed` |
 | GateControl | `level/` | The red wheel in zone 6, which is jammed: it jerks when it is used or struck, and asks for no water | none | `stage_changed`, `checkpoint_restored`, `struck` |
-| OldSluice | `level/` | The old sluice in the settling chamber, its bolt and its wheel on the balcony, the choice of the silence | none | `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored`, `sluice_level_changed`, `level_ended` |
+| OldSluice | `level/` | The old sluice in the settling chamber and its wheel on the balcony, the choice of the silence | none | `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored`, `sluice_level_changed`, `level_ended` |
 | Overflow, GateLeaks | `level/` | Water that leaves the sluice hall above a lip, and water at the edges of the jammed gates | none | Overflow: `sluice_level_changed`, `checkpoint_restored`, `level_ended` |
 | SluiceRooms | `level/` | Tells WaterSystem where the sluice hall is | none | none |
 | BellPull | `level/` | The handle of the bell cable on the platform, the choice of the truth | none | `bell_rang`, `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored` |
-| Gangway | `level/` | The way from Ostap's room to the platform, which breaks when the dam tears further open. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
+| Gangway | `level/` | The way from Ostap's hut to the platform, which breaks when the dam tears further open. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
+| KeeperHut | `level/` | The wooden hut of Ostap beside the dam, which breaks when the dam tears further open; whatever belongs to it goes with it. The scene of zone 6 joins the signals | `washed_away`, `gone_changed` | `tore_open`, `checkpoint_restored` |
+| KeeperHutRemains | `level/` | Seven floating boards of the hut, after it has broken and in the last shot | none | none |
+| GoesWithHut | `level/` | Lets a thing of another scene fall with the hut, so far Ostap's stool | none | `washed_away`, `gone_changed` |
 | Dam | `level/` | The dam of the Masons: cracks, lets the water through and tears further open after the choice | `tore_open` | `stage_changed`, `choice_made`, `checkpoint_restored`, `sluice_level_changed`, `level_ended` |
 | OneWayDoor | `level/` | The door from zone 7 to the hall, boarded over and barred from inside on the side of the hall. It opens from the walkway side only | `opened` | `saving`, `loaded` |
 | ThinBrickwork | `level/` | The brickwork at the end of the corridor behind zone 5: it loses a part with every blow of the wrench and stays open | `fell`, `opened` | `struck`, `saving`, `loaded` |
 | HiddenParts | `level/` | Does not draw parts of the sluice hall, of its rooms, of the tower with the balcony, of the long tunnel and of the passages to them from rooms from which walls hide them | none | none |
 | BackDoor | `level/` | The door between the room of the first keepers and Ostap's porch, bolted on his side, and again after a failure or in a loaded game | `opened` | `checkpoint_restored` |
 | WayBack | `level/` | The long tunnel between zones 6 and 3. Gives its places the number 8 and the corridor of zone 5 the number 5, for ZoneEcho, Ambience, ZoneAir and PlayerWeapons; PlayerLamp finds it by its group. It is no zone of its own: story, music and what Myroslava says to herself keep the zone in which she was last | none | none |
-| KeeperDoor | `level/` | The door between Ostap's room and the gangway: bolted from inside, open for good once he has told about the dam | `opened` | `fact_learned`, `stage_changed`, `checkpoint_restored` |
+| KeeperDoor | `level/` | The door between Ostap's hut and the gangway: bolted, also for her from inside, and open once the dam has cracked | `opened` | `stage_changed`, `checkpoint_restored` |
 | LevelNavigation | `level/` | Holds the three baked navigation meshes and puts the right one on the map; lets paths through a door once it is open | none | `water_state_changed`, `water_level_changed`, `opened` |
 | Bell | `level/` | The bell in zone 4: its model, its sound and its swing | none | `bell_rang` |
 | ZoneEcho | `level/` | Gives the sounds around the player the echo of her zone, and names the bus of a zone for VoicePlayer | none | none |
@@ -147,13 +150,15 @@ poltva/
 | `saving(save)`, `loaded(save)` | QuestState | Player, HarpoonPickup, Matches, OneWayDoor, Story, ThinBrickwork, HangingLoad, ZoneLamp; Asides only `loaded` |
 | `changed` | Settings | Player, VoicePlayer, HallAtmosphere, SettingsMenu, Captions, QuickSettings, KeyList, PauseMenu |
 | `names_changed` | KeyList | QuickSettings |
-| `fact_learned(fact)` | QuestState | Asides, KeeperDoor; others ask `QuestState.knows()` |
+| `fact_learned(fact)` | QuestState | Asides; others ask `QuestState.knows()` |
 | `checkpoint_reached(stage)` | QuestState | Player, HangingLoad, ZoneLamp |
-| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides |
+| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperHut, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides |
 | `weapon_drawn(is_drawn)` | Player | parts of the player; others read `Target.holds_weapon` |
 | `player_failed(cause)` | Player | QuestState |
 | `cable_torn` | Gangway | BellPull, joined in the scene of zone 6 |
-| `tore_open` | Dam | Gangway, joined in the scene of zone 6 |
+| `tore_open` | Dam | Gangway and KeeperHut, joined in the scene of zone 6 |
+| `washed_away` | KeeperHut | Story, Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices; Story and Ostap act only after the silence |
+| `gone_changed(is_gone)` | KeeperHut | the stove of the hut and GoesWithHut, joined in `level/dry_ford.tscn`. Also after a failure and in a loaded game |
 | `lost` | LowestTier | none so far: whoever needs to know asks QuestState for the fact `tier_is_lost` |
 | `line_began(id)`, `line_ended(id)` | VoicePlayer | Character, CrowdDirector, RagOffer, MusicPlayer; Ending `line_began`, Story and Asides `line_ended` |
 | `state_changed(state)` | EnemyAI | MusicPlayer |
@@ -233,7 +238,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 - Render layer 4 is the walls and the vault of the hall, on which no `ZoneLamp` shines.
 - LightGrid sets the station lamps from the water state: barely glowing in drought, normal in the working state, bright and then failing in the surge.
 - Every station lamp is an `OmniLight3D` in the group `station_lamps`. LightGrid gives shadows to the 6 lit lamps nearest the camera and re-picks them a few times per second. The lamps of the hall cast none while the nearest of them is more than 20 metres away, and a lamp of another zone casts none that is itself further away.
-- The lights of the other zones are `ZoneLamp`s in the node `Lights` of each zone. Their source is the wheel, oil or the street, and only the wheel follows the water. `survives` marks those that keep glowing after a surge; those without it in zones 5 and 7 can be shot out. In zone 6 none can: its lanterns burn oil, and the lamp at the landing survives. In the scene `light_energy` is the strength compared with a hall lamp. The Blender scripts read it, so after a change of place, range or strength the zone models are rebuilt.
+- The lights of the other zones are `ZoneLamp`s in the node `Lights` of each zone. Their source is the wheel, oil or the street, and only the wheel follows the water. `survives` marks those that keep glowing after a surge; those without it in zones 5 and 7 can be shot out. In zone 6 none can: its lanterns burn oil, and the lamp at the landing survives. In the scene `light_energy` is the strength compared with a hall lamp. The Blender scripts read it, so after a change of place, range or strength the zone models are rebuilt. A lamp with `casts_shadow` off never takes a shadow, and `put_out()` puts a lamp out together with what it hangs on.
 - `SideWater` is a second plane with the material of WaterSurface, for rooms that lie beside its plane. WaterSystem moves both.
 - `ZoneLook` can name dark places of a zone (`dark_areas`). There ZoneAir leaves only `dark_share` of the light without lamps, of the haze and of the light in the water, so one needs a lamp of one's own.
 - `ZoneAir`, a part of HallAtmosphere, gives each zone its share of ambient light, haze and mist, and draws halos, drips, dust and the spray at the gates only near the camera.

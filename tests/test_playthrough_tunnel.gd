@@ -25,7 +25,7 @@ func _open_after_the_silence(is_broken: bool) -> void:
 	save.stage = QuestState.LAST_STAGE
 	save.water = SURGE
 	save.choice = SILENCE
-	save.facts_known = [&"water_mark_answered", KeeperDoor.TOLD, QuestState.CHOICE_FACTS[SILENCE]]
+	save.facts_known = [&"water_mark_answered", Story.DAM_WILL_BREAK, QuestState.CHOICE_FACTS[SILENCE]]
 	if is_broken:
 		save.things_taken = [SaveGame.name_of(thin_brickwork())]
 	assert_true(save.write_to(QuestState.save_file))

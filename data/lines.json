@@ -1809,45 +1809,6 @@
     ]
   },
   {
-    "id": "ostap_surge_01",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Тунелем, тунелем іди! Не стій!",
-    "spoken_uk": "Туне́лем, туне́лем іди́! Не стій!",
-    "audio": "audio/voice/ostap_surge_01.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ]
-  },
-  {
-    "id": "ostap_surge_02",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "А я тут… Я ж удома.",
-    "spoken_uk": "А я тут… Я ж удо́ма.",
-    "audio": "audio/voice/ostap_surge_02.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ]
-  },
-  {
-    "id": "ostap_surge_03",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "На воду не дивися. На лампу дивися. Отак. Тунель довгий… А ти за світлом, за світлом.",
-    "spoken_uk": "На во́ду не диви́ся. На ла́мпу диви́ся. Ота́к. Туне́ль до́вгий… А ти за сві́тлом, за сві́тлом.",
-    "audio": "audio/voice/ostap_surge_03.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ]
-  },
-  {
     "id": "ostap_guessed_01",
     "speaker": "ostap",
     "kind": "talk",
@@ -2080,35 +2041,9 @@
     "id": "ostap_crack_01",
     "speaker": "ostap",
     "kind": "event",
-    "text_uk": "Греблю прорвало! Дзвін або старий шлюз! Щось одне! Біжи!",
-    "spoken_uk": "Гре́блю прорва́ло! Дзвін або́ стари́й шлюз! Щось одне́! Біжи́!",
+    "text_uk": "Греблю прорвало!",
+    "spoken_uk": "Гре́блю прорва́ло!",
     "audio": "audio/voice/ostap_crack_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "dam_will_break"
-    ]
-  },
-  {
-    "id": "ostap_hurry_01",
-    "speaker": "ostap",
-    "kind": "event",
-    "text_uk": "Червоне не крути, заклинило! Іржаве — нагорі, за баком! А дзвін — містком, коло сходів!",
-    "spoken_uk": "Черво́не не крути́, закли́нило! Іржа́ве — нагорі́, за ба́ком! А дзвін — містко́м, ко́ло схо́дів!",
-    "audio": "audio/voice/ostap_hurry_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "dam_will_break"
-    ]
-  },
-  {
-    "id": "ostap_hurry_02",
-    "speaker": "ostap",
-    "kind": "event",
-    "text_uk": "Ще трохи — і кінець! Дзвін — містком! Колесо — за баком, нагорі! Ну ж бо!",
-    "spoken_uk": "Ще тро́хи — і кіне́ць! Дзвін — містко́м! Ко́лесо — за ба́ком, нагорі́! Ну ж бо!",
-    "audio": "audio/voice/ostap_hurry_02.ogg",
     "stage": 5,
     "water": "any",
     "requires": [
@@ -2145,8 +2080,8 @@
     "id": "ostap_silence_01",
     "speaker": "ostap",
     "kind": "event",
-    "text_uk": "Пішло… Пішло! Вибив я засув! А тепер іди, дівчино. Тунелем!",
-    "spoken_uk": "Пішло́… Пішло́! Ви́бив я за́сув! А тепе́р іди́, ді́вчино. Туне́лем!",
+    "text_uk": "Пішло… Пішло! Дівчино, воно…",
+    "spoken_uk": "Пішло́… Пішло́! Ді́вчино, воно́…",
     "audio": "audio/voice/ostap_silence_01.ogg",
     "stage": 5,
     "water": "any",
@@ -2242,8 +2177,8 @@
     "id": "ostap_dam_07",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "Там унизу засув, його вибити треба. То вже я сам. Ну… не про мене мова.",
-    "spoken_uk": "Там унизу́ за́сув, його́ ви́бити тре́ба. То вже я сам. Ну… не про ме́не мо́ва.",
+    "text_uk": "А я… я ж удома. Піди глянь на неї сама, згори видно.",
+    "spoken_uk": "А я… я ж удо́ма. Піди́ глянь на не́ї сама́, згори́ ви́дно.",
     "audio": "audio/voice/ostap_dam_07.ogg",
     "stage": 4,
     "water": "any",
@@ -2306,6 +2241,19 @@
     "requires": [
       "ostap_is_alive",
       "ostap_rings_the_bell"
+    ]
+  },
+  {
+    "id": "ostap_look_01",
+    "speaker": "ostap",
+    "kind": "talk",
+    "text_uk": "Нагорі галерея. Звідти її видно… Іди, іди.",
+    "spoken_uk": "Нагорі́ галере́я. Зві́дти її́ ви́дно… Іди́, іди́.",
+    "audio": "audio/voice/ostap_look_01.ogg",
+    "stage": 4,
+    "water": "drought",
+    "requires": [
+      "dam_will_break"
     ]
   },
   {
@@ -2866,32 +2814,6 @@
     "requires": []
   },
   {
-    "id": "myroslava_stairs_01",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "А ви?!",
-    "spoken_uk": "А ви?!",
-    "audio": "audio/voice/myroslava_stairs_01.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ]
-  },
-  {
-    "id": "myroslava_stairs_02",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "Не дивлюся я! Не дивлюся…",
-    "spoken_uk": "Не дивлю́ся я! Не дивлю́ся…",
-    "audio": "audio/voice/myroslava_stairs_02.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
-      "gates_were_closed"
-    ]
-  },
-  {
     "id": "myroslava_ostap_01",
     "speaker": "myroslava",
     "kind": "talk",
@@ -3201,9 +3123,35 @@
     "id": "myroslava_crack_01",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "Щось одне, щось одне… Біжу!",
-    "spoken_uk": "Щось одне́, щось одне́… Біжу́!",
+    "text_uk": "Дзвін — і люди прокинуться… Або шлюз. Щось одне. Біжу!",
+    "spoken_uk": "Дзвін — і лю́ди проки́нуться… Або́ шлюз. Щось одне́. Біжу́!",
     "audio": "audio/voice/myroslava_crack_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "dam_will_break"
+    ]
+  },
+  {
+    "id": "myroslava_hurry_01",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Червоне заклинило, він казав. Іржаве — нагорі, за баком!",
+    "spoken_uk": "Черво́не закли́нило, він каза́в. Іржа́ве — нагорі́, за ба́ком!",
+    "audio": "audio/voice/myroslava_hurry_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "dam_will_break"
+    ]
+  },
+  {
+    "id": "myroslava_hurry_02",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Дзвін — містком, коло сходів. Колесо — за баком. Ну ж бо!",
+    "spoken_uk": "Дзвін — містко́м, ко́ло схо́дів. Ко́лесо — за ба́ком. Ну ж бо!",
+    "audio": "audio/voice/myroslava_hurry_02.ogg",
     "stage": 5,
     "water": "any",
     "requires": [
@@ -3344,8 +3292,8 @@
     "id": "myroslava_epilogue_silence_03",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "Остап лишився там. У книзі він і так мертвий… Тепер уже правда.",
-    "spoken_uk": "Оста́п лиши́вся там. У кни́зі він і так ме́ртвий… Тепе́р уже́ пра́вда.",
+    "text_uk": "Хатину Остапа змило, разом із ним. У книзі давно записано… Тепер уже правда.",
+    "spoken_uk": "Хати́ну Оста́па зми́ло, ра́зом із ним. У кни́зі давно́ запи́сано… Тепе́р уже́ пра́вда.",
     "audio": "audio/voice/myroslava_epilogue_silence_03.ogg",
     "stage": 5,
     "water": "any",

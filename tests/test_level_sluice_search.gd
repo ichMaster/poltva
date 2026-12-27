@@ -1,19 +1,16 @@
 extends LevelWalkTest
 ## The search for Ostap in the whole level: the way from the passage through the tunnels beside the
-## sluice hall to his room, the short way over the gangway that he opens, and from his room to both
-## places of the last choice, the handle of the bell and the wheel of the sluice, and to the stairs.
+## sluice hall to his hut, the short way over the gangway that he opens when the dam cracks, and from the
+## gallery from which she sees it to both places of the last choice, the handle of the bell and the wheel of
+## the sluice, and to the stairs.
 
-## The time for the choice, of which so much has to be left when she is there.
-const TO_SPARE_S: float = 12.0
+## The time for the choice, of which so much has to be left when she has rung or has opened the sluice.
+const TO_SPARE_S: float = 10.0
 ## The walk to the wheel and the turning take no more than this share of the time for the choice.
 const WHEEL_SHARE: float = 0.6
+## She looks at the dam for so long before she turns away.
+const STANDS_S: float = 2.0
 const GANGWAY_Z: float = -94.85
-## From the room of Ostap over the stair and the galleries to the tank room, and through its new opening.
-const WAY_TO_WHEEL: Array[Vector2] = [
-	Vector2(-11.0, -94.85), Vector2(-11.0, -96.9), Vector2(-13.3, -97.2), Vector2(-13.3, -92.8), Vector2(-9.55, -92.5),
-	Vector2(-9.55, -86.7), Vector2(-11.1, -86.6), Vector2(-11.1, -83.0), Vector2(-13.0, -79.0), Vector2(-23.9, -79.0),
-	Vector2(-23.9, -91.2),
-]
 
 var door: KeeperDoor
 
@@ -42,66 +39,97 @@ func test_the_search_leads_from_the_passage_to_ostap() -> void:
 	assert_false(door.is_open())
 
 
-## The bolt is on the side of the room.
-func test_the_short_way_is_shut_until_somebody_opens_it_from_the_room() -> void:
+## The bolt is on the side of the room, and does not give way to her either.
+func test_the_short_way_is_shut_from_both_sides_until_the_dam_cracks() -> void:
+	QuestState.begin_stage(4)
 	var outside: Interactable = door.get_node("BoltedInside")
+	var inside: Interactable = door.get_node("StuckInside")
 	var result: WalkResult = await walk(DROUGHT, Vector3(5.0, PLATFORM_Y, GANGWAY_Z), [
 		WalkStep.to(Vector3(-6.6, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(BEFORE_OSTAP)] as Array[WalkStep])
 	assert_false(result.is_ok(), "the leaf stops her")
 	assert_eq(result.failed_step, 1)
-	assert_true(outside.only_tells and outside.enabled)
+	QuestState.learn(Story.DAM_WILL_BREAK)
 	result = await walk(DROUGHT, BEFORE_OSTAP, [
-		WalkStep.to(Vector3(-8.3, PLATFORM_Y, GANGWAY_Z)),
-		WalkStep.use(door.get_node("OpenFromInside") as Interactable),
+		WalkStep.to(Vector3(-8.3, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(Vector3(-6.6, PLATFORM_Y, GANGWAY_Z))] as Array[WalkStep])
+	assert_false(result.is_ok(), "nor does she get out")
+	assert_eq(result.failed_step, 1)
+	assert_false(door.is_open(), "he has told her about the dam, and it holds still")
+	for text: Interactable in [outside, inside] as Array[Interactable]:
+		assert_true(text.only_tells and text.enabled)
+		text.use(player)
+	await wait_physics_frames(3)
+	assert_false(door._is_opening)
+	var way: Vector3 = inside.global_position - player.get_eyes()
+	player.turn_to(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
+	await wait_physics_frames(3)
+	var label: Label = player.get_node("Screen/Reach")
+	assert_true(label.visible)
+	assert_eq(label.text, "Засув. Не піддається", "without a key")
+
+
+func test_it_opens_when_the_dam_cracks() -> void:
+	QuestState.begin_stage(4)
+	QuestState.learn(Story.DAM_WILL_BREAK)
+	QuestState.begin_stage(5)
+	await wait_physics_frames(2)
+	var sound: AudioStreamPlayer3D = door.get_node("Sound")
+	assert_false(sound.playing, "she sees the dam break first")
+	await wait_seconds(BALANCE.keeper_door_waits_s)
+	assert_true(sound.playing)
+	assert_false(door.is_open(), "it takes its time")
+	var result: WalkResult = await walk(DROUGHT, BEFORE_OSTAP, [
 		WalkStep.wait_until(door.is_open, 5.0).named("wait until the door is open"),
 		WalkStep.to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(BEFORE_OSTAP)] as Array[WalkStep])
 	assert_true(result.is_ok(), result.describe())
-	assert_false(outside.enabled, "and says nothing more")
+	for text: String in ["BoltedInside", "StuckInside"]:
+		assert_false((door.get_node(text) as Interactable).enabled, "%s says nothing more" % text)
 
 
-func test_ostap_opens_it_when_he_has_told_about_the_dam() -> void:
-	QuestState.learn(KeeperDoor.TOLD)
-	var result: WalkResult = await walk(DROUGHT, BEFORE_OSTAP, [
-		WalkStep.wait_until(door.is_open, 5.0).named("wait until the door is open"),
-		WalkStep.to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z))] as Array[WalkStep])
-	assert_true(result.is_ok(), result.describe())
-
-
+## In a loaded game too: it brings everything back as a failure does.
 func test_it_is_open_at_once_after_a_failure_in_the_last_stage() -> void:
-	QuestState.begin_stage(5)
-	QuestState.report_failure(&"too_late")
+	QuestState.checkpoint_restored.emit(4, player.global_transform)
+	assert_false(door.is_open(), "not in the stage before")
+	QuestState.checkpoint_restored.emit(QuestState.LAST_STAGE, player.global_transform)
 	assert_true(door.is_open())
+	assert_false((door.get_node("Sound") as AudioStreamPlayer3D).playing, "without a sound")
 
 
-## The time runs from the crack of the dam. She walks and never runs.
-func test_from_ostap_to_both_places_of_the_choice_in_time() -> void:
-	QuestState.learn(KeeperDoor.TOLD)
-	await walker.walk([WalkStep.wait_until(door.is_open, 5.0)] as Array[WalkStep])
-	var to_platform: Array[WalkStep] = [
-		WalkStep.to(Vector3(-8.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(Vector3(3.6, PLATFORM_Y, GANGWAY_Z))]
-	var there_and_turned: WalkResult = await walk(DROUGHT, BEFORE_OSTAP, LastWays.to_wheel())
-	gut.p("the wheel of the sluice: %.1f s" % there_and_turned.seconds)
-	assert_true(there_and_turned.is_ok(), there_and_turned.describe())
-	assert_lt(there_and_turned.seconds + BALANCE.old_wheel_turn_s, WHEEL_SHARE * BALANCE.choice_time_s, "with the turning")
-	var places: Dictionary[String, Vector3] = {
-		"the handle of the bell": Vector3(5.0, PLATFORM_Y, -84.0),
-		"the first step of the stairs": Vector3(4.1, PLATFORM_Y, -77.2),
+## The time runs from the crack of the dam, which she sees from the gallery. The door opens before her.
+func test_from_the_gallery_to_both_places_of_the_choice_in_time(gait: WalkStep.Gait = use_parameters([
+		WalkStep.Gait.WALK, WalkStep.Gait.RUN])) -> void:
+	var how: String = "running" if gait == WalkStep.Gait.RUN else "walking"
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	var stands: Array[WalkStep] = [WalkStep.wait(STANDS_S)]
+	var over_gangway: Array[WalkStep] = LastWays.gallery_to_ostap(gait) + ([
+		WalkStep.to(Vector3(-8.0, PLATFORM_Y, GANGWAY_Z), gait), WalkStep.to(Vector3(3.6, PLATFORM_Y, GANGWAY_Z), gait),
+		WalkStep.to(Vector3(5.6, PLATFORM_Y, -91.0), gait)] as Array[WalkStep])
+	var routes: Dictionary[String, Array] = {
+		"the wheel of the sluice": stands + LastWays.gallery_to_wheel(gait),
+		"the handle of the bell": stands + over_gangway + ([WalkStep.to(Vector3(5.0, PLATFORM_Y, -84.0), gait)] as Array[WalkStep]),
+		"the first step of the stairs": stands + over_gangway + ([WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.2), gait)] as Array[WalkStep]),
 	}
-	for place: String in places:
-		var there: Array[WalkStep] = [WalkStep.to(Vector3(5.6, PLATFORM_Y, -91.0)), WalkStep.to(places[place])]
-		var result: WalkResult = await walk(DROUGHT, BEFORE_OSTAP, to_platform + there)
-		gut.p("%s: %.1f s" % [place, result.seconds])
+	for place: String in routes:
+		# The time begins anew for each of them, and she stands where a failure leads back to.
+		QuestState.report_failure(&"restart")
+		await wait_physics_frames(2)
+		assert_almost_eq(player.global_position, LastWays.FAR_GALLERY, Vector3.ONE * 0.05)
+		var result: WalkResult = await walker.walk(routes[place] as Array[WalkStep])
+		var seconds: float = result.seconds + (BALANCE.old_wheel_turn_s if place.contains("wheel") else 0.0)
+		gut.p("%s, %s: %.1f s, with %.1f s of looking and with the turning %.1f s" % [
+			place, how, result.seconds - STANDS_S, STANDS_S, seconds])
 		assert_true(result.is_ok(), result.describe())
-		assert_lt(result.seconds, BALANCE.choice_time_s - TO_SPARE_S, place)
-	# To the wheel of the sluice she goes back into the waterworks, by the porch and the galleries.
-	var to_wheel: Array[WalkStep] = []
-	for corner: Vector2 in WAY_TO_WHEEL:
-		to_wheel.append(WalkStep.to(Vector3(corner.x, 0.0, corner.y)).at_any_height())
-	var arrival: WalkResult = await walk(DROUGHT, BEFORE_OSTAP, to_wheel)
-	gut.p("the wheel of the sluice: %.1f s" % arrival.seconds)
-	assert_true(arrival.is_ok(), arrival.describe())
-	assert_almost_eq(player.global_position.y, 6.2, 0.1, "on the balcony")
-	assert_lt(arrival.seconds, BALANCE.choice_time_s - TO_SPARE_S, "the wheel of the sluice")
+		assert_lt(seconds, BALANCE.choice_time_s - TO_SPARE_S, place)
+		if place.contains("wheel"):
+			assert_almost_eq(player.global_position.y, 6.2, 0.1, "on the balcony")
+			assert_lt(seconds, WHEEL_SHARE * BALANCE.choice_time_s, place)
+
+
+## From beside him, if the dam has cracked although she has not gone up.
+func test_from_ostap_to_the_wheel_in_time() -> void:
+	var result: WalkResult = await walk(DROUGHT, BEFORE_OSTAP, LastWays.to_wheel())
+	gut.p("the wheel of the sluice: %.1f s" % result.seconds)
+	assert_true(result.is_ok(), result.describe())
+	assert_lt(result.seconds + BALANCE.old_wheel_turn_s, WHEEL_SHARE * BALANCE.choice_time_s, "with the turning")
 
 
 func _length_m(from: Vector3, route: Array[WalkStep]) -> float:

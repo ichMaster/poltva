@@ -36,22 +36,22 @@ unseen_from = Array[StringName]([&"passage", &"hall_high", &"bank_high", &"galle
 [sub_resource type="Resource" id="store"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Tunnels/Store"), NodePath("../SluiceHall/Model/Tunnels/Store_Vault")])
-unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"lamp_room", &"keepers", &"tank", &"outlet", &"stair", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
+unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"lamp_room", &"keepers", &"tank", &"outlet", &"stair", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="valves"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Tunnels/Valve"), NodePath("../SluiceHall/Model/Tunnels/Valve_Vault")])
-unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"store", &"outlet", &"stair", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
+unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"store", &"outlet", &"stair", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="pipes"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Tunnels/Pipes"), NodePath("../SluiceHall/Model/Tunnels/Pipes_Vault")])
-unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"store", &"service", &"outlet", &"stair", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
+unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"store", &"service", &"outlet", &"stair", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="lamp_room"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Tunnels/LampRoom"), NodePath("../SluiceHall/Model/Tunnels/LampRoom_Vault")])
-unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"store", &"service", &"tank", &"outlet", &"stair", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
+unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"passage", &"settling", &"store", &"service", &"tank", &"outlet", &"stair", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="keepers"]
 script = ExtResource("part")
@@ -61,7 +61,7 @@ unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gall
 [sub_resource type="Resource" id="tank"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Tunnels/Tank_1"), NodePath("../SluiceHall/Model/Tunnels/Tank_1_Vault"), NodePath("../SluiceHall/Model/Tunnels/Tank_2"), NodePath("../SluiceHall/Model/Tunnels/Tank_2_Vault"), NodePath("../SluiceHall/Model/Tunnels/Tank_Vessel")])
-unseen_from = Array[StringName]([&"passage", &"hall_low", &"hall_high", &"bank_high", &"settling", &"machine", &"store", &"service", &"lamp_room", &"keepers", &"stair", &"loggia", &"tower_high", &"way_long", &"way_turn", &"way_end"])
+unseen_from = Array[StringName]([&"passage", &"hall_low", &"hall_high", &"bank_high", &"settling", &"machine", &"store", &"service", &"lamp_room", &"keepers", &"stair", &"loggia", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="stair"]
 script = ExtResource("part")
@@ -70,48 +70,48 @@ unseen_from = Array[StringName]([&"store", &"settling", &"pipes", &"lamp_room", 
 
 [sub_resource type="Resource" id="hall"]
 script = ExtResource("part")
-nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Building"), NodePath("../SluiceHall/Props/Works"), NodePath("../SluiceHall/Props/Gates"), NodePath("../SluiceHall/Props/Controls"), NodePath("../SluiceHall/Props/Dam"), NodePath("../SluiceHall/Props/BellPull"), NodePath("../SluiceHall/Props/Gangway"), NodePath("../HangingLoads/SluicePool"), NodePath("../HangingLoads/SluiceGates")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine_back", &"tank_back", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
+nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Building"), NodePath("../SluiceHall/Props/Works"), NodePath("../SluiceHall/Props/Gates"), NodePath("../SluiceHall/Props/Controls"), NodePath("../SluiceHall/Props/Dam"), NodePath("../SluiceHall/Props/BellPull"), NodePath("../SluiceHall/Props/Gangway"), NodePath("../SluiceHall/Props/KeeperHut"), NodePath("../HangingLoads/SluicePool"), NodePath("../HangingLoads/SluiceGates")])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine_back", &"tank_back", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="pool"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../SluiceHall/Props/PoolSwarm"), NodePath("../Enemies/FeelerSluiceNearDryWay/Body"), NodePath("../Enemies/FeelerSluiceMiddle/Body"), NodePath("../Enemies/FeelerSluiceUnderPlatform/Body")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine_back", &"tank_back", &"corridor", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine_back", &"tank_back", &"corridor", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="zone_5_end"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../WalledUpPassage/Model/Passage/Passage5"), NodePath("../WalledUpPassage/Model/Passage/Things5"), NodePath("../WalledUpPassage/Model/Passage/Tracks5"), NodePath("../WalledUpPassage/Model/Passage/Vault5")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"machine", &"service", &"tank", &"outlet", &"stair", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"corridor", &"machine", &"service", &"tank", &"outlet", &"stair", &"loggia", &"junction", &"way", &"way_long", &"way_turn"])
 
 [sub_resource type="Resource" id="zone_5"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../WalledUpPassage/Model/Passage/Passage1"), NodePath("../WalledUpPassage/Model/Passage/Passage2"), NodePath("../WalledUpPassage/Model/Passage/Passage3"), NodePath("../WalledUpPassage/Model/Passage/Passage4"), NodePath("../WalledUpPassage/Model/Passage/Things1"), NodePath("../WalledUpPassage/Model/Passage/Things3"), NodePath("../WalledUpPassage/Model/Passage/Tracks1"), NodePath("../WalledUpPassage/Model/Passage/Tracks2"), NodePath("../WalledUpPassage/Model/Passage/Tracks4"), NodePath("../WalledUpPassage/Model/Passage/Vault1"), NodePath("../WalledUpPassage/Model/Passage/Vault2"), NodePath("../WalledUpPassage/Model/Passage/Vault3"), NodePath("../WalledUpPassage/Model/Passage/Vault4"), NodePath("../WalledUpPassage/Model/Passage/Brickwork"), NodePath("../WalledUpPassage/Model/Passage/CagesInHall"), NodePath("../WalledUpPassage/Model/Passage/WayOut"), NodePath("../WalledUpPassage/Connections/WayOut"), NodePath("../HangingLoads/PassagePool"), NodePath("../Enemies/FeelerInDrain/Body"), NodePath("../Enemies/FeelerPoolA/Body"), NodePath("../Enemies/FeelerPoolAFar/Body"), NodePath("../Enemies/FeelerPoolB/Body"), NodePath("../Enemies/FeelerPoolBFar/Body")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"bank_low", &"platform_near", &"platform_far", &"over_channel", &"bank_high", &"loggia", &"tower_high", &"junction", &"way", &"way_long"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"bank_low", &"platform_near", &"platform_far", &"over_channel", &"bank_high", &"loggia", &"junction", &"way", &"way_long"])
 
 [sub_resource type="Resource" id="zone_7_1"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../UpperWalkway/Model/Walkway/Shaft1"), NodePath("../UpperWalkway/Model/Walkway/Iron1"), NodePath("../UpperWalkway/Model/Walkway/Ledge1"), NodePath("../UpperWalkway/Model/Walkway/Vault1"), NodePath("../UpperWalkway/Model/Walkway/Goods1")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"loggia", &"junction", &"way", &"way_long", &"way_turn"])
 
 [sub_resource type="Resource" id="zone_7_2"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../UpperWalkway/Model/Walkway/Shaft2"), NodePath("../UpperWalkway/Model/Walkway/Iron2"), NodePath("../UpperWalkway/Model/Walkway/Ledge2"), NodePath("../UpperWalkway/Model/Walkway/Vault2"), NodePath("../UpperWalkway/Model/Walkway/Goods2")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"platform_near", &"platform_far", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"platform_near", &"platform_far", &"loggia", &"junction", &"way", &"way_long", &"way_turn"])
 
 [sub_resource type="Resource" id="zone_7_3"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../UpperWalkway/Model/Walkway/Shaft3"), NodePath("../UpperWalkway/Model/Walkway/Iron3"), NodePath("../UpperWalkway/Model/Walkway/Ledge3"), NodePath("../UpperWalkway/Model/Walkway/Vault3"), NodePath("../UpperWalkway/Model/Walkway/Goods3")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"platform_near", &"platform_far", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"platform_near", &"platform_far", &"loggia", &"junction", &"way", &"way_long", &"way_turn"])
 
 [sub_resource type="Resource" id="zone_7_4"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../UpperWalkway/Model/Walkway/Shaft4"), NodePath("../UpperWalkway/Model/Walkway/Iron4"), NodePath("../UpperWalkway/Model/Walkway/Ledge4"), NodePath("../UpperWalkway/Model/Walkway/Vault4"), NodePath("../UpperWalkway/Model/Walkway/Goods4")])
-unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"platform_near", &"platform_far", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn"])
+unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"closet", &"corridor", &"gallery", &"machine", &"service", &"tank", &"outlet", &"stair", &"passage", &"hall_low", &"over_channel", &"bank_high", &"platform_near", &"platform_far", &"loggia", &"junction", &"way", &"way_long", &"way_turn"])
 
 [sub_resource type="Resource" id="others"]
 script = ExtResource("part")
 nodes = Array[NodePath]([NodePath("../Bell"), NodePath("../HallAtmosphere/Motes")])
-unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine", &"service", &"tank", &"outlet", &"stair", &"loggia", &"tower_high", &"junction", &"way", &"way_long", &"way_turn"])
+unseen_from = Array[StringName]([&"hall_low", &"hall_high", &"bank_high", &"gallery", &"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine", &"service", &"tank", &"outlet", &"stair", &"loggia", &"junction", &"way", &"way_long", &"way_turn"])
 
 [node name="HiddenParts" type="Node3D"]
 script = ExtResource("parts")
@@ -136,7 +136,6 @@ rooms = Dictionary[StringName, AABB]({
 &"settling_front": AABB(-26.9, -3, -92.7, 6, 9, 15.6),
 &"settling_low": AABB(-26.9, -3, -101.4, 6, 4.6, 24.3),
 &"loggia": AABB(-26.4, 6, -93.2, 5, 3.3, 4.5),
-&"tower_high": AABB(-26.4, 6, -101.4, 5, 3.6, 8.2),
 &"way": AABB(-25.3, 6, -88.7, 3.9, 2.4, 11.7),
 &"way_long": AABB(-25.3, 6, -77, 2.8, 2.8, 47.6),
 &"way_turn": AABB(-25.3, 6, -29.4, 2.8, 2.8, 2.8),

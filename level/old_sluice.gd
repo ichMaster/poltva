@@ -11,9 +11,6 @@ extends Node3D
 ## turned. Once the leaf is up, the choice QuestState.SILENCE is made. After the other choice the wheel
 ## is jammed as the leaf stands.
 ##
-## A bolt above the walkway holds the leaf. Ostap stands there and knocks it out as the first jerk begins,
-## so the node Bolt slides aside then.
-##
 ## The leaf, the drive and the wheel are nodes of their own, so that the scene of the zone can move the
 ## wheel. The blocks in this scene are solid. What is seen of them comes from models/old_sluice.glb.
 
@@ -25,14 +22,11 @@ const RUST_SOUND: StringName = &"wheel_rusted"
 const TURN_SOUND: StringName = &"sluice_turn"
 const GROAN_SOUND: StringName = &"sluice_groan"
 const RATTLE_SOUND: StringName = &"wheel_rattle"
-const BOLT_SOUND: StringName = &"bars_stop"
 ## The jerks of the sound sluice_turn, how long all of them take in it, and the share of each in which
 ## the iron only shrieks before it gives way.
 const JERKS: int = 3
 const SOUND_TURNS_S: float = 3.0
 const STUCK_SHARE: float = 0.45
-## The bolt is out after this share of the first jerk, long before the iron gives way.
-const BOLT_SHARE: float = 0.16
 const RUST_GRAINS: int = 120
 ## Most of the rust falls from the racks above the leaf, the rest from the shaft before the wheel.
 const RUST_AT_WHEEL: float = 0.4
@@ -47,8 +41,6 @@ const SEED: int = 17
 @export var wheel_turns: float = 1.5
 @export var shaft_turns: float = 1.5
 @export var pinion_radius_m: float = 0.16
-## How far the bolt slides aside, along the wall.
-@export var bolt_slides_m: float = 0.65
 @export_group("Strain")
 ## Under the pressure of the water the leaf groans for the first time so long after the crack, and
 ## then again and again. The wheel trembles by this angle for as long as a groan lasts, and between
@@ -80,20 +72,17 @@ var _groans: int = 0
 var _since_groan_s: float = INF
 var _since_try_s: float = INF
 var _leaf_down_y: float = 0.0
-var _bolted_z: float = 0.0
 var _runs_s: float = 0.0
 
 @onready var _leaf: Node3D = $Leaf
 @onready var _pinions: Node3D = $Drive/Pinions
 @onready var _shaft: Node3D = $Drive/Shaft
 @onready var _upright: Node3D = $Drive/Upright
-@onready var _bolt: Node3D = $Bolt
 @onready var _wheel: Node3D = $Wheel/Turning
 @onready var _interactable: Interactable = $Wheel/Interactable
 @onready var _wheel_sound: AudioStreamPlayer3D = $Wheel/Sound
 @onready var _rattle_sound: AudioStreamPlayer3D = $Wheel/RattleSound
 @onready var _leaf_sound: AudioStreamPlayer3D = $LeafSound
-@onready var _bolt_sound: AudioStreamPlayer3D = $Bolt/Sound
 @onready var _trickle: AudioStreamPlayer3D = $Trickle
 @onready var _water: Overflow = $Water
 @onready var _rust: MultiMeshInstance3D = $Rust
@@ -103,9 +92,8 @@ var _runs_s: float = 0.0
 
 
 func _ready() -> void:
-	Sounds.load_early([RUST_SOUND, TURN_SOUND, GROAN_SOUND, RATTLE_SOUND, BOLT_SOUND])
+	Sounds.load_early([RUST_SOUND, TURN_SOUND, GROAN_SOUND, RATTLE_SOUND])
 	_leaf_down_y = _leaf.position.y
-	_bolted_z = _bolt.position.z
 	_scatter()
 	_interactable.used.connect(_on_used)
 	QuestState.stage_changed.connect(_on_stage_changed)
@@ -121,11 +109,6 @@ func _ready() -> void:
 ## How high the leaf is, from 0 to 1.
 func get_lift() -> float:
 	return _lift
-
-
-## How far the bolt is out, from 0 to 1.
-func get_bolt_out() -> float:
-	return smoothstep(0.0, BOLT_SHARE, _turned * JERKS)
 
 
 ## Whether somebody turns the wheel now.
@@ -151,8 +134,6 @@ func turn(delta: float) -> void:
 	var is_first: bool = is_zero_approx(fposmod(_turned * JERKS, 1.0))
 	if is_first and jerk < JERKS:
 		Sounds.play_at(_leaf_sound, GROAN_SOUND)
-		if jerk == 0:
-			Sounds.play_at(_bolt_sound, BOLT_SOUND)
 	_turned = minf(_turned + delta / BALANCE.old_wheel_turn_s, 1.0)
 	# The end of a jerk is met exactly, so that the next one begins with its groan. The sum of many short
 	# times can end a hair before it.
@@ -243,7 +224,6 @@ static func lift_after(turned: float) -> float:
 func _put_leaf() -> void:
 	_lift = lift_after(_turned)
 	_leaf.position.y = _leaf_down_y + leaf_lift_m * _lift
-	_bolt.position.z = _bolted_z + bolt_slides_m * get_bolt_out()
 	_let_trickle(_trickle.playing and _lift <= 0.0)
 	_pinions.rotation.z = -leaf_lift_m * _lift / pinion_radius_m
 	_upright.rotation.y = -_pinions.rotation.z
@@ -285,7 +265,7 @@ func _settle() -> void:
 	_groans = 0
 	_since_groan_s = INF
 	_since_try_s = INF
-	for sound: AudioStreamPlayer3D in [_wheel_sound, _rattle_sound, _leaf_sound, _bolt_sound]:
+	for sound: AudioStreamPlayer3D in [_wheel_sound, _rattle_sound, _leaf_sound]:
 		sound.stop()
 	match QuestState.get_choice():
 		QuestState.SILENCE:

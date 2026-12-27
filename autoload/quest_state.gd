@@ -316,6 +316,11 @@ func keep_choosing(is_at_work: bool) -> void:
 	_is_choosing = is_at_work and can_choose()
 
 
+## Whether she is at work on her choice now.
+func is_choosing() -> bool:
+	return _is_choosing
+
+
 ## TRUTH, SILENCE, or empty before the choice.
 func get_choice() -> StringName:
 	return _choice

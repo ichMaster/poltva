@@ -1,52 +1,45 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/ending/left_behind.gd" id="script"]
-[ext_resource type="PackedScene" path="res://actors/feeler_swarm.tscn" id="swarm"]
-
-[sub_resource type="StandardMaterial3D" id="film"]
-transparency = 1
-albedo_color = Color(0.62, 0.68, 0.6, 0.3)
-metallic_specular = 0.9
-roughness = 0.08
-rim_enabled = true
-rim = 0.7
-
-[sub_resource type="SphereMesh" id="dome"]
-material = SubResource("film")
-radius = 1.0
-height = 1.0
-radial_segments = 12
-rings = 5
-is_hemisphere = true
-
-[sub_resource type="MultiMesh" id="bubbles"]
-transform_format = 1
-mesh = SubResource("dome")
+[ext_resource type="PackedScene" path="res://level/keeper_hut_remains.tscn" id="remains"]
 
 [node name="LeftBehind" type="Node3D"]
 script = ExtResource("script")
 
-[node name="Hat" type="Node3D" parent="."]
-transform = Transform3D(-0.89054, -0.15605, -0.42731, -0.1709, 0.98528, -0.00367, 0.42159, 0.06976, -0.9041, -22.45, 0.02, -99.55)
+[node name="Remains" parent="." instance=ExtResource("remains")]
 
-[node name="Bubbles" type="MultiMeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.95, 0, -100.35)
-cast_shadow = 0
-multimesh = SubResource("bubbles")
+[node name="Floating" type="Node3D" parent="."]
 
-[node name="Swarm" parent="." instance=ExtResource("swarm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, -2, -98)
-count = 9
-size = Vector2(3.6, 4)
-deeper_m = 0.1
-is_only_seen = true
+[node name="Hat" type="Node3D" parent="Floating"]
+transform = Transform3D(-0.64279, -0.11984, -0.75661, 0, 0.98769, -0.15643, 0.76604, -0.10055, -0.63487, -7.3, 0.085, -95)
+
+[node name="Board1" type="Node3D" parent="Floating"]
+transform = Transform3D(0.24192, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.24192, -8.65, 0.08, -95.62)
+
+[node name="Board2" type="Node3D" parent="Floating"]
+transform = Transform3D(0.46947, 0, -0.88295, 0, 1, 0, 0.88295, 0, 0.46947, -7.62, 0.08, -97.08)
+
+[node name="Board3" type="Node3D" parent="Floating"]
+transform = Transform3D(0.74314, 0, 0.66913, 0, 1, 0, -0.66913, 0, 0.74314, -8.47, 0.08, -94.02)
+
+[node name="Board4" type="Node3D" parent="Floating"]
+transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -8.1, 0.08, -99.75)
+
+[node name="Board5" type="Node3D" parent="Floating"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, 0.88295, -7.35, 0.08, -93.45)
+
+[node name="Board6" type="Node3D" parent="Floating"]
+transform = Transform3D(0.46947, 0, -0.88295, 0, 1, 0, 0.88295, 0, 0.46947, -6.4, 0.08, -93.75)
+
+[node name="Board7" type="Node3D" parent="Floating"]
+transform = Transform3D(0.10453, 0, 0.99452, 0, 1, 0, -0.99452, 0, 0.10453, -9.35, 0.08, -97.85)
 
 [node name="Glow" type="SpotLight3D" parent="." groups=["water_lights"]]
-transform = Transform3D(0.89443, 0.26726, -0.35857, 0, 0.80178, 0.59761, 0.44721, -0.53452, 0.71714, -24.6, 8.8, -95.2)
+transform = Transform3D(-0.6247, -0.11596, 0.77221, 0, 0.98891, 0.1485, -0.78087, 0.092768, -0.61777, -1.1, 6.6, -100.1)
 light_color = Color(1, 0.7, 0.38, 1)
-light_energy = 19.0
+light_energy = 105.0
 light_specular = 0.3
-spot_range = 14.0
+spot_range = 16.0
 spot_attenuation = 1.0
-spot_angle = 17.0
-spot_angle_attenuation = 2.2
+spot_angle = 12.0
+spot_angle_attenuation = 1.5

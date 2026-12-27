@@ -386,7 +386,7 @@ func test_the_wheel_of_the_sluice_is_over_the_flood_and_faces_the_sluice() -> vo
 # The gangway
 
 
-## Its door is shut until somebody draws the bolt inside, or Ostap has told about the dam.
+## Its door is shut until Ostap opens it when the dam cracks.
 func test_the_door_of_ostap_is_shut_and_then_open_for_good() -> void:
 	var ball: SphereShape3D = SphereShape3D.new()
 	ball.radius = BODY_RADIUS_M
@@ -694,11 +694,11 @@ func _is_solid(place: Vector3) -> bool:
 	return not _space().intersect_point(query, 1).is_empty()
 
 
-## As she does, with the thing that opens it from the side of the room.
+## As Ostap does when the dam cracks.
 func _open_door_of_ostap() -> void:
 	var door: KeeperDoor = _zone.get_node("Props/KeeperDoor")
 	assert_false(door.is_open())
-	(door.get_node("OpenFromInside") as Interactable).use(null)
+	door.open()
 	await wait_seconds(BALANCE.door_open_s + 0.3)
 	assert_true(door.is_open())
 	await wait_physics_frames(2)

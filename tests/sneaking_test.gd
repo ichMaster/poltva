@@ -28,21 +28,16 @@ const ON_PUMP: Vector3 = Vector3(-22.2, -1.0, -95.0)
 const VALVE_ROOM: AABB = AABB(Vector3(-19.7, 2.9, -88.7), Vector3(5.2, 2.6, 5.8))
 ## On the platform, where the cable of the bell hangs.
 const BESIDE_CABLE: Vector3 = Vector3(4.5, PLATFORM_Y, -83.5)
-## The gangway leads from the room of Ostap to the platform.
-const GANGWAY_Z: float = -94.85
-const BEHIND_KEEPER_DOOR: Vector3 = Vector3(-8.3, PLATFORM_Y, GANGWAY_Z)
-const GANGWAY_END: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
 ## Between the red wheel and the crates.
 const BEFORE_GATES: Vector3 = Vector3(5.4, PLATFORM_Y, -91.0)
+## So long she looks at the dam.
+const ON_GALLERY_S: float = 5.0
 ## The longest wait for a good moment: two rounds of the slowest guard.
 const PATIENCE_S: float = 100.0
 ## Whoever has just turned away does not look back for 9 s or more.
 const JUST_NOW_S: float = 1.5
 ## So near to a place of his route a guard is at it.
 const AT_PLACE_M: float = 1.0
-## The wall along the platform and the gap in it, through which one sees the guard pass by.
-const PLATFORM_WALL_X: float = 7.1
-const GAP_ENDS_Z: float = -93.4
 
 var sneaker: SneakingWalker
 var passage_guard: MasonGuard
@@ -219,27 +214,10 @@ func keepers_to_ostap() -> Array[WalkStep]:
 	return route
 
 
-## Whoever is in the room of Ostap draws the bolt, and goes over the gangway while the guard of
-## the platform is behind the wall. She crouches as long as the one of the dry way can see her from
-## below. At the end of the gangway she waits until he has walked past the gap in the wall, and goes
-## to the stairs behind his back, crouched because the other one is before the gates.
-func ostap_to_zone_7() -> Array[WalkStep]:
-	var leaf: KeeperDoor = level.find_child("KeeperDoor", true, false) as KeeperDoor
-	return [
-		WalkStep.to(BEHIND_KEEPER_DOOR),
-		WalkStep.use(leaf.get_node("OpenFromInside") as Interactable),
-		WalkStep.wait_until(leaf.is_open, 5.0).named("wait until the door is open"),
-		wait_for("he goes behind the wall", has_gone_behind_the_wall),
-		sneak_to(Vector3(-3.0, PLATFORM_Y, GANGWAY_Z)),
-		WalkStep.to(GANGWAY_END).within(PATIENCE_S),
-		wait_for("he walks past the gap", has_passed_the_gap),
-		sneak_to(BEFORE_GATES),
-		sneak_to(Vector3(5.5, PLATFORM_Y, -85.0)),
-		sneak_to(Vector3(5.5, PLATFORM_Y, -81.5)),
-		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.2)).within(PATIENCE_S),
-		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)),
-		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -67.5)),
-		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -62.0))]
+## Up to the gallery from which one sees the dam. She stands there upright, and it does not crack: Ostap has
+## not told her yet.
+func ostap_to_gallery() -> Array[WalkStep]:
+	return patiently(LastWays.to_gallery() + ([WalkStep.wait(ON_GALLERY_S)] as Array[WalkStep]))
 
 
 # What she waits for
@@ -261,18 +239,6 @@ func has_left_the_tunnel() -> bool:
 ## He has looked into the store and walks away from it.
 func has_left_the_store() -> bool:
 	return sneaker.sees_him_turned_away(passage_guard) and -passage_guard.global_basis.z.x < -0.5
-
-
-## The guard of the platform was seen a moment ago at its far end, where the wall begins to hide him.
-func has_gone_behind_the_wall() -> bool:
-	var unseen_s: float = sneaker.seconds_unseen(platform_guard)
-	return unseen_s > 0.3 and unseen_s < JUST_NOW_S and sneaker.last_seen_at(platform_guard).z < -98.0
-
-
-## He is on the other side of the wall and walks away from its gap.
-func has_passed_the_gap() -> bool:
-	return sneaker.sees_him_turned_away(platform_guard) and platform_guard.global_position.x > PLATFORM_WALL_X \
-			and platform_guard.global_position.z > GAP_ENDS_Z
 
 
 ## Whether a guard is at the place of his route with this index.

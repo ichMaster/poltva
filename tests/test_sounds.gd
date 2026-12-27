@@ -23,7 +23,7 @@ const LEAST: Dictionary[StringName, int] = {
 	&"bell": 1, &"feeler_idle": 1, &"feeler_alert": 1, &"feeler_strike": 1, &"feeler_hurt": 1,
 	&"feeler_die": 1, &"guard_alert": 1, &"guard_strike": 1, &"guard_hurt": 1, &"stove": 1,
 	&"dam_crack": 1, &"dam_flood": 1, &"gates_jam": 1, &"overflow": 1, &"wheel_rusted": 1, &"wheel_rattle": 1,
-	&"sluice_groan": 1, &"sluice_turn": 1, &"gangway_break": 1,
+	&"sluice_groan": 1, &"sluice_turn": 1, &"gangway_break": 1, &"hut_break": 1,
 	&"tier_break": 1, &"brickwork_break": 3, &"bricks_land": 3, &"bricks_sink": 2,
 	&"cable_pull": 1, &"chalk_line": 1, &"menu_move": 1, &"menu_choose": 1,
 	&"bars_slide": 1, &"bars_stop": 1, &"door_open": 1,
@@ -37,7 +37,7 @@ const LEAST: Dictionary[StringName, int] = {
 const LENGTHS: Dictionary[StringName, Vector2] = {
 	&"dam_crack": Vector2(3.5, 4.5), &"dam_flood": Vector2(5.5, 6.1), &"gates_jam": Vector2(0.8, 1.2),
 	&"sluice_turn": Vector2(3.1, 3.8), &"sluice_groan": Vector2(1.8, 2.6), &"wheel_rattle": Vector2(2.0, 2.8),
-	&"wheel_rusted": Vector2(0.3, 0.6), &"gangway_break": Vector2(2.5, 3.5), &"tier_break": Vector2(4.5, 5.5),
+	&"wheel_rusted": Vector2(0.3, 0.6), &"gangway_break": Vector2(2.5, 3.5), &"hut_break": Vector2(2.7, 3.2), &"tier_break": Vector2(4.5, 5.5),
 	&"cable_pull": Vector2(0.8, 1.2), &"chalk_line": Vector2(1.8, 2.2), &"menu_move": Vector2(0.05, 0.12),
 	&"menu_choose": Vector2(0.05, 0.12), &"door_open": Vector2(1.9, 2.6),
 	&"crawl": Vector2(1.2, 1.8), &"lamp_crackle": Vector2(0.15, 0.45), &"map_unfold": Vector2(0.5, 0.9),
@@ -48,7 +48,7 @@ const LENGTHS: Dictionary[StringName, Vector2] = {
 const UNDER_VOICES: Dictionary[StringName, Vector2] = {
 	&"dam_crack": Vector2(0.85, 0.6), &"dam_flood": Vector2(0.85, 0.85), &"gates_jam": Vector2(0.75, 0.6),
 	&"overflow": Vector2(0.85, 0.85), &"wheel_rattle": Vector2(0.85, 0.75), &"sluice_groan": Vector2(0.85, 0.75),
-	&"sluice_turn": Vector2(0.7, 0.4), &"gangway_break": Vector2(0.7, 0.4), &"tier_break": Vector2(0.8, 0.5),
+	&"sluice_turn": Vector2(0.7, 0.4), &"gangway_break": Vector2(0.7, 0.4), &"hut_break": Vector2(0.7, 0.4), &"tier_break": Vector2(0.8, 0.5),
 	&"cable_pull": Vector2(0.85, 0.75), &"chalk_line": Vector2(0.75, 0.7),
 }
 const OSTAP: Array[String] = ["ostap_bell_01", "ostap_bell_02", "ostap_drought_01"]

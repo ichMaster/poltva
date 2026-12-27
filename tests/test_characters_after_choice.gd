@@ -1,7 +1,7 @@
 extends CharactersLevelTest
 ## Where the named characters are in the level after the choice, how Ostap gets out of the sluice
 ## hall on foot, and that a failure, a loaded game and the final shot leave everybody where the
-## choice has put them. What he does at the sluice is in test_ostap_at_the_sluice.gd.
+## choice has put them. How the water takes him with his hut is in test_ostap_in_the_hut.gd.
 
 const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
@@ -119,7 +119,7 @@ func test_the_places_are_dry_and_beside_the_way() -> void:
 			for shelter: Vector3 in CrowdWays.get_shelters(SURGE):
 				if shelter.distance_to(feet) < FREE_M:
 					fail_test("%s stands where somebody waits for the water to fall, at %.1v" % [name_of, shelter])
-		assert_eq(_lanterns().size(), 1 if choice == TRUTH else 2, "Hnat has lost his with his office, and Ostap's is under water")
+		assert_eq(_lanterns().size(), 1 if choice == TRUTH else 2, "Hnat has lost his with his office, and Ostap carries none")
 		assert_eq(_lamps_lost_to_lanterns(), PackedStringArray(), "the light after %s" % choice)
 
 

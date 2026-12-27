@@ -40,7 +40,7 @@ const EVENTS: Dictionary[StringName, int] = {
 	&"myroslava_quarrel_02": 2, &"resident_1_quarrel_03": 2,
 	&"myroslava_drought_01": 3, &"myroslava_bricks_01": 3,
 	&"ostap_wait_01": 4,
-	&"ostap_crack_01": 5, &"myroslava_crack_01": 5, &"ostap_hurry_01": 5, &"ostap_hurry_02": 5,
+	&"ostap_crack_01": 5, &"myroslava_crack_01": 5, &"myroslava_hurry_01": 5, &"myroslava_hurry_02": 5,
 	&"ostap_truth_01": 5, &"myroslava_truth_01": 5, &"ostap_came_01": 5,
 	&"ostap_silence_01": 5, &"myroslava_silence_01": 5,
 	&"myroslava_epilogue_truth_01": 5, &"myroslava_epilogue_truth_02": 5,
@@ -66,13 +66,13 @@ const READS_THE_WORD: Array[StringName] = [
 const AFTER_THE_CRACK: Array[StringName] = [&"ostap_now_01", &"ostap_now_02"]
 ## What everybody says after each choice: first how it has ended, and then in turns whenever she
 ## asks again. After the truth it has ended for Hnat and Yurchyk when the tier is lost. After the
-## silence Ostap does not live long enough to tell anything: he only sends her away, in turns.
+## silence there is no Ostap any more to tell anything.
 const OUTCOMES: Dictionary[StringName, Dictionary] = {
 	&"teofila": {TRUTH: [&"teofila_truth", &"teofila_truth_again"], SILENCE: [&"teofila_silence", &"teofila_silence_again"]},
 	&"hnat": {TRUTH: [&"hnat_truth", &"hnat_truth_again"], SILENCE: [&"hnat_silence", &"hnat_silence_again"]},
 	&"yurchyk": {TRUTH: [&"yurchyk_truth", &"yurchyk_truth_again"], SILENCE: [&"yurchyk_silence", &"yurchyk_silence_again"]},
 	&"sych": {TRUTH: [&"sych_truth"], SILENCE: [&"sych_silence"]},
-	&"ostap": {TRUTH: [&"ostap_truth", &"ostap_truth_again"], SILENCE: [&"ostap_surge_1", &"ostap_surge_2"]},
+	&"ostap": {TRUTH: [&"ostap_truth", &"ostap_truth_again"]},
 }
 ## A talk is short, so that she can listen standing. The one before the choice may be longer: it
 ## has to hold the dam, who is guilty, and the price of both ways.
@@ -760,7 +760,7 @@ func test_after_the_choice_everybody_first_says_how_it_has_ended() -> void:
 			all.append_array(talk.get_facts())
 	assert_true(&"dam_will_break" in all)
 	for who: StringName in OUTCOMES:
-		for choice: StringName in [TRUTH, SILENCE] as Array[StringName]:
+		for choice: StringName in OUTCOMES[who]:
 			var ids: Array = OUTCOMES[who][choice]
 			for before: Array[StringName] in [[] as Array[StringName], all] as Array[Array]:
 				var facts: Array[StringName] = before.duplicate()
@@ -780,7 +780,7 @@ func test_after_the_choice_everybody_first_says_how_it_has_ended() -> void:
 				assert_eq(_ids(_next(who, &"surge", facts)), ids.slice(1), "%s after %s, asked again" % [who, choice])
 				# The others have not told her yet.
 				for other: StringName in OUTCOMES:
-					if other != who:
+					if other != who and OUTCOMES[other].has(choice):
 						assert_string_starts_with(_ids(_next(other, &"surge", facts))[0] as String,
 								OUTCOMES[other][choice][0] as String, "%s after %s" % [other, who])
 
@@ -822,13 +822,14 @@ func test_the_choice_changes_at_once_what_is_said() -> void:
 		assert_true(QuestState.choose(choice))
 		assert_true(WaterSystem.is_moving())
 		var fact: StringName = QuestState.CHOICE_FACTS[choice]
-		for who: StringName in OUTCOMES:
+		var tellers: Array = OUTCOMES.keys().filter(func(who: StringName) -> bool: return OUTCOMES[who].has(fact))
+		for who: StringName in tellers:
 			var is_late: bool = choice == QuestState.TRUTH and who in [&"hnat", &"yurchyk"]
 			assert_eq(Talks.allowed_with(who)[0].id != OUTCOMES[who][fact][0], is_late, "%s after %s" % [who, choice])
 		WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
 		if choice == QuestState.TRUTH:
 			QuestState.learn(TIER_IS_LOST)
-		for who: StringName in OUTCOMES:
+		for who: StringName in tellers:
 			assert_eq(Talks.allowed_with(who)[0].id, OUTCOMES[who][fact][0], "%s after %s" % [who, choice])
 		for id: StringName in TRUE_WHEN:
 			var is_true: bool = TRUE_WHEN[id][0] in [&"any", &"surge"] and not fact in UNTRUE_AFTER.get(id, []) \

@@ -54,7 +54,7 @@ const SAVED_MOMENTS: Array[Array] = [
 	[2, &"", "Етап 2 з 5: «Станція»", Vector3(0.0, 0.3, 27.65)],
 	[3, &"", "Етап 3 з 5: «Посуха»", Vector3(0.0, 0.3, 21.4)],
 	[4, &"", "Етап 4 з 5: «Закинуті тунелі»", Vector3(0.0, -1.45, -28.0)],
-	[5, &"", "Етап 5 з 5: «Великий приплив»", Vector3(-8.1, 3.0, -94.85)],
+	[5, &"", "Етап 5 з 5: «Великий приплив»", Vector3(-9.3, 5.3, -91.2)],
 	# After the choice she stands on the landing or at the beginning of the tunnel, because the sluice hall
 	# is under water.
 	[5, &"truth", "Етап 5 з 5: «Великий приплив»", Vector3(4.1, 5.6, -71.0)],

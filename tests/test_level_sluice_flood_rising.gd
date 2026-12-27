@@ -8,15 +8,17 @@ const LANDING: Vector3 = SluiceWays.LANDING
 const EYES_WET_S: float = 1.0
 ## So long after the water has covered her eyes she only begins to leave.
 const LATE_S: float = 10.0
-## In these rooms, and only there, the water may close the way out before her. In the first three she waits
+## In these rooms, and only there, the water may close the way out before her. In the first two she waits
 ## for some seconds until she can go on, and from the bank by the dam it carries her over the wall.
-const MAY_HOLD_HER: Array[StringName] = [&"machine", &"ostap", &"porch", &"bank by the dam"]
+const MAY_HOLD_HER: Array[StringName] = [&"machine", &"porch", &"bank by the dam"]
 ## Before, while and after the window between the machine chamber and the valves holds her.
 const AT_WINDOW_M: Array[float] = [3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0]
-## About these heights the water closes the ways out of the machine chamber and out of the room of Ostap
-## while there is still air below their ceilings.
+## About these heights the water closes the ways out of the machine chamber while there is still air below its
+## ceiling.
 const CLOSING_M: Array[float] = [4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0]
-const CLOSING_OR_FULL_M: Array[float] = [4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, INF]
+## Whoever is in the hut of Ostap when the water takes it leaves its place at these heights: at once, while the
+## water stands about the planks of the gangway, over them, below the gallery, and at the end.
+const AT_HUT_M: Array[float] = [2.55, 2.7, 2.9, 3.1, 3.5, 4.0, 4.5, 4.8, 5.0, INF]
 
 var ways: SluiceWays
 var failures: int = 0
@@ -72,23 +74,21 @@ func test_who_leaves_the_machine_chamber_when_the_water_closes_it_gets_out(
 	await _stay_and_leave(&"machine", _place_in_machine_chamber(CLOSING_M.find(at_m)), at_m)
 
 
-## Ostap is there only once in a level, so each game has a level of its own.
-func test_who_leaves_the_room_of_ostap_when_the_water_closes_it_gets_out(
-		at_m: float = use_parameters(CLOSING_OR_FULL_M)) -> void:
-	var places: Array[Vector3] = [
-		Vector3(-9.64, 3.45, -95.64), Vector3(-7.96, 3.45, -95.64), Vector3(-8.7, PLATFORM_Y, -94.75)]
-	await _stay_and_leave(&"ostap", places[CLOSING_OR_FULL_M.find(at_m) % places.size()], at_m, true)
+## The hut breaks under her, and she falls into the water. Everything around her there is solid no more.
+func test_who_is_in_the_hut_when_the_water_takes_it_gets_out(at_m: float = use_parameters(AT_HUT_M)) -> void:
+	var escape: SluiceWays.Escape = await _stay_and_leave(&"ostap", _place_in_hut(at_m), at_m)
+	assert_lt(escape.under_water_s, EYES_WET_S, "in the open air")
 
 
-func test_who_leaves_the_room_of_ostap_after_the_truth_gets_out(
-		at_m: float = use_parameters(CLOSING_OR_FULL_M)) -> void:
-	await _stay_and_leave(&"ostap", Vector3(-9.64, 3.45, -95.64), at_m, false, QuestState.TRUTH)
+func test_who_is_in_the_hut_after_the_truth_gets_out(at_m: float = use_parameters(AT_HUT_M)) -> void:
+	var escape: SluiceWays.Escape = await _stay_and_leave(&"ostap", _place_in_hut(at_m), at_m, QuestState.TRUTH)
+	assert_lt(escape.under_water_s, EYES_WET_S, "in the open air")
 
 
 ## The part of the gangway over the far bank stays, with its rails. When the water stands about its planks,
-## whoever is on the bank by the dam floats there in the open until it carries her over the wall.
-func test_the_water_carries_her_from_the_bank_by_the_dam_over_the_wall(
-		at_m: float = use_parameters([2.55, 2.65, 2.9, 3.2, 3.5])) -> void:
+## whoever is on the bank by the dam swims through the place where the hut stood, and later over the wall.
+func test_who_is_on_the_bank_by_the_dam_gets_out_at_any_height(
+		at_m: float = use_parameters([2.55, 2.65, 2.9, 3.2, 3.5, 3.6])) -> void:
 	var places: Array[Vector3] = _places_in_a_surge(&"bank by the dam")
 	for place: Vector3 in [places[0], places[-1]] as Array[Vector3]:
 		var escape: SluiceWays.Escape = await _stay_and_leave(&"bank by the dam", place, at_m)
@@ -96,6 +96,13 @@ func test_the_water_carries_her_from_the_bank_by_the_dam_over_the_wall(
 
 
 # The ways
+
+
+## One after another: in two corners, on the threshold of the porch, and in the middle.
+func _place_in_hut(at_m: float) -> Vector3:
+	var places: Array[Vector3] = [Vector3(-9.64, 3.45, -95.64), Vector3(-7.96, 3.45, -95.64), Vector3(-10.1, PLATFORM_Y, -94.85),
+		Vector3(-8.7, PLATFORM_Y, -94.75)]
+	return places[AT_HUT_M.find(at_m) % places.size()]
 
 
 ## One after another: the corners, the ledge and the floor below it.
@@ -116,8 +123,8 @@ func _places_in_a_surge(room: StringName) -> Array[Vector3]:
 
 ## A new game in the last stage with the surge around her. She chooses, and the water rises. She stays until
 ## it stands at "at_m", until her eyes have been under it for LATE_S, or until the hall is full. The other
-## times the gangway has fallen before, and Ostap is where the first choice sent him.
-func _stay_and_leave(room: StringName, place: Vector3, at_m: float, by_the_porch: bool = false,
+## times in the same level the water has taken the gangway and the hut before.
+func _stay_and_leave(room: StringName, place: Vector3, at_m: float,
 		choice: StringName = QuestState.SILENCE) -> SluiceWays.Escape:
 	QuestState.start_level(Transform3D.IDENTITY)
 	QuestState.begin_stage(5)
@@ -134,7 +141,7 @@ func _stay_and_leave(room: StringName, place: Vector3, at_m: float, by_the_porch
 	var title: String = "%s %.2v, left after %.1f s at %.2f m with her eyes under water for %.1f s" % [
 		room, place, stayed.seconds, WaterSystem.get_sluice_height(), wet_s[0]]
 	assert_true(stayed.is_ok(), "%s: %s" % [title, stayed.describe()])
-	var escape: SluiceWays.Escape = await ways.leave(room, by_the_porch)
+	var escape: SluiceWays.Escape = await ways.leave(room)
 	gut.p("%s: %s" % [title, escape.describe()])
 	assert_true(escape.is_out, "%s: %s" % [title, escape.describe()])
 	assert_eq(failures, failed_before, title + ": she does not drown")

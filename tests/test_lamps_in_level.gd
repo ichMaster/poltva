@@ -41,12 +41,14 @@ const OF_OIL: Dictionary[String, String] = {
 	"SluiceHall/Lights/LampBellPull": "the lantern beside the handle of the bell, for the same reason",
 	"SluiceHall/Lights/LampStairs": "the lantern beside the first step of the stairs, for the same reason",
 	"SluiceHall/Lights/LampBack": "the lantern of the guards in the back passage of the platform",
-	"SluiceHall/Lights/LampKeeper": "the lantern of Ostap in his room",
+	"SluiceHall/Lights/LampKeeper": "the lantern of Ostap in his hut; it goes out when the water takes the hut",
+	"SluiceHall/Lights/LampDam": "the lantern that Ostap keeps over the dam: one sees from the gallery how it cracks",
 	"SluiceHall/Lights/LampKeepers": "the lantern that Ostap keeps in the room of the first keepers",
 	"WayBack/Lights/LampNearTower": "the lantern at the beginning of the long tunnel, the only light on the way back: its end is dark",
 }
 const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"Stoves/Hideout/Fire/Light": "the fire in the stove of the hideout; it goes out when the water reaches it",
+	"SluiceHall/Props/KeeperHut/OverRoof": "what comes out of the roof of Ostap's hut of the light of his lantern; it goes out with that",
 	"Characters/FootbridgeGuard/Figure/Lantern": "the light of the lantern that the guard holds; its glass belongs to his figure",
 	"Characters/Hnat/Figure/Lantern/Light": "the lantern at Hnat's belt, the sign of his office",
 	"Characters/Ostap/Figure/Lantern/Light": "the lantern that Ostap lights when he stays behind; the flood puts it out",

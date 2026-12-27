@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+; The light of the lantern in the panes and in the joints of the hut of Ostap. The colour of the vertices
+; says how bright each place is.
+[resource]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+disable_receive_shadows = true

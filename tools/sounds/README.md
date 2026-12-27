@@ -51,7 +51,7 @@ A number is the count of variants: files `<name>_1.wav`, `<name>_2.wav` and so o
 - **Ways and lamps:** `crawl` 2, `gangway_creak` 3, `lamp_crackle` 3, `lamp_out` 2
 - **What a harpoon breaks:** `lamp_break` 2, `rope_creak` 2, `load_falls`, `load_splash`
 - **In her hands:** `map_unfold`, `map_fold`, `matches_take`, `matches_pay`
-- **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `overflow` loop, `wheel_rusted`, `sluice_turn`, `sluice_groan`, `wheel_rattle`, `gangway_break`, `tier_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
+- **Story:** `dam_crack`, `dam_flood` loop, `gates_jam`, `overflow` loop, `wheel_rusted`, `sluice_turn`, `sluice_groan`, `wheel_rattle`, `gangway_break`, `tier_break`, `hut_break`, `brickwork_break` 3, `bricks_land` 3, `bricks_sink` 2, `cable_pull`, `chalk_line`
 - **Menu:** `menu_move`, `menu_choose`
 - **Feeler:** `feeler_idle` loop, `feeler_alert` 2, `feeler_hiss` 2, `feeler_strike` 3, `feeler_burst` 2, `feeler_crawl` loop, `feeler_hurt` 2, `feeler_die`
 - **Swarm of feelers:** `swarm` loop
@@ -69,6 +69,7 @@ Moments inside a sound that a movement can follow, in seconds:
 - `sluice_turn`: three jerks of a second each. In each the iron holds until 0.45, gives way, and the wheel stops at 0.96. The pawl falls at 3.05. `old_wheel_turn_s` sets how fast it is played.
 - `gangway_break`: creaks from 0, the wood breaks from 0.34 to 1.3 and most of all at 0.63, the cable snaps at 1.16, planks fall into the water at 1.42, 1.63, 1.94 and 2.22.
 - `tier_break`: creaks from 0, the chains go from 1.38 to 1.70, the floor hits the water at 2.05, its other end at 2.32.
+- `hut_break`: the water strikes at 0, timber breaks from 0.10 to 1.7, the roof comes down at 1.0, boards knock together from 2.0 on.
 - `bars_slide`: the lock at 0, then the leaf moves as long as `door_open_s`, fastest in the middle. `bars_stop` begins with the blow.
 - `door_open`: the bolt from 0 to 0.1, the leaf slides from 0 to 1.5 (`door_open_s`) and meets the post at 1.5.
 - `lid_shut`: begins with the blow. `lid_open`: is lifted from 0 and leans against the rail at 0.80.

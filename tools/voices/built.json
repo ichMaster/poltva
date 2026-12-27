@@ -1097,11 +1097,11 @@
  },
  "myroslava_crack_01": {
   "made_by": "voice",
-  "text": "Щось одне́, щось одне́… Біжу́!",
-  "file": "320b6fabb3eab51fc1a8",
-  "source": "45c97a42e37c31a504a4",
-  "take": 6,
-  "tried": 6
+  "text": "Дзвін — і лю́ди проки́нуться… Або́ шлюз. Щось одне́. Біжу́!",
+  "file": "7f608c887111278e022e",
+  "source": "902f7742684e5ea46867",
+  "take": 7,
+  "tried": 9
  },
  "myroslava_dam_01": {
   "made_by": "voice",
@@ -1185,11 +1185,11 @@
  },
  "myroslava_epilogue_silence_03": {
   "made_by": "voice",
-  "text": "Оста́п лиши́вся там. У кни́зі він і так ме́ртвий… Тепе́р уже́ пра́вда.",
-  "file": "5f9d9a73088d08dff7f0",
-  "source": "24da012545f87ac56e51",
-  "take": 6,
-  "tried": 6
+  "text": "Хати́ну Оста́па зми́ло, ра́зом із ним. У кни́зі давно́ запи́сано… Тепе́р уже́ пра́вда.",
+  "file": "023d57d484fb68b36882",
+  "source": "e575cec918c9e3ba9152",
+  "take": 9,
+  "tried": 9
  },
  "myroslava_epilogue_silence_04": {
   "made_by": "voice",
@@ -1254,6 +1254,22 @@
   "source": "4440df7e6b2c6028b8fd",
   "take": 3,
   "tried": 5
+ },
+ "myroslava_hurry_01": {
+  "made_by": "voice",
+  "text": "Черво́не закли́нило, він каза́в. Іржа́ве — нагорі́, за ба́ком!",
+  "file": "adb7851485ddc2a0ce8a",
+  "source": "c18b0c5c42e761d8beb0",
+  "take": 0,
+  "tried": 2
+ },
+ "myroslava_hurry_02": {
+  "made_by": "voice",
+  "text": "Дзвін — містко́м, ко́ло схо́дів. Ко́лесо — за ба́ком. Ну ж бо!",
+  "file": "d483d2df54858f210380",
+  "source": "5a36fa5807565af3c986",
+  "take": 1,
+  "tried": 2
  },
  "myroslava_intro_01": {
   "made_by": "voice",
@@ -1715,22 +1731,6 @@
   "take": 0,
   "tried": 2
  },
- "myroslava_stairs_01": {
-  "made_by": "voice",
-  "text": "А ви?!",
-  "file": "da4adc0b50d2f504ed2f",
-  "source": "85fbc0f7a0e2e2e69a20",
-  "take": 6,
-  "tried": 6
- },
- "myroslava_stairs_02": {
-  "made_by": "voice",
-  "text": "Не дивлю́ся я! Не дивлю́ся…",
-  "file": "70d267346c5cc3400470",
-  "source": "7969d7cc39e02b7f8c1f",
-  "take": 5,
-  "tried": 6
- },
  "myroslava_story_01": {
   "made_by": "voice",
   "text": "Миросла́ва. Обхі́дниця. Зі Стари́х Млині́в, якщо́ ти таке́ чув.",
@@ -1989,11 +1989,11 @@
  },
  "ostap_crack_01": {
   "made_by": "voice",
-  "text": "Гре́блю прорва́ло! Дзвін або́ стари́й шлюз! Щось одне́! Біжи́!",
-  "file": "815338ceb980609bb006",
-  "source": "a1e982b72668bc3e2c29",
-  "take": 10,
-  "tried": 11
+  "text": "Гре́блю прорва́ло!",
+  "file": "e0310efb619eb820610a",
+  "source": "d93111bb3b31f835b67f",
+  "take": 13,
+  "tried": 14
  },
  "ostap_dam_01": {
   "made_by": "voice",
@@ -2045,11 +2045,11 @@
  },
  "ostap_dam_07": {
   "made_by": "voice",
-  "text": "Там унизу́ за́сув, його́ ви́бити тре́ба. То вже я сам. Ну… не про ме́не мо́ва.",
-  "file": "60a362bd162233b21ebd",
-  "source": "8bd23475bbb09d34a0fe",
-  "take": 13,
-  "tried": 15
+  "text": "А я… я ж удо́ма. Піди́ глянь на не́ї сама́, згори́ ви́дно.",
+  "file": "00175dd0a9f81d1caa1c",
+  "source": "e4ff81c7bf7c64e7a857",
+  "take": 17,
+  "tried": 18
  },
  "ostap_dam_08": {
   "made_by": "voice",
@@ -2139,21 +2139,13 @@
   "take": 12,
   "tried": 13
  },
- "ostap_hurry_01": {
+ "ostap_look_01": {
   "made_by": "voice",
-  "text": "Черво́не не крути́, закли́нило! Іржа́ве — нагорі́, за ба́ком! А дзвін — містко́м, ко́ло схо́дів!",
-  "file": "6cd0ab7e65d093704028",
-  "source": "52cf979f8b9bf4d7cc5d",
-  "take": 12,
-  "tried": 14
- },
- "ostap_hurry_02": {
-  "made_by": "voice",
-  "text": "Ще тро́хи — і кіне́ць! Дзвін — містко́м! Ко́лесо — за ба́ком, нагорі́! Ну ж бо!",
-  "file": "e7237e8e26fff63ebb11",
-  "source": "2ef684d17a46aceefa3d",
-  "take": 15,
-  "tried": 15
+  "text": "Нагорі́ галере́я. Зві́дти її́ ви́дно… Іди́, іди́.",
+  "file": "f944143f329e909b2753",
+  "source": "3bc1cecf03cbee888a69",
+  "take": 2,
+  "tried": 2
  },
  "ostap_now_01": {
   "made_by": "voice",
@@ -2197,11 +2189,11 @@
  },
  "ostap_silence_01": {
   "made_by": "voice",
-  "text": "Пішло́… Пішло́! Ви́бив я за́сув! А тепе́р іди́, ді́вчино. Туне́лем!",
-  "file": "a059c6a8336c3e629d96",
-  "source": "4f7b8c59fd2118ec4094",
-  "take": 10,
-  "tried": 10
+  "text": "Пішло́… Пішло́! Ді́вчино, воно́…",
+  "file": "08f01fb1d6a53e549437",
+  "source": "1724231c781d445783ee",
+  "take": 18,
+  "tried": 19
  },
  "ostap_sluice_01": {
   "made_by": "voice",
@@ -2210,30 +2202,6 @@
   "source": "ac3b6456d7a6a64552c5",
   "take": 2,
   "tried": 2
- },
- "ostap_surge_01": {
-  "made_by": "voice",
-  "text": "Туне́лем, туне́лем іди́! Не стій!",
-  "file": "b8b13e3ad9a36f067785",
-  "source": "64f4c7254b8a2ee09223",
-  "take": 12,
-  "tried": 13
- },
- "ostap_surge_02": {
-  "made_by": "voice",
-  "text": "А я тут… Я ж удо́ма.",
-  "file": "f30989ee2e8b36b2aeab",
-  "source": "9555cccf0306052e03c5",
-  "take": 7,
-  "tried": 9
- },
- "ostap_surge_03": {
-  "made_by": "voice",
-  "text": "На во́ду не диви́ся. На ла́мпу диви́ся. Ота́к. Туне́ль до́вгий… А ти за сві́тлом, за сві́тлом.",
-  "file": "72ac7afaa49530866e34",
-  "source": "d375fcb3be997fc6490a",
-  "take": 11,
-  "tried": 12
  },
  "ostap_truth_01": {
   "made_by": "voice",

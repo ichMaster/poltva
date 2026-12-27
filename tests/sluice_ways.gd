@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## The way leads from room to room. Where it depends on the height, it is the one that is open then:
 ## several openings end below the surface when the water stands high, and others can only be reached then.
-## The gangway is part of the way from the room of Ostap as long as it stands.
+## The gangway is part of the way from the room of Ostap as long as it stands. When the dam has torn, the water
+## has taken his hut: then that room is a place in the open water between the two parts of the far bank.
 
 ## Every room as the space over its floor. Nothing solid but its furniture is in there.
 const ROOMS: Dictionary[StringName, AABB] = {
@@ -24,8 +25,8 @@ const ROOMS: Dictionary[StringName, AABB] = {
 	&"pipe": AABB(Vector3(-17.4, 3.0, -95.4), Vector3(1.4, 2.6, 6.8)),
 	&"lamps": AABB(Vector3(-15.5, 3.0, -91.7), Vector3(4.5, 2.6, 2.7)),
 	&"valves": AABB(Vector3(-18.4, 3.0, -88.6), Vector3(3.8, 4.5, 4.4)),
-	# The iron walkway at the bolt of the sluice, over the end of the settling chamber: the part before the
-	# doorway to the keepers. On the rest of it Ostap stands after the silence.
+	# The iron walkway before the sluice, over the end of the settling chamber: the part before the doorway to
+	# the keepers. The way from its far end is in test_level_no_traps_sluice.gd.
 	&"walkway": AABB(Vector3(-22.3, 3.0, -100.75), Vector3(0.9, 2.5, 0.7)),
 	&"tank": AABB(Vector3(-19.6, 5.3, -83.6), Vector3(9.1, 2.2, 6.6)),
 	&"outlet": AABB(Vector3(-11.7, 5.3, -87.2), Vector3(1.2, 2.2, 3.6)),
@@ -36,6 +37,7 @@ const ROOMS: Dictionary[StringName, AABB] = {
 	# A barricade parts the end with the stairs from the end with the door.
 	&"porch": AABB(Vector3(-12.4, 3.0, -95.9), Vector3(1.9, 2.6, 2.2)),
 	&"end of the porch": AABB(Vector3(-12.4, 3.0, -97.7), Vector3(1.9, 2.6, 1.5)),
+	# In his hut, and later where it stood.
 	&"ostap": AABB(Vector3(-10.0, 3.0, -96.0), Vector3(2.4, 1.95, 2.9)),
 	# The hall.
 	&"entry": AABB(Vector3(-10.0, 0.3, -79.7), Vector3(7.0, 2.6, 3.2)),
@@ -98,9 +100,12 @@ const SERVICE_TOP_M: float = 2.9
 const CROSS_DOOR_TOP_M: float = 3.2
 ## The planks of the gangway over the far bank stay, with their rails. While the water stands between
 ## these two heights whoever is on the bank by the dam cannot pass below them any more, and does not
-## come over the wall beside the channel yet: she floats there in the open until it carries her over.
+## come over the wall beside the channel yet. Until the hut has gone she floats there in the open; then she
+## swims through the place where it stood.
 const HELD_FROM_M: float = 2.62
 const HELD_TO_M: float = 3.56
+## The middle of that place, west of the posts that carry the end of the gangway and south of the gallery.
+const WHERE_THE_HUT_STOOD: Vector2 = Vector2(-8.4, -94.6)
 ## The same at the window between the machine chamber and the valves, whose underside is only 1.8 metres
 ## above its sill: a swimmer who comes from the machine chamber between these heights strikes the underside
 ## when she climbs in, or stays on the sill with her head against it. She floats before it in the open
@@ -127,7 +132,7 @@ static func end_of(room: StringName) -> Vector3:
 
 
 ## The way from a room to the landing while the water stands at this height, for somebody in the middle
-## of the room. Out of the room of Ostap there are two: over the gangway, and by the porch.
+## of the room. Out of the room of Ostap there are two while his hut stands: over the gangway, and by the porch.
 func from(room: StringName, height_m: float, by_the_porch: bool = false) -> Array[WalkStep]:
 	var route: Array[WalkStep] = []
 	_go_on_from(room, height_m, by_the_porch, route)
@@ -156,7 +161,7 @@ class Escape:
 
 ## She goes from the place where she is to the landing while the water rises: in every room by the way
 ## that is open at that moment. The test looks whether she has drowned.
-func leave(room: StringName, by_the_porch: bool = false) -> Escape:
+func leave(room: StringName) -> Escape:
 	var escape: Escape = Escape.new()
 	var now: StringName = room
 	var tries: int = 0
@@ -166,13 +171,18 @@ func leave(room: StringName, by_the_porch: bool = false) -> Escape:
 			_go(route, [OFF_LEDGES[room]])
 		if now == &"bank by the dam" and WaterSystem.get_sluice_height() >= HELD_FROM_M:
 			route.append(WalkStep.wait_until(func() -> bool:
-				return WaterSystem.get_sluice_height() >= HELD_TO_M).named("float until the water carries her over the wall"))
-		var next: StringName = _add_leg(now, WaterSystem.get_sluice_height(), by_the_porch, route)
+				return _hut().is_broken() or WaterSystem.get_sluice_height() >= HELD_TO_M).named("float until the hut has gone"))
+		var next: StringName = _add_leg(now, WaterSystem.get_sluice_height(), false, route)
 		var result: WalkResult = await _test.walker.walk(route)
 		escape.seconds += result.seconds
 		escape.under_water_s += result.under_water_s
 		if result.is_ok():
 			now = next
+			tries = 0
+			continue
+		# She was on the gangway when the dam tore open, and has fallen into the channel with it.
+		if now == &"ostap" and _hut().is_broken() and ROOMS[&"channel behind the gates"].has_point(_test.player.global_position):
+			now = &"channel behind the gates"
 			tries = 0
 			continue
 		tries += 1
@@ -298,15 +308,15 @@ func _add_leg(room: StringName, height_m: float, by_the_porch: bool, route: Arra
 			_go(route, [Vector2(-9.55, -90.6), Vector2(-9.55, -88.2)])
 			return &"near gallery"
 		&"ostap":
+			if _hut().is_broken():
+				_go(route, [WHERE_THE_HUT_STOOD])
+				_go_on_from_hut(route)
+				return &"far bank"
 			if by_the_porch:
 				_go(route, [Vector2(-9.4, GANGWAY_Z), Vector2(-11.0, GANGWAY_Z)])
 				return &"porch"
-			_go(route, [Vector2(-8.0, -94.7), Vector2(-6.6, GANGWAY_Z)])
-			if not _gangway().is_broken():
-				_go(route, [Vector2(5.4, GANGWAY_Z), Vector2(5.6, -88.2)])
-				return &"platform"
-			_go(route, [Vector2(-2.0, GANGWAY_Z)])
-			return &"channel behind the gates"
+			_go(route, [Vector2(-8.0, -94.7), Vector2(-6.6, GANGWAY_Z), Vector2(5.4, GANGWAY_Z), Vector2(5.6, -88.2)])
+			return &"platform"
 		&"entry":
 			_go(route, [Vector2(-6.0, -80.6)])
 			return &"near bank"
@@ -334,6 +344,10 @@ func _add_leg(room: StringName, height_m: float, by_the_porch: bool, route: Arra
 			if height_m < HELD_FROM_M:
 				_go(route, [Vector2(-5.0, -97.0), Vector2(-5.0, -91.0)])
 				return &"far bank"
+			if height_m < HELD_TO_M and _hut().is_broken():
+				_go(route, [Vector2(-6.6, -97.2), Vector2(WHERE_THE_HUT_STOOD.x, -96.8), WHERE_THE_HUT_STOOD])
+				_go_on_from_hut(route)
+				return &"far bank"
 			# Over the wall beside the channel, as soon as the water stands high enough.
 			_go(route, [Vector2(-5.0, -97.5), Vector2(-1.6, -97.5)])
 			return &"channel behind the gates"
@@ -354,8 +368,13 @@ func _add_leg(room: StringName, height_m: float, by_the_porch: bool, route: Arra
 	return &"landing"
 
 
-func _gangway() -> Gangway:
-	return _test.level.find_child("Gangway", true, false) as Gangway
+## Between the end of the gallery and the posts, to the bank under the gallery.
+func _go_on_from_hut(route: Array[WalkStep]) -> void:
+	_go(route, [Vector2(-7.95, -94.0), Vector2(-7.3, -92.9), Vector2(-6.4, -91.6)])
+
+
+func _hut() -> KeeperHut:
+	return _test.level.find_child("KeeperHut", true, false) as KeeperHut
 
 
 ## On foot or swimming.

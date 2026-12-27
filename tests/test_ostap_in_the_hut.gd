@@ -1,0 +1,286 @@
+extends CharactersLevelTest
+## Ostap in the last stage, in the whole level with its story: he sends her up to the gallery, and the dam
+## cracks before her eyes. He shouts from below and stays in his hut. If she opens the old sluice the water
+## takes the hut with him in it and breaks off his last shout. If she rings the bell he has left by then.
+
+const TRUTH: StringName = QuestState.TRUTH
+const SILENCE: StringName = QuestState.SILENCE
+## In between his two places in the room. As soon as the water rises he gets up and steps from one to the other.
+const AT_HOME: Vector3 = Vector3(-8.68, PLATFORM_Y, -93.65)
+const HOME_M: float = 0.12
+const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
+const TICK_S: float = 1.0 / 60.0
+const EXACT_S: float = 0.05
+
+## What was said since the crack, and when: seconds since _now_s was set to zero.
+var _said: Dictionary[StringName, float] = {}
+var _ended: Dictionary[StringName, float] = {}
+var _now_s: float = 0.0
+
+
+func before_each() -> void:
+	super()
+	_said.clear()
+	_ended.clear()
+	VoicePlayer.line_began.connect(_note_beginning)
+	VoicePlayer.line_ended.connect(_note_end)
+
+
+func after_each() -> void:
+	VoicePlayer.line_began.disconnect(_note_beginning)
+	VoicePlayer.line_ended.disconnect(_note_end)
+	super()
+	QuestState.start_level(Transform3D.IDENTITY)
+
+
+func _physics_process(delta: float) -> void:
+	_now_s += delta
+
+
+func _note_beginning(line: StringName) -> void:
+	if not Lines.find(line).is_rumour:
+		_said[line] = _now_s
+
+
+func _note_end(line: StringName) -> void:
+	_ended[line] = _now_s
+
+
+func _ostap() -> Ostap:
+	return _find("Ostap") as Ostap
+
+
+func _hut() -> KeeperHut:
+	return level.get_node("SluiceHall/Props/KeeperHut") as KeeperHut
+
+
+func _door() -> KeeperDoor:
+	return level.find_child("KeeperDoor", true, false) as KeeperDoor
+
+
+func _ticks(seconds: float) -> void:
+	await wait_physics_frames(roundi(seconds / TICK_S))
+
+
+func _crack() -> void:
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	_now_s = 0.0
+	await wait_physics_frames(1)
+
+
+## She stands there and turns to a point.
+func _stand_and_look(feet: Vector3, at: Vector3) -> void:
+	player.place_at(feet)
+	await wait_physics_frames(2)
+	var way: Vector3 = at - player.get_eyes()
+	player.turn_to(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
+
+
+func _dam() -> Vector3:
+	return (level.get_node("Story/Dam") as Node3D).global_position
+
+
+func _assert_at_home(title: String) -> void:
+	assert_almost_eq(_ostap().global_position, AT_HOME, Vector3.ONE * HOME_M, "in his hut %s" % title)
+	assert_false(_ostap().is_gone(), title)
+
+
+func _assert_gone(title: String) -> void:
+	var ostap: Ostap = _ostap()
+	assert_true(ostap.is_gone(), title)
+	assert_false(ostap.is_visible_in_tree(), title)
+	assert_false(ostap in _all(), title)
+	assert_false(ostap.can_talk(), title)
+	assert_false((ostap.get_node("Interactable") as Interactable).enabled, title)
+	assert_false((ostap.get_node("Target") as Target).is_active, title)
+
+
+# The dam cracks
+
+
+## Her own camera looks toward it. A look down at the porch does not count.
+func test_the_dam_cracks_when_she_looks_at_it_from_the_gallery() -> void:
+	QuestState.begin_stage(4)
+	QuestState.learn(&"ostap_is_alive")
+	QuestState.learn(Story.DAM_WILL_BREAK)
+	await _stand_and_look(LastWays.FAR_GALLERY, Vector3(-11.0, PLATFORM_Y, -80.0))
+	await _ticks(BALANCE.dam_cracks_seen_s + 0.5)
+	assert_eq(QuestState.get_stage(), 4)
+	assert_false(_door().is_open(), "his door is shut")
+	await _stand_and_look(LastWays.FAR_GALLERY, _dam())
+	await _ticks(BALANCE.dam_cracks_seen_s - 0.1)
+	assert_eq(QuestState.get_stage(), 4)
+	_now_s = 0.0
+	await _ticks(0.3)
+	assert_eq(QuestState.get_stage(), QuestState.LAST_STAGE)
+	assert_true((level.get_node("SluiceHall/Props/Dam/CrackSound") as AudioStreamPlayer3D).playing)
+	var leaf: Node3D = _door().get_node("Leaf") as Node3D
+	var shut_y: float = leaf.position.y
+	_clock.speed_up()
+	await _ticks(BALANCE.keeper_door_waits_s - 0.5)
+	assert_eq(leaf.position.y, shut_y, "the raised leaf would cover the dam while it breaks")
+	await _ticks(12.0 - BALANCE.keeper_door_waits_s)
+	_clock.restore()
+	assert_eq(_said.keys(), [&"ostap_crack_01", &"myroslava_crack_01"] as Array[StringName])
+	assert_true(_door().is_open(), "he has opened it")
+	_assert_at_home("while he shouts")
+
+
+## At the rail of the landing she stands as near to the dam as one comes up there.
+func test_the_dam_cracks_when_she_leans_on_the_rail_of_the_landing() -> void:
+	QuestState.begin_stage(4)
+	QuestState.learn(&"ostap_is_alive")
+	await _stand_and_look(Vector3(-9.5, LastWays.FAR_GALLERY.y, -92.9), Vector3(-9.5, 6.9, -101.0))
+	Input.action_press(&"move_forward")
+	await _ticks(1.0)
+	Input.action_release(&"move_forward")
+	assert_lt(player.global_position.z, -93.0, "she is at the rail")
+	assert_almost_eq(player.global_position.y, LastWays.FAR_GALLERY.y, 0.05)
+	await _stand_and_look(player.global_position, _dam())
+	QuestState.learn(Story.DAM_WILL_BREAK)
+	await _ticks(BALANCE.dam_cracks_seen_s + 0.2)
+	assert_eq(QuestState.get_stage(), QuestState.LAST_STAGE)
+
+
+## Nothing hides the hole from her, and both of them hear each other.
+func test_what_she_sees_and_hears_from_the_gallery() -> void:
+	await _stand_and_look(LastWays.FAR_GALLERY, _dam())
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(player.get_eyes(), _dam(), SOLID)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
+	assert_true(hit.is_empty() or level.get_node("SluiceHall/Props/Dam").is_ancestor_of(hit["collider"] as Node),
+			"%s is in the way" % hit.get("collider"))
+	gut.p("she sees the dam at %.2v" % hit.get("position", _dam()))
+	assert_true(player.get_viewport().get_camera_3d().is_position_in_frustum(_dam()))
+	for place: Vector3 in [LastWays.FAR_GALLERY, LastWays.AT_WHEEL] as Array[Vector3]:
+		assert_lt(place.distance_to(AT_HOME), BALANCE.voice_heard_m, "at %.1v" % place)
+
+
+## He does not leave it, wherever she goes, and as long as she has not chosen.
+func test_he_stays_in_his_hut_until_she_has_chosen() -> void:
+	await _crack()
+	_clock.speed_up()
+	for place: Vector3 in [LastWays.FAR_GALLERY, Vector3(-13.3, PLATFORM_Y, -97.2), AT_HANDLE, LastWays.AT_WHEEL] as Array[Vector3]:
+		player.place_at(place)
+		await _ticks(6.0)
+		_assert_at_home("while she is at %.1v" % place)
+	_clock.restore()
+
+
+# The silence
+
+
+## She turns the wheel alone. He is in the hut until its first timber breaks, shouts, and is gone.
+func test_the_water_takes_him_with_the_hut() -> void:
+	await _crack()
+	player.place_at(LastWays.AT_WHEEL)
+	_clock.speed_up()
+	await _ticks(12.0)
+	var sluice: OldSluice = level.find_children("*", "OldSluice", true, false)[0] as OldSluice
+	while QuestState.get_choice().is_empty():
+		sluice.turn(TICK_S)
+		await get_tree().physics_frame
+	_now_s = 0.0
+	_said.clear()
+	_ended.clear()
+	# When the hut breaks: the time, and whether he was seen right before it.
+	var breaks: Array[float] = []
+	_hut().washed_away.connect(func() -> void: breaks.append(_now_s))
+	while breaks.is_empty() and _now_s < 10.0:
+		assert_false(_ostap().is_gone(), "he is in it after %.2f s" % _now_s)
+		assert_true(_is_hidden_from_her(_ostap().global_position))
+		await get_tree().physics_frame
+	assert_eq(breaks.size(), 1)
+	assert_almost_eq(breaks[0], BALANCE.dam_tears_after_silence_s, EXACT_S)
+	_assert_gone("with the hut")
+	await _ticks(8.0)
+	_clock.restore()
+	assert_eq(_said.keys(), [&"ostap_silence_01", &"myroslava_silence_01"] as Array[StringName])
+	assert_lt(_said[&"ostap_silence_01"], EXACT_S, "in the moment of her choice")
+	assert_almost_eq(_ended[&"ostap_silence_01"], breaks[0], EXACT_S, "the water breaks it off")
+	var whole: AudioStream = load(Lines.find(&"ostap_silence_01").audio)
+	assert_between(breaks[0] / whole.get_length(), 0.7, 0.95, "in the middle of his last words")
+	assert_almost_eq(_said[&"myroslava_silence_01"], breaks[0] + BALANCE.cry_after_hut_s, EXACT_S)
+	_assert_gone("later")
+
+
+## From the eyes of the player to his middle and to his head.
+func _is_hidden_from_her(feet: Vector3) -> bool:
+	for height_m: float in [0.9, 1.6] as Array[float]:
+		var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			player.get_eyes(), feet + Vector3.UP * height_m, SOLID)
+		if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	return true
+
+
+## Before the water has reached the hut, and after it.
+func test_a_failure_after_the_silence_leaves_him_gone(after_s: float = use_parameters([1.0, 8.0])) -> void:
+	await _crack()
+	player.place_at(LastWays.AT_WHEEL)
+	await _ticks(0.2)
+	QuestState.choose(SILENCE)
+	await _ticks(after_s)
+	assert_eq(_ostap().is_gone(), after_s > BALANCE.dam_tears_after_silence_s)
+	QuestState.report_failure(&"drowned")
+	await wait_physics_frames(2)
+	_assert_gone("after a failure %.0f s later" % after_s)
+	assert_true(_hut().is_broken())
+	_clock.speed_up()
+	await _ticks(6.0)
+	_clock.restore()
+	assert_eq(VoicePlayer.is_talking(), false)
+	assert_has(_said, &"myroslava_silence_01", "she cries after him all the same")
+	_assert_gone("and he stays gone")
+
+
+# The truth
+
+
+## He is on the other bank when the gangway and his hut go.
+func test_after_the_truth_he_leaves_the_hut_before_it_goes() -> void:
+	player.place_at(AT_HANDLE)
+	_clock.speed_up()
+	await _crack()
+	await _ticks(5.0)
+	QuestState.choose(TRUTH)
+	_now_s = 0.0
+	var was_at: Array[Vector3] = []
+	_hut().washed_away.connect(func() -> void: was_at.append(_ostap().global_position))
+	while _now_s < BALANCE.dam_tears_after_truth_s + 2.0:
+		await get_tree().physics_frame
+	assert_eq(was_at.size(), 1)
+	assert_gt(was_at[0].x, Gangway.CHANNEL_HALF_M, "over the channel")
+	assert_false(_ostap().is_gone())
+	assert_does_not_have(_said, &"myroslava_silence_01")
+	for tick: int in 60 * 90:
+		await get_tree().physics_frame
+		if _ostap().global_position == _ostap().after_truth.global_position:
+			break
+	_clock.restore()
+	assert_almost_eq(_ostap().global_position, _ostap().after_truth.global_position, Vector3.ONE * 0.01, "he comes to the hall")
+
+
+# Before the choice
+
+
+## The stage begins anew: she is on the gallery again, he is in his hut and shouts once more, and his door
+## is open at once.
+func test_a_failure_before_the_choice_begins_the_time_anew() -> void:
+	await _crack()
+	_clock.speed_up()
+	player.place_at(LastWays.AT_WHEEL)
+	await _ticks(BALANCE.choice_time_s - 2.0)
+	assert_true(QuestState.can_choose())
+	_said.clear()
+	assert_true(await wait_for_signal(QuestState.checkpoint_restored, 10.0))
+	await wait_physics_frames(2)
+	assert_almost_eq(player.global_position, LastWays.FAR_GALLERY, Vector3.ONE * 0.05)
+	assert_gt(QuestState.get_choice_left_s(), BALANCE.choice_time_s - 1.0)
+	assert_true(_door().is_open())
+	assert_false(_hut().is_broken())
+	await _ticks(3.0)
+	_clock.restore()
+	assert_eq(_said.keys(), [&"ostap_crack_01"] as Array[StringName])
+	_assert_at_home("after a failure")
+	var ahead: Vector3 = -player.global_basis.z
+	assert_lt(rad_to_deg(ahead.angle_to((_dam() - player.global_position) * Vector3(1.0, 0.0, 1.0))), 5.0, "she looks at the dam")

@@ -1,46 +1,49 @@
 class_name LeftBehind
 extends Node3D
-## What is left of Ostap after the silence: his rain hat, on the black water before the old sluice, near the
-## place where he has drowned. Feelers move below it. Bubbles come up in a ring where he stood, and then no
-## more. Ending shows it for one shot. Everything floats at the height that WaterSystem tells.
+## What is left after the silence where the hut of Ostap stood: the ends of its rafters on the wall, boards on
+## the black water, and among them his rain hat. There is no other sign of him. Ending shows it for one shot.
+## Everything floats at the height that WaterSystem tells.
 ##
-## The hat is as dark as on his head, so the light Glow stands for the lantern at the wheel, which is too far
-## off, and shows the hat and the water around it. See SPOT_GROUPS in water_surface.gd.
+## Each node in Floating is the place of one thing: the hat, or the board of KeeperHutRemains with its name. Its
+## height is that over the level of the water, whose waves would go over the thing otherwise. Board4 lies out of
+## sight at the far end: from near, the splinters of its broken end look like the fingers of a hand.
+##
+## The hat is old felt, dark and dull from the water, so the light Glow makes the water around it bright, and one
+## sees the hat before that. It also shows the boards and the wall. It stands for the lantern at the dam, which
+## still burns just above the water but does not reach so far, and comes from there. See SPOT_GROUPS in
+## water_surface.gd.
 
 const PARTS: PackedScene = preload("res://models/left_behind.glb")
 const HAT: String = "RainHat"
-const SEED: int = 5
-const BUBBLES: int = 22
-## The ring of bubbles: how wide it is, and the size of the largest.
-const RING_M: float = 0.42
-const BUBBLE_M: float = 0.024
-## They come up in this time, and each lasts so long, at most.
-const COME_UP_S: float = 2.6
-const LASTS_S: float = 2.2
+const RAFTERS: String = "Rafters"
 
-## How far the hat goes up and down, how far it tilts, and how fast it turns and drifts.
+## How far a thing goes up and down, how far it tilts, and how fast it turns and drifts. A long board tilts less
+## than the hat.
 @export var bobs_m: float = 0.011
-@export var tilts_deg: float = 2.6
-@export var turns_deg_s: float = 1.7
-@export var drifts_m_s: Vector3 = Vector3(0.004, 0.0, 0.018)
-## The bubbles begin so long after the picture has opened.
-@export var bubbles_after_s: float = 1.6
+@export var hat_tilts_deg: float = 2.6
+@export var boards_tilt_deg: float = 0.9
+@export var turns_deg_s: float = 1.3
+@export var drifts_m_s: Vector3 = Vector3(0.012, 0.0, 0.016)
 
 var _passed_s: float = 0.0
-## Place, begin and end of each bubble.
-var _bubbles_at: PackedVector3Array = []
-var _begin_s: PackedFloat32Array = []
-var _end_s: PackedFloat32Array = []
+## What floats, and where it lies when the shot begins.
+var _things: Array[Node3D] = []
+var _places: Array[Transform3D] = []
 
-@onready var _hat: Node3D = $Hat
-@onready var _hat_at: Transform3D = _hat.transform
-@onready var _bubbles: MultiMeshInstance3D = $Bubbles
-@onready var _swarm: FeelerSwarm = $Swarm
+@onready var _floating: Node3D = $Floating
+@onready var _remains: KeeperHutRemains = $Remains
 
 
 func _ready() -> void:
-	_hat.add_child(SluiceParts.take(PARTS, [HAT], true)[HAT])
-	_scatter_bubbles()
+	# The model has them at their place in the level.
+	add_child(SluiceParts.take(PARTS, [RAFTERS], false)[RAFTERS])
+	$Floating/Hat.add_child(SluiceParts.take(PARTS, [HAT], true)[HAT])
+	for board: MeshInstance3D in _remains.get_boards():
+		board.reparent(_floating.get_node(String(board.name)), false)
+		board.transform = Transform3D.IDENTITY
+	_things.assign(_floating.get_children())
+	for thing: Node3D in _things:
+		_places.append(thing.transform)
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
 
@@ -53,37 +56,18 @@ func _process(delta: float) -> void:
 func _on_visibility_changed() -> void:
 	_passed_s = 0.0
 	set_process(is_visible_in_tree())
-	_swarm.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
 	if is_visible_in_tree():
 		_float()
 
 
 func _float() -> void:
-	var water_y: float = WaterSystem.get_height_at(_hat.global_position)
-	var phase: float = _passed_s * 0.9
-	var tilt: Vector3 = Vector3(sin(phase * 0.8 + 1.0), 0.0, cos(phase)) * deg_to_rad(tilts_deg)
-	_hat.basis = Basis.from_euler(tilt) * Basis(Vector3.UP, deg_to_rad(turns_deg_s) * _passed_s) * _hat_at.basis
-	_hat.position = _hat_at.origin + drifts_m_s * _passed_s
-	_hat.global_position.y = water_y + _hat_at.origin.y + bobs_m * sin(phase)
-	_bubbles.global_position.y = water_y
-	for index: int in BUBBLES:
-		var since_s: float = _passed_s - bubbles_after_s - _begin_s[index]
-		var size: float = 0.0
-		if since_s > 0.0 and _passed_s - bubbles_after_s < _end_s[index]:
-			size = smoothstep(0.0, 0.18, since_s)
-		_bubbles.multimesh.set_instance_transform(index,
-				Transform3D(Basis.from_scale(Vector3.ONE * maxf(size * _bubbles_at[index].y, 0.0001)), _bubbles_at[index] * Vector3(1.0, 0.0, 1.0)))
-	_bubbles.visible = _passed_s < bubbles_after_s + COME_UP_S + LASTS_S
-
-
-## Unevenly around the ring. The height of a place says how large the bubble is there.
-func _scatter_bubbles() -> void:
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = SEED
-	_bubbles.multimesh.instance_count = BUBBLES
-	for index: int in BUBBLES:
-		var turn: float = TAU * (index + random.randf_range(-0.45, 0.45)) / BUBBLES
-		var away_m: float = RING_M * random.randf_range(0.82, 1.12)
-		_bubbles_at.append(Vector3(cos(turn) * away_m, BUBBLE_M * random.randf_range(0.35, 1.0), sin(turn) * away_m))
-		_begin_s.append(random.randf_range(0.0, COME_UP_S))
-		_end_s.append(_begin_s[index] + random.randf_range(0.5, 1.0) * LASTS_S)
+	for index: int in _things.size():
+		var thing: Node3D = _things[index]
+		var tilts_deg: float = hat_tilts_deg if thing.name == &"Hat" else boards_tilt_deg
+		# None of them moves like another.
+		var phase: float = _passed_s * (0.9 - 0.05 * index) + index * 2.2
+		var tilt: Vector3 = Vector3(sin(phase * 0.8 + 1.0), 0.0, cos(phase)) * deg_to_rad(tilts_deg)
+		var turned: float = deg_to_rad(turns_deg_s) * _passed_s * (1.0 if index % 2 == 0 else -0.6)
+		thing.basis = Basis.from_euler(tilt) * Basis(Vector3.UP, turned) * _places[index].basis
+		thing.position = _places[index].origin + drifts_m_s * _passed_s
+		thing.global_position.y = WaterSystem.get_height_at(thing.global_position) + _places[index].origin.y + bobs_m * sin(phase)

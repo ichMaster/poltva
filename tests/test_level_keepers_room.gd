@@ -12,7 +12,7 @@ const SLOWER: float = 1.25
 
 func before_each() -> void:
 	super()
-	QuestState.learn(KeeperDoor.TOLD)
+	(level.find_child("KeeperDoor", true, false) as KeeperDoor).open()
 
 
 func after_each() -> void:

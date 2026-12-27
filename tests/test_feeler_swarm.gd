@@ -74,26 +74,6 @@ func test_they_stay_in_their_water_whatever_they_do() -> void:
 	assert_eq(outside, PackedStringArray())
 
 
-## For a picture of the ending: no sound, and nobody can rouse them or touch them.
-func test_those_that_are_only_seen_are_silent_and_hear_nothing() -> void:
-	var shown: FeelerSwarm = SWARM.instantiate()
-	shown.is_only_seen = true
-	shown.deeper_m = 0.1
-	shown.count = 8
-	shown.size = _swarm.size
-	shown.transform = _swarm.transform
-	add_child_autofree(shown)
-	assert_false((shown.get_node("Sound") as AudioStreamPlayer3D).playing)
-	assert_false(shown.is_physics_processing())
-	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
-	NoiseBus.emit_noise(shown.global_position, 10.0, &"player_run")
-	QuestState.bell_rang.emit(5.0)
-	shown._process(STEP_S)
-	assert_eq(shown.get_gathered(), 0.0)
-	assert_false(shown.is_silent())
-	assert_almost_eq(shown.to_local(shown.get_head(0)).y, shown.get_water_m() - FeelerSwarm.HANGS_M - 0.1, 0.001)
-
-
 func test_they_are_spread_over_their_water_and_move() -> void:
 	var quarters: Dictionary[Vector2i, bool] = {}
 	var before: PackedVector3Array = []

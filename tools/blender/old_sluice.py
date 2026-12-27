@@ -1,7 +1,7 @@
 """The old sluice at the end of the settling chamber, for level/old_sluice.tscn: the stone portal, an iron
-leaf between two guides with its name in large letters, the bolt that holds it, the racks and pinions that
-lift it, the shafts high up in the tower, and the wheel on its stand on the balcony. Nobody has worked it
-for decades, so all of its iron is bare rust, and the plate with the name most of all.
+leaf between two guides with its name in large letters, the racks and pinions that lift it, the shafts high
+up in the tower, and the wheel on its stand on the balcony. Nobody has worked it for decades, so all of its
+iron is bare rust, and the plate with the name most of all.
 
 What stands still or moves on the wall is in the coordinates of that scene: the origin is the middle of
 the sill on the face of the wall, and +X points into the tower. The wheel and its stand are in those of
@@ -33,7 +33,6 @@ def place_of(node):
 AXLE = place_of("Drive/Pinions")
 UPRIGHT = place_of("Drive/Upright")
 SHAFT = place_of("Drive/Shaft")
-BOLT = place_of("Bolt")
 WHEEL = place_of("Wheel")
 # In the coordinates of the wheel.
 HUB = tuple(float(n) for n in SCENE.nodes["Wheel"][0].T @ (SCENE.nodes["Wheel/Turning"][1] - SCENE.nodes["Wheel"][1]))
@@ -740,56 +739,6 @@ def build_bearer(batch, rng):
 BEARER_X = 4.3
 
 
-# The bolt: half of its thickness out of the wall and of its height, and how far it reaches to both sides.
-BOLT_THICK, BOLT_HIGH, BOLT_LEFT, BOLT_RIGHT = 0.029, 0.065, 0.50, 0.49
-# The posts with the loops in which it slides, and where the iron tongue of the leaf is, seen from the bolt.
-LOOPS, TONGUE = (-0.70, -0.32, 0.43), 0.07
-WALKWAY_Y = 5.0
-
-
-def loop(part, a, b, back, front, half=0.05, thick=0.03):
-    """A flat iron bent around the bolt: above it, before it and below it."""
-    high = BOLT_HIGH + 0.008
-    with Rusting(part) as here:
-        for s in (-1, 1):
-            slab(here, WALL, (a - half, a + half), tuple(sorted((b + s * high, b + s * (high + thick)))), (back, front), (1, 1, 1), 0.003)
-        slab(here, WALL, (a - half, a + half), (b - high - thick, b + high + thick), (front - 0.012, front), (1, 1, 1), 0.004)
-
-
-def build_loops(batch, rng):
-    """Posts on the near edge of the walkway. They stand clear of the leaf, which passes behind them."""
-    part = batch.part("Fixed", FRAME)
-    middle = -BOLT[2]
-    back, front = BOLT[0] - BOLT_THICK - 0.004, BOLT[0] + BOLT_THICK + 0.02
-    for off in LOOPS:
-        a = middle + off
-        loop(part, a, BOLT[1], back - 0.012, front)
-        with Rusting(part, 0.9) as here:
-            slab(here, WALL, (a - 0.05, a + 0.05), (WALKWAY_Y - 0.12, BOLT[1] - BOLT_HIGH - 0.03), (back - 0.006, front), (1, 1, 1), 0.006)
-            # A foot on the walkway, and a stay behind which one can put a boot.
-            slab(here, WALL, (a - 0.10, a + 0.10), (WALKWAY_Y - 0.002, WALKWAY_Y + 0.016), (0.36, 0.56), (1, 1, 1), 0.003)
-            beam(here, WALL(a, WALKWAY_Y + 0.01, 0.53), WALL(a, WALKWAY_Y + 0.42, front - 0.01), 0.04, 0.02)
-        for d in (-0.06, 0.06):
-            nut(part, WALL(a + d, WALKWAY_Y + 0.016, 0.50), Y, 0.016, 0.016)
-
-
-def build_bolt(batch, rng):
-    """A square bar, beaten broad at the end on which the hammer falls, with a ring to draw it by hand."""
-    part, pale = batch.part("Bolt", RUST), batch.part("Bolt", FRAME)
-    batch.set_origin("Bolt", BOLT)
-    x, y, z = BOLT
-    middle = -z
-    with Rusting(part, 1.05) as here:
-        slab(here, WALL, (middle - BOLT_LEFT, middle + BOLT_RIGHT), (y - BOLT_HIGH, y + BOLT_HIGH), (x - BOLT_THICK, x + BOLT_THICK), (1.0, 0.95, 0.88), 0.008)
-        here.add([WALL(middle + a, y + b, x - BOLT_THICK) for a, b in ((BOLT_RIGHT, -BOLT_HIGH), (-BOLT_LEFT, -BOLT_HIGH), (-BOLT_LEFT, BOLT_HIGH), (BOLT_RIGHT, BOLT_HIGH))], [(0, 1, 2, 3)])
-        end = middle + BOLT_RIGHT
-        slab(here, WALL, (end - 0.015, end + 0.055), (y - BOLT_HIGH - 0.022, y + BOLT_HIGH + 0.022), (x - BOLT_THICK - 0.006, x + BOLT_THICK + 0.014), (1.0, 0.96, 0.9), 0.012)
-        ring = [WALL(middle + 0.24 + 0.055 * math.sin(k * math.tau / 10), y - 0.05 + 0.055 * math.cos(k * math.tau / 10), x + BOLT_THICK + 0.014) for k in range(11)]
-        tube(here, ring, 0.009, 5, caps=False)
-    # Old blows have kept the end bright.
-    pale.add([WALL(end + 0.0556, y + b, x + c) for b, c in ((-0.05, 0.028), (-0.05, -0.02), (0.05, -0.02), (0.05, 0.028))], [(0, 1, 2, 3)], (1.0, 0.98, 0.94))
-
-
 def build_bars(batch, rng):
     """The bars in the opening, behind the leaf: nobody gets into the drain."""
     part = batch.part("Fixed", FRAME)
@@ -815,7 +764,6 @@ def build_fixed(batch, rng):
         bearing_bracket(part, z, 0.03, rng)
     build_gears(batch, rng)
     build_bearer(batch, rng)
-    build_loops(batch, rng)
     build_bars(batch, rng)
 
 
@@ -889,22 +837,8 @@ def build_leaf(batch, rng):
         for i in range(22):
             for s in (-0.045, 0.045):
                 dome(iron_at(0.2 + 0.18 * i), WALL(a + s, 0.2 + 0.18 * i, LEAF_FRONT + 0.021), WALL.z, 0.017)
-    _tongue(rust, rng)
     name_plate(batch, rng)
     _what_runs_down(batch, rng)
-
-
-def _tongue(part, rng):
-    """A strong flat iron that goes up from the leaf, with the loop through which the bolt holds it down."""
-    a, top = -BOLT[2] + TONGUE, BOLT[1] + BOLT_HIGH + 0.10
-    back, front = 0.205, 0.255
-    with Rusting(part, 0.95) as here:
-        slab(here, WALL, (a - 0.15, a + 0.15), (4.17, top), (back, front), (1, 1, 1), 0.01)
-        here.add([WALL(p, q, back) for p, q in ((a + 0.15, LEAF_H), (a - 0.15, LEAF_H), (a - 0.15, top), (a + 0.15, top))], [(0, 1, 2, 3)])
-    loop(part, a, BOLT[1], front - 0.004, BOLT[0] + BOLT_THICK + 0.016, 0.085, 0.034)
-    for b in (4.225, 4.35, BOLT[1] - 0.18, BOLT[1] - 0.34):
-        for s in (-0.09, 0.09):
-            nut(part, WALL(a + s, b, front), WALL.z, 0.022, 0.018)
 
 
 def _plate_of_leaf(rust, wet, across, up, proud, is_wet, tone):
@@ -953,7 +887,7 @@ def _rivets(rust, wet, rng, is_wet):
     (pa, pb), (pw, ph) = PLATE
     for a, b in places:
         behind = abs(a - pa) < pw / 2 + 0.02 and abs(b - pb) < ph / 2 + 0.02
-        if behind or min(abs(a - r) for r in RACKS) < 0.10 or b > 4.05 and abs(a + BOLT[2] - TONGUE) < 0.17:
+        if behind or min(abs(a - r) for r in RACKS) < 0.10:
             continue
         if min(abs(b - s) for s in SHELVES) < 0.075:
             continue
@@ -996,7 +930,7 @@ def _what_runs_down(batch, rng):
         (pa, pb), (pw, ph) = PLATE
         if abs(a - pa) < pw / 2 + 0.04 and b > pb - ph / 2 and b - long < pb + ph / 2:
             return False
-        return b < RACK_LOW or min(*(abs(a - r) for r in RACKS), abs(a + BOLT[2] - TONGUE)) > 0.19
+        return b < RACK_LOW or min(abs(a - r) for r in RACKS) > 0.19
     # Out of the seams the lime comes in many places close together.
     done = 0
     while done < 9:
@@ -1266,7 +1200,7 @@ def build_drain(batch, rng):
 def build():
     batch = Batch()
     for make, seed in ((build_fixed, 1889), (build_leaf, 1890), (build_pinions, 1891), (build_shaft, 1892), (build_wheel, 1893),
-                       (build_stand, 1894), (build_drain, 1895), (build_upright, 1896), (build_bolt, 1897)):
+                       (build_stand, 1894), (build_drain, 1895), (build_upright, 1896)):
         make(batch, random.Random(seed))
     batch.build()
     triangles = batch.triangles()

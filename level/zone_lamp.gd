@@ -45,6 +45,8 @@ const BREAKABLE_IN: Array[int] = [5, 6, 7]
 ## Keeps glowing weakly after the lamps have failed in a surge, so that the way can be found. No
 ## harpoon breaks such a lamp.
 @export var survives: bool = false
+## Whether LightGrid may give it one of the shadows. A lantern far from every way of the player needs none.
+@export var casts_shadow: bool = true
 ## The panes of an oil lantern that water can cover. They glow only while the light does.
 @export var panes: MeshInstance3D
 
@@ -61,6 +63,7 @@ var strength: float = 0.0
 var _own_color: Color
 ## Only of a lamp that can break.
 var _glass: LevelChange
+var _is_put_out: bool = false
 
 
 ## The falloff and the shadow are those of every lamp of the station.
@@ -92,9 +95,16 @@ func can_break() -> bool:
 	return zone != null and zone.number in BREAKABLE_IN and source == Source.WHEEL and not survives
 
 
-## Whether a harpoon has shot it out. Then it stays dark in every state of the water.
+## Whether a harpoon has shot it out, or the place where it hung is gone. Then it stays dark in every state of
+## the water.
 func is_broken() -> bool:
-	return _glass != null and _glass.is_done
+	return _is_put_out or _glass != null and _glass.is_done
+
+
+## For a lamp or a lantern that goes down with what it hangs on, and is there again after a failure. LightGrid
+## makes it dark.
+func put_out(is_out: bool) -> void:
+	_is_put_out = is_out
 
 
 ## The brightness of this light at the brightness 1, in the measure of light_color.

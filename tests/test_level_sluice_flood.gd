@@ -14,7 +14,7 @@ const HEIGHTS: Array[float] = [2.6, 3.2, 3.8, 4.4, 5.25]
 ## The rooms with a low ceiling or a low way out: below these heights of the water she has to dive on her
 ## way, for less than so many seconds. Nowhere else and never before she has to go under.
 const DIVES_FROM_M: Dictionary[StringName, float] = {
-	&"service": 2.68, &"store": 2.58, &"drain": 0.0, &"entry": 2.68, &"machine": 4.68, &"ostap": 4.68}
+	&"service": 2.68, &"store": 2.58, &"drain": 0.0, &"entry": 2.68, &"machine": 4.68}
 const DIVES_S: float = 9.0
 const EYES_WET_S: float = 1.0
 
@@ -43,14 +43,13 @@ func after_each() -> void:
 
 
 ## From every corner of every room into the next room, and from the outer rooms all the way, which leads
-## through the others. After the silence Ostap stands in the doorway to the gangway until the water has
-## taken him, and there is no room beside him, so out of his room she goes by the porch. One way after
-## another takes longer than the level goes on after the choice, so nobody ends it here.
+## through the others. The water has taken the hut of Ostap before, so from the place of his room she swims.
+## One way after another takes longer than the level goes on after the choice, so nobody ends it here.
 func test_out_of_every_room_at_every_height(height_m: float = use_parameters(HEIGHTS)) -> void:
 	assert_eq(SluiceWays.OUTER_FIRST.size(), SluiceWays.ROOMS.size(), "every room")
 	await _choose_and_fill(height_m, QuestState.SILENCE)
 	for room: StringName in SluiceWays.OUTER_FIRST:
-		await _leave_room_at(height_m, room, true)
+		await _leave_room_at(height_m, room)
 	# The mouth of the passage lies deepest of all: over it the water stands high.
 	await _start_with_all_her_air_at(Vector3(0.1, BED_Y, -75.9))
 	var out: Array[WalkStep] = [WalkStep.to(Vector3(0.1, 0.0, -79.0)).at_any_height()]
@@ -59,10 +58,10 @@ func test_out_of_every_room_at_every_height(height_m: float = use_parameters(HEI
 	assert_eq(failures, 0, "%.2f m: nobody drowned" % height_m)
 
 
-## After the truth he is gone, and she can go by the way that he took.
-func test_out_of_the_room_of_ostap_over_the_far_bank_at_every_height(height_m: float = use_parameters(HEIGHTS)) -> void:
+## After the truth the hut goes later, and then the same way is open.
+func test_out_of_the_place_of_the_hut_over_the_far_bank_at_every_height(height_m: float = use_parameters(HEIGHTS)) -> void:
 	await _choose_and_fill(height_m, QuestState.TRUTH)
-	await _leave_room_at(height_m, &"ostap", false)
+	await _leave_room_at(height_m, &"ostap")
 	assert_eq(failures, 0, "%.2f m: nobody drowned" % height_m)
 
 
@@ -136,11 +135,8 @@ func _from_platform_to_landing() -> Array[WalkStep]:
 
 
 ## From the corners of a room, and from the ledge above it and the floor below that.
-func _leave_room_at(height_m: float, room: StringName, by_the_porch: bool) -> void:
-	if room == &"bank by the dam" and height_m > SluiceWays.HELD_FROM_M and height_m < SluiceWays.HELD_TO_M:
-		# She floats there until the water rises: see test_level_sluice_flood_rising.gd.
-		return
-	# In the corners of the room of Ostap furniture stands, so there places between them are taken too.
+func _leave_room_at(height_m: float, room: StringName) -> void:
+	# Where the hut stood nobody may be stuck, so there places between the corners are taken too.
 	var starts: Array[Vector3] = ways.places_in(room, height_m, 1.0 if room == &"ostap" else INF)
 	assert_gt(starts.size(), 0, "%.2f m: a place in %s" % [height_m, room])
 	if SluiceWays.LEDGES.has(room):
@@ -149,8 +145,8 @@ func _leave_room_at(height_m: float, room: StringName, by_the_porch: bool) -> vo
 		await _come_to_window(room, height_m, starts)
 		return
 	for start: Vector3 in starts:
-		var way: Array[WalkStep] = ways.from(room, height_m, by_the_porch)
-		var first_steps: int = ways.count_first_steps(room, height_m, by_the_porch)
+		var way: Array[WalkStep] = ways.from(room, height_m)
+		var first_steps: int = ways.count_first_steps(room, height_m)
 		if SluiceWays.is_on_ledge(room, start):
 			way = ways.from_ledge(room, height_m)
 			first_steps += 1
@@ -159,7 +155,7 @@ func _leave_room_at(height_m: float, room: StringName, by_the_porch: bool) -> vo
 		await _start_with_all_her_air_at(start)
 		if room not in walked:
 			_check_arrival(title, await walker.walk(way), DIVES_S if dives else EYES_WET_S)
-			walked.append_array(ways.rooms_on_way(room, height_m, by_the_porch))
+			walked.append_array(ways.rooms_on_way(room, height_m))
 			continue
 		var result: WalkResult = await walker.walk(way.slice(0, first_steps))
 		assert_true(result.is_ok(), "%s: %s" % [title, result.describe()])

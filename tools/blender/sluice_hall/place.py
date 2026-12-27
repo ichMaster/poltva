@@ -12,6 +12,8 @@ from . import masonry
 from .masonry import noise
 
 ZONE = zone_blocks.read("zone_6_sluice")
+# The solid parts of the hut of the keeper, seen from the middle of its floor.
+HUT = zone_blocks.read("../keeper_hut")
 # The rooms beyond this plane belong to zone_6_tunnels.py. The openings in the wall before it are here.
 BEHIND_X = float(ZONE.blocks["Walls/WallFarBankSide1"].low[0])
 BLOCKS = {path: block for path, block in ZONE.blocks.items() if block.high[0] > BEHIND_X + 0.01}
@@ -27,6 +29,14 @@ def high(path):
 
 def marker(path):
     return tuple(float(n) for n in ZONE.nodes[path][1])
+
+
+def hut_low(name):
+    return tuple(float(n) for n in HUT.blocks[f"Solids/{name}"].low + ZONE.nodes["Props/KeeperHut"][1])
+
+
+def hut_high(name):
+    return tuple(float(n) for n in HUT.blocks[f"Solids/{name}"].high + ZONE.nodes["Props/KeeperHut"][1])
 
 
 BANK_X, BANK_Y = high("Floor/FarBankNear")[:2]          # the edge of the far bank and its floor
@@ -47,11 +57,13 @@ DOOR = (low("Walls/WallNearOverDoorway")[0], high("Walls/WallNearOverDoorway")[0
 FLOOD_Y = float(re.search(r"water_level_surge_m = ([\d.]+)", (common.ROOT / "data" / "balance.tres").read_text())[1])
 
 # The low vault over the entry basin, the wall on arches between the basins and the gates, the wall that
-# parts the platform, the arch across it, and the rooms of the keeper.
+# parts the platform, the arch across it, and the hut of the keeper with its room.
 VAULT_LOW, VAULT_HIGH = low("Walls/EntryVault"), high("Walls/EntryVault")
 CROSS_FAR, CROSS_NEAR = low("Walls/CrossWall1")[2], high("Walls/CrossWall1")[2]
 PART_LEFT, PART_RIGHT = low("Walls/PlatformWall1")[0], high("Walls/PlatformWall1")[0]
-KEEPER_LOW, KEEPER_HIGH = low("Walls/KeeperPier"), high("Walls/KeeperRoof")
+KEEPER_LOW, KEEPER_HIGH = (*hut_low("Crib")[:2], hut_low("Roof")[2]), hut_high("Roof")
+ROOM_LOW = (LEFT_X, hut_high("Crib")[1], hut_high("WallFar")[2])
+ROOM_HIGH = (hut_low("WallChannel1")[0], hut_low("Roof")[1], hut_low("WallNear")[2])
 GALLERY_X, GALLERY_Y = high("Floor/GalleryNear")[:2]
 
 UNDER = masonry.UNDER
@@ -136,4 +148,6 @@ def weather(p):
     return tuple(c * (1 - 0.72 * soot) for c in colour)
 
 
-masonry.use_weather(weather, FLOOD_Y)
+def use_weather():
+    """Every model calls this before it makes anything: another one may have been built before it."""
+    masonry.use_weather(weather, FLOOD_Y)

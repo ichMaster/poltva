@@ -117,7 +117,7 @@ func test_the_tunnel_is_always_dry() -> void:
 	QuestState.start_level(Transform3D.IDENTITY)
 
 
-## Only from the porch. Ostap goes through it in the last stage.
+## Only from the porch.
 func test_the_back_door_is_opened_from_the_porch() -> void:
 	var door: BackDoor = level.find_child("BackDoor", true, false) as BackDoor
 	var keepers: Vector3 = Vector3(-16.4, PLATFORM_Y, -97.25)

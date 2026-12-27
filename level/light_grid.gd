@@ -475,7 +475,7 @@ func _choose_shadow_lamps(camera_position: Vector3, margin: float) -> void:
 		record.wants_shadow = false
 		if record.of_zone == null:
 			of_hall.append(Vector2(distance, index))
-		elif is_near:
+		elif is_near and record.of_zone.casts_shadow:
 			ranking.append(Vector2(distance, index))
 	if nearest_of_hall <= shadow_reach_m:
 		ranking.append_array(of_hall)

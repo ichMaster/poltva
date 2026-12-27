@@ -1,7 +1,8 @@
 extends PlaythroughTest
 ## Criteria 4.1 and 4.2 of phase 4 with the second ending: she plays from the first second to the
-## credits. Without a word she goes back into the tunnels, opens the sluice with Ostap at its bolt, and leaves
-## by the long tunnel and through the thin brickwork. test_playthrough_odd_ways.gd has the way by the stairs.
+## credits. From the gallery she goes back into the tunnels, opens the sluice alone, hears how the water
+## takes Ostap with his hut, and leaves by the long tunnel and through the thin brickwork.
+## test_playthrough_odd_ways.gd has the way by the stairs.
 
 ## What Myroslava says about the inscription on the sluice.
 const READS: Array[StringName] = [
@@ -13,16 +14,18 @@ func test_the_story_with_the_silence() -> void:
 	await run_to_the_wheel()
 	var rings_before: int = play_log.rings
 	var ostap: Ostap = level.get_node("Characters/Ostap")
-	assert_true(ostap.is_at_sluice(), "Ostap is at the bolt")
+	assert_false(ostap.is_on_the_way(), "Ostap stays in his hut")
 	await open_the_old_sluice()
 	assert_eq(QuestState.get_choice(), SILENCE)
-	assert_false(ostap.is_on_the_way(), "he has knocked it out himself")
+	assert_false(ostap.is_gone())
 	await try_in_vain(LastWays.AT_WHEEL, old_wheel())
 	assert_false(play_log.held_a_weapon, "she takes the wrench only for the brickwork")
-	await go([WalkStep.wait_until(ostap.is_talking, 30.0).named("wait for his last words")])
+	await go([WalkStep.wait_until(QuestState.has_heard.bind(&"myroslava_silence_01"), 10.0).named("cry after him")])
+	assert_true(ostap.is_gone())
+	assert_true((level.get_node("SluiceHall/Props/KeeperHut") as KeeperHut).is_broken())
+	assert_eq(play_log.lines.slice(-2), [&"ostap_silence_01", &"myroslava_silence_01"] as Array[StringName])
 	await leave_by_the_tunnel()
 	await ask_how_it_ended("Hnat", Vector3(-2.8, MIDDLE_TIER_Y, -19.8))
-	assert_true(ostap.is_gone())
 	await watch_the_end()
 	assert_whole_story(SILENCE)
 	assert_eq(play_log.failures, [] as Array[int])

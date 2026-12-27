@@ -18,6 +18,8 @@ const BURIED_M: float = 0.03
 const INTO_ROOM_M: float = 0.3
 ## A door can be open, however it stands now.
 const CAN_OPEN: Array[String] = ["SluiceHall/Props/KeeperDoor/Leaf", "SluiceHall/Props/BackDoor/Leaf"]
+## The water takes the hut away, and one sees through the place where it stood.
+const CAN_GO: Array[String] = ["SluiceHall/Props/KeeperHut/Solids", "SluiceHall/Props/Hideout"]
 ## So many of the lines may be free: through a chink one sees a hand's breadth of a dark wall far away.
 const CHINKS: float = 0.012
 
@@ -66,6 +68,9 @@ func test_walls_hide_what_is_not_drawn() -> void:
 	var open: Array[RID] = []
 	for path: String in CAN_OPEN:
 		open.append((_level.get_node(path) as CollisionObject3D).get_rid())
+	for path: String in CAN_GO:
+		for body: CollisionObject3D in _level.get_node(path).find_children("*", "CollisionObject3D", true, false):
+			open.append(body.get_rid())
 	for body: CollisionObject3D in _level.find_children("*", "CharacterBody3D", true, false):
 		open.append(body.get_rid())
 	solid.exclude = open
@@ -115,13 +120,6 @@ func test_a_part_is_drawn_again_where_it_can_be_seen() -> void:
 	assert_false(hall.visible)
 	for path: String in ["Props/OldSluice", "Model/Tower/Tower", "Model/Tower/Loggia", "../WayBack/Model"]:
 		assert_true((_level.get_node("SluiceHall").get_node(path) as Node3D).visible, path)
-	# High over the water before the gate, on the way of the camera of the ending.
-	for eye: Vector3 in [Ending.PEOPLE_WAYS[QuestState.SILENCE][0][0], Ending.PEOPLE_WAYS[QuestState.SILENCE][0][2]] as Array[Vector3]:
-		_hidden.look_from(eye)
-		assert_false(hall.visible)
-		assert_true(settling.visible)
-		for path: String in ["Props/OldSluice", "Model/Tower/Tower", "Model/Tower/Tower_Vault", "Model/Tower/Loggia"]:
-			assert_true((_level.get_node("SluiceHall").get_node(path) as Node3D).visible, path)
 
 
 # Places

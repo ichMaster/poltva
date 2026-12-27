@@ -8,6 +8,9 @@ extends Node3D
 ## there light it again after a while. What is below the node Fire is seen only while it burns:
 ## embers, flames, their light on the floor and lamps flicker together. The node itself stands at
 ## the lower edge of the opening.
+##
+## If the water takes away the room in which the stove stands, the scene of the level joins the signal of
+## that room to set_lost().
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 
@@ -20,6 +23,7 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 @export var grow_s: float = 4.0
 
 var _burns: bool = false
+var _is_lost: bool = false
 var _cold_left_s: float = 0.0
 var _strength: float = 1.0
 var _flicker_time_s: float = 0.0
@@ -65,6 +69,15 @@ func is_burning() -> bool:
 	return _burns
 
 
+## A lost stove is not there: it does not burn, is not seen and cannot be used. In a loaded game this comes
+## before the stove is ready.
+func set_lost(is_lost: bool) -> void:
+	_is_lost = is_lost
+	visible = not is_lost
+	if is_node_ready():
+		_settle()
+
+
 func _own_materials(part: MeshInstance3D) -> void:
 	for surface: int in part.get_surface_override_material_count():
 		var material: Material = part.get_active_material(surface).duplicate() as Material
@@ -86,7 +99,7 @@ func _on_water_state_changed(_state: WaterSystem.State) -> void:
 
 ## Also sent for the sluice hall, which can stand higher than the rest of the level.
 func _on_water_level_changed(_height: float) -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or _is_lost:
 		return
 	if _reaches_fire():
 		_set_burning(false)
@@ -97,7 +110,7 @@ func _on_water_level_changed(_height: float) -> void:
 
 func _settle() -> void:
 	_strength = 1.0
-	_set_burning(not _reaches_fire())
+	_set_burning(not _is_lost and not _reaches_fire())
 
 
 func _reaches_fire() -> bool:

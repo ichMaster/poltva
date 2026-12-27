@@ -13,8 +13,8 @@ const ENEMIES: PackedScene = preload("res://actors/enemies.tscn")
 const NEXT_ON_THE_WAY: Dictionary[int, Vector3] = {
 	2: Vector3(0.0, QUAY_Y + 0.5, 21.4), 3: Vector3(0.65, BED_Y + 0.5, -3.0),
 	4: Vector3(0.1, BED_Y + 0.5, -33.0),
-	# Ostap, who tells her once more what she can do. The one way is on her left, and the other on her right.
-	5: Vector3(-8.75, PLATFORM_Y + 1.3, -93.7),
+	# The dam, which cracks again. The one way is on her left, and the other on her right.
+	5: Vector3(-1.0, 3.9, -100.3),
 }
 ## The same from the places of the last stage after each choice: the walkway to the hall, and the tunnel.
 const AFTER_CHOICE: Dictionary[StringName, Vector3] = {
@@ -84,7 +84,9 @@ func test_the_route_leads_through_every_checkpoint_and_a_failure_leads_back() ->
 	assert_eq(_reached, [2, 3, 4] as Array[int], "the platform alone begins nothing")
 	QuestState.begin_stage(5)
 	await _fail_and_come_back(5, DROUGHT)
-	await _go_on([WalkStep.to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(Vector3(5.6, PLATFORM_Y, -91.0))] as Array[WalkStep]
+	# She has to be in the hall before the time for the choice is over.
+	await _go_on(LastWays.gallery_to_ostap(WalkStep.Gait.RUN)
+			+ ([WalkStep.run_to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(Vector3(5.6, PLATFORM_Y, -91.0))] as Array[WalkStep])
 			+ platform_to_hall())
 	assert_eq(_reached, [2, 3, 4, 5] as Array[int], "each of them once")
 
@@ -218,28 +220,28 @@ func test_from_each_place_she_sees_where_the_way_goes_on() -> void:
 		_assert_sees(NEXT_ON_THE_WAY[stage], "stage %d" % stage)
 
 
-## She stands in the doorway between the room of Ostap and the gangway. Neither way is before her more than
-## the other one, and at a run she is at each of the two things long before the time is over.
+## She stands on the gallery and looks at the dam, as when it cracked. Neither way is before her more than the
+## other one, and at a run she is at each of the two things long before the time is over.
 func test_from_the_place_of_stage_5_both_ways_are_near() -> void:
 	const AT_THE_HANDLE: Vector3 = Vector3(4.7, PLATFORM_Y, -83.6)
 	QuestState.begin_stage(5)
 	await _stand_at(5)
 	var ahead: Vector3 = -player.global_basis.z
-	assert_gt(ahead.angle_to(Vector3.RIGHT), deg_to_rad(45.0), "the gangway is on her left")
-	assert_gt(ahead.angle_to(Vector3.LEFT), deg_to_rad(45.0), "the porch is on her right")
-	var over_gangway: Array[WalkStep] = [
+	assert_gt(ahead.angle_to(LastWays.TO_WHEEL[LastWays.UP_TO_GALLERY] - player.global_position), deg_to_rad(45.0), "the way to the wheel is on her left")
+	assert_gt(ahead.angle_to(LastWays.TO_WHEEL[LastWays.UP_TO_GALLERY - 2] - player.global_position), deg_to_rad(45.0), "the stair to the porch is on her right")
+	var over_gangway: Array[WalkStep] = LastWays.gallery_to_ostap(WalkStep.Gait.RUN) + ([
 		WalkStep.run_to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(Vector3(5.4, PLATFORM_Y, -91.0)),
-		WalkStep.run_to(AT_THE_HANDLE)]
+		WalkStep.run_to(AT_THE_HANDLE)] as Array[WalkStep])
 	var ways: Dictionary[String, Array] = {
 		"the handle": over_gangway,
-		"the wheel of the sluice": LastWays.to_wheel(WalkStep.Gait.RUN),
+		"the wheel of the sluice": LastWays.gallery_to_wheel(WalkStep.Gait.RUN),
 	}
 	for goal: String in ways:
 		await _stand_at(5)
 		var result: WalkResult = await walker.walk(ways[goal])
 		assert_true(result.is_ok(), result.describe())
 		gut.p("at %s after %.1f s" % [goal, result.seconds])
-		assert_lt(result.seconds, 0.3 * BALANCE.choice_time_s, "at %s" % goal)
+		assert_lt(result.seconds, 0.4 * BALANCE.choice_time_s, "at %s" % goal)
 
 
 # Moving water

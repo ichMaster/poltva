@@ -57,11 +57,12 @@ script = ExtResource("model")
 
 [node name="Model" parent="RopeOfWeight" instance=ExtResource("rope")]
 
-[node name="OpenFromInside" type="Area3D" parent="."]
+[node name="StuckInside" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.0, 0)
 script = ExtResource("interactable")
 size = Vector3(0.1, 1.7, 0.8)
-prompt = "Відсунути засув"
+prompt = "Засув. Не піддається"
+only_tells = true
 
 [node name="BoltedInside" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.0, 0)

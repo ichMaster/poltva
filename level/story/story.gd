@@ -39,10 +39,12 @@ const DROUGHT_LINES: Array[StringName] = [&"myroslava_drought_01"]
 const BRICKS_LINES: Array[StringName] = [&"myroslava_bricks_01"]
 const WAIT_LINES: Array[StringName] = [&"ostap_wait_01"]
 const CRACK_LINES: Array[StringName] = [&"ostap_crack_01", &"myroslava_crack_01"]
-const FIRST_HURRY: StringName = &"ostap_hurry_01"
-const SECOND_HURRY: StringName = &"ostap_hurry_02"
+const FIRST_HURRY: StringName = &"myroslava_hurry_01"
+const SECOND_HURRY: StringName = &"myroslava_hurry_02"
 const TRUTH_LINES: Array[StringName] = [&"ostap_truth_01", &"myroslava_truth_01"]
-const SILENCE_LINES: Array[StringName] = [&"ostap_silence_01", &"myroslava_silence_01"]
+## He shouts it as the sluice opens, and the water breaks it off. Then she cries after him.
+const LAST_SHOUT_LINES: Array[StringName] = [&"ostap_silence_01"]
+const CRY_LINES: Array[StringName] = [&"myroslava_silence_01"]
 const OSTAP_CAME_LINES: Array[StringName] = [&"ostap_came_01"]
 ## She sends herself up the stairs with it, which makes no sense when she has left the gates.
 const ONLY_AT_GATES: StringName = &"myroslava_truth_01"
@@ -50,11 +52,12 @@ const ONLY_AT_GATES: StringName = &"myroslava_truth_01"
 ## She stands before the brickwork when her feet are no farther than this from the marker
 ## Brickwork. The marker is as high as the upper edge of the opening, which the water uncovers.
 @export var bricks_seen_at_m: float = 1.9
+## On the far gallery her feet are in this space. From there one sees the dam. Global.
+@export var far_gallery: AABB = AABB()
+## She looks toward the dam when the marker Dam is no farther than this from the middle of the picture.
+@export_range(0.0, 90.0) var looks_within_deg: float = 30.0
 ## The first noise of the breaking dam is over after this time, and Ostap can be understood.
 @export var crack_is_loud_s: float = 0.5
-## So long after the sluice is open the water runs through it, and Ostap calls that he has done his part.
-## Whoever runs into the tunnel at once must still hear it.
-@export var runs_through_s: float = 1.5
 ## So long after the last whisper of the residents she says a word about the water herself: that it
 ## runs away. If it has stood still for longer than the second time by then, she says nothing.
 @export var after_whispers_s: float = 1.5
@@ -101,7 +104,12 @@ var _floors: FloorsVisited = FloorsVisited.new()
 var _stands_s: float = INF
 ## She has talked to Ostap and has not gone away from him since.
 var _is_with_ostap: bool = false
-## How often Ostap has reminded her since the dam cracked.
+## In stage 4: how long she has known that the dam will break, how long she has been on the far gallery,
+## and how long she has looked toward the dam from there without looking away.
+var _since_told_s: float = 0.0
+var _up_there_s: float = 0.0
+var _looks_s: float = 0.0
+## How often she has reminded herself since the dam cracked.
 var _hurries: int = 0
 
 ## After the choice: she has come into the hall, and how long ago.
@@ -112,6 +120,7 @@ var _back_s: float = 0.0
 var _settled_s: float = 0.0
 
 @onready var _brickwork: Marker3D = $Brickwork
+@onready var _dam: Marker3D = $Dam
 
 
 func _ready() -> void:
@@ -148,7 +157,7 @@ func _physics_process(delta: float) -> void:
 		3:
 			_go_on_with_drought(her, delta)
 		4:
-			_go_on_with_sluice(her)
+			_go_on_with_sluice(her, delta)
 		_:
 			_go_on_with_surge(her, delta)
 	_go_on_speaking(her, delta)
@@ -179,6 +188,9 @@ func _begin_anew() -> void:
 	_until_ring_s = BALANCE.arrival_bell_first_s
 	_stands_s = INF
 	_is_with_ostap = false
+	_since_told_s = 0.0
+	_up_there_s = 0.0
+	_looks_s = 0.0
 	_hurries = 0
 	_is_back = false
 	_back_s = 0.0
@@ -264,17 +276,13 @@ func _sees_opening(her: Target) -> bool:
 			and her.global_position.distance_to(_brickwork.global_position) < bricks_seen_at_m)
 
 
-func _go_on_with_sluice(her: Target) -> void:
+func _go_on_with_sluice(her: Target, delta: float) -> void:
 	var ostap: Character = _find_character(OSTAP)
 	if ostap != null and (ostap.is_talking() or _is_beside(ostap, her)):
 		# It is he who rings, so the bell is silent while she sees what he does.
 		QuestState.hold_bell()
 	if QuestState.knows(DAM_WILL_BREAK):
-		# Not while she is anywhere else: the surge would drown her in the passage.
-		if _zone != SLUICE:
-			return
-		if not _is_between and _quiet_s >= BALANCE.dam_cracks_after_s:
-			QuestState.begin_stage(5)
+		_wait_for_crack(her, delta)
 		return
 	if ostap == null:
 		return
@@ -283,6 +291,31 @@ func _go_on_with_sluice(her: Target) -> void:
 	elif _is_with_ostap and not _somebody_talks() and not _is_beside(ostap, her):
 		_is_with_ostap = false
 		_say(WAIT_LINES)
+
+
+## Ostap has sent her up to look at the dam, and it cracks before her eyes: as soon as she has looked
+## toward it, or a little later wherever she looks. If she does not go up it cracks all the same, after a
+## long while.
+func _wait_for_crack(her: Target, delta: float) -> void:
+	_since_told_s += delta
+	if _somebody_talks() or not far_gallery.has_point(her.global_position):
+		_up_there_s = 0.0
+		_looks_s = 0.0
+	else:
+		_up_there_s += delta
+		_looks_s = _looks_s + delta if _looks_at_dam(her) else 0.0
+	if _looks_s >= BALANCE.dam_cracks_seen_s or _up_there_s >= BALANCE.dam_cracks_up_there_s:
+		QuestState.begin_stage(5)
+	elif (_since_told_s >= BALANCE.dam_cracks_latest_s and _zone == SLUICE and not _is_between
+			and _quiet_s >= BALANCE.dam_cracks_after_s):
+		# Not while she is anywhere else: the surge would drown her in the passage.
+		QuestState.begin_stage(5)
+
+
+func _looks_at_dam(her: Target) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	return (camera != null and (-camera.global_basis.z).angle_to(_dam.global_position - her.eyes)
+			<= deg_to_rad(looks_within_deg))
 
 
 func _is_beside(character: Character, her: Target) -> bool:
@@ -298,7 +331,8 @@ func _go_on_with_surge(her: Target, delta: float) -> void:
 			QuestState.TRUTH:
 				_say(TRUTH_LINES)
 			QuestState.SILENCE:
-				_say(SILENCE_LINES)
+				# The hut has gone already, and he with it.
+				_say(CRY_LINES)
 			_ when QuestState.has_heard(CRACK_LINES[0]):
 				# She has not chosen in time, and he says once more what it is about.
 				_say_again(CRACK_LINES[0], crack_is_loud_s)
@@ -306,11 +340,12 @@ func _go_on_with_surge(her: Target, delta: float) -> void:
 				_say(CRACK_LINES, crack_is_loud_s)
 	if not QuestState.get_choice().is_empty():
 		_go_on_to_the_end(her, delta)
-	elif QuestState.can_choose() and not _somebody_talks() and _can_be_heard(_find_character(OSTAP), her):
+	elif QuestState.can_choose() and not QuestState.is_choosing() and not _somebody_talks():
 		_remind_her(BALANCE.choice_time_s - QuestState.get_choice_left_s())
 
 
-## If the first reminder is late, only the second one comes.
+## She repeats to herself what he has told her about the ways. If the first reminder is late, only the
+## second one comes.
 func _remind_her(since_crack_s: float) -> void:
 	if since_crack_s >= BALANCE.hurry_second_s and _hurries < 2:
 		_hurries = 2
@@ -457,11 +492,20 @@ func _on_bell_rang(duration: float) -> void:
 	_until_silent_s = duration + after_ring_s
 
 
-## What Ostap still had to say about the crack is over. If one of his lines sounds, he ends it.
-## After the truth the bell rings in the next tick, and both speak as soon as they can be understood:
-## he after the first ring, and she after the second one, because the pause is too short for both.
+## What was still to say about the crack is over. After the truth the bell rings in the next tick, and both
+## speak as soon as they can be understood: he after the first ring, and she after the second one, because
+## the pause is too short for both. After the silence he has only the moment until the water comes to him.
 func _on_choice_made(choice: StringName) -> void:
+	_fall_silent()
 	if choice == QuestState.TRUTH:
 		_say_after_ring(TRUTH_LINES)
 	else:
-		_say(SILENCE_LINES, runs_through_s)
+		_say(LAST_SHOUT_LINES)
+
+
+## The water takes the hut of Ostap. If she has opened the sluice he is in it: his shout breaks off, and
+## she cries after him.
+func _on_hut_washed_away() -> void:
+	if QuestState.get_choice() == QuestState.SILENCE:
+		_fall_silent()
+		_say(CRY_LINES, BALANCE.cry_after_hut_s)

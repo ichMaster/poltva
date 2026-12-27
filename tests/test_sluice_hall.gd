@@ -27,10 +27,9 @@ const BESIDE_OSTAP: Array[Vector3] = [
 const AT_WHEEL: Vector3 = Vector3(-23.9, 6.2, -91.2)
 const WHEEL: Vector3 = Vector3(-23.9, 7.55, -92.08)
 ## What she sees from there: the plate with the name of the sluice on its leaf, as the middle and the half of
-## the size, and the bolt that Ostap knocks out.
+## the size.
 const NAME_PLATE: Vector3 = Vector3(-23.9, 1.25, -100.8)
 const HALF_PLATE: Vector2 = Vector2(1.5, 0.85)
-const BOLT: Vector3 = Vector3(-23.22, 3.85, -100.66)
 ## The board with the way to Dry Ford, beside the opening from the tank room to the tunnel. She sees it as soon
 ## as she has come around the vessel from the hall, and when she has walked a few steps from the valves.
 const BOARD: Vector3 = Vector3(-19.55, 6.72, -77.65)
@@ -110,12 +109,12 @@ func test_the_handle_of_the_bell_is_seen_from_ostaps_door() -> void:
 		assert_true(_is_free(eyes, BELL_PLATE), "it is seen from %.1v" % eyes)
 
 
-## No wall and no floor is between her eyes and any corner of the plate, or the bolt.
+## No wall and no floor is between her eyes and any corner of the plate.
 func test_the_sluice_and_its_name_are_seen_from_the_wheel() -> void:
 	assert_almost_eq(_ground_y(AT_WHEEL + Vector3.UP), AT_WHEEL.y, 0.01, "she stands there")
 	assert_almost_eq((_zones[6].get_node("Props/OldSluice/Wheel/Turning") as Node3D).global_position, WHEEL, Vector3.ONE * 0.05)
 	var eyes: Vector3 = AT_WHEEL + Vector3.UP * EYES_M
-	var places: Array[Vector3] = [BOLT]
+	var places: Array[Vector3] = []
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)] as Array[Vector2]:
 		places.append(NAME_PLATE + Vector3(corner.x * HALF_PLATE.x, corner.y * HALF_PLATE.y, 0.0))
 	for place: Vector3 in places:

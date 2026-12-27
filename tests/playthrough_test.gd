@@ -17,6 +17,9 @@ const BEFORE_GUARD: Vector3 = Vector3(0.0, QUAY_Y, 31.8)
 const AT_MARKS: Vector3 = Vector3(1.0, 0.4, 39.0)
 ## In the sluice hall, before the handle.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
+## The gangway leads from the hut of Ostap to the platform.
+const GANGWAY_Z: float = -94.85
+const GANGWAY_END: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
 const TALK_LIMIT_S: float = 150.0
 ## The feet of the stairs and the ladder by which she goes from the bell room over all tiers.
 const TOP_STAIR: Vector3 = Vector3(-4.875, MIDDLE_TIER_Y, 19.4)
@@ -286,30 +289,33 @@ func play_until_the_dam_cracks() -> void:
 func hear_everything_from_ostap() -> void:
 	await go([
 		silence(), talk_to("Ostap"), silence(), talk_to("Ostap"),
-		WalkStep.wait_until(QuestState.knows.bind(&"dam_will_break"), TALK_LIMIT_S).named("listen to the end"),
-		stage_begins(5, 20.0)])
+		WalkStep.wait_until(QuestState.knows.bind(&"dam_will_break"), TALK_LIMIT_S).named("listen to the end")])
+	assert_false(keeper_door().is_open(), "his door stays shut until the dam cracks")
+	assert_eq(QuestState.get_stage(), 4)
+	await go(LastWays.to_gallery() + ([stage_begins(5, BALANCE.dam_cracks_up_there_s + 1.0)] as Array[WalkStep]))
 
 
 ## The same at a walk. The feelers in the pool hear steps on the gangway only when she runs.
 func walk_to_the_handle_and_ring() -> void:
+	await go(LastWays.gallery_to_ostap())
 	assert_true(keeper_door().is_open(), "Ostap has opened his door")
 	await go([
 		WalkStep.to(Vector3(-8.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(GANGWAY_END),
 		WalkStep.to(BEFORE_GATES), WalkStep.to(AT_HANDLE), WalkStep.use(handle())])
 
 
-## Through the door that Ostap has opened meanwhile, and over the gangway.
+## Down from the gallery, through the door that Ostap has opened meanwhile, and over the gangway.
 func run_to_the_platform() -> void:
+	await go(LastWays.gallery_to_ostap(WalkStep.Gait.RUN))
 	assert_true(keeper_door().is_open(), "Ostap has opened his door")
 	await go([
 		WalkStep.to(Vector3(-8.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(GANGWAY_END),
 		WalkStep.run_to(BEFORE_GATES)])
 
 
-## Back through the porch, the gallery and the room of the tank, and up to the wheel of the sluice. Ostap goes
-## down to its bolt meanwhile.
+## From the gallery through the outlet and the room of the tank, and up to the wheel of the sluice.
 func run_to_the_wheel() -> void:
-	await go(LastWays.to_wheel(WalkStep.Gait.RUN))
+	await go(LastWays.gallery_to_wheel(WalkStep.Gait.RUN))
 
 
 func ring_the_bell() -> void:

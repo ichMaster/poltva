@@ -3,8 +3,8 @@ extends Node3D
 ## The end of the level, after QuestState has sent level_ended: the picture goes dark, the water
 ## falls, and Myroslava tells how it has ended, while the shots show what the choice has changed:
 ## the hall, Hnat and Ostap, and the wall with the marks of the children and a new water line. After the
-## silence there is no Ostap any more, but the water that has closed over him, and his hat on it. The
-## credits follow.
+## silence there is no Ostap any more, but the dark water where his hut stood, with a few of its boards and
+## his hat on it. The credits follow.
 ##
 ## The scene has a camera of its own and a cover for the dark. What is seen shows the consequences
 ## by itself: the tier, the crowd, the characters. Nobody but Myroslava speaks. Every shot lasts as
@@ -44,16 +44,15 @@ const HALL_WAYS: Dictionary[StringName, Array] = {
 ## them after the choice. After the truth the camera goes over the canal along the middle tier:
 ## from Hnat, who stands apart, to Ostap among the people. The first line is about Hnat and the
 ## second about Ostap, and in the middle of the way both are in the picture. It rises so far that no
-## post of the railing hides his legs. After the silence it looks from before the balcony with the wheel, as
-## she did, down on the water before the old sluice and sinks towards the hat, which floats near the place
-## where he stood. Its way lies below the shaft of the wheel and the beam that carries it. Then it passes
-## Hnat at his place on the quay, between him and the water wheel: from there he is seen from the front or
-## from the side, whichever way he has turned.
+## post of the railing hides his legs. After the silence it is in the sluice hall and looks over the flood at
+## the wall that the hut of Ostap was built onto, between the landing of the gallery and the barred arch, and
+## sinks towards his hat. Then it passes Hnat at his place on the quay, between him and the water wheel: from
+## there he is seen from the front or from the side, whichever way he has turned.
 const PEOPLE_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
 		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 7.2, -15.0), Vector3(3.2, 6.5, -13.4)]],
 	QuestState.SILENCE: [
-		[Vector3(-23.2, 7.1, -95.1), Vector3(-23.0, 5.4, -99.0), Vector3(-23.05, 6.25, -97.3), Vector3(-22.65, 5.3, -99.5)],
+		[Vector3(-4.0, 6.8, -95.9), Vector3(-9.0, 5.2, -94.8), Vector3(-5.5, 6.0, -95.6), Vector3(-8.6, 5.2, -94.85)],
 		[Vector3(-1.75, 1.9, -21.8), Vector3(-3.6, 1.3, -19.0), Vector3(-1.6, 1.8, -20.3), Vector3(-3.7, 1.3, -18.95)]],
 }
 ## The same before the wall. It stays above the heads of those who pass on the quay, so that nobody
@@ -70,7 +69,7 @@ const USUAL_SHAPE: float = 16.0 / 9.0
 ## the black coat of Hnat. It is a spot light, which does not count among the 8 omni lights of a mesh.
 const HALL_LIGHT: float = 1.5
 const PEOPLE_LIGHT: float = 4.0
-## Over the water there is a light on the hat, which is dark, so everything around it stays darker.
+## Over the flood LeftBehind has a light of its own for the water around the hat, and the rest stays darker.
 const HAT_LIGHT: float = 1.6
 const WALL_LIGHT: float = 0.7
 

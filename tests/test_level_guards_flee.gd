@@ -379,7 +379,7 @@ func load_game(choice: StringName) -> void:
 
 ## The place to which a failure in stage 5 leads back.
 func return_place() -> Transform3D:
-	return (level.get_node("Checkpoints/KeepersThreshold/Place") as Marker3D).global_transform
+	return (level.get_node("Checkpoints/FarGallery/Place") as Marker3D).global_transform
 
 
 ## All three where they begin, the bed dry, and she is out of the way.

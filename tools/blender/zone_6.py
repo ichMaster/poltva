@@ -1,11 +1,10 @@
 """The sluice hall, zone 6, as a building: the channel with its pool, the bank, the platform, the outer walls,
-the ceiling and the stairs up to zone 7. What divides the hall is in sluice_hall/shell.py, the room of its
-keeper Ostap in sluice_hall/closet.py, and the rooms behind the wall of the bank in zone_6_tunnels.py.
+the ceiling and the stairs up to zone 7. What divides the hall is in sluice_hall/shell.py, the hut of its
+keeper Ostap in keeper_hut.py, and the rooms behind the wall of the bank in zone_6_tunnels.py.
 
 All sizes come from the solid blocks of the scene, and what is seen lies on their faces. Only out of
-reach something stands out from them: above people's heads, over the bunk and the stove. The gates,
-their controls, the rails, the dam, the gangway and the cable at the handle of the bell are
-other models.
+reach something stands out from them: above people's heads. The gates, their controls, the rails, the dam,
+the gangway and the cable at the handle of the bell are other models.
 """
 
 import math
@@ -27,7 +26,7 @@ from sluice_hall.masonry import (Vaults, Wall, arc, band, brickwork, chain, copi
 from sluice_hall.place import (BANK_X, BANK_Y, BAY, BAYS, BED_Y, CEILING_Y, CROSS_FAR, CROSS_NEAR, DEEP_Y, DOOR, EDGE_X, END_Z, FLOOD_Y,  # noqa: E402
                                GATES_Z, KEEPER_HIGH, KEEPER_LOW, LEFT_X, NEAR_Z, OVERFLOW, OVERFLOW_HALF, OVERHEAD, PART_RIGHT, PASSAGE, PIPE_X, PIPE_Z,
                                PLATFORM_Y, POOL_FAR, POOL_NEAR, POOL_X, RIGHT_X, SLOPE_M, START_Z, STREAKS, THIRDS, UNDER, VAULT_HIGH, VAULT_LOW, ZONE,
-                               cuts_at_thirds, high, low, marker, streak, third)
+                               cuts_at_thirds, high, low, marker, streak, third, use_weather)
 from sluice_hall.shell import GALLERY_DOORS, IRON, SERVICE, rivet  # noqa: E402
 
 # The steps out of the channel onto the bank.
@@ -564,7 +563,7 @@ def build_side_walls(batch, rng):
 
 
 def build_overflow_corner(batch, rng):
-    """The wall of the bank behind the keeper's room, with the arch of the old overflow."""
+    """The wall of the bank between the hut of the keeper and the end wall, with the arch of the old overflow."""
     wall, z0, z1 = Wall("z", LEFT_X, 1), KEEPER_LOW[2] + UNDER, END_Z - UNDER
     a, sill = OVERFLOW[2], LIP_Y
 
@@ -977,6 +976,7 @@ def flood_debris(batch, rng):
         grid(batch.part(f"BankWall_{third(z)}", "sailcloth"), rag, steps(0, 1, 1 / 8), steps(0, 1, 0.25))
 
 def build():
+    use_weather()
     STREAKS.clear()
     batch = Batch()
     vaults = Vaults(batch)
@@ -989,7 +989,7 @@ def build():
                                    flood_debris)):
         make(batch, rng_of(number))
     shell.build(batch, vaults, lambda number: rng_of(20 + number))
-    closet.build(batch, lambda number: rng_of(30 + number))
+    closet.build_curtain(fu.Kit(batch, "BankWall_3"), rng_of(36))
     build_ceiling(batch, vaults, rng_of(50))
     build_stairs(batch, vaults, rng_of(51))
     batch.build()

@@ -110,12 +110,6 @@ func break_off() -> void:
 	ended.emit()
 
 
-## What has just begun is a call: it goes on however far away she is, and whatever she holds.
-func make_call() -> void:
-	_is_call = _talk != null
-	_bears_weapon = _is_call
-
-
 ## Also while the answers are shown.
 func is_going_on() -> bool:
 	return _talk != null

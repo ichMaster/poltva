@@ -2,12 +2,11 @@ class_name BackDoor
 extends Node3D
 ## The door between the room of the first keepers and the porch of Ostap. Its leaf is lifted into the wall
 ## over it, and it is bolted on the -x side of this node, where the porch is. So the way through the
-## tunnels stays as long as it is until she has found him, and he alone goes the short way back: down to
-## the sluice, whose bolt he knocks out while she turns the wheel. Whoever comes to it from the porch can
-## draw the bolt too.
+## tunnels stays as long as it is until she has found him. Whoever comes to it from the porch can draw the
+## bolt and has a short way back.
 ##
-## It is bolted again after a failure and in a loaded game: nobody needs it to get on, and Ostap opens it
-## anew. The origin is the middle of the threshold.
+## It is bolted again after a failure and in a loaded game: nobody needs it to get on. The origin is the
+## middle of the threshold.
 
 ## The leaf is up.
 signal opened

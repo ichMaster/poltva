@@ -1,20 +1,23 @@
 """The walls that divide the sluice hall, over their solid blocks: the wall of the bank, the low vault over
-the entry basin, the wall on arches before the gates, the wall and the arch on the platform, the gallery,
-and the masonry in which the keeper has his room."""
+the entry basin, the wall on arches before the gates, the wall and the arch on the platform, and the gallery
+with its landing. The hut of the keeper on the wall of the bank is in hut.py."""
 
 import math
 
 from hall_structure import pieces
-from props.geo import Frame, add, beam, box, lerp, mul, shade, smoothstep, sub, tint, tube
+from props.geo import Frame, add, beam, box, lerp, mix, mul, rope, shade, smoothstep, sub, tint, tube
+from sluice.shapes import timber
 
 from . import place
 from .masonry import (Face, Skin, Wall, arc, arched, band, brickwork, dyed, flat, mottled, noise, patch, quoins, rubble, steps,
                       stone, turned)
 from .place import (BANK_X, BANK_Y, BEHIND_X, BLOCKS, CEILING_Y, CROSS_FAR, CROSS_NEAR, EDGE_X, END_Z, GALLERY_X, GALLERY_Y,
-                    KEEPER_HIGH, KEEPER_LOW, LEFT_X, NEAR_Z, OVERFLOW, PART_LEFT, PART_RIGHT, PLATFORM_Y, VAULT_HIGH, VAULT_LOW,
-                    high, low, streak, third, third_cuts)
+                    KEEPER_LOW, LEFT_X, NEAR_Z, OVERFLOW, PART_LEFT, PART_RIGHT, PLATFORM_Y, ROOM_HIGH, ROOM_LOW,
+                    VAULT_HIGH, VAULT_LOW, high, low, streak, third, third_cuts)
 
 IRON = (0.6, 0.52, 0.47)
+ROPE = (0.84, 0.76, 0.62)
+OLD = [(0.92, 0.86, 0.78), (0.76, 0.72, 0.68), (0.66, 0.6, 0.53), (0.82, 0.76, 0.7)]
 # From here to the end wall the wall of the bank has the arch of the overflow, see zone_6.py.
 CORNER_Z = KEEPER_LOW[2]
 # The openings with an arch below their straight lintel: how high it springs.
@@ -39,15 +42,13 @@ SERVICE = hole(("WallFarBankSide10", "WallFarBankSide13", "WallFarBankSide12"), 
 GALLERY_DOORS = [hole(names, 2) for names in (("WallFarBankSide7", "WallFarBankSide10", "WallFarBankSide9"),
                                               ("WallFarBankSide4", "WallFarBankSide7", "WallFarBankSide6"))]
 WEST_DOOR = hole(("WallFarBankSide1", "WallFarBankSide4", "WallFarBankSide3"), 2)
-EAST_DOOR = hole(("KeeperWallChannel1", "KeeperWallChannel3", "KeeperWallChannel2"), 2)
 
 
 def owner_of(path, p):
     """The object of the model to which a place on a block belongs."""
     name = path.split("/")[1]
     if name.startswith("Keeper"):
-        inside = KEEPER_LOW[0] - 0.01 < p[0] < KEEPER_HIGH[0] - 0.12 and PLATFORM_Y - 0.01 < p[1] < 4.96 and KEEPER_LOW[2] + 0.12 < p[2] < KEEPER_HIGH[2] - 0.12
-        return "Closet" if inside else "Keeper"
+        return "BankWall_3"
     if name.startswith("Gallery"):
         return "Gallery"
     if name.startswith("EntryVault"):
@@ -63,7 +64,9 @@ def owner_of(path, p):
 
 def make_skin():
     x0, x1 = BEHIND_X - 0.1, BEHIND_X
-    blocks = {path: b for path, b in BLOCKS.items() if path.startswith(("Floor/", "Walls/")) or path == "Props/WallPier"}
+    # What is of timber is built elsewhere.
+    timbers = ("Floor/GalleryLanding", "Walls/KeeperPost")
+    blocks = {path: b for path, b in BLOCKS.items() if path.startswith(("Floor/", "Walls/")) and not path.startswith(timbers) or path == "Props/WallPier"}
     plugs = [((-1.6, -1.6, -76.6), (1.6, 1.7, -75.9)), ((3.2, 2.6, -76.6), (5.0, 5.7, -75.9))]
     plugs += [((x0, foot, z0), (x1, lintel, z1)) for (z0, z1, lintel), foot in
               ((SERVICE, BANK_Y), (WEST_DOOR, PLATFORM_Y), *((door, GALLERY_Y) for door in GALLERY_DOORS))]
@@ -83,9 +86,6 @@ def is_mine(face):
     if up and face.path.startswith(("Floor/Bank", "Floor/FarBank")) and middle[0] > LEFT_X:
         return False
     if face.axis == 0 and face.path.startswith("Floor/") and abs(abs(face.at) - EDGE_X) < 0.01:
-        return False
-    # Boards lie on the floor of the keeper.
-    if up and face.path == "Walls/KeeperPier" and middle[0] < KEEPER_HIGH[0] - 0.05 and middle[2] > KEEPER_LOW[2] + 0.05:
         return False
     # Above an opening with an arch.
     if face.axis == 1 and face.side < 0 and face.path.split("/")[1] in (
@@ -110,26 +110,32 @@ def build_skin(batch, rng):
     for whole in skin.faces():
         if not is_mine(whole):
             continue
-        for face in cut_along_z(whole, third_cuts() + [CORNER_Z]):
+        for face in cut_along_z(whole, third_cuts() + [CORNER_Z, ROOM_HIGH[2] + 0.4]):
             on_side = face.axis == 0 and face.side > 0 and abs(face.at - LEFT_X) < 0.01
             if on_side and face.middle[2] < CORNER_Z:
                 continue
             up = face.axis == 1 and face.side > 0
             owner = owner_of(face.path, face.point(sum(face.u) / 2, sum(face.v) / 2, 0.03))
-            if owner == "Closet":
-                # He has whitewashed his room once, long ago.
-                skin.cover(batch.part(owner, "brick_wall"), face, closet_tint, 0.42)
-            elif up or face.path.startswith("Floor/Gallery"):
+            if on_side and face.middle[2] < ROOM_HIGH[2] + 0.4:
+                skin.cover(batch.part(owner, "brick_wall"), face, behind_hut, 0.2)
+            elif up or face.path.startswith(("Floor/Gallery", "Walls/Keeper")):
                 skin.cover(batch.part(owner, "stone"), face, walked)
             else:
-                skin.cover(batch.part(owner, "brick_wall"), face, 0.94 if owner == "Keeper" else 1.0, 0.7)
+                skin.cover(batch.part(owner, "brick_wall"), face, 1.0, 0.7)
     return skin
 
 
-def closet_tint(p):
+def behind_hut(p):
+    """The wall of the bank at the hut. Inside of his room Ostap has whitewashed it once, long ago. Around that
+    it is black from the smoke that leaves the hut through its joints, and below the floor green."""
+    x, y, z = p
+    inside = min(y - ROOM_LOW[1], ROOM_HIGH[1] + 0.2 - y, z - ROOM_LOW[2], ROOM_HIGH[2] - z)
     lime = smoothstep(-0.35, 0.3, noise(*p, 0.9) + 0.35 * noise(*p, 3.1))
-    k = 1.0 + 0.16 * lime
-    return tuple(c * f for c, f in zip(place.weather(p), (k, k * 0.985, k * 0.94)))
+    k = 1.0 + 0.32 * lime
+    colour = place.weather(p)
+    white = tuple(c * f for c, f in zip(colour, (k, k * 0.985, k * 0.94)))
+    around = 1.0 - 0.4 * smoothstep(-0.45, -0.05, inside) * smoothstep(ROOM_LOW[1] - 0.1, ROOM_LOW[1] + 0.6, y)
+    return mix(shade(colour, around), white, smoothstep(-0.03, 0.06, inside))
 
 
 # --- Openings ----------------------------------------------------------------------------
@@ -342,52 +348,56 @@ def build_gallery(batch, rng):
             x += wide
 
 
-# --- The masonry of the keeper's room ----------------------------------------------------
-
-def build_keeper(batch, rng):
-    """The chamber of the keeper of the sluice stands on a pier of its own beside the gates."""
-    slab, bricks = batch.part("Keeper", "zone_6_slab"), batch.part("Keeper", "brick_wall")
-    front = Wall("z", KEEPER_HIGH[0], 1)
-    far, near = KEEPER_LOW[2], KEEPER_HIGH[2]
-    top = KEEPER_HIGH[1]
-    toward = Wall("x", near, 1)
-    away = Wall("x", far, -1)
-    for wall, edge, side, widths in ((front, far, 1, (0.4, 0.25)), (front, near, -1, (0.4, 0.25)), (toward, KEEPER_HIGH[0], -1, (0.25, 0.4)),
-                                     (away, KEEPER_HIGH[0], -1, (0.25, 0.4))):
-        quoins(slab, wall, [(edge, side)], BANK_Y, top, rng, 0.02, widths, (0.2, 0.2))
-    for wall, a0, a1, gaps in ((front, far, near, [(EAST_DOOR[0] - 0.02, EAST_DOOR[1] + 0.02)]), (toward, LEFT_X, KEEPER_HIGH[0], []), (away, LEFT_X, KEEPER_HIGH[0], [])):
-        band(lambda a: slab, wall, a0, a1, PLATFORM_Y - 0.17, PLATFORM_Y - 0.003, 0.05, rng, longest=0.95)
-        band(lambda a: slab, wall, a0, a1, top - 0.16, top - 0.002, 0.06, rng, longest=0.95)
-    # An arch in the pier, closed long ago with other bricks.
-    a = (far + near) / 2
-    ring(bricks, front, a, 1.5, 0.75, rng, BANK_Y)
-    # The doorway: old bricks put back without a plumb line, and a beam over them.
-    z0, z1, lintel = EAST_DOOR
-    wood = batch.part("Keeper", "wood_dark")
-    beam(wood, front(z0 - 0.3, lintel + 0.09, 0.0), front(z1 + 0.24, lintel + 0.125, 0.0), 0.12, 0.17, (0.66, 0.58, 0.5), 0.01)
-    for edge, side in ((z0, -1), (z1, 1)):
-        y = PLATFORM_Y
-        while y < lintel - 0.02:
-            tall = min(0.078, lintel - y)
-            stone(bricks, front, tuple(sorted((edge - side * 0.004, edge + side * rng.uniform(0.12, 0.26)))), (y + 0.003, y + tall - 0.003), (-0.1, 0.014 + rng.uniform(-0.01, 0.016)), mottled(rng, 0.95, 0.24), 0.007)
-            y += tall
-    # The little window with its bars.
-    name = place.HIDEOUT + "Window"
-    (_, y0, w0), (_, y1, w1) = low(name), high(name)
-    rust, x = batch.part("Keeper", "rust"), (low(name)[0] + high(name)[0]) / 2
-    for z in steps(w0, w1, 0.13)[1:-1]:
-        tube(rust, [(x, y0 - 0.02, z), (x + rng.uniform(-0.01, 0.01), (y0 + y1) / 2, z + rng.uniform(-0.02, 0.02)), (x, y1 + 0.02, z)], 0.011, 5, IRON, False)
-    for y in (y0 + 0.24, y1 - 0.24):
-        beam(rust, (x, y, w0 - 0.02), (x, y, w1 + 0.02), 0.012, 0.035, IRON, ends=False)
-    stone(slab, front, (w0 - 0.12, w1 + 0.12), (y0 - 0.1, y0 + 0.004), (-0.3, 0.05), mottled(rng, 1.0), 0.012)
-    stone(slab, front, (w0 - 0.14, w1 + 0.14), (y1 - 0.004, y1 + 0.15), (-0.3, 0.03), mottled(rng, 0.95), 0.012)
-    # Soot over the window: his smoke goes out here when the wind stands on the pipe.
-    streak((KEEPER_HIGH[0], top, (w0 + w1) / 2), 0.4, 0.7)
+def build_landing(batch, rng):
+    """Boards that Ostap has laid before the southern half of the doorway to the stair, and the rail along the
+    outer end of the gallery. Both are fixed to the wall and to the slabs, not to his hut."""
+    wood, rust = batch.part("Gallery", "wood"), batch.part("Gallery", "rust")
+    start, stop = low("Floor/GalleryLanding"), high("Floor/GalleryLanding")
+    thick = 0.045
+    x = start[0] + 0.004
+    while x < stop[0] - 0.02:
+        wide = min(rng.uniform(0.15, 0.23), stop[0] - x)
+        wide = stop[0] - x if stop[0] - x - wide < 0.09 else wide
+        tone, out = tint(rng, rng.choice(OLD), 0.1), rng.uniform(0.0, 0.05)
+        timber(wood, (x + wide / 2, GALLERY_Y - thick / 2, stop[2] - 0.004), (x + wide / 2, GALLERY_Y - thick / 2, start[2] - out), wide - 0.008, thick,
+               lambda p, c=tone: shade(c, 0.95 + 0.2 * noise(p[0] * 3, p[1], p[2], 1.1)), chamfer=0.005, cuts=2)
+        x += wide
+    for z in (start[2] + 0.05, stop[2] - 0.035):
+        beam(rust, (LEFT_X - 0.06, start[1] + 0.024, z), (stop[0] - 0.01, start[1] + 0.024, z), 0.05, 0.05, IRON)
+    streak((LEFT_X, start[1], start[2] + 0.05), 0.12, 1.1)
+    # The rail: thin posts, a pole on top and a rope at the height of the knees, like those of the gangway.
+    cord = batch.part("Gallery", "rope")
+    for name in ("Landing", "Corner", "End", "Edge"):
+        for level in ("Middle", "Top"):
+            path = f"Props/GalleryRail{name}{level}"
+            a, b = low(path), high(path)
+            along = 0 if b[0] - a[0] > b[2] - a[2] else 2
+            ends = [tuple(c[k] if k == along else (a[k] + b[k]) / 2 for k in range(3)) for c in (a, b)]
+            count = max(3, round((b[along] - a[along]) / 0.3))
+            seed = rng.uniform(0, 50)
+            if level == "Middle":
+                if name == "Edge":
+                    # Its end is hidden in the lashing at the last post.
+                    ends[1] = add(ends[1], (0.0, 0.0, -0.05))
+                rope(cord, ends[0], ends[1], 0.02, 0.013, 8, 5, tint(rng, ROPE, 0.08))
+                continue
+            line = [add(tuple(lerp(p, q, i / count) for p, q in zip(*ends)), (0.0, 0.012 * noise(i, seed, 0, 0.7), 0.0)) for i in range(count + 1)]
+            tube(wood, line, [0.022 + 0.003 * noise(i, 1, seed, 0.8) for i in range(count + 1)], 7, tint(rng, (0.96, 0.88, 0.76), 0.1))
+    knees, top = (high(f"Props/GalleryRailEdge{level}")[1] - 0.03 for level in ("Middle", "Top"))
+    edge = low("Props/GalleryRailEdgeTop"), high("Props/GalleryRailEdgeTop")
+    places = [(LEFT_X + 0.05, start[2] + 0.03), (stop[0] - 0.03, start[2] + 0.03), (stop[0] - 0.03, stop[2] + 0.03), (edge[1][0] - 0.03, stop[2] + 0.03),
+              (edge[1][0] - 0.03, (edge[0][2] + edge[1][2]) / 2 + 0.1), (edge[1][0] - 0.03, edge[1][2] - 0.05)]
+    for x, z in places:
+        head = (x + rng.uniform(-0.01, 0.01), top + rng.uniform(0.03, 0.06), z + rng.uniform(-0.01, 0.01))
+        timber(wood, (x, GALLERY_Y - 0.02, z), head, 0.044, 0.042, shade(tint(rng, rng.choice(OLD), 0.1), 0.86), chamfer=0.006)
+        for y, thick in ((knees, 0.034), (top, 0.037)):
+            tube(cord, [(x, y - 0.025, z), (x, y + 0.025, z)], thick, 7, tint(rng, ROPE, 0.1))
+        box(rust, Frame((x, GALLERY_Y, z)), (0.0, 0.01, 0.0), (0.11, 0.02, 0.1), IRON)
 
 
 def build(batch, vaults, rng_of):
     build_openings(batch, rng_of(0))
     build_entry(batch, vaults, rng_of(1))
     build_gallery(batch, rng_of(2))
-    build_keeper(batch, rng_of(3))
+    build_landing(batch, rng_of(3))
     build_skin(batch, rng_of(4))

@@ -236,7 +236,7 @@ func test_the_time_waits_while_she_turns_the_old_wheel() -> void:
 
 
 func test_the_gangway_can_be_walked_in_every_state() -> void:
-	QuestState.learn(KeeperDoor.TOLD)
+	(level.find_child("KeeperDoor", true, false) as KeeperDoor).open()
 	for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
 		var result: WalkResult = await walk(state, AT_GANGWAY, _over_gangway(true))
 		assert_true(result.is_ok(), result.describe())
@@ -248,8 +248,8 @@ func test_the_gangway_can_be_walked_in_every_state() -> void:
 
 ## From his room to the platform within seconds, the way that Ostap takes as well.
 func test_the_gangway_leads_from_the_room_of_the_keeper_to_the_platform() -> void:
-	QuestState.learn(KeeperDoor.TOLD)
 	var door: KeeperDoor = level.find_child("KeeperDoor", true, false) as KeeperDoor
+	QuestState.begin_stage(5)
 	var result: WalkResult = await walk(DROUGHT, IN_HIS_ROOM, [WalkStep.wait_until(door.is_open, 5.0)] as Array[WalkStep])
 	assert_true(result.is_ok(), result.describe())
 	result = await walker.walk(_over_gangway(false))
