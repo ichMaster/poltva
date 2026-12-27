@@ -121,7 +121,6 @@
       "myroslava_story_01",
       "guard_who_01",
       "myroslava_who_01",
-      "myroslava_who_02",
       "guard_who_02",
       "myroslava_who_03"
     ],
@@ -143,10 +142,7 @@
       "water_mark_answered"
     ],
     "lines": [
-      "guard_story_01",
-      "guard_story_02",
-      "guard_story_03",
-      "myroslava_story_02"
+      "guard_story_01"
     ],
     "teaches": [
       "mission_was_given"
@@ -166,9 +162,7 @@
     "lines": [
       "guard_story_04",
       "guard_story_05",
-      "guard_story_06",
-      "myroslava_bridge_01",
-      "guard_right_02"
+      "guard_story_06"
     ],
     "teaches": [],
     "teaches_with": {

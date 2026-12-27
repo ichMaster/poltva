@@ -18,7 +18,7 @@ The scripts run in the Python of Blender, which has numpy and can write OGG Vorb
 
 Recording needs a key of an ElevenLabs account that has the voices, in a plan that allows sound with 48 kHz (Pro or higher). The script takes it from the environment variable `ELEVENLABS_API_KEY`. If that is not set, it reads a YAML file: `ELEVENLABS_KEY_FILE` is its path and `ELEVENLABS_KEY_FIELD` the name of the field, `elevenlabs_api_key` if not set. The key is never printed and belongs in no file of this repository.
 
-Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four and a whispered one six. All 406 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
+Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four and a whispered one six. All 400 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
 
 ## What is where
 

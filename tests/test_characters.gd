@@ -962,10 +962,9 @@ func test_after_the_right_answer_he_gives_her_the_mission_and_lets_her_pass() ->
 	VoicePlayer.choose(RIGHT)
 	assert_true(await _until_heard(&"guard_story_06", 120.0))
 	assert_false(QuestState.knows(ANSWERED), "not before he has said it")
-	assert_true(await _until_heard(&"myroslava_bridge_01"))
-	assert_true(QuestState.knows(ANSWERED))
 	assert_true(await _until_silent())
 	await ticks(3)
+	assert_true(QuestState.knows(ANSWERED))
 	var mission: Array[StringName] = [&"myroslava_mark_02", &"guard_right_01"]
 	for talk: StringName in [&"guard_who", &"guard_mission", &"guard_way"] as Array[StringName]:
 		mission.append_array(Talks.find(talk).lines)
@@ -984,7 +983,7 @@ func test_he_gives_her_the_mission_again_when_she_comes_back() -> void:
 	await _go_to(2.0)
 	assert_true(await _until_asked())
 	VoicePlayer.choose(RIGHT)
-	assert_true(await _until_heard(&"guard_story_02", 60.0))
+	assert_true(await _until_heard(&"guard_story_01", 60.0))
 	player.place_at(Vector3(0.0, 0.0, 9.0))
 	await ticks(3)
 	assert_false(guard.is_talking())
@@ -1003,7 +1002,9 @@ func test_he_gives_her_the_mission_again_when_she_comes_back() -> void:
 	player.place_at(Vector3(0.0, 0.0, 2.0))
 	assert_true(await _until_heard(&"guard_story_04", 10.0))
 	assert_false(&"guard_story_01" in _heard)
-	assert_true(await _until_heard(&"myroslava_bridge_01", 60.0))
+	assert_true(await _until_heard(&"guard_story_06", 60.0))
+	assert_true(await _until_silent())
+	await ticks(3)
 	assert_true(QuestState.knows(ANSWERED))
 
 
@@ -1012,7 +1013,9 @@ func test_walking_on_after_he_has_let_her_pass_loses_nothing() -> void:
 	await _go_to(2.0)
 	assert_true(await _until_asked())
 	VoicePlayer.choose(RIGHT)
-	assert_true(await _until_heard(&"myroslava_bridge_01", 120.0))
+	assert_true(await _until_heard(&"guard_story_06", 120.0))
+	assert_true(await _until_silent())
+	await ticks(3)
 	player.place_at(Vector3(0.0, 0.0, -6.0))
 	await ticks(3)
 	assert_false(guard.is_talking())
@@ -1060,7 +1063,9 @@ func test_twice_wrong_and_then_right() -> void:
 	await _go_to(11.0)
 	await _go_to(2.5)
 	await _answer(RIGHT_AGAIN)
-	assert_true(await _until_heard(&"myroslava_bridge_01", 120.0), "after the mission")
+	assert_true(await _until_heard(&"guard_story_06", 120.0), "after the mission")
+	assert_true(await _until_silent())
+	await ticks(3)
 	assert_true(QuestState.knows(ANSWERED))
 	assert_true(guard.global_position.is_equal_approx(Vector3.ZERO), "he has not moved")
 

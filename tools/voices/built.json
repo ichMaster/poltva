@@ -26,26 +26,26 @@
  "guard_mark_01": {
   "made_by": "voice",
   "text": "Стій! Тут Сухи́й Брід. По́значка води́ сього́дні яка́? Ко́лір кажи́!",
-  "file": "f3002bdcc76073912c64",
-  "source": "a5ac9c44fb1347a335e4",
-  "take": 9,
-  "tried": 11
+  "file": "0b6e93824771b5e40df9",
+  "source": "ad702677907c16353b16",
+  "take": 13,
+  "tried": 14
  },
  "guard_mark_02": {
   "made_by": "voice",
-  "text": "А мені́ що до то́го? На стіні́ намальо́вано. Ну, ко́лір?",
-  "file": "819bbd4bf9b2a76dd780",
-  "source": "624d756bf16ecb95c56e",
-  "take": 7,
-  "tried": 9
+  "text": "А мені́ що до то́го? На стіні́ намальо́вано.",
+  "file": "6911a4b5f43c89bbb705",
+  "source": "76bf408dc93ab685ebf0",
+  "take": 12,
+  "tried": 12
  },
  "guard_mark_03": {
   "made_by": "voice",
-  "text": "О, зно́ву ти. Ну? Яко́го ко́льору?",
-  "file": "6c2fd077404b2ef0a836",
-  "source": "94b29e74c19e18583886",
-  "take": 9,
-  "tried": 10
+  "text": "О, зно́ву ти. То яко́го ко́льору?",
+  "file": "14c78b97e2cdd1df6b20",
+  "source": "4807c8700c3b464eccb5",
+  "take": 12,
+  "tried": 13
  },
  "guard_reminds_01": {
   "made_by": "voice",
@@ -57,19 +57,11 @@
  },
  "guard_right_01": {
   "made_by": "voice",
-  "text": "Еге́, помара́нчева. Диви́, не сліпа́. І хто ж ти така́?",
-  "file": "c659a951bea30ed173fa",
-  "source": "5e2543901acb275fc6e0",
-  "take": 11,
-  "tried": 12
- },
- "guard_right_02": {
-  "made_by": "voice",
-  "text": "Тобі́ ви́стачить. За пору́ччя трима́йся.",
-  "file": "725fcf627ef9b092cdad",
-  "source": "5d372c5b0f9d52e66099",
-  "take": 13,
-  "tried": 14
+  "text": "Еге́, помара́нчева. І хто ж ти така́?",
+  "file": "a464e1c8b54402a894b7",
+  "source": "d3f620129e455595b6ca",
+  "take": 17,
+  "tried": 17
  },
  "guard_short_01": {
   "made_by": "voice",
@@ -97,27 +89,11 @@
  },
  "guard_story_01": {
   "made_by": "voice",
-  "text": "Обхі́дниця, ка́жеш… То ма́ю для те́бе робо́ту.",
-  "file": "507763c195f3ada1898b",
-  "source": "a81b3f080dc049715f46",
-  "take": 8,
-  "tried": 10
- },
- "guard_story_02": {
-  "made_by": "voice",
-  "text": "Дзвін той б’є щоно́чі, а хто б’є — чорт його́ зна́є. Ніхто́ не спить. І я не сплю.",
-  "file": "69d775f09c0cc5bfa534",
-  "source": "806a93c78bdc11957091",
-  "take": 8,
-  "tried": 10
- },
- "guard_story_03": {
-  "made_by": "voice",
-  "text": "Ще й вода́ здурі́ла: то нема́, то по са́му ши́ю. Дізна́йся, хто дзво́нить і на́що.",
-  "file": "7e3ee65927615f211939",
-  "source": "b6bf037bcab4bafe5b2f",
-  "take": 8,
-  "tried": 10
+  "text": "Б’є, щоно́чі. А хто б’є — чорт його́ зна́є. От і дізна́йся.",
+  "file": "b73c179c4265292b1135",
+  "source": "39ad666dd5274434abc1",
+  "take": 11,
+  "tried": 13
  },
  "guard_story_04": {
   "made_by": "voice",
@@ -185,11 +161,11 @@
  },
  "guard_who_01": {
   "made_by": "voice",
-  "text": "Зі Млині́в?! Та то ж два дні по тру́бах!",
-  "file": "001c3c4f8eb66eb62308",
-  "source": "9a740e2473333173e797",
-  "take": 8,
-  "tried": 8
+  "text": "Зі Млині́в?.. То там, де мину́лого ро́ку лю́ди заги́нули?",
+  "file": "5fd3980ea94275a989b4",
+  "source": "db961e772e4542b08036",
+  "take": 12,
+  "tried": 12
  },
  "guard_who_02": {
   "made_by": "voice",
@@ -1063,14 +1039,6 @@
   "take": 5,
   "tried": 7
  },
- "myroslava_bridge_01": {
-  "made_by": "voice",
-  "text": "А тут… глибо́ко? Під містко́м.",
-  "file": "5138ccad78dd791fd7ea",
-  "source": "5799ee018341fc7ca87b",
-  "take": 6,
-  "tried": 6
- },
  "myroslava_cable_01": {
   "made_by": "voice",
   "text": "То це ви дзво́ните.",
@@ -1459,11 +1427,11 @@
  },
  "myroslava_mark_02": {
   "made_by": "voice",
-  "text": "Помара́нчева. І ще ма́жеться, халту́рники.",
-  "file": "3712ca7a0d1202700e28",
-  "source": "cd67ba6260a9d4c2ab05",
-  "take": 8,
-  "tried": 8
+  "text": "Помара́нчева.",
+  "file": "fae3fba7b4520a17f4f4",
+  "source": "784659ff60728e1d6cdd",
+  "take": 9,
+  "tried": 11
  },
  "myroslava_mark_03": {
   "made_by": "voice",
@@ -1707,19 +1675,11 @@
  },
  "myroslava_story_01": {
   "made_by": "voice",
-  "text": "Миросла́ва. Обхі́дниця. Зі Стари́х Млині́в, якщо́ ти таке́ чув.",
-  "file": "9f1fa70d5480ba7740d1",
-  "source": "70ae77c2b504a168ef78",
-  "take": 7,
-  "tried": 7
- },
- "myroslava_story_02": {
-  "made_by": "voice",
-  "text": "За цим і прийшла́, ге́нію. В ко́го пита́ти?",
-  "file": "1a9f7c9bd52642b0a27b",
-  "source": "6c62d830c872af25e028",
-  "take": 6,
-  "tried": 8
+  "text": "Миросла́ва. Обхі́дниця. Зі Стари́х Млині́в.",
+  "file": "0c1245d280bfd687a6d8",
+  "source": "b153c8b4ad3aa34ccc53",
+  "take": 10,
+  "tried": 10
  },
  "myroslava_top_01": {
   "made_by": "voice",
@@ -1859,27 +1819,19 @@
  },
  "myroslava_who_01": {
   "made_by": "voice",
-  "text": "Два. В нас торі́к уночі́ вода́ прийшла́. Ніхто́ й не кри́кнув. Полови́ни люде́й нема́.",
-  "file": "0e8eb756910c6d9f9db1",
-  "source": "020d9f2e9607d97da4be",
-  "take": 2,
-  "tried": 3
- },
- "myroslava_who_02": {
-  "made_by": "voice",
-  "text": "І ма́ми нема́. І бра́та. А я ви́пливла…",
-  "file": "c5b783985e48bf4663c2",
-  "source": "93c8fd80862d8ea11790",
-  "take": 3,
-  "tried": 3
+  "text": "Так. І моя́ роди́на заги́нула.",
+  "file": "01243af9e3692abd88d8",
+  "source": "116baff6e6fd60cae89c",
+  "take": 4,
+  "tried": 6
  },
  "myroslava_who_03": {
   "made_by": "voice",
-  "text": "Та що вже. Ка́жуть, у вас дзвін б’є. То посла́ли найрозу́мнішу.",
-  "file": "0742a3313dd50f87c65d",
-  "source": "a44c7e85de99a549bac3",
-  "take": 6,
-  "tried": 6
+  "text": "Та що вже. Ка́жуть, у вас дзвін б’є. Посла́ли гля́нути.",
+  "file": "8ee83ea56434c02444dc",
+  "source": "85c8276ed95b9ba0c201",
+  "take": 8,
+  "tried": 9
  },
  "ostap_alive_01": {
   "made_by": "voice",
