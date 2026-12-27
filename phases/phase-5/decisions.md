@@ -16,6 +16,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | Dec 26, 2026, 15:42 | Dec 26, 2026, 23:28 | 7 h 46 min | The owner's wishes 12 to 34 |
 | Dec 27, 2026, 02:15 | Dec 27, 2026, 06:06 | 3 h 51 min | The owner's wishes 35 to 46 |
 | Dec 27, 2026, 07:05 | Dec 27, 2026, 12:55 | 5 h 50 min | The owner's wishes 47 and 48: Ostap's hut and the teaser |
+| Dec 27, 2026, 16:36 | Dec 27, 2026, 16:40 | 4 min | Files that nothing uses are deleted |
 
 ## Answers before the start
 
@@ -252,7 +253,7 @@ The `code-review` skill at level `high` went through the game code. Five reviewi
 | The water sorted all lamps of the zones in every frame | `level/water_surface.gd` | Fixed: four times a second, and at once when the camera jumps |
 | `Architecture.md` was behind the build: the number of autoloads, the exceptions of principle 2, signals, `ZoneEcho`, the hidden solid ground, two groups, the bus `Music`, the textures of the hands | `specification/Architecture.md`, `level/zones/zone.gd` | Fixed |
 | `CLAUDE.md` still described five phases | `CLAUDE.md` | Fixed |
-| Files that nothing uses: a material and an empty placeholder; three textures | `materials/bronze.tres`, `player/.gitkeep`; `materials/textures/brick_detail.png`, `slab_detail.png`, `brick_tones.png` | The first two are deleted. The three textures are left for the owner to delete, see validation.md |
+| Files that nothing uses: a material and an empty placeholder; three textures | `materials/bronze.tres`, `player/.gitkeep`; `materials/textures/brick_detail.png`, `slab_detail.png`, `brick_tones.png` | Fixed: all are deleted, the three textures on Dec 27, 2026, with the owner's permission |
 | Criterion 5.1 was proved only for what is seen at the start: hidden models, later states of the game and plain materials passed | `tests/test_final_look.gd` | Fixed: the test plays the level through both endings and looks at every surface; it fails for each of nine faults made on purpose |
 | Criterion 5.5 was proved on lamps of a test scene, not on those of the level | `tests/test_lamps_in_level.gd` | Fixed: light and glass of every wheel lamp of the level, in every state; seven faults made on purpose are found |
 | Removing the wet walls, the light grid, the level sounds, the ambience or the echo went unnoticed | `tests/test_start.gd` | Fixed |
