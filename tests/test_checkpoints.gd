@@ -5,16 +5,21 @@ extends LevelWalkTest
 
 const STATES: Array[WaterSystem.State] = [DROUGHT, WORKING, SURGE]
 const TICKS_PER_S: int = 60
+const GANGWAY_Z: float = -94.85
 ## Far from all checkpoints: the middle of the hall.
 const ELSEWHERE: Vector3 = Vector3(5.0, MIDDLE_TIER_Y, 0.0)
 const ENEMIES: PackedScene = preload("res://actors/enemies.tscn")
 ## On the route after each checkpoint: what she has to see from its place.
 const NEXT_ON_THE_WAY: Dictionary[int, Vector3] = {
 	2: Vector3(0.0, QUAY_Y + 0.5, 21.4), 3: Vector3(0.65, BED_Y + 0.5, -3.0),
-	4: Vector3(0.1, BED_Y + 0.5, -33.0), 5: Vector3(4.6, PLATFORM_Y + 0.5, -90.0),
+	4: Vector3(0.1, BED_Y + 0.5, -33.0),
+	# Ostap, who tells her once more what she can do. The one way is on her left, and the other on her right.
+	5: Vector3(-8.75, PLATFORM_Y + 1.3, -93.7),
 }
-## The same from the place of the last stage after the choice: the walkway to the hall.
-const WALKWAY: Vector3 = Vector3(2.7, 6.1, -66.0)
+## The same from the places of the last stage after each choice: the walkway to the hall, and the tunnel.
+const AFTER_CHOICE: Dictionary[StringName, Vector3] = {
+	QuestState.TRUTH: Vector3(2.7, 6.1, -66.0), QuestState.SILENCE: Vector3(-23.9, 6.7, -76.0),
+}
 
 ## The stages in the order in which they were reached, and where her feet were then.
 var _reached: Array[int] = []
@@ -79,15 +84,19 @@ func test_the_route_leads_through_every_checkpoint_and_a_failure_leads_back() ->
 	assert_eq(_reached, [2, 3, 4] as Array[int], "the platform alone begins nothing")
 	QuestState.begin_stage(5)
 	await _fail_and_come_back(5, DROUGHT)
-	await _go_on(platform_to_hall())
+	await _go_on([WalkStep.to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.to(Vector3(5.6, PLATFORM_Y, -91.0))] as Array[WalkStep]
+			+ platform_to_hall())
 	assert_eq(_reached, [2, 3, 4, 5] as Array[int], "each of them once")
 
 
-## The sluice hall is under water after either choice, so the last stage has another place from then on:
-## above the water, on the ground, with the way to the hall before her. It begins nothing.
+## The sluice hall is under water after either choice, so the last stage has another place from then on,
+## and each choice has its own: above the water, on the ground, with the way out before her. It begins
+## nothing.
 func test_after_the_choice_she_comes_back_above_the_flooded_hall(
 		choice: StringName = use_parameters([QuestState.TRUTH, QuestState.SILENCE])) -> void:
-	var places: Array[Checkpoint] = _all_checkpoints().filter(func(one: Checkpoint) -> bool: return one.after_choice)
+	assert_eq(_all_checkpoints().filter(func(one: Checkpoint) -> bool: return not one.after_choice.is_empty()).size(), 2)
+	var places: Array[Checkpoint] = _all_checkpoints().filter(
+			func(one: Checkpoint) -> bool: return one.after_choice == String(choice))
 	assert_eq(places.size(), 1)
 	var place: Transform3D = places[0].get_place()
 	assert_eq(places[0].stage, QuestState.LAST_STAGE)
@@ -105,7 +114,7 @@ func test_after_the_choice_she_comes_back_above_the_flooded_hall(
 	assert_almost_eq(-player.global_basis.z, -place.basis.z, Vector3.ONE * 0.01)
 	assert_true(player.is_on_ground())
 	assert_gt(place.origin.y, WaterSystem.get_sluice_height(), "her feet are dry")
-	_assert_sees(WALKWAY, "the way to the hall")
+	_assert_sees(AFTER_CHOICE[choice], "the way out")
 
 
 func test_the_places_of_the_story_begin_nothing_by_themselves() -> void:
@@ -209,25 +218,28 @@ func test_from_each_place_she_sees_where_the_way_goes_on() -> void:
 		_assert_sees(NEXT_ON_THE_WAY[stage], "stage %d" % stage)
 
 
-## She has no time to look for the two things after the dam has cracked.
-func test_from_the_place_of_stage_5_everything_is_near_and_in_view() -> void:
-	const HANDLE: Vector3 = Vector3(4.2, 4.4, -84.0)
-	const TOP_OF_THE_DAM: Vector3 = Vector3(2.6, 4.2, -100.2)
-	# She stands before a wheel when she uses it.
+## She stands in the doorway between the room of Ostap and the gangway. Neither way is before her more than
+## the other one, and at a run she is at each of the two things long before the time is over.
+func test_from_the_place_of_stage_5_both_ways_are_near() -> void:
 	const AT_THE_HANDLE: Vector3 = Vector3(4.7, PLATFORM_Y, -83.6)
-	const AT_THE_WHEELS: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
-	WaterSystem.set_state_immediately(DROUGHT)
+	QuestState.begin_stage(5)
 	await _stand_at(5)
-	_assert_sees(HANDLE, "the handle")
-	_assert_sees(TOP_OF_THE_DAM, "the dam")
-	for wheel: Node in level.find_child("Controls", true, false).get_children():
-		_assert_sees((wheel as Node3D).global_position + Vector3(0.3, 1.0, 0.0), wheel.name)
-	for target: Vector3 in [AT_THE_HANDLE, AT_THE_WHEELS] as Array[Vector3]:
+	var ahead: Vector3 = -player.global_basis.z
+	assert_gt(ahead.angle_to(Vector3.RIGHT), deg_to_rad(45.0), "the gangway is on her left")
+	assert_gt(ahead.angle_to(Vector3.LEFT), deg_to_rad(45.0), "the porch is on her right")
+	var over_gangway: Array[WalkStep] = [
+		WalkStep.run_to(Vector3(5.0, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(Vector3(5.4, PLATFORM_Y, -91.0)),
+		WalkStep.run_to(AT_THE_HANDLE)]
+	var ways: Dictionary[String, Array] = {
+		"the handle": over_gangway,
+		"the wheel of the sluice": LastWays.to_wheel(WalkStep.Gait.RUN),
+	}
+	for goal: String in ways:
 		await _stand_at(5)
-		var result: WalkResult = await walker.walk([WalkStep.run_to(target)])
+		var result: WalkResult = await walker.walk(ways[goal])
 		assert_true(result.is_ok(), result.describe())
-		gut.p("at %.1v after %.1f s" % [target, result.seconds])
-		assert_lt(result.seconds, 5.0, "at %.1v" % target)
+		gut.p("at %s after %.1f s" % [goal, result.seconds])
+		assert_lt(result.seconds, 0.3 * BALANCE.choice_time_s, "at %s" % goal)
 
 
 # Moving water
@@ -404,7 +416,7 @@ func _all_checkpoints() -> Array[Checkpoint]:
 ## Those that begin a stage, in their order. test_checkpoints_on_the_way.gd has the others.
 func _checkpoints() -> Array[Checkpoint]:
 	var result: Array[Checkpoint] = _all_checkpoints().filter(
-		func(one: Checkpoint) -> bool: return not one.after_choice and one.step == 0)
+		func(one: Checkpoint) -> bool: return one.after_choice.is_empty() and one.step == 0)
 	result.sort_custom(func(a: Checkpoint, b: Checkpoint) -> bool: return a.stage < b.stage)
 	return result
 

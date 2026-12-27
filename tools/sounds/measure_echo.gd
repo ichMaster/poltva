@@ -7,7 +7,9 @@ extends Node
 ##
 ## The time of the real room is that of Eyring: 0.161 * volume / (-surface * ln(1 - a)), where a is
 ## the mean absorption. The zones 6 and 7 are kept shorter than that. In the bare sluice hall words
-## would run into each other, and the walkway would echo as long as the main hall.
+## would run into each other, and the walkway would echo as long as the main hall. The way back, which
+## stands here as number 8, echoes longer: the formula knows nothing of a narrow tunnel that leads the
+## sound along for sixty metres.
 
 ## The share of the sound around 500 to 1000 Hz that a surface swallows, as textbooks of acoustics
 ## give it. Old brickwork has deep open joints; smooth brick would have half of that. Boards
@@ -26,6 +28,7 @@ const ROOMS: Array[Dictionary] = [
 	{&"volume": 450, &"brick": 450, &"stone": 150, &"open": 18},
 	{&"volume": 3500, &"brick": 1130, &"stone": 420, &"water": 120, &"boards": 40, &"open": 20},
 	{&"volume": 1300, &"brick": 840, &"stone": 280, &"water": 132, &"open": 6},
+	{&"volume": 360, &"brick": 430, &"stone": 170, &"open": 10},
 ]
 const LINE: StringName = &"guard_mark_01"
 const CLICK_S: float = 4.0
@@ -78,7 +81,7 @@ func _write_curves(path: String, echoes: Array[EchoMeter.Echo]) -> bool:
 	if file == null:
 		printerr("measure_echo: %s cannot be written: %s" % [path, error_string(FileAccess.get_open_error())])
 		return false
-	file.store_line("seconds,zone_1,zone_2,zone_3,zone_4,zone_5,zone_6,zone_7")
+	file.store_line("seconds,zone_1,zone_2,zone_3,zone_4,zone_5,zone_6,zone_7,way_back")
 	for step: int in range(0, echoes[0].decay_db.size(), roundi(CURVE_STEP_S / EchoMeter.STEP_S)):
 		var row: PackedStringArray = ["%.2f" % (step * EchoMeter.STEP_S)]
 		for echo: EchoMeter.Echo in echoes:

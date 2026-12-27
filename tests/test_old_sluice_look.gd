@@ -1,7 +1,8 @@
 extends GutTest
 ## The look of the old sluice: the parts of models/old_sluice.glb in level/old_sluice.tscn. They have
-## to keep clear of each other while the leaf rises, its racks and pinions have to fit, and whoever
-## comes with a lamp has to be able to read what it is. What the sluice does is not tested here.
+## to keep clear of each other while the leaf rises, its racks and pinions have to fit, and its name has
+## to be readable although it is eaten by rust. That it is seen from the wheel is in test_sluice_hall.gd, and what the
+## sluice does in test_old_sluice.gd.
 
 const SCENE: PackedScene = preload("res://level/old_sluice.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -9,26 +10,46 @@ const MATERIALS: String = "res://materials/"
 const PALE: String = "zone_7_calcite"
 ## Every part and the space that it may take, around its own origin.
 const PARTS: Dictionary[StringName, AABB] = {
-	&"Fixed": AABB(Vector3(-0.55, -0.2, -6.5), Vector3(12.4, 7.95, 10.0)),
-	&"Leaf": AABB(Vector3(0.05, 0.0, -2.15), Vector3(0.27, 4.42, 4.3)),
-	&"Pinions": AABB(Vector3(-0.19, -0.19, -4.0), Vector3(0.38, 0.38, 6.7)),
-	&"Shaft": AABB(Vector3(0.2, -0.14, -0.14), Vector3(14.0, 0.28, 0.28)),
+	&"Fixed": AABB(Vector3(-0.55, -0.2, -2.52), Vector3(5.1, 11.4, 5.04)),
+	&"Leaf": AABB(Vector3(0.05, 0.0, -2.15), Vector3(0.35, 7.9, 4.3)),
+	&"Pinions": AABB(Vector3(-0.19, -0.19, -2.5), Vector3(0.38, 0.38, 5.0)),
+	&"Upright": AABB(Vector3(-0.14, 0.0, -0.14), Vector3(0.28, 2.0, 0.28)),
+	&"Bolt": AABB(Vector3(-0.1, -0.15, -0.6), Vector3(0.2, 0.3, 1.2)),
+	&"Shaft": AABB(Vector3(0.2, -0.14, -0.14), Vector3(8.3, 0.28, 0.28)),
 	&"Wheel": AABB(Vector3(-0.83, -0.83, -0.2), Vector3(1.66, 1.66, 0.4)),
-	&"Stand": AABB(Vector3(-0.45, 0.0, -0.95), Vector3(0.9, 3.1, 1.3)),
+	&"Stand": AABB(Vector3(-1.2, 0.0, -0.2), Vector3(2.4, 1.7, 0.4)),
 	&"Drain": AABB(Vector3(-4.05, -3.5, -2.05), Vector3(3.65, 7.9, 4.1)),
 }
 const MOST_TRIANGLES: int = 45_000
-const CEILING_Y: float = 7.7
+## The racks stand upright before the wall. There the vault of the tower begins.
+const VAULT_Y: float = 10.95
 ## Nobody may bump into the stones beside the leaf. Higher things are over people's heads.
 const PROUD_M: float = 0.12
 const HEAD_M: float = 2.2
 const AXLE_RADIUS_M: float = 0.045
 const TEETH: int = 12
-const RACK_Z: float = 1.3
+const RACK_Z: float = 1.7
 const HALF_LEAF_M: float = 2.1
-## The letters on the leaf are read from 6 to 8 m, those at the wheel from half of that.
-const LETTERS_ON_LEAF_M: float = 0.2
-const LETTERS_AT_WHEEL_M: float = 0.12
+## Only the shelves of the leaf, its racks and the tongue stand out farther from the wall than this.
+const PLATES_X: float = 0.205
+## The plate with the name, inside its rim. What stands out farther than its blisters and its rim are letters.
+const PLATE: AABB = AABB(Vector3(0.15, 2.42, -1.48), Vector3(0.2, 1.66, 2.96))
+const GROUND_X: float = 0.215
+const LETTERS_X: float = 0.243
+## They are read in the settling chamber, 10 m away: the name, and the year below it.
+const NAME_M: float = 0.6
+const YEAR_M: float = 0.4
+const ACCENT_M: float = 0.12
+## The letters are of the same rusty iron as the plate, so she reads them by their relief and because they are
+## less dark.
+const RELIEF_M: float = 0.055
+const LESS_DARK: float = 1.7
+## All that is left of the old light paint.
+const MOST_PAINT_M2: float = 0.02
+## Over the drive the wall is bare, beside the cases of its gears.
+const OVER_DRIVE: AABB = AABB(Vector3(-0.1, 9.75, 0.4), Vector3(0.4, 1.4, 1.5))
+## The bolt is above this height.
+const BOLT_LOW_Y: float = 5.6
 
 var _sluice: OldSluice
 
@@ -70,13 +91,17 @@ func test_the_scene_shows_every_part_once() -> void:
 	var wanted: Array[StringName] = PARTS.keys()
 	wanted.sort()
 	assert_eq(shown, wanted)
-	for path: String in ["Bars", "Leaf/Solid", "Wheel/Stand"]:
+	for path: String in ["Bars", "Leaf/Solid", "Wheel/StandLeft", "Wheel/StandRight", "Wheel/StandBeam", "Wheel/Rim"]:
 		var block: Block = _sluice.get_node(path)
 		assert_eq([block.kind, block.heard_as], [Block.Kind.HIDDEN, Block.Kind.METAL], path)
 	# What stops the player is what is seen.
 	var solid: Block = _sluice.get_node("Leaf/Solid")
 	var seen: AABB = OldSluicePart.mesh_of(&"Leaf").get_aabb()
-	assert_almost_eq(seen.size.y, solid.size.y, 0.03, "the height of the leaf")
+	var top: float = 0.0
+	for place: Vector3 in _points(&"Leaf"):
+		if absf(absf(place.z) - RACK_Z) > 0.2 and place.x < 0.2:
+			top = maxf(top, place.y)
+	assert_almost_eq(top, solid.size.y, 0.05, "the height of the leaf without its racks")
 	assert_almost_eq(seen.size.z, solid.size.z, 0.03, "the width of the leaf")
 	var bars: Block = _sluice.get_node("Bars")
 	var in_opening: int = 0
@@ -93,24 +118,41 @@ func test_the_leaf_has_a_free_way_up() -> void:
 	var nearest: float = INF
 	var farthest: float = 0.0
 	var at_pinions: float = 0.0
+	var tongue: AABB = _tongue()
+	var plates: float = (_sluice.get_node("Leaf/Solid") as Block).size.y
+	# The upper side of the shelves and of the nuts on them, in columns of 10 cm along z.
+	var shelves: Dictionary[int, float] = {}
 	for place: Vector3 in leaf:
 		highest = maxf(highest, place.y)
 		nearest = minf(nearest, place.x)
 		var beside_rack: float = absf(absf(place.z) - RACK_Z)
-		if beside_rack > 0.1:
+		if beside_rack > 0.1 and not tongue.has_point(place):
 			farthest = maxf(farthest, place.x)
+			if place.x > PLATES_X and place.y < plates and beside_rack > 0.2:
+				var column: int = roundi(place.z * 10.0)
+				shelves[column] = maxf(shelves.get(column, 0.0), place.y)
 		var passes_pinion: bool = place.y > axle.y - _sluice.leaf_lift_m - _sluice.pinion_radius_m * 1.2
 		if passes_pinion and beside_rack > 0.1 and beside_rack < 0.17:
 			at_pinions = maxf(at_pinions, place.x)
-	assert_lt(highest + _sluice.leaf_lift_m, CEILING_Y, "below the ceiling")
+	assert_lt(highest + _sluice.leaf_lift_m, VAULT_Y, "below the vault")
 	assert_lt(farthest, axle.x - AXLE_RADIUS_M - 0.1, "clear of the axle")
 	assert_lt(at_pinions, axle.x - _sluice.pinion_radius_m * 1.16, "clear of the pinions, beside its racks")
 	var wrong: Array[Vector3] = []
 	for place: Vector3 in _points(&"Fixed"):
 		var before_wall: bool = place.x > nearest and place.x < farthest and place.y > 0.03
-		if before_wall and absf(place.z) < HALF_LEAF_M and place.y < highest + _sluice.leaf_lift_m:
+		# Its shelves end below its upper edge, and over that go only its racks and the tongue.
+		var goes_to: float = plates
+		if place.x > PLATES_X:
+			goes_to = 0.0
+			for beside: int in [-1, 0, 1]:
+				goes_to = maxf(goes_to, shelves.get(roundi(place.z * 10.0) + beside, 0.0))
+		if absf(absf(place.z) - RACK_Z) < 0.1:
+			goes_to = highest
+		elif place.z > tongue.position.z and place.z < tongue.end.z:
+			goes_to = tongue.end.y
+		if before_wall and absf(place.z) < HALF_LEAF_M and place.y < goes_to + _sluice.leaf_lift_m:
 			# The guides reach around its edge, in front of the plates and beside the shelves.
-			if absf(place.z) < 1.99 or place.x < 0.205:
+			if absf(place.z) < 1.99 or place.x < PLATES_X:
 				wrong.append(place)
 	assert_eq(wrong.size(), 0, "in its way: %s" % [wrong.slice(0, 5)])
 
@@ -121,11 +163,37 @@ func test_nobody_bumps_into_the_portal() -> void:
 		if place.x > PROUD_M and place.y > 0.03 and place.y < HEAD_M:
 			wrong.append(place)
 	assert_eq(wrong.size(), 0, "stands out: %s" % [wrong.slice(0, 5)])
-	wrong.clear()
-	for place: Vector3 in _points(&"Stand"):
-		if place.y > 1.65 and Vector2(place.x, place.z).length() > 0.3 and place.y < HEAD_M:
-			wrong.append(place)
-	assert_eq(wrong.size(), 0, "the plates hang over people's heads: %s" % [wrong.slice(0, 5)])
+
+
+## It goes through the iron tongue of the leaf, and it is drawn clear of it.
+func test_the_bolt_holds_the_leaf_until_it_is_out() -> void:
+	var bolt: Node3D = _sluice.get_node("Bolt")
+	var tongue: AABB = _tongue()
+	var bar: AABB = OldSluicePart.mesh_of(&"Bolt").get_aabb()
+	var held: AABB = AABB(bar.position + bolt.position, bar.size)
+	assert_true(held.position.z < tongue.position.z and held.end.z > tongue.end.z, "it goes through: %s, %s" % [held, tongue])
+	assert_true(held.intersects(tongue))
+	_sluice.turn(BALANCE.old_wheel_turn_s * OldSluice.BOLT_SHARE / OldSluice.JERKS + 0.001)
+	assert_eq(_sluice.get_lift(), 0.0)
+	var drawn: AABB = AABB(bar.position + bolt.position, bar.size)
+	assert_false(drawn.intersects(tongue), "clear of it: %s, %s" % [drawn, tongue])
+
+
+## The upright shaft carries the turning of the wheel down to the axle of the pinions.
+func test_the_drive_goes_from_the_pinions_up_to_the_wheel() -> void:
+	var pinions: Node3D = _sluice.get_node("Drive/Pinions")
+	var upright: Node3D = _sluice.get_node("Drive/Upright")
+	var shaft: Node3D = _sluice.get_node("Drive/Shaft")
+	assert_eq(upright.position, pinions.position, "from the axle")
+	assert_eq(Vector2(shaft.position.x, shaft.position.z), Vector2(upright.position.x, upright.position.z), "up to the shaft")
+	var reaches: float = upright.position.y + OldSluicePart.mesh_of(&"Upright").get_aabb().end.y
+	# The bevel gears are in a case.
+	assert_between(shaft.position.y - reaches, 0.0, 0.35)
+	var wheel: Node3D = _sluice.get_node("Wheel/Turning")
+	var along: float = shaft.position.x + OldSluicePart.mesh_of(&"Shaft").get_aabb().end.x
+	assert_almost_eq(along, _sluice.to_local(wheel.global_position).x, 0.12, "the shaft ends in the hub")
+	_sluice.turn(BALANCE.old_wheel_turn_s * 0.5)
+	assert_almost_eq(absf(upright.rotation.y), absf(pinions.rotation.z), 0.001, "they turn together")
 
 
 func test_racks_and_pinions_have_the_same_teeth() -> void:
@@ -177,28 +245,67 @@ func test_shaft_and_wheel_turn_alike() -> void:
 	assert_gt(absf(shaft.rotation.x), 3.0, "they have turned")
 
 
+## The builders of 1889 wrote ŚLUZA, with an accent over the first letter.
 func test_the_letters_can_be_read() -> void:
-	var on_leaf: Dictionary[float, float] = _rows_of_letters(&"Leaf", Vector3.RIGHT, 0.23)
-	assert_eq(on_leaf.size(), 2, "the name and the year: %s" % on_leaf)
-	for foot: float in on_leaf:
-		assert_gt(foot, HEAD_M, "over the line of the water")
-		assert_gt(on_leaf[foot], LETTERS_ON_LEAF_M)
-	# One plate for whoever stands at the wheel, and one for each side of the platform.
-	for toward: Vector3 in [Vector3.BACK, Vector3.RIGHT, Vector3.LEFT]:
-		var rows: Dictionary[float, float] = _rows_of_letters(&"Stand", toward, 0.016)
-		assert_eq(rows.size(), 2, "toward %s: %s" % [toward, rows])
-		for foot: float in rows:
-			assert_gt(foot, HEAD_M, "neither the rim nor a grip of the wheel is before it")
-			assert_gt(rows[foot], LETTERS_AT_WHEEL_M)
-	var wheel: Node3D = _sluice.get_node("Wheel/Turning")
-	var grips_m: float = 0.0
-	for place: Vector3 in _points(&"Wheel"):
-		grips_m = maxf(grips_m, Vector2(place.x, place.y).length())
-	assert_lt(wheel.position.y + grips_m, HEAD_M, "also while it turns")
-	var pale: ShaderMaterial = load(MATERIALS + PALE + ".tres")
-	var rust: ShaderMaterial = load(MATERIALS + "old_sluice_rust.tres")
-	var light: float = (pale.get_shader_parameter(&"color") as Color).get_luminance()
-	assert_gt(light, (rust.get_shader_parameter(&"rust_color") as Color).get_luminance() * 1.8, "pale letters on dark iron")
+	var rows: Dictionary[float, float] = _rows_of_letters()
+	assert_eq(rows.size(), 3, "the year, the name and its accent: %s" % [rows])
+	if rows.size() != 3:
+		return
+	var feet: Array[float] = rows.keys()
+	feet.sort()
+	assert_gt(rows[feet[0]], YEAR_M, "the year")
+	assert_gt(rows[feet[1]], NAME_M, "the name")
+	assert_gt(rows[feet[2]], ACCENT_M, "the accent")
+	# Whoever looks at the wall has +Z on the left. Mirrored letters would have the accent on the right.
+	var name_z: Vector2 = _breadth(feet[1], feet[1] + rows[feet[1]])
+	var accent_z: Vector2 = _breadth(feet[2], feet[2] + rows[feet[2]])
+	assert_between(accent_z.x, name_z.y - (name_z.y - name_z.x) / 5.0, name_z.y, "over the first letter")
+
+
+## They are of the same material as the plate, without paint.
+func test_the_name_is_eaten_by_rust() -> void:
+	var ground_x: float = 0.0
+	var ground: float = 0.0
+	var letters_x: float = 0.0
+	var letters: float = 0.0
+	var on_ground: int = 0
+	var on_letters: int = 0
+	var paint_m2: float = 0.0
+	var mesh: Mesh = OldSluicePart.mesh_of(&"Leaf")
+	for surface: int in mesh.get_surface_count():
+		var slot: String = mesh.surface_get_material(surface).resource_name
+		var arrays: Array = mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for index: int in points.size():
+			if slot != "old_sluice_rust" or not PLATE.has_point(points[index]):
+				continue
+			if points[index].x > LETTERS_X:
+				letters += colours[index].get_luminance()
+				letters_x += points[index].x
+				on_letters += 1
+			elif points[index].x > 0.19 and points[index].x < GROUND_X:
+				ground += colours[index].get_luminance()
+				ground_x += points[index].x
+				on_ground += 1
+		var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for index: int in range(0, corners.size(), 3):
+			var a: Vector3 = points[corners[index]]
+			if slot == PALE and PLATE.has_point(a):
+				paint_m2 += (points[corners[index + 1]] - a).cross(points[corners[index + 2]] - a).length() * 0.5
+	assert_gt(on_letters, 500, "points of the letters")
+	assert_gt(on_ground, 500, "points of the plate")
+	assert_gt(letters_x / on_letters - ground_x / on_ground, RELIEF_M, "they stand out")
+	assert_gt((letters / on_letters) / (ground / on_ground), LESS_DARK, "and are less dark")
+	assert_between(paint_m2, 0.0005, MOST_PAINT_M2, "a few flakes of paint are left")
+
+
+## Only the leaf bears it.
+func test_the_name_stands_there_once() -> void:
+	for side: float in [-1.0, 1.0]:
+		var there: Array = Array(_points(&"Fixed")).filter(func(place: Vector3) -> bool:
+			return OVER_DRIVE.has_point(Vector3(place.x, place.y, place.z * side)))
+		assert_eq(there.size(), 0, "nothing hangs on the wall over the drive")
 
 
 ## No paint, and not the colour of the wheel that the keeper uses.
@@ -269,27 +376,58 @@ func _pinion_teeth(z: float) -> Array[float]:
 	return result
 
 
-## The rows of the raised letters that look this way and lie farther out than the plate: the height of
-## their foot, and how high they are.
-func _rows_of_letters(part: StringName, toward: Vector3, out_m: float) -> Dictionary[float, float]:
-	var heights: Array[float] = []
-	var mesh: Mesh = OldSluicePart.mesh_of(part)
+## The space of the iron tongue on top of the leaf.
+func _tongue() -> AABB:
+	var points: Array[Vector3] = []
+	for place: Vector3 in _points(&"Leaf"):
+		if place.y > BOLT_LOW_Y and absf(absf(place.z) - RACK_Z) > 0.2:
+			points.append(place)
+	var result: AABB = AABB(points[0], Vector3.ZERO)
+	for place: Vector3 in points:
+		result = result.expand(place)
+	return result.grow(0.001)
+
+
+## The corners of the raised letters, three for every triangle.
+func _letters() -> PackedVector3Array:
+	var result: PackedVector3Array = PackedVector3Array()
+	var mesh: Mesh = OldSluicePart.mesh_of(&"Leaf")
 	for surface: int in mesh.get_surface_count():
-		if mesh.surface_get_material(surface).resource_name != PALE:
+		if mesh.surface_get_material(surface).resource_name != "old_sluice_rust":
 			continue
 		var arrays: Array = mesh.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		for index: int in points.size():
-			if normals[index].dot(toward) > 0.98 and points[index].dot(toward) > out_m and points[index].y > HEAD_M:
-				heights.append(points[index].y)
-	heights.sort()
+		var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for index: int in range(0, corners.size(), 3):
+			var triangle: Array[Vector3] = [points[corners[index]], points[corners[index + 1]], points[corners[index + 2]]]
+			if triangle.all(func(place: Vector3) -> bool: return place.x > LETTERS_X and PLATE.has_point(place)):
+				result.append_array(PackedVector3Array(triangle))
+	return result
+
+
+## From where to where along Z the letters between two heights are.
+func _breadth(low: float, high: float) -> Vector2:
+	var result: Vector2 = Vector2(INF, -INF)
+	for place: Vector3 in _letters():
+		if place.y >= low - 0.001 and place.y <= high + 0.001:
+			result = Vector2(minf(result.x, place.z), maxf(result.y, place.z))
+	return result
+
+
+## The rows of the letters from below: the height of their foot, and how high they are. The triangles of
+## one row overlap, and between two rows is a gap. The accent over the first letter is a row of its own.
+func _rows_of_letters() -> Dictionary[float, float]:
+	var corners: PackedVector3Array = _letters()
+	var spans: Array[Vector2] = []
+	for index: int in range(0, corners.size() - 2, 3):
+		var heights: Array[float] = [corners[index].y, corners[index + 1].y, corners[index + 2].y]
+		spans.append(Vector2(heights.min(), heights.max()))
+	spans.sort()
 	var rows: Dictionary[float, float] = {}
-	var foot: float = NAN
-	var last: float = -INF
-	for height: float in heights:
-		if height - last > 0.04 and (is_nan(foot) or height - foot > 0.1):
-			foot = height
-		rows[foot] = height - foot
-		last = height
+	var foot: float = 0.0
+	for span: Vector2 in spans:
+		if rows.is_empty() or span.x > foot + rows[foot] + 0.005:
+			foot = span.x
+			rows[foot] = 0.0
+		rows[foot] = maxf(rows[foot], span.y - foot)
 	return rows

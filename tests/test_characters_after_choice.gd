@@ -1,7 +1,7 @@
 extends CharactersLevelTest
 ## Where the named characters are in the level after the choice, how Ostap gets out of the sluice
 ## hall on foot, and that a failure, a loaded game and the final shot leave everybody where the
-## choice has put them.
+## choice has put them. What he does at the sluice is in test_ostap_at_the_sluice.gd.
 
 const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
@@ -173,137 +173,6 @@ func _walk_past(route: Array[WalkStep], talks: Array[StringName]) -> void:
 	for id: StringName in talks:
 		lines.append_array(Talks.find(id).lines)
 	assert_eq(_heard, lines)
-
-
-## She stands at the gates. He lights his lantern, comes to the edge and follows her with his eyes until
-## the lantern at his belt goes out under water. Then he is gone as soon as she does not look there.
-## Nobody can talk to him any more.
-func test_ostap_stays_behind_and_his_lantern_goes_out() -> void:
-	player.place_at(Vector3(4.6, PLATFORM_Y, -91.0))
-	_clock.speed_up()
-	await _choose(SILENCE, 30.0)
-	var ostap: Ostap = _find("Ostap") as Ostap
-	assert_eq(_lantern_of(ostap), null, "he has none before")
-	assert_false(ostap.can_talk(), "no talk any more")
-	await wait_physics_frames(60 * 10)
-	assert_almost_eq(ostap.global_position, _place_of("Ostap", SILENCE), Vector3.ONE * 0.01)
-	assert_between(ostap.global_position.x, -6.5, -3.5, "on the part of the gangway that is left")
-	assert_not_null(_lantern_of(ostap), "it is seen where he stands")
-	for z: float in [-91.0, -84.0] as Array[float]:
-		player.place_at(Vector3(4.6, PLATFORM_Y, z))
-		await wait_physics_frames(90)
-		var to_her: Vector3 = player.global_position - ostap.global_position
-		to_her.y = 0.0
-		assert_gt(-ostap.get_figure().global_basis.z.normalized().dot(to_her.normalized()), 0.99, "he looks at her at z %.0f" % z)
-	_look_at(ostap)
-	var out_at_m: float = 0.0
-	for tick: int in 60 * 60:
-		await get_tree().physics_frame
-		_look_at(ostap)
-		var deep_m: float = WaterSystem.get_height_at(ostap.global_position) - ostap.global_position.y
-		if _lantern_of(ostap) == null:
-			out_at_m = deep_m
-			break
-		assert_false(ostap.is_gone())
-	gut.p("the lantern goes out when the water is %.2f m deep at him" % out_at_m)
-	assert_between(out_at_m, 0.6, 1.1, "at his belt")
-	await wait_physics_frames(30)
-	assert_false(ostap.is_gone(), "not while she looks")
-	for tick: int in 60 * 8:
-		if ostap.is_talking():
-			await get_tree().physics_frame
-	assert_false(ostap.is_talking(), "the last words come to their end")
-	player.turn_to(0.0)
-	await wait_physics_frames(3)
-	_clock.restore()
-	_assert_ostap_is_gone(true, "when she looks away")
-
-
-## His last words come over the water by themselves, although she is far away and holds a weapon: both talks
-## in their order, each once, and to their end. She stands at the wheel or at the foot of the stairs.
-func test_ostap_calls_his_last_words_across_the_water(place: Vector3 = use_parameters([
-		Vector3(4.6, PLATFORM_Y, -86.4), Vector3(4.8, PLATFORM_Y, -78.0)])) -> void:
-	await _have_a_level_without_a_choice()
-	player.place_at(place)
-	var heard: Array[StringName] = []
-	var note: Callable = func(line: StringName) -> void: heard.append(line)
-	VoicePlayer.line_began.connect(note)
-	_clock.speed_up()
-	await _choose(SILENCE, 20.0)
-	heard.clear()
-	player.get_target_body().holds_weapon = true
-	var ostap: Ostap = _find("Ostap") as Ostap
-	var words: Array[StringName] = [&"ostap_silence_01", &"myroslava_silence_01"]
-	words.append_array(Talks.find(&"ostap_surge_1").lines + Talks.find(&"ostap_surge_2").lines)
-	assert_eq(words.size(), 7)
-	var burns_s: float = 0.0
-	var told_s: float = 0.0
-	var last_began_s: float = 0.0
-	for tick: int in 60 * 70:
-		await get_tree().physics_frame
-		if _lantern_of(ostap) != null:
-			burns_s = tick / 60.0
-		if ostap.is_talking():
-			told_s = tick / 60.0
-			if heard.size() < words.size():
-				last_began_s = told_s
-			assert_gt(player.global_position.distance_to(ostap.global_position), BALANCE.talk_ends_at_m)
-		if ostap.is_gone():
-			break
-	_clock.restore()
-	VoicePlayer.line_began.disconnect(note)
-	gut.p("his last word ends after %.2f s, the lantern goes out after %.2f s" % [told_s, burns_s])
-	assert_eq(heard, words)
-	var last_word: AudioStream = load(Lines.find(words[-1]).audio)
-	assert_gt(told_s - last_began_s, last_word.get_length(), "the last one is said to its end")
-	assert_almost_eq(told_s, burns_s, 3.0, "the water ends it")
-	assert_true(ostap.is_gone())
-
-
-## Up on the landing they do not see each other any more.
-func test_he_does_not_call_after_her_when_she_is_gone() -> void:
-	await _have_a_level_without_a_choice()
-	player.place_at(Vector3(4.6, PLATFORM_Y, -91.0))
-	_clock.speed_up()
-	await _choose(SILENCE, 20.0)
-	player.place_at(Vector3(4.1, 5.6, -71.0))
-	var ostap: Ostap = _find("Ostap") as Ostap
-	while not ostap.is_gone():
-		assert_false(ostap.is_talking())
-		await get_tree().physics_frame
-	_clock.restore()
-
-
-## Whoever goes on looking sees nothing but the dark: at the latest he is gone when the water closes
-## over him.
-func test_ostap_is_gone_at_the_latest_when_the_water_closes_over_him() -> void:
-	player.place_at(Vector3(4.6, PLATFORM_Y, -91.0))
-	_clock.speed_up()
-	await _choose(SILENCE, 38.0)
-	var ostap: Ostap = _find("Ostap") as Ostap
-	var deepest_m: float = 0.0
-	for tick: int in 60 * 70:
-		await get_tree().physics_frame
-		_look_at(ostap)
-		if ostap.is_gone():
-			break
-		deepest_m = maxf(deepest_m, WaterSystem.get_height_at(ostap.global_position) - ostap.global_position.y)
-	_clock.restore()
-	_assert_ostap_is_gone(true, "the hall is full")
-	assert_between(deepest_m, 1.2, 1.9)
-
-
-func _look_at(ostap: Ostap) -> void:
-	var way: Vector3 = ostap.global_position + Vector3.UP - player.get_eyes()
-	player.turn_to(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
-
-
-## The light of his lantern, or null if it does not shine.
-func _lantern_of(ostap: Ostap) -> OmniLight3D:
-	for node: Node in ostap.find_children("*", "OmniLight3D", true, false):
-		if (node as OmniLight3D).is_visible_in_tree():
-			return node as OmniLight3D
-	return null
 
 
 # Ostap's way out

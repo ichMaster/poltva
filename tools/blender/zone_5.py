@@ -1,6 +1,7 @@
 """The walled-up passage, zone 5: the Masons' brickwork with its crawl hole, the old drain behind
 it with two deep pools and the sunken stretch between them, the ford, which even a drought leaves
-under water, and the shaft and the corridor that lead back to the hall.
+under water, and the shaft and the corridor that lead back to the hall. The way back, way_back.py,
+ends in an opening high above that corridor; the shaft below its mouth is made here.
 
 The blocks of level/zones/zone_5_passage.tscn are the solid ground. All sizes come from there, and
 what is seen lies at their surface. Most of the passage is under water in the working state, so
@@ -23,6 +24,8 @@ import zone_blocks  # noqa: E402
 from props import geo  # noqa: E402
 from props.geo import Frame, add, beam, box, lerp, mix, mul, shade, smoothstep  # noqa: E402
 from props.geo import spread, tint, tube  # noqa: E402
+from sluice_hall import masonry  # noqa: E402
+from tunnels import things  # noqa: E402
 
 ZONE = zone_blocks.read("zone_5_passage")
 BLOCKS = ZONE.blocks
@@ -46,6 +49,13 @@ SHAFT_Z = (float(BLOCKS["Connections/WayOut/ShaftSideSluice"].high[2]),
            float(BLOCKS["Connections/WayOut/ShaftSideHall"].low[2]))
 # The doorway of the hall ends here, see DOOR_DEPTH in hall_structure.py.
 DOORWAY_Z = float(BLOCKS["Connections/WayOut/CorridorFloor"].high[2])
+# The last part of the corridor is higher, and so one sees the wall above the bricked-up exit.
+CORRIDOR_TOP = float(BLOCKS["Connections/WayOut/CorridorCeiling"].low[1])
+# The way back opens above the corridor.
+WAY_BACK = zone_blocks.read("../way_back").blocks
+SILL_Y = float(WAY_BACK["Floor/EndSill"].high[1])
+DROP_X = float(WAY_BACK["Walls/DropWallRight"].low[0])
+DROP_TOP = float(WAY_BACK["Walls/DropCeiling"].low[1])
 
 BRICK, COURSE = 0.26, 0.075    # a brick with its joint, as the brick materials lay them
 SLAB_LONG, SLAB_WIDE = 0.9, 0.6  # the same of the material stone
@@ -60,6 +70,9 @@ CUTS = [FRONT_Z, RIBS[1], RIBS[3], RIBS[5], RIBS[7], END_Z]
 FALLEN_DEPTH = 0.065
 # The new bricks are single ones, each with its own tint, so their material lays no pattern.
 NEW_BRICK = "zone_5_brick"
+# The bricks and the mortar of the walled-up exit, as those of thin_brickwork.py, which closes the doorway below.
+WALLING_UP = [(0.80, 0.88, 0.92), (0.80, 0.88, 0.92), (0.74, 0.80, 0.84), (0.58, 0.60, 0.68)]
+FRESH_MORTAR = "fresh_mortar"
 LEAF_DEPTH = 0.045             # the mortar behind the bricks of the brickwork
 # Places where the face of the wall has fallen out: side, height, z, width, height of the hole.
 FALLEN = [(-1, 0.42, -31.8, 0.9, 0.5), (1, -0.12, -34.6, 0.9, 0.45), (1, 0.5, -38.7, 1.1, 0.55),
@@ -1065,20 +1078,6 @@ def _mortar_around_the_mouth(mortar, rng):
     sheet(mortar, [p for r in rows for p in r], grid_faces(len(rows), 3), (0, 0, 1), colours)
 
 
-def splat(part, x, y, z, radius, height, rng, colour, sides=12):
-    """Something soft that has fallen on the floor."""
-    rim, top = [], []
-    for i in range(sides):
-        t, k = 2 * math.pi * i / sides, radius * rng.uniform(0.55, 1.25)
-        rim.append((x + k * math.cos(t), y - 0.004, z + k * math.sin(t)))
-        top.append((x + 0.6 * k * math.cos(t), y + height * rng.uniform(0.5, 1.0),
-                    z + 0.6 * k * math.sin(t)))
-    faces = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
-    faces += [(sides + i, sides + (i + 1) % sides, 2 * sides) for i in range(sides)]
-    sheet(part, rim + top + [(x, y + height, z)], faces, (0, 1, 0),
-          [shade(colour, 0.6)] * sides + [colour] * (sides + 1))
-
-
 def _dropped_mortar(batch, rng):
     mortar, brick = batch.part("Brickwork", "zone_5_mortar"), batch.part("Brickwork", NEW_BRICK)
     for z0, z1, wide, count in ((FRONT_Z + 0.03, FRONT_Z + 0.42, 2.45, 46),
@@ -1087,7 +1086,7 @@ def _dropped_mortar(batch, rng):
             x, near = rng.uniform(-wide, wide), rng.random() ** 2
             if abs(x) < GAP_HALF and rng.random() < 0.5:
                 continue
-            splat(mortar, x, BED + 0.004, lerp(z0, z1, near),
+            things.splat(mortar, x, BED + 0.004, lerp(z0, z1, near),
                   rng.uniform(0.02, 0.10) * (1.2 - near), rng.uniform(0.005, 0.013), rng,
                   shade(mortar_tint(rng, -1), rng.uniform(0.55, 0.85)))
     for z0, z1, wide, count in ((FRONT_Z + 0.06, FRONT_Z + 0.7, 1.2, 9),
@@ -1541,18 +1540,26 @@ def build_way_out(batch, vaults, rng):
     _trim_of_the_shaft(batch, rng)
     _rungs(batch, rng)
 
-    upright(wall, (corner, hall), (-HALF, hall), UPPER - 0.05, top, (0, 0, -1), dry_tint)
-    upright(wall, (left, sluice), (-HALF, sluice), UPPER - 0.05, top, (0, 0, 1), dry_tint)
-    upright(wall, (left, sluice), (left, DOORWAY_Z), UPPER - 0.05, top, (1, 0, 0), dry_tint)
-    upright(wall, (corner, hall), (corner, DOORWAY_Z), UPPER - 0.05, top, (-1, 0, 0), dry_tint)
+    # The corridor. Below the mouth of the way back it is open to the top, like a shaft.
+    high, over_door = DROP_TOP + 0.01, CORRIDOR_TOP + 0.01
+    upright(wall, (DROP_X, hall), (-HALF, hall), UPPER - 0.05, top, (0, 0, -1), dry_tint)
+    upright(wall, (DROP_X, sluice), (-HALF, sluice), UPPER - 0.05, top, (0, 0, 1), dry_tint)
+    upright(wall, (corner, hall), (DROP_X, hall), UPPER - 0.05, high, (0, 0, -1), dry_tint)
+    upright(wall, (left, hall), (corner, hall), CORRIDOR_TOP, high, (0, 0, -1), dry_tint)
+    upright(wall, (left, sluice), (DROP_X, sluice), UPPER - 0.05, high, (0, 0, 1), dry_tint)
+    upright(wall, (DROP_X, sluice), (DROP_X, hall), UPPER_CEILING, high, (-1, 0, 0), dry_tint)
+    upright(wall, (left, sluice), (left, hall), UPPER - 0.05, SILL_Y - 0.02, (1, 0, 0), dry_tint)
+    upright(wall, (left, hall), (left, DOORWAY_Z), UPPER - 0.05, over_door, (1, 0, 0), dry_tint)
+    upright(wall, (corner, hall), (corner, DOORWAY_Z), UPPER - 0.05, over_door, (-1, 0, 0),
+            dry_tint)
 
-    def slabs(x0, x1, z0, z1, along_x):
+    def slabs(x0, x1, z0, z1, along_x, height=UPPER_CEILING):
         """Ceiling slabs from wall to wall."""
         at, end = (x0, x1) if along_x else (z0, z1)
         while at < end - 0.01:
             to = min(end, at + rng.uniform(0.55, 0.85))
             to = end if end - to < 0.3 else to
-            y = UPPER_CEILING + rng.uniform(-0.004, 0.016)
+            y = height + rng.uniform(-0.004, 0.016)
             colour = tint(rng, (0.72, 0.7, 0.64), 0.12)
             size = (x1 - x0, 0.12, to - at - 0.008)
             middle = ((x0 + x1) / 2, y + 0.06, (at + to) / 2)
@@ -1562,14 +1569,20 @@ def build_way_out(batch, vaults, rng):
             box(stone, Frame(middle), (0, 0, 0), size, colour, 0.012, 0.0,
                 rng.uniform(-0.004, 0.004))
             at = to
-    slabs(left - 0.05, SHAFT_X + 0.05, sluice - 0.05, hall + 0.02, True)
-    slabs(left - 0.05, corner + 0.05, hall + 0.02, DOORWAY_Z, False)
-    dark = [(left, UPPER_CEILING + 0.05), (SHAFT_X, UPPER_CEILING + 0.05)]
-    sheet(stone, [(dark[0][0], dark[0][1], sluice), (dark[1][0], dark[0][1], sluice),
-                  (dark[1][0], dark[0][1], DOORWAY_Z), (dark[0][0], dark[0][1], DOORWAY_Z)],
-          [(0, 1, 2, 3)], (0, -1, 0), (0.1, 0.1, 0.1), False)
+    slabs(DROP_X + 0.01, SHAFT_X + 0.05, sluice - 0.05, hall + 0.02, True)
+    slabs(left - 0.05, corner + 0.05, hall + 0.01, DOORWAY_Z, False, CORRIDOR_TOP)
+    slabs(left - 0.05, DROP_X + 0.05, sluice - 0.05, hall + 0.05, True, DROP_TOP)
+    for x0, x1, z0, z1, y in ((DROP_X + 0.01, SHAFT_X, sluice, hall, UPPER_CEILING),
+                              (left, corner, hall, DOORWAY_Z, CORRIDOR_TOP),
+                              (left, DROP_X, sluice, hall, DROP_TOP)):
+        sheet(stone, [(x, y + 0.05, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))],
+              [(0, 1, 2, 3)], (0, -1, 0), (0.1, 0.1, 0.1), False)
     _upper_floor(batch, rng, left, corner, hall, sluice)
     _things_of_the_corridor(batch, rng, left, corner, hall, sluice)
+    # Its own random numbers, so that the corridor stays as it was.
+    masonry.use_weather(dry_tint, -99.0)
+    _below_the_mouth(batch, random.Random(512), left, corner, hall, sluice)
+    _walled_up_exit(batch, random.Random(513), left, corner)
 
 
 def _trim_of_the_shaft(batch, rng):
@@ -1702,6 +1715,93 @@ def _things_of_the_corridor(batch, rng, left, corner, hall, sluice):
     tube(batch.part("WayOut", "rope"), turns, 0.010, 5, (0.36, 0.33, 0.28), False)
 
 
+def _below_the_mouth(batch, rng, left, corner, hall, sluice):
+    """Lintels where the ceiling begins on both sides, and what the boots of those who have let
+    themselves down have left on the wall below the sill."""
+    stone, paint = batch.part("WayOut", "stone"), batch.part("WayOut", "paint")
+    for place, along, y in ((masonry.Wall("z", DROP_X, -1), (sluice, hall), UPPER_CEILING),
+                            (masonry.Wall("x", hall, -1), (left, corner), CORRIDOR_TOP)):
+        middle = lerp(*along, rng.uniform(0.4, 0.6))
+        for a, b in ((along[0] - 0.05, middle), (middle, along[1] + 0.05)):
+            masonry.stone(stone, place, (a + 0.003, b - 0.003), (y - 0.004, y + 0.21),
+                          (-0.1, 0.035), masonry.mottled(rng, 0.95), 0.014, True)
+    wall, middle = masonry.Wall("z", left, 1), (sluice + hall) / 2 - 0.05
+    for _ in range(17):
+        z, y = middle + rng.gauss(0, 0.2), rng.uniform(SILL_Y - 1.0, SILL_Y - 0.12)
+        long, lean = rng.uniform(0.05, 0.26), rng.uniform(-0.05, 0.05)
+        points = [(z, y), (z + lean * 0.6, y - long * 0.5), (z + lean, y - long)]
+        is_dark = rng.random() < 0.9
+        things.stroke(paint, wall, points, rng.uniform(0.014, 0.034) if is_dark else 0.009,
+                      (0.1, 0.09, 0.08) if is_dark else (0.45, 0.4, 0.33), rng, 0.017, 0.05, 0.4)
+
+
+def _walled_up_exit(batch, rng, left, corner):
+    """The old way into the hall: an arch of dressed stones, above it the name of the station, and
+    over all this the bricks of those who have walled it up. They have laid them in a hurry, up
+    over one side of the arch and over half of the letters."""
+    face, middle = masonry.Wall("x", DOORWAY_Z, -1), (left + corner) / 2
+    old, stone = batch.part("WayOut", "brick_wall"), batch.part("WayOut", "stone")
+    half, foot, rise, ring = (corner - left) / 2, UPPER_CEILING, 0.3, 0.23
+    rows = [[face(x, y) for x in spread(left - 0.02, corner + 0.02, 5)]
+            for y in spread(foot - 0.02, CORRIDOR_TOP + 0.02, 6)]
+    masonry.patch(old, rows, face.normal, dry_tint)
+    radius = (half ** 2 + rise ** 2) / (2 * rise)
+    low, reach = foot + rise - radius, math.asin(half / radius)
+    for i in range(9):
+        t0, t1 = (reach * (2 * k / 9 - 1) for k in (i, i + 1))
+        key = 0.05 if i == 4 else rng.uniform(-0.01, 0.01)
+        masonry.stone(stone, lambda t, r, c: face(max(left, min(corner, middle + r * math.sin(t))),
+                                                  low + r * math.cos(t), c),
+                      (t0 + 0.003, t1 - 0.003), (radius, radius + ring + key),
+                      (-0.05, 0.05 + rng.uniform(-0.005, 0.004)), masonry.mottled(rng, 1.1, 0.12),
+                      0.014, True)
+    # Its jambs, on both walls of the corridor.
+    for wall, sides in ((masonry.Wall("z", left, 1), 1), (masonry.Wall("z", corner, -1), -1)):
+        cuts = spread(UPPER - 0.02, foot - 0.18, 6)
+        for i, (y0, y1) in enumerate(zip(cuts, cuts[1:])):
+            wide = 0.38 if (i + (sides > 0)) % 2 else 0.25
+            masonry.stone(stone, wall, (DOORWAY_Z - wide, DOORWAY_Z + 0.03), (y0 + 0.004, y1 - 0.004),
+                          (-0.04, 0.016 + rng.uniform(-0.004, 0.004)),
+                          masonry.mottled(rng, 0.98, 0.12), 0.007)
+    things.LETTERS.setdefault("Х", things.LETTERS["X"])
+    paint = batch.part("WayOut", "paint")
+    for words, y, high in (("СУХИЙ", 6.09, 0.26), ("БРІД", 5.75, 0.26)):
+        start = middle + things.text_width(words, high) / 2 - 0.03
+        things.text(paint, face, words, start, y, high, (0.72, 0.68, 0.58), rng, 0.04, None, 0.006,
+                    0.045)
+
+    # The new bricks: seen from the corridor its right side is toward -x.
+    new, mortar = batch.part("WayOut", NEW_BRICK), batch.part("WayOut", FRESH_MORTAR)
+
+    def edge(x):
+        """So high they reach at a place."""
+        to_right = (middle - x) / half
+        inner = low + math.sqrt(max(0.0, radius ** 2 - (x - middle) ** 2))
+        over = lerp(5.42, 6.3, smoothstep(-0.25, 0.72, to_right)) + 0.05 * perlin(x, 0, 7, 3.0)
+        return max(inner + 0.02, over if to_right > -0.12 else 0.0)
+    y, row = foot + 0.004, 0
+    while y < 6.4:
+        x = corner - (0.0 if row % 2 else 0.12)
+        lean = 0.02 * perlin(row, 3, 1, 0.7)
+        while x > left + 0.02:
+            wide = rng.uniform(0.215, 0.25)
+            a, b = max(left, x - wide), min(corner, x)
+            centre = (a + b) / 2
+            # Over the arch they stand before its stones, inside of it behind them.
+            is_over = y > low + math.sqrt(max(0.0, radius ** 2 - (centre - middle) ** 2)) - 0.03
+            if y + 0.04 < edge(centre) and b - a > 0.05:
+                out = (0.088 if is_over else 0.034) + rng.uniform(-0.009, 0.009)
+                tilt = rng.uniform(-0.035, 0.035) + lean
+                f = Frame(face(centre, y + 0.034 + lean * (centre - middle), out - 0.055))
+                box(new, f, (0, 0, 0), (b - a - 0.012, 0.062 + rng.uniform(-0.003, 0.003), 0.11),
+                    tint(rng, rng.choice(WALLING_UP), 0.2), 0.005, rng.uniform(-0.03, 0.03), tilt)
+                # The bed of mortar around it, which has run out here and there.
+                box(mortar, f, (0, -0.004, 0.012 + rng.uniform(-0.004, 0.006)),
+                    (b - a + 0.012, 0.082, 0.1), mortar_tint(rng, 1.0), 0.0, 0.0, tilt)
+            x -= wide
+        y, row = y + 0.0755, row + 1
+
+
 def build_end(batch, rng):
     """The end of the vault in the wall of the sluice hall: a ring of bricks seen from there."""
     part = batch.part(f"Passage{len(CUTS) - 1}", "brick_wall")
@@ -1716,16 +1816,6 @@ def build_end(batch, rng):
         rows = [[(side * x, y, END_Z + 0.004) for x in (HALF, HALF + 0.06)]
                 for y in (BED - 0.12, SPRING - 0.1)]
         grid_sheet(part, rows, (0, 0, -1), (0.5, 0.48, 0.45), False)
-
-
-def _lay_no_pattern(material_name):
-    """Tells the masonry shader by the alpha of the vertex colours that these are single bricks.
-    For the materials that the library knows MaterialLibrary does it."""
-    for obj in (o for o in bpy.context.scene.objects if o.type == "MESH"):
-        slot = obj.data.materials.find(material_name)
-        colours = obj.data.color_attributes.active_color
-        for i in {i for p in obj.data.polygons if p.material_index == slot for i in p.vertices}:
-            colours.data[i].color = (*colours.data[i].color[:3], 0.0)
 
 
 def build():
@@ -1759,7 +1849,7 @@ def build():
 
     batch.build()
     vaults.build()
-    _lay_no_pattern(NEW_BRICK)
+    common.lay_no_pattern(NEW_BRICK)
     total = 0
     for obj in sorted((o for o in bpy.context.scene.objects if o.type == "MESH"),
                       key=lambda o: o.name):

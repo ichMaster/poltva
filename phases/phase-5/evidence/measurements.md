@@ -263,9 +263,10 @@ zone  bus           room, s  echo, s  sound over echo, dB  first 50 ms over the 
    5  EchoPassage      1.18     1.19                  7.9                           8.3
    6  EchoSluice       4.20     2.93                  3.5                           3.8
    7  EchoWalkway      2.44     1.96                  5.9                           6.3
+   8  EchoWayBack      1.12     2.02                  5.5                           5.9
 ```
 
-The same command gave the same numbers again at 22:57, after the sluice hall had been rebuilt.
+The same command gave the same numbers again at 22:57, after the sluice hall had been rebuilt, and on Dec 27, when the long tunnel came in as number 8. That one echoes longer than a real tunnel of its size would, because it is meant to sound 60 metres long; it stays below the hall.
 
 In the hall (zone 3) the echo lasts twice as long as in the walled-up passage (zone 5), 2.46 s against 1.19 s, and it is 5 dB louder beside the voice, 2.9 dB below it against 7.9 dB. The tunnel (zone 1) and the walkway (zone 7) lie between them. So the criterion holds. A voice goes through the bus of the zone in which its speaker stands, which `test_voice_player` checks, and `test_zone_echo` checks that the hall echoes longer and stronger than zones 1, 2, 4, 5 and 7.
 

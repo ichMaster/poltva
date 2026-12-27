@@ -18,6 +18,7 @@ LETTERS.update({
     "Б": [[(0.48, 1), (0.05, 1), (0.05, 0), (0.42, 0.04), (0.48, 0.3), (0.38, 0.54), (0.06, 0.55)]],
     "Г": [[(0.05, 0), (0.05, 1), (0.48, 0.98)]],
     "Ж": [[(0.3, 0), (0.3, 1)], [(0.02, 1), (0.3, 0.5), (0.02, 0)], [(0.6, 1), (0.3, 0.5), (0.6, 0)]],
+    "Х": GLYPHS["X"],
     "Ц": [[(0.04, 1), (0.04, 0.05), (0.5, 0.05), (0.54, -0.14)], [(0.46, 1), (0.46, 0.06)]],
     "A": GLYPHS["А"], "B": GLYPHS["В"], "E": GLYPHS["Е"], "K": GLYPHS["К"], "M": GLYPHS["М"], "H": GLYPHS["Н"], "O": GLYPHS["О"],
     "P": GLYPHS["Р"], "C": GLYPHS["С"], "T": GLYPHS["Т"],
@@ -291,6 +292,19 @@ def heap(part, x, z, floor, radius, height, rng, colour=(1.0, 0.98, 0.9), count=
         a, b = 1 + ring * count, 1 + (ring + 1) * count
         faces += [(a + k, a + (k + 1) % count, b + (k + 1) % count, b + k) for k in range(count)]
     part.add(points, turned(points, faces, Y), colours, True)
+
+
+def splat(part, x, y, z, radius, height, rng, colour, sides=12):
+    """Something soft that has fallen on a floor."""
+    rim, top = [], []
+    for i in range(sides):
+        t, k = 2 * math.pi * i / sides, radius * rng.uniform(0.55, 1.25)
+        rim.append((x + k * math.cos(t), y - 0.004, z + k * math.sin(t)))
+        top.append((x + 0.6 * k * math.cos(t), y + height * rng.uniform(0.5, 1.0), z + 0.6 * k * math.sin(t)))
+    faces = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
+    faces += [(sides + i, sides + (i + 1) % sides, 2 * sides) for i in range(sides)]
+    points = rim + top + [(x, y + height, z)]
+    part.add(points, masonry.turned(points, faces, Y), [shade(colour, 0.6)] * sides + [colour] * (sides + 1), True)
 
 
 def boot(part, x, y, z, heading, right, rng, wet=1.0):

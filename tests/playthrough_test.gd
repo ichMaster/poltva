@@ -306,6 +306,12 @@ func run_to_the_platform() -> void:
 		WalkStep.run_to(BEFORE_GATES)])
 
 
+## Back through the porch, the gallery and the room of the tank, and up to the wheel of the sluice. Ostap goes
+## down to its bolt meanwhile.
+func run_to_the_wheel() -> void:
+	await go(LastWays.to_wheel(WalkStep.Gait.RUN))
+
+
 func ring_the_bell() -> void:
 	await go([WalkStep.run_to(AT_HANDLE), WalkStep.use(handle())])
 
@@ -321,6 +327,32 @@ func open_the_old_sluice() -> void:
 func go_back_to_the_hall() -> void:
 	await go([WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0))] as Array[WalkStep] + platform_to_hall().slice(0, 2))
 	await go_on_from_the_landing()
+
+
+## After the silence: by the long tunnel, through the thin brickwork into the hall, where the surge stands,
+## and up to the middle tier.
+func leave_by_the_tunnel() -> void:
+	await go(LastWays.to_corridor(WalkStep.Gait.RUN))
+	if not thin_brickwork().is_open():
+		await go([
+			WalkStep.run_to(CORRIDOR_BEND), WalkStep.run_to(CORRIDOR_END),
+			WalkStep.wait_until(QuestState.has_heard.bind(&"myroslava_aside_bricked_02"), 15.0)
+				.named("wait until she has seen what kind of wall it is")])
+	await go(corridor_to_hall().slice(1))
+	await go([
+		WalkStep.to(Vector3(-4.2, QUAY_Y, -21.1)).at_any_height(), WalkStep.climb_up(rungs(FAR_LONG_LADDER)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, -19.5))])
+
+
+## The other way out after the silence, for whoever is quick: back to the room of Ostap, through the
+## channel, because the gangway is broken, onto the platform and up the stairs.
+func leave_by_the_stairs() -> void:
+	await go(LastWays.back_to_ostap(WalkStep.Gait.RUN))
+	if is_lost:
+		return
+	var escape: SluiceWays.Escape = await SluiceWays.new(self).leave(&"ostap")
+	assert_true(escape.is_out, escape.describe())
+	is_lost = not escape.is_out
 
 
 ## By the upper walkway. The door may be open already, if Ostap was there before her.

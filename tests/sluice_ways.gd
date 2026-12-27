@@ -3,6 +3,8 @@ extends RefCounted
 ## The rooms of zone 6, the hall and the tunnels beside it, for the tests that ask whether water shuts
 ## her in there: where she can be in every room, and the way from each room up to the dry landing of the
 ## stairs, at every height of the water from that of a surge to the end of the flood after the choice.
+## From the balcony of the sluice and the long tunnel behind it, which no water reaches, she leaves by the
+## tunnel, up to its mouth over the corridor of zone 5.
 ##
 ## The way leads from room to room. Where it depends on the height, it is the one that is open then:
 ## several openings end below the surface when the water stands high, and others can only be reached then.
@@ -16,14 +18,21 @@ const ROOMS: Dictionary[StringName, AABB] = {
 	&"store": AABB(Vector3(-19.6, 0.3, -88.6), Vector3(5.0, 2.5, 4.4)),
 	&"drain": AABB(Vector3(-21.4, 0.3, -80.9), Vector3(1.8, 1.2, 1.0)),
 	&"settling landing": AABB(Vector3(-26.4, 0.3, -81.4), Vector3(5.0, 5.3, 3.8)),
-	&"settling": AABB(Vector3(-26.4, -2.0, -101.0), Vector3(5.0, 7.6, 16.2)),
+	# Up to the iron walkway before the sluice.
+	&"settling": AABB(Vector3(-26.4, -2.0, -100.0), Vector3(5.0, 7.6, 15.2)),
 	&"keepers": AABB(Vector3(-20.9, 3.0, -101.0), Vector3(5.7, 2.6, 5.6)),
 	&"pipe": AABB(Vector3(-17.4, 3.0, -95.4), Vector3(1.4, 2.6, 6.8)),
 	&"lamps": AABB(Vector3(-15.5, 3.0, -91.7), Vector3(4.5, 2.6, 2.7)),
 	&"valves": AABB(Vector3(-18.4, 3.0, -88.6), Vector3(3.8, 4.5, 4.4)),
+	# The iron walkway at the bolt of the sluice, over the end of the settling chamber: the part before the
+	# doorway to the keepers. On the rest of it Ostap stands after the silence.
+	&"walkway": AABB(Vector3(-22.3, 3.0, -100.75), Vector3(0.9, 2.5, 0.7)),
 	&"tank": AABB(Vector3(-19.6, 5.3, -83.6), Vector3(9.1, 2.2, 6.6)),
 	&"outlet": AABB(Vector3(-11.7, 5.3, -87.2), Vector3(1.2, 2.2, 3.6)),
 	&"stair": AABB(Vector3(-13.9, 5.3, -93.4), Vector3(3.4, 2.2, 1.2)),
+	# The balcony with the wheel, and the tunnel behind it with the opening to the tank room.
+	&"balcony": AABB(Vector3(-26.4, 6.2, -92.8), Vector3(5.0, 2.1, 3.8)),
+	&"way back": AABB(Vector3(-25.0, 6.2, -88.7), Vector3(2.2, 1.8, 61.8)),
 	# A barricade parts the end with the stairs from the end with the door.
 	&"porch": AABB(Vector3(-12.4, 3.0, -95.9), Vector3(1.9, 2.6, 2.2)),
 	&"end of the porch": AABB(Vector3(-12.4, 3.0, -97.7), Vector3(1.9, 2.6, 1.5)),
@@ -59,16 +68,23 @@ const OFF_LEDGES: Dictionary[StringName, Vector2] = {
 }
 
 ## The rooms whose way is the longest come first: it leads through many of the others.
-const OUTER_FIRST: Array[StringName] = [&"store", &"drain", &"settling landing", &"lamps", &"ostap", &"porch", &"machine",
+const OUTER_FIRST: Array[StringName] = [&"balcony", &"way back", &"walkway", &"store", &"drain", &"settling landing", &"lamps", &"ostap", &"porch", &"machine",
 	&"service", &"settling", &"keepers", &"pipe", &"valves", &"tank", &"outlet", &"end of the porch", &"stair",
 	&"far gallery", &"near gallery", &"entry", &"far bank", &"channel before the gates", &"near bank", &"near channel",
 	&"bank by the dam", &"channel behind the gates", &"platform behind the arch", &"platform behind the wall", &"platform"]
 
 const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
+## Below the iron walkway, in the corner that is the farthest from the rungs.
+const UNDER_WALKWAY: Vector3 = Vector3(-25.9, -2.0, -100.4)
+## The edge at the end of the long tunnel, from which she jumps down into the corridor of zone 5.
+const MOUTH: Vector3 = Vector3(-9.0, 5.4, -28.0)
+const TUNNEL_X: float = -23.9
+## The two ends of the ways. Both are dry.
+const ENDS: Dictionary[StringName, Vector3] = {&"landing": LANDING, &"mouth": MOUTH}
 const GANGWAY_Z: float = -94.85
 const PLATFORM_RUNGS: Vector3 = Vector3(3.0, -1.45, -88.2)
 const RUNGS_BEHIND_GATES: Vector3 = Vector3(3.0, -2.6, GANGWAY_Z)
-const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.9)
+const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.5)
 ## Up to this height of the water she climbs by the rungs whose top is at 3.0 metres. When it stands
 ## higher she swims over the edge.
 const RUNGS_TO_M: float = 3.9
@@ -105,6 +121,11 @@ func _init(test: LevelWalkTest) -> void:
 	_test = test
 
 
+## Where the way out of a room ends.
+static func end_of(room: StringName) -> Vector3:
+	return MOUTH if room in ([&"balcony", &"way back"] as Array[StringName]) else LANDING
+
+
 ## The way from a room to the landing while the water stands at this height, for somebody in the middle
 ## of the room. Out of the room of Ostap there are two: over the gangway, and by the porch.
 func from(room: StringName, height_m: float, by_the_porch: bool = false) -> Array[WalkStep]:
@@ -139,7 +160,7 @@ func leave(room: StringName, by_the_porch: bool = false) -> Escape:
 	var escape: Escape = Escape.new()
 	var now: StringName = room
 	var tries: int = 0
-	while now != &"landing" and tries < TRIES:
+	while not ENDS.has(now) and tries < TRIES:
 		var route: Array[WalkStep] = []
 		if now == room and tries == 0 and is_on_ledge(room, _test.player.global_position):
 			_go(route, [OFF_LEDGES[room]])
@@ -158,7 +179,7 @@ func leave(room: StringName, by_the_porch: bool = false) -> Escape:
 		escape.said.append("\n    %.2f m, %s: %s" % [WaterSystem.get_sluice_height(), now, result.describe()])
 		if now not in escape.held_in:
 			escape.held_in.append(now)
-	escape.is_out = now == &"landing"
+	escape.is_out = ENDS.has(now)
 	return escape
 
 
@@ -174,7 +195,7 @@ func count_first_steps(room: StringName, height_m: float, by_the_porch: bool = f
 func rooms_on_way(room: StringName, height_m: float, by_the_porch: bool = false) -> Array[StringName]:
 	var rooms: Array[StringName] = []
 	var now: StringName = room
-	while now != &"landing":
+	while not ENDS.has(now):
 		rooms.append(now)
 		now = _add_leg(now, height_m, by_the_porch, [])
 	return rooms
@@ -201,7 +222,7 @@ func from_ledge(room: StringName, height_m: float) -> Array[WalkStep]:
 
 func _go_on_from(room: StringName, height_m: float, by_the_porch: bool, route: Array[WalkStep]) -> void:
 	var now: StringName = room
-	while now != &"landing":
+	while not ENDS.has(now):
 		now = _add_leg(now, height_m, by_the_porch, route)
 
 
@@ -232,11 +253,20 @@ func _add_leg(room: StringName, height_m: float, by_the_porch: bool, route: Arra
 			if climbs:
 				route.append(WalkStep.climb_up(_test.rungs(SETTLING_RUNGS)))
 			else:
-				_go(route, [Vector2(-22.4, -99.9), Vector2(-20.2, -99.9)])
+				_go(route, [Vector2(-22.4, -99.5), Vector2(-20.2, -99.5)])
 			return &"keepers"
 		&"keepers":
 			_go(route, [Vector2(-18.0, -98.8), Vector2(-16.7, -96.4)])
 			return &"pipe"
+		&"walkway":
+			_go(route, [Vector2(-21.7, -100.2), Vector2(-20.2, -99.9)])
+			return &"keepers"
+		&"balcony":
+			_go(route, [Vector2(TUNNEL_X, -89.8), Vector2(TUNNEL_X, -87.4)])
+			return &"way back"
+		&"way back":
+			_go(route, [Vector2(TUNNEL_X, MOUTH.z), Vector2(MOUTH.x, MOUTH.z)])
+			return &"mouth"
 		&"lamps":
 			_go(route, [Vector2(-14.9, -90.4)])
 			return &"pipe"

@@ -1,11 +1,12 @@
 extends PlaythroughTest
 ## Whoever plays the story of phase 4 in an unusual way comes to its end as well: she talks to
-## nobody in the station but Hnat, and to him only when a resident sends her there, she lets the time
-## for the choice run out, she drowns after it.
+## nobody in the station but Hnat, and to him only when a resident sends her there, she runs back to the
+## platform after the silence, she lets the time for the choice run out, she drowns after it.
 
 
 ## The drought waits for the offer of Hnat. She has seen nothing but the quays, so it comes at the
-## latest time after it, and so does the final shot.
+## latest time after it, and so does the final shot. After the silence she leaves by the platform and the
+## stairs, and cannot ring the bell any more.
 func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> void:
 	await come_to_the_guard_and_answer()
 	var passed_at_s: float = QuestState.get_played_s()
@@ -26,9 +27,19 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 	await go(canal_stair_to_wheel() + wheel_to_brickwork())
 	await go_through_the_passage_to_ostap()
 	await hear_everything_from_ostap()
-	await run_to_the_platform()
+	await run_to_the_wheel()
+	var rings_before: int = play_log.rings
 	await open_the_old_sluice()
-	await go_back_to_the_hall()
+	await leave_by_the_stairs()
+	assert_true((level.get_node("SluiceHall/Props/BellPull") as BellPull).is_torn())
+	await go([WalkStep.to(AT_HANDLE).at_any_height()])
+	await (sneaker as StoryWalker).press_e_at(handle())
+	assert_eq(QuestState.get_choice(), SILENCE, "the cable is torn")
+	assert_eq(play_log.rings, rings_before, "the bell stays silent")
+	await go([
+		WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0)).at_any_height(), WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.6)).at_any_height(),
+		WalkStep.to(SluiceWays.LANDING)])
+	await go_on_from_the_landing()
 	await go(find_way(Vector3(2.7, MIDDLE_TIER_Y, -11.0)))
 	await go([WalkStep.wait_until(QuestState.is_ended, BALANCE.ending_latest_s + 5.0).named("wait for the final shot")])
 	assert_false(QuestState.knows(&"told_how_it_ended"))
@@ -40,13 +51,14 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 ## In the passage the water reaches the ceiling, and nobody can stay above it there. Before the
 ## choice nobody can drown: the time for it is over earlier. After it the sluice hall is under water, so
 ## she goes on from the landing of its stairs.
-func test_whoever_comes_too_late_goes_on_from_the_platform_and_whoever_drowns_from_the_landing() -> void:
+func test_whoever_comes_too_late_goes_on_from_ostap_and_whoever_drowns_from_the_landing() -> void:
 	await play_until_the_dam_cracks()
 	await go([WalkStep.wait_until(func() -> bool: return play_log.failures.size() == 1, BALANCE.choice_time_s + 5.0).named("let the time run out")])
 	assert_eq(QuestState.get_choice(), &"")
 	assert_true(QuestState.can_choose(), "she can choose again")
 	await go([WalkStep.wait_until(func() -> bool: return play_log.lines.count(&"ostap_crack_01") == 2, 3.0).named("hear again what it is about")])
 	await go([WalkStep.wait(1.0)])
+	await run_to_the_platform()
 	await ring_the_bell()
 	assert_eq(QuestState.get_choice(), TRUTH)
 	await go([

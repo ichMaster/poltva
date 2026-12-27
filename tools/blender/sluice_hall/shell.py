@@ -15,8 +15,6 @@ from .place import (BANK_X, BANK_Y, BEHIND_X, BLOCKS, CEILING_Y, CROSS_FAR, CROS
                     high, low, streak, third, third_cuts)
 
 IRON = (0.6, 0.52, 0.47)
-# The portal of the old sluice, which is a model of its own, stands before this hole.
-SLUICE = ((BEHIND_X, BANK_Y, -84.4), (LEFT_X, 4.6, -80.4))
 # From here to the end wall the wall of the bank has the arch of the overflow, see zone_6.py.
 CORNER_Z = KEEPER_LOW[2]
 # The openings with an arch below their straight lintel: how high it springs.
@@ -66,11 +64,10 @@ def owner_of(path, p):
 def make_skin():
     x0, x1 = BEHIND_X - 0.1, BEHIND_X
     blocks = {path: b for path, b in BLOCKS.items() if path.startswith(("Floor/", "Walls/")) or path == "Props/WallPier"}
-    plugs = [((-1.6, -1.6, -76.6), (1.6, 1.7, -75.9)), ((3.2, 2.6, -76.6), (5.0, 5.7, -75.9)),
-             ((x0, *SLUICE[0][1:]), (x1, *SLUICE[1][1:]))]
+    plugs = [((-1.6, -1.6, -76.6), (1.6, 1.7, -75.9)), ((3.2, 2.6, -76.6), (5.0, 5.7, -75.9))]
     plugs += [((x0, foot, z0), (x1, lintel, z1)) for (z0, z1, lintel), foot in
               ((SERVICE, BANK_Y), (WEST_DOOR, PLATFORM_Y), *((door, GALLERY_Y) for door in GALLERY_DOORS))]
-    return Skin(blocks, [(0.0, 0.0, -79.0), (0.0, 5.0, -91.0), (8.0, 4.5, -95.0), (-8.5, 4.0, -94.4)], plugs, [SLUICE])
+    return Skin(blocks, [(0.0, 0.0, -79.0), (0.0, 5.0, -91.0), (8.0, 4.5, -95.0), (-8.5, 4.0, -94.4)], plugs)
 
 
 # What zone_6.py makes in another way.

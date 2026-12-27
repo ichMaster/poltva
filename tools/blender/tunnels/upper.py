@@ -87,7 +87,7 @@ def build_keepers(model, rng):
         # Dominoes, in the middle of a game.
         box(black if k == 6 else white, on.moved(0.02 + 0.052 * k, 0.005, 0.32 - 0.012 * (k % 3), 0.0 if k % 3 else 1.57), (0, 0, 0), (0.046, 0.01, 0.023), (0.55, 0.52, 0.44), hide=("-y",))
     # Boards around the room up to the height of a chair.
-    for wall, a0, a1 in ((east, -101.0, -95.4), (north, -20.9, -17.75), (north, -15.65, -15.2), (south, -20.9, -15.2)):
+    for wall, a0, a1 in ((east, -101.0, -97.95), (east, -96.55, -95.4), (north, -20.9, -17.75), (north, -15.65, -15.2), (south, -20.9, -15.2)):
         cuts = steps(a0, a1, 0.24)
         for a, b in zip(cuts, cuts[1:]):
             if rng.random() < 0.09:
@@ -113,15 +113,15 @@ def build_keepers(model, rng):
     for turn, long, wide in ((5.03, 0.085, 0.014), (2.2, 0.13, 0.009)):
         t.stroke(black, east, [(-98.35, 4.72), (-98.35 + long * math.sin(turn), 4.72 + long * math.cos(turn))], wide, (0, 0, 0), rng, 0.0445, 0.3, 0.0)
     # The calendar of tin: one pushed the numbers on by hand.
-    stone(metal, east, (-97.72, -97.38), (4.4, 4.86), (-0.005, 0.012), (0.5, 0.46, 0.4), 0.006)
-    stone(white, east, (-97.68, -97.42), (4.46, 4.7), (0.0, 0.016), (0.62, 0.57, 0.46), 0.002)
-    t.text(black, east, "17", -97.65, 4.49, 0.17, (0, 0, 0), rng, 0.026, out=0.018, step=0.2)
-    t.text(part("rust"), east, "1939", -97.66, 4.74, 0.075, (0.9, 0.6, 0.5), rng, 0.013, out=0.0145, step=0.2)
-    # The coat rack: a board, five hooks, and one coat of oilcloth that is stiff by now.
-    stone(wood, east, (-96.95, -95.65), (4.72, 4.86), (-0.005, 0.022), (0.6, 0.52, 0.43), 0.005)
-    for a in steps(-96.82, -95.78, 0.26):
+    stone(metal, east, (-99.12, -98.78), (4.4, 4.86), (-0.005, 0.012), (0.5, 0.46, 0.4), 0.006)
+    stone(white, east, (-99.08, -98.82), (4.46, 4.7), (0.0, 0.016), (0.62, 0.57, 0.46), 0.002)
+    t.text(black, east, "17", -99.05, 4.49, 0.17, (0, 0, 0), rng, 0.026, out=0.018, step=0.2)
+    t.text(part("rust"), east, "1939", -99.06, 4.74, 0.075, (0.9, 0.6, 0.5), rng, 0.013, out=0.0145, step=0.2)
+    # The coat rack: a board, four hooks, and one coat of oilcloth that is stiff by now.
+    stone(wood, east, (-96.5, -95.5), (4.72, 4.86), (-0.005, 0.022), (0.6, 0.52, 0.43), 0.005)
+    for a in steps(-96.38, -95.62, 0.26):
         tube(rust, [east(a, 4.83, 0.02), east(a, 4.8, 0.045), east(a, 4.74, 0.05), east(a, 4.73, 0.062)], 0.006, 4, (0.8, 0.7, 0.62))
-    flattened(part("laundry"), east, lambda p: cloth.coat(p, Frame((-15.3, 4.74, -96.05), -math.pi / 2), rng, (0.2, 0.19, 0.16)), 0.06)
+    flattened(part("laundry"), east, lambda p: cloth.coat(p, Frame((-15.3, 4.74, -95.95), -math.pi / 2), rng, (0.2, 0.19, 0.16)), 0.06)
     # The niche of the lamp: a sill and jambs of stone. Its lintel is black with soot.
     (nx0, ny0, _), (nx1, ny1, _) = NICHE
     stone(part("zone_6_slab"), south, (nx0 - 0.07, nx1 + 0.07), (ny0 - 0.09, ny0 + 0.004), (-0.24, 0.055), mottled(rng, 1.15), 0.014)
@@ -132,7 +132,7 @@ def build_keepers(model, rng):
     dust = part("silt")
     silt_along(dust, (-19.6, -15.2), -101.0, 1, rng, FLOOR, "x", 0.32, 0.03)
     silt_along(dust, (-101.0, -99.0), -15.2, -1, rng, FLOOR, "z", 0.35, 0.03)
-    silt_along(dust, (-97.6, -95.4), -15.2, -1, rng, FLOOR, "z", 0.35, 0.03)
+    silt_along(dust, (-96.7, -95.4), -15.2, -1, rng, FLOOR, "z", 0.35, 0.03)
     for a, b, c in (((-18.9, 3.017, -100.75), (-17.3, 3.017, -100.62), 0.15), ((-15.5, 3.017, -100.6), (-15.75, 3.017, -99.4), 0.2), ((-20.75, 3.017, -98.2), (-20.2, 3.017, -97.9), 0.09)):
         t.plank(wood, a, b, c, 0.026, rng)
     for x, z in ((-19.2, -95.62), (-18.7, -95.6), (-15.6, -99.1)):
@@ -522,7 +522,6 @@ def build_porch(model, rng):
     silt_along(silt, (-96.8, -93.7), -12.4, 1, rng, FLOOR, "z", 0.42, 0.04)
     silt_along(silt, (-97.7, -95.5), -10.5, -1, rng, FLOOR, "z", 0.24, 0.03)
     silt_along(silt, (-12.4, -10.5), -93.4, -1, rng, FLOOR, "x", 0.5, 0.045)
-    silt_along(stair("silt"), (-97.6, -96.8), -13.9, 1, rng, FLOOR, "z", 0.3, 0.035)
     silt_along(stair("silt"), (-13.9, -10.8), -92.2, -1, rng, UPPER, "x", 0.24, 0.03)
     for x, z, yaw, long in ((-12.05, -94.2, 0.5, 0.24), (-12.15, -95.0, 2.0, 0.2), (-11.6, -93.8, 1.1, 0.22)):
         t.fish_bones(porch("paint"), Frame((x, FLOOR + 0.004, z), yaw), long, rng)

@@ -475,6 +475,40 @@ func test_the_choice_stays_after_a_failure() -> void:
 		assert_eq(_rings, [] as Array[int], "the bell does not go on")
 
 
+## Each choice has a way out of its own, so a failure after it leads to a place of its own. The file names
+## the choice and no place: one that was written before each choice had its place goes on there too.
+func test_each_choice_has_its_own_place(choice: StringName = use_parameters([TRUTH, SILENCE])) -> void:
+	var places: Dictionary[StringName, Transform3D] = {
+		TRUTH: Transform3D(Basis.IDENTITY, Vector3(4.0, 5.6, -71.0)),
+		SILENCE: Transform3D(Basis.IDENTITY, Vector3(-24.0, 6.2, -86.0)),
+	}
+	_go_to_stage(LAST)
+	for each: StringName in places:
+		QuestState.set_place_after_choice(each, places[each])
+	assert_eq(_failure(), [LAST, _place(LAST)], "before the choice")
+	QuestState.save_file = _file
+	assert_true(QuestState.choose(choice))
+	assert_eq(_failure(), [LAST, places[choice]])
+	var fields: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_file))
+	fields.erase("step")
+	fields.erase("since_offer_s")
+	var old: FileAccess = FileAccess.open(_file, FileAccess.WRITE)
+	old.store_string(JSON.stringify(fields))
+	old.close()
+	for has_places: bool in [true, false]:
+		assert_true(QuestState.prepare_saved_game())
+		_give_places()
+		for each: StringName in places:
+			if has_places:
+				QuestState.set_place_after_choice(each, places[each])
+		watch_signals(QuestState)
+		QuestState.start_level(START)
+		assert_eq(QuestState.get_choice(), choice)
+		assert_signal_emitted_with_parameters(QuestState, "checkpoint_restored",
+				[LAST, places[choice] if has_places else _place(LAST)])
+	QuestState.save_file = ""
+
+
 ## The debug keys can put her into an earlier stage. The choice is not there any more.
 func test_nobody_is_too_late_in_an_earlier_stage() -> void:
 	_go_to_stage(LAST)

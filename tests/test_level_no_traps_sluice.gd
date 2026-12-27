@@ -9,7 +9,7 @@ extends LevelWalkTest
 const GANGWAY_Z: float = SluiceWays.GANGWAY_Z
 const FLOODED: Array[StringName] = [&"store", &"drain", &"settling landing", &"machine", &"service", &"settling", &"entry",
 	&"far bank", &"channel before the gates", &"bank by the dam", &"near bank", &"near channel"]
-const DRY: Array[StringName] = [&"lamps", &"porch", &"keepers", &"pipe", &"valves", &"tank", &"outlet",
+const DRY: Array[StringName] = [&"balcony", &"way back", &"walkway", &"lamps", &"porch", &"keepers", &"pipe", &"valves", &"tank", &"outlet",
 	&"end of the porch", &"stair", &"far gallery", &"near gallery", &"platform behind the arch",
 	&"platform behind the wall", &"platform"]
 
@@ -50,6 +50,13 @@ func test_in_the_rooms_that_a_surge_floods(from: WaterSystem.State = use_paramet
 		await _stay_and_leave(room, from, SluiceWays.BELOW_LEDGES[room])
 
 
+## The water lifts her, and the iron is over her head.
+func test_below_the_iron_walkway(from: WaterSystem.State = use_parameters([DROUGHT, WORKING])) -> void:
+	var start: Vector3 = SluiceWays.UNDER_WALKWAY
+	start.y = start.y if from == DROUGHT else -BALANCE.swim_from_m
+	await _stay_and_leave(&"settling", from, start)
+
+
 ## The lowest places in the bed.
 func test_before_the_gates_and_in_the_pool() -> void:
 	await _stay_and_leave(&"channel before the gates", DROUGHT, Vector3(0.0, BED_Y, -91.8))
@@ -84,6 +91,15 @@ func test_in_the_rooms_that_stay_dry_in_a_surge() -> void:
 		await _leave_dry_room(room)
 
 
+## Over the water, past the bolt and along the whole railing.
+func test_from_the_far_end_of_the_iron_walkway() -> void:
+	WaterSystem.set_state_immediately(SURGE)
+	player.place_at(Vector3(-26.0, PLATFORM_Y, -100.45))
+	var result: WalkResult = await walker.walk([WalkStep.to(Vector3(-20.2, PLATFORM_Y, -99.9))])
+	assert_true(result.is_ok(), result.describe())
+	assert_eq(result.under_water_s, 0.0)
+
+
 ## With the door to the gangway shut, as it is until Ostap has told about the dam: she draws its bolt, or
 ## goes by the porch. And with the door open.
 func test_in_the_room_of_ostap() -> void:
@@ -116,7 +132,7 @@ func _leave_dry_room(room: StringName, by_the_porch: bool = false) -> void:
 		var way: Array[WalkStep] = ways.from(room, surge_m, by_the_porch)
 		if not is_whole:
 			way = way.slice(0, ways.count_first_steps(room, surge_m, by_the_porch))
-		_check("%s %.1v" % [room, place], await walker.walk(way), is_whole)
+		_check("%s %.1v" % [room, place], await walker.walk(way), is_whole, SluiceWays.end_of(room))
 		if is_whole:
 			walked.append_array(ways.rooms_on_way(room, surge_m, by_the_porch))
 
@@ -148,10 +164,10 @@ func _rise_and_walk(place: String, from: WaterSystem.State, start: Vector3, way:
 	_check(title, await walker.walk(([stay] as Array[WalkStep]) + way), is_whole)
 
 
-func _check(title: String, result: WalkResult, is_whole: bool) -> void:
+func _check(title: String, result: WalkResult, is_whole: bool, end: Vector3 = SluiceWays.LANDING) -> void:
 	gut.p("%s: %s" % [title, result.describe()])
 	assert_true(result.is_ok(), "%s: %s" % [title, result.describe()])
 	assert_lt(result.under_water_s, BALANCE.air_s, title + ": her air lasts")
 	if is_whole:
 		assert_true(player.is_on_ground(), title + ": stands on a floor")
-		assert_almost_eq(player.global_position, SluiceWays.LANDING, Vector3.ONE * 0.6, title + ": on the landing")
+		assert_almost_eq(player.global_position, end, Vector3.ONE * 0.6, title + ": at the end of the way")

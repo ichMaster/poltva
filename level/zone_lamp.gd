@@ -45,6 +45,8 @@ const BREAKABLE_IN: Array[int] = [5, 6, 7]
 ## Keeps glowing weakly after the lamps have failed in a surge, so that the way can be found. No
 ## harpoon breaks such a lamp.
 @export var survives: bool = false
+## The panes of an oil lantern that water can cover. They glow only while the light does.
+@export var panes: MeshInstance3D
 
 @export_group("Air")
 ## How far the lit air around it reaches. Less in a narrow place, or it would show beyond a wall.
@@ -123,17 +125,22 @@ func _on_glass_brought_back(is_gone: bool) -> void:
 func set_brightness(value: float) -> void:
 	light_color = StationLamp.dimmed(_own_color, value)
 	visible = value > StationLamp.DARK
+	if panes != null:
+		panes.visible = visible
 
 
-## The zone lights of the level, zone by zone.
+## The zone lights of the level, zone by zone, and after them those of the way back.
 static func all(tree: SceneTree) -> Array[ZoneLamp]:
 	var found: Array[ZoneLamp] = []
 	for zone: Node in tree.get_nodes_in_group(Zone.GROUP):
 		found.append_array(of(zone as Zone))
+	for way_back: Node in tree.get_nodes_in_group(WayBack.GROUP):
+		found.append_array(of(way_back as WayBack))
 	return found
 
 
-static func of(zone: Zone) -> Array[ZoneLamp]:
+## Those of a zone or of the way back.
+static func of(zone: Node3D) -> Array[ZoneLamp]:
 	var found: Array[ZoneLamp] = []
 	var lights: Node = zone.get_node_or_null("Lights")
 	if lights != null:

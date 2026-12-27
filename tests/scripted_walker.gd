@@ -21,6 +21,8 @@ const KEY_TICKS: int = 30
 ## The same for E, which has to do something within USE_S.
 const USE_TICKS: int = 12
 const USE_S: float = 2.0
+## The time from one click of the right button to the next: a little longer than a blow lasts.
+const STRIKE_TICKS: int = 54
 ## How far from the wall she turns to the rungs to walk against them.
 const RUNGS_REACH_M: float = 1.2
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"run", &"crouch", &"interact"]
@@ -97,6 +99,8 @@ func _do(step: WalkStep) -> String:
 			return await _climb_down(step)
 		WalkStep.Kind.USE:
 			return await _use(step) if not step.condition.is_valid() else await _keep_using(step)
+		WalkStep.Kind.STRIKE:
+			return await _keep_striking(step)
 		_:
 			return await _wait(step)
 
@@ -228,6 +232,21 @@ func _keep_using(step: WalkStep) -> String:
 	return ""
 
 
+func _keep_striking(step: WalkStep) -> String:
+	_result.target = step.target
+	var ticks: int = 0
+	while not step.condition.call():
+		if _step_s >= step.limit_s:
+			return "her blows did nothing, %.2f m from her eyes" % _player.get_eyes().distance_to(step.target)
+		_look_at(step.target)
+		_hold([])
+		if ticks % STRIKE_TICKS == USE_TICKS:
+			_click_to_strike()
+		ticks += 1
+		await _tick()
+	return ""
+
+
 func _wait(step: WalkStep) -> String:
 	_result.target = _player.global_position
 	while true:
@@ -320,6 +339,16 @@ func _head_for(point: Vector3, running: bool = false) -> void:
 			if running:
 				keys.append(&"run")
 	_hold(keys)
+
+
+## PlayerWeapons listens to the event and not to the state of the key.
+func _click_to_strike() -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventAction = InputEventAction.new()
+		event.action = &"strike"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _look_at(point: Vector3) -> void:

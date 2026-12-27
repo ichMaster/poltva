@@ -185,7 +185,7 @@ func test_the_text_on_each_side_of_the_shut_door() -> void:
 	var space: PhysicsDirectSpaceState3D = zone.get_world_3d().direct_space_state
 	var from_walkway: Interactable = _look(space, Vector3(2.7, FLOOR_Y + EYES_M, DOOR_Z - 1.2), Vector3.BACK) as Interactable
 	assert_not_null(from_walkway)
-	assert_eq(from_walkway.prompt, "Відчинити")
+	assert_eq(from_walkway.prompt, "Відсунути засув")
 	assert_true(from_walkway.enabled)
 	var from_hall: Interactable = _look(space, Vector3(2.7, FLOOR_Y + EYES_M, DOOR_Z + 1.2), Vector3.FORWARD) as Interactable
 	assert_not_null(from_hall)

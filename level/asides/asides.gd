@@ -55,10 +55,15 @@ const PREFIX: String = "myroslava_aside_"
 ## Short answers to what has just happened. They may also come while an enemy is about to strike,
 ## and break off her own remark.
 const SHOUTS: Array[StringName] = [&"bitten", &"struck", &"miss", &"killed", &"flees"]
-## The only ones that are left from the talk with Ostap until the end.
-const PAIN: Array[StringName] = [&"bitten", &"struck"]
+## The only ones that are left from the talk with Ostap until the end: what pain makes her say, and what
+## she shouts at the wall that closes the way back.
+const TO_THE_END: Array[StringName] = [&"bitten", &"struck", &"bricked"]
 ## These would be too late after the long pause between two remarks. The short one is enough.
 const SOON: Array[StringName] = [&"hall", &"again"]
+## These wait for silence only. After any other pause she has gone on.
+const AT_ONCE: Array[StringName] = [&"sluice", &"wayback", &"bricked"]
+## If something has cut these rows short, she says the rest when she comes back. What they tell matters.
+const GOES_ON_LATER: Array[StringName] = [&"sluice", &"bricked"]
 ## Their time stands still during a conversation and while the bell rings.
 const AFTER_TALK: Array[StringName] = [&"guard", &"sych", &"teofila", &"hnat", &"yurchyk", &"hide"]
 
@@ -82,6 +87,7 @@ const TEOFILA_IS_DEAF: StringName = &"bell_rings_by_itself"
 ## of the zones, and one that is missing means that the moment never comes.
 const PLACES: Dictionary[StringName, String] = {
 	&"door": "AsideDoor", &"dark": "AsideDark", &"lost": "AsideLost", &"gate": "AsideGate",
+	&"sluice": "AsideSluice", &"wayback": "AsideWayBack", &"bricked": "AsideBricked",
 }
 
 ## The numbers of the zones.
@@ -137,6 +143,14 @@ const DEAD: int = -1
 @export var dark_within_m: float = 3.0
 @export var fork_within_m: float = 2.5
 @export var gate_seen_at_m: float = 8.0
+## From here she can read the letters on the leaf of the sluice in the light of her lamp.
+@export var sluice_read_at_m: float = 14.0
+@export var way_back_seen_at_m: float = 6.0
+## The end of the way back is dark. So near she sees the wall in the light of her lamp, and so near she
+## touches it without. After the first word about it she looks at it for a while.
+@export var bricked_seen_at_m: float = 4.0
+@export var bricked_felt_at_m: float = 1.5
+@export var bricked_looked_at_s: float = 2.0
 ## She looks at a thing when it is no farther from the middle of the picture than this.
 @export var looks_within_deg: float = 25.0
 ## She is back at a fork if she has been away from it for so long.
@@ -230,6 +244,8 @@ var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 ## The nodes of PLACES that the level has, and when she was last at each fork.
 var _places: Dictionary[StringName, Array] = {}
 var _was_at_fork: Dictionary[Node3D, float] = {}
+## What the last of the places is about. Once it is open there is nothing to remark on.
+var _brickwork: ThinBrickwork
 ## A saved game goes on. That is no failure.
 var _is_loading: bool = false
 
@@ -252,8 +268,13 @@ static func make_moments() -> Array[Moment]:
 		Moment.new(&"swim", Kind.ONCE, 6.0, 1.0),
 		Moment.new(&"wade", Kind.ONCE, 1.5),
 		Moment.new(&"bed", Kind.ONCE, 5.0, 0.5),
+		# The inscription, which she reads and thinks about. After the warnings, because it takes a while.
+		Moment.new(&"sluice", Kind.ROW, 15.0, 0.5),
 		Moment.new(&"gate", Kind.ONCE, 6.0, 0.5),
 		Moment.new(&"door", Kind.ONCE, 6.0, 0.5),
+		# She runs past the first one, and up to the second.
+		Moment.new(&"wayback", Kind.ONCE, 8.0),
+		Moment.new(&"bricked", Kind.ROW, 15.0, 0.2),
 		Moment.new(&"dark", Kind.ONCE, 5.0, 0.5),
 		Moment.new(&"lost", Kind.ONCE, 5.0),
 		# What her hands do.
@@ -331,6 +352,7 @@ func _find_places() -> void:
 	var found: Array[Node] = get_parent().find_children("Aside*", "Node3D", true, false)
 	for what: StringName in PLACES:
 		_places[what] = found.filter(func(node: Node) -> bool: return node.name.begins_with(PLACES[what]))
+	_brickwork = get_parent().find_child("ThinBrickwork", true, false) as ThinBrickwork
 
 
 func _count(delta: float) -> void:
@@ -374,6 +396,15 @@ func _while(what: StringName, is_so: bool) -> void:
 		moment.is_noted = true
 		_happens(what)
 	moment.lasted_s += LOOK_EVERY_S
+
+
+## Something that she has looked at for a while. She can still speak of it when she looks elsewhere, and
+## every new look counts, until she has said it.
+func _once_seen(what: StringName, is_seen: bool) -> void:
+	var moment: Moment = _moments[what]
+	var left_s: float = moment.left_s
+	_while(what, is_seen)
+	moment.left_s = maxf(moment.left_s, left_s)
 
 
 ## Somebody else stands for the player in a test: then only the Target is known.
@@ -521,7 +552,13 @@ func _notices(her: Target, enemy: Enemy, distance: float) -> bool:
 
 func _look_at_places(her: Target) -> void:
 	_while(&"door", _is_before(&"door", door_seen_at_m, her))
+	_once_seen(&"sluice", her.lamp_is_on and not _is_hunted and _is_before(&"sluice", sluice_read_at_m, her))
 	_while(&"gate", _is_before(&"gate", gate_seen_at_m, her))
+	_while(&"wayback", _is_before(&"wayback", way_back_seen_at_m, her))
+	_once_seen(&"bricked", _is_near(&"bricked", bricked_felt_at_m, her)
+			or (her.lamp_is_on and _is_before(&"bricked", bricked_seen_at_m, her)))
+	if _brickwork != null and _brickwork.is_open():
+		_moments[&"bricked"].left_s = 0.0
 	_while(&"dark", _places[&"dark"].any(func(place: Node3D) -> bool:
 			return place.global_position.distance_to(her.global_position) < dark_within_m))
 	for fork: Node3D in _places[&"lost"]:
@@ -529,6 +566,11 @@ func _look_at_places(her: Target) -> void:
 			if _time_s - _was_at_fork.get(fork, INF) > back_after_s:
 				_happens(&"lost")
 			_was_at_fork[fork] = _time_s
+
+
+func _is_near(what: StringName, within_m: float, her: Target) -> bool:
+	return _places[what].any(func(place: Node3D) -> bool:
+			return place.global_position.distance_to(her.eyes) < within_m)
 
 
 ## Whether she stands before one of the nodes of a moment and looks at it.
@@ -586,18 +628,33 @@ func _speak_if_she_can(her: Target) -> void:
 func _may_speak_of(moment: Moment, her: Target) -> bool:
 	if VoicePlayer.is_talking() or VoicePlayer.is_asking() or _bell_left_s > 0.0:
 		return false
-	if _is_serious() and not moment.name in PAIN:
+	if _is_serious() and not moment.name in TO_THE_END:
 		return false
 	# Not with the mouth under water.
 	if her.eyes.y < WaterSystem.get_height_at(her.eyes):
 		return false
 	if moment.name in SHOUTS:
 		return _since_shout_s >= BALANCE.aside_shout_pause_s and (not VoicePlayer.is_busy() or not _sounds.is_empty())
-	if _strikes_soon or _quiet_s < quiet_before_s:
+	if _strikes_soon or not _is_still_there(moment, her):
+		return false
+	if _quiet_s < (bricked_looked_at_s if moment == _row and moment.name == &"bricked" else quiet_before_s):
 		return false
 	if _row != null:
 		return moment == _row
+	if moment.name in AT_ONCE:
+		return true
 	return _since_words_s >= (BALANCE.aside_shout_pause_s if moment.name in SOON else BALANCE.aside_pause_s)
+
+
+## Nobody has time to read while somebody hunts them. What she has read she thinks about while she goes on,
+## but she does not begin when she has gone away. The wall she has before her all the time.
+func _is_still_there(moment: Moment, her: Target) -> bool:
+	match moment.name:
+		&"sluice":
+			return not _is_hunted and (moment == _row or _is_near(&"sluice", sluice_read_at_m, her))
+		&"bricked":
+			return _is_near(&"bricked", bricked_seen_at_m, her)
+	return true
 
 
 func _is_serious() -> bool:
@@ -609,6 +666,9 @@ func _next_line(moment: Moment) -> StringName:
 	if moment.kind == Kind.ROW:
 		if moment == _row:
 			return moment.lines[_row_next]
+		if moment.name in GOES_ON_LATER:
+			var left: int = moment.lines.find_custom(func(line: StringName) -> bool: return not QuestState.has_heard(line))
+			return moment.lines[left] if left >= 0 else &""
 		return &"" if moment.lines.any(QuestState.has_heard) else moment.lines[0]
 	for line: StringName in moment.lines:
 		if not QuestState.has_heard(line):
@@ -643,7 +703,7 @@ func _say(line: StringName, moment: Moment, her: Target) -> void:
 		moment.left_s = 0.0
 	elif moment != _row:
 		_row = moment
-		_row_next = 0
+		_row_next = moment.lines.find(line)
 
 
 ## Ends her own line and the row to which it belongs.

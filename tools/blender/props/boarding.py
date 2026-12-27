@@ -3,8 +3,9 @@
 Two of these places hide a way. The boards before the upper walkway belong to the leaf of its door
 and move with it, so zone_7.py builds them with the functions here, and this file adds what stays:
 the beam above them, the boards on both sides, the shelf and the washing. Before the hole through
-which one drops out of zone 5 hangs a sailcloth. The other places have nothing behind them. They
-are there so that no single one attracts attention."""
+which one drops out of zone 5 hangs a sailcloth. The first bricks that fall out of it tear the cloth
+down, so it belongs to the model of thin_brickwork.py, and only its pole is here. The other places have
+nothing behind them. They are there so that no single one attracts attention."""
 
 import math
 import random
@@ -252,15 +253,26 @@ def _shelf(kit, at, floor, rng):
 
 
 def _before_the_hole(batch):
-    """A heavy sailcloth on a pole, as old as the boards. One comes out below it into the hall."""
+    """The pole of a heavy sailcloth, as old as the boards."""
     rng = random.Random(953)
     at, kit = _wall(HOLE["end"]), fu.Kit(batch, f"Boards_{chunk_of(-END_Z)}")
-    y = HOLE["y"] + HOLE["height"] + 0.5
-    x0, x1 = HOLE["x"] - 1.12, HOLE["x"] + 1.12
+    y, x0, x1 = _pole_of_the_cloth()
     tube(kit("wood_dark"), [at(x0 - 0.12, y, 0.33), at(x1 + 0.12, y - 0.02, 0.33)], 0.032, 7, old_wood(rng))
     for x in (x0 + 0.03, x1 - 0.03):
         beam(kit("wood_dark"), at(x, y - 0.03, -0.08), at(x, y - 0.03, 0.40), 0.07, 0.06, old_wood(rng))
+
+
+def _pole_of_the_cloth():
+    """Its height and the places along x between which the cloth hangs."""
+    return HOLE["y"] + HOLE["height"] + 0.5, HOLE["x"] - 1.12, HOLE["x"] + 1.12
+
+
+def hang_before_the_hole(kit):
+    """The sailcloth itself. Returns the middle of its upper edge."""
+    rng, at = random.Random(954), _wall(HOLE["end"])
+    y, x0, x1 = _pole_of_the_cloth()
     colours = [shade(cloth.pick(rng, cloth.SAILCLOTH[1:5]), 0.42) for _ in range(3)]
     curtain = cloth.Hanging(rng, lambda t: at(lerp(x0, x1, t), y - 0.02 * t, 0.33), 0.0, 1.0, (0.0, 0.0, -HOLE["end"]),
                             2.62, 13, 0.085, colours, grime=0.7, hem=0.07)
     curtain.build([kit("sailcloth")] * len(colours))
+    return at((x0 + x1) / 2, y, 0.33)

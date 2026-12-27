@@ -1,19 +1,24 @@
-"""What floats in the sluice hall after Ostap has stayed there: his rain hat and the basket in which
-Teofila brought him the food, now empty. The origin of each is where the water meets it at rest, and
-the look of both is that of basket.glb and of the hat in figures/hats.py."""
+"""What floats before the old sluice after Ostap has drowned there: his rain hat. Its origin is where the
+water meets it at rest, and its look is that of the hat in figures/hats.py."""
 
 import math
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import basket  # noqa: E402
 import common  # noqa: E402
-from props.geo import Batch, Frame, lathe, shade  # noqa: E402
+from props.geo import DEPTH_OF_COLOUR, Batch, Frame, lathe, shade  # noqa: E402
 
 HAT = "RainHat"
 SIDES = 28
-OILCLOTH = (0.66, 0.64, 0.60)
+# The hat on his head is seen in the colour of his clothes, CLOTHES in actors/figure_model.gd, with the
+# share that figure.gdshader takes of it for him, times that of the hat in figures/hats.py. This one is
+# drawn with raincoat.tres, whose cloth is much paler, so its colour here makes up for that. It is wet.
+CLOTHES, SHARE, HAT_SHARE = (0.27, 0.25, 0.15), (0.96, 0.925, 0.88), (0.66, 0.64, 0.60)
+RAINCOAT = (0.72, 0.70, 0.64)
+WET = 0.8
+OILCLOTH = tuple((((c + 0.055) / (r + 0.055)) ** 2.4 * s * h * WET) ** (1 / DEPTH_OF_COLOUR["raincoat"])
+                 for c, r, s, h in zip(CLOTHES, RAINCOAT, SHARE, HAT_SHARE))
 # The brim is longer over the neck, by this share of its width.
 LONGER_BEHIND = 0.24
 # Radius and height over the water of the brim from below, over its edge and up the crown.
@@ -40,7 +45,6 @@ def rain_hat(batch):
 def build():
     batch = Batch()
     rain_hat(batch)
-    basket.wicker(batch)
     batch.build()
     for name, count in batch.triangles().items():
         print(f"[poltva] {name}: {count} triangles")

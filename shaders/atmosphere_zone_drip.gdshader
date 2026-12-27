@@ -7,7 +7,7 @@ render_mode disable_velocity, disable_force;
 
 #include "res://shaders/atmosphere_fall.gdshaderinc"
 
-const int MAX_AREAS = 8;
+const int MAX_AREAS = 9;
 
 uniform int places = 40;
 uniform float water_height = 0.0;

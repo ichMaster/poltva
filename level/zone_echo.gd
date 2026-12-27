@@ -15,9 +15,11 @@ extends Node
 const WORLD_BUS: StringName = &"World"
 ## The reverb among the effects of the bus World and of the buses of the zones.
 const REVERB_EFFECT: int = 0
-## By the number of the zone. The first one is for places outside of all zones.
+## By the number of the zone. The first one is for places outside of all zones, the last one for the
+## way back, see WayBack.
 const BUSES: Array[StringName] = [
 	&"EchoSmall", &"EchoTunnel", &"EchoSmall", &"EchoHall", &"EchoBellRoom", &"EchoPassage", &"EchoSluice", &"EchoWalkway",
+	&"EchoWayBack",
 ]
 
 ## So often it looks in which zone she is.
@@ -48,7 +50,7 @@ func _process(delta: float) -> void:
 
 ## The bus for a voice that comes from this place.
 static func bus_at(tree: SceneTree, place: Vector3) -> StringName:
-	return BUSES[Zone.number_at(tree, place)]
+	return BUSES[WayBack.number_at(tree, place)]
 
 
 static func reverb_of(bus: StringName) -> AudioEffectReverb:
@@ -75,7 +77,7 @@ static func blend(reverb: AudioEffectReverb, from: AudioEffectReverb, to: AudioE
 ## Outside of all zones the last echo stays.
 func _look_where_she_is() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	var zone: int = Zone.number_at(get_tree(), camera.global_position) if camera != null else 0
+	var zone: int = WayBack.number_at(get_tree(), camera.global_position) if camera != null else 0
 	if zone == 0 or zone == _zone:
 		return
 	var is_first: bool = _zone == 0

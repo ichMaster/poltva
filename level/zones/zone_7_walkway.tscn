@@ -10,6 +10,8 @@
 [node name="UpperWalkway" type="Node3D"]
 script = ExtResource("zone")
 number = 7
+hidden_from = Array[int]([8])
+hidden_below_y = 100.0
 
 [node name="Model" type="Node3D" parent="."]
 script = ExtResource("zone_model")

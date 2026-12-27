@@ -59,7 +59,7 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Where the harpoon will fly | Straight along the middle of the view; there is no crosshair |
 | What an enemy is doing | Whiskers rise before a blow and circles spread on the water; a guard raises his arm. A blow falls 0.7 seconds after that |
 | The player's own noise | Footsteps sound different on boards, brick and water |
-| Where to go next | The bell, light and what people say, and a resident who sends her to Hnat if she has not found him; no objective markers |
+| Where to go next | The bell, light and what people say, a resident who sends her to Hnat if she has not found him, and in the old waterworks the mark «НА СУХИЙ БРІД» with an arrow; no objective markers |
 | A setting changed with a key | A small display in the upper right corner for two seconds: name, bar and per cent or state, and the keys for it |
 | Which keys there are | In a new game the line «Tab – клавіші» in the lower left corner until the list has been opened, for one minute at most |
 
@@ -99,7 +99,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 ## Interaction and conversation
 
-- E talks, trades and picks up; at the thin brickwork it uses the wrench without a separate step. At the wheel of the old sluice it is held for about 3 seconds.
+- E talks, trades and picks up. The thin brickwork has no prompt and does not answer to E: it falls under blows of the wrench, as in a fight. At the wheel of the old sluice it is held for about 3 seconds.
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
 - Nobody talks or trades while she holds a weapon. Beside a named character, the board and the crate with the maps a text without a key asks her to put it away, and the guard of the footbridge says so himself.
@@ -144,16 +144,17 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 - After three hits or 20 seconds under water the player returns to the last checkpoint.
 - Each checkpoint restores all hits. There is no other healing.
-- Checkpoints sit at the boundaries of the five story stages and at two places on the way to Ostap, before the water of the settling chamber and behind it. There the player goes on after a failure. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
+- Checkpoints sit at the boundaries of the five story stages and at two places on the way to Ostap, before the water of the settling chamber and behind it. There the player goes on after a failure. Stage 5 begins again in the doorway of Ostap's room; after the choice it is the landing of the stairs for whoever rang the bell and the beginning of the long tunnel for whoever opened the sluice. The game saves at each one, after Hnat's offer, when the game is paused or closed between the offer and the drought, and after the whispers about the water.
 - On failure the screen fades out and back in at the checkpoint, with no menu in between.
 - A corrupted save does not stop the game: it offers to restart the level.
 
 ## The choice and the ending
 
 - The player rings the bell to tell the truth, or silently opens the old sluice. There is time for only one.
-- Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice has not been used for decades, and nobody knows whether it takes all the water. He also says that it will tear his gangway away. So the player chooses knowingly, but not with certainty.
-- The wheel to turn is told by its look and by his words: the old one is large and rusty and stands apart, the red one is jammed.
-- No clock counts the 40 seconds. Ostap shouts twice how little time is left and where the handle and the wheel are, and at every new try he says first what it is about.
+- Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice comes to his mind only afterwards and with doubt, because nobody has opened it for a hundred years, it may not even work, and nobody knows whether it takes all the water. He also says that a bolt down at the gate has to be knocked out meanwhile, that he will do that himself, and that a tunnel leads from there back to Dry Ford. So the player chooses knowingly, but not with certainty.
+- The two ways lie on two sides of his room: the bell over the gangway, by the stairs; the sluice back through the porch and up behind the tank, where the lantern at its wheel is seen from the top of the steps. No marker is shown on the screen for either.
+- The wheel to turn is told by its look and by his words: the old one is large and rusty and stands alone on a balcony above the sluice, the red one is jammed.
+- No clock counts the 48 seconds. Ostap shouts twice how little time is left and where the handle and the wheel are, and at every new try he says first what it is about.
 - Both are physical actions with no confirmation dialog.
 - The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.
 - Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the flooded sluice hall with what is left of him.

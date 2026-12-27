@@ -20,6 +20,8 @@ enum Blow { NONE, STRIKE, HELD_BACK }
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const SHOT_NOISE: StringName = &"player_shot"
+## The group of what has a hole through which one sees the station.
+const OPENS_TO_STATION: StringName = &"opens_to_station"
 ## So many harpoons are in the level at most, flying or in the walls. The next shot takes the oldest.
 ## She can never own as many, so none disappears that she could still fetch: test_pickups counts them.
 const MOST_HARPOONS_OUT: int = 32
@@ -410,7 +412,9 @@ func _aims_into_station() -> bool:
 	var eyes: Vector3 = _player.get_eyes()
 	var end: Vector3 = eyes + _view_direction() * BALANCE.harpoon_range_m
 	var wall: Dictionary = WeaponProbe.find_wall(get_world_3d().direct_space_state, eyes, end)
-	return Zone.number_at(get_tree(), end if wall.is_empty() else wall["position"]) in Zone.STATION
+	if not wall.is_empty() and (wall["collider"] as Node).is_in_group(OPENS_TO_STATION):
+		return true
+	return WayBack.number_at(get_tree(), end if wall.is_empty() else wall["position"]) in Zone.STATION
 
 
 ## Ostap lives outside of the station.
@@ -435,7 +439,8 @@ func _note_zone(delta: float) -> void:
 	if _until_zone_check_s > 0.0:
 		return
 	_until_zone_check_s = zone_check_s
-	var number: int = Zone.number_at(get_tree(), _player.global_position)
+	# Also in the corridor and the tunnel, which lie on no floor of a zone: she needs the wrench there.
+	var number: int = WayBack.number_at(get_tree(), _player.global_position)
 	if number != 0:
 		_zone = number
 
@@ -451,30 +456,6 @@ func _on_used(thing: Interactable) -> void:
 			if _is_damp:
 				_play(_pickup_sound, &"gun_dry")
 			set_damp(false)
-		&"wrench_work":
-			_work_with_wrench(thing.amount)
-
-
-## She breaks something up with the wrench: so many blows in a row, which always land. The thing that
-## gives &"wrench_work" counts the same time and breaks by itself; this is what she sees and hears.
-func _work_with_wrench(blows: int, goes_on: bool = false) -> void:
-	if goes_on and _blow == Blow.NONE:
-		# She was brought back to a checkpoint, or her hands were needed for something else.
-		return
-	# Not a STRIKE, which would look for somebody to hit.
-	_blow = Blow.HELD_BACK
-	_blow_s = 0.0
-	_view.swing(BALANCE.brickwork_blow_s, false)
-	_play(_swing_sound, &"wrench_swing")
-	get_tree().create_timer(BALANCE.get_brickwork_windup_s(), false, true).timeout.connect(_land_on_work)
-	if blows > 1:
-		get_tree().create_timer(BALANCE.brickwork_blow_s, false, true).timeout.connect(_work_with_wrench.bind(blows - 1, true))
-
-
-func _land_on_work() -> void:
-	if _blow != Blow.NONE:
-		_view.land(true)
-		_play(_blow_sound, &"wrench_wall")
 
 
 # What she sees and hears

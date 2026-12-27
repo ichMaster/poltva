@@ -16,9 +16,8 @@ const IN_HIS_ROOM: Vector3 = Vector3(-8.7, PLATFORM_Y, -94.85)
 ## The bed behind the gates.
 const DEEP_BED_Y: float = -2.6
 ## The gangway is gone so long after the hole in the dam has begun to tear further open: its middle
-## and the cable. By then Ostap already speaks of it.
+## and the cable.
 const GANGWAY_FALLS_S: float = 3.0
-const STORY: PackedScene = preload("res://level/story/story.tscn")
 
 var _rings: int = 0
 
@@ -172,7 +171,7 @@ func test_who_lets_go_of_the_old_wheel_goes_on_where_it_stands() -> void:
 	Input.action_press(&"interact")
 	await wait_physics_frames(20)
 	assert_true(_sluice().is_turning())
-	player.turn_to(0.0)
+	player.turn_to(PI)
 	await wait_physics_frames(4)
 	assert_false(_sluice().is_turning(), "whoever looks away lets go")
 	Input.action_release(&"interact")
@@ -274,7 +273,7 @@ func test_the_gangway_stands_after_the_truth_until_the_hole_tears_further_open()
 	await _assert_broken()
 
 
-## She still stands at the wheel then. By the time Ostap speaks of it the middle is gone.
+## She still stands at the wheel of the sluice then.
 func test_the_gangway_breaks_away_after_the_silence() -> void:
 	QuestState.begin_stage(5)
 	await _stand_at(_old_wheel())
@@ -302,8 +301,6 @@ func test_the_gangway_breaks_away_after_the_silence() -> void:
 	assert_between(began_at_s, tears_at_s, tears_at_s + 1.2, "with the new hole")
 	assert_between(torn_at_s, began_at_s, gone_at_s + 0.5)
 	assert_eq(_solid_places(), 0)
-	var story: Story = autofree(STORY.instantiate())
-	assert_between(story.gangway_falls_s, gone_at_s, gone_at_s + 1.5, "then Ostap speaks of it")
 	for piece: Node3D in _pieces():
 		assert_gt(absf(piece.position.x), 1.0, "the middle is gone")
 	await walker.walk([WalkStep.wait(2.0)])
@@ -507,9 +504,10 @@ func _assert_cable_whole() -> void:
 
 
 ## What is seen of the cable at the gangway beside the part over the far bank, which keeps its own
-## piece of it: all meshes that belong to no piece of the way. The zone is not drawn while she is
-## where walls hide it, so it is shown for this look.
+## piece of it: all meshes that belong to no piece of the way. The zone and its parts are not drawn while she
+## is where walls hide them, so everything is shown for this look, as from a place outside of all rooms.
 func _cables_over_channel() -> Array[AABB]:
+	(level.get_node("HiddenParts") as HiddenParts).look_from(Vector3.UP * 100.0)
 	var result: Array[AABB] = []
 	var zone: Node = _gangway()
 	while not zone is Zone:

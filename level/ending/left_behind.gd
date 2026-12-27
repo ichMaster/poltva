@@ -1,12 +1,14 @@
 class_name LeftBehind
 extends Node3D
-## What floats on the still water of the sluice hall after the silence: Ostap's rain hat, the basket in
-## which Teofila brought him the food, and his stool. Bubbles come up beside the hat in a ring, and then
-## no more. Ending shows it for one shot. Everything floats at the height that WaterSystem tells.
+## What is left of Ostap after the silence: his rain hat, on the black water before the old sluice, near the
+## place where he has drowned. Feelers move below it. Bubbles come up in a ring where he stood, and then no
+## more. Ending shows it for one shot. Everything floats at the height that WaterSystem tells.
+##
+## The hat is as dark as on his head, so the light Glow stands for the lantern at the wheel, which is too far
+## off, and shows the hat and the water around it. See SPOT_GROUPS in water_surface.gd.
 
 const PARTS: PackedScene = preload("res://models/left_behind.glb")
 const HAT: String = "RainHat"
-const BASKET: String = "Basket"
 const SEED: int = 5
 const BUBBLES: int = 22
 ## The ring of bubbles: how wide it is, and the size of the largest.
@@ -16,11 +18,11 @@ const BUBBLE_M: float = 0.024
 const COME_UP_S: float = 2.6
 const LASTS_S: float = 2.2
 
-## How far a thing goes up and down, how far it tilts, and how fast it turns and drifts.
+## How far the hat goes up and down, how far it tilts, and how fast it turns and drifts.
 @export var bobs_m: float = 0.011
 @export var tilts_deg: float = 2.6
 @export var turns_deg_s: float = 1.7
-@export var drifts_m_s: Vector3 = Vector3(0.016, 0.0, 0.028)
+@export var drifts_m_s: Vector3 = Vector3(0.004, 0.0, 0.018)
 ## The bubbles begin so long after the picture has opened.
 @export var bubbles_after_s: float = 1.6
 
@@ -30,15 +32,14 @@ var _bubbles_at: PackedVector3Array = []
 var _begin_s: PackedFloat32Array = []
 var _end_s: PackedFloat32Array = []
 
-@onready var _things: Array[Node3D] = [$Hat, $Basket, $Stool]
+@onready var _hat: Node3D = $Hat
+@onready var _hat_at: Transform3D = _hat.transform
 @onready var _bubbles: MultiMeshInstance3D = $Bubbles
-@onready var _places: Array[Transform3D] = [$Hat.transform, $Basket.transform, $Stool.transform]
+@onready var _swarm: FeelerSwarm = $Swarm
 
 
 func _ready() -> void:
-	var parts: Dictionary[String, MeshInstance3D] = SluiceParts.take(PARTS, [HAT, BASKET], true)
-	$Hat.add_child(parts[HAT])
-	$Basket/Floating.add_child(parts[BASKET])
+	_hat.add_child(SluiceParts.take(PARTS, [HAT], true)[HAT])
 	_scatter_bubbles()
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
@@ -52,19 +53,18 @@ func _process(delta: float) -> void:
 func _on_visibility_changed() -> void:
 	_passed_s = 0.0
 	set_process(is_visible_in_tree())
+	_swarm.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
 	if is_visible_in_tree():
 		_float()
 
 
 func _float() -> void:
-	var water_y: float = WaterSystem.get_height_at(_things[0].global_position)
-	for index: int in _things.size():
-		var phase: float = _passed_s * (0.9 + 0.13 * index) + index * 2.2
-		var tilt: Vector3 = Vector3(sin(phase * 0.8 + 1.0), 0.0, cos(phase)) * deg_to_rad(tilts_deg)
-		var turned: float = deg_to_rad(turns_deg_s) * _passed_s * (1.0 - 0.7 * index)
-		_things[index].basis = Basis.from_euler(tilt) * Basis(Vector3.UP, turned) * _places[index].basis
-		_things[index].position = _places[index].origin + drifts_m_s * _passed_s
-		_things[index].global_position.y = water_y + _places[index].origin.y + bobs_m * sin(phase)
+	var water_y: float = WaterSystem.get_height_at(_hat.global_position)
+	var phase: float = _passed_s * 0.9
+	var tilt: Vector3 = Vector3(sin(phase * 0.8 + 1.0), 0.0, cos(phase)) * deg_to_rad(tilts_deg)
+	_hat.basis = Basis.from_euler(tilt) * Basis(Vector3.UP, deg_to_rad(turns_deg_s) * _passed_s) * _hat_at.basis
+	_hat.position = _hat_at.origin + drifts_m_s * _passed_s
+	_hat.global_position.y = water_y + _hat_at.origin.y + bobs_m * sin(phase)
 	_bubbles.global_position.y = water_y
 	for index: int in BUBBLES:
 		var since_s: float = _passed_s - bubbles_after_s - _begin_s[index]

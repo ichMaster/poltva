@@ -34,6 +34,9 @@ const PLATFORM: Vector3 = Vector3(5.5, 3.0, -84.0)
 const BESIDE_OSTAP: Vector3 = Vector3(-8.9, 3.0, -94.9)
 const WALKWAY: Vector3 = Vector3(2.7, 5.6, -40.0)
 const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
+## Before the wheel of the sluice, and far in the tunnel that leads away from it.
+const AT_WHEEL: Vector3 = Vector3(-23.9, 6.2, -91.4)
+const IN_THE_TUNNEL: Vector3 = Vector3(-23.9, 6.2, -50.0)
 ## The ramp from the sluice hall up to the walkway. It belongs to neither of them.
 const RAMP: Vector3 = Vector3(4.1, 4.3, -70.0)
 ## A place on each floor of the settlement: the first two on the right side, the next ones on the left.
@@ -667,6 +670,7 @@ func test_a_choice_drops_what_waits_to_be_said_about_the_crack() -> void:
 		await _load(5)
 		_heard.clear()
 		assert_true(await _until(func() -> bool: return _heard.size() == 1, 1.0))
+		_her.global_position = PLATFORM if choice == QuestState.TRUTH else AT_WHEEL
 		assert_true(QuestState.choose(choice))
 		await _seconds(BALANCE.choice_time_s)
 		assert_eq(_heard, [&"ostap_crack_01"] + AFTER_IT[choice], "after %s" % choice)
@@ -722,30 +726,30 @@ func test_nobody_begins_to_speak_during_the_rings_of_the_truth() -> void:
 						"%s at %.1f s, ring at %.1f s" % [_heard[index], _heard_at[index], ring_at])
 
 
-## The gangway needs a while to fall. In a loaded game it lies there already, and the water has taken him:
-## she calls him without an answer.
-func test_after_the_silence_he_speaks_when_the_gangway_has_fallen() -> void:
-	_her.global_position = PLATFORM
+## He calls as soon as the water runs through the sluice. In a loaded game it has taken him already: she
+## calls him without an answer.
+func test_after_the_silence_he_speaks_when_the_water_runs() -> void:
+	_her.global_position = AT_WHEEL
 	_enter(5)
 	await _seconds(BALANCE.hurry_first_s - 1.0)
 	QuestState.choose(QuestState.SILENCE)
-	var closed_at: float = _now()
+	var opened_at: float = _now()
 	await _seconds(15.0)
 	assert_eq(_heard.slice(-2), [&"ostap_silence_01", &"myroslava_silence_01"] as Array[StringName])
-	assert_almost_eq(_heard_at[-2], closed_at + 4.7, 0.1)
+	assert_almost_eq(_heard_at[-2], opened_at + 1.5, 0.1)
 	await _load(5, QuestState.SILENCE)
-	_her.global_position = LANDING
+	_her.global_position = AT_WHEEL
 	await _seconds(8.0)
 	assert_eq(_heard, [&"myroslava_silence_01"] as Array[StringName])
 
 
-## Who runs up the stairs at once is too far away to hear him, and says her own line all the same.
-func test_nobody_hears_ostap_from_the_walkway() -> void:
-	_her.global_position = PLATFORM
+## Whoever is far away by then does not hear him, and says her own line all the same.
+func test_nobody_hears_ostap_from_far_away(place: Vector3 = use_parameters([WALKWAY, IN_THE_TUNNEL])) -> void:
+	_her.global_position = AT_WHEEL
 	_enter(5)
 	await _seconds(1.0)
 	QuestState.choose(QuestState.SILENCE)
-	_her.global_position = WALKWAY
+	_her.global_position = place
 	await _seconds(15.0)
 	assert_does_not_have(_heard, &"ostap_silence_01")
 	assert_has(_heard, &"myroslava_silence_01")

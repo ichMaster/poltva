@@ -11,6 +11,7 @@ const ZONES: Array[PackedScene] = [
 	preload("res://level/zones/zone_5_passage.tscn"),
 	preload("res://level/zones/zone_6_sluice.tscn"),
 	preload("res://level/zones/zone_7_walkway.tscn"),
+	preload("res://level/way_back.tscn"),
 ]
 const DRIP_SHADER: String = "res://shaders/atmosphere_zone_drip.gdshader"
 const LAMP_LIST: String = "res://shaders/atmosphere_lamps.gdshaderinc"
@@ -25,6 +26,7 @@ const EYES: Dictionary[int, Vector3] = {
 	5: Vector3(0.2, 0.15, -50.0),
 	6: Vector3(5.0, 4.7, -90.0),
 	7: Vector3(2.7, 7.2, -45.0),
+	WayBack.NUMBER: Vector3(-23.9, 7.8, -55.0),
 }
 
 var _root: Node3D
@@ -73,7 +75,7 @@ func test_every_zone_has_its_share_of_the_light_and_the_haze() -> void:
 		assert_almost_eq(now.ambient_light_energy, hall.ambient_light_energy * look.ambient, 0.0001, "zone %d" % look.zone)
 		assert_almost_eq(now.fog_density, hall.fog_density * look.density, 0.0001, "zone %d" % look.zone)
 		assert_eq(_air.hall_lamps, 0.0, "the lamps of the hall do not light this haze")
-	assert_eq(zones, [1, 2, 4, 5, 6, 7] as Array[int])
+	assert_eq(zones, [1, 2, 4, 5, 6, 7, WayBack.NUMBER] as Array[int])
 	_look_from(EYES[3])
 	assert_almost_eq(_environment().ambient_light_energy, hall.ambient_light_energy, 0.0001, "back in the hall")
 
@@ -99,17 +101,17 @@ func test_the_air_eases_on_the_way_and_jumps_with_a_cut() -> void:
 
 func test_the_air_and_the_zones_agree_where_a_place_is() -> void:
 	var found: Array[int] = []
-	for x: float in [-9.0, -5.0, -1.0, 0.5, 2.7, 5.0, 8.0]:
+	for x: float in [-24.0, -15.0, -9.0, -7.4, -5.0, -1.0, 0.5, 2.7, 5.0, 8.0]:
 		for y: float in [-1.0, 0.15, 1.9, 4.7, 7.2]:
 			for z: int in range(-104, 100, 3):
 				var place: Vector3 = Vector3(x, y, z)
-				var zone: int = Zone.number_at(get_tree(), place)
+				var zone: int = WayBack.number_at(get_tree(), place)
 				if _air._zone_at(place) != zone:
 					fail_test("at %.1v: %d and not %d" % [place, _air._zone_at(place), zone])
 				if zone not in found:
 					found.append(zone)
 	found.sort()
-	assert_eq(found, [0, 1, 2, 3, 4, 5, 6, 7] as Array[int], "every zone was asked for")
+	assert_eq(found, [0, 1, 2, 3, 4, 5, 6, 7, WayBack.NUMBER] as Array[int], "every zone was asked for")
 
 
 ## Small levels in tests have such a zone.
@@ -128,7 +130,9 @@ func test_only_what_is_near_the_camera_is_drawn() -> void:
 		_look_from(EYES[zone])
 		for node: Node in _air.find_children("DripsOfZone*", "GPUParticles3D", true, false):
 			var of_zone: int = int(String(node.name).trim_prefix("DripsOfZone"))
-			assert_eq((node as Node3D).visible, absi(of_zone - zone) <= 1, "%s from zone %d" % [node.name, zone])
+			# The long tunnel lies between no zones.
+			var is_near: bool = absi(of_zone - zone) <= 1 and zone != WayBack.NUMBER
+			assert_eq((node as Node3D).visible, is_near, "%s from zone %d" % [node.name, zone])
 		assert_eq((_air.get_node("Motes") as Node3D).visible, zone != 3, "dust, zone %d" % zone)
 		assert_eq((_air.get_node("Spray") as Node3D).visible, zone == 6, "spray, zone %d" % zone)
 		var look: ZoneLook = _look_of(zone)
@@ -152,8 +156,8 @@ func test_the_sluice_hall_is_not_drawn_from_where_walls_hide_it() -> void:
 	_look_from(EYES[3])
 	assert_false(sluice.visible, "again behind the walls")
 	for zone: int in EYES:
-		if zone != 6:
-			assert_true(_zone_of(zone).visible, "zone %d is never left out" % zone)
+		if zone not in [6, WayBack.NUMBER]:
+			assert_true(_zone_of(zone).visible, "zone %d is not left out in the hall" % zone)
 
 
 ## Between the zones there is no floor. Whoever goes on from the hall sees the next room in time.
@@ -232,7 +236,10 @@ func test_dust_and_drips_are_lit_by_the_lamps_that_burn_and_by_the_hand_lamp() -
 	hand_lamp.add_to_group(ZoneAir.SPOT_GROUP)
 	hand_lamp.light_energy = 3.0
 	_camera.add_child(hand_lamp)
-	ZoneLamp.all(get_tree())[-1].visible = false
+	for light: ZoneLamp in ZoneLamp.all(get_tree()):
+		if light.global_position.distance_to(EYES[6]) <= _air.sight_m:
+			light.visible = false
+			break
 	_look_from(EYES[6])
 	for material: ShaderMaterial in materials:
 		assert_eq(int(material.get_shader_parameter("lamp_count")), near - 1)

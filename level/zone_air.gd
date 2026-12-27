@@ -5,11 +5,13 @@ extends Node3D
 ## HallAtmosphere owns the environment of the level and calls this all the time. The camera's
 ## zone decides what there is, so far zones cost nothing. For the same reason a whole zone is not
 ## drawn from where walls hide it.
+##
+## The way back counts as a zone here, see WayBack: it has a look, lamps and a number.
 
 const HALL: int = 3
 ## The sizes of the lists in the shaders.
 const MAX_LAMPS: int = 32
-const MAX_DRIP_AREAS: int = 8
+const MAX_DRIP_AREAS: int = 9
 const SPOT_GROUP: StringName = &"shadow_lights"
 const WATER_GROUP: StringName = &"water_surface"
 ## The light that the water of the zones has without lamps, in shaders/water.gdshader.
@@ -50,7 +52,8 @@ var _hidden_zones: Array[Zone] = []
 ## The floor of every zone that has one. The blocks do not move, so it is read once.
 var _floors: Dictionary[int, AABB] = {}
 ## By the number of the zone; together they are 1.
-var _weights: PackedFloat32Array = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+var _weights: PackedFloat32Array = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _way_back: WayBack
 var _zone: int = HALL
 ## How dark it is where the camera is, 0 to 1, and what the dark places of its zone leave.
 var _darkness: float = 0.0
@@ -88,6 +91,11 @@ func _ready() -> void:
 		for lamp: ZoneLamp in ZoneLamp.of(node as Zone):
 			_lamps.append(lamp)
 			_zone_of_lamp.append((node as Zone).number)
+	_way_back = WayBack.of(get_tree())
+	if _way_back != null:
+		for lamp: ZoneLamp in ZoneLamp.of(_way_back):
+			_lamps.append(lamp)
+			_zone_of_lamp.append(WayBack.NUMBER)
 	_lamp_lit = _drip_materials.duplicate()
 	_lamp_lit.append(_motes.multimesh.mesh.surface_get_material(0) as ShaderMaterial)
 	_make_instances()
@@ -217,9 +225,11 @@ func _mix() -> void:
 		_water.set_shader_parameter(WATER_LIGHT, _water_light * (water / sum))
 
 
-## The same rule as Zone.number_at(), which searches the whole tree and is too much for every frame.
+## The same rule as WayBack.number_at(), which searches the whole tree and is too much for every frame.
 func _zone_at(place: Vector3) -> int:
-	var found: int = 0
+	var found: int = _way_back.get_number(place) if _way_back != null else 0
+	if found != 0:
+		return found
 	for zone: int in _floors:
 		var bounds: AABB = _floors[zone]
 		var is_above: bool = (
@@ -250,7 +260,7 @@ func _nearest_zone(place: Vector3) -> int:
 func _show_near() -> void:
 	_motes.visible = _zone != HALL
 	for zone: int in _drips_of:
-		_drips_of[zone].visible = absi(zone - _zone) <= 1
+		_drips_of[zone].visible = absi(zone - _zone) <= 1 and _zone != WayBack.NUMBER
 	_spray.visible = _zone == spray_zone
 
 

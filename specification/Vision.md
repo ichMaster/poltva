@@ -29,7 +29,7 @@ One image holds the place together: on one wall children mark their height besid
 
 ## The story in one sentence
 
-The bell rings at night because Ostap, the sluice keeper recorded as "taken by the water", is warning that the dam the Masons built will soon give way, and the player decides whether the settlement hears that warning or whether she trusts an old sluice that nobody has used for decades.
+The bell rings at night because Ostap, the sluice keeper recorded as "taken by the water", is warning that the dam the Masons built will soon give way, and the player decides whether the settlement hears that warning or whether she trusts an old sluice that nobody has opened for a hundred years.
 
 ## Pillars
 

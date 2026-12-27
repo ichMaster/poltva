@@ -427,6 +427,8 @@ func test_the_notes_of_the_purse_name_the_keys_of_the_settings() -> void:
 	_give_key(&"map", KEY_N)
 	await ticks(3)
 	await tap(KEY_E)
+	assert_eq(note.text, "Сірники: 0\nN – скласти", "it unfolds by itself")
+	await tap(KEY_N)
 	assert_eq(note.text, "Сірники: 0\nN – мапа")
 	_give_key(&"map", KEY_TAB)
 	assert_eq(note.text, "Сірники: 0\nTab – мапа")

@@ -85,6 +85,36 @@ func test_from_the_rooms_the_station_is_not_drawn() -> void:
 			assert_false(zone.is_hidden_from(7, Vector3(2.7, 7.2, -40.0)), "zone %d from the walkway" % zone.number)
 
 
+## From the long tunnel the station is seen only at its very end, down the shaft and along the corridor through
+## the broken brickwork.
+func test_from_the_long_tunnel_the_station_is_drawn_only_where_it_is_seen() -> void:
+	_random.seed = SEED
+	var station: Array[Zone] = []
+	for node: Node in get_tree().get_nodes_in_group(Zone.GROUP):
+		if WayBack.NUMBER in (node as Zone).hidden_from:
+			station.append(node as Zone)
+	assert_eq(station.map(func(zone: Zone) -> int: return zone.number), [1, 2, 3, 4, 7])
+	var way_back: WayBack = WayBack.of(get_tree())
+	var end: AABB = AABB(Vector3(-11.0, 5.4, -29.0), Vector3(3.0, 2.3, 2.0))
+	var from: Dictionary[bool, int] = {true: 0, false: 0}
+	for room: AABB in way_back.rooms + ([end] as Array[AABB]):
+		for eye: Vector3 in _find_eyes(room):
+			if way_back.get_number(eye) != WayBack.NUMBER:
+				continue
+			var sees_hall: bool = _sees(eye, OPENINGS["the thin brickwork"])
+			from[sees_hall] += 1
+			assert_false(_sees(eye, OPENINGS["the door of the walkway"]), "at %.1v" % eye)
+			for zone: Zone in station:
+				if sees_hall and zone.number != 7 and zone.is_hidden_from(WayBack.NUMBER, eye):
+					fail_test("zone %d is not drawn, but seen at %.1v" % [zone.number, eye])
+					return
+	gut.p("%d places, from %d the hall is seen" % [from[true] + from[false], from[true]])
+	assert_gt(from[false], 200)
+	for zone: Zone in station:
+		assert_true(zone.is_hidden_from(WayBack.NUMBER, Vector3(-23.9, 7.8, -55.0)), "zone %d from the middle" % zone.number)
+		assert_true(zone.is_hidden_from(WayBack.NUMBER, Vector3(-15.0, 7.0, -28.0)), "zone %d from the turn" % zone.number)
+
+
 func _sees(eye: Vector3, opening: AABB) -> bool:
 	for index: int in TARGETS:
 		_solid.from = eye

@@ -26,6 +26,9 @@ const SILENT: float = 0.02
 @export_group("Look")
 ## How fast the water runs over the lip when all of it comes here.
 @export var runs_m_s: float = 1.6
+## The streaks on the surface before the opening reach so much farther to both sides for each metre away
+## from it. Less where walls stand close beside it.
+@export var fan_widens: float = 0.8
 ## The bars of the model: how far apart, and how far behind the face of the wall.
 @export var bar_gap_m: float = 0.2167
 @export var bars_at_m: float = 0.13
@@ -48,7 +51,7 @@ var _loudness_db: float = 0.0
 
 
 func _ready() -> void:
-	_sheet.mesh = OverflowWater.make_sheet(half_width_m, lip_m, falls)
+	_sheet.mesh = OverflowWater.make_sheet(half_width_m, lip_m, falls, fan_widens)
 	_water.set_shader_parameter(&"bar_gap_m", bar_gap_m)
 	_water.set_shader_parameter(&"bars_at_m", bars_at_m)
 	_loudness_db = _sound.volume_db

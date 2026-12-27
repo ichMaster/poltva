@@ -567,6 +567,22 @@
   "take": 4,
   "tried": 4
  },
+ "myroslava_aside_bricked_01": {
+  "made_by": "voice",
+  "text": "А шляк би вас тра́фив! Замурува́ли!",
+  "file": "59897e4883a57253bae6",
+  "source": "529e3bde1ef97eeafe2b",
+  "take": 6,
+  "tried": 12
+ },
+ "myroslava_aside_bricked_02": {
+  "made_by": "voice",
+  "text": "Сві́жа кла́дка… І тонка́ яка́.",
+  "file": "196159ee63f8be44b7b2",
+  "source": "d688d54ce5426068410f",
+  "take": 2,
+  "tried": 2
+ },
  "myroslava_aside_crank_01": {
   "made_by": "voice",
   "text": "Кру́тиш, кру́тиш… Рука́ бу́де, як у коваля́.",
@@ -831,6 +847,30 @@
   "take": 2,
   "tried": 2
  },
+ "myroslava_aside_sluice_01": {
+  "made_by": "voice",
+  "text": "О, тут щось напи́сано. Сьлю… Сьлю́за.",
+  "file": "3d68c985cfff9fa42ed8",
+  "source": "b7aed79bd0fbb7e264b5",
+  "take": 11,
+  "tried": 15
+ },
+ "myroslava_aside_sluice_02": {
+  "made_by": "voice",
+  "text": "Мо́же, шлюз, або́ щось таке́.",
+  "file": "ba00ecb6815fc1793e28",
+  "source": "97bc1d004e53aa46616b",
+  "take": 5,
+  "tried": 5
+ },
+ "myroslava_aside_sluice_03": {
+  "made_by": "voice",
+  "text": "Тут усе́ старе́ так напи́сано, ка́жуть, копа́ли все́ які́сь поля́ки.",
+  "file": "20d6433cc39461e7a79f",
+  "source": "0a3a7c96d5dfbce28013",
+  "take": 8,
+  "tried": 8
+ },
  "myroslava_aside_stove_01": {
   "made_by": "voice",
   "text": "Су́шимося, подру́го. Ти й я.",
@@ -941,6 +981,14 @@
   "file": "9ec59bd63ff2f4f1366a",
   "source": "6316d547f107f584517d",
   "take": 1,
+  "tried": 2
+ },
+ "myroslava_aside_wayback_01": {
+  "made_by": "voice",
+  "text": "«На Сухи́й Брід». Ага́. То це доро́га наза́д.",
+  "file": "5be754e3efeadac466f7",
+  "source": "3385fd508e7a67f0f43b",
+  "take": 0,
   "tried": 2
  },
  "myroslava_aside_weapon_01": {
@@ -1949,11 +1997,11 @@
  },
  "ostap_dam_03": {
   "made_by": "voice",
-  "text": "Тоді́ бі́гом. На все ча́су не ста́не. Або́ дзвін, або́… шлюз. Стари́й.",
-  "file": "1040a548d1a991dcb895",
-  "source": "1b5ef8ef884ce5c7e348",
-  "take": 5,
-  "tried": 6
+  "text": "Тоді́… тоді́ дзвін. Бі́льше нема́ чим.",
+  "file": "55c92e8eddf67c09a0fb",
+  "source": "691a299f4e6be9218324",
+  "take": 8,
+  "tried": 9
  },
  "ostap_dam_04": {
   "made_by": "voice",
@@ -1965,27 +2013,59 @@
  },
  "ostap_dam_05": {
   "made_by": "voice",
-  "text": "А шлюз… Он те ко́лесо, іржа́ве. Його́ деся́тки ро́ків ніхто́ не крути́в.",
-  "file": "f59ab180b71ddecf4b3b",
-  "source": "d82cc64c159a33f52627",
-  "take": 8,
-  "tried": 8
+  "text": "Але́ зна́єш… є ще одне́. Я так ду́мав… мо́же, стари́й шлюз відкри́ти мо́жна.",
+  "file": "9eff7c96ccfaa2d915f7",
+  "source": "34220a60a66cc718aba8",
+  "take": 13,
+  "tried": 14
  },
  "ostap_dam_06": {
   "made_by": "voice",
-  "text": "Чи забере́ він усю́ во́ду? Не зна́ю, ді́вчино. Ніхто́ не зна́є.",
-  "file": "d2e92b40e803da693843",
-  "source": "183b15fa682d2090a18a",
-  "take": 5,
-  "tried": 6
+  "text": "Його́ вже со́тню ро́ків не відкрива́ли. Мо́же, він і не працю́є.",
+  "file": "73eecad52a0729f019f0",
+  "source": "8ece8fc76577725e742c",
+  "take": 9,
+  "tried": 9
  },
  "ostap_dam_07": {
   "made_by": "voice",
-  "text": "Як шлюз відкри́єш, місто́к мій зми́є. Ну… то вже таке́. Не про ме́не мо́ва.",
-  "file": "97f4583012fc2b9ab197",
-  "source": "47b820151cc86bb7ca70",
-  "take": 10,
-  "tried": 12
+  "text": "Там унизу́ за́сув, його́ ви́бити тре́ба. То вже я сам. Ну… не про ме́не мо́ва.",
+  "file": "60a362bd162233b21ebd",
+  "source": "8bd23475bbb09d34a0fe",
+  "take": 13,
+  "tried": 15
+ },
+ "ostap_dam_08": {
+  "made_by": "voice",
+  "text": "А зві́дти туне́ль, аж на Сухи́й Брід. Ви́йдеш.",
+  "file": "2bc3ea6556a7b9d6bdf0",
+  "source": "d484595ac42e63bb36de",
+  "take": 4,
+  "tried": 5
+ },
+ "ostap_dam_09": {
+  "made_by": "voice",
+  "text": "Чи забере́ він усю́ во́ду? Не зна́ю, ді́вчино. Ніхто́ не зна́є.",
+  "file": "c234615e7d17bda8c5da",
+  "source": "61b347ba503e315d6dba",
+  "take": 2,
+  "tried": 2
+ },
+ "ostap_dam_10": {
+  "made_by": "voice",
+  "text": "Ко́лесо нагорі́, за ба́ком, де ти йшла. Іржа́ве таке́, старе́.",
+  "file": "f6e1bd0c4e21574aeec8",
+  "source": "c88b090c74a6a95b1e68",
+  "take": 1,
+  "tried": 2
+ },
+ "ostap_dam_11": {
+  "made_by": "voice",
+  "text": "Ті́льки на обо́є ча́су не ста́не. Щось одне́, ді́вчино.",
+  "file": "54a14cb584d76da4551b",
+  "source": "afb5f8353fa0f8224530",
+  "take": 1,
+  "tried": 2
  },
  "ostap_drought_01": {
   "made_by": "voice",
@@ -2045,19 +2125,19 @@
  },
  "ostap_hurry_01": {
   "made_by": "voice",
-  "text": "Черво́не не крути́, закли́нило! Іржа́ве! Або́ дзвін, він ко́ло схо́дів!",
-  "file": "d5c130a9e110038e4116",
-  "source": "c02ed630d669fed28e2a",
-  "take": 7,
-  "tried": 8
+  "text": "Черво́не не крути́, закли́нило! Іржа́ве — нагорі́, за ба́ком! А дзвін — містко́м, ко́ло схо́дів!",
+  "file": "6cd0ab7e65d093704028",
+  "source": "52cf979f8b9bf4d7cc5d",
+  "take": 12,
+  "tried": 14
  },
  "ostap_hurry_02": {
   "made_by": "voice",
-  "text": "Ще тро́хи — і кіне́ць! Дзвін ко́ло схо́дів! Шлюз — іржа́ве ко́лесо! Ну ж бо!",
-  "file": "a6ff64360f0895b43562",
-  "source": "882318f11f7e2211c618",
-  "take": 8,
-  "tried": 9
+  "text": "Ще тро́хи — і кіне́ць! Дзвін — містко́м! Ко́лесо — за ба́ком, нагорі́! Ну ж бо!",
+  "file": "e7237e8e26fff63ebb11",
+  "source": "2ef684d17a46aceefa3d",
+  "take": 15,
+  "tried": 15
  },
  "ostap_now_01": {
   "made_by": "voice",
@@ -2069,11 +2149,11 @@
  },
  "ostap_now_02": {
   "made_by": "voice",
-  "text": "Містко́м, містко́м! Він ще ці́лий!",
-  "file": "e1573ce054de1fd0cebb",
-  "source": "acff4e79987a2e019e48",
-  "take": 4,
-  "tried": 6
+  "text": "Містко́м — до дзво́на! А до шлю́зу — наза́д, за бак!",
+  "file": "64239cd5f40debab49c3",
+  "source": "2e6721a1b73bb189c37f",
+  "take": 7,
+  "tried": 9
  },
  "ostap_short_01": {
   "made_by": "voice",
@@ -2093,19 +2173,19 @@
  },
  "ostap_short_03": {
   "made_by": "voice",
-  "text": "Три засу́ви — три сусі́ди. Вони́ мені́ скрип, і я їм щось скажу́.",
-  "file": "0dd2c0dbf71d4b8b5d64",
-  "source": "bb8429bec66690d86f42",
-  "take": 5,
-  "tried": 6
+  "text": "Три за́суви — три сусі́ди. Вони́ мені́ скрип, і я їм щось скажу́.",
+  "file": "67149219fc14df14ceac",
+  "source": "74fcb9c4562f77fd6cd9",
+  "take": 9,
+  "tried": 9
  },
  "ostap_silence_01": {
   "made_by": "voice",
-  "text": "Пішло́… Пішло́! А місто́к… Нема́ вже містка́. Іди́, ді́вчино.",
-  "file": "9fd526df0a8b41978347",
-  "source": "4f5416995eb7df67c6b7",
-  "take": 5,
-  "tried": 7
+  "text": "Пішло́… Пішло́! Ви́бив я за́сув! А тепе́р іди́, ді́вчино. Туне́лем!",
+  "file": "a059c6a8336c3e629d96",
+  "source": "4f7b8c59fd2118ec4094",
+  "take": 10,
+  "tried": 10
  },
  "ostap_sluice_01": {
   "made_by": "voice",
@@ -2117,11 +2197,11 @@
  },
  "ostap_surge_01": {
   "made_by": "voice",
-  "text": "Схо́дами, схо́дами вго́ру! Не стій!",
-  "file": "7a993257866c1b5685e6",
-  "source": "f5b8b96ae64f19be4a9d",
-  "take": 8,
-  "tried": 10
+  "text": "Туне́лем, туне́лем іди́! Не стій!",
+  "file": "b8b13e3ad9a36f067785",
+  "source": "64f4c7254b8a2ee09223",
+  "take": 12,
+  "tried": 13
  },
  "ostap_surge_02": {
   "made_by": "voice",
@@ -2133,11 +2213,11 @@
  },
  "ostap_surge_03": {
   "made_by": "voice",
-  "text": "На во́ду не диви́ся. На схо́динки диви́ся. Ота́к. Одна́, дру́га…",
-  "file": "0e2bbd3f65f8ac09ae47",
-  "source": "bbcfae03eb26339aac06",
-  "take": 9,
-  "tried": 9
+  "text": "На во́ду не диви́ся. На ла́мпу диви́ся. Ота́к. Туне́ль до́вгий… А ти за сві́тлом, за сві́тлом.",
+  "file": "72ac7afaa49530866e34",
+  "source": "d375fcb3be997fc6490a",
+  "take": 11,
+  "tried": 12
  },
  "ostap_truth_01": {
   "made_by": "voice",

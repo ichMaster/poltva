@@ -3,11 +3,11 @@ extends RefCounted
 ## One step of a route for the ScriptedWalker. The static functions make the steps:
 ##   WalkStep.to(point), run_to(point), crouch_to(point)
 ##   WalkStep.climb_up(rungs), climb_down(rungs)
-##   WalkStep.use(thing), hold(thing, is_done)
+##   WalkStep.use(thing), hold(thing, is_done), strike(place, is_done)
 ##   WalkStep.wait(seconds), wait_until(condition), ride_until(condition)
 ## The others change a step and return it: WalkStep.to(point).within(20.0).
 
-enum Kind { GO, CLIMB_UP, CLIMB_DOWN, USE, WAIT }
+enum Kind { GO, CLIMB_UP, CLIMB_DOWN, USE, STRIKE, WAIT }
 enum Gait { WALK, RUN, CROUCH }
 
 const TOLERANCE_M: float = 0.25
@@ -16,7 +16,7 @@ const WAIT_LIMIT_S: float = 60.0
 
 var kind: Kind
 var gait: Gait = Gait.WALK
-## Where to go: the place of the feet.
+## Where to go: the place of the feet. For a blow the place that it hits.
 var target: Vector3
 var tolerance_m: float = TOLERANCE_M
 var height_tolerance_m: float = HEIGHT_TOLERANCE_M
@@ -80,6 +80,15 @@ static func use(what: Interactable) -> WalkStep:
 static func hold(what: Interactable, is_done: Callable, limit: float) -> WalkStep:
 	var step: WalkStep = use(what)
 	step.name = "hold E at %s" % what.name
+	step.condition = is_done
+	step.limit_s = limit
+	return step
+
+
+## Looks at a place and strikes at it with the wrench, blow after blow, until something is done.
+static func strike(place: Vector3, is_done: Callable, limit: float = 10.0) -> WalkStep:
+	var step: WalkStep = WalkStep.new(Kind.STRIKE, "strike at %.2v" % place)
+	step.target = place
 	step.condition = is_done
 	step.limit_s = limit
 	return step

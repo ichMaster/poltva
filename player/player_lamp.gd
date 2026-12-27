@@ -357,7 +357,7 @@ func _light_from(
 func _find_lamps() -> Array[OmniLight3D]:
 	if _zone_lamps.is_empty():
 		# A search of the whole level, so only once.
-		for zone: Node in get_tree().get_nodes_in_group(Zone.GROUP):
+		for zone: Node in get_tree().get_nodes_in_group(Zone.GROUP) + get_tree().get_nodes_in_group(WayBack.GROUP):
 			_zone_lamps.append_array(zone.find_children("*", "OmniLight3D", true, false))
 	var lamps: Array[OmniLight3D] = _zone_lamps.duplicate()
 	for node: Node in get_tree().get_nodes_in_group(LAMP_GROUP):

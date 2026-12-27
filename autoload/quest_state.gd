@@ -51,8 +51,6 @@ const CHOICE_FACTS: Dictionary[StringName, StringName] = {
 	TRUTH: &"bell_was_rung", SILENCE: &"gates_were_closed",
 }
 const LAST_STAGE: int = 5
-## The place of the last stage from the choice on is kept under this number.
-const AFTER_CHOICE: int = LAST_STAGE + 1
 ## Ostap rings at his set interval in these stages.
 const BELL_STAGES: Array[int] = [3, 4]
 ## The water to which a failure leads back. Stages 3 and 5 begin with an event, whatever the water
@@ -90,6 +88,8 @@ var _lines_heard: Array[StringName] = []
 var _places: Dictionary[int, Transform3D] = {}
 ## The checkpoints on the way through a stage, by stage and step.
 var _places_on_the_way: Dictionary[Vector2i, Transform3D] = {}
+## Where the last stage goes on after each choice.
+var _places_after_choice: Dictionary[StringName, Transform3D] = {}
 ## The saved game that goes on when the level begins.
 var _to_load: SaveGame
 ## The water is being put back after a failure, and the player is still where she failed.
@@ -145,10 +145,10 @@ func set_place_on_the_way(stage: int, step: int, place: Transform3D) -> void:
 	_places_on_the_way[Vector2i(stage, step)] = place
 
 
-## From the choice on a failure leads back to here, and a saved game goes on here: the sluice hall is
-## under water then.
-func set_place_after_choice(place: Transform3D) -> void:
-	_places[AFTER_CHOICE] = place
+## From this choice on a failure leads back to here, and a saved game goes on here: the place of the last
+## stage is under water then, and each choice has a way out of its own.
+func set_place_after_choice(choice: StringName, place: Transform3D) -> void:
+	_places_after_choice[choice] = place
 
 
 ## Called by the checkpoints of the level. One from an earlier stage, or the same one again,
@@ -295,7 +295,7 @@ func choose(choice: StringName) -> bool:
 	_is_choosing = false
 	# From here on the surge is there, whatever happens to her.
 	_water = WaterSystem.State.SURGE
-	_place = _places.get(AFTER_CHOICE, _place)
+	_place = _places_after_choice.get(choice, _place)
 	learn(CHOICE_FACTS[choice])
 	if choice == TRUTH:
 		_rings_left = BALANCE.truth_rings
@@ -455,6 +455,7 @@ func _prepare(water: WaterSystem.State) -> void:
 	_intro_is_due = false
 	_places.clear()
 	_places_on_the_way.clear()
+	_places_after_choice.clear()
 	_put_water_back(water)
 
 
@@ -474,8 +475,8 @@ func _go_on_with(save: SaveGame) -> void:
 		_step = save.step
 		_place = _places_on_the_way[on_the_way]
 	_choice = save.choice
-	if not _choice.is_empty():
-		_place = _places.get(AFTER_CHOICE, _place)
+	# The file names the choice and no place, so a game that was saved with other places goes on too.
+	_place = _places_after_choice.get(_choice, _place)
 	_water = _water_of(save)
 	_facts = save.facts_known.duplicate()
 	_lines_heard = save.lines_heard.duplicate()

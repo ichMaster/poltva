@@ -15,7 +15,7 @@ const HELD_BY_THE_GAME: Dictionary[String, int] = {
 	"HarpoonPickup": 12,
 	"MapOffer": 2, "RagOffer": 1,
 	# What moves or can be used.
-	"Bell": 1, "Dam": 1, "Ferry": 1, "Gangway": 1, "LowestTier": 1, "Stove": 2, "Checkpoint": 7, "LevelNavigation": 1,
+	"Bell": 1, "Dam": 1, "Ferry": 1, "Gangway": 1, "LowestTier": 1, "Stove": 2, "Checkpoint": 8, "LevelNavigation": 1,
 	# Light, air, water on the walls, and sound.
 	"LightGrid": 1, "ZoneAir": 1, "WetWalls": 1, "LevelSounds": 1, "Ambience": 1, "ZoneEcho": 1,
 	# The story and the screen.

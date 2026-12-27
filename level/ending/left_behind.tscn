@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://level/ending/left_behind.gd" id="script"]
-[ext_resource type="PackedScene" path="res://actors/characters/stool.tscn" id="stool"]
+[ext_resource type="PackedScene" path="res://actors/feeler_swarm.tscn" id="swarm"]
 
 [sub_resource type="StandardMaterial3D" id="film"]
 transparency = 1
@@ -27,21 +27,26 @@ mesh = SubResource("dome")
 script = ExtResource("script")
 
 [node name="Hat" type="Node3D" parent="."]
-transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.15, 0.008, -85.3)
-
-[node name="Basket" type="Node3D" parent="."]
-transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -1.75, 0, -86.6)
-
-[node name="Floating" type="Node3D" parent="Basket"]
-transform = Transform3D(0.96593, -0.25882, 0, 0.25882, 0.96593, 0, 0, 0, 1, 0, -0.09, 0)
-
-[node name="Stool" type="Node3D" parent="."]
-transform = Transform3D(0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, 0.42262, 1.35, 0, -87.9)
-
-[node name="Floating" parent="Stool" instance=ExtResource("stool")]
-transform = Transform3D(0.17365, 0.98481, 0, -0.98481, 0.17365, 0, 0, 0, 1, -0.2, 0.06, 0)
+transform = Transform3D(-0.89054, -0.15605, -0.42731, -0.1709, 0.98528, -0.00367, 0.42159, 0.06976, -0.9041, -22.45, 0.02, -99.55)
 
 [node name="Bubbles" type="MultiMeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -85.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.95, 0, -100.35)
 cast_shadow = 0
 multimesh = SubResource("bubbles")
+
+[node name="Swarm" parent="." instance=ExtResource("swarm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, -2, -98)
+count = 9
+size = Vector2(3.6, 4)
+deeper_m = 0.1
+is_only_seen = true
+
+[node name="Glow" type="SpotLight3D" parent="." groups=["water_lights"]]
+transform = Transform3D(0.89443, 0.26726, -0.35857, 0, 0.80178, 0.59761, 0.44721, -0.53452, 0.71714, -24.6, 8.8, -95.2)
+light_color = Color(1, 0.7, 0.38, 1)
+light_energy = 19.0
+light_specular = 0.3
+spot_range = 14.0
+spot_attenuation = 1.0
+spot_angle = 17.0
+spot_angle_attenuation = 2.2

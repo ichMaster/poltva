@@ -61,6 +61,10 @@ const SEEN_FROM_M: float = 40.0
 @export var size: Vector2 = Vector2(5.0, 4.0)
 ## The ceiling over the ground of their water, for a place that a surge fills up to it.
 @export var ceiling_m: float = 100.0
+## How much deeper they swim than those whose backs break the surface.
+@export var deeper_m: float = 0.0
+## For a picture into which nobody comes: they are silent, hear nothing, and nobody touches them.
+@export var is_only_seen: bool = false
 
 ## See the shader.
 var _loops: PackedVector4Array = []
@@ -109,6 +113,10 @@ func _ready() -> void:
 	_skin.set_shader_parameter(&"half", size * 0.5)
 	for view: GeometryInstance3D in [_bodies, _ring_view] as Array[GeometryInstance3D]:
 		view.visibility_range_end = SEEN_FROM_M + size.length()
+	_draw()
+	if is_only_seen:
+		set_physics_process(false)
+		return
 	_sound.stream = Sounds.of(&"swarm")
 	if _sound.stream != null:
 		_sound.play(_random.randf() * _sound.stream.get_length())
@@ -116,7 +124,6 @@ func _ready() -> void:
 	QuestState.bell_rang.connect(_on_bell_rang)
 	QuestState.checkpoint_restored.connect(func(_stage: int, _place: Transform3D) -> void: _calm_down())
 	QuestState.level_ended.connect(_on_level_ended)
-	_draw()
 
 
 func _physics_process(delta: float) -> void:
@@ -188,7 +195,7 @@ func get_head(index: int) -> Vector3:
 	var share: Vector2 = place / (size * 0.5)
 	share *= share
 	place /= Vector2(pow(1.0 + share.x * share.x, 0.25), pow(1.0 + share.y * share.y, 0.25))
-	return to_global(Vector3(place.x, maxf(get_water_m() - HANGS_M - _dived_m, 0.1), place.y))
+	return to_global(Vector3(place.x, maxf(get_water_m() - HANGS_M - deeper_m - _dived_m, 0.1), place.y))
 
 
 ## Gives each of them its two circles. The small ones lie all over the water, and half of them go
@@ -245,7 +252,7 @@ func _draw() -> void:
 	var water_m: float = get_water_m()
 	_skin.set_shader_parameter(&"heard", Vector4(_heard.x, _heard.y, _gathered, _risen))
 	_skin.set_shader_parameter(&"clock", _clock)
-	_skin.set_shader_parameter(&"water", Vector2(water_m, _dived_m))
+	_skin.set_shader_parameter(&"water", Vector2(water_m, deeper_m + _dived_m))
 	_ring.set_shader_parameter(&"now", _clock)
 	_ring.set_shader_parameter(&"water_height", global_position.y + water_m)
 	# The shader moves the vertices, so the engine cannot know where they are.

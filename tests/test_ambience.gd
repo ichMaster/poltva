@@ -24,7 +24,7 @@ const SINGLE: Dictionary[StringName, int] = {
 const EYES: Dictionary[int, Vector3] = {
 	1: Vector3(0.0, 4.8, 94.0), 2: Vector3(0.0, 2.0, 32.0), 3: Vector3(5.0, 2.0, 4.0),
 	4: Vector3(2.7, 7.3, 26.0), 5: Vector3(0.0, 0.2, -50.0), 6: Vector3(6.0, 4.7, -90.0),
-	7: Vector3(2.7, 7.3, -45.0),
+	7: Vector3(2.7, 7.3, -45.0), WayBack.NUMBER: Vector3(-23.9, 7.8, -55.0),
 }
 const STEP_S: float = 0.1
 
@@ -505,6 +505,32 @@ func test_the_station_is_not_heard_behind_the_brickwork_of_the_sluice() -> void:
 		_ambience.update(STEP_S)
 		for single: AudioStreamPlayer3D in _take_singles():
 			assert_does_not_have([&"ambience_cough", &"ambience_pot", &"ambience_creak", &"ambience_chain"].map(Sounds.of), single.stream)
+
+
+## Close to the thin brickwork the hall behind it is heard, muffled. With the first bricks it gets clearer and
+## louder, and in the hall itself nothing sounds from there.
+func test_the_hall_is_heard_through_the_thin_brickwork() -> void:
+	_put_level()
+	var brickwork: ThinBrickwork = _level.find_child("ThinBrickwork", true, false)
+	var people: AudioStreamPlayer3D = _ambience.get_node("BehindBrickwork/People")
+	var water: AudioStreamPlayer3D = _ambience.get_node("BehindBrickwork/Water")
+	_stand(Vector3(-7.4, 4.7, -20.0), WORKING)
+	for player: AudioStreamPlayer3D in [people, water] as Array[AudioStreamPlayer3D]:
+		assert_false(player.playing, "%s from the hall" % player.name)
+	_stand(Vector3(-7.4, 4.7, -23.4), WORKING)
+	var muffled: Dictionary[AudioStreamPlayer3D, float] = {}
+	for player: AudioStreamPlayer3D in [people, water] as Array[AudioStreamPlayer3D]:
+		assert_true(player.playing, player.name)
+		assert_gt(player.volume_db, -30.0, player.name)
+		assert_lt(player.attenuation_filter_db, -20.0, "%s is muffled" % player.name)
+		assert_almost_eq(player.global_position, Vector3(-7.4, 4.3, -22.5), Vector3.ONE * 0.2)
+		assert_lt(player.max_distance, 8.0, "%s is not heard from far away" % player.name)
+		muffled[player] = player.volume_db
+	(brickwork.get_node("Solid") as Block).struck.emit()
+	_hear_for(3.0)
+	for player: AudioStreamPlayer3D in muffled:
+		assert_gt(player.volume_db, muffled[player] + 1.0, "%s is louder through the hole" % player.name)
+		assert_gt(player.attenuation_filter_db, -30.0, "%s is clearer through the hole" % player.name)
 
 
 ## The lowest tier goes up on its chains, and the boards complain all the way.

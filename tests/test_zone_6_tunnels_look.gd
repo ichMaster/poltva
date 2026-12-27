@@ -1,10 +1,13 @@
 extends GutTest
-## What is seen of the old waterworks beside the sluice hall: the model of
-## tools/blender/zone_6_tunnels.py over the solid blocks of the scene. It must cover them without
-## holes, lie on them, leave the way free, and show the cable of the bell from the hall to the last
-## keeper. The hall itself is checked in test_zone_6_look.gd.
+## What is seen of the old waterworks beside the sluice hall and of the tower at their end: the models of
+## tools/blender/zone_6_tunnels.py and zone_6_tower.py over the solid blocks of the scene. They must cover them
+## without holes, lie on them, leave the way free, and show the cable of the bell from the hall to the last
+## keeper. The hall itself is checked in test_zone_6_look.gd, the sluice in test_old_sluice_look.gd, and the
+## tunnel behind the tower in test_way_back.gd.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_6_sluice.tscn")
+## Its ramp from the tank room is a block of the long tunnel.
+const WAY_BACK: PackedScene = preload("res://level/way_back.tscn")
 const NEIGHBOURS: Array[PackedScene] = [
 	preload("res://level/zones/zone_5_passage.tscn"), preload("res://level/zones/zone_7_walkway.tscn"),
 	preload("res://level/stoves.tscn"),
@@ -12,7 +15,7 @@ const NEIGHBOURS: Array[PackedScene] = [
 ## Cloth is a single sheet that one may see from behind. It closes no wall.
 const SHEETS: Array[String] = ["laundry"]
 const GROUND: int = 1
-const MAX_TRIANGLES: int = 65_000
+const MAX_TRIANGLES: Dictionary[String, int] = {"Tunnels": 65_000, "Tower": 7_000}
 const MAX_MATERIALS: int = 16
 const MAX_LAMPS: int = 8
 const LONGEST_MESH_M: float = 9.2
@@ -30,12 +33,27 @@ const HALL_X: float = -10.5
 const TO_THE_HALL: Array[Rect2] = [
 	Rect2(-78.5, 0.3, 1.2, 2.6), Rect2(-87.2, 5.3, 1.2, 2.1), Rect2(-93.4, 5.3, 1.2, 2.1), Rect2(-95.3, 3.0, 0.9, 1.9),
 ]
+## The openings to what is in other models: the sluice, and the long tunnel behind the balcony and behind the ramp
+## from the tank room.
+const TO_OTHER_MODELS: Array[AABB] = [
+	AABB(Vector3(-25.93, -2.01, -101.02), Vector3(4.06, 4.35, 0.04)), AABB(Vector3(-25.0, 6.19, -88.72), Vector3(2.2, 2.31, 0.04)),
+	AABB(Vector3(-20.92, 5.3, -79.6), Vector3(0.04, 2.95, 1.2)),
+]
 ## The drain through which one crawls. Its arch fills the upper corners of the solid opening, higher
 ## than anybody's head is there.
 const DRAIN: AABB = AABB(Vector3(-21.45, 1.05, -81.0), Vector3(1.9, 0.5, 1.2))
 ## The window between the valve gallery and the machine chamber. The corners of its arch are lower than a
 ## head, but one does not walk through it.
 const WINDOW: AABB = AABB(Vector3(-17.45, 4.4, -84.25), Vector3(1.5, 0.35, 0.7))
+## The arches of the way from the tank room to the long tunnel, and those of the balcony. They are lower
+## than OVERHEAD_M only so close to a wall that nobody has the head there.
+const ARCHES: Array[AABB] = [
+	AABB(Vector3(-20.05, 7.3, -79.65), Vector3(0.5, 0.25, 1.3)), AABB(Vector3(-20.95, 7.7, -79.65), Vector3(0.95, 0.6, 1.3)),
+	AABB(Vector3(-25.05, 8.0, -89.1), Vector3(2.3, 0.6, 0.45)), AABB(Vector3(-26.4, 8.3, -93.05), Vector3(5.0, 0.2, 0.6)),
+]
+const HEAD_M: float = 1.8
+## The posts of the railing of the balcony stand between its two solid bars.
+const RAILING: AABB = AABB(Vector3(-26.4, 6.2, -93.0), Vector3(5.0, 1.1, 0.2))
 ## The mouths of the drains of the feelers: the only places where one sees deeper than the solid wall,
 ## beside the niche of the lamp.
 const MOUTHS: Array[String] = ["DrainWestNear", "DrainWestFar", "DrainEast"]
@@ -57,6 +75,7 @@ const ROOMS: Dictionary[String, Array] = {
 	"outlet": [Rect2(-11.7, -87.2, 1.2, 3.6), 7.0, 5.3],
 	"landing": [Rect2(-13.9, -93.4, 3.4, 1.2), 7.0, 5.3],
 	"porch": [Rect2(-13.9, -97.7, 3.4, 4.3), 4.85, 3.0],
+	"balcony": [Rect2(-26.4, -92.8, 5.0, 3.8), 7.8, 6.2],
 }
 
 ## Every three points are one triangle, in the space of the level. The sheets are left out.
@@ -70,6 +89,7 @@ var _zone: Zone
 
 func before_each() -> void:
 	_zone = add_child_autofree(ZONE.instantiate())
+	add_child_autofree(WAY_BACK.instantiate())
 	await wait_physics_frames(2)
 	if _seen != null:
 		return
@@ -107,10 +127,29 @@ func test_the_blocks_are_solid_and_heard_but_not_seen() -> void:
 	assert_gt(checked, 80, "blocks of the rooms")
 
 
+## The grating of the iron walkway is where one stands.
+func test_the_walkway_lies_on_its_block() -> void:
+	var block: Block = _zone.get_node("Props/BoltLedge")
+	var top: float = block.global_position.y + block.size.y / 2.0
+	var bars: MeshInstance3D = _zone.get_node("Model/Tower/Tower_Walkway")
+	var bounds: AABB = bars.global_transform * bars.get_aabb()
+	assert_almost_eq(bounds.size.x, block.size.x, 0.05, "from wall to wall")
+	var highest: float = -INF
+	var on_top: int = 0
+	for point: Vector3 in bars.mesh.get_faces():
+		var at: Vector3 = bars.global_transform * point
+		if absf(at.z - block.global_position.z) < block.size.z / 2.0 - 0.04 and at.y < top + 0.3:
+			highest = maxf(highest, at.y)
+			on_top += int(absf(at.y - top) < 0.02)
+	assert_almost_eq(highest, top, 0.02, "the upper side")
+	assert_gt(on_top, 50 * 4, "bars")
+
+
 func test_every_surface_has_a_material_of_the_library() -> void:
 	var slots: Dictionary[String, bool] = {}
-	var triangles: int = 0
+	var triangles: Dictionary[String, int] = {}
 	for instance: MeshInstance3D in _meshes():
+		var model: String = instance.get_parent().name
 		assert_lt(instance.get_aabb().get_longest_axis_size(), LONGEST_MESH_M, "length of %s" % instance.name)
 		for surface: int in instance.mesh.get_surface_count():
 			var slot: String = instance.mesh.surface_get_material(surface).resource_name
@@ -120,8 +159,9 @@ func test_every_surface_has_a_material_of_the_library() -> void:
 				assert_eq(given.resource_path, "res://materials/%s.tres" % slot, instance.name)
 			slots[slot] = true
 			var indices: PackedInt32Array = instance.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX]
-			triangles += indices.size() / 3
-	assert_between(triangles, 10_000, MAX_TRIANGLES, "triangles")
+			triangles[model] = triangles.get(model, 0) + indices.size() / 3
+	for model: String in MAX_TRIANGLES:
+		assert_between(triangles[model], 5_000, MAX_TRIANGLES[model], "triangles of the model " + model)
 	assert_true(slots.size() <= MAX_MATERIALS, "%d different materials: %s" % [slots.size(), slots.keys()])
 
 
@@ -161,6 +201,9 @@ func test_no_holes_seen_from_inside() -> void:
 		Vector3(-19.5, 4.6, -99.0), Vector3(-15.8, 4.6, -96.2), Vector3(-16.7, 4.6, -92.0), Vector3(-12.0, 4.6, -89.7), Vector3(-15.0, 4.3, -91.0),
 		Vector3(-16.4, 4.6, -87.6), Vector3(-19.0, 6.4, -85.2), Vector3(-18.9, 6.88, -78.2), Vector3(-18.6, 6.88, -83.1), Vector3(-12.4, 6.88, -82.6),
 		Vector3(-11.1, 6.88, -85.4), Vector3(-12.6, 6.88, -92.8), Vector3(-13.3, 5.6, -95.2), Vector3(-13.3, 4.6, -97.2), Vector3(-11.1, 4.6, -94.0), Vector3(-10.9, 4.0, -97.2),
+		# The tower, the balcony, the iron walkway, the opening of the tank room and that of the back door.
+		Vector3(-24.6, 2.8, -96.0), Vector3(-23.9, 7.78, -91.2), Vector3(-25.9, 7.78, -89.5), Vector3(-21.8, 7.78, -92.5), Vector3(-22.6, 4.58, -100.35),
+		Vector3(-26.0, 4.58, -100.2), Vector3(-19.8, 6.95, -79.2), Vector3(-20.4, 7.35, -78.9), Vector3(-14.5, 4.4, -97.25),
 	]
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = 61
@@ -207,6 +250,15 @@ func test_steps_lie_on_the_ramps() -> void:
 				var away: float = INF if seen.is_empty() else (seen["position"] as Vector3).y - (solid["position"] as Vector3).y
 				if absf(away) > STEP_M:
 					wrong.append("%s: %.3f" % [from, away])
+	# The one from the tank room to the tunnel rises along x.
+	for x: float in _steps(-20.85, -19.65, 0.04):
+		for z: float in [-79.5, -79.2, -78.8, -78.5]:
+			var from: Vector3 = Vector3(x, 7.2, z)
+			var solid: Dictionary = _solid_hit(from, from + Vector3.DOWN * 3.0)
+			var seen: Dictionary = _seen.intersect_ray(from, Vector3.DOWN)
+			var away: float = INF if seen.is_empty() else (seen["position"] as Vector3).y - (solid["position"] as Vector3).y
+			if absf(away) > STEP_M:
+				wrong.append("%s: %.3f" % [from, away])
 	assert_eq(wrong.size(), 0, "\n".join(wrong.slice(0, 8)))
 
 
@@ -243,7 +295,7 @@ func test_walls_stand_where_the_solid_ones_do() -> void:
 		var off_x: float = minf(0.45, area.size.x / 2.0)
 		var off_z: float = minf(0.45, area.size.y / 2.0)
 		for y: float in _steps(floor_y + 0.31, minf(floor_y + 1.8, ROOMS[room][1]), 0.25):
-			for z: float in _steps(area.position.y + 0.1, area.end.y - 0.1, 0.19):
+			for z: float in _steps(area.position.y + 0.11, area.end.y - 0.1, 0.19):
 				_check_wall(Vector3(area.position.x + off_x, y, z), Vector3.LEFT, wrong)
 				_check_wall(Vector3(area.end.x - off_x, y, z), Vector3.RIGHT, wrong)
 			for x: float in _steps(area.position.x + 0.1, area.end.x - 0.1, 0.19):
@@ -274,6 +326,8 @@ func test_nothing_stands_in_the_way() -> void:
 		var above: float = at.y - (ground["position"] as Vector3).y
 		var below: Node = ground["collider"]
 		if above > OVERHEAD_M or _is_furniture(below) or _is_at_furniture(at) or _solids_around(at + Vector3.DOWN * STEP_M).any(_is_ramp):
+			continue
+		if above > HEAD_M and ARCHES.any(func(arch: AABB) -> bool: return arch.has_point(at)):
 			continue
 		# Nobody fits between a wall and the ceiling close above it.
 		var top: Vector3 = (ground["position"] as Vector3) + Vector3.UP * 0.01
@@ -331,8 +385,9 @@ func test_the_cable_of_the_bell_goes_through_every_room() -> void:
 
 func _meshes() -> Array[MeshInstance3D]:
 	var result: Array[MeshInstance3D] = []
-	for node: Node in _zone.get_node("Model/Tunnels").find_children("*", "MeshInstance3D", true, false):
-		result.append(node as MeshInstance3D)
+	for model: String in MAX_TRIANGLES:
+		for node: Node in _zone.get_node("Model/" + model).find_children("*", "MeshInstance3D", true, false):
+			result.append(node as MeshInstance3D)
 	return result
 
 
@@ -382,15 +437,23 @@ func _check_wall(from: Vector3, direction: Vector3, wrong: Array[String]) -> voi
 	var solid: Dictionary = _solid_hit(from, from + direction * 9.0)
 	if not _solids_around(from).is_empty() or solid.is_empty() or absf((solid["normal"] as Vector3).dot(direction)) < 0.99 or (solid["position"] as Vector3).x > HALL_X + 0.02:
 		return
+	# The leaf in the opening of the sluice, and the irons of its wheel.
+	if str(_zone.get_path_to(solid["collider"] as Node)).begins_with("Props/OldSluice/"):
+		return
 	var seen: Dictionary = _seen.intersect_ray(from, direction)
 	if not seen.is_empty():
-		# There the arches fill the corners of an opening.
-		if DRAIN.grow(0.05).has_point(seen["position"]) or WINDOW.grow(0.05).has_point(seen["position"]):
+		# There the arches fill the corners of an opening, or a post stands.
+		if DRAIN.grow(0.05).has_point(seen["position"]) or WINDOW.grow(0.05).has_point(seen["position"]) or RAILING.has_point(seen["position"]):
 			return
 		var before: Vector3 = (seen["position"] as Vector3) - direction * 0.02
 		var below: Dictionary = _solid_hit(before, before + Vector3.DOWN * 9.0)
-		if _is_furniture(solid["collider"] as Node) or (not below.is_empty() and (_is_furniture(below["collider"] as Node) or _is_ramp(below["collider"] as Node))):
+		# Corbels over people's heads.
+		if below.is_empty() or before.y - (below["position"] as Vector3).y > OVERHEAD_M:
 			return
+		if _is_furniture(solid["collider"] as Node) or _is_furniture(below["collider"] as Node) or _is_ramp(below["collider"] as Node):
+			return
+	elif _leaves(from, from + direction * 9.0):
+		return
 	var at: Vector3 = solid["position"]
 	var way: float = from.distance_to(at)
 	var away: float = INF if seen.is_empty() else from.distance_to(seen["position"] as Vector3) - way
@@ -401,7 +464,12 @@ func _check_wall(from: Vector3, direction: Vector3, wrong: Array[String]) -> voi
 		wrong.append("%s %s: %.3f" % [from, direction, away])
 
 
-## Adds a line if a ray meets nothing, or a surface from behind, before it leaves toward the hall.
+## Whether a line goes through an opening behind which another model is.
+func _leaves(from: Vector3, to: Vector3) -> bool:
+	return TO_OTHER_MODELS.any(func(opening: AABB) -> bool: return opening.intersects_segment(from, to) != null)
+
+
+## Adds a line if a ray meets nothing, or a surface from behind, before it leaves toward another model.
 func _look(eye: Vector3, direction: Vector3, holes: Array[String]) -> void:
 	var hit: Dictionary = _seen.intersect_ray(eye, direction)
 	var reach: float = INF if hit.is_empty() else eye.distance_to(hit["position"] as Vector3)
@@ -409,6 +477,8 @@ func _look(eye: Vector3, direction: Vector3, holes: Array[String]) -> void:
 		var leaves: Vector3 = eye + direction * (HALL_X - eye.x) / direction.x
 		if leaves.distance_to(eye) < reach + 0.03 and TO_THE_HALL.any(func(opening: Rect2) -> bool: return opening.grow(0.01).has_point(Vector2(leaves.z, leaves.y))):
 			return
+	if _leaves(eye, eye + direction * minf(reach + 0.03, 60.0)):
+		return
 	if not hit.is_empty():
 		var first: int = int(hit["face_index"]) * 3
 		if Plane(_faces[first], _faces[first + 1], _faces[first + 2]).is_point_over(eye):

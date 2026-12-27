@@ -23,6 +23,8 @@ def legs():
     drain_z, inside_x = high("Floor/DrainFloor")[2], high("Floor/DrainFloor")[0]
     settling_x = low("Floor/DrainFloor")[0]
     foot, top = low("Floor/ValveStair")[2], high("Floor/ValveStair")[2]
+    door_z = high("Walls/SettlingWallEast2")[2]
+    way_z0, way_z1 = high("Walls/MachineWallWest5")[2], low("Walls/MachineWallWest6")[2]
     # Two such ways from an edge are still less than 6 cm away from it.
     e = 0.028
     first = [
@@ -32,15 +34,20 @@ def legs():
         (Wall("z", inside_x, 1), (-79.72, 1.95), (drain_z - e, 1.08)),
         (Wall("x", drain_z, -1), (inside_x - 0.12, 1.06), (settling_x + 0.12, 1.06)),
         (Wall("z", settling_x, -1), (drain_z - e, 1.08), (-79.74, 2.78)),
-        (Wall("z", settling_x, -1), (-80.0, 2.9), (-99.18, 2.92)),
-        (Wall("z", settling_x, -1), (-99.24, 3.3), (-99.25, 4.8), 0.051),
-        (Wall("x", -99.3, -1), (settling_x + 0.03, 4.93), (-20.9 - 0.03, 4.95)),
-        (Wall("z", -20.9, 1), (-99.2, 4.97), (-95.4 - 0.09, 5.0), 0.051),
+        (Wall("z", settling_x, -1), (-80.0, 2.9), (door_z + 0.12, 2.92)),
+        (Wall("z", settling_x, -1), (door_z + 0.06, 3.3), (door_z + 0.05, 4.8), 0.051),
+        # Around the corner stones.
+        (Wall("z", settling_x, -1), (door_z - 0.045, 4.85), (door_z - 0.055, 4.88), 0.062),
+        (Wall("x", door_z, -1), (settling_x + 0.03, 4.93), (-20.9 - 0.03, 4.95)),
+        (Wall("z", -20.9, 1), (door_z + 0.1, 4.97), (-95.4 - 0.09, 5.0), 0.051),
         (Wall("x", -95.4, -1), (-20.9 + 0.09, 5.0), (-17.4 + 0.03, 4.95)),
         (Wall("z", -17.4, 1), (-95.3, 4.94), (-88.6 - 0.03, 4.94)),
         (Wall("x", -88.6, 1), (-17.4 - 0.06, 4.94), (-19.6 + 0.09, 4.96)),
         (Wall("z", -19.6, 1), (foot - 0.25, 4.98), (top - 0.05, 7.08)),
-        (Wall("z", -19.6, 1), (-84.0, 7.12), (-77.0 - 0.09, 7.12)),
+        # Over the opening of the way to the wheel.
+        (Wall("z", -19.6, 1), (-84.0, 7.12), (way_z0 - 0.2, 7.53)),
+        (Wall("z", -19.6, 1), (way_z0 - 0.05, 7.54), (way_z1 + 0.05, 7.54)),
+        (Wall("z", -19.6, 1), (way_z1 + 0.2, 7.53), (-77.0 - 0.09, 7.14)),
         (Wall("x", -77.0, -1), (-19.6 + 0.09, 7.12), (-10.5 - 0.09, 7.1)),
         (Wall("z", -10.5, -1), (-77.09, 7.1), (-86.0 - e, 7.0)),
         (Wall("x", -86.0, -1), (-10.42, 7.0), (HALL_WALL_X, 7.0)),
@@ -49,9 +56,10 @@ def legs():
     second = [
         (Wall("x", -92.2, -1), (HALL_WALL_X, 7.0), (-13.9 + 0.09, 7.12)),
         (Wall("z", -13.9, 1), (-92.29, 7.12), (-93.35, 7.1)),
-        (Wall("z", -13.9, 1), (-93.6, 7.0), (stair + 0.1, 4.92)),
-        (Wall("z", -13.9, 1), (-96.9, 4.9), (-97.61, 4.9)),
-        (Wall("x", -97.7, 1), (-13.9 + 0.09, 4.9), (-10.5 - 0.09, 4.93)),
+        # Over the back door.
+        (Wall("z", -13.9, 1), (-93.6, 7.0), (stair + 0.1, 5.12)),
+        (Wall("z", -13.9, 1), (-96.9, 5.1), (-97.61, 5.1)),
+        (Wall("x", -97.7, 1), (-13.9 + 0.09, 5.09), (-10.5 - 0.09, 4.95)),
         (Wall("z", -10.5, -1), (-97.61, 4.93), (-95.42, 4.98)),
     ]
     return first, second

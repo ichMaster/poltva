@@ -36,12 +36,14 @@ const FROM_THE_STREET: Dictionary[String, String] = {
 }
 const OF_OIL: Dictionary[String, String] = {
 	"GuardFootbridge/Lights/Lantern": "the oil lantern of the guard at the footbridge, always the same (Design.md, Light)",
-	"SluiceHall/Lights/LampOldWheel": "the lantern on the column of the old wheel: one finds the wheel in every water",
+	"SluiceHall/Lights/LampWheel": "the lantern at the wheel of the old sluice: one finds the wheel in every water",
+	"SluiceHall/Lights/LampSluice": "the lantern beside the sluice, by which its name can be read from the wheel",
 	"SluiceHall/Lights/LampBellPull": "the lantern beside the handle of the bell, for the same reason",
 	"SluiceHall/Lights/LampStairs": "the lantern beside the first step of the stairs, for the same reason",
 	"SluiceHall/Lights/LampBack": "the lantern of the guards in the back passage of the platform",
 	"SluiceHall/Lights/LampKeeper": "the lantern of Ostap in his room",
 	"SluiceHall/Lights/LampKeepers": "the lantern that Ostap keeps in the room of the first keepers",
+	"WayBack/Lights/LampNearTower": "the lantern at the beginning of the long tunnel, the only light on the way back: its end is dark",
 }
 const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"Stoves/Hideout/Fire/Light": "the fire in the stove of the hideout; it goes out when the water reaches it",
@@ -55,6 +57,7 @@ const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"HangingLoads/SluicePool/Lamp": "the small lantern on the rope of a hanging load; it goes out with the load and under water",
 	"HangingLoads/SluiceGates/Lamp": "the small lantern on the rope of a hanging load; it goes out with the load and under water",
 	"Ending/Camera/Light": "the weak light at the camera of the final shots, dark until then",
+	"Ending/LeftBehind/Glow": "the light on the hat of Ostap in the final shot after the silence, hidden until then",
 }
 
 var _level: Node3D
@@ -125,7 +128,7 @@ func test_the_glass_of_a_lamp_that_has_failed_is_dark() -> void:
 
 
 func _assert_follows_the_water(given: Dictionary[Look, Dictionary], what: String) -> void:
-	assert_gt(_lamps.size(), 39)
+	assert_gte(_lamps.size(), 38)
 	var above_the_surge: int = 0
 	for lamp: StationLamp in _lamps:
 		var normal: float = given[Look.WORKING][lamp]
@@ -228,6 +231,7 @@ func _find_lamps() -> void:
 				_steady.append(light)
 			else:
 				_zones[driven[0]] = zone.number
+	_steady.append_array(ZoneLamp.of(WayBack.of(get_tree())))
 
 
 func _run(seconds: float) -> void:

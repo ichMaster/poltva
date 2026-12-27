@@ -152,6 +152,8 @@ func test_the_view_shakes_when_the_dam_cracks_and_settles() -> void:
 	assert_almost_eq(-camera.global_basis.z, ahead, Vector3.ONE * 0.0001, "she looks at the same place")
 	await _wait(SHAKE_S - 1.2 + 0.05)
 	assert_eq(await _measure_shaking(1.0), 0.0, "and it is over")
+	# The first signal comes before the picture, and many ticks may have passed since the last one.
+	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_eq(camera.rotation.z, 0.0)
 

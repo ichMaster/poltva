@@ -322,6 +322,24 @@ func test_the_spot_light_is_the_one_that_is_lit() -> void:
 	assert_almost_eq(_spot_place(), Vector3(3, 2, 1), Vector3.ONE * 0.0001)
 
 
+## The light over the hat of Ostap in the ending. It is for the water alone, so drops and dust do not find it.
+func test_a_light_for_the_water_alone_shines_while_her_lamp_is_out() -> void:
+	_add_surface()
+	var hers: SpotLight3D = _add_spot()
+	hers.position = Vector3(3, 2, 1)
+	var other: SpotLight3D = SpotLight3D.new()
+	other.add_to_group(&"water_lights")
+	other.position = Vector3(5, 6, 7)
+	add_child_autofree(other)
+	_run(STEP_S)
+	assert_almost_eq(_spot_place(), Vector3(3, 2, 1), Vector3.ONE * 0.0001, "hers goes first")
+	hers.visible = false
+	_run(STEP_S)
+	assert_true(_parameter(&"has_spot"))
+	assert_almost_eq(_spot_place(), Vector3(5, 6, 7), Vector3.ONE * 0.0001)
+	assert_null(ZoneAir.find_spot(get_tree()))
+
+
 func test_the_spot_light_dims_through_its_colour_and_its_energy() -> void:
 	_add_surface()
 	var lamp: SpotLight3D = _add_spot()

@@ -17,7 +17,7 @@ const STATION: Array[int] = [2, 3, 4]
 
 @export_range(1, 7) var number: int = 1
 ## The zones from which walls hide this one from eyes below a height. ZoneAir does not draw it
-## while the camera is there.
+## while the camera is there. WayBack.NUMBER stands for the way back.
 @export var hidden_from: Array[int] = []
 @export var hidden_below_y: float = 0.0
 ## Places from which this zone is drawn all the same, because it is seen through an opening from there.

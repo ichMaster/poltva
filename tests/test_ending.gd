@@ -625,7 +625,7 @@ func test_the_camera_goes_softly_through_free_space(choice: StringName = use_par
 		assert_gt(nearest_m, 0.2, "%s: metres to the nearest thing" % named)
 
 
-# Hnat, Ostap and the sluice hall
+# Hnat, Ostap and his hat
 
 
 ## Whoever she speaks of can be known by figure and clothes: near enough, and with nothing before
@@ -681,39 +681,135 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 			assert_lt(float(hidden_looks.get(id, 0)), looks.get(id, 0) * 0.3, "people pass before %s" % SPOKEN_OF[id])
 
 
-## After the silence there is no Ostap any more. The camera is close over the water of the sluice hall,
-## which stands above the gangway and the platform, and what floats there is his.
-func test_after_the_silence_the_flooded_hall_and_what_is_left_of_him_are_seen() -> void:
+## After the silence there is no Ostap any more. She has last seen him before the old sluice, and there the
+## camera looks down on the water, which stands high over his place: his hat floats there.
+func test_after_the_silence_his_hat_floats_where_the_water_closed_over_him() -> void:
 	await _add_level(SILENCE)
 	var left: LeftBehind = ending.get_node("LeftBehind")
+	var hat: Node3D = left.get_node("Hat")
+	var stood: Vector3 = (level.get_node("Characters") as Node3D).find_child("OstapSilence").global_position
 	assert_false(left.is_visible_in_tree(), "not before its shot")
-	QuestState.end_level()
-	assert_true(await _until(func() -> bool: return ending._shot == 1 and _darkness() < 0.2))
-	_find_solids()
+	await _go_to_the_hat()
 	assert_true(left.is_visible_in_tree())
-	assert_true((level.find_child("Gangway", true, false) as Gangway).is_broken())
+	for path: String in ["Model/Tower/Tower", "Props/OldSluice"]:
+		assert_true((level.get_node("SluiceHall").get_node(path) as Node3D).is_visible_in_tree(), "%s is drawn" % path)
+	assert_false((level.get_node("SluiceHall/Model/Building") as Node3D).is_visible_in_tree(), "the hall is out of sight")
 	for person: Node in get_tree().get_nodes_in_group(Character.GROUP):
 		assert_gt((person as Node3D).global_position.distance_to(_camera().global_position), 20.0, person.name)
 	for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
 		assert_gt(resident.figure.global_position.distance_to(_camera().global_position), 20.0, "nobody is there")
 	var looks: int = 0
-	var seen: Dictionary[String, int] = {}
+	var smallest: float = INF
 	while ending._shot == 1 and _darkness() < 0.2:
 		looks += 1
+		var named: String = "%.1f s" % ending._time_s
 		var eye: Vector3 = _camera().global_position
-		assert_eq(WaterSystem.get_height_at(eye), BALANCE.sluice_flood_full_m)
-		assert_between(eye.y - WaterSystem.get_height_at(eye), 0.2, 1.0, "low over the water")
-		for thing: String in ["Hat", "Basket", "Stool"]:
-			var place: Vector3 = (left.get_node(thing) as Node3D).global_position
-			assert_almost_eq(place.y, BALANCE.sluice_flood_full_m, 0.1, "%s floats" % thing)
-			var above: Vector3 = place + Vector3.UP * 0.25
-			seen[thing] = seen.get(thing, 0) + int(_is_in_picture(above, SHAPES[0]) and not _seen([above]).is_empty())
+		var water_y: float = WaterSystem.get_height_at(hat.global_position)
+		assert_eq(water_y, BALANCE.sluice_flood_full_m)
+		assert_between(eye.y - water_y, 0.8, 2.5, "%s: it looks down on the water" % named)
+		assert_almost_eq(hat.global_position.y, water_y, 0.05, "%s: the hat floats" % named)
+		assert_lt((hat.global_position - stood).slide(Vector3.UP).length(), 2.0, "%s: metres from his place" % named)
+		assert_gt(water_y - stood.y, 2.0, "his place lies deep")
+		var ends: PackedVector3Array = _ends_of_the_hat(hat)
+		assert_eq(_seen(ends).size(), ends.size(), "%s: nothing covers it" % named)
+		for shape: Vector2i in SHAPES:
+			for point: Vector3 in ends:
+				assert_true(_is_in_picture(point, shape), "%s: in a window of %s" % [named, shape])
+		smallest = minf(smallest, ends[0].distance_to(ends[1]) / _width_of_picture_at(hat.global_position))
 		await _wait(0.2)
 	assert_gte(looks, 15)
-	for thing: String in seen:
-		assert_gt(float(seen[thing]), looks * 0.6, "%s is in the picture" % thing)
+	assert_gt(smallest, 0.04, "the share of the width of the picture that the hat takes")
 	assert_true(await _until(func() -> bool: return ending._shot == 2))
 	assert_false(left.is_visible_in_tree(), "only in this shot")
+
+
+## Whoever has seen him go under knows the hat again: it has the colour of his clothes, as on his head, only
+## darker, because it is wet. So a light shows it.
+func test_the_hat_on_the_water_is_the_one_from_his_head() -> void:
+	await _add_level(SILENCE)
+	var hat: Node3D = ending.get_node("LeftBehind/Hat")
+	var glow: SpotLight3D = ending.get_node("LeftBehind/Glow")
+	assert_false(glow.is_visible_in_tree(), "only in its shot")
+	var view: MeshInstance3D = hat.find_children("*", "MeshInstance3D", true, false)[0]
+	var cloth: Color = ((view.get_active_material(0) as ShaderMaterial).get_shader_parameter(&"cloth_color") as Color).srgb_to_linear()
+	var colors: PackedColorArray = view.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var sum: Color = Color.BLACK
+	for color: Color in colors:
+		sum += color * cloth
+	var wet: Color = sum / colors.size()
+	var clothes: Color = FigureModel.CLOTHES["Ostap"].srgb_to_linear()
+	assert_almost_eq(wet.h, clothes.h, 0.03, "the colour of his clothes")
+	assert_between(wet.get_luminance() / clothes.get_luminance(), 0.3, 0.6, "but darker")
+	await _go_to_the_hat()
+	assert_true(glow.is_visible_in_tree())
+	while ending._shot == 1 and _darkness() < 0.2:
+		var way: Vector3 = glow.global_position.direction_to(hat.global_position)
+		assert_lt(rad_to_deg(way.angle_to(-glow.global_basis.z)), glow.spot_angle * 0.4, "it shines on the hat")
+		await _wait(0.4)
+
+
+## The settling chamber is narrow. The feelers swim below the surface between its walls, and none of them
+## gets before the hat or carries it.
+func test_the_feelers_under_the_hat_keep_to_their_water() -> void:
+	await _add_level(SILENCE)
+	var swarm: FeelerSwarm = ending.get_node("LeftBehind/Swarm")
+	var hat: Node3D = ending.get_node("LeftBehind/Hat")
+	assert_false(swarm.can_process(), "they rest until their shot")
+	await _go_to_the_hat()
+	assert_true(swarm.is_visible_in_tree() and swarm.can_process())
+	assert_false((swarm.get_node("Sound") as AudioStreamPlayer3D).playing)
+	var body: SphereShape3D = SphereShape3D.new()
+	body.radius = 0.25
+	var room: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	room.shape = body
+	room.collision_mask = 1
+	var moved: Dictionary[int, bool] = {}
+	var before: PackedVector3Array = []
+	while ending._shot == 1 and _darkness() < 0.2:
+		for index: int in swarm.count:
+			var head: Vector3 = swarm.get_head(index)
+			var named: String = "feeler %d at %.1f s, %.2v" % [index, ending._time_s, head]
+			assert_between(BALANCE.sluice_flood_full_m - head.y, 0.2, 0.6, named)
+			assert_gt(head.distance_to(hat.global_position), 0.35, named)
+			room.transform.origin = head
+			assert_eq(swarm.get_world_3d().direct_space_state.intersect_shape(room, 1).size(), 0, "%s: in a wall" % named)
+			if index < before.size() and before[index].distance_to(head) > 0.02:
+				moved[index] = true
+		before.clear()
+		for index: int in swarm.count:
+			before.append(swarm.get_head(index))
+		await _wait(0.2)
+	assert_eq(moved.size(), swarm.count, "all of them move")
+
+
+## Bubbles rise where he stood, on the surface, and then no more.
+func test_the_bubbles_rise_where_he_stood() -> void:
+	await _add_level(SILENCE)
+	var bubbles: MultiMeshInstance3D = ending.get_node("LeftBehind/Bubbles")
+	var stood: Vector3 = (level.get_node("Characters") as Node3D).find_child("OstapSilence").global_position
+	await _go_to_the_hat()
+	assert_almost_eq(bubbles.global_position.y, BALANCE.sluice_flood_full_m, 0.01)
+	assert_lt((bubbles.global_position - stood).slide(Vector3.UP).length(), 0.5)
+	var most: int = 0
+	while ending._shot == 1 and _darkness() < 0.2:
+		var risen: int = 0
+		for index: int in bubbles.multimesh.instance_count:
+			risen += int(bubbles.multimesh.get_instance_transform(index).basis.get_scale().x > 0.005)
+		most = maxi(most, risen)
+		await _wait(0.2)
+	assert_gt(most, 5, "bubbles at once")
+	assert_false(bubbles.visible, "they have ended")
+
+
+## The water stands over the lantern before the gate: it is out. That at the wheel still burns.
+func test_the_lantern_under_water_does_not_glow() -> void:
+	await _add_level(SILENCE)
+	await _go_to_the_hat()
+	var lanterns: Node = level.get_node("SluiceHall/Props/Lanterns")
+	assert_lt((lanterns.get_node("OfSluice") as Node3D).global_position.y, BALANCE.sluice_flood_full_m)
+	assert_false((lanterns.get_node("OfSluice/LanternPanes") as Node3D).visible)
+	assert_true((lanterns.get_node("OfWheel/LanternPanes") as Node3D).is_visible_in_tree())
+	assert_true((level.get_node("SluiceHall/Lights/LampWheel") as Node3D).is_visible_in_tree())
 
 
 ## The feelers live in the water of the sluice hall. They stay until the picture is dark.
@@ -837,6 +933,13 @@ func _length_of_words(choice: StringName) -> float:
 func _go_to_the_words() -> void:
 	QuestState.end_level()
 	assert_true(await _until(func() -> bool: return _share_of(_date_mark()) == 1.0 and VoicePlayer.is_talking()))
+	_find_solids()
+
+
+## To the moment at which the shot with the hat has opened.
+func _go_to_the_hat() -> void:
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending._shot == 1 and _darkness() < 0.2))
 	_find_solids()
 
 
@@ -1083,6 +1186,27 @@ func _seen(points: PackedVector3Array) -> PackedVector3Array:
 		if _is_in_picture(point, SHAPES[0]) and _way_to_solid(eye, way.normalized(), way.length() - 0.1) == INF:
 			seen.append(point)
 	return seen
+
+
+## The ends of the brim of a hat, from side to side of the picture, and the top of its crown.
+func _ends_of_the_hat(hat: Node3D) -> PackedVector3Array:
+	var view: MeshInstance3D = hat.find_children("*", "MeshInstance3D", true, false)[0]
+	var aside: Vector3 = _camera().global_basis.x
+	var left: Vector3 = hat.global_position
+	var right: Vector3 = hat.global_position
+	var top: Vector3 = hat.global_position
+	for corner: Vector3 in view.mesh.get_faces():
+		var point: Vector3 = view.global_transform * corner
+		left = point if point.dot(aside) < left.dot(aside) else left
+		right = point if point.dot(aside) > right.dot(aside) else right
+		top = point if point.y > top.y else top
+	return [left, right, top]
+
+
+## How many metres the picture is wide at the distance of a place, in a window of the usual shape.
+func _width_of_picture_at(place: Vector3) -> float:
+	var away_m: float = -(_camera().global_transform.affine_inverse() * place).z
+	return 2.0 * away_m * tan(deg_to_rad(Ending.PEOPLE_VIEW_DEG) * 0.5)
 
 
 ## Places of a body from the shins to the face.

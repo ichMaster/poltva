@@ -5,18 +5,19 @@ extends GutTest
 
 const LEVEL: PackedScene = preload("res://level/dry_ford.tscn")
 ## Lines from one room to one part, and the places to choose their ends from.
-const LINES: int = 500
+const LINES: int = 5000
 const EYES: int = 120
 const SEED: int = 6
 ## Eyes are at most so high over a floor: she stands, hangs on rungs or swims.
 const OVER_FLOOR_M: Vector2 = Vector2(0.5, 4.2)
 ## The models stand out a little before the solid walls.
 const PROUD_M: float = 0.18
+const BURIED_M: float = 0.03
 ## A corner lies on the face of a wall or a floor that other rooms may share. So the end of a line is moved
 ## so far into the room of its mesh, if there is one.
 const INTO_ROOM_M: float = 0.3
 ## A door can be open, however it stands now.
-const CAN_OPEN: Array[String] = ["SluiceHall/Props/KeeperDoor/Leaf"]
+const CAN_OPEN: Array[String] = ["SluiceHall/Props/KeeperDoor/Leaf", "SluiceHall/Props/BackDoor/Leaf"]
 ## So many of the lines may be free: through a chink one sees a hand's breadth of a dark wall far away.
 const CHINKS: float = 0.012
 
@@ -73,8 +74,11 @@ func test_walls_hide_what_is_not_drawn() -> void:
 		eyes[room] = _find_eyes(_hidden.rooms[room], solid)
 		assert_gt(eyes[room].size(), 5, "places in %s" % room)
 	for part: HiddenPart in _hidden.parts:
+		# Each pair has its own places, so that another room or part does not change the lines of all others.
+		_random.seed = hash([SEED, part.resource_scene_unique_id])
 		var targets: PackedVector3Array = _find_targets(part)
 		for room: StringName in part.unseen_from:
+			_random.seed = hash([SEED, part.resource_scene_unique_id, room])
 			var free: int = 0
 			var example: String = ""
 			for line: int in LINES:
@@ -106,6 +110,18 @@ func test_a_part_is_drawn_again_where_it_can_be_seen() -> void:
 	_hidden.look_from(Vector3(-24.0, 0.0, -90.0))
 	assert_false(hall.visible)
 	assert_true(settling.visible)
+	# At the wheel over the sluice.
+	_hidden.look_from(Vector3(-23.9, 7.8, -91.2))
+	assert_false(hall.visible)
+	for path: String in ["Props/OldSluice", "Model/Tower/Tower", "Model/Tower/Loggia", "../WayBack/Model"]:
+		assert_true((_level.get_node("SluiceHall").get_node(path) as Node3D).visible, path)
+	# High over the water before the gate, on the way of the camera of the ending.
+	for eye: Vector3 in [Ending.PEOPLE_WAYS[QuestState.SILENCE][0][0], Ending.PEOPLE_WAYS[QuestState.SILENCE][0][2]] as Array[Vector3]:
+		_hidden.look_from(eye)
+		assert_false(hall.visible)
+		assert_true(settling.visible)
+		for path: String in ["Props/OldSluice", "Model/Tower/Tower", "Model/Tower/Tower_Vault", "Model/Tower/Loggia"]:
+			assert_true((_level.get_node("SluiceHall").get_node(path) as Node3D).visible, path)
 
 
 # Places
@@ -149,8 +165,19 @@ func _find_targets(part: HiddenPart) -> PackedVector3Array:
 				for number: int in mini(12, corners.size()):
 					var corner: Vector3 = view.global_transform * corners[_random.randi() % corners.size()]
 					var inside: Vector3 = corner.move_toward(middle, INTO_ROOM_M)
-					all.append(corner if _is_solid(inside) else inside)
+					if not _is_solid(inside):
+						all.append(inside)
+					elif not _is_buried(corner):
+						all.append(corner)
 	return all
+
+
+## A corner deep in a wall or a floor is never seen, from neither side.
+func _is_buried(corner: Vector3) -> bool:
+	for way: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK] as Array[Vector3]:
+		if not _is_solid(corner + way * BURIED_M):
+			return false
+	return true
 
 
 func _is_solid(place: Vector3) -> bool:

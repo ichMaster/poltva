@@ -35,11 +35,13 @@ const FAR_LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, -21.12)
 const PASSAGE_RUNGS: Vector3 = Vector3(-1.5, BED_Y, -28.0)
 const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -80.6)
 ## From the bed of the settling chamber into the room of the first keepers.
-const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.9)
+const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.5)
 ## The corridor behind the rungs at the hall end of the passage: where it turns to the hall, the place
 ## before the brickwork that closes it, and the quay below that.
 const CORRIDOR_BEND: Vector3 = Vector3(-7.4, 3.1, -27.6)
 const CORRIDOR_END: Vector3 = Vector3(-7.4, 3.1, -23.6)
+## The middle of the brickwork on the side of the corridor, a little below her eyes.
+const ON_BRICKWORK: Vector3 = Vector3(-7.4, 4.5, -22.74)
 const BELOW_CORRIDOR: Vector3 = Vector3(-7.4, QUAY_Y, -21.0)
 
 var level: Node3D
@@ -228,12 +230,11 @@ func put_the_map_away() -> WalkStep:
 
 
 ## From the top of the rungs at the hall end of the passage along the corridor, through the brickwork,
-## which she breaks if it still stands, and down onto the quay of the hall.
+## which she knocks out with her wrench if it still stands, and down onto the quay of the hall.
 func corridor_to_hall() -> Array[WalkStep]:
 	var result: Array[WalkStep] = [WalkStep.to(CORRIDOR_BEND), WalkStep.to(CORRIDOR_END)]
 	if not thin_brickwork().is_open():
-		result.append(WalkStep.use(thin_brickwork().get_node("BreakIt") as Interactable))
-		result.append(WalkStep.wait_until(thin_brickwork().is_open, 5.0).named("wait until the brickwork is broken"))
+		result.append(WalkStep.strike(ON_BRICKWORK, thin_brickwork().is_open).named("break the brickwork"))
 	result.append(WalkStep.to(BELOW_CORRIDOR).at_any_height())
 	return result
 

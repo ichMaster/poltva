@@ -14,17 +14,19 @@ WAY = ((-10.6, -77.9), (-15.0, -77.9), (-15.4, -82.7), (-18.9, -82.6), (-19.0, -
 WAY_ABOVE = ((-20.6, -99.8), (-18.0, -98.8), (-16.7, -96.0), (-16.7, -88.4), (-19.0, -88.4), (-19.0, -83.0), (-17.9, -79.0), (-13.0, -79.0),
              (-11.1, -83.0), (-11.1, -86.6), (-10.6, -86.6))
 WAY_TO_HIM = ((-10.6, -92.8), (-13.3, -92.8), (-13.3, -97.25), (-11.0, -97.0), (-10.95, -94.85), (-10.6, -94.85))
+WAY_TO_WHEEL = ((-19.0, -79.0), (-23.9, -79.0), (-23.9, -91.5))
 
 # The plane of the wall, the box of the opening in the wall: name, axis, faces, opening, spring, crown.
 SETTLING_SPRING, SETTLING_CROWN = 5.3, 5.87
-RIBS_Z, RIB_HALF = (-83.6, -88.1, -92.6, -97.1), 0.26
+# The third rib carries the edge of the balcony. Beyond it is the tower.
+RIBS_Z, RIB_HALF = (-83.6, -88.1, -92.725), 0.26
 RIB_SPRING, RIB_CROWN = 3.42, 5.3
 KEEPERS_SPRING, KEEPERS_CROWN = 5.52, 5.87
 # The oil lantern of the first keepers stands in this niche.
 NICHE = ((-20.56, 4.42, -101.24), (-20.04, 5.14, -101.0))
 
 
-def to_way(p, ways=(WAY, WAY_ABOVE, WAY_TO_HIM)):
+def to_way(p, ways=(WAY, WAY_ABOVE, WAY_TO_HIM, WAY_TO_WHEEL)):
     """How far a place is from the line on which people walk."""
     x, y, z = p
     best = 9.0
@@ -46,12 +48,12 @@ def floor_tint(p):
     return k, k * 0.98, k * 0.93
 
 
-def make_skin(holes):
+def make_skin(holes, closed):
     blocks = {path: b for path, b in BLOCKS.items() if path.startswith(("Floor/", "Walls/"))}
     door = marker_door()
     return Skin(blocks, [(-12.0, 1.0, -78.0), (-15.6, 1.0, -78.6), (-24.0, 1.0, -79.0), (-18.0, 4.0, -98.0), (-13.0, 6.0, -92.8)],
                 plugs=[((HALL_X, 0.3, -78.5), (HALL_X + 0.5, 2.9, -77.3)), ((HALL_X, 5.3, -87.2), (HALL_X + 0.5, 7.4, -86.0)),
-                       ((HALL_X, 5.3, -93.4), (HALL_X + 0.5, 7.4, -92.2)), door],
+                       ((HALL_X, 5.3, -93.4), (HALL_X + 0.5, 7.4, -92.2)), door, *closed],
                 openings=[NICHE, *holes])
 
 
@@ -95,7 +97,7 @@ def cover(skin, part, face, colour, longest, uneven=0.012):
 OTHER_FLOORS = ("Floor/KeepersFloor", "Floor/LampRoomFloor", "Floor/TankFloor")
 VAULTED = ("Walls/ServiceCeiling", "Walls/SettlingCeiling", "Walls/KeepersCeiling", "Walls/PipeCeiling", "Walls/LampRoomCeiling",
            "Walls/ValveCeiling", "Walls/TankCeiling", "Walls/OutletCeiling", "Walls/PorchCeiling", "Walls/PorchCeilingNear",
-           "Walls/PorchMass", "Floor/ValveFloor")
+           "Walls/PorchMass", "Floor/ValveFloor", "Walls/TowerCeiling", "Walls/LoggiaCeiling", "Walls/LoggiaLintel", "Walls/MachineWallWest7")
 
 
 def pieces_of(face):
@@ -119,8 +121,8 @@ def pieces_of(face):
     return result
 
 
-def build_skin(model, holes):
-    skin = make_skin(holes)
+def build_skin(model, holes, closed):
+    skin = make_skin(holes, closed)
     for whole in skin.faces():
         for face in pieces_of(whole):
             up = face.axis == 1 and face.side > 0
@@ -128,7 +130,7 @@ def build_skin(model, holes):
             if up and face.path in OTHER_FLOORS or down and face.path in VAULTED + ("Floor/TankFloor",):
                 continue
             # Under the ramps nobody sees anything.
-            if face.path in ("Floor/SettlingLanding", "Floor/ValveStairHead") and face.axis == 2:
+            if face.path in ("Floor/SettlingLanding", "Floor/ValveStairHead") and face.axis == 2 or up and face.path == "Walls/MachineWallWest4":
                 continue
             middle = face.point(sum(face.u) / 2, sum(face.v) / 2, 0.03)
             room = room_at(middle)
@@ -221,8 +223,8 @@ def build_openings(model, rng):
     z0, z1 = low("Floor/DrainFloor")[2], high("Floor/DrainFloor")[2]
     opening(model, rng, "Drain", Wall("z", high("Walls/MachineWallWest3")[0], 1), 1.8, (z0, z1), 0.3, 1.14, 1.48, 1.5, 0.24, False, (True, True), count=17)
     # From the rungs into the room of the first keepers. Pale stones, which one sees from far away.
-    x = low("Walls/SettlingWallEast2")[0]
-    opening(model, rng, "Keepers", Wall("z", x, -1), 0.5, (-100.5, -99.3), 3.0, 5.17, 5.36, 5.6, 0.24, True, (True, True), ((0.42, 0.27), (0.25, 0.25)), 0.045)
+    x, z0, z1 = low("Walls/SettlingWallEast2")[0], low("Walls/SettlingWallEast2")[2], high("Walls/SettlingWallEast2")[2]
+    opening(model, rng, "Keepers", Wall("z", x, -1), 0.5, (z0, z1), 3.0, 5.14, 5.4, 5.6, 0.24, True, (True, True), ((0.38, 0.27), (0.25, 0.25)), 0.045)
     # The pipe gallery at both ends, and the lamp room beside it.
     opening(model, rng, "Pipes", Wall("x", -95.4, -1), 0.4, (-17.4, -16.0), 3.0, 5.2, 5.5, 5.6, 0.12, False, (True, False), ((0.3, 0.2), (0.2, 0.2)))
     opening(model, rng, "Pipes", Wall("x", -88.6, 1), 0.4, (-17.4, -16.0), 3.0, 5.2, 5.5, 5.6, 0.24, False, (True, False), ((0.3, 0.2), (0.2, 0.2)))
@@ -243,15 +245,14 @@ def build_openings(model, rng):
 def build_vaults(model, rng):
     barrel(model, "Service_Vault", "x", (-14.6, HALL_X + 0.02), (-78.5, -77.3), 2.3, 2.88, 0.95)
     barrel(model, "Drain_Vault", "x", (-21.38, -19.62), (-80.9, -79.9), 1.145, 1.475, 0.75, 8, 0.45)
-    # The settling chamber: a flat vault, and ribs below it.
-    for number, (z0, z1) in enumerate(((-85.4, -77.6), (-93.2, -85.4), (-101.0, -93.2)), 1):
+    # The settling chamber: a flat vault, and ribs below it. It ends at the balcony.
+    for number, (z0, z1) in enumerate(((-85.4, -77.6), (SETTLING_CUTS[1], -85.4)), 1):
         barrel(model, f"Settling_{number}_Vault", "z", (z0, z1), (-26.4, -21.4), SETTLING_SPRING, SETTLING_CROWN, 0.9, 10, 0.8)
         for x, facing in ((-26.4, 1), (-21.4, -1)):
             wall = Wall("z", x, facing)
             patch(model.of(f"Settling_{number}")("brick_wall"), [[wall(z, y) for z in steps(z0, z1, 0.9)] for y in (5.58, 5.6)], wall.normal, 0.7)
-    for z, facing, number in ((-77.6, -1, 1), (-101.0, 1, 3)):
-        wall = Wall("x", z, facing)
-        patch(model.of(f"Settling_{number}")("brick_wall"), [[wall(x, y) for x in steps(-26.4, -21.4, 0.6)] for y in (5.58, 5.9)], wall.normal, 0.85)
+    wall = Wall("x", -77.6, -1)
+    patch(model.of("Settling_1")("brick_wall"), [[wall(x, y) for x in steps(-26.4, -21.4, 0.6)] for y in (5.58, 5.9)], wall.normal, 0.85)
     for z in RIBS_Z:
         build_rib(model, rng, z)
     barrel(model, "Keepers_Vault", "x", (-20.9, -15.2), (-101.0, -95.4), KEEPERS_SPRING, KEEPERS_CROWN, 1.05, 10, 0.8)
@@ -316,8 +317,9 @@ def build_rib(model, rng, z):
             rows.append(row)
             laid.append([(wide, m) for m in metres])
         model.vaults.add(name, rows, laid, (0, 0, side), colour)
-        above = [[(x, y + 0.1, z + side * RIB_HALF) for x, y in points],
-                 [(x, vault_y(half, SETTLING_SPRING, SETTLING_CROWN, x - middle) + 0.03, z + side * RIB_HALF) for x, _ in points]]
+        # The front of the balcony goes on over the last one.
+        ends = [vault_y(half, SETTLING_SPRING, SETTLING_CROWN, x - middle) + 0.03 if z != RIBS_Z[-1] or side > 0 else 5.61 for x, _ in points]
+        above = [[(x, y + 0.1, z + side * RIB_HALF) for x, y in points], [(x, y, z + side * RIB_HALF) for (x, _), y in zip(points, ends)]]
         patch(model.of(room)("brick_wall"), above, (0, 0, side), 0.85)
     for x, facing in ((-26.4, 1), (-21.4, -1)):
         wall = Wall("z", x, facing)
@@ -439,9 +441,10 @@ def build_settling_slope(model, rng):
     ramp(model.of("Settling_1")("stone"), block, lambda p: tuple(c * f for c, f in zip(floor_tint(p), (1, 1, 1) if p[1] > 0.0 else (0.55, 0.72, 0.42))), 0.5, sides=False)
 
 
-def build(model, rng_of, holes=()):
-    """holes are boxes in the walls in which nothing is solid for the model."""
-    skin = build_skin(model, holes)
+def build(model, rng_of, holes=(), closed=()):
+    """holes are boxes in the walls in which nothing is solid for the model, and closed are such that shut the
+    ways to other models."""
+    skin = build_skin(model, holes, closed)
     for number, make in enumerate((build_openings, build_vaults, build_board_floors, build_stairs, build_settling_slope), 2):
         make(model, rng_of(number))
     return skin

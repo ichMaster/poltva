@@ -31,7 +31,7 @@ func before_each() -> void:
 func test_from_the_hall_only_one_text_is_found_and_it_has_no_key() -> void:
 	WaterSystem.set_state_immediately(DROUGHT)
 	await wait_physics_frames(2)
-	assert_eq(_find_texts(EYES_ON_THE_WALKWAY).keys(), ["E – Відчинити"], "the same looks from the walkway")
+	assert_eq(_find_texts(EYES_ON_THE_WALKWAY).keys(), ["E – Відсунути засув"], "the same looks from the walkway")
 	var eyes: Array[Vector3] = _eyes_in_the_hall()
 	assert_gt(eyes.size(), 150)
 	var shut: Dictionary[String, int] = _find_texts(eyes)

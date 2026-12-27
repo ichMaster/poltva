@@ -9,8 +9,9 @@ extends MeshInstance3D
 ## writes it together with the model of the outlet.
 const CURRENT_FILE: String = "res://level/outlet_current.json"
 const LAMP_GROUP: StringName = &"station_lamps"
-## The player's lamp is the only spot light in this group. The shader has room for one.
-const SPOT_GROUP: StringName = &"shadow_lights"
+## The shader has room for one spot light: the player's lamp, which is the only one in the first group, or
+## one of the second, which lights the water and leaves drops and dust in the dark. LeftBehind has it.
+const SPOT_GROUPS: Array[StringName] = [&"shadow_lights", &"water_lights"]
 const PLAYER_GROUP: StringName = &"player"
 ## The lamp array in the shader has room for so many station lamps, and after them for so many
 ## lamps of the other zones.
@@ -306,10 +307,11 @@ func _update_spot() -> void:
 
 
 func _find_spot() -> SpotLight3D:
-	for node: Node in get_tree().get_nodes_in_group(SPOT_GROUP):
-		var spot: SpotLight3D = node as SpotLight3D
-		if spot != null and spot.is_visible_in_tree():
-			return spot
+	for group: StringName in SPOT_GROUPS:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var spot: SpotLight3D = node as SpotLight3D
+			if spot != null and spot.is_visible_in_tree():
+				return spot
 	return null
 
 

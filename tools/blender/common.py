@@ -190,6 +190,16 @@ def split_for_lamps(lamps=None):
         print(f"[poltva] {name}: {len(groups)} parts{note}")
 
 
+def lay_no_pattern(material_name):
+    """Tells the masonry shader by the alpha of the vertex colours that these are single bricks.
+    For the materials that the library knows MaterialLibrary does it."""
+    for obj in (o for o in bpy.context.scene.objects if o.type == "MESH"):
+        slot = obj.data.materials.find(material_name)
+        colours = obj.data.color_attributes.active_color
+        for i in {i for p in obj.data.polygons if p.material_index == slot for i in p.vertices}:
+            colours.data[i].color = (*colours.data[i].color[:3], 0.0)
+
+
 def gather_under(parent_name, belongs):
     """Puts every mesh for whose name belongs(name) is true under one empty node at the origin,
     so that Godot can move them together. Call it after split_for_lamps()."""

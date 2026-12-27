@@ -54,7 +54,7 @@ ambient = 0.85
 density = 1
 haze = 0.6
 lamp_haze = 0.6
-dark_areas = Array[Rect2]([Rect2(-2, -77, 4, 11)])
+dark_areas = Array[Rect2]([Rect2(-2, -77, 4, 11), Rect2(-8.3, -29.2, 1.8, 6.8)])
 dark_share = 0.05
 dark_edge_m = 6.0
 mist_density = 1.6
@@ -79,8 +79,8 @@ mist_density = 1.3
 mist_thickness = 1
 mist_area = Rect2(-10, -101.5, 20, 25)
 drip_count = 72
-drip_areas = Array[Vector4]([Vector4(-2.8, 2.8, -79.6, -76.6), Vector4(-2, 2.8, -87.5, -82.1), Vector4(-2.8, 2.8, -92.4, -89.7), Vector4(3.2, 6.7, -95.8, -79.8), Vector4(7.5, 9.7, -101.2, -81.8), Vector4(-7.6, -3.2, -88.7, -79.9), Vector4(-26.2, -21.6, -100.8, -85.0), Vector4(-19.2, -14.9, -83.3, -78.4)])
-drip_heights = Array[Vector4]([Vector4(2.9, 2.9, -1.45, -1.45), Vector4(8, 8, -2.6, -2.6), Vector4(8, 8, -1.45, -1.45), Vector4(8, 8, 3, 3), Vector4(8, 8, 3, 3), Vector4(8, 8, 0.3, 0.3), Vector4(5.6, 5.6, -2, -2), Vector4(4.9, 4.9, 0.3, 0.3)])
+drip_areas = Array[Vector4]([Vector4(-2.8, 2.8, -79.6, -76.6), Vector4(-2, 2.8, -87.5, -82.1), Vector4(-2.8, 2.8, -92.4, -89.7), Vector4(3.2, 6.7, -95.8, -79.8), Vector4(7.5, 9.7, -101.2, -81.8), Vector4(-7.6, -3.2, -88.7, -79.9), Vector4(-26.2, -21.6, -92.4, -85), Vector4(-19.2, -14.9, -83.3, -78.4), Vector4(-26.2, -21.6, -100.8, -93.2)])
+drip_heights = Array[Vector4]([Vector4(2.9, 2.9, -1.45, -1.45), Vector4(8, 8, -2.6, -2.6), Vector4(8, 8, -1.45, -1.45), Vector4(8, 8, 3, 3), Vector4(8, 8, 3, 3), Vector4(8, 8, 0.3, 0.3), Vector4(5.6, 5.6, -2, -2), Vector4(4.9, 4.9, 0.3, 0.3), Vector4(9.6, 9.6, -2, -2)])
 
 [sub_resource type="Resource" id="zone_7"]
 script = ExtResource("look")
@@ -95,6 +95,14 @@ mist_area = Rect2(3.7, -64.2, 3, 40)
 drip_count = 44
 drip_areas = Array[Vector4]([Vector4(1.9, 3.6, -64, -24.8), Vector4(3.9, 6.6, -64, -24.8)])
 drip_heights = Array[Vector4]([Vector4(8.2, 8.2, 5.6, 5.6), Vector4(8.2, 8.2, -1.45, -1.45)])
+
+[sub_resource type="Resource" id="way_back"]
+script = ExtResource("look")
+zone = 8
+ambient = 0.05
+density = 1
+haze = 0.04
+lamp_haze = 0.7
 
 [sub_resource type="ShaderMaterial" id="mist_material"]
 render_priority = 1
@@ -170,16 +178,16 @@ material = SubResource("spray_material")
 
 [node name="ZoneAir" type="Node3D"]
 script = ExtResource("script")
-looks = Array[ExtResource("look")]([SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7")])
+looks = Array[ExtResource("look")]([SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("way_back")])
 
 [node name="LampHalos" type="MultiMeshInstance3D" parent="."]
 material_override = SubResource("halo_material")
-custom_aabb = AABB(-12, -4, -104, 24, 20, 204)
+custom_aabb = AABB(-28, -4, -104, 40, 20, 204)
 cast_shadow = 0
 multimesh = SubResource("halos")
 
 [node name="Motes" type="MultiMeshInstance3D" parent="."]
-custom_aabb = AABB(-12, -4, -104, 24, 20, 204)
+custom_aabb = AABB(-28, -4, -104, 40, 20, 204)
 cast_shadow = 0
 multimesh = SubResource("motes")
 

@@ -57,6 +57,14 @@ func append(point: Vector3, room_beside_m: float) -> void:
 	_rooms_m.append(room_beside_m)
 
 
+## Only the first points are left, so many of them. Whoever was farther has to be put at an end.
+func cut(count: int) -> void:
+	_points.resize(count)
+	_until.resize(count)
+	_rooms_m.resize(count)
+	_shut_at = -1
+
+
 ## Something at the last point keeps them from going on, until open() is called.
 func shut() -> void:
 	_shut_at = _points.size() - 1

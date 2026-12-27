@@ -4,7 +4,7 @@ keeper Ostap in sluice_hall/closet.py, and the rooms behind the wall of the bank
 
 All sizes come from the solid blocks of the scene, and what is seen lies on their faces. Only out of
 reach something stands out from them: above people's heads, over the bunk and the stove. The gates,
-their controls, the rails, the dam, the gangway, the old sluice and the cable at the handle of the bell are
+their controls, the rails, the dam, the gangway and the cable at the handle of the bell are
 other models.
 """
 

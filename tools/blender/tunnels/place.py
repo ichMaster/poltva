@@ -33,8 +33,9 @@ def marker(path):
     return tuple(float(n) for n in ZONE.nodes[path][1])
 
 
-# The settling chamber is long, so it is three objects, and the tank room two.
-SETTLING_CUTS = (-85.4, -93.2)
+# The settling chamber is long, so it is three objects, and the tank room two. The third part of the chamber has
+# no ceiling of its own: over it is the tower.
+SETTLING_CUTS = (-85.4, -93.0)
 TANK_CUT = -14.6
 # Name, one corner and the other. The first one that holds a place has it.
 ROOMS = (
@@ -43,19 +44,28 @@ ROOMS = (
     ("Store", (-19.7, -0.3, -88.7), (-14.5, 2.98, -84.2)),
     ("Machine", (-19.7, -0.3, -84.2), (-14.5, 5.26, -76.9)),
     ("Valve", (-19.7, 2.98, -88.7), (-14.5, 8.0, -84.2)),
+    ("Junction", (-20.95, 5.2, -79.62), (-19.62, 8.6, -78.38)),
     ("Tank_1", (-19.7, 5.2, -84.2), (TANK_CUT, 8.0, -76.9)),
     ("Tank_2", (TANK_CUT, 5.2, -83.7), (-10.4, 8.0, -76.9)),
     ("Outlet", (-11.8, 5.2, -87.3), (-10.4, 8.0, -83.6)),
     ("LampRoom", (-16.0, 2.9, -91.8), (-10.9, 6.0, -88.9)),
     ("Pipes", (-17.5, 2.9, -95.4), (-15.9, 6.0, -88.6)),
     ("Keepers", (-21.4, 2.98, -101.4), (-15.1, 6.0, -95.3)),
+    # The opening of the back door between two rooms.
+    ("Keepers", (-15.2, 2.9, -97.8), (-14.5, 5.0, -96.7)),
+    ("Stair", (-14.5, 2.9, -97.8), (-13.9, 5.0, -96.7)),
     ("Stair", (-14.0, 5.2, -93.5), (-10.4, 8.0, -92.1)),
     ("Stair", (-14.0, 2.9, -97.8), (-12.55, 8.0, -93.4)),
     ("Porch", (-12.75, 2.9, -97.8), (-10.4, 5.7, -93.3)),
     ("Settling_1", (-26.9, -2.5, SETTLING_CUTS[0]), (-20.9, 6.0, -77.5)),
     ("Settling_2", (-26.9, -2.5, SETTLING_CUTS[1]), (-20.9, 6.0, SETTLING_CUTS[0])),
-    ("Settling_3", (-26.9, -2.5, -101.1), (-20.9, 6.0, SETTLING_CUTS[1])),
+    ("Settling_3", (-26.9, -2.5, -101.5), (-20.9, 6.0, SETTLING_CUTS[1])),
+    # The tower over the end of the settling chamber, and the balcony in it.
+    ("Tower", (-26.9, 5.9, -101.5), (-20.9, 9.7, -92.95)),
+    ("Loggia", (-26.9, 5.9, -92.95), (-20.9, 9.7, -88.6)),
 )
+# These rooms are a model of their own, zone_6_tower.py.
+OF_TOWER = ("Tower", "Loggia", "Junction")
 
 
 def room_at(p):

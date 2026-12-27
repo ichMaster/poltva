@@ -43,7 +43,7 @@ The seven zones form a loop: the player leaves the hall by the lower route and r
 | 3. Main hall | 45 × 18 | Canal, three tiers, market, a stove | Trade, rumours, quests |
 | 4. Bell room | 6 × 6 | Bell, surge ledger | Start of the investigation |
 | 5. Walled-up passage | 50 × 3 | Fresh brickwork, tracks, fish cages, deep pools, and between them a ford 0.5 m deep and 13 m long with one island and no dry way round it | Stealth and the first fight |
-| 6. Sluice hall | 20 × 25, and 16 × 25 for the rooms beside it | The old sluice of 1889 and its rusty wheel, three gates with one red wheel, bell cable, eleven dark rooms of the old waterworks, Ostap's room with a stove, the gangway, stairs to zone 7, a deep pool before the gates | Search, main fight, the choice |
+| 6. Sluice hall | 20 × 25, and 16 × 25 for the rooms beside it | Three gates with one red wheel, bell cable, eleven dark rooms of the old waterworks, the sluice of 1889 at the end of the settling chamber with its rusty wheel on a balcony high above it, the long tunnel back to the hall, Ostap's room with a stove, the gangway, stairs to zone 7, a deep pool before the gates | Search, main fight, the choice |
 | 7. Upper walkway | 40 × 2 | Narrow ledge above the canal | The way back during the surge |
 
 The route through the zones:
@@ -52,6 +52,7 @@ The route through the zones:
 1 Entrance tunnel → 2 Guard footbridge → 3 Main hall ↔ 4 Bell room
 3 Main hall → canal bed (drought only) → 5 Walled-up passage → 6 Sluice hall
 6 Sluice hall → stairs (always open) → 7 Upper walkway → 3 Main hall
+6 Sluice hall → the balcony of the sluice → long tunnel (one way) → corridor of zone 5 → 3 Main hall
 ```
 
 ### Walls, doors and exits
@@ -59,8 +60,9 @@ The route through the zones:
 - **The brickwork in zone 5** is thin and fresh. Hnat's Masons put it up to hide the passage to the sluice. It holds no water, and the player gets through a gap in it.
 - **The Masons' dam** stands in the channel at the far end of the sluice hall, behind the gates, and holds back the water. It was never good masonry: it cracked in spring, and Hnat knows it. Since Ostap has shut off the water, the whole river presses against it. This is what breaks in stage 5.
 - **The stairs from zone 6 to zone 7** are open in every water state, so the sluice hall always has an exit.
+- **The long tunnel** is the other exit, for whoever opens the sluice. It begins beside the wheel, 6.2 metres up, where no water comes, runs 60 metres straight back towards the hall and bends to the corridor behind the thin brickwork. On its wall stands «НА СУХИЙ БРІД» with an arrow, so it is clear where it leads. One oil lantern burns near its beginning; after it the tunnel is dark to its end, and she needs her lamp. A drop of 2.3 metres into the corridor makes it a way back only: nobody climbs up there. At the end she runs into a wall: the old opening into the hall is bricked up. That is a surprise. Myroslava swears and then notices that the masonry is fresh and thin, at the latest when she comes back to it; nothing else on the screen tells what to do. The player has to think of the wrench. Behind the hole is no floor: she drops 0.6 metres into the water of the hall, which is 2.2 metres deep there, and gets out by the ladder beside it to the middle tier. A lamp that glows on hangs beside that ladder.
 - **The door from zone 7 to the hall** is boarded over on the side of the hall and barred from inside. It says only «Зачинено зсередини» there, and nothing she carries opens it. From the walkway side it opens with E, slides aside with its boards and stays open. So the player cannot use it to skip zone 5.
-- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level: at the hall end through a shaft and a corridor to an old opening in the end wall that is closed with thin, badly laid brickwork, and at the other end to the platform of the sluice hall. She knocks the brickwork out with the wrench in about 1.5 seconds and drops into the hall. From the hall it is only a bricked-up arch behind a cloth. Once broken it stays open.
+- **Escape from zone 5.** When the water starts to rise, the player has the 40 seconds of the transition to go back to the hall or forward to the sluice hall. The farthest point is 25 metres from an exit. Both ends have rungs up to a floor above the surge level: at the hall end through a shaft and a corridor to an old opening in the end wall that is closed with thin, badly laid brickwork, and at the other end to the platform of the sluice hall. She breaks the brickwork with three blows of the wrench and drops into the hall. From the hall it is only a bricked-up arch behind a cloth. Once broken it stays open.
 - **The gap in the brickwork** is 0.9 metres wide and 1.1 metres high, so the player crawls through it crouched. At the working level it is under water.
 - **Doors at the middle tier.** The bell room and the upper walkway open onto the right gallery of the middle tier, 5.6 metres up, the lowest floor of the hall that is open in every water state. The door to the walkway is boarded over there.
 - **The entrance tunnel** falls from 3.1 metres at its upper end to the footbridge, so its upper end stays dry in a surge. Whoever is in zones 1 or 2 then waits there until the water falls, because the grate at the end is closed.
@@ -69,10 +71,12 @@ The route through the zones:
 - **The outlet.** The canal flows from the sluice through the hall into the chamber of the footbridge and leaves the station there, through a barred arch in the side wall opposite the guard, into a drain that bends away into the dark. Nobody can pass the bars. Below the entrance tunnel, which is a separate dry way, the canal ends at a wall.
 - **The way out of the water in the hall.** Two long ladders at the left gallery lead from the quay past the lowest tier to the middle one.
 - **Lids over the stairs** between the lowest and the middle tier shut when a surge starts. They are a floor from above, and whoever is still below can climb out through them.
-- **The sluice hall** is not one open space. A low vault lies over its entrance, a wall on arches stands before the gates, and another wall runs along the platform. The platform, at 3.0 metres, holds the wheels, the handle of the bell and the stairs. From the entrance she sees across the pool the leaf of the old sluice, with the words «СТАРИЙ ШЛЮЗ 1889».
+- **The sluice hall** is not one open space. A low vault lies over its entrance, a wall on arches stands before the gates, and another wall runs along the platform. The platform, at 3.0 metres, holds the jammed red wheel, the handle of the bell and the stairs.
 - **The rooms beside the hall** are the old waterworks in the bank: a service passage, a machine room, a drain, a settling chamber, the room of the first keepers, a store, a passage with pipes, a room for lamps, one for valves, a tank room and a stair. The way to Ostap leads through them, about 110 metres on three floors. In the settling chamber she has to wade: three feelers wait there in drains, and three islands and a rim are out of their reach.
+- **The sluice** stands at the far end of the settling chamber, which is open there up to a vault 9.6 metres high: an iron leaf 4 metres wide in a stone frame, with the Polish inscription «ŚLUZA 1889»: the waterworks are older than the settlement, whose own painted marks are in Ukrainian. She passes it on the search for Ostap, down in the water at first. Its wheel, old and rusty, stands on a balcony 8 metres above the foot of the gate, from which she looks straight down on it. The inscription stands there once, eaten by rust. The way up leads through the tank room, where a board points to Dry Ford («НА СУХИЙ БРІД»); no sign names the sluice, and the lantern at its wheel is seen from the junction. Before the gate, at 3.0 metres, runs an iron walkway to the bolt that holds the leaf.
+- **The back door** between the room of the first keepers and the porch before Ostap's room is bolted on his side. By it he gets to the sluice in a few steps, while the search for him leads her the long way round.
 - **Ostap's room** is a closet of 2.4 by 2.9 metres in the masonry behind the gangway, at 3.0 metres, so a surge does not reach it; only the flood after the choice does. Its door to the gangway is bolted from inside. Ostap opens it when he has told about the dam, or she does so herself, and from then on the short way to the platform is open for good. The gangway leads over the channel behind the gates, with a rail on both sides there. Under it the channel has rungs of its own, which are free once the gangway has broken.
-- **The darkness.** At the end of zone 5, in the entrance of the hall and in all rooms beside it one sees nothing without a lamp of one's own. In the hall there is a lantern at each place that matters in the last stage: the old wheel, the handle of the bell and the foot of the stairs.
+- **The darkness.** At the end of zone 5, in the entrance of the hall and in the rooms beside it one sees nothing without a lamp of one's own. A lantern burns at each place that matters in the last stage: in the hall at the handle of the bell and at the foot of the stairs, in the old rooms before the gate of the sluice and at its wheel on the balcony.
 - **Teofila's route.** She brings food along the upper walkway, and Ostap opens the door to her knock.
 
 ## Water states
@@ -122,7 +126,7 @@ The player finds out who rings the bell at night and decides whether the communi
 | 2. Station | 8 | Working | A voice calls her from a dark corner: Sych, a strange man, sells her a map and is afraid to speak about the abandoned tunnels on it. She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. The drought comes after his offer, once she has seen all of the settlement. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim, and the people at the rails whisper that it leaves. Nobody says that one can walk over the canal bed. Behind the fish cages the player finds fresh brickwork and a passage. |
 | 4. Sluice | 12 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
-| 5. Great surge | 4 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
+| 5. Great surge | 4 | Surge | The dam cracks. The player rings the bell and returns to the hall by the upper walkway, or opens the old sluice and returns by the long tunnel. |
 
 The stages add up to 31 minutes for somebody who does not know the way. A simulated player who knows it and stops nowhere needs 13 to 17 minutes, without the introduction. Checkpoints sit at the boundaries of the five stages, and two more on the way through the sluice hall: before the water of the settling chamber and behind it.
 
@@ -139,29 +143,29 @@ How one stage leads to the next:
 
 ### The choice
 
-When the dam cracks, the player can ring the bell and tell the truth, or silently open the old sluice. The handle of the bell and the wheel of the sluice are both in the sluice hall, and there is time for only one of them. The red wheel, with which Ostap has shut the gates, does not help: the pressure has jammed it long ago.
+When the dam cracks, the player can ring the bell and tell the truth, or silently open the old sluice. The handle of the bell is on the platform, over the gangway and beside the stairs. The wheel of the sluice is on the other side, back through the porch, the gallery and the tank room, and high above the sluice itself. There is time for only one of them. The red wheel, with which Ostap has shut the gates, does not help: the pressure has jammed it long ago.
 
 - **Ringing the bell** wakes the people, and somebody may be saved. Nobody can say beforehand whether all of them will be. Meanwhile the pressure jams the old sluice too, and the full surge reaches the hall.
-- **Opening the old sluice** may lead the water away before it reaches the people. Ostap says plainly that nobody has turned its wheel for decades and that he does not know whether it takes all the water. If it does not, nobody in the hall has been warned. And the water that it draws tears away his gangway.
+- **Opening the old sluice** may lead the water away before it reaches the people. Ostap thinks of it only after the bell and with doubt: nobody has opened it for a hundred years, it may not even work, and he does not know whether it takes all the water. If it does not, nobody in the hall has been warned. And its leaf is held by a bolt down at the gate, which somebody has to knock out while the wheel is turned. Ostap goes there himself.
 
 **Why the water went away.** Ostap tells her before he speaks of the dam. A great number of feelers got into the sluice hall and swam towards the people. He saw one way to save the collector: he shut all gates with the red wheel, because without water they cannot swim. But the river went nowhere, the wheel is jammed since then, and the water stands behind the Masons' dam and presses harder every night. He calls it his mistake.
 
-The cable and the controls stand on the same side of the channel as the stairs, and Ostap's room is on the far side. A narrow gangway beside the gates leads from its door to the platform, 3 metres up, and the bell cable runs along it. After either choice the hole in the dam tears further open and takes the gangway and the cable: 23 seconds after the bell, when Ostap has crossed, or 2.4 seconds after the old sluice has opened, before he can. The player can always leave by the stairs.
+The cable of the bell and the red wheel stand on the same side of the channel as the stairs. Ostap's room is on the far side, and so are the sluice and its wheel. A narrow gangway beside the gates leads from its door to the platform, 3 metres up, and the bell cable runs along it. After either choice the hole in the dam tears further open and takes the gangway and the cable: 23 seconds after the bell, when Ostap has crossed, or 2.4 seconds after the old sluice has opened, while he stands at its bolt. After the bell the player leaves by the stairs, after the sluice by the long tunnel. Whoever turns the wheel and runs to the stairs all the same finds the hall under water and can still get out.
 
-The handle of the cable hangs at the foot of the stairs. The wheel of the old sluice stands apart on the platform and is turned in three jerks, about 3 seconds of holding E. What is turned stays turned. The player has about 40 seconds, while the water rises, and Ostap reminds her twice. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
+The handle of the cable hangs at the foot of the stairs. The wheel of the old sluice is turned in three jerks, about 3 seconds of holding E. What is turned stays turned. The player has about 48 seconds, while the water rises, and Ostap reminds her twice, as far as his voice carries. Whoever does neither goes back to the checkpoint at the beginning of stage 5.
 
 In the surge the water leaves the sluice hall through an overflow near the dam, whose lip is at 2.3 metres. Once the level stands, the jet of the dam is thin, about as much as leaves there. That is why the level stays where it is while the dam still leaks.
 
-After either choice only the sluice hall fills further: to 3.0 metres, the floor of the platform and of Ostap's room, after about 25 seconds, and to 5.25 metres after 60. The landing of the stairs at 5.6 metres stays dry. From then on she comes back there after a failure or in a loaded game. She returns to the hall through the boarded door, which opens from her side.
+After either choice only the sluice hall fills further: to 3.0 metres, the floor of the platform and of Ostap's room, after about 25 seconds, and to 5.25 metres after 60. The landing of the stairs at 5.6 metres and the balcony and the tunnel at 6.2 stay dry. After the bell she comes back to the landing after a failure or in a loaded game, and returns to the hall through the boarded door, whose bolt is on her side. After the sluice she comes back to the beginning of the tunnel, and returns through the bricked-up opening.
 
 | Ending | What happens | What the hall shows afterwards |
 | --- | --- | --- |
 | Truth | People manage to climb up, but the lowest tier is lost and the community removes Hnat. | The lowest tier's chains hang empty, and its residents crowd the middle tier. |
-| Silence | The tier survives, but Ostap drowns in the flooded sluice hall and Hnat keeps his power. | The hall looks as before. Teofila no longer carries food to the sluice. |
+| Silence | The tier survives, but Ostap drowns before the old sluice and Hnat keeps his power. | The hall looks as before. Teofila no longer carries food to the sluice. |
 
-After the truth the bell rings three times. Ostap crosses the gangway and goes up to the hall, where he stands among the people; Hnat stands apart, without his lantern, the sign of his office; that he has given up his keys is said, but not seen. The lowest tier breaks away 2 seconds after the surge has reached its height, and nobody speaks of it before. The new line on the wall is half a metre above the others: it marks how high the water came after she had left the hall. After the silence the surge takes the same course as any other, and Teofila stands at the door of the upper walkway with a full basket. In the sluice hall Ostap lights his lantern, calls to her across the water, and is gone when it closes over him.
+After the truth the bell rings three times. Ostap crosses the gangway and goes up to the hall, where he stands among the people; Hnat stands apart, without his lantern, the sign of his office; that he has given up his keys is said, but not seen. The lowest tier breaks away 2 seconds after the surge has reached its height, and nobody speaks of it before. The new line on the wall is half a metre above the others: it marks how high the water came after she had left the hall. After the silence the surge takes the same course as any other, and Teofila stands at the door of the upper walkway with a full basket. Ostap stands with his lantern on the walkway before the gate. He has knocked out the bolt, the water has cut off his way back, and he calls up to her until it closes over him.
 
-The final shots show what the choice has changed, and Myroslava tells over them how it has ended. First comes the hall: after the truth the empty chains of the lowest tier and the people on the middle one, after the silence the tier as before. Then come the two men: after the truth the camera goes from Hnat, who stands apart without his lantern, to Ostap among the people; after the silence it moves back over the water of the flooded sluice hall, where his hat, basket and stool float over the swarm of feelers, and then shows Hnat with his lantern on the quay. The last shot is the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it.
+The final shots show what the choice has changed, and Myroslava tells over them how it has ended. First comes the hall: after the truth the empty chains of the lowest tier and the people on the middle one, after the silence the tier as before. Then come the two men: after the truth the camera goes from Hnat, who stands apart without his lantern, to Ostap among the people; after the silence it looks down from the balcony of the old sluice, as she did, and sinks towards the black water before the raised gate, where his hat floats in the light near the place where he stood, with feelers below it, and then shows Hnat with his lantern on the quay. The last shot is the wall with the children's marks and a new water line on it: after the truth above the highest old one, after the silence level with it.
 
 ## Mechanics
 
@@ -179,7 +183,7 @@ Every mechanic rests on water: it controls routes, light, sound and combat.
 - **Pneumatic harpoon gun.** Holds one shot and takes 2 seconds to reload. Myroslava has the gun with 5 harpoons from the start, and 18 more lie in 12 places on the level, in some of them two or three together. A harpoon that has struck a wall, the floor or wood stays there until she pulls it out; one that has flown as far as it can, or that water has stopped, lies on the ground. One that has hit an enemy is lost. After a failure she never has fewer than at the last checkpoint. Where a harpoon strikes, it is heard: 12 metres on stone, wood and water, 18 on iron. This noise comes after that of the shot, so feelers go there.
 - **Adjustable wrench.** Serves for close combat and breaks the thin brickwork behind zone 5.
 
-In zones 5, 6 and 7 she can shoot out the lamps, except those that keep glowing in every water state. A checkpoint restores a lamp broken after it. Three loads hang on ropes from the vault, over the first feeler pool of the walled-up passage, over the pool of the sluice hall and over the way of a guard there. A harpoon brings one down: it kills a feeler, sends off a guard, costs the player one hit, and is heard for 20 metres.
+In zones 5 and 7 she can shoot out the lamps, except those that keep glowing in every water state. A checkpoint restores a lamp broken after it. Three loads hang on ropes from the vault, over the first feeler pool of the walled-up passage, over the pool of the sluice hall and over the way of a guard there. A harpoon brings one down: it kills a feeler, sends off a guard, costs the player one hit, and is heard for 20 metres.
 
 ### Enemies
 
@@ -208,7 +212,7 @@ Between the first notice and an attack at least one second passes, and a raised 
 ### Combat rules
 
 - Every fight can be avoided.
-- In the station weapons do not fire; they only change how people behave. Outside of it she keeps them lowered while one of the people she can talk to, such as Ostap, stands before them.
+- In the station weapons do not fire; they only change how people behave. Outside of it she keeps them lowered while one of the people she can talk to, such as Ostap, stands before them. Before a hole in the thin brickwork she keeps the gun lowered as well, because it points into the station.
 
 ### Failure
 
@@ -225,7 +229,7 @@ The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 58 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
+Every line on the level is voiced in Ukrainian: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 28 resident rumours, four of them about the outcome, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 64 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
 
 **How people speak.** Nobody speaks like a book. Everybody has a manner of their own, in the words and in the voice, and people laugh, sigh, cough, stammer and lose their temper:
 
@@ -245,13 +249,13 @@ Every line on the level is voiced in Ukrainian: the conversations of Myroslava, 
 
 They are all native speakers of Ukrainian without a foreign accent; the difference lies in the words, the pace and the temper.
 
-**What she says to herself.** Myroslava comments on what happens to her: a map held upside down, a missed shot, a bite, a stove, a guard who runs away. On the way in, in the hall and while she waits, several such lines follow each other. She does not speak over anybody, over the bell or when an enemy is about to strike, does not say the same again before all lines for a moment have been heard, and never tells where to go. What happens again and again she comments on only every third time. From the talk with Ostap on she makes no jokes, except in pain. Once she quarrels with a woman who tends the fish cages; the player can walk away.
+**What she says to herself.** Myroslava comments on what happens to her: a map held upside down, a missed shot, a bite, a stove, a guard who runs away. On the way in, in the hall and while she waits, several such lines follow each other. She does not speak over anybody, over the bell or when an enemy is about to strike, does not say the same again before all lines for a moment have been heard, and never tells where to go. What happens again and again she comments on only every third time. What she reads on the gate of the sluice, on the wall of the long tunnel and at its end she remarks on without the usual pause between two remarks. From the talk with Ostap on she makes no jokes, except in pain and at the wall that closes the way back. Once she quarrels with a woman who tends the fish cages; the player can walk away.
 
 **Her mantra.** In dark places she calms herself down with two lines of the chorus of «Тихо, Полтво», which she whispers: one time «Тихо, Полтво, тихо, не буди нам лиха», the next time «Хто тебе розбудить — того вже не буде». She does it first after 10 to 20 seconds of walking in the dark, then every 90 to 150 seconds; never near an enemy or within sight of a guard, never among people, and never between the talk with Ostap and the choice. After the silence she does it once more on the way back. It is no noise for the enemies.
 
 **What everybody hides.** All know that something goes on behind the hall, and nobody tells her. On the map it is «Закинуті тунелі». Who has a map can ask the guard, Teofila, Hnat, Yurchyk and Sych about it, each once, and each evades it in their own way; four rumours are about it too. The word «шлюз» is said by nobody before Ostap, except by Myroslava herself once she stands in front of it.
 
-**What nobody says.** No line tells the player that one can walk over the bed of the canal, that there is a door to the upper walkway or a way to the sluice hall. People wonder aloud where the water has gone. The rest she finds herself. Only Yurchyk and a rumour speak of the fresh bricks behind the fish cages.
+**What nobody says.** No line tells the player that one can walk over the bed of the canal, that there is a door to the upper walkway or a way to the sluice hall, or that the masonry at the end of the long tunnel can be broken. People wonder aloud where the water has gone. The rest she finds herself. Only Yurchyk and a rumour speak of the fresh bricks behind the fish cages.
 
 ## Balance values
 
@@ -275,9 +279,8 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `sluice_flood_full_m` | 5.25 | The last height of this flood, below the landing of the stairs at 5.6 m |
 | `sluice_flood_full_s` | 60 | So long after the choice it stands there, and stays for good |
 | `sluice_flood_m_s` | 0.25 | It rises no faster than this when it is late |
-| `door_open_s` | 1.5 | How long the door of the upper walkway and the gate of the footbridge take to open |
+| `door_open_s` | 1.5 | How long the door of the upper walkway, the gate of the footbridge and the back door of the porch take to open |
 | `brickwork_blows` | 3 | Blows with the wrench that break the thin brickwork at the end of the corridor behind zone 5 |
-| `brickwork_blow_s` | 0.6 | How long each of these blows takes; the last one falls 1.4 s after E |
 | `walk_speed_m_s` | 2.2 | Walking, metres per second |
 | `run_speed_m_s` | 4.4 | Running |
 | `crouch_speed_m_s` | 1.2 | Walking crouched |
@@ -461,10 +464,10 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `summons_first_s` | 300 | If she has not talked to Hnat so long after the beginning of stage 2, a resident sends her to him |
 | `summons_again_s` | 180 | Pause until a resident sends her to him again |
 | `dam_cracks_after_s` | 3 | The dam cracks so long after Ostap's warning |
-| `choice_time_s` | 40 | Time for the choice, from the crack on |
+| `choice_time_s` | 48 | Time for the choice, from the crack on |
 | `old_wheel_turn_s` | 3 | So long E is held at the wheel of the old sluice until its leaf is up, in three jerks. What is turned stays turned, and whoever has begun in time can finish |
-| `hurry_first_s` | 15 | When Ostap reminds her for the first time, counted from the crack |
-| `hurry_second_s` | 28 | When he does so for the second time |
+| `hurry_first_s` | 18 | When Ostap reminds her for the first time, counted from the crack |
+| `hurry_second_s` | 34 | When he does so for the second time |
 | `truth_rings` | 3 | How often the bell rings, one ring after another, when she has pulled the cable |
 | `truth_ring_pause_s` | 5 | Quiet after each of these rings before the next one, so that people can be understood |
 | `ostap_leaves_after_s` | 8 | So long after the truth Ostap leaves his room if he has not said anything before |
@@ -473,7 +476,7 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `ending_after_talk_s` | 15 | The final shots begin so long after somebody in the hall has told her how it has ended |
 | `ending_waits_for_ostap_s` | 20 | After the truth it waits so long instead once Ostap has come to the hall, until she has talked to him |
 | `ending_latest_s` | 110 | The final shots begin at the latest so long after she has come back into the hall |
-| `aside_pause_s` | 25 | Shortest pause before a remark that Myroslava makes to herself |
+| `aside_pause_s` | 25 | Shortest pause before a remark that Myroslava makes to herself, except for the inscription on the sluice, the mark in the long tunnel and the wall at its end |
 | `aside_shout_pause_s` | 8 | Shortest pause between two of her short shouts, for example after a bite |
 | `aside_turns_every` | 3 | What happens again and again she comments on only every so many times |
 | `aside_idle_after_s` | 35 | She has a remark about it when the player has done nothing for so long |

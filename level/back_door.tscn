@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/back_door.gd" id="door"]
+[ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://level/blocks/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" path="res://models/keeper_door_bolt.glb" id="bolt"]
+
+[node name="BackDoor" type="Node3D"]
+script = ExtResource("door")
+
+[node name="Leaf" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+script = ExtResource("block")
+size = Vector3(0.08, 1.92, 0.98)
+kind = 6
+heard_as = 3
+
+[node name="Look" type="Node3D" parent="Leaf"]
+script = ExtResource("model")
+
+[node name="Model" parent="Leaf/Look" instance=ExtResource("leaf")]
+
+[node name="Bolt" type="Node3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.1, 0.2)
+script = ExtResource("model")
+
+[node name="Model" parent="Leaf/Bolt" instance=ExtResource("bolt")]
+
+[node name="OpenFromInside" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1, 0)
+script = ExtResource("interactable")
+size = Vector3(0.1, 1.7, 0.8)
+prompt = "Відсунути засув"
+
+[node name="BoltedInside" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1, 0)
+script = ExtResource("interactable")
+size = Vector3(0.1, 1.7, 0.8)
+prompt = "Засунуто з того боку"
+only_tells = true
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+unit_size = 3.0
+max_distance = 25.0
+bus = &"World"

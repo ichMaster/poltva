@@ -45,10 +45,17 @@ func test_who_leaves_a_low_room_late_gets_out(room: StringName = use_parameters(
 
 ## The other rooms are high enough to float in. She leaves when the hall is full.
 func test_who_leaves_another_room_late_gets_out(room: StringName = use_parameters(
-		[&"settling landing", &"settling", &"keepers", &"pipe", &"lamps", &"valves", &"porch", &"end of the porch",
+		[&"walkway", &"settling landing", &"settling", &"keepers", &"pipe", &"lamps", &"valves", &"porch", &"end of the porch",
 		&"near bank", &"near channel", &"channel before the gates", &"far bank", &"bank by the dam",
 		&"channel behind the gates"])) -> void:
 	await _stay_and_leave(room, _places_in_a_surge(room)[0], INF)
+
+
+## The iron walkway is over her when the water has covered it.
+func test_who_is_below_the_iron_walkway_gets_out() -> void:
+	var place: Vector3 = SluiceWays.UNDER_WALKWAY
+	place.y = BALANCE.water_level_surge_m - BALANCE.swim_from_m - SluiceWays.AFLOAT_M
+	await _stay_and_leave(&"settling", place, INF)
 
 
 ## The window to the valves does not let a swimmer in while the water stands between two heights. She floats

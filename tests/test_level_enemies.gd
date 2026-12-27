@@ -712,7 +712,7 @@ func test_after_a_failure_everybody_is_back_and_she_has_time_to_look_around() ->
 	var stages: Array[int] = []
 	for node: Node in level.get_node("Checkpoints").get_children():
 		var checkpoint: Checkpoint = node as Checkpoint
-		if checkpoint.after_choice:
+		if not checkpoint.after_choice.is_empty():
 			# The guards have fled then. The feelers are in the test of the flooded hall.
 			continue
 		stages.append(checkpoint.stage)
@@ -808,14 +808,15 @@ func test_in_the_flooded_sluice_hall_feelers_keep_to_its_water_and_attack_one_at
 	assert_eq(wrong.keys(), [])
 	assert_eq(at_surface.size(), feelers().filter(func(feeler: Feeler) -> bool: return feeler.zone == 6).size(),
 		"all of them have come up with the water")
-	# To the landing of the stairs she comes back after a failure.
+	# To the landing of the stairs she comes back after a failure, and to the tunnel after the silence.
 	var hits: Array[Vector3] = []
 	(player.get_node("Target") as Target).was_hit.connect(func(from: Vector3) -> void: hits.append(from))
-	player.place_at((level.get_node("Checkpoints/StairLanding/Place") as Marker3D).global_position)
-	for part: int in 40:
-		NoiseBus.emit_noise(player.global_position, BALANCE.step_noise_radius_m, &"player_step")
-		await ticks(roundi(0.5 / TICK_S))
-	assert_eq(hits, [] as Array[Vector3], "no feeler reaches her on the landing")
+	for checkpoint: String in ["StairLanding", "TunnelBeginning"] as Array[String]:
+		player.place_at((level.get_node("Checkpoints/%s/Place" % checkpoint) as Marker3D).global_position)
+		for part: int in 40:
+			NoiseBus.emit_noise(player.global_position, BALANCE.step_noise_radius_m, &"player_step")
+			await ticks(roundi(0.5 / TICK_S))
+		assert_eq(hits, [] as Array[Vector3], "no feeler reaches her at %s" % checkpoint)
 
 
 ## A loaded game sets the water first and then makes the level. The save says nothing of the feelers,

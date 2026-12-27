@@ -11,11 +11,11 @@ const NEIGHBOURS: Array[PackedScene] = [
 ]
 ## Nodes of the scene that belong to the machinery.
 const MACHINERY: Array[String] = [
-	"Gates", "Controls", "Rail", "Dam", "BellPull", "Gangway", "OldSluice", "OverflowFar", "Spillway", "ShaftAtPlatform",
+	"Gates", "Controls", "Rail", "Dam", "BellPull", "Gangway", "OldSluice", "OverflowFar", "Spillway",
 	"KeeperDoor", "Works",
 ]
 ## Models that stand in openings of the hall, so that one sees no hole there.
-const BEHIND_OPENINGS: Array[String] = ["Model/Tunnels", "Props/OldSluice/Fixed", "Props/OldSluice/Leaf", "Props/OldSluice/Drain"]
+const BEHIND_OPENINGS: Array[String] = ["Model/Tunnels"]
 ## The ramps on which one walks up steps.
 const RAMPS: Array[String] = ["StairRamp", "BankSteps"]
 ## Cloth and paper are single sheets that one may see from behind. They close no wall.
@@ -39,10 +39,9 @@ const HIGHEST_CEILING_Y: float = 8.06
 const NICHE_M: float = 0.66
 const FILLED_M: float = 0.22
 const END_Z: float = -101.5
-## The far arch of the overflow is open behind its solid wall, and the stones around the old sluice stand
-## out: both lie in the wall of the bank, from and to along z.
+## The far arch of the overflow is open behind its solid wall. It lies in the wall of the bank, from and to
+## along z.
 const OVERFLOW_Z: Vector2 = Vector2(-101.5, -98.0)
-const PORTAL_Z: Vector2 = Vector2(-85.6, -79.2)
 ## So near to the edge of an opening the seen wall and the solid one may differ.
 const EDGE_M: float = 0.3
 const NEAR_Z: float = -76.5
@@ -204,7 +203,7 @@ func test_walls_stand_where_the_solid_ones_do() -> void:
 	var wrong: Array[String] = []
 	var checked: int = 0
 	for z: float in _steps(-101.0, -77.0, 0.23):
-		var is_bank_seen: bool = (z < OVERFLOW_Z.x or z > OVERFLOW_Z.y) and (z < PORTAL_Z.x or z > PORTAL_Z.y)
+		var is_bank_seen: bool = z < OVERFLOW_Z.x or z > OVERFLOW_Z.y
 		for y: float in _steps(0.6, 2.4, 0.3):
 			if is_bank_seen:
 				checked += _check_wall(Vector3(-4.0, y, z), Vector3.LEFT, 0.0, wrong)

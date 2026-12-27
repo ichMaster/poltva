@@ -100,19 +100,23 @@ class Loop:
 ## How fast a player may move along the canal.
 @export var player_m_s: float = 14.0
 ## What walls and floors take from the water, by the number of the zone in which she is. There is
-## no zone 0.
-@export var water_db: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, -7.0, 0.0, -3.0, 4.0]
+## no zone 0, and the last number is that of the way back, see WayBack.
+@export var water_db: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, -7.0, 0.0, -3.0, 4.0, -12.0]
 
 @export_group("Drops")
 ## Drops a second near her, by the number of the zone.
-@export var drops_per_s: PackedFloat32Array = [0.4, 1.0, 0.5, 0.6, 0.2, 1.3, 0.5, 1.1]
+@export var drops_per_s: PackedFloat32Array = [0.4, 1.0, 0.5, 0.6, 0.2, 1.3, 0.5, 1.1, 0.22]
 @export var drops_within_m: float = 10.0
+## The way back is dry where she walks. She hears single drops far along the tunnel, between these
+## distances. The tunnel leads the sound along, so they are louder than so far away in the open.
+@export var far_drops_m: Vector2 = Vector2(12.0, 40.0)
+@export var far_drops_db: float = 8.0
 ## So many of the drops that miss the canal hit a puddle.
 @export_range(0.0, 1.0) var puddles: float = 0.35
 
 @export_group("Station")
 ## What walls take from the voices and the work of the station, by the number of the zone.
-@export var station_db: PackedFloat32Array = [0.0, 2.0, 0.0, 0.0, -1.0, -16.0, -60.0, -14.0]
+@export var station_db: PackedFloat32Array = [0.0, 2.0, 0.0, 0.0, -1.0, -16.0, -60.0, -14.0, -16.0]
 ## So far from the middle the homes are, across the hall and along it, and between these heights.
 @export var homes: Vector2 = Vector2(5.2, 15.0)
 @export var homes_y: Vector2 = Vector2(3.0, 9.6)
@@ -129,6 +133,11 @@ class Loop:
 @export var whispers_rise_s: float = 6.0
 @export var whispers_fade_s: float = 9.0
 @export var whispers_apart_m: float = 5.0
+## What the thin brickwork takes from the high tones of the hall, for whoever stands behind it in the corridor,
+## and how much louder the hall is there through the open way.
+@export var brickwork_muffles_db: float = -34.0
+@export var brickwork_opens_db: float = 7.0
+@export var brickwork_middle_m: float = 1.2
 ## The time between two blows of a hammer.
 @export var hammer_s: float = 0.52
 
@@ -181,6 +190,7 @@ var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 @onready var _rain: Loop = Loop.new($Rain)
 @onready var _crowd: Array[Loop] = _loops($CrowdLeft, $CrowdRight)
 @onready var _whispers: Array[Loop] = _loops($WhispersUp, $WhispersDown)
+@onready var _behind_brickwork: Array[Loop] = _loops($BehindBrickwork/People, $BehindBrickwork/Water)
 
 
 func _ready() -> void:
@@ -229,12 +239,13 @@ func update(delta: float) -> void:
 	_hear_sky(delta)
 	_hear_crowd(delta, step_m)
 	_hear_station(delta)
+	_hear_through_brickwork(delta)
 	_let_drops_fall(delta)
 
 
 ## The zone in which she is, or the nearest one: between two zones, or where only a camera gets.
 func _zone_at(place: Vector3) -> int:
-	var found: int = Zone.number_at(get_tree(), place)
+	var found: int = WayBack.number_at(get_tree(), place)
 	var least: float = INF
 	if found == 0:
 		for number: int in _zones:
@@ -404,7 +415,11 @@ func _hear_sky(delta: float) -> void:
 
 ## Single drops from the vault, anywhere around her and at any time.
 func _let_drops_fall(delta: float) -> void:
-	if not _happens(drops_per_s[_zone], delta) or not _zones.has(_zone):
+	if not _happens(drops_per_s[_zone], delta):
+		return
+	if _zone == WayBack.NUMBER:
+		_let_far_drop_fall(WayBack.of(get_tree()).rooms[0])
+	if not _zones.has(_zone):
 		return
 	var room: AABB = _zones[_zone]
 	if _zone == SHAFT_ZONE:
@@ -430,6 +445,16 @@ func _let_drops_fall(delta: float) -> void:
 		_play(&"ambience_drop_water", place, _voices_db + randf_range(-10.0, -4.0), randf_range(1.05, 1.6))
 	else:
 		_play(&"ambience_drop_stone", place, _voices_db + randf_range(-6.0, 1.0), randf_range(0.6, 0.8) if is_wood else randf_range(0.85, 1.25))
+
+
+## Somewhere along a room that is long in z, up or down of her, on its dry floor.
+func _let_far_drop_fall(room: AABB) -> void:
+	var up_m: float = room.end.z - _ear.z
+	var down_m: float = _ear.z - room.position.z
+	var goes_up: bool = randf() * (up_m + down_m) < up_m
+	var away: float = randf_range(far_drops_m.x, minf(far_drops_m.y, maxf(far_drops_m.x, up_m if goes_up else down_m)))
+	var place: Vector3 = Vector3(room.get_center().x, room.position.y, _ear.z + (away if goes_up else -away))
+	_play(&"ambience_drop_stone", place, _voices_db + far_drops_db + randf_range(-6.0, 0.0), randf_range(0.8, 1.2))
 
 
 # --- The station ------------------------------------------------------------------------------
@@ -493,6 +518,24 @@ func _hear_crowd(delta: float, step_m: float) -> void:
 		_move(loop.player, _heard_at(home, water_width_m), step_m)
 		loop.go_to(murmur, delta / takes_s, station_db[_zone] + _voices_db)
 	_hear_whispers(delta, step_m)
+
+
+## The people and the water of the hall, heard through the thin brickwork by whoever stands before it in the
+## corridor. A few metres away they are silent. With every blow of the wrench they get clearer and louder, and
+## in the hall itself everything is heard as always.
+func _hear_through_brickwork(delta: float) -> void:
+	var brickwork: ThinBrickwork = get_tree().get_first_node_in_group(ThinBrickwork.GROUP) as ThinBrickwork
+	if brickwork == null:
+		return
+	var is_behind: bool = brickwork.to_local(_ear).z < 0.0
+	var is_open: float = brickwork.get_open_share()
+	var low: float = clampf(inverse_lerp(BALANCE.water_level_working_m, BALANCE.water_level_drought_m, WaterSystem.get_height()), 0.0, 1.0)
+	var shares: Array[float] = [get_murmur(), 1.0 - 0.7 * low]
+	for number: int in 2:
+		var loop: Loop = _behind_brickwork[number]
+		loop.player.global_position = brickwork.global_position + Vector3.UP * brickwork_middle_m
+		loop.player.attenuation_filter_db = lerpf(brickwork_muffles_db, 0.0, is_open)
+		loop.go_to(shares[number] if is_behind else 0.0, delta / 0.6, _voices_db + brickwork_opens_db * is_open)
 
 
 ## Many people whisper up and down the hall, too many to understand one of them. The bell and a weapon

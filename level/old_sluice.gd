@@ -1,8 +1,9 @@
 class_name OldSluice
 extends Node3D
-## The old side sluice of the sluice hall: an iron leaf in the wall of the bank, which two racks lift,
-## a drive over the channel, and a wheel of its own on the platform opposite. Nobody has turned it for
-## decades. The origin is the middle of its sill on the face of the wall, and +X points into the hall.
+## The old sluice at the end of the settling chamber: an iron leaf in the far wall of a tower, which two
+## racks lift, a drive high up under the vault, and a wheel of its own on the balcony opposite. Nobody has
+## turned it for decades. The origin is the middle of its sill on the face of the wall, and +X points into
+## the tower.
 ##
 ## Before stage 5 the wheel is rusted in. When the dam has cracked the leaf groans, rust trickles from
 ## it and the wheel trembles, so that whoever looks for the wheel that Ostap means finds it. It turns
@@ -10,23 +11,31 @@ extends Node3D
 ## turned. Once the leaf is up, the choice QuestState.SILENCE is made. After the other choice the wheel
 ## is jammed as the leaf stands.
 ##
+## A bolt above the walkway holds the leaf. Ostap stands there and knocks it out as the first jerk begins,
+## so the node Bolt slides aside then.
+##
 ## The leaf, the drive and the wheel are nodes of their own, so that the scene of the zone can move the
 ## wheel. The blocks in this scene are solid. What is seen of them comes from models/old_sluice.glb.
 
-const REST_TEXT: String = "Старий вентиль. Приржавів"
-const OPEN_TEXT: String = "Відкрити старий шлюз"
-const OPENED_TEXT: String = "Старий шлюз відкрито"
+const REST_TEXT: String = "Вентиль. Приржавів"
+const OPEN_TEXT: String = "Відкрити шлюз"
+const OPENED_TEXT: String = "Шлюз відкрито"
 const BALANCE: Balance = preload("res://data/balance.tres")
 const RUST_SOUND: StringName = &"wheel_rusted"
 const TURN_SOUND: StringName = &"sluice_turn"
 const GROAN_SOUND: StringName = &"sluice_groan"
 const RATTLE_SOUND: StringName = &"wheel_rattle"
+const BOLT_SOUND: StringName = &"bars_stop"
 ## The jerks of the sound sluice_turn, how long all of them take in it, and the share of each in which
 ## the iron only shrieks before it gives way.
 const JERKS: int = 3
 const SOUND_TURNS_S: float = 3.0
 const STUCK_SHARE: float = 0.45
-const RUST_GRAINS: int = 90
+## The bolt is out after this share of the first jerk, long before the iron gives way.
+const BOLT_SHARE: float = 0.16
+const RUST_GRAINS: int = 120
+## Most of the rust falls from the racks above the leaf, the rest from the shaft before the wheel.
+const RUST_AT_WHEEL: float = 0.4
 const DROPS: int = 70
 const SEED: int = 17
 
@@ -35,9 +44,11 @@ const SEED: int = 17
 @export var half_width_m: float = 2.0
 @export_group("Drive")
 ## How far the wheel and the shaft turn until the leaf is up, and the small gear wheels at the racks.
-@export var wheel_turns: float = 1.25
-@export var shaft_turns: float = 1.25
+@export var wheel_turns: float = 1.5
+@export var shaft_turns: float = 1.5
 @export var pinion_radius_m: float = 0.16
+## How far the bolt slides aside, along the wall.
+@export var bolt_slides_m: float = 0.65
 @export_group("Strain")
 ## Under the pressure of the water the leaf groans for the first time so long after the crack, and
 ## then again and again. The wheel trembles by this angle for as long as a groan lasts, and between
@@ -53,8 +64,10 @@ const SEED: int = 17
 @export var gives_way_deg: float = 1.6
 @export var gives_way_s: float = 0.35
 @export_group("Water")
-## How much of the water that an open sluice takes comes through the joints of the closed leaf.
+## How much of the water that an open sluice takes comes through the joints of the closed leaf, once the
+## water stands so high above the sill. That is a little more than in the working state.
 @export_range(0.0, 1.0) var leaks: float = 0.14
+@export var leaks_above_m: float = 2.2
 
 ## How far the wheel has been turned, from 0 to 1, and how high the leaf is with it.
 var _turned: float = 0.0
@@ -67,16 +80,20 @@ var _groans: int = 0
 var _since_groan_s: float = INF
 var _since_try_s: float = INF
 var _leaf_down_y: float = 0.0
+var _bolted_z: float = 0.0
 var _runs_s: float = 0.0
 
 @onready var _leaf: Node3D = $Leaf
 @onready var _pinions: Node3D = $Drive/Pinions
 @onready var _shaft: Node3D = $Drive/Shaft
+@onready var _upright: Node3D = $Drive/Upright
+@onready var _bolt: Node3D = $Bolt
 @onready var _wheel: Node3D = $Wheel/Turning
 @onready var _interactable: Interactable = $Wheel/Interactable
 @onready var _wheel_sound: AudioStreamPlayer3D = $Wheel/Sound
 @onready var _rattle_sound: AudioStreamPlayer3D = $Wheel/RattleSound
 @onready var _leaf_sound: AudioStreamPlayer3D = $LeafSound
+@onready var _bolt_sound: AudioStreamPlayer3D = $Bolt/Sound
 @onready var _trickle: AudioStreamPlayer3D = $Trickle
 @onready var _water: Overflow = $Water
 @onready var _rust: MultiMeshInstance3D = $Rust
@@ -86,8 +103,9 @@ var _runs_s: float = 0.0
 
 
 func _ready() -> void:
-	Sounds.load_early([RUST_SOUND, TURN_SOUND, GROAN_SOUND, RATTLE_SOUND])
+	Sounds.load_early([RUST_SOUND, TURN_SOUND, GROAN_SOUND, RATTLE_SOUND, BOLT_SOUND])
 	_leaf_down_y = _leaf.position.y
+	_bolted_z = _bolt.position.z
 	_scatter()
 	_interactable.used.connect(_on_used)
 	QuestState.stage_changed.connect(_on_stage_changed)
@@ -103,6 +121,11 @@ func _ready() -> void:
 ## How high the leaf is, from 0 to 1.
 func get_lift() -> float:
 	return _lift
+
+
+## How far the bolt is out, from 0 to 1.
+func get_bolt_out() -> float:
+	return smoothstep(0.0, BOLT_SHARE, _turned * JERKS)
 
 
 ## Whether somebody turns the wheel now.
@@ -128,6 +151,8 @@ func turn(delta: float) -> void:
 	var is_first: bool = is_zero_approx(fposmod(_turned * JERKS, 1.0))
 	if is_first and jerk < JERKS:
 		Sounds.play_at(_leaf_sound, GROAN_SOUND)
+		if jerk == 0:
+			Sounds.play_at(_bolt_sound, BOLT_SOUND)
 	_turned = minf(_turned + delta / BALANCE.old_wheel_turn_s, 1.0)
 	# The end of a jerk is met exactly, so that the next one begins with its groan. The sum of many short
 	# times can end a hair before it.
@@ -218,10 +243,12 @@ static func lift_after(turned: float) -> float:
 func _put_leaf() -> void:
 	_lift = lift_after(_turned)
 	_leaf.position.y = _leaf_down_y + leaf_lift_m * _lift
+	_bolt.position.z = _bolted_z + bolt_slides_m * get_bolt_out()
 	_let_trickle(_trickle.playing and _lift <= 0.0)
 	_pinions.rotation.z = -leaf_lift_m * _lift / pinion_radius_m
+	_upright.rotation.y = -_pinions.rotation.z
 	_shaft.rotation.x = TAU * shaft_turns * _lift
-	_water.set_opening(lerpf(leaks, 1.0, _lift))
+	_let_water_through()
 	_place_wheel()
 
 
@@ -258,7 +285,7 @@ func _settle() -> void:
 	_groans = 0
 	_since_groan_s = INF
 	_since_try_s = INF
-	for sound: AudioStreamPlayer3D in [_wheel_sound, _rattle_sound, _leaf_sound]:
+	for sound: AudioStreamPlayer3D in [_wheel_sound, _rattle_sound, _leaf_sound, _bolt_sound]:
 		sound.stop()
 	match QuestState.get_choice():
 		QuestState.SILENCE:
@@ -289,24 +316,35 @@ func _show_offer() -> void:
 # What is seen of the water and of the rust
 
 
-## Water that stands before the leaf spurts at its joints, along the line of the surface. Above the leaf
-## there is nothing that holds it back.
+## The working water stands quietly before the leaf. What stands higher spurts at its joints, along the line
+## of the surface. Above the leaf there is nothing that holds it back.
 func _follow_water() -> void:
 	if not is_inside_tree():
 		return
-	var above_m: float = WaterSystem.get_height_at(global_position) - global_position.y
+	var above_m: float = _water_above_sill()
 	var opening_m: float = leaf_lift_m * _lift
 	var leaf: Block = _leaf.get_node("Solid")
-	_drops.visible = above_m > maxf(opening_m, 0.0) and above_m < opening_m + leaf.size.y and _turned < 1.0
+	_let_water_through()
+	_drops.visible = above_m > maxf(opening_m, leaks_above_m) and above_m < opening_m + leaf.size.y and _turned < 1.0
 	_drops.position.y = above_m
 	_rust_material.set_shader_parameter(&"ends_y", global_position.y + maxf(above_m, 0.0))
 	if _drops.visible:
 		set_process(true)
-	_let_trickle(above_m <= 0.0 and _turned <= 0.0 and not QuestState.is_ended())
+	_let_trickle(above_m <= leaks_above_m and _turned <= 0.0 and not QuestState.is_ended())
+
+
+func _water_above_sill() -> float:
+	return WaterSystem.get_height_at(global_position) - global_position.y
+
+
+func _let_water_through() -> void:
+	if is_inside_tree():
+		var closed: float = leaks if _water_above_sill() > leaks_above_m else 0.0
+		_water.set_opening(lerpf(leaks, 1.0, _lift) if _lift > 0.0 else closed)
 
 
 ## A little water always comes through the joints. It is heard in the dark before one sees the sluice. Once
-## water stands before the leaf or runs below it, Overflow is heard instead.
+## high water stands before the leaf or runs below it, Overflow is heard instead.
 func _let_trickle(is_heard: bool) -> void:
 	if is_heard and not _trickle.playing:
 		_trickle.play()
@@ -318,8 +356,13 @@ func _scatter() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = SEED
 	_rust.multimesh.instance_count = RUST_GRAINS
+	var racks: AABB = AABB(Vector3(0.0, 4.6, -half_width_m), Vector3(0.2, 3.2, 2.0 * half_width_m))
+	var before_wheel: Vector3 = $Wheel/Turning.global_position * global_transform
 	for index: int in RUST_GRAINS:
-		var place: Vector3 = Vector3(0.0, random.randf_range(1.2, 4.2), random.randf_range(-1.0, 1.0) * half_width_m)
+		var share: Vector3 = Vector3(random.randf(), random.randf(), random.randf())
+		var place: Vector3 = racks.position + racks.size * share
+		if index < RUST_GRAINS * RUST_AT_WHEEL:
+			place = before_wheel + Vector3(-0.5 - 2.5 * share.x, -0.06, 0.1 * share.z - 0.05) - _rust.position
 		_rust.multimesh.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * random.randf_range(0.006, 0.018)), place))
 		_rust.multimesh.set_instance_custom_data(index, Color(random.randf(), random.randf_range(0.05, 0.35), random.randf_range(-0.12, 0.12), random.randf()))
 	_drops.multimesh.instance_count = DROPS

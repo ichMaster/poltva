@@ -52,9 +52,9 @@ const ONLY_AT_GATES: StringName = &"myroslava_truth_01"
 @export var bricks_seen_at_m: float = 1.9
 ## The first noise of the breaking dam is over after this time, and Ostap can be understood.
 @export var crack_is_loud_s: float = 0.5
-## So long after the gates are closed the gangway has fallen, and there is something to say. Whoever
-## runs up the stairs at once must still hear it.
-@export var gangway_falls_s: float = 4.7
+## So long after the sluice is open the water runs through it, and Ostap calls that he has done his part.
+## Whoever runs into the tunnel at once must still hear it.
+@export var runs_through_s: float = 1.5
 ## So long after the last whisper of the residents she says a word about the water herself: that it
 ## runs away. If it has stood still for longer than the second time by then, she says nothing.
 @export var after_whispers_s: float = 1.5
@@ -464,4 +464,4 @@ func _on_choice_made(choice: StringName) -> void:
 	if choice == QuestState.TRUTH:
 		_say_after_ring(TRUTH_LINES)
 	else:
-		_say(SILENCE_LINES, gangway_falls_s)
+		_say(SILENCE_LINES, runs_through_s)

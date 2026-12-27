@@ -37,6 +37,7 @@ func has_passed_the_guard() -> bool:
 func _on_line_began(id: StringName) -> void:
 	if String(id).begins_with(Asides.PREFIX):
 		_said.append(id)
+		gut.p("%s at %.1v" % [id, player.global_position])
 		_nearest_m.append(_nearest_enemy_m())
 
 
@@ -94,6 +95,39 @@ func test_no_talk_waits_for_her() -> void:
 	assert_true(VoicePlayer.is_talking())
 
 
+## On the search for Ostap she wades toward the sluice at the far end of the settling chamber. In the light of
+## her lamp she reads what stands on it. In the long tunnel she reads the mark, and at its end she runs up to
+## the brickwork. Nobody is in her way.
+func test_what_she_reads_in_the_old_waterworks() -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
+		enemy.free()
+	WaterSystem.set_state_immediately(DROUGHT)
+	for line: StringName in [&"myroslava_aside_wade_01", &"myroslava_aside_idle_01"]:
+		QuestState.hear(line)
+	QuestState.set_checkpoint(4, Transform3D(Basis.IDENTITY, Vector3(-24.0, 0.3, -82.0)))
+	player.place_at(Vector3(-24.0, 0.3, -82.0))
+	var to_gate: WalkResult = await walker.walk(through_settling().slice(0, -1))
+	assert_true(to_gate.is_ok(), to_gate.describe())
+	assert_has(_said, &"myroslava_aside_gate_01")
+	await _let_the_bell_ring()
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	_said.clear()
+	assert_true((await walk(DROUGHT, Vector3(-24.0, 0.3, -82.0), through_settling().slice(0, -1))).is_ok())
+	await _run_for(20.0)
+	assert_eq(_said, Asides.make_moments().filter(func(one: Asides.Moment) -> bool: return one.name == &"sluice")[0].lines)
+	await _let_the_bell_ring()
+	_said.clear()
+	var route: Array[WalkStep] = [WalkStep.run_to(LastWays.JUNCTION)]
+	route.append_array(LastWays.to_corridor(WalkStep.Gait.RUN).slice(1))
+	route.append_array([WalkStep.run_to(CORRIDOR_BEND), WalkStep.run_to(CORRIDOR_END), WalkStep.wait(8.0)] as Array[WalkStep])
+	var through_tunnel: WalkResult = await walk(DROUGHT, Vector3(-18.4, 5.3, -79.0), route)
+	assert_true(through_tunnel.is_ok(), through_tunnel.describe())
+	# In the dark there she may whisper her mantra as well. The wall breaks it off.
+	var remarks: Array[StringName] = _said.filter(func(line: StringName) -> bool: return not line in _mantras())
+	assert_eq(remarks, [
+		&"myroslava_aside_wayback_01", &"myroslava_aside_bricked_01", &"myroslava_aside_bricked_02"] as Array[StringName])
+
+
 func test_the_boat() -> void:
 	QuestState.set_checkpoint(2, Transform3D(Basis.IDENTITY, END_BRIDGE))
 	for line: StringName in [&"myroslava_aside_hall_01", Quarrel.LINES[0]]:
@@ -107,6 +141,15 @@ func test_the_boat() -> void:
 	(boat.get_node("Hull/Cross") as Interactable).use(player)
 	await _run_for(4.0)
 	assert_eq(_said, [&"myroslava_aside_boat_01"])
+
+
+## Then nothing disturbs her until shortly before the next ring, and she may speak again.
+func _let_the_bell_ring() -> void:
+	VoicePlayer.break_off_rumour()
+	await _run_for(BALANCE.aside_pause_s)
+	QuestState.ring_bell()
+	QuestState.hold_bell()
+	await _run_for(BALANCE.bell_mask_s)
 
 
 ## Each way goes to and fro through one of the dark parts of the level.

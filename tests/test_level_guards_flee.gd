@@ -9,6 +9,8 @@ const IN_DOORWAY: Vector3 = Vector3(4.1, PLATFORM_Y, -77.8)
 const BESIDE_WHEEL: Vector3 = Vector3(4.6, PLATFORM_Y, -91.5)
 ## The old wheel stands on a post at x = 4.3, in the straight line from there to the stairs.
 const OLD_WHEEL_Z: float = -86.4
+## From here she sees the guard on the platform.
+const ON_PLATFORM: Vector3 = Vector3(7.0, PLATFORM_Y, -78.8)
 ## Where she sees nobody, and nobody sees her.
 const FAR_AWAY: Vector3 = Vector3(0.0, QUAY_Y, 21.4)
 const END_OF_PASSAGE: Vector3 = Vector3(0.1, BED_Y, -31.0)
@@ -267,7 +269,8 @@ func test_after_a_failure_they_are_back_and_flee_again() -> void:
 	beginnings[wounded] = wounded.refuge.global_position
 	assert_almost_eq(wounded.global_position, beginnings[wounded], Vector3.ONE * 0.1)
 	player.place_at(BESIDE_WHEEL)
-	QuestState.set_place(5, return_place())
+	# From the doorway of Ostap, to which a failure leads back, she sees none of them.
+	QuestState.set_place(5, Transform3D(Basis(Vector3.UP, deg_to_rad(12.0)), ON_PLATFORM))
 	QuestState.begin_stage(5)
 	# Once while they are on the way, and once when they are gone.
 	for wait_s: float in [5.0, 30.0]:
@@ -315,12 +318,11 @@ func test_in_an_earlier_stage_they_hunt_again() -> void:
 func test_in_a_loaded_game_before_the_choice_they_flee_at_once() -> void:
 	await load_game(&"")
 	assert_eq(QuestState.get_stage(), 5)
-	var platform: MasonGuard = find_guard("GuardPlatform")
-	assert_false(platform.is_gone())
-	var began: Vector3 = platform.global_position
+	assert_almost_eq(player.global_position, return_place().origin, Vector3.ONE * 0.1)
+	assert_false(find_guard("GuardPlatform").is_gone())
 	switch_lamp_on()
 	await ticks(60)
-	assert_gt(platform.global_position.distance_to(began), 2.0, "he runs")
+	assert_true(find_guard("GuardPlatform").is_gone(), "she cannot see him from the doorway of Ostap")
 	var all_gone: Callable = func() -> bool: return guards().all(func(guard: MasonGuard) -> bool: return guard.is_gone())
 	assert_true(await until(all_gone, 35.0), "all are gone")
 	assert_eq(threats, PackedStringArray())
@@ -377,7 +379,7 @@ func load_game(choice: StringName) -> void:
 
 ## The place to which a failure in stage 5 leads back.
 func return_place() -> Transform3D:
-	return (level.get_node("Checkpoints/SluicePlatform/Place") as Marker3D).global_transform
+	return (level.get_node("Checkpoints/KeepersThreshold/Place") as Marker3D).global_transform
 
 
 ## All three where they begin, the bed dry, and she is out of the way.

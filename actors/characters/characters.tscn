@@ -97,6 +97,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.6, -21.0)
 [node name="Gallery" type="Marker3D" parent="Ways/WayOutOfOstap"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.6, -13.8)
 
+[node name="WayToSluice" type="Node3D" parent="Ways"]
+
+[node name="Doorway" type="Marker3D" parent="Ways/WayToSluice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 3.0, -94.85)
+
+[node name="Porch" type="Marker3D" parent="Ways/WayToSluice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0, 3.0, -94.85)
+
+[node name="PastTheWall" type="Marker3D" parent="Ways/WayToSluice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0, 3.0, -96.95)
+
+[node name="BeforeBackDoor" type="Marker3D" parent="Ways/WayToSluice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 3.0, -97.25)
+
+[node name="KeepersRoom" type="Marker3D" parent="Ways/WayToSluice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 3.0, -97.4)
+
+[node name="LedgeEnd" type="Marker3D" parent="Ways/WayToSluice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 3.0, -100.3)
+
 [node name="WayOfFootbridgeGuard" type="Node3D" parent="Ways"]
 
 [node name="Deck" type="Marker3D" parent="Ways/WayOfFootbridgeGuard"]
@@ -133,7 +153,7 @@ clips = Array[StringName]([&"idle", &"idle"])
 turns_deg = Array[float]([0.0, 50.0])
 
 [node name="OstapSilence" type="Marker3D" parent="PlacesAfterChoice"]
-transform = Transform3D(-0.69466, 0, -0.71934, 0, 1, 0, 0.71934, 0, -0.69466, -5.3, 3.0, -94.85)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.95, 3.0, -100.45)
 script = ExtResource("place_after")
 
 [node name="Teofila" parent="." node_paths=PackedStringArray("after_truth", "after_silence") instance=ExtResource("teofila")]
@@ -149,7 +169,7 @@ after_truth = NodePath("../PlacesAfterChoice/HnatTruth")
 [node name="Yurchyk" parent="." instance=ExtResource("yurchyk")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.87, 5.6, 16.6)
 
-[node name="Ostap" parent="." node_paths=PackedStringArray("way_out", "before_door", "way", "after_truth", "after_silence") instance=ExtResource("ostap")]
+[node name="Ostap" parent="." node_paths=PackedStringArray("way_out", "before_door", "way_to_sluice", "before_back_door", "way", "after_truth", "after_silence") instance=ExtResource("ostap")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.6, 3.0, -93.6)
 way = [NodePath("../Ways/WayOfOstap/Place")]
 after_truth = NodePath("../PlacesAfterChoice/OstapTruth")
@@ -157,6 +177,9 @@ after_silence = NodePath("../PlacesAfterChoice/OstapSilence")
 way_out = [NodePath("../Ways/WayOutOfOstap/Threshold"), NodePath("../Ways/WayOutOfOstap/GangwayEnd"), NodePath("../Ways/WayOutOfOstap/Platform"), NodePath("../Ways/WayOutOfOstap/PastTheCable"), NodePath("../Ways/WayOutOfOstap/RampFoot"), NodePath("../Ways/WayOutOfOstap/RampHead"), NodePath("../Ways/WayOutOfOstap/Landing"), NodePath("../Ways/WayOutOfOstap/Walkway"), NodePath("../Ways/WayOutOfOstap/BeforeDoor"), NodePath("../Ways/WayOutOfOstap/InHall"), NodePath("../Ways/WayOutOfOstap/Gallery")]
 way_out_rooms_m = Array[float]([0.1, 0.1, 0.2, 0.6, 0.4, 0.4, 0.4, 0.4, 0.55, 0.4, 0.6, 0.6])
 before_door = NodePath("../Ways/WayOutOfOstap/BeforeDoor")
+way_to_sluice = [NodePath("../Ways/WayToSluice/Doorway"), NodePath("../Ways/WayToSluice/Porch"), NodePath("../Ways/WayToSluice/PastTheWall"), NodePath("../Ways/WayToSluice/BeforeBackDoor"), NodePath("../Ways/WayToSluice/KeepersRoom"), NodePath("../Ways/WayToSluice/LedgeEnd")]
+way_to_sluice_rooms_m = Array[float]([0.1, 0.3, 0.2, 0.2, 0.0, 0.1, 0.0])
+before_back_door = NodePath("../Ways/WayToSluice/BeforeBackDoor")
 
 [node name="FootbridgeGuard" parent="." node_paths=PackedStringArray("way") instance=ExtResource("footbridge_guard")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5, 0.3, 30.55)

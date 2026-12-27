@@ -33,7 +33,8 @@ const OTHER_KEYS: Array[Key] = [
 ]
 const BUSES: Array[StringName] = [
 	&"Master", &"Ears", &"World", &"Own", &"Voice", &"EchoTunnel", &"EchoSmall", &"EchoHall", &"EchoBellRoom",
-	&"EchoPassage", &"EchoSluice", &"EchoWalkway", &"Music",
+	&"EchoPassage", &"EchoSluice", &"EchoWalkway",
+	&"EchoWayBack", &"Music",
 ]
 ## Every volume slider of the menu and the buses that it turns down. The others lie below these.
 const VOLUMES: Dictionary[StringName, Array] = {

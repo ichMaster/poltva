@@ -10,9 +10,8 @@ extends RefCounted
 ## hides, and how much foam it carries, both 0 to 1.
 
 const COLUMNS: int = 16
-## The fan before the opening: how far it reaches, and how much wider it is there on each side.
+## The fan before the opening: how far it reaches.
 const FAN_M: float = 4.6
-const FAN_WIDENS: float = 0.8
 const FAN_STEPS: int = 12
 ## Above the surface, whose waves would come through the sheet.
 const LIFT_M: float = 0.05
@@ -46,12 +45,13 @@ class Step:
 		foam = its_foam
 
 
-static func make_sheet(half_m: float, lip_m: float, falls: bool) -> ArrayMesh:
+## "widens" is how much wider the fan is on each side for each metre before the opening.
+static func make_sheet(half_m: float, lip_m: float, falls: bool, widens: float) -> ArrayMesh:
 	var steps: Array[Step] = []
 	for index: int in FAN_STEPS:
 		var share: float = 1.0 - float(index) / FAN_STEPS
 		var before_m: float = FAN_M * share * share
-		var half: float = half_m + FAN_WIDENS * before_m
+		var half: float = half_m + widens * before_m
 		var near: float = 1.0 - before_m / FAN_M
 		steps.append(Step.new(Vector2(before_m, LIFT_M), half, half_m / half, 0.85 * near * near, smoothstep(0.0, 0.5, near) * lerpf(0.55, 0.8, near)))
 	for index: int in 5:

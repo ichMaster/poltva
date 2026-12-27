@@ -6,6 +6,7 @@ extends PlayerTest
 const ASIDES: PackedScene = preload("res://level/asides/asides.tscn")
 const FEELER: PackedScene = preload("res://actors/feeler.tscn")
 const GUARD: PackedScene = preload("res://actors/mason_guard.tscn")
+const BRICKWORK: PackedScene = preload("res://level/thin_brickwork.tscn")
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
 const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 
@@ -120,7 +121,7 @@ func test_every_line_belongs_to_exactly_one_moment_and_every_moment_has_lines() 
 			written.append(StringName(entry["id"] as String))
 	written.sort()
 	assert_eq(used, written)
-	for name_of_list: Array[StringName] in [Asides.SHOUTS, Asides.PAIN, Asides.SOON, Asides.AFTER_TALK, Asides.PLACES.keys()]:
+	for name_of_list: Array[StringName] in [Asides.SHOUTS, Asides.TO_THE_END, Asides.SOON, Asides.AT_ONCE, Asides.AFTER_TALK, Asides.PLACES.keys()]:
 		for name_in_list: StringName in name_of_list:
 			assert_true(name_in_list in names, "%s is a moment" % name_in_list)
 
@@ -248,7 +249,7 @@ func test_the_ring_that_is_one_too_many() -> void:
 		assert_eq(word, line_of(&"bell") if ring == BALANCE.aside_bell_rings else &"", "ring %d" % ring)
 
 
-func test_the_places_that_have_a_node(what: StringName = use_parameters([&"door", &"gate", &"dark"])) -> void:
+func test_the_places_that_have_a_node(what: StringName = use_parameters([&"door", &"gate", &"wayback", &"dark"])) -> void:
 	var node: Node3D = Marker3D.new()
 	node.name = Asides.PLACES[what] + "2"
 	node.position = Vector3(0.0, 1.6, -2.0)
@@ -263,6 +264,124 @@ func test_the_places_that_have_a_node(what: StringName = use_parameters([&"door"
 		await let_pause_pass()
 		player.turn_to(0.0)
 	assert_eq(await hear(5.0), line_of(what))
+
+
+## She reads the inscription on the sluice in the light of her lamp, and all three lines follow one
+## another, although she does not look there any more. Once in a game.
+func test_the_inscription_on_the_sluice() -> void:
+	_put_inscription()
+	await begin(NOWHERE_SPECIAL, 4)
+	assert_eq(await hear(20.0), &"", "she cannot read in the dark")
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	player.place_at(Vector3(0.0, DRY_Y, asides.sluice_read_at_m))
+	assert_eq(await hear(5.0), &"", "the letters are too far away")
+	player.place_at(Vector3(0.0, DRY_Y, 0.0))
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+	player.turn_to(PI)
+	for index: int in range(1, 3):
+		assert_eq(await hear(LINE_S), line_of(&"sluice", index))
+	await let_pause_pass()
+	player.turn_to(0.0)
+	assert_eq(await hear(5.0), &"", "she has read it")
+
+
+## She has read it and turns away while the bell rings. After the ring she speaks of it, if she has not gone away.
+func test_the_inscription_waits_for_the_bell(goes_away: bool = use_parameters([false, true])) -> void:
+	_put_inscription()
+	await begin(NOWHERE_SPECIAL, 4)
+	QuestState.ring_bell()
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	assert_eq(await hear(2.0), &"")
+	if goes_away:
+		player.place_at(Vector3(0.0, DRY_Y, asides.sluice_read_at_m))
+	player.turn_to(PI)
+	assert_eq(await hear(BALANCE.bell_mask_s + 2.0), &"" if goes_away else line_of(&"sluice"))
+
+
+## An enemy keeps her from it. A second look counts, as long as she has said nothing.
+func test_the_inscription_waits_until_nobody_hunts_her() -> void:
+	_put_inscription()
+	await begin(NOWHERE_SPECIAL, 4)
+	QuestState.hear(line_of(&"feeler"))
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	var feeler: Enemy = add_enemy(FEELER, Vector3(0.0, DRY_Y, 7.0))
+	feeler._state = Enemy.State.SEARCH
+	assert_eq(await hear(20.0), &"")
+	feeler.free()
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+
+
+func test_the_inscription_says_nothing_to_her_once_she_knows_ostap() -> void:
+	_put_inscription()
+	await begin(NOWHERE_SPECIAL, 4)
+	QuestState.learn(Asides.OSTAP_IS_KNOWN[0])
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	assert_eq(await hear(LONG_S), &"")
+
+
+func _put_inscription() -> void:
+	_put_mark(&"sluice", -2.0)
+
+
+func _put_mark(what: StringName, z: float) -> void:
+	var node: Node3D = Marker3D.new()
+	node.name = Asides.PLACES[what]
+	node.position = Vector3(0.0, 1.6, z)
+	place.add_child(node)
+
+
+## The end of the way back is a surprise: she curses in the light of her lamp, also when all other jokes are
+## over, and comes nearer. Then she sees what kind of wall it is. Once in a game.
+func test_the_wall_at_the_end_of_the_way_back(stage: int = use_parameters([4, QuestState.LAST_STAGE])) -> void:
+	_put_mark(&"bricked", -3.0)
+	await begin(NOWHERE_SPECIAL, stage)
+	assert_eq(await hear(5.0), &"", "she does not see it in the dark")
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	assert_eq(await hear(2.0), line_of(&"bricked"))
+	player.place_at(Vector3(0.0, DRY_Y, -2.6))
+	assert_eq(await hear(LINE_S), line_of(&"bricked", 1))
+	assert_between(_began_at[1] - _ended_at[0], roundi(asides.bricked_looked_at_s * 60.0) - 2, roundi(asides.bricked_looked_at_s * 60.0) + 8)
+	await let_pause_pass()
+	assert_eq(await hear(5.0), &"", "she has said it")
+
+
+func test_the_wall_that_she_runs_into_in_the_dark() -> void:
+	_put_mark(&"bricked", -1.0)
+	await begin(NOWHERE_SPECIAL, 4)
+	player.turn_to(PI)
+	assert_eq(await hear(3.0), line_of(&"bricked"))
+	player.place_at(Vector3(0.0, DRY_Y, 5.0))
+	assert_eq(await hear(LINE_S), &"", "she has gone away from it")
+	assert_eq(await hear(20.0), &"")
+	player.place_at(Vector3(0.0, DRY_Y, 0.0))
+	assert_eq(await hear(5.0), line_of(&"bricked", 1), "what the wall is like she says when she comes back")
+
+
+## Whoever comes through the brickwork again finds nothing to remark on. Nor does she go on once it is open.
+func test_there_is_nothing_to_say_about_a_brickwork_that_is_broken(breaks_after: int = use_parameters([0, 1])) -> void:
+	var brickwork: ThinBrickwork = BRICKWORK.instantiate()
+	brickwork.name = "ThinBrickwork"
+	brickwork.position = Vector3(0.0, DRY_Y, -4.0)
+	place.add_child(brickwork)
+	_put_mark(&"bricked", -1.0)
+	await begin(NOWHERE_SPECIAL, 4)
+	if breaks_after > 0:
+		assert_eq(await hear(5.0), line_of(&"bricked"))
+	brickwork._skip()
+	assert_true(brickwork.is_open())
+	assert_eq(await hear(LINE_S), &"")
+
+
+## She runs through the tunnel, and any pause between two remarks would be longer than that.
+func test_the_two_remarks_about_the_tunnel_follow_one_another_at_once() -> void:
+	_put_mark(&"wayback", -2.0)
+	_put_mark(&"bricked", 3.0)
+	await begin(NOWHERE_SPECIAL, 4)
+	assert_eq(await hear(5.0), line_of(&"wayback"))
+	await let_end()
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	player.turn_to(PI)
+	assert_eq(await hear(asides.quiet_before_s + 1.0), line_of(&"bricked"))
 
 
 func test_when_she_comes_back_to_a_fork() -> void:

@@ -1,11 +1,12 @@
 """What is in the settling chamber: the slope into the water, the mouths of three drains, two islands, the
-rungs at the far end, and what the feelers that live here have left."""
+rungs at the far end, and what the feelers that live here have left. The tower over its end and the balcony
+are in tower.py."""
 
 import math
 
 from props.geo import Frame, lerp, shade, sub, tint, tube
 from sluice.shapes import turned as cast
-from sluice_hall.masonry import Wall, flat, mottled, noise, patch, ramp, rubble, segment, steps, turned
+from sluice_hall.masonry import Wall, flat, mottled, noise, patch, ramp, rubble, steps, turned
 from . import things as t
 from .lower import lime, silt_along
 from .place import BLOCKS, WORKING_Y, high, low, marker, room_at, streak
@@ -14,7 +15,7 @@ from .things import X, Y, Z, Rusting, beam, box, stone
 
 GROUND, LANDING = -2.0, 0.3
 WEST, EAST = Wall("z", -26.4, 1), Wall("z", -21.4, -1)
-NORTH, SOUTH = Wall("x", -77.6, -1), Wall("x", -101.0, 1)
+NORTH = Wall("x", -77.6, -1)
 RUNGS_Z = marker("Connections/RungsSettling")[2]
 MOUTH_R, MOUTH_DEEP = 0.45, 0.4
 MOUTHS = [(WEST if marker(f"Props/{name}")[0] < -24 else EAST, marker(f"Props/{name}")[2], marker(f"Props/{name}")[1]) for name in ("DrainWestNear", "DrainWestFar", "DrainEast")]
@@ -265,55 +266,12 @@ def build_rungs(model, rng):
                   tone if y > 0.1 else tuple(c * s for c, s in zip(tone, SLIMY)), 0.012)
         y, long = y + tall, not long
     # The sill, hollow from the knees of three generations.
-    for a, b in ((-100.86, -99.9), (-99.9, -98.95)):
+    for a, b in ((-100.86, -99.82), (-99.82, -98.76)):
         stone(slab, EAST, (a + 0.004, b - 0.004), (2.84, 3.006), (-0.5, 0.055), mottled(rng, 1.35, 0.04), 0.03)
     for side in (-1, 1):
         z = RUNGS_Z + side * 0.36
         tube(metal, [EAST(z, 0.25, -0.02), EAST(z, 0.3, 0.048), EAST(z, 1.5, 0.05), EAST(z, 2.68, 0.048), EAST(z, 2.74, -0.02)], 0.014, 5, (0.64, 0.68, 0.72), False)
         t.clip(part("rust"), EAST, z, 1.5, 0.014)
-    # The corner beside it is built of the same pale stones. From the other end of the chamber one sees them
-    # first, in the light of the lamp above.
-    y, long = -0.35, True
-    while y < 5.2:
-        tall = min(rng.uniform(0.36, 0.48), 5.32 - y)
-        stone(slab, SOUTH, (-21.4 - (0.86 if long else 0.52), -21.402), (y + 0.004, y + tall - 0.004), (-0.05, 0.03 + rng.uniform(-0.006, 0.006)),
-              tuple(c * (1.0 if y > 0.1 else k) for c, k in zip(mottled(rng, 1.25, 0.08), SLIMY)), 0.012)
-        y, long = y + tall, not long
-    # Lime has run down the wall where the light of the lamp above comes through the opening. This pale
-    # place is what one sees of the end from the other side of the chamber.
-    for x, b, wide, tall, out in ((-22.95, 4.35, 0.8, 2.1, 0.012), (-22.55, 3.5, 0.5, 2.3, 0.018), (-23.35, 4.75, 0.6, 1.3, 0.016), (-22.75, 2.55, 0.36, 1.7, 0.014), (-23.2, 3.4, 0.3, 1.6, 0.02)):
-        t.crust(slab, SOUTH, x, b, wide, tall, rng, (1.0, 0.97, 0.86), out, 15, 0.4)
-
-
-def build_far_wall(model, rng):
-    """The arch at the end through which the water once ran on to the great sluice. Boards shut it."""
-    part = model.of("Settling_3")
-    middle, half, spring, rise = -24.35, 1.25, -0.25, 1.05
-    curve = segment(half, rise, 12)
-    radius = (half ** 2 + rise ** 2) / (2 * rise)
-    centre = spring + rise - radius
-    reach = math.acos((spring - centre) / radius) if spring >= centre else math.pi - math.acos((centre - spring) / radius)
-    for k in range(15):
-        a0, a1 = -reach + 2 * reach * k / 15, -reach + 2 * reach * (k + 1) / 15
-        stone(part("zone_6_slab"), lambda a, r, c: SOUTH(middle + r * math.sin(a), centre + r * math.cos(a), c), (a0 + 0.004, a1 - 0.004), (radius, radius + 0.36 + (0.1 if k == 7 else 0)), (-0.05, 0.05),
-              mottled(rng, 1.0, 0.14), 0.018)
-    for side in (-1, 1):
-        for n, b in enumerate(steps(GROUND, spring, 0.44)[:-1]):
-            wide = 0.5 if n % 2 else 0.34
-            stone(part("zone_6_slab"), SOUTH, tuple(sorted((middle + side * half, middle + side * (half + wide)))), (b + 0.004, b + 0.434), (-0.05, 0.045), tuple(c * s for c, s in zip(mottled(rng, 0.95), SLIMY)), 0.018)
-    # Boards in the grooves, one on the other, and two irons that hold them.
-    top = GROUND
-    while top < spring + rise - 0.05:
-        tall = rng.uniform(0.21, 0.27)
-        reach_at = half if top + tall / 2 < spring else math.sqrt(max(0.05, radius ** 2 - (top + tall * 0.8 - centre) ** 2))
-        stone(part("wood_dark"), SOUTH, (middle - reach_at - 0.03, middle + reach_at + 0.03), (top + 0.005, top + tall - 0.005), (-0.01, 0.022 + rng.uniform(-0.008, 0.008)), tint(rng, (0.5, 0.48, 0.38), 0.14), 0.0)
-        top += tall
-    with Rusting(part("rust"), 0.85, 21.0) as here:
-        for a in (middle - 0.55, middle + 0.55):
-            stone(here, SOUTH, (a - 0.045, a + 0.045), (GROUND, spring + 0.7), (0.0, 0.045), (0.75, 0.68, 0.62), 0.004)
-            for b in steps(GROUND + 0.2, spring + 0.6, 0.3):
-                t.rivet(here, SOUTH(a, b, 0.045), Z, 0.02)
-    t.fringe(part("moss"), SOUTH, middle - half, middle - 0.2, -0.08, rng, 0.5, 0.07, tone=0.5)
 
 
 def gauge(model, rng):
@@ -397,5 +355,5 @@ def build_traces(model, rng):
 
 
 def build(model, rng_of):
-    for number, make in enumerate((build_slope, build_mouths, build_rim, build_sunk_pump, build_rungs, build_far_wall, gauge, build_traces)):
+    for number, make in enumerate((build_slope, build_mouths, build_rim, build_sunk_pump, build_rungs, gauge, build_traces)):
         make(model, rng_of(40 + number))

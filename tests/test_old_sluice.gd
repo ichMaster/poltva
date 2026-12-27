@@ -1,6 +1,6 @@
 extends GutTest
-## The old side sluice: rusted in until the dam cracks, then groaning under the pressure, and opened
-## in three jerks by whoever turns its wheel. That she does it with her own keys is in test_choice.gd.
+## The old sluice in the tower: rusted in until the dam cracks, then groaning under the pressure, and opened
+## in three jerks by whoever turns its wheel, once the bolt has been knocked out. That she does it with her own keys is in test_choice.gd.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_6_sluice.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -96,14 +96,37 @@ func test_it_draws_the_look_to_it_from_the_crack_to_the_choice() -> void:
 	assert_false(rust.visible, "it is jammed for good")
 
 
-## The leaf lets a little through as soon as the water stands before it. The water goes out with it.
+## Ostap stands at the bolt. It is out before the leaf comes up, and as long as it is in the leaf stays down.
+func test_the_bolt_goes_out_as_the_first_jerk_begins() -> void:
+	var bolt: Node3D = _sluice().get_node("Bolt")
+	var bolted: Vector3 = bolt.position
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	_let_pass(1.0)
+	assert_eq(bolt.position, bolted, "it holds against the pressure")
+	assert_false(_player("Bolt/Sound").playing)
+	_sluice().turn(TICK_S)
+	assert_true(_player("Bolt/Sound").playing, "it is heard")
+	while _sluice().get_lift() == 0.0:
+		_sluice().turn(TICK_S)
+	assert_eq(_sluice().get_bolt_out(), 1.0, "out before the leaf moves")
+	assert_almost_eq(bolt.position.distance_to(bolted), _sluice().bolt_slides_m, 0.001)
+	QuestState.report_failure(&"too_late")
+	assert_eq(bolt.position, bolted, "in again after a failure")
+	_turn_one_jerk()
+	QuestState.choose(QuestState.TRUTH)
+	_let_pass(1.0)
+	assert_eq(_sluice().get_bolt_out(), 1.0, "it stays out after the bell")
+
+
+## The leaf stands in the quiet water of the drought and of the working state. High water comes through its joints.
+## The water goes out with it.
 func test_the_water_runs_through_as_far_as_the_leaf_is_up_until_the_flood_covers_it() -> void:
 	var water: Overflow = _sluice().get_node("Water")
 	assert_false(water.is_running(), "dry in the drought")
 	QuestState.begin_stage(QuestState.LAST_STAGE)
-	while WaterSystem.get_height() < _sluice().global_position.y - 0.05:
+	while WaterSystem.get_height() < _sluice().global_position.y + _sluice().leaks_above_m - 0.05:
 		_let_pass(0.25)
-		assert_false(water.is_running(), "dry below the sill")
+		assert_false(water.is_running(), "nothing at %.1f m" % WaterSystem.get_height())
 	_let_pass(20.0)
 	assert_between(water.get_amount(), 0.001, 0.2, "through the joints")
 	var closed: float = water.get_amount()
@@ -126,7 +149,7 @@ func test_the_water_runs_through_as_far_as_the_leaf_is_up_until_the_flood_covers
 
 
 ## In the dark one hears the sluice before one sees it.
-func test_a_trickle_is_heard_as_long_as_it_is_shut_and_no_water_stands_before_it() -> void:
+func test_a_trickle_is_heard_as_long_as_it_is_shut_and_no_high_water_stands_before_it() -> void:
 	var trickle: AudioStreamPlayer3D = _sluice().get_node("Trickle")
 	assert_true(trickle.playing, "in the drought")
 	trickle.finished.emit()
@@ -134,7 +157,7 @@ func test_a_trickle_is_heard_as_long_as_it_is_shut_and_no_water_stands_before_it
 	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
 	assert_false(trickle.playing, "in a surge one hears the water at the joints")
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
-	assert_true(trickle.playing, "the working water stands below the sill")
+	assert_true(trickle.playing, "the working water stands quietly before the leaf")
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	_turn_one_jerk()
 	assert_false(trickle.playing, "the leaf is up")
@@ -175,11 +198,11 @@ func test_nobody_gets_through_the_opening() -> void:
 		var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 		query.shape = ball
 		query.collision_mask = 1
-		query.motion = Vector3(-2.5, 0.0, 0.0)
+		query.motion = _sluice().global_basis * Vector3(-2.5, 0.0, 0.0)
 		var ways: int = 0
 		for y: float in [0.65, 1.2, 1.8, 2.4, 3.0, 3.6, 4.2]:
 			for z: float in [-1.6, -0.8, 0.0, 0.8, 1.6]:
-				query.transform.origin = _sluice().global_position + Vector3(1.0, y - 0.3, z)
+				query.transform.origin = _sluice().global_transform * Vector3(1.4, y - 0.3, z)
 				ways += int(_zone.get_world_3d().direct_space_state.cast_motion(query)[0] == 1.0)
 		assert_eq(ways, 0, "open" if is_open else "closed")
 

@@ -13,6 +13,7 @@ const FRAME_S: float = 1.0 / 60.0
 const PLACES: Dictionary[int, Vector3] = {
 	1: Vector3(0.0, 2.5, 50.0), 2: Vector3(0.0, 1.9, 33.0), 3: Vector3(6.0, 1.9, 5.0), 4: Vector3(2.7, 7.2, 26.5),
 	5: Vector3(0.0, 0.2, -50.0), 6: Vector3(6.0, 4.6, -90.0), 7: Vector3(2.7, 7.2, -40.0),
+	WayBack.NUMBER: Vector3(-23.9, 7.8, -55.0),
 }
 
 var _level: Node3D
@@ -42,10 +43,12 @@ func test_the_hall_echoes_longer_and_stronger_than_the_passages() -> void:
 	for zone: int in [2, 4, 5]:
 		assert_gt(echoes[HALL].seconds, echoes[zone].seconds * 1.8, "clearly longer than in zone %d" % zone)
 		assert_lt(echoes[HALL].direct_db, echoes[zone].direct_db - 4.0, "clearly stronger than in zone %d" % zone)
-	for zone: int in [1, 7]:
+	for zone: int in [1, 7, WayBack.NUMBER]:
 		assert_gt(echoes[HALL].seconds, echoes[zone].seconds * 1.2, "longer than in zone %d" % zone)
 		assert_lt(echoes[HALL].direct_db, echoes[zone].direct_db - 2.0, "stronger than in zone %d" % zone)
 	assert_gt(echoes[SLUICE].seconds, echoes[HALL].seconds, "bare walls against wood and cloth")
+	for zone: int in [1, 2, 4, 5, 7]:
+		assert_gt(echoes[WayBack.NUMBER].seconds, echoes[zone].seconds, "the long tunnel after zone %d" % zone)
 	for bus: StringName in buses:
 		assert_eq(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(bus)), 1, "the meter has left %s as it was" % bus)
 
@@ -104,7 +107,7 @@ func test_the_echo_changes_smoothly_from_zone_to_zone() -> void:
 	_enter_level()
 	_camera.position = PLACES[6]
 	_let_pass(FRAME_S)
-	for zone: int in [5, 1, 2, 3, 4]:
+	for zone: int in [WayBack.NUMBER, 5, 1, 2, 3, 4]:
 		_camera.position = PLACES[zone]
 		_assert_no_jump(ZoneEcho.CHECK_S + ZoneEcho.CHANGE_S + 0.1)
 		_assert_echoes_like(zone)

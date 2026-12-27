@@ -4,8 +4,8 @@ extends Area3D
 ## child marker Place, where she looks along its -z. Reaching it restores her hits.
 ##
 ## A stage that begins with an event of the story, 3 or 5, has a checkpoint too, but only for
-## its place: "begins_by_story". Coming in changes nothing there. So has the last stage from the choice
-## on, "after_choice", because its own place is under water then.
+## its place: "begins_by_story". Coming in changes nothing there. So has the last stage after each choice,
+## "after_choice", because its own place is under water then, and each choice has a way out of its own.
 ##
 ## A long stage has checkpoints on the way too, with a "step" from 1 on. They count only in their
 ## stage, one after the other, and begin nothing.
@@ -20,7 +20,8 @@ const PLAYER_LAYER: int = 1 << 2
 ## 0: the beginning of the stage.
 @export_range(0, 9) var step: int = 0
 @export var begins_by_story: bool = false
-@export var after_choice: bool = false
+## Empty: it does not belong to a choice.
+@export_enum("truth", "silence") var after_choice: String = ""
 ## Water states in which it does not count, because nobody can stay alive at the place or gets
 ## there. If it counted in a flooded state, she would drown at the place again and again.
 @export_flags("Drought:1", "Working:2", "Surge:4") var closed_in: int = 0
@@ -34,13 +35,13 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = PLAYER_LAYER
 	monitorable = false
-	if after_choice:
-		QuestState.set_place_after_choice(get_place())
+	if not after_choice.is_empty():
+		QuestState.set_place_after_choice(after_choice, get_place())
 	elif step > 0:
 		QuestState.set_place_on_the_way(stage, step, get_place())
 	else:
 		QuestState.set_place(stage, get_place())
-	if begins_by_story or after_choice:
+	if begins_by_story or not after_choice.is_empty():
 		monitoring = false
 		return
 	body_entered.connect(_on_body_entered)

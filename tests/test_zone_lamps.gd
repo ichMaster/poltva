@@ -167,6 +167,26 @@ func test_light_from_the_street_and_the_oil_lantern_do_not_know_the_water() -> v
 
 
 ## Between lamps that have failed, the next one that glows is always in sight.
+## The panes of a lantern glow by themselves, so they have to go dark with the light.
+func test_the_panes_of_a_lantern_go_dark_when_the_flood_covers_it() -> void:
+	var covered: int = 0
+	for zone: Zone in _zones():
+		for light: ZoneLamp in ZoneLamp.of(zone):
+			if zone.number != 6 or light.source != ZoneLamp.Source.OIL or light.get_flame().y > BALANCE.sluice_flood_full_m:
+				continue
+			covered += 1
+			assert_not_null(light.panes, "%s has panes" % light.name)
+			if light.panes == null:
+				continue
+			var middle: Vector3 = (light.panes.global_transform * light.panes.get_aabb()).get_center()
+			assert_lt(middle.distance_to(light.get_flame()), 0.1, "%s: its own ones" % light.name)
+			light.set_brightness(0.0)
+			assert_false(light.panes.visible, "%s is dark" % light.name)
+			light.set_brightness(1.0)
+			assert_true(light.panes.visible, "%s burns" % light.name)
+	assert_gt(covered, 4, "lanterns below the flood")
+
+
 func test_the_lamps_that_glow_on_show_the_way_back_after_the_great_surge() -> void:
 	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
 	_grid.skip_to_failed()

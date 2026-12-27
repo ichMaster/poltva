@@ -5,9 +5,11 @@ extends LevelWalkTest
 
 const TICK_S: float = WalkClock.STEP_S
 const ZONES: Array[int] = [5, 6, 7]
+## In these of them a few lamps glow on after a surge. Zone 5 has none: its corridor is dark to the wall.
+const SHOW_THE_WAY: Array[int] = [6, 7]
 const MIDDLE: String = "WalledUpPassage/Lights/Middle"
-## The lamp above the leaf of the old sluice.
-const LEAF: String = "SluiceHall/Lights/LampLeaf"
+## Another one, over the walkway.
+const OTHER: String = "UpperWalkway/Lights/LedgeLamp1"
 
 var _clock: WalkClock = WalkClock.new()
 var _file: String = ScratchFiles.path_of("lamps_shot_out.json")
@@ -95,8 +97,10 @@ func test_only_where_nobody_lives_and_never_those_that_show_the_way() -> void:
 				stay_by_zone[zone.number] = stay_by_zone.get(zone.number, 0) + 1
 	gut.p("can be broken: %s, cannot: %s" % [by_zone, stay_by_zone])
 	for number: int in ZONES:
-		assert_gt(by_zone.get(number, 0), 0, "zone %d has lamps to shoot out" % number)
-		assert_gt(stay_by_zone.get(number, 0), 0, "zone %d keeps lamps that show the way" % number)
+		# In the sluice hall burn only lanterns, and the lamp at the landing that shows the way.
+		if number != 6:
+			assert_gt(by_zone.get(number, 0), 0, "zone %d has lamps to shoot out" % number)
+		assert_eq(stay_by_zone.get(number, 0) > 0, number in SHOW_THE_WAY, "zone %d keeps lamps that show the way" % number)
 
 
 ## With the gun. The harpoon goes on through the glass into the wall, and she can take it back.
@@ -124,8 +128,8 @@ func test_a_lamp_that_shows_the_way_does_not_break() -> void:
 	var tried: int = 0
 	for zone: Zone in get_tree().get_nodes_in_group(Zone.GROUP):
 		for lamp: ZoneLamp in ZoneLamp.of(zone):
-			if zone.number == 5 and lamp.survives:
-				player.place_at(Vector3(lamp.global_position.x * 0.5, BED_Y, lamp.global_position.z + 3.0))
+			if zone.number == 7 and lamp.survives:
+				player.place_at(Vector3(2.7, 5.6, lamp.global_position.z + 3.0))
 				await _ticks(3)
 				await _shoot_at(lamp.get_flame())
 				await _shoot_at(lamp.get_flame())
@@ -142,7 +146,7 @@ func test_it_stays_dark_in_every_state_of_the_water() -> void:
 		for look: int in 20:
 			await _ticks(30)
 			assert_false(lamp.visible, "state %d" % state)
-	assert_true(_lamp(LEAF).visible, "the others burn")
+	assert_true(_lamp(OTHER).visible, "the others burn")
 
 
 # The darkness
@@ -202,7 +206,7 @@ func test_a_guard_does_not_find_her_under_a_broken_lamp() -> void:
 
 func test_a_failure_brings_back_what_was_broken_after_the_checkpoint() -> void:
 	var before: ZoneLamp = _lamp(MIDDLE)
-	var after: ZoneLamp = _lamp(LEAF)
+	var after: ZoneLamp = _lamp(OTHER)
 	_strike(before)
 	QuestState.checkpoint_reached.emit(3)
 	_strike(after)
@@ -224,7 +228,7 @@ func test_a_loaded_game_finds_the_broken_ones_dark() -> void:
 	QuestState.save_file = _file
 	_strike(_lamp(MIDDLE))
 	QuestState.begin_stage(3)
-	_strike(_lamp(LEAF))
+	_strike(_lamp(OTHER))
 	assert_eq(SaveGame.read_from(_file).things_taken, [StringName(MIDDLE)] as Array[StringName])
 	walker.free()
 	player.free()
@@ -236,8 +240,8 @@ func test_a_loaded_game_finds_the_broken_ones_dark() -> void:
 	await _ticks(30)
 	assert_true(_lamp(MIDDLE).is_broken())
 	assert_false(_lamp(MIDDLE).visible)
-	assert_false(_lamp(LEAF).is_broken())
-	assert_true(_lamp(LEAF).visible)
+	assert_false(_lamp(OTHER).is_broken())
+	assert_true(_lamp(OTHER).visible)
 	assert_false((level.get_node("LightGrid/Break/Sound") as AudioStreamPlayer3D).playing, "nothing breaks again")
 	QuestState.save_game()
 	assert_eq(SaveGame.read_from(_file).things_taken, [StringName(MIDDLE)] as Array[StringName])

@@ -47,7 +47,7 @@ heard_as = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.21)
 script = ExtResource("interactable")
 size = Vector3(1.2, 2.1, 0.1)
-prompt = "Відчинити"
+prompt = "Відсунути засув"
 
 [node name="ShutFromOutside" type="Area3D" parent="Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.199, 0.17)

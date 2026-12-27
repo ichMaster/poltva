@@ -1,9 +1,10 @@
-"""The old side sluice in the wall of the bank, for level/old_sluice.tscn: the stone portal, an iron leaf
-between two guides, the racks and pinions that lift it, the shaft over the channel, and the wheel on its
-column. Nobody has worked it for decades, so all of its iron is bare rust.
+"""The old sluice at the end of the settling chamber, for level/old_sluice.tscn: the stone portal, an iron
+leaf between two guides with its name in large letters, the bolt that holds it, the racks and pinions that
+lift it, the shafts high up in the tower, and the wheel on its stand on the balcony. Nobody has worked it
+for decades, so all of its iron is bare rust, and the plate with the name most of all.
 
 What stands still or moves on the wall is in the coordinates of that scene: the origin is the middle of
-the sill on the face of the wall, and +X points into the hall. The wheel and its column are in those of
+the sill on the face of the wall, and +X points into the tower. The wheel and its stand are in those of
 the node Wheel, where the reader stands on the +z side. Every part has its origin where the scene has the
 node that moves it."""
 
@@ -30,7 +31,9 @@ def place_of(node):
 
 
 AXLE = place_of("Drive/Pinions")
+UPRIGHT = place_of("Drive/Upright")
 SHAFT = place_of("Drive/Shaft")
+BOLT = place_of("Bolt")
 WHEEL = place_of("Wheel")
 # In the coordinates of the wheel.
 HUB = tuple(float(n) for n in SCENE.nodes["Wheel"][0].T @ (SCENE.nodes["Wheel/Turning"][1] - SCENE.nodes["Wheel"][1]))
@@ -40,10 +43,12 @@ HERE = Frame((0.0, 0.0, 0.0))
 WALL = Frame((0.0, 0.0, 0.0), math.pi / 2)
 
 OPENING_H, ARCH_H = 4.3, 0.78
-CEILING_Y = 7.7
+# The side walls of the tower. The stones of the portal end a little before them.
+SIDE = 2.5
 # The leaf runs between these two planes before the wall, and its racks before them.
 LEAF_HALF, LEAF_H, LEAF_BACK, LEAF_FRONT = 2.1, 4.4, 0.06, 0.19
-RACKS, RACK_BACK, RACK_LOW = (-1.3, 1.3), 0.2, 0.93
+# The racks stand on the upper edge of the leaf, and what is on it below them is free for the letters.
+RACKS, RACK_BACK, RACK_LOW, RACK_TOP = (-1.7, 1.7), 0.2, 4.14, 7.82
 TEETH = 12
 MODULE = 2 * PINION_R / TEETH
 PITCH = math.pi * MODULE
@@ -51,7 +56,9 @@ CONTACT = AXLE[0] - PINION_R
 # Behind the leaf nothing may stand out farther than this, and nobody may bump into anything lower
 # than OVERHEAD that stands out farther than the other.
 BEHIND_LEAF, PROUD, OVERHEAD = 0.05, 0.118, 2.2
-GUIDE_TOP = 7.6
+GUIDE_TOP = 7.62
+# The bearings of the axle stand between the guides and the side walls.
+BEARINGS = (-2.36, 2.36)
 # The stones beside the leaf.
 FACE = 0.098
 # The water has stood up to here for long times, and above it the iron is dry.
@@ -59,9 +66,9 @@ WET_Y = 1.95
 
 # What turns or rises flakes in orange. The frame that holds it is of a darker rust, so that one sees the
 # leaf in it.
-RUST, WET, FRAME, STONE, LIME, SLIME = "old_sluice_rust", "old_sluice_wet", "rust", "zone_6_slab", "zone_7_calcite", "moss"
-WORN = (0.90, 0.88, 0.84)    # of the letters, over the pale material
-NAME, YEAR = "СТАРИЙ ШЛЮЗ", "· 1889 ·"
+RUST, WET, FRAME, STONE, LIME, SLIME, OCHRE = "old_sluice_rust", "old_sluice_wet", "rust", "zone_6_slab", "zone_7_calcite", "moss", "zone_7_ochre"
+# In Polish, as the city wrote on its buildings when this one was cast.
+NAME, YEAR = "ŚLUZA", "1889"
 
 
 def rusty(p, level=1.0, seed=0.0):
@@ -263,39 +270,24 @@ STROKE = 0.17
 _A, _LO, _HI, _C = STROKE / 2, STROKE / 2, 1 - STROKE / 2, 0.15
 
 
-def _bowl(b, low, high, open_low=None, open_high=None):
-    """The rounded lines of С, О, 8 and so on between two heights, as a closed or an open line."""
+def _bowl(b, low, high):
+    """The closed line of a rounded half of 8 or 9 between two heights."""
     c = min(_C, (high - low) * 0.32)
-    line = [(b, high - c), (b - c, high), (_A + c, high), (_A, high - c), (_A, low + c), (_A + c, low), (b - c, low), (b, low + c)]
-    if open_low is not None:
-        return [(b, open_high)] + line + [(b, open_low)]
-    return line
+    return [(b, high - c), (b - c, high), (_A + c, high), (_A, high - c), (_A, low + c), (_A + c, low), (b - c, low), (b, low + c)]
 
 
-# Cast letters in a box 1 high: the width, then lines of one breadth, (points, closed).
+# Cast letters in a box 1 high: the width, then lines, (points, closed) or (points, closed, breadth).
 LETTERS = {
-    "С": (0.64, [(_bowl(0.555, _LO, _HI, 0.31, 0.69), False)]),
-    "Т": (0.62, [([(0.0, _HI), (0.62, _HI)], False), ([(0.31, _HI), (0.31, 0.0)], False)]),
-    "А": (0.72, [([(0.075, 0.0), (0.31, _HI), (0.41, _HI), (0.645, 0.0)], False), ([(0.17, 0.27), (0.55, 0.27)], False)]),
-    "Р": (0.62, [([(_A, 0.0), (_A, _HI), (0.385, _HI), (0.535, _HI - _C), (0.535, 0.56), (0.385, 0.41), (_A, 0.41)], False)]),
-    "И": (0.68, [([(_A, 1.0), (_A, 0.0)], False), ([(0.595, 1.0), (0.595, 0.0)], False), ([(_A, 0.14), (0.595, 0.86)], False)]),
-    "Й": (0.68, [([(_A, 1.0), (_A, 0.0)], False), ([(0.595, 1.0), (0.595, 0.0)], False), ([(_A, 0.14), (0.595, 0.86)], False),
-                 ([(0.20, 1.20), (0.27, 1.11), (0.41, 1.11), (0.48, 1.20)], False)]),
-    "Ш": (0.92, [([(_A, 1.0), (_A, _LO), (0.835, _LO), (0.835, 1.0)], False), ([(0.46, 1.0), (0.46, _LO)], False)]),
-    "Л": (0.68, [([(0.075, 0.0), (0.20, _HI), (0.595, _HI), (0.595, 0.0)], False)]),
-    "Ю": (0.98, [([(_A, 1.0), (_A, 0.0)], False), ([(_A, 0.5), (0.42, 0.5)], False),
-                 ([(0.895, _HI - _C), (0.745, _HI), (0.55, _HI), (0.40, _HI - _C), (0.40, _LO + _C), (0.55, _LO), (0.745, _LO), (0.895, _LO + _C)], True)]),
-    "З": (0.60, [([(_A, 0.72), (_A, _HI - _C), (_A + _C, _HI), (0.515 - _C, _HI), (0.515, _HI - _C), (0.515, 0.64), (0.395, 0.52), (0.24, 0.52)], False),
-                 ([(0.395, 0.52), (0.515, 0.40), (0.515, _LO + _C), (0.515 - _C, _LO), (_A + _C, _LO), (_A, _LO + _C), (_A, 0.28)], False)]),
-    "Д": (0.80, [([(0.17, _LO + 0.09), (0.30, _HI), (0.645, _HI), (0.645, _LO + 0.09)], False), ([(_A, -0.10), (_A, _LO + 0.05), (0.715, _LO + 0.05), (0.715, -0.10)], False)]),
-    "В": (0.62, [([(_A, _LO), (_A, _HI), (0.38, _HI), (0.51, _HI - 0.12), (0.51, 0.64), (0.40, 0.52), (0.535, 0.40), (0.535, _LO + _C), (0.385, _LO)], True), ([(_A, 0.52), (0.40, 0.52)], False)]),
-    "І": (0.17, [([(_A, 1.0), (_A, 0.0)], False)]),
-    "Н": (0.66, [([(_A, 1.0), (_A, 0.0)], False), ([(0.575, 1.0), (0.575, 0.0)], False), ([(_A, 0.5), (0.575, 0.5)], False)]),
+    # The accent is thinner than the letter, so that it is not a blot from far away.
+    "Ś": (0.60, [([(0.515, 0.74), (0.515, _HI - _C), (0.515 - _C, _HI), (_A + _C, _HI), (_A, _HI - _C), (_A, 0.65), (_A + 0.11, 0.55), (0.405, 0.45), (0.515, 0.35), (0.515, _LO + _C), (0.515 - _C, _LO), (_A + _C, _LO), (_A, _LO + _C), (_A, 0.26)], False),
+                 ([(0.17, 1.15), (0.48, 1.36)], False, 0.135)]),
+    "L": (0.50, [([(_A, 1.0), (_A, _LO), (0.50, _LO)], False)]),
+    "U": (0.62, [([(_A, 1.0), (_A, _LO + _C), (_A + _C, _LO), (0.535 - _C, _LO), (0.535, _LO + _C), (0.535, 1.0)], False)]),
+    "Z": (0.60, [([(0.02, _HI), (0.46, _HI), (0.14, _LO), (0.58, _LO)], False)]),
+    "A": (0.72, [([(0.075, 0.0), (0.31, _HI), (0.41, _HI), (0.645, 0.0)], False), ([(0.17, 0.27), (0.55, 0.27)], False)]),
     "1": (0.40, [([(0.30, 0.0), (0.30, 1.0)], False), ([(0.30, 0.90), (0.07, 0.70)], False)]),
     "8": (0.62, [(_bowl(0.535, 0.52, _HI), True), (_bowl(0.535, _LO, 0.52), True)]),
     "9": (0.62, [(_bowl(0.535, 0.42, _HI), True), ([(0.535, 0.60), (0.535, _LO + _C), (0.535 - _C, _LO), (_A + _C, _LO), (_A, _LO + _C), (_A, 0.26)], False)]),
-    "·": (0.30, [([(0.15, 0.40), (0.15, 0.60)], False), ([(0.07, 0.5), (0.23, 0.5)], False)]),
-    " ": (0.34, []),
 }
 LETTER_GAP = 0.16
 
@@ -304,20 +296,59 @@ def text_width(text, height):
     return height * (sum(LETTERS[c][0] for c in text) + LETTER_GAP * (len(text) - 1))
 
 
-def cast_text(faces_part, sides_part, frame, text, centre_a, foot_b, height, out, high, rng):
-    """Raised letters. Their sides are rust, and their faces, which hands and water have worn, are pale."""
-    a = centre_a - text_width(text, height) / 2
-    for letter in text:
-        width, lines = LETTERS[letter]
-        face = shade(WORN, rng.uniform(0.92, 1.05))
-        for line, closed in lines:
-            _raised(faces_part, sides_part, frame, [(a + x * height, foot_b + y * height) for x, y in line], closed, STROKE * height, out, high, face)
-        a += (width + LETTER_GAP) * height
+# The rows of the plate: the text, its foot over the lower edge, its height, and how far it stands out. The
+# letters pass close behind the posts on the walkway when the leaf rises, so they cannot stand out farther.
+ROWS_OF_NAME = [(NAME, 0.665, 0.73, 0.076), (YEAR, 0.125, 0.48, 0.066)]
+# What has broken off: the letter, its number in the row, the place in its box and the radius of the hole.
+LOST = {(NAME, 4): (0.66, 0.0, 0.15), (NAME, 0): (0.04, 0.25, 0.10), (YEAR, 3): (0.05, 0.25, 0.12)}
+# The corner of the plate that is gone, to the right below: along the lower edge and up the side.
+BROKEN = (0.46, 0.38)
 
 
-def _raised(faces_part, sides_part, frame, line, closed, breadth, out, high, face):
-    n = len(line)
-    offsets = []
+class Stroke:
+    """A line of a letter on the plate. dark says how many dark scales sit on it."""
+
+    def __init__(self, line, closed, breadth, high, lost, dark):
+        self.line, self.closed, self.breadth, self.high, self.lost, self.dark = line, closed, breadth, high, lost, dark
+
+    def kept(self, x, y):
+        """How much of its height is left at a place: all of it, or a stump where a piece has broken off."""
+        if self.lost is None:
+            return 1.0
+        a, b, radius = self.lost
+        far = math.hypot(x - a, y - b) + 0.35 * radius * rough((x, y, 0.0), 19.0, 5.0)
+        return lerp(0.10, 1.0, smoothstep(0.80 * radius, 1.02 * radius, far))
+
+
+def strokes():
+    (a, b), (_, h) = PLATE
+    result = []
+    for text, foot, height, high in ROWS_OF_NAME:
+        left, low = a - text_width(text, height) / 2, b - h / 2 + foot
+        for number, letter in enumerate(text):
+            width, lines = LETTERS[letter]
+            lost = LOST.get((text, number))
+            if lost:
+                lost = (left + lost[0] * height, low + lost[1] * height, lost[2] * height)
+            for line, closed, *breadth in lines:
+                # The accent, the only line with a breadth of its own, would be lost under dark scales.
+                result.append(Stroke([(left + x * height, low + y * height) for x, y in line], closed, (breadth or [STROKE])[0] * height, high, lost, 0.2 if breadth else 1.0))
+            left += (width + LETTER_GAP) * height
+    return result
+
+
+def divided(line, closed, step):
+    """The same line with more points: none are farther apart than step."""
+    result = []
+    for p, q in zip(line, line[1:] + line[:1] if closed else line[1:]):
+        count = max(1, round(math.dist(p, q) / step))
+        result += [(lerp(p[0], q[0], i / count), lerp(p[1], q[1], i / count)) for i in range(count)]
+    return result if closed else result + [line[-1]]
+
+
+def across(line, closed):
+    """For every point of a line the way to its left side, longer at the corners."""
+    n, offsets = len(line), []
     for i, (x, y) in enumerate(line):
         before = line[i - 1] if i or closed else None
         after = line[(i + 1) % n] if i < n - 1 or closed else None
@@ -328,37 +359,172 @@ def _raised(faces_part, sides_part, frame, line, closed, breadth, out, high, fac
         (ax, ay), (bx, by) = normals[0], normals[-1]
         k = 1 / (1 + ax * bx + ay * by)
         offsets.append(((ax + bx) * k, (ay + by) * k))
-    base, top = breadth / 2, breadth * 0.36
+    return offsets
 
-    def rail(side, half, height):
-        return [frame(x + side * half * ox, y + side * half * oy, out + height) for (x, y), (ox, oy) in zip(line, offsets)]
-    left, left_top, right_top, right = rail(1, base, 0.0), rail(1, top, high), rail(-1, top, high), rail(-1, base, 0.0)
+
+def scaled(p, level=1.0, dark=1.0):
+    """Tint of iron that stands out of the plate and dries first: orange rust, dark scales that still hold on
+    it, and pits that are nearly black. dark says how many of the scales there are."""
+    scale = dark * smoothstep(0.22, 0.42, rough(p, 5.5, 21.0) + 0.5 * rough(p, 15.0, 22.0))
+    pit = smoothstep(0.42, 0.56, rough(p, 24.0, 23.0))
+    colour = mix(mix((1.0, 0.94, 0.84), (0.98, 0.74, 0.54), smoothstep(-0.2, 0.3, rough(p, 8.0, 24.0))), (0.46, 0.38, 0.35), scale)
+    return shade(mix(colour, (0.20, 0.17, 0.16), pit), level)
+
+
+def corroded(part, line, closed, breadth, high, step, kept=lambda _x, _y: 1.0, level=1.0, dark=1.0):
+    """A raised line of cast iron from which the rust has eaten the edges. Its sides are dark at the foot."""
+    dense = divided(line, closed, step)
+    offsets = across(dense, closed)
+    foot_l, top_l, crest, top_r, foot_r = [], [], [], [], []
+    tints, sides = [], []
+    for (x, y), (ox, oy) in zip(dense, offsets):
+        here = kept(x, y)
+        tall = high * here
+        for side, foot, top in ((1, foot_l, top_l), (-1, foot_r, top_r)):
+            spot = (x + side * breadth * ox, y + side * breadth * oy, 0.0)
+            eaten = 0.05 + 0.26 * smoothstep(0.05, 0.5, rough(spot, 7.0, 31.0)) + 0.10 * rough(spot, 26.0, 32.0)
+            half = breadth * (0.44 - eaten * 0.6)
+            foot.append(WALL(x + side * breadth * 0.5 * ox, y + side * breadth * 0.5 * oy, PLATE_OUT - 0.006))
+            top.append(WALL(x + side * half * ox, y + side * half * oy, PLATE_OUT + tall * (0.90 - 0.45 * eaten)))
+        crest.append(WALL(x, y, PLATE_OUT + tall * (1.0 - 0.07 * abs(rough((x, y, 0.0), 11.0, 33.0)))))
+        tints.append(scaled(WALL(x, y, 0.0), level * lerp(0.35, 1.0, here), dark))
+        sides.append(rough((x, y, 0.0), 6.0, 34.0))
+    n = len(dense)
     pairs = [(i, (i + 1) % n) for i in range(n if closed else n - 1)]
-    faces_part.add(right_top + left_top, [(i, j, n + j, n + i) for i, j in pairs], face)
-    dark = (0.42, 0.36, 0.32)
-    sides_part.add(right + right_top, [(i, j, n + j, n + i) for i, j in pairs], dark)
-    sides_part.add(left_top + left, [(i, j, n + j, n + i) for i, j in pairs], dark)
+    # The face, whose edges have flaked off to the bright rust in some places.
+    edge = [[scaled(p, level * lerp(0.35, 1.0, kept(*q)), dark) for p, q in zip(top, dense)] for top in (top_r, top_l)]
+    part.add(top_r + crest + top_l, [(r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i) for r in range(2) for i, j in pairs], edge[0] + tints + edge[1], True)
+    deep, mid = [(0.16, 0.14, 0.13)] * n, [shade((0.62, 0.50, 0.42), level * (0.85 + 0.4 * k)) for k in sides]
+    part.add(foot_r + top_r, [(i, j, n + j, n + i) for i, j in pairs], deep + mid)
+    part.add(top_l + foot_l, [(i, j, n + j, n + i) for i, j in pairs], mid + deep)
     if not closed:
-        for i, order in ((0, (3, 2, 1, 0)), (n - 1, (0, 1, 2, 3))):
-            sides_part.add([left[i], left_top[i], right_top[i], right[i]], [order], dark)
+        for i, order in ((0, (4, 3, 2, 1, 0)), (n - 1, (0, 1, 2, 3, 4))):
+            part.add([foot_l[i], top_l[i], crest[i], top_r[i], foot_r[i]], [order], [deep[0], mid[i], mid[i], mid[i], deep[0]])
 
 
-def name_plate(batch, title, frame, centre, size, rows, back, front, rng):
-    """A cast iron plate with a raised rim and rows of letters: (text, foot above the lower edge, height)."""
-    part, pale = batch.part(title, RUST), batch.part(title, LIME)
-    (a, b), (w, h) = centre, size
+def to_line(x, y, line, closed):
+    """How far a place is from a line."""
+    best = math.inf
+    for (px, py), (qx, qy) in zip(line, line[1:] + line[:1] if closed else line[1:]):
+        dx, dy = qx - px, qy - py
+        t = min(1.0, max(0.0, ((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(x - px - t * dx, y - py - t * dy))
+    return best
+
+
+def blister(part, a, b, radius, rng, burst):
+    """A bubble of rust. One that has burst has an edge of scale around a dark hole."""
+    count, high = 7, radius * rng.uniform(0.18, 0.30)
+    turns = [(k + rng.uniform(-0.25, 0.25)) * math.tau / count for k in range(count)]
+    wide = [radius * rng.uniform(0.8, 1.25) for _ in range(count)]
+    points = [WALL(a + r * k * math.cos(t), b + r * k * math.sin(t), PLATE_OUT + out) for k, out in ((1.0, -0.003), (0.62, high)) for t, r in zip(turns, wide)]
+    light = shade(rng.choice([(1.0, 0.86, 0.70), (0.90, 0.62, 0.44), (0.58, 0.46, 0.40)]), rng.uniform(0.75, 1.0))
+    if burst:
+        points.append(WALL(a, b, PLATE_OUT + 0.001))
+        part.add(points, ring_faces(0, count, count), [shade(light, 0.35)] * count + [light] * count + [light])
+        part.add(points[count:2 * count] + points[-1:], [(k, (k + 1) % count, count) for k in range(count)], [(0.20, 0.16, 0.15)] * count + [(0.08, 0.07, 0.07)])
+    else:
+        part.add(points, ring_faces(0, count, count) + [tuple(range(count, 2 * count))], [shade(light, 0.35)] * count + [light] * count, True)
+
+
+def name_plate(batch, rng):
+    """The cast plate with the name of the sluice and its year, eaten by rust: the letters are of the same
+    iron as the plate and are read by their relief and because they are less dark. A corner has broken off."""
+    rust, ochre, lime = batch.part("Leaf", RUST), batch.part("Leaf", OCHRE), batch.part("Leaf", LIME)
+    (a, b), (w, h) = PLATE
     a0, a1, b0, b1 = a - w / 2, a + w / 2, b - h / 2, b + h / 2
-    cut = min(w, h) * 0.10
-    outline = [(a0 + cut, b0), (a1 - cut, b0), (a1, b0 + cut), (a1, b1 - cut), (a1 - cut, b1), (a0 + cut, b1), (a0, b1 - cut), (a0, b0 + cut)]
-    with Rusting(part, 0.62, 2.0) as here:
-        prism(here, frame, outline, back, front, (1, 1, 1), 0.004)
-    rim = min(w, h) * 0.05
-    _raised(part, part, frame, inset(outline, rim * 0.9), True, rim, front, rim * 0.6, (0.95, 0.88, 0.80))
-    for text, foot, height in rows:
-        cast_text(pale, part, frame, text, a, b0 + foot, height, front, height * 0.085, rng)
-    for x in (a0 + cut * 1.35, a1 - cut * 1.35):
-        for y in (b0 + cut * 1.35, b1 - cut * 1.35):
-            dome(part, frame(x, y, front), frame.z, min(w, h) * 0.026)
+    cut = 0.18
+    letters = strokes()
+
+    def limits(y):
+        """From where to where the plate goes at a height."""
+        slope = max(0.0, cut - (y - b0), cut - (b1 - y))
+        left = a0 + slope + 0.016 * max(0.0, rough((a0, y, 0.0), 9.0, 41.0))
+        right = a1 - slope - 0.016 * max(0.0, rough((a1, y, 0.0), 9.0, 42.0))
+        gone = a1 - BROKEN[0] * (1 - (y - b0) / BROKEN[1])
+        if gone < right:
+            right = gone + 0.05 * rough((a1, y, 0.0), 14.0, 43.0)
+        return left, right
+
+    def tone(p, x, y):
+        """Dark scale, orange where it has come off, and dark again around the letters, where the wet stays."""
+        near = min(to_line(x, y, s.line, s.closed) - s.breadth / 2 for s in letters)
+        bare = smoothstep(0.12, 0.42, rough(p, 3.1, 44.0) + 0.6 * rough(p, 8.5, 45.0)) * smoothstep(0.08, 0.26, near)
+        drawn = smoothstep(0.15, 0.6, rough((x * 9.0, y * 1.1, 0.0), 1.0, 46.0))
+        colour = mix(mix((0.40, 0.33, 0.30), (0.62, 0.43, 0.33), 0.7 * drawn), (0.98, 0.80, 0.62), 0.75 * bare)
+        return shade(colour, lerp(0.55, 1.0, smoothstep(0.0, 0.07, near)))
+
+    # The plate, in strips from its left to its right edge.
+    na, nb = 50, 22
+    grid = []
+    for j in range(nb + 1):
+        y = lerp(b0, b1, j / nb)
+        left, right = limits(y)
+        line = []
+        for i in range(na + 1):
+            x = lerp(left, right, i / na)
+            up = y + (0.012 * rough((x, y, 0.0), 11.0, 47.0) if j in (0, nb) else 0.0)
+            line.append((x, up, PLATE_OUT + 0.0035 * rough((x, up, 0.0), 7.0, 48.0)))
+        grid.append(line)
+    flat = [p for line in grid for p in line]
+    points = [WALL(*p) for p in flat]
+    faces = [(j * (na + 1) + i, j * (na + 1) + i + 1, (j + 1) * (na + 1) + i + 1, (j + 1) * (na + 1) + i) for j in range(nb) for i in range(na)]
+    rust.add(points, faces, [tone(q, p[0], p[1]) for p, q in zip(flat, points)], True)
+    # Its thickness, with bright rust where it has broken.
+    border = grid[0][:-1] + [line[-1] for line in grid[:-1]] + grid[-1][:0:-1] + [line[0] for line in grid[:0:-1]]
+    n = len(border)
+    rust.add([WALL(x, y, LEAF_FRONT - 0.03) for x, y, _ in border] + [WALL(*p) for p in border], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)],
+             [(0.12, 0.10, 0.10)] * n + [(0.80, 0.58, 0.42)] * n)
+    # The raised rim ends on both sides of the broken corner.
+    near = 0.066
+    rim = [(a1 - near, b0 + BROKEN[1] + 0.02), (a1 - near, b1 - cut - 0.03), (a1 - cut - 0.03, b1 - near), (a0 + cut + 0.03, b1 - near), (a0 + near, b1 - cut - 0.03),
+           (a0 + near, b0 + cut + 0.03), (a0 + cut + 0.03, b0 + near), (a1 - BROKEN[0] - 0.04, b0 + near)]
+    corroded(rust, rim, False, 0.075, 0.034, 0.085, level=0.72)
+    for stroke in letters:
+        corroded(rust, stroke.line, stroke.closed, stroke.breadth, stroke.high, 0.045, stroke.kept, dark=stroke.dark)
+    for x, y in ((a0 + 0.235, b0 + 0.235), (a0 + 0.235, b1 - 0.235), (a1 - 0.235, b1 - 0.235)):
+        dome(rust, WALL(x, y, PLATE_OUT), WALL.z, 0.040, 0.8, 7)
+
+    def free(x, y, far):
+        left, right = limits(y)
+        return left + 0.12 < x < right - 0.12 and min(to_line(x, y, s.line, s.closed) - s.breadth / 2 for s in letters) > far
+    done = 0
+    while done < 34:
+        radius = rng.uniform(0.014, 0.05) * rng.choice((0.7, 1.0, 1.0))
+        x, y = rng.uniform(a0, a1), rng.uniform(b0 + 0.12, b1 - 0.12)
+        if free(x, y, radius * 1.1):
+            blister(rust, x, y, radius, rng, rng.random() < 0.45)
+            done += 1
+    done = 0
+    while done < 70:
+        x, y = rng.uniform(a0, a1), rng.uniform(b0 + 0.05, b1 - 0.05)
+        if free(x, y, 0.02):
+            chip(rust, WALL, x, y, PLATE_OUT + 0.002, rng.uniform(0.012, 0.04), rng, rng.uniform(0.6, 0.95))
+            done += 1
+    # The rust that the water washes out of the letters runs down over the plate.
+    year = b0 + ROWS_OF_NAME[1][1] + ROWS_OF_NAME[1][2] + 0.02
+    for stroke in letters:
+        spots = divided(stroke.line, stroke.closed, 0.05)
+        low = min(y for _, y in spots)
+        feet = [p for p in spots if p[1] < low + 0.05] or spots
+        for _ in range(3 if stroke.high > 0.07 else 2):
+            x, y = rng.choice(feet if rng.random() < 0.75 else spots)
+            y -= stroke.breadth * 0.45
+            # Down to the rim, but not between the figures of the year.
+            ends = year if y > year and abs(x - a) < 0.76 else b0 + 0.05
+            if y - ends > 0.06:
+                run(ochre, WALL, x + rng.uniform(-0.3, 0.3) * stroke.breadth, y, min(y - ends, rng.uniform(0.12, 0.45)), rng.uniform(0.010, 0.030), rng, lambda _p, _q: PLATE_OUT + 0.003,
+                    tint(rng, (0.62, 0.74, 0.80), 0.25))
+    # The last flakes of the old light paint on the letters.
+    for number, t in ((1, 0.35), (4, 0.15), (5, 0.62), (7, 0.80)):
+        stroke = letters[number]
+        spots = divided(stroke.line, stroke.closed, 0.03)
+        x, y = spots[int(t * (len(spots) - 1))]
+        wide = rng.uniform(0.030, 0.050)
+        crust(lime, WALL, x, y, wide, wide * rng.uniform(1.0, 1.7), rng, lambda _p, _q, top=stroke.high: PLATE_OUT + top, (0.72, 0.68, 0.60))
+
+
+PLATE_OUT = LEAF_FRONT + 0.014
 
 
 # --- The portal and everything else that stands still ------------------------------------------------
@@ -384,7 +550,7 @@ def build_portal(batch, rng):
             if OPENING_H - b - high < 0.3:
                 high = OPENING_H - b
             colour = aged(mottled(rng), b + high / 2)
-            joint, wide = 0.006, (1.18 if long else 0.80) + rng.uniform(-0.03, 0.03)
+            joint, wide = 0.006, SIDE - HALF - (0.012 if long else 0.10) + rng.uniform(-0.01, 0.01)
 
             def across(p, q):
                 return (p, q) if side > 0 else (-q, -p)
@@ -403,28 +569,23 @@ def build_portal(batch, rng):
         j = 0.005
         outline = [(t0 * half + j, OPENING_H), (t1 * half - j, OPENING_H), (t1 * half * spread1 - j, up), (t0 * half * spread0 + j, up)]
         prism(part, WALL, outline, -0.5, BEHIND_LEAF - (0.0 if key else rng.uniform(0.008, 0.018)), mottled(rng), 0.012)
-    # Two stones on which the arch rests, and a ledge over it that keeps clear of the leaf.
-    for side in (-1, 1):
-        for low, high, out, wide in ((OPENING_H, OPENING_H + 0.54, 0.15, 0.80), (OPENING_H + 0.54, OPENING_H + ARCH_H, 0.24, 0.94)):
-            a = (HALF + 0.29, HALF + 0.29 + wide)
-            slab(part, WALL, a if side > 0 else (-a[1], -a[0]), (low + 0.004, high - 0.004), (-0.05, out), mottled(rng), 0.022)
     _sill(part, rng)
     # Lime that has come out of the joints, and what has grown at the foot.
     lime, moss = batch.part("Fixed", LIME), batch.part("Fixed", SLIME)
     for _ in range(26):
         side = rng.choice((-1, 1))
-        a, b = side * rng.uniform(HALF + 0.33, HALF + 0.76), rng.uniform(1.6, OPENING_H)
+        a, b = side * rng.uniform(HALF + 0.29, HALF + 0.37), rng.uniform(1.6, OPENING_H)
         run(lime, WALL, a, b, rng.uniform(0.15, 0.7), rng.uniform(0.012, 0.03), rng, lambda _a, _b: FACE + 0.006, tint(rng, (0.62, 0.58, 0.48), 0.1))
     for _ in range(40):
         side = rng.choice((-1, 1))
-        a, b = side * rng.uniform(HALF + 0.32, HALF + 0.56), rng.uniform(0.15, 1.1)
+        a, b = side * rng.uniform(HALF + 0.29, HALF + 0.38), rng.uniform(0.15, 1.9)
         thread(moss, WALL(a, b, FACE - 0.004), min(b, rng.uniform(0.1, 0.35)), rng, 0.006)
 
 
 def _sill(part, rng):
-    """Slabs level with the floor of the bank, worn hollow in the middle by the water, with a groove for
+    """Slabs level with the floor of the chamber, worn hollow in the middle by the water, with a groove for
     the foot of the leaf."""
-    cuts = [-HALF - 0.5, -1.45, -0.55, 0.45, 1.4, HALF + 0.5]
+    cuts = [-SIDE, -1.45, -0.55, 0.45, 1.4, SIDE]
     for a0, a1 in zip(cuts, cuts[1:]):
         colour = tuple(c * f for c, f in zip(mottled(rng, 0.85), (0.78, 0.80, 0.66)))
         for out0, out1 in ((-0.5, 0.05), (0.22, 0.62)):
@@ -480,7 +641,7 @@ def bearing_bracket(part, z, face, rng):
     x, y, _ = AXLE
     a = -z
     with Rusting(part, 0.95) as here:
-        slab(here, WALL, (a - 0.13, a + 0.13), (y - 0.62, y + 0.30), (face - 0.02, face + 0.035), (1, 1, 1), 0.008)
+        slab(here, WALL, (a - 0.125, a + 0.125), (y - 0.62, y + 0.30), (face - 0.02, face + 0.035), (1, 1, 1), 0.008)
         # The web, with a curved lower edge.
         lower = [(lerp(face, x, t), y - 0.55 + 0.50 * t ** 0.55) for t in (0.0, 0.12, 0.3, 0.55, 0.8, 1.0)]
         for s in (-1, 1):
@@ -500,62 +661,133 @@ def bearing_bracket(part, z, face, rng):
             nut(part, WALL(a + da, b, face + 0.035), WALL.z, 0.02, 0.02)
 
 
-def build_gear_case(batch, rng):
-    """The case of the bevel gears, where the axle hands its turning over to the shaft. It sits on a
-    girder along the wall, because the wall behind it is not even: there is an old arch."""
-    part = batch.part("Fixed", FRAME)
-    x, y, z = SHAFT
-    # The girder: two flanges and a web.
-    z0, z1, high = z - 2.3, z + 1.35, y - 0.44
-    for dy in (-0.10, 0.10):
-        bar(part, (0.09, high + dy, z0), (0.09, high + dy, z1), 0.17, 0.02)
-    bar(part, (0.09, high, z0), (0.09, high, z1), 0.018, 0.18, level=0.8)
-    for end in (z0 + 0.1, z1 - 0.1):
-        with Rusting(part) as here:
-            box(here, HERE, (0.012, high, end), (0.024, 0.42, 0.30), (1, 1, 1), 0.006)
-        for dy in (-0.16, 0.16):
-            for dz in (-0.1, 0.1):
-                nut(part, (0.024, high + dy, end + dz), X)
-    # The arm under the case.
+def gear_case(part, lime, centre, openings, rng):
+    """The case of two bevel gears: a box with a lid, and a flanged sleeve for each shaft that leaves it."""
+    x, y, z = centre
     with Rusting(part, 0.95) as here:
-        for dz in (-0.15, 0.15):
-            beam(here, (0.04, high - 0.55, z + dz), (x + 0.10, y - 0.29, z + dz), 0.035, 0.07)
-            beam(here, (0.10, high + 0.12, z + dz), (x + 0.20, high + 0.13, z + dz), 0.05, 0.06)
-        box(here, HERE, (0.02, high - 0.52, z), (0.04, 0.22, 0.42), (1, 1, 1), 0.006)
-        # The body, its lid and its flange.
-        box(here, HERE, (x, y - 0.02, z), (0.44, 0.50, 0.44), (1, 1, 1), 0.05)
-        box(here, HERE, (x, y + 0.0, z), (0.52, 0.045, 0.52), (1, 1, 1), 0.008)
-        box(here, HERE, (x, y + 0.25, z), (0.30, 0.05, 0.30), (1, 1, 1), 0.012)
-    for dx in (-0.235, 0.235):
+        box(here, HERE, (x, y - 0.02, z), (0.40, 0.46, 0.44), (1, 1, 1), 0.05)
+        box(here, HERE, (x, y, z), (0.47, 0.045, 0.52), (1, 1, 1), 0.008)
+    for dx in (-0.21, 0.21):
         for dz in (-0.2, 0.0, 0.2):
             nut(part, (x + dx, y + 0.022, z + dz), Y, 0.016)
-            nut(part, (x + dz, y + 0.022, z + dx), Y, 0.016)
-    for axis, u, v in ((X, Y, Z), (Z, X, Y)):
-        iron(part, (x, y, z), axis, [(0.20, 0.0), (0.20, 0.235), (0.15, 0.245), (0.10, 0.32), (0.085, 0.33), (0.085, 0.37), (0.0, 0.37)], 16)
-        for k in range(8):
-            t = (k + 0.5) * math.tau / 8
-            nut(part, add((x, y, z), add(mul(axis, 0.24), add(mul(u, 0.175 * math.cos(t)), mul(v, 0.175 * math.sin(t))))), axis, 0.013, 0.014)
+    for dz in (-0.235, 0.235):
+        nut(part, (x, y + 0.022, z + dz), Y, 0.016)
+    for axis in openings:
+        u, v, _ = basis(axis)
+        iron(part, centre, axis, [(0.17, 0.0), (0.17, 0.225), (0.14, 0.235), (0.10, 0.30), (0.085, 0.31), (0.085, 0.35), (0.0, 0.35)], 16)
+        for k in range(6):
+            turn = (k + 0.5) * math.tau / 6
+            nut(part, add(centre, add(mul(axis, 0.232), add(mul(u, 0.152 * math.cos(turn)), mul(v, 0.152 * math.sin(turn))))), axis, 0.012, 0.014)
     # Old grease and lime below the joint of the lid.
     for _ in range(5):
-        run(batch.part("Fixed", LIME), Frame((x + 0.22, 0, z), math.pi / 2), rng.uniform(-0.14, 0.14), y - 0.03, rng.uniform(0.08, 0.2), 0.03, rng, lambda _a, _b: 0.002, (0.7, 0.66, 0.58))
+        run(lime, Frame((x + 0.2, 0, z), math.pi / 2), rng.uniform(-0.14, 0.14), y - 0.03, rng.uniform(0.08, 0.18), 0.03, rng, lambda _a, _b: 0.002, (0.7, 0.66, 0.58))
 
 
-def hanger(part, x, rng):
-    """Two rods from the ceiling with a cross piece between them and the bearing of the shaft below."""
-    _, y, z = SHAFT
-    top, spread_ = CEILING_Y, 0.30
-    for s in (-1, 1):
-        round_bar(part, (x, top, z + s * spread_), (x, y + 0.03, z + s * 0.125), 0.013, 6, 0.7)
+def build_gears(batch, rng):
+    """Two cases on the wall. In the upper one the shaft of the wheel meets the upright shaft, and in the
+    lower one that meets the axle of the racks. Beside the lower case nothing may be in the way of the leaf,
+    so it hangs on arms from above."""
+    part, lime = batch.part("Fixed", FRAME), batch.part("Fixed", LIME)
+    gear_case(part, lime, SHAFT, ((1.0, 0.0, 0.0), (0.0, -1.0, 0.0)), rng)
+    gear_case(part, lime, AXLE, ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)), rng)
+    x, y, _ = SHAFT
+    with Rusting(part, 0.9) as here:
+        for z in (-0.27, 0.27):
+            # Under the upper case: a post on the wall, an arm and a stay.
+            box(here, HERE, (0.02, y - 0.42, z), (0.04, 1.0, 0.13), (1, 1, 1), 0.006)
+            beam(here, (0.03, y - 0.27, z), (x + 0.20, y - 0.27, z), 0.06, 0.07)
+            beam(here, (0.03, y - 0.78, z), (x + 0.12, y - 0.29, z), 0.05, 0.05)
+    x, y, _ = AXLE
+    with Rusting(part, 0.9) as here:
+        for z in (-0.27, 0.27):
+            box(here, HERE, (0.02, y + 0.50, z), (0.04, 0.70, 0.13), (1, 1, 1), 0.006)
+            beam(here, (0.03, y + 0.21, z), (x + 0.20, y + 0.21, z), 0.06, 0.06)
+            beam(here, (0.03, y + 0.76, z), (x + 0.14, y + 0.23, z), 0.05, 0.05)
+        # Behind each rack a shoe on the wall, against which its pinion presses it.
+        for a in RACKS:
+            slab(here, WALL, (a - 0.12, a + 0.12), (y - 0.055, y + 0.26), (-0.02, RACK_BACK - 0.012), (1, 1, 1), 0.01)
+    for a in (-0.27, 0.27):
+        for b in (SHAFT[1] - 0.86, SHAFT[1] - 0.10, AXLE[1] + 0.40, AXLE[1] + 0.80):
+            nut(part, WALL(a, b, 0.04), WALL.z, 0.022, 0.02)
+
+
+def build_bearer(batch, rng):
+    """A riveted girder from wall to wall, on which the shaft lies half way to the wheel."""
+    part = batch.part("Fixed", FRAME)
+    x, y, z = BEARER_X, SHAFT[1], SHAFT[2]
+    low, high = y - 0.34, y - 0.12
+    for b in (low, high):
+        bar(part, (x, b, -SIDE), (x, b, SIDE), 0.15, 0.018, longest=0.5)
+    bar(part, (x, low, 0.0), (x, high, 0.0), 0.02, 2 * SIDE, Z, longest=0.4, level=0.7)
+    for side in (-1, 1):
         with Rusting(part) as here:
-            box(here, HERE, (x, top - 0.42, z + s * lerp(spread_, 0.125, 0.42 / (top - y))), (0.05, 0.05, 0.03), (1, 1, 1), 0.0)
-        nut(part, (x, y - 0.035, z + s * 0.125), (0, -1, 0), 0.02, 0.025)
-    for t, r in ((0.36, 0.012), (0.72, 0.010)):
-        half = lerp(spread_, 0.125, t) + 0.03
-        b = lerp(top, y, t)
-        bar(part, (x, b, z - half), (x, b, z + half), 0.03, r, longest=0.6)
+            box(here, HERE, (x, (low + high) / 2, side * (SIDE - 0.012)), (0.34, 0.38, 0.03), (1, 1, 1), 0.006)
+        for dx in (-0.12, 0.12):
+            for b in (low - 0.02, high + 0.02):
+                nut(part, (x + dx, b, side * (SIDE - 0.027)), (0, 0, -side), 0.022)
+        for i in range(12):
+            for b in (low + 0.03, high - 0.03):
+                dome(part, (x + side * 0.012, b, -2.2 + 0.4 * i), (side, 0, 0), 0.014)
+    # The bearing: a block with a cap.
     with Rusting(part, 0.95) as here:
-        box(here, HERE, (x, y, z), (0.09, 0.05, 0.33), (1, 1, 1), 0.006)
-    iron(part, (x - 0.07, y, z), X, [(0.0, 0.0), (0.078, 0.0), (0.078, 0.14), (0.0, 0.14)], 12)
+        box(here, HERE, (x, y - 0.06, z), (0.14, 0.11, 0.26), (1, 1, 1), 0.01)
+        box(here, HERE, (x, y, z), (0.12, 0.045, 0.32), (1, 1, 1), 0.006)
+    iron(part, (x - 0.08, y, z), X, [(0.0, 0.0), (0.082, 0.0), (0.082, 0.16), (0.0, 0.16)], 12)
+    for s in (-1, 1):
+        nut(part, (x, y + 0.022, z + s * 0.125), Y, 0.02, 0.025)
+
+
+BEARER_X = 4.3
+
+
+# The bolt: half of its thickness out of the wall and of its height, and how far it reaches to both sides.
+BOLT_THICK, BOLT_HIGH, BOLT_LEFT, BOLT_RIGHT = 0.029, 0.065, 0.50, 0.49
+# The posts with the loops in which it slides, and where the iron tongue of the leaf is, seen from the bolt.
+LOOPS, TONGUE = (-0.70, -0.32, 0.43), 0.07
+WALKWAY_Y = 5.0
+
+
+def loop(part, a, b, back, front, half=0.05, thick=0.03):
+    """A flat iron bent around the bolt: above it, before it and below it."""
+    high = BOLT_HIGH + 0.008
+    with Rusting(part) as here:
+        for s in (-1, 1):
+            slab(here, WALL, (a - half, a + half), tuple(sorted((b + s * high, b + s * (high + thick)))), (back, front), (1, 1, 1), 0.003)
+        slab(here, WALL, (a - half, a + half), (b - high - thick, b + high + thick), (front - 0.012, front), (1, 1, 1), 0.004)
+
+
+def build_loops(batch, rng):
+    """Posts on the near edge of the walkway. They stand clear of the leaf, which passes behind them."""
+    part = batch.part("Fixed", FRAME)
+    middle = -BOLT[2]
+    back, front = BOLT[0] - BOLT_THICK - 0.004, BOLT[0] + BOLT_THICK + 0.02
+    for off in LOOPS:
+        a = middle + off
+        loop(part, a, BOLT[1], back - 0.012, front)
+        with Rusting(part, 0.9) as here:
+            slab(here, WALL, (a - 0.05, a + 0.05), (WALKWAY_Y - 0.12, BOLT[1] - BOLT_HIGH - 0.03), (back - 0.006, front), (1, 1, 1), 0.006)
+            # A foot on the walkway, and a stay behind which one can put a boot.
+            slab(here, WALL, (a - 0.10, a + 0.10), (WALKWAY_Y - 0.002, WALKWAY_Y + 0.016), (0.36, 0.56), (1, 1, 1), 0.003)
+            beam(here, WALL(a, WALKWAY_Y + 0.01, 0.53), WALL(a, WALKWAY_Y + 0.42, front - 0.01), 0.04, 0.02)
+        for d in (-0.06, 0.06):
+            nut(part, WALL(a + d, WALKWAY_Y + 0.016, 0.50), Y, 0.016, 0.016)
+
+
+def build_bolt(batch, rng):
+    """A square bar, beaten broad at the end on which the hammer falls, with a ring to draw it by hand."""
+    part, pale = batch.part("Bolt", RUST), batch.part("Bolt", FRAME)
+    batch.set_origin("Bolt", BOLT)
+    x, y, z = BOLT
+    middle = -z
+    with Rusting(part, 1.05) as here:
+        slab(here, WALL, (middle - BOLT_LEFT, middle + BOLT_RIGHT), (y - BOLT_HIGH, y + BOLT_HIGH), (x - BOLT_THICK, x + BOLT_THICK), (1.0, 0.95, 0.88), 0.008)
+        here.add([WALL(middle + a, y + b, x - BOLT_THICK) for a, b in ((BOLT_RIGHT, -BOLT_HIGH), (-BOLT_LEFT, -BOLT_HIGH), (-BOLT_LEFT, BOLT_HIGH), (BOLT_RIGHT, BOLT_HIGH))], [(0, 1, 2, 3)])
+        end = middle + BOLT_RIGHT
+        slab(here, WALL, (end - 0.015, end + 0.055), (y - BOLT_HIGH - 0.022, y + BOLT_HIGH + 0.022), (x - BOLT_THICK - 0.006, x + BOLT_THICK + 0.014), (1.0, 0.96, 0.9), 0.012)
+        ring = [WALL(middle + 0.24 + 0.055 * math.sin(k * math.tau / 10), y - 0.05 + 0.055 * math.cos(k * math.tau / 10), x + BOLT_THICK + 0.014) for k in range(11)]
+        tube(here, ring, 0.009, 5, caps=False)
+    # Old blows have kept the end bright.
+    pale.add([WALL(end + 0.0556, y + b, x + c) for b, c in ((-0.05, 0.028), (-0.05, -0.02), (0.05, -0.02), (0.05, 0.028))], [(0, 1, 2, 3)], (1.0, 0.98, 0.94))
 
 
 def build_bars(batch, rng):
@@ -579,23 +811,20 @@ def build_fixed(batch, rng):
     build_portal(batch, rng)
     build_guides(batch, rng)
     part = batch.part("Fixed", FRAME)
-    for z in (-2.46, 2.46):
-        bearing_bracket(part, z, FACE + 0.006, rng)
-    build_gear_case(batch, rng)
-    for x in HANGERS:
-        hanger(part, x, rng)
+    for z in BEARINGS:
+        bearing_bracket(part, z, 0.03, rng)
+    build_gears(batch, rng)
+    build_bearer(batch, rng)
+    build_loops(batch, rng)
     build_bars(batch, rng)
-
-
-HANGERS = (3.5, 7.6, 11.6)
 
 
 # --- The leaf -----------------------------------------------------------------------------------------
 
 ROWS = [0.0, 1.12, 2.22, 3.34, LEAF_H]
 SEAMS = ([-0.75, 0.62], [-0.42, 0.98], [-0.78, 0.55], [-0.5, 0.9])
-SHELVES = (0.10, 0.80, 1.55, 2.34, 3.62, 4.31)
-PLATE = ((0.0, 2.98), (2.24, 0.88))    # the middle and the size of the name plate
+SHELVES = (0.10, 0.80, 1.55, 2.26, 4.24)
+PLATE = ((0.0, 3.245), (3.14, 1.82))    # the middle and the size of the name plate, between two shelves
 
 
 def leaf_out(a, b):
@@ -621,6 +850,10 @@ def build_leaf(batch, rng):
         # Darker below every shelf, where the damp stays.
         for shelf in SHELVES:
             k *= 1.0 - 0.45 * smoothstep(0.24, 0.02, shelf - b) * (b < shelf)
+        # And where a corner of the name plate has covered it.
+        (pa, pb), (pw, ph) = PLATE
+        if -p[2] > pa + pw / 2 - BROKEN[0] and pb - ph / 2 < b < pb - ph / 2 + BROKEN[1]:
+            k *= 0.55
         return rusty(p, k, 6.0)
 
     # The body behind the plates. Its edges are seen from the side.
@@ -641,7 +874,7 @@ def build_leaf(batch, rng):
     for b in SHELVES:
         part = iron_at(b)
         bar(part, WALL(-1.98, b, LEAF_FRONT + 0.006), WALL(1.98, b, LEAF_FRONT + 0.006), 0.014, 0.10, longest=0.22, level=0.70)
-        spans = [(-1.98, 1.98)] if b < RACK_LOW - 0.1 else [(-1.98, -1.42), (-1.18, 1.18), (1.42, 1.98)]
+        spans = [(-1.98, 1.98)] if b < RACK_LOW - 0.1 else [(-1.98, RACKS[0] - 0.16), (RACKS[0] + 0.16, RACKS[1] - 0.16), (RACKS[1] + 0.16, 1.98)]
         for a0, a1 in spans:
             bar(part, WALL(a0, b + 0.045, LEAF_FRONT + 0.025), WALL(a1, b + 0.045, LEAF_FRONT + 0.025), 0.05, 0.016, longest=0.22, level=1.1)
         for i in range(20):
@@ -651,15 +884,31 @@ def build_leaf(batch, rng):
     for a in RACKS:
         _rack(batch.part("Leaf", RUST), a, rng)
         # The strap that goes on below the rack.
-        bar(wet, WALL(a, 0.02, LEAF_FRONT + 0.012), WALL(a, RACK_LOW + 0.1, LEAF_FRONT + 0.012), 0.15, 0.018, WALL.z, 0.2)
-        for i in range(5):
+        for part, low, high in ((wet, 0.02, ROWS[2]), (rust, ROWS[2], RACK_LOW + 0.1)):
+            bar(part, WALL(a, low, LEAF_FRONT + 0.012), WALL(a, high, LEAF_FRONT + 0.012), 0.15, 0.018, WALL.z, 0.2)
+        for i in range(22):
             for s in (-0.045, 0.045):
-                dome(wet, WALL(a + s, 0.2 + 0.18 * i, LEAF_FRONT + 0.021), WALL.z, 0.017)
-    name_plate(batch, "Leaf", WALL, *PLATE, [(NAME, 0.47, 0.215), (YEAR, 0.13, 0.215)], LEAF_FRONT - 0.02, LEAF_FRONT + 0.028, rng)
+                dome(iron_at(0.2 + 0.18 * i), WALL(a + s, 0.2 + 0.18 * i, LEAF_FRONT + 0.021), WALL.z, 0.017)
+    _tongue(rust, rng)
+    name_plate(batch, rng)
     _what_runs_down(batch, rng)
 
 
+def _tongue(part, rng):
+    """A strong flat iron that goes up from the leaf, with the loop through which the bolt holds it down."""
+    a, top = -BOLT[2] + TONGUE, BOLT[1] + BOLT_HIGH + 0.10
+    back, front = 0.205, 0.255
+    with Rusting(part, 0.95) as here:
+        slab(here, WALL, (a - 0.15, a + 0.15), (4.17, top), (back, front), (1, 1, 1), 0.01)
+        here.add([WALL(p, q, back) for p, q in ((a + 0.15, LEAF_H), (a - 0.15, LEAF_H), (a - 0.15, top), (a + 0.15, top))], [(0, 1, 2, 3)])
+    loop(part, a, BOLT[1], front - 0.004, BOLT[0] + BOLT_THICK + 0.016, 0.085, 0.034)
+    for b in (4.225, 4.35, BOLT[1] - 0.18, BOLT[1] - 0.34):
+        for s in (-0.09, 0.09):
+            nut(part, WALL(a + s, b, front), WALL.z, 0.022, 0.018)
+
+
 def _plate_of_leaf(rust, wet, across, up, proud, is_wet, tone):
+    """A plate of the leaf without what the plate with the name hides."""
     (a0, a1), (b0, b1) = across, up
     na, nb = max(2, round((a1 - a0) / 0.125)), max(2, round((b1 - b0) / 0.125))
 
@@ -680,7 +929,7 @@ def _plate_of_leaf(rust, wet, across, up, proud, is_wet, tone):
         for j in range(nb):
             for i in range(na):
                 a, b = lerp(a0, a1, (i + 0.5) / na), lerp(b0, b1, (j + 0.5) / nb)
-                if is_wet(a, b) == wanted:
+                if is_wet(a, b) == wanted and not (abs(a) < PLATE[1][0] / 2 - 0.5 and abs(b - PLATE[0][1]) < PLATE[1][1] / 2 - 0.15):
                     faces.append((number(i, j), number(i + 1, j), number(i + 1, j + 1), number(i, j + 1)))
         if faces:
             part.add(points, faces, [tone(p) for p in points], True)
@@ -704,7 +953,7 @@ def _rivets(rust, wet, rng, is_wet):
     (pa, pb), (pw, ph) = PLATE
     for a, b in places:
         behind = abs(a - pa) < pw / 2 + 0.02 and abs(b - pb) < ph / 2 + 0.02
-        if behind or b > RACK_LOW and min(abs(a - r) for r in RACKS) < 0.10 or b < RACK_LOW and min(abs(a - r) for r in RACKS) < 0.09:
+        if behind or min(abs(a - r) for r in RACKS) < 0.10 or b > 4.05 and abs(a + BOLT[2] - TONGUE) < 0.17:
             continue
         if min(abs(b - s) for s in SHELVES) < 0.075:
             continue
@@ -721,10 +970,10 @@ def _rivets(rust, wet, rng, is_wet):
 def _rack(part, a, rng):
     """A toothed bar. In the leaf at rest one of its gaps stands before the middle of the pinion."""
     root, tip = CONTACT - MODULE * 1.1, CONTACT + MODULE * 0.85
-    bar(part, WALL(a, RACK_LOW, (RACK_BACK + root) / 2 - 0.006), WALL(a, LEAF_H, (RACK_BACK + root) / 2 - 0.006), 0.17, root - RACK_BACK + 0.012, WALL.z, 0.25, 0.75)
+    bar(part, WALL(a, RACK_LOW, (RACK_BACK + root) / 2 - 0.006), WALL(a, RACK_TOP, (RACK_BACK + root) / 2 - 0.006), 0.17, root - RACK_BACK + 0.012, WALL.z, 0.25, 0.75)
     first = math.ceil((RACK_LOW + 0.05 - AXLE[1]) / PITCH - 0.5)
     k = first
-    while AXLE[1] + (k + 0.5) * PITCH < LEAF_H - 0.03:
+    while AXLE[1] + (k + 0.5) * PITCH < RACK_TOP - 0.03:
         b = AXLE[1] + (k + 0.5) * PITCH
         rows = [(root, 0.30 * PITCH), (tip, 0.14 * PITCH)]
         half = 0.078
@@ -733,7 +982,7 @@ def _rack(part, a, rng):
         light = tint(rng, (1.0, 0.92, 0.82), 0.08)
         part.add(points, faces, [shade(light, 0.42)] * 4 + [light] * 4)
         k += 1
-    for b in (RACK_LOW + 0.12, 2.05, 3.1, LEAF_H - 0.1):
+    for b in (RACK_LOW + 0.06, LEAF_H - 0.06):
         for s in (-1, 1):
             with Rusting(part) as here:
                 slab(here, WALL, tuple(sorted((a + s * 0.08, a + s * 0.15))), (b - 0.05, b + 0.05), (LEAF_FRONT - 0.01, LEAF_FRONT + 0.022), (1, 1, 1), 0.006)
@@ -741,17 +990,17 @@ def _rack(part, a, rng):
 
 
 def _what_runs_down(batch, rng):
-    lime, slime, rust = batch.part("Leaf", LIME), batch.part("Leaf", SLIME), batch.part("Leaf", RUST)
+    lime, slime, rust, ochre = (batch.part("Leaf", slot) for slot in (LIME, SLIME, RUST, OCHRE))
 
     def free(a, b, long):
         (pa, pb), (pw, ph) = PLATE
         if abs(a - pa) < pw / 2 + 0.04 and b > pb - ph / 2 and b - long < pb + ph / 2:
             return False
-        return b < RACK_LOW or min(abs(a - r) for r in RACKS) > 0.17
+        return b < RACK_LOW or min(*(abs(a - r) for r in RACKS), abs(a + BOLT[2] - TONGUE)) > 0.19
     # Out of the seams the lime comes in many places close together.
     done = 0
-    while done < 13:
-        a, b = rng.uniform(-1.95, 1.95), rng.choice([4.27, 3.58, 3.29, 2.27, 2.17, 1.50, 1.07])
+    while done < 9:
+        a, b = rng.uniform(-1.95, 1.95), rng.choice([4.20, 4.20, 1.50, 1.07])
         wide = rng.uniform(0.10, 0.40)
         if not free(a, b, 0.5):
             continue
@@ -759,12 +1008,15 @@ def _what_runs_down(batch, rng):
         for _ in range(rng.randint(3, 8)):
             run(lime, WALL, a + rng.uniform(-0.5, 0.5) * wide, b, rng.uniform(0.05, 0.6) ** 1.3, rng.uniform(0.008, 0.026), rng, lambda p, q: leaf_out(p, q) + 0.005, shade(colour, rng.uniform(0.6, 1.0)))
         done += 1
+    # Rust from the plate with the name, over the two lower rows of plates.
+    (pa, _), (pw, _) = PLATE
+    for _ in range(30):
+        a, b = pa + rng.uniform(-0.5, 0.5) * pw, rng.choice((2.205, 2.205, 1.50))
+        run(ochre, WALL, a, b, rng.uniform(0.15, 0.85), rng.uniform(0.010, 0.034), rng, lambda p, q: leaf_out(p, q) + 0.009, tint(rng, (0.54, 0.52, 0.50), 0.3))
     # Weed at the foot, and threads of slime from the shelves that lie below the line of the water.
     for shelf, count, longest in ((0.86, 62, 0.62), (0.16, 40, 0.15), (1.61, 44, 0.42), (0.52, 34, 0.34)):
         for _ in range(count):
             a = rng.uniform(-1.98, 1.98)
-            if shelf > RACK_LOW and min(abs(a - r) for r in RACKS) < 0.17:
-                continue
             out = LEAF_FRONT + (0.052 if shelf != 0.52 else 0.004)
             thread(slime, WALL(a, shelf, out), min(shelf - 0.01, rng.uniform(0.25, 1.0) * longest), rng, rng.uniform(0.004, 0.009))
     for _ in range(110):
@@ -779,19 +1031,38 @@ def build_pinions(batch, rng):
     part = batch.part("Pinions", RUST)
     batch.set_origin("Pinions", AXLE)
     x, y, _ = AXLE
-    round_bar(part, (x, y, SHAFT[2] + 0.2), (x, y, 2.6), 0.045, 10)
+    round_bar(part, (x, y, -SIDE + 0.03), (x, y, SIDE - 0.03), 0.045, 10)
     for a in RACKS:
         with Rusting(part) as here:
             moved(here, lambda p: gear(p, TEETH, PINION_R, 0.19, (1.0, 0.94, 0.86)), about_z((x, y, -a)))
         for s in (-1, 1):
             iron(part, (x, y, -a + s * 0.12), (0, 0, s), [(0.075, 0.0), (0.075, 0.05), (0.0, 0.05)], 10)
-    for z in (-2.46, 2.46):
-        for s in (-1, 1):
-            iron(part, (x, y, z + s * 0.085), (0, 0, s), [(0.066, 0.0), (0.066, 0.035), (0.0, 0.035)], 10)
+    for z in BEARINGS:
+        s = -1 if z > 0 else 1
+        iron(part, (x, y, z + s * 0.085), (0, 0, s), [(0.066, 0.0), (0.066, 0.035), (0.0, 0.035)], 10)
+
+
+def coupling(part, centre, axis):
+    """Two flanges with nuts, where one shaft goes on in the next."""
+    u, v, _ = basis(axis)
+    for s in (-1, 1):
+        iron(part, centre, mul(axis, s), [(0.125, 0.004), (0.125, 0.032), (0.070, 0.036), (0.070, 0.12), (0.045, 0.125)], 14)
+        for k in range(6):
+            t = k * math.tau / 6
+            nut(part, add(add(centre, mul(axis, s * 0.032)), add(mul(u, 0.098 * math.cos(t)), mul(v, 0.098 * math.sin(t)))), mul(axis, s), 0.014, 0.018)
+
+
+def build_upright(batch, rng):
+    """The upright shaft between the two gear cases."""
+    part = batch.part("Upright", RUST)
+    batch.set_origin("Upright", UPRIGHT)
+    x, y, z = UPRIGHT
+    round_bar(part, (x, y + 0.28, z), (x, SHAFT[1] - 0.28, z), 0.045, 10, 0.3)
+    coupling(part, (x, (y + SHAFT[1]) / 2, z), Y)
 
 
 def build_shaft(batch, rng):
-    """To the wheel. The couplings and the crust on it show that it turns."""
+    """High over the water to the wheel. The couplings and the crust on it show that it turns."""
     part = batch.part("Shaft", RUST)
     batch.set_origin("Shaft", SHAFT)
     x0, y, z = SHAFT
@@ -800,13 +1071,7 @@ def build_shaft(batch, rng):
     round_bar(part, (x0 + 0.3, y, z), (end, y, z), 0.045, 10, 0.45)
     x = x0 + 1.9
     while x < end - 1.2:
-        for s in (-1, 1):
-            iron(part, (x, y, z), (s, 0, 0), [(0.125, 0.004), (0.125, 0.032), (0.070, 0.036), (0.070, 0.12), (0.045, 0.125)], 14)
-        for k in range(6):
-            t = k * math.tau / 6
-            c = (0, 0.098 * math.sin(t), 0.098 * math.cos(t))
-            for s in (-1, 1):
-                nut(part, add((x + s * 0.032, y, z), c), (s, 0, 0), 0.014, 0.018)
+        coupling(part, (x, y, z), X)
         x += 3.0
     for _ in range(90):
         turn, x = rng.uniform(0, math.tau), rng.uniform(x0 + 0.6, end - 0.5)
@@ -825,8 +1090,8 @@ def build_shaft(batch, rng):
 # --- The wheel and its column ----------------------------------------------------------------------------
 
 RIM_IN, RIM_OUT, RIM_HALF, GRIPS_R = 0.595, 0.665, 0.032, 0.80
-SPOKES = 6
-BENT = 4
+# Four spokes that stand like an X, so that both plates of the sluice are seen between them.
+SPOKES, GRIPS, BENT = 4, 12, 2
 
 
 def spoke_line(k, steps=14):
@@ -869,8 +1134,8 @@ def build_wheel(batch, rng):
                 dome(here, ((RIM_IN + 0.035) * math.cos(t) - s * math.sin(t), (RIM_IN + 0.035) * math.sin(t) + s * math.cos(t), RIM_HALF + 0.002), Z, 0.012)
     # The grips: turned iron, some of them with what is left of the wood. Two have broken off.
     wood = batch.part("Wheel", "wood_dark")
-    for k in range(2 * SPOKES):
-        t = math.pi / 2 + (k + 0.0) * math.pi / SPOKES
+    for k in range(GRIPS):
+        t = math.pi / 2 + k * math.tau / GRIPS
         out = (math.cos(t), math.sin(t), 0.0)
         root = mul(out, RIM_OUT - 0.004)
         long = GRIPS_R - RIM_OUT
@@ -896,7 +1161,7 @@ def build_wheel(batch, rng):
         t, r = rng.uniform(0, math.tau), (RIM_IN + RIM_OUT) / 2
         crust(lime, HERE, r * math.cos(t), r * math.sin(t), rng.uniform(0.03, 0.06), rng.uniform(0.03, 0.06), rng, lambda _a, _b: RIM_HALF + 0.002, tint(rng, (0.34, 0.27, 0.18), 0.15))
     # A cobweb between two spokes.
-    left, right = spoke_line(1), spoke_line(2)
+    left, right = spoke_line(0), spoke_line(1)
     corners = [left[3], left[7], left[11], left[14], mul(add(left[14], right[14]), 0.53), right[14], right[11], right[7], right[3]]
     web(lime, [add(c, (0, 0, 0.004)) for c in corners], rng)
 
@@ -916,69 +1181,54 @@ def _flat_bar(part, line, wide, thick):
 
 
 def build_stand(batch, rng):
-    """A fluted column on a wide foot. It carries the end of the shaft and, on its head, the plates."""
+    """Two fluted posts with a girder between them, which carries the end of the shaft. Below it the view
+    of the sluice stays free for whoever stands at the wheel."""
     part, lime = batch.part("Stand", RUST), batch.part("Stand", LIME)
     y = HUB[1]
-    iron(part, (0, 0, 0), Y, [(0.0, 0.0), (0.30, 0.0), (0.30, 0.03), (0.285, 0.045), (0.21, 0.055), (0.19, 0.10), (0.165, 0.115), (0.165, 0.14), (0.13, 0.16)], 16, 0.9)
-    for k in range(8):
-        t = (k + 0.5) * math.tau / 8
-        nut(part, (0.25 * math.cos(t), 0.046, 0.25 * math.sin(t)), Y, 0.024, 0.026)
-    # Fluted: every second point of the ring lies deeper.
-    flutes = 14
-    profile = [(0.122, 0.15), (0.108, 0.30), (0.100, 0.55), (0.094, 0.80), (0.090, 1.05), (0.090, 1.16)]
-    with Rusting(part) as here:
-        points = []
-        for r, b in profile:
-            points += [((r * (1.0 if j % 2 else 0.84)) * math.cos(j * math.pi / flutes), b, (r * (1.0 if j % 2 else 0.84)) * math.sin(j * math.pi / flutes)) for j in range(2 * flutes)]
-        count = 2 * flutes
-        faces = [tuple(reversed(f)) for i in range(len(profile) - 1) for f in ring_faces(i * count, (i + 1) * count, count)]
-        here.add(points, faces, [(1, 1, 1) if j % 2 else (0.55, 0.52, 0.50) for _ in profile for j in range(count)])
-    iron(part, (0, 0, 0), Y, [(0.085, 1.13), (0.125, 1.15), (0.125, 1.18), (0.10, 1.19), (0.10, 1.50), (0.125, 1.52), (0.125, 1.55), (0.085, 1.57), (0.075, 1.60), (0.0, 1.60)], 16)
-    # The bearing of the shaft goes through the head of the column.
-    iron(part, (0, y, -0.17), Z, [(0.0, 0.0), (0.075, 0.0), (0.090, 0.012), (0.090, 0.05), (0.110, 0.06), (0.110, 0.29), (0.090, 0.30), (0.080, 0.36), (0.0, 0.36)], 16, 0.95)
+    flutes = 12
+    count = 2 * flutes
+    for path in ("Wheel/StandLeft", "Wheel/StandRight"):
+        x = float((SCENE.nodes["Wheel"][0].T @ (SCENE.nodes[path][1] - SCENE.nodes["Wheel"][1]))[0])
+        foot = (x, 0.0, 0.0)
+        iron(part, foot, Y, [(0.0, 0.0), (0.17, 0.0), (0.17, 0.025), (0.155, 0.04), (0.115, 0.05), (0.10, 0.09), (0.085, 0.10), (0.085, 0.13), (0.07, 0.15)], 14, 0.9)
+        for k in range(6):
+            t = (k + 0.5) * math.tau / 6
+            nut(part, (x + 0.137 * math.cos(t), 0.040, 0.137 * math.sin(t)), Y, 0.018, 0.02)
+        profile = [(0.066, 0.14), (0.060, 0.35), (0.055, 0.75), (0.052, 1.12)]
+        with Rusting(part) as here:
+            points = []
+            for r, b in profile:
+                points += [(x + r * (1.0 if j % 2 else 0.84) * math.cos(j * math.pi / flutes), b, r * (1.0 if j % 2 else 0.84) * math.sin(j * math.pi / flutes)) for j in range(count)]
+            faces = [tuple(reversed(f)) for i in range(len(profile) - 1) for f in ring_faces(i * count, (i + 1) * count, count)]
+            here.add(points, faces, [(1, 1, 1) if j % 2 else (0.55, 0.52, 0.50) for _ in profile for j in range(count)])
+        iron(part, foot, Y, [(0.05, 1.10), (0.075, 1.12), (0.075, 1.15), (0.062, 1.16), (0.062, 1.46), (0.075, 1.47), (0.075, 1.50), (0.045, 1.52), (0.032, 1.55), (0.052, 1.60), (0.035, 1.645), (0.0, 1.655)], 14)
+        # A bent stay from the post to the girder.
+        side = -1 if x > 0 else 1
+        curve = [(x + side * (0.05 + 0.30 * math.sin(t * math.pi / 2)), 0.94 + 0.34 * (1 - math.cos(t * math.pi / 2)), 0.0) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        with Rusting(part) as here:
+            tube(here, curve, 0.016, 6)
+        for _ in range(16):
+            t, b = rng.uniform(0, math.tau), rng.uniform(0.2, 1.05)
+            chip(part, Frame((x + 0.058 * math.sin(t), 0, 0.058 * math.cos(t)), t), 0.0, b, -0.003, rng.uniform(0.008, 0.018), rng)
+        for _ in range(7):
+            t, b = rng.uniform(0, math.tau), rng.choice([1.46, 1.10, 0.95])
+            at = 0.0635 if b == 1.46 else 0.058
+            run(lime, Frame((x, 0, 0), t), 0.0, b, rng.uniform(0.08, 0.26), rng.uniform(0.007, 0.013), rng, lambda _a, _b, at=at: at, tint(rng, (0.62, 0.54, 0.42), 0.1))
+    # The girder, and the bearing in its middle.
+    reach = 0.99
+    bar(part, (-reach, y + 0.055, 0.0), (reach, y + 0.055, 0.0), 0.10, 0.016, longest=0.25)
+    bar(part, (-reach, y - 0.055, 0.0), (reach, y - 0.055, 0.0), 0.10, 0.016, longest=0.25)
+    bar(part, (-reach, y, 0.0), (reach, y, 0.0), 0.016, 0.10, longest=0.25, level=0.8)
+    for i in range(9):
+        for s in (-1, 1):
+            dome(part, (-0.8 + 0.2 * i, y, s * 0.008), (0, 0, s), 0.012)
+    iron(part, (0, y, -0.17), Z, [(0.0, 0.0), (0.070, 0.0), (0.085, 0.012), (0.085, 0.05), (0.105, 0.06), (0.105, 0.28), (0.085, 0.29), (0.075, 0.35), (0.0, 0.35)], 16, 0.95)
     for k in range(6):
         t = k * math.tau / 6
-        nut(part, (0.10 * math.cos(t), y + 0.10 * math.sin(t), 0.12), Z, 0.010, 0.014)
-    _plates_of_stand(batch, part, rng)
-    for _ in range(60):
-        t, b = rng.uniform(0, math.tau), rng.uniform(0.2, 1.1)
-        r = 0.100
-        f = Frame((r * math.sin(t), 0, r * math.cos(t)), t)
-        chip(part, f, 0.0, b, -0.003, rng.uniform(0.010, 0.024), rng)
-    for _ in range(22):
-        t, b = rng.uniform(0, math.tau), rng.choice([1.50, 1.13, 1.0, 0.8])
-        f = Frame((0.0, 0, 0.0), t)
-        at = 0.1015 if b == 1.50 else 0.096
-        run(lime, f, 0.0, b, rng.uniform(0.08, 0.3), rng.uniform(0.008, 0.016), rng, lambda _a, _b, at=at: at, tint(rng, (0.62, 0.54, 0.42), 0.1))
-    # A cobweb between the column and the shaft.
-    web(lime, [(0.0, 1.56, -0.12), (0.0, 1.80, -0.05), (0.0, 2.05, -0.10), (0.0, 1.72, -0.27), (0.0, 1.42, -0.52), (0.0, 1.42, -0.35), (0.0, 1.46, -0.16)], rng, 7)
-
-
-def _plates_of_stand(batch, part, rng):
-    """Over the wheel, where neither its spokes nor its grips hide them: one plate for whoever stands at
-    the wheel, and a board with two faces for those who come along the platform from either side."""
-    size = (0.84, 0.52)
-    rows = [("СТАРИЙ", 0.280, 0.150), ("ШЛЮЗ", 0.075, 0.150)]
-    b = OVERHEAD + 0.04 + size[1] / 2
-    top = b + size[1] / 2
-    iron(part, (0, 0, 0), Y, [(0.052, 1.58), (0.042, 1.66), (0.036, 1.75), (0.034, top + 0.02), (0.05, top + 0.025), (0.05, top + 0.045), (0.032, top + 0.06),
-                              (0.045, top + 0.10), (0.032, top + 0.14), (0.0, top + 0.16)], 10)
-    name_plate(batch, "Stand", HERE, (0.0, b), size, rows, 0.036, 0.060, rng)
-    middle = 0.045 + size[0] / 2
-    for yaw, side in ((math.pi / 2, 1), (-math.pi / 2, -1)):
-        # The right hand of one reader is the left hand of the other.
-        name_plate(batch, "Stand", Frame((0.0, 0.0, 0.0), yaw), (side * middle, b), size, rows, 0.0, 0.016, rng)
-    # The back of the front plate, the arms that hold the two, and a curved stay under each.
-    with Rusting(part, 0.6) as here:
-        w, h = size
-        here.add([(x, y, 0.036) for x, y in ((w / 2, b - h / 2), (-w / 2, b - h / 2), (-w / 2, b + h / 2), (w / 2, b + h / 2))], [(0, 1, 2, 3)])
-    for dy in (-0.17, 0.17):
-        bar(part, (0, b + dy, 0.0), (0, b + dy, -0.10), 0.05, 0.05)
-        bar(part, (-0.30, b + dy, 0.030), (0.30, b + dy, 0.030), 0.035, 0.03)
-    for out in ((0.0, 0.0, -1.0), (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)):
-        points = [add(mul(out, 0.03 + 0.22 * (1 - math.cos(t * math.pi / 2))), (0, 1.92 + (b - size[1] / 2 - 1.92) * math.sin(t * math.pi / 2), 0.0)) for t in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)]
-        with Rusting(part) as here:
-            tube(here, points, 0.013, 6)
+        nut(part, (0.095 * math.cos(t), y + 0.095 * math.sin(t), 0.11), Z, 0.010, 0.014)
+    # A cobweb between a post and the girder.
+    x = 1.0
+    web(lime, [(x - 0.03, 1.28, -0.03), (x - 0.18, 1.28, -0.03), (x - 0.34, 1.27, -0.02), (x - 0.24, 1.10, 0.0), (x - 0.10, 0.97, 0.0), (x - 0.05, 1.08, 0.0)], rng, 5)
 
 
 # --- The drain ---------------------------------------------------------------------------------------------
@@ -1016,7 +1266,7 @@ def build_drain(batch, rng):
 def build():
     batch = Batch()
     for make, seed in ((build_fixed, 1889), (build_leaf, 1890), (build_pinions, 1891), (build_shaft, 1892), (build_wheel, 1893),
-                       (build_stand, 1894), (build_drain, 1895)):
+                       (build_stand, 1894), (build_drain, 1895), (build_upright, 1896), (build_bolt, 1897)):
         make(batch, random.Random(seed))
     batch.build()
     triangles = batch.triangles()

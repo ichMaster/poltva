@@ -358,18 +358,6 @@ hanger = Vector3(0.23, 0.43, 0)
 turn = -1.5707964
 halo_m = 0.8
 
-[node name="WayOut" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 4.5, -24.2)
-light_color = Color(1, 0.7, 0.38, 1)
-light_energy = 0.9
-omni_range = 6.5
-script = ExtResource("zone_lamp")
-mount = 4
-hanger = Vector3(-0.28, 0.43, 0)
-turn = 1.5707964
-survives = true
-halo_m = 0.6
-
 [node name="Middle" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -54.6)
 light_color = Color(1, 0.7, 0.38, 1)
@@ -477,18 +465,39 @@ size = Vector3(0.3, 2.3, 0.83)
 kind = 6
 
 [node name="Ceiling" type="StaticBody3D" parent="Connections/WayOut"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 5.25, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 5.25, -28)
 script = ExtResource("block")
-size = Vector3(8.1, 0.3, 2.4)
+size = Vector3(6, 0.3, 2.4)
 kind = 6
 heard_as = 1
 
 [node name="CorridorCeiling" type="StaticBody3D" parent="Connections/WayOut"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 5.25, -25.025)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 6.65, -25.025)
 script = ExtResource("block")
 size = Vector3(1.8, 0.3, 3.55)
 kind = 6
+heard_as = 0
+
+[node name="CorridorWallLeftAbove" type="StaticBody3D" parent="Connections/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.15, 5.95, -24.925)
+script = ExtResource("block")
+size = Vector3(0.3, 1.7, 3.35)
+kind = 6
 heard_as = 1
+
+[node name="CorridorWallRightAbove" type="StaticBody3D" parent="Connections/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 5.95, -25.025)
+script = ExtResource("block")
+size = Vector3(0.3, 1.7, 3.55)
+kind = 6
+heard_as = 1
+
+[node name="CorridorHead" type="StaticBody3D" parent="Connections/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 6.1, -23.1)
+script = ExtResource("block")
+size = Vector3(1.8, 1.4, 0.3)
+kind = 6
+heard_as = 0
 
 [node name="CorridorCeilingInWall" type="StaticBody3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 5.25, -22.835)
@@ -496,10 +505,8 @@ script = ExtResource("block")
 size = Vector3(1.8, 0.3, 0.83)
 kind = 6
 
-[node name="ThinBrickwork" parent="Connections/WayOut" node_paths=PackedStringArray("lamp", "zone_model") instance=ExtResource("thin_brickwork")]
+[node name="ThinBrickwork" parent="Connections/WayOut" instance=ExtResource("thin_brickwork")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 3.1, -22.5)
-lamp = NodePath("../../../Lights/WayOut")
-zone_model = NodePath("../../../Model")
 
 [node name="DropToHall" type="Node3D" parent="Connections/WayOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 3.1, -22.9)

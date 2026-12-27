@@ -1,17 +1,17 @@
 class_name ThinBrickwork
 extends Node3D
 ## The thin brickwork that closes the corridor behind zone 5 toward the hall. From the hall it is one
-## more old opening that has been bricked up. From the corridor she knocks it out with the wrench, and
-## then the way is open for good, also after a failure and in a loaded game: a drop into the hall.
+## more old opening that has been bricked up, behind a sailcloth. From the corridor one sees that the
+## bricks are new and that there is only one layer of them, and one hears the people and the water of the
+## hall through it (Ambience). Nothing says that it can be broken.
 ##
-## The origin is the middle of the sill in the face of the wall, and the hall lies on the side of +z.
-## It breaks in the parts of its model, one per blow. The bricks of each part fall on their own: that
-## is only seen, so they hurt nobody and nobody walks around them, and they come to rest close to the
-## wall. PlayerWeapons shows the blows themselves; it counts the same time.
+## Every blow of her wrench knocks out one part of the model, and the last one opens the way for good, also
+## after a failure and in a loaded game: a drop into the hall. A brickwork that still closes the way is whole
+## again in a loaded game: she always has the wrench, so that shuts nobody in.
 ##
-## The light of a lamp without a shadow goes through walls, and only the lamps near the camera have
-## one. So the lamp of the corridor shines on nothing while the brickwork stands and nobody is behind
-## it to see that. Through the open way it is seen from the hall, and then it lights the corridor alone.
+## The origin is the middle of the sill in the face of the wall, and the hall lies on the side of +z. The
+## bricks of each part fall on their own: that is only seen, so they hurt nobody and nobody walks around
+## them, and they come to rest close to the wall. The first ones tear down the sailcloth.
 
 ## The first bricks fall into the hall. "place" is the hole that they leave.
 signal fell(place: Vector3)
@@ -21,13 +21,12 @@ signal opened
 const BALANCE: Balance = preload("res://data/balance.tres")
 ## Whoever looks up when something falls listens to the nodes of this group.
 const FALLS: StringName = &"falls"
+## By this group Ambience finds the brickwork.
+const GROUP: StringName = &"thin_brickwork"
 const BREAK_SOUND: StringName = &"brickwork_break"
 const LAND_SOUND: StringName = &"bricks_land"
 const SINK_SOUND: StringName = &"bricks_sink"
 const PARTS: Array[StringName] = [&"Blow1", &"Blow2", &"Blow3"]
-## The render layer of what the lamp lights when it is seen from the hall. Nothing else is on it, and
-## every mesh stays on its own layer as well.
-const CORRIDOR_LAYER: int = 1 << 2
 
 # How the bricks lie in the brickwork, as in tools/blender/thin_brickwork.py.
 const BRICK: Vector3 = Vector3(0.26, 0.075, 0.12)
@@ -53,15 +52,9 @@ const HEAP_CELL_M: float = 0.2
 const PLACES_TRIED: int = 5
 ## Of so many bricks one breaks in two when it lands.
 const BREAKS_EVERY: int = 3
-
-## Burns in the corridor.
-@export var lamp: ZoneLamp
-## The model of the zone, and which of its meshes are the corridor.
-@export var zone_model: Node3D
-@export var corridor_meshes: String = "WayOut*"
-## The corridor, its landing and the upper part of the shaft, seen from this node. Whoever is in there
-## sees the light of the lamp.
-@export var behind: AABB = AABB(Vector3(-0.7, -1.9, -6.7), Vector3(8.4, 4.2, 6.5))
+## How far the sailcloth hangs down. When only so much of it is left above the ground, it lies there.
+const CLOTH_M: float = 2.6
+const CLOTH_LIES_M: float = 0.3
 
 
 ## One of the bricks that fall.
@@ -87,18 +80,20 @@ var _bricks: Array[Array] = []
 var _falling: Array[Falling] = []
 var _time_s: float = 0.0
 var _blows: int = 0
-var _is_breaking: bool = false
 var _is_open: bool = false
 var _floor_y: float = float(HallLayout.section("hall")["quay_y"])
-## What the lamp shines on in the scene.
-var _lit_layers: int = 0
+var _cloth_falls: bool = false
+var _cloth_m_s: float = 0.0
 ## When the bricks of a blow are heard down there.
 var _lands_at_s: PackedFloat32Array = []
 
 @onready var _solid: Block = $Solid
-@onready var _break_it: Interactable = $BreakIt
+## Takes the place of Solid with the first blow. What stuck in the wall falls down then, see Harpoon, and
+## PlayerWeapons keeps the gun lowered before it, because the hall is seen through the hole.
+@onready var _remains: Block = $Remains
 @onready var _view: MultiMeshInstance3D = $Bricks
-@onready var _dust: CPUParticles3D = $Dust
+## One for each blow, so that the dust of the one before stays in the air.
+@onready var _dusts: Array[CPUParticles3D] = [$Dust]
 @onready var _dust_below: CPUParticles3D = $DustBelow
 @onready var _spray: CPUParticles3D = $Spray
 @onready var _wall_sound: AudioStreamPlayer3D = $WallSound
@@ -107,44 +102,34 @@ var _lands_at_s: PackedFloat32Array = []
 
 func _enter_tree() -> void:
 	add_to_group(FALLS)
+	add_to_group(GROUP)
 
 
 func _ready() -> void:
 	Sounds.load_early([BREAK_SOUND, LAND_SOUND, SINK_SOUND])
-	if lamp != null:
-		_lit_layers = lamp.light_cull_mask
-		light_corridor(false)
-	var in_corridor: Array[Node] = $Model.find_children("*", "MeshInstance3D", true, false)
-	in_corridor.append(_dust)
-	if zone_model != null:
-		in_corridor.append_array(zone_model.find_children(corridor_meshes, "MeshInstance3D", true, false))
-	for node: Node in in_corridor:
-		(node as VisualInstance3D).layers |= CORRIDOR_LAYER
-	_break_it.amount = BALANCE.brickwork_blows
-	_break_it.used.connect(_on_used)
+	_part(&"ClothFallen").hide()
+	for blow: int in BALANCE.brickwork_blows - 1:
+		_dusts.append(_dusts[0].duplicate() as CPUParticles3D)
+		add_child(_dusts[-1])
+	_solid.struck.connect(_take_blow)
+	_remains.struck.connect(_take_blow)
 	QuestState.saving.connect(_on_saving)
 	QuestState.loaded.connect(_on_loaded)
 	_lay_bricks()
 	set_physics_process(false)
 
 
-func _process(_delta: float) -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	if lamp != null and camera != null:
-		light_corridor(behind.has_point(to_local(camera.global_position)))
-
-
 func _physics_process(delta: float) -> void:
 	_time_s += delta
-	while _is_breaking and _time_s >= BALANCE.get_brickwork_windup_s() + _blows * BALANCE.brickwork_blow_s:
-		_take_blow()
 	while not _lands_at_s.is_empty() and _time_s >= _lands_at_s[0]:
 		_lands_at_s.remove_at(0)
 		_land()
 	for brick: Falling in _falling:
 		_fall(brick, delta)
 	_falling = _falling.filter(func(brick: Falling) -> bool: return not _rests(brick))
-	if _falling.is_empty() and not _is_breaking and _lands_at_s.is_empty():
+	if _cloth_falls:
+		_drop_cloth(delta)
+	if _falling.is_empty() and not _cloth_falls and _lands_at_s.is_empty():
 		set_physics_process(false)
 
 
@@ -153,26 +138,17 @@ func is_open() -> bool:
 	return _is_open
 
 
-## What the lamp shines on, for somebody behind the brickwork or in the hall.
-func light_corridor(is_seen_from_behind: bool) -> void:
-	var from_hall: int = CORRIDOR_LAYER if _blows > 0 or _is_open else 0
-	var layers: int = _lit_layers if is_seen_from_behind else from_hall
-	# With every change the engine looks again for what the lamp shines on.
-	if lamp.light_cull_mask != layers:
-		lamp.light_cull_mask = layers
+## How much of it is gone: 0 while it stands whole, 1 when the way is open.
+func get_open_share() -> float:
+	return minf(float(_blows) / BALANCE.brickwork_blows, 1.0) if not _is_open else 1.0
 
 
-func _on_used(_user: Node3D) -> void:
-	if _is_breaking or _is_open:
-		return
-	_is_breaking = true
-	_break_it.enabled = false
-	_time_s = 0.0
-	set_physics_process(true)
-
-
-## All parts are gone with the last blow, however many blows there are.
+## A blow of her wrench has landed on it. All parts are gone with the last one, however many blows there are.
 func _take_blow() -> void:
+	if _is_open:
+		return
+	if _falling.is_empty() and _lands_at_s.is_empty():
+		_time_s = 0.0
 	var first: int = _parts_after(_blows)
 	_blows += 1
 	for part: int in range(first, _parts_after(_blows)):
@@ -180,11 +156,15 @@ func _take_blow() -> void:
 		for brick: Falling in _bricks[part]:
 			_falling.append(brick)
 			_show_brick(brick)
+	set_physics_process(true)
 	Sounds.play_at(_wall_sound, BREAK_SOUND)
 	# From the middle of the hole.
 	_lands_at_s.append(_time_s + sqrt(2.0 * (to_global(Vector3.ZERO).y + HEIGHT_M * 0.5 - _floor_y) / GRAVITY_M_S2))
+	_dusts[_blows % _dusts.size()].emitting = true
 	if _blows == 1:
-		_dust.emitting = true
+		_cloth_falls = true
+		_solid.process_mode = Node.PROCESS_MODE_DISABLED
+		_remains.process_mode = Node.PROCESS_MODE_INHERIT
 		fell.emit(to_global(Vector3.UP * HEIGHT_M * 0.5))
 	if _blows >= BALANCE.brickwork_blows:
 		_open()
@@ -195,10 +175,9 @@ func _parts_after(blows: int) -> int:
 
 
 func _open() -> void:
-	_is_breaking = false
 	_is_open = true
-	_break_it.enabled = false
 	_solid.process_mode = Node.PROCESS_MODE_DISABLED
+	_remains.process_mode = Node.PROCESS_MODE_DISABLED
 	opened.emit()
 
 
@@ -210,6 +189,7 @@ func _skip() -> void:
 			brick.time_s = brick.needs_s
 			brick.y = brick.to.y
 			_show_brick(brick)
+	_lay_cloth()
 	_open()
 
 
@@ -312,6 +292,23 @@ func _show_brick(brick: Falling) -> void:
 	_view.multimesh.set_instance_transform(brick.number, Transform3D(turn, place))
 
 
+## The sailcloth falls from its pole. It folds up on the quay or on the water.
+func _drop_cloth(delta: float) -> void:
+	var cloth: MeshInstance3D = _part(&"Cloth")
+	_cloth_m_s += GRAVITY_M_S2 * delta
+	cloth.position.y -= _cloth_m_s * delta
+	var left_m: float = cloth.global_position.y - maxf(_floor_y, WaterSystem.get_height())
+	cloth.scale.y = clampf(left_m / CLOTH_M, 0.05, 1.0)
+	if left_m <= CLOTH_LIES_M:
+		_lay_cloth()
+
+
+func _lay_cloth() -> void:
+	_cloth_falls = false
+	_part(&"Cloth").hide()
+	_part(&"ClothFallen").show()
+
+
 ## They reach the quay, or the water that stands on it. The dust and the spray come out for as long as
 ## bricks fall, so they are started only once.
 func _land() -> void:
@@ -327,12 +324,11 @@ func _land() -> void:
 # The saved game
 
 
-## What has begun to break cannot be stopped any more.
 func _on_saving(save: SaveGame) -> void:
-	if _is_breaking or _is_open:
+	if _is_open:
 		save.things_taken.append(SaveGame.name_of(self))
 
 
 func _on_loaded(save: SaveGame) -> void:
-	if SaveGame.name_of(self) in save.things_taken and not _is_breaking and not _is_open:
+	if SaveGame.name_of(self) in save.things_taken and not _is_open:
 		_skip()

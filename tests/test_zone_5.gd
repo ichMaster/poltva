@@ -4,6 +4,8 @@ extends GutTest
 ## real blocks of the scene.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_5_passage.tscn")
+## The mouth of its long tunnel opens over the landing.
+const WAY_BACK: PackedScene = preload("res://level/way_back.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 const GROUND: int = 1
 const RADIUS: float = 0.3
@@ -23,6 +25,9 @@ const GAP: AABB = AABB(Vector3(-0.45, -1.45, -26.75), Vector3(0.9, 1.1, 0.25))
 const SHAFT: AABB = AABB(Vector3(-1.5, 1.6, -28.5), Vector3(1.0, 3.5, 1.0))
 const LANDING: AABB = AABB(Vector3(-8.0, 3.1, -28.9), Vector3(6.5, 2.0, 1.8))
 const CORRIDOR: AABB = AABB(Vector3(-8.0, 3.1, -27.1), Vector3(1.2, 2.0, 4.6))
+## The corridor is higher before the wall of the hall, and the shaft of the tunnel stands over its beginning.
+const HIGH_CORRIDOR: AABB = AABB(Vector3(-8.0, 3.1, -27.1), Vector3(1.2, 3.4, 3.85))
+const DROP_SHAFT: AABB = AABB(Vector3(-8.0, 3.1, -28.9), Vector3(1.8, 4.6, 1.8))
 ## The grid of the rays that look at the floor and the ceiling. It begins just behind the
 ## brickwork, so that no ray meets an edge of the pools or the shaft.
 const CELL: float = 0.1
@@ -31,6 +36,7 @@ const ROWS: int = 497
 const COLUMNS: int = 30
 
 var _zone: Zone
+var _way_back: WayBack
 var _drought: float = WaterSystem.level_of(WaterSystem.State.DROUGHT)
 var _working: float = WaterSystem.level_of(WaterSystem.State.WORKING)
 var _surge: float = WaterSystem.level_of(WaterSystem.State.SURGE)
@@ -39,6 +45,8 @@ var _surge: float = WaterSystem.level_of(WaterSystem.State.SURGE)
 func before_each() -> void:
 	_zone = ZONE.instantiate()
 	add_child_autofree(_zone)
+	_way_back = WAY_BACK.instantiate()
+	add_child_autofree(_way_back)
 	# The bed of the hall in front of the brickwork belongs to another scene.
 	var bed: Block = Block.new()
 	bed.size = Vector3(5.2, 0.3, 3.0)
@@ -302,8 +310,13 @@ func test_way_out_leads_to_the_hall_and_only_down() -> void:
 	assert_almost_eq(body.position.y, UPPER_FLOOR, 0.05, "and she stands before it")
 	assert_false(_ray(drop.get_from() + Vector3.UP * 1.5, before_hall + Vector3.UP * 1.5).is_empty(), "for a ray too")
 	var brickwork: ThinBrickwork = _zone.find_child("ThinBrickwork", true, false)
-	(brickwork.get_node("BreakIt") as Interactable).use(body)
-	await wait_physics_frames(roundi(BALANCE.brickwork_blows * BALANCE.brickwork_blow_s * Engine.physics_ticks_per_second) + 2)
+	var block: Block = _ray(drop.get_from() + Vector3.UP * 1.5, before_hall + Vector3.UP * 1.5)["collider"]
+	for blow: int in BALANCE.brickwork_blows:
+		assert_false(brickwork.is_open(), "after %d blows" % blow)
+		block.struck.emit()
+		await wait_physics_frames(2)
+		if blow < BALANCE.brickwork_blows - 1:
+			block = _ray(drop.get_from() + Vector3.UP * 1.5, before_hall + Vector3.UP * 1.5)["collider"]
 	assert_true(brickwork.is_open(), "she has broken it")
 	assert_true(_walk(body, drop.get_from()), "to where the way down begins")
 	assert_true(_walk(body, before_hall), "through the opening")
@@ -343,14 +356,14 @@ func test_somebody_can_stand_at_the_markers() -> void:
 	assert_eq(_zone.get_exits().keys(), [3, 6] as Array[int])
 
 
-## Every ray from inside ends inside, or leaves through one of the three openings.
+## Every ray from inside ends inside or in the long tunnel, or leaves through one of the three openings.
 func test_no_gaps_to_the_outside() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = 5
 	var eyes: Array[Vector3] = [
 		Vector3(-1.0, 1.8, -28.0), Vector3(-1.0, 3.5, -28.0), Vector3(-1.8, 3.3, -27.3), Vector3(-1.8, 4.9, -28.7),
 		Vector3(-5.0, 4.0, -28.0), Vector3(-7.4, 4.0, -28.0), Vector3(-7.4, 4.0, -25.0), Vector3(-0.5, -2.2, -39.0),
-		Vector3(0.5, -2.2, -59.0),
+		Vector3(0.5, -2.2, -59.0), Vector3(-7.4, 6.2, -25.0), Vector3(-7.1, 6.8, -28.0),
 	]
 	for step: int in 17:
 		eyes.append(Vector3(0.0, 0.5 if step % 2 == 0 else -0.9, -27.2 - step * 3.0))
@@ -381,10 +394,10 @@ func _leaves_through_an_opening(eye: Vector3, direction: Vector3) -> bool:
 
 
 func _is_inside(point: Vector3) -> bool:
-	for room: AABB in [PASSAGE, GAP, SHAFT, LANDING, CORRIDOR]:
+	for room: AABB in [PASSAGE, GAP, SHAFT, LANDING, CORRIDOR, HIGH_CORRIDOR, DROP_SHAFT]:
 		if room.grow(0.01).has_point(point):
 			return true
-	return false
+	return _way_back.get_number(point) == WayBack.NUMBER
 
 
 ## The middle of a cell of the floor. Row 0 lies behind the brickwork.

@@ -3,8 +3,8 @@ extends Resource
 ## The air of one zone, as shares of the air that the hall has in the same water state, and the
 ## places where water drips from its ceiling. ZoneAir blends between these.
 
-## The number of the zone, as in Zone.
-@export_range(1, 7) var zone: int = 1
+## The number of the zone, as in Zone, or that of the way back, WayBack.NUMBER.
+@export_range(1, 8) var zone: int = 1
 
 @export_group("Light and haze")
 ## Light without lamps. Less in the narrow passages, where the way is to be found with a lamp.

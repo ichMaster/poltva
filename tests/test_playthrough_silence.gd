@@ -1,24 +1,53 @@
 extends PlaythroughTest
 ## Criteria 4.1 and 4.2 of phase 4 with the second ending: she plays from the first second to the
-## credits, opens the old sluice without a word, and cannot ring the bell any more.
+## credits. Without a word she goes back into the tunnels, opens the sluice with Ostap at its bolt, and leaves
+## by the long tunnel and through the thin brickwork. test_playthrough_odd_ways.gd has the way by the stairs.
+
+## What Myroslava says about the inscription on the sluice.
+const READS: Array[StringName] = [
+	&"myroslava_aside_sluice_01", &"myroslava_aside_sluice_02", &"myroslava_aside_sluice_03"]
 
 
 func test_the_story_with_the_silence() -> void:
 	await play_until_the_dam_cracks()
-	await run_to_the_platform()
+	await run_to_the_wheel()
 	var rings_before: int = play_log.rings
+	var ostap: Ostap = level.get_node("Characters/Ostap")
+	assert_true(ostap.is_at_sluice(), "Ostap is at the bolt")
 	await open_the_old_sluice()
 	assert_eq(QuestState.get_choice(), SILENCE)
-	# At first the cable still hangs, and then its end lies on the floor.
-	await try_in_vain(AT_HANDLE, handle())
-	await go([WalkStep.wait_until((level.get_node("SluiceHall/Props/BellPull") as BellPull).is_torn, 10.0)])
-	await try_in_vain(AT_HANDLE, handle())
-	assert_eq(QuestState.get_choice(), SILENCE, "the cable is torn")
-	await go_back_to_the_hall()
-	await ask_how_it_ended("Teofila", Vector3(2.7, MIDDLE_TIER_Y, -21.4))
+	assert_false(ostap.is_on_the_way(), "he has knocked it out himself")
+	await try_in_vain(LastWays.AT_WHEEL, old_wheel())
+	assert_false(play_log.held_a_weapon, "she takes the wrench only for the brickwork")
+	await go([WalkStep.wait_until(ostap.is_talking, 30.0).named("wait for his last words")])
+	await leave_by_the_tunnel()
+	await ask_how_it_ended("Hnat", Vector3(-2.8, MIDDLE_TIER_Y, -19.8))
+	assert_true(ostap.is_gone())
 	await watch_the_end()
 	assert_whole_story(SILENCE)
 	assert_eq(play_log.failures, [] as Array[int])
 	assert_eq(play_log.rings, rings_before, "the bell stays silent")
-	assert_true((level.get_node("SluiceHall/Props/Gangway") as Gangway).is_broken(), "Ostap cannot leave")
-	assert_false(play_log.held_a_weapon)
+	assert_true((level.get_node("SluiceHall/Props/Gangway") as Gangway).is_broken(), "nobody else goes by it")
+	assert_true(thin_brickwork().is_open())
+	assert_false(door().is_open(), "she was never at the door to the hall")
+	assert_false(player.get_target_body().holds_weapon, "and has put it away")
+
+
+## With her lamp on in the settling chamber, as anybody would have it there. She reads the inscription on the
+## sluice before she has met Ostap, and all that she thinks of it comes one after another.
+func search_for_ostap() -> void:
+	var said: Dictionary[StringName, Vector3] = {}
+	var note: Callable = func(line: StringName) -> void:
+		if line in READS:
+			said[line] = player.global_position
+	VoicePlayer.line_began.connect(note)
+	await go(sluice_to_settling())
+	await (sneaker as StoryWalker).press(&"lamp")
+	await go(through_settling())
+	await (sneaker as StoryWalker).press(&"lamp")
+	await go(settling_to_ostap())
+	VoicePlayer.line_began.disconnect(note)
+	for line: StringName in said:
+		gut.p("%s at %.1v" % [line, said[line]])
+	assert_eq(said.keys(), READS)
+	assert_eq(play_log.met_ostap_at_s, INF)

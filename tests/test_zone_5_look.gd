@@ -4,6 +4,8 @@ extends GutTest
 ## triangles of the model; tests/test_zone_5.gd does the same with the solid blocks.
 
 const ZONE: PackedScene = preload("res://level/zones/zone_5_passage.tscn")
+## The long tunnel ends in a shaft over the corridor. What is seen of it: test_way_back_look.gd.
+const WAY_BACK: PackedScene = preload("res://level/way_back.tscn")
 const MAX_TRIANGLES: int = 170_000
 const MAX_TRIANGLES_IN_VIEW: int = 150_000
 ## One of the 8 omni lights of a mesh can be the lamp of the player.
@@ -32,6 +34,7 @@ var _model: Node3D
 func before_each() -> void:
 	_zone = ZONE.instantiate()
 	add_child_autofree(_zone)
+	add_child_autofree(WAY_BACK.instantiate())
 	_model = _zone.get_node("Model/Passage")
 	await wait_physics_frames(2)
 	if not _faces.is_empty():
@@ -204,7 +207,8 @@ func test_either_the_near_or_the_far_brickwork_is_shown() -> void:
 
 
 ## Every direction from places where the player can be ends at the front of a surface. The only
-## openings are the crawl hole, the doorway to the hall and the opening into the sluice hall.
+## openings are the crawl hole, the doorway to the hall, the opening into the sluice hall and the mouth of
+## the long tunnel in the shaft over the corridor.
 func test_no_holes_are_seen_from_inside() -> void:
 	var holes: Array[String] = []
 	var shell: Array[String] = _parts(["Passage", "Vault", "WayOut"]) + _parts(["Brickwork"])
@@ -218,13 +222,14 @@ func test_no_holes_are_seen_from_inside() -> void:
 			var turn: float = index * PI * (3.0 - sqrt(5.0))
 			var direction: Vector3 = Vector3(cos(turn) * sqrt(1.0 - up * up), up, sin(turn) * sqrt(1.0 - up * up))
 			var hit: Dictionary = _first_hit(eye, direction, shell)
-			var first: Vector3 = hit["position"] if not hit.is_empty() else eye + direction * 60.0
+			var end: Vector3 = eye + direction * 60.0
+			var first: Vector3 = hit["position"] if not hit.is_empty() else end
 			# A side that is not drawn, such as the back of a drip of mortar, shows what is close behind.
 			while not hit.is_empty() and not _shows_front(hit, direction) and first.distance_to(hit["position"] as Vector3) < 0.3:
 				hit = _first_hit((hit["position"] as Vector3) + direction * 0.0005, direction, shell)
 			if not hit.is_empty() and _shows_front(hit, direction) and first.distance_to(hit["position"] as Vector3) < 0.3:
 				continue
-			if not _leaves_by_an_opening(eye, first):
+			if not _leaves_by_an_opening(eye, end if hit.is_empty() else first):
 				holes.append("from %.1v towards %.2v, %s" % [eye, direction, hit.get("mesh", "nothing")])
 	assert_eq(holes.slice(0, 8), [] as Array[String], "%d rays" % holes.size())
 
@@ -432,6 +437,8 @@ func _height_below(from: Vector3, parts: Array[String]) -> float:
 
 
 func _leaves_by_an_opening(eye: Vector3, end: Vector3) -> bool:
+	if AABB(Vector3(-8.1, 5.15, -28.95), Vector3(0.15, 2.6, 1.9)).intersects_segment(eye, end) != null:
+		return true
 	var at_end: Variant = Plane(Vector3.BACK, END_Z + 0.02).intersects_segment(eye, end)
 	if at_end != null:
 		return absf((at_end as Vector3).x) < 1.6

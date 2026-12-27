@@ -26,6 +26,14 @@ damping = 0.6
 hipass = 0.1
 wet = 0.195
 
+[sub_resource type="AudioEffectReverb" id="way_back"]
+resource_name = "WayBack"
+predelay_msec = 160.0
+predelay_feedback = 0.3
+room_size = 0.72
+hipass = 0.12
+wet = 0.21
+
 [sub_resource type="AudioEffectReverb" id="around"]
 resource_name = "Around"
 predelay_msec = 20.0
@@ -163,9 +171,17 @@ bus/11/volume_db = 0.0
 bus/11/send = &"Voice"
 bus/11/effect/0/effect = SubResource("walkway")
 bus/11/effect/0/enabled = true
-bus/12/name = &"Music"
+bus/12/name = &"EchoWayBack"
 bus/12/solo = false
 bus/12/mute = false
 bus/12/bypass_fx = false
 bus/12/volume_db = 0.0
-bus/12/send = &"Master"
+bus/12/send = &"Voice"
+bus/12/effect/0/effect = SubResource("way_back")
+bus/12/effect/0/enabled = true
+bus/13/name = &"Music"
+bus/13/solo = false
+bus/13/mute = false
+bus/13/bypass_fx = false
+bus/13/volume_db = 0.0
+bus/13/send = &"Master"

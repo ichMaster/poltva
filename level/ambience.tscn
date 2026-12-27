@@ -194,6 +194,25 @@ panning_strength = 0.7
 bus = &"World"
 area_mask = 0
 
+[node name="BehindBrickwork" type="Node3D" parent="."]
+
+[node name="People" type="AudioStreamPlayer3D" parent="BehindBrickwork"]
+stream = ExtResource("crowd")
+volume_db = -1.0
+unit_size = 0.3
+max_distance = 7.0
+attenuation_filter_cutoff_hz = 650.0
+bus = &"World"
+
+[node name="Water" type="AudioStreamPlayer3D" parent="BehindBrickwork"]
+stream = ExtResource("canal")
+volume_db = -5.0
+pitch_scale = 0.33
+unit_size = 0.3
+max_distance = 7.0
+attenuation_filter_cutoff_hz = 650.0
+bus = &"World"
+
 [node name="Singles" type="Node3D" parent="."]
 
 [node name="Player1" type="AudioStreamPlayer3D" parent="Singles"]

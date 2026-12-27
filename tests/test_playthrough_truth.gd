@@ -15,9 +15,9 @@ func test_the_story_with_the_truth() -> void:
 			func() -> void: ostap_was_at.append(ostap.global_position))
 	await ring_the_bell()
 	assert_eq(QuestState.get_choice(), TRUTH)
-	for wheel: Interactable in [old_wheel(), red_wheel()]:
-		await try_in_vain(before(wheel), wheel)
-	assert_eq(QuestState.get_choice(), TRUTH, "the wheels are jammed")
+	await try_in_vain(before(red_wheel()), red_wheel())
+	assert_eq(QuestState.get_choice(), TRUTH, "the red wheel is jammed")
+	assert_eq(old_wheel().prompt, GateControl.JAMMED_TEXT, "and so is the one in the tower")
 	assert_eq(old_sluice().get_lift(), 0.0)
 	await go_back_to_the_hall()
 	await see_the_tier_break_away()

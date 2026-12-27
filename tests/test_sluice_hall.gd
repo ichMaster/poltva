@@ -1,8 +1,9 @@
 extends GutTest
 ## What the sluice hall has to do for the player with its light and its walls. The way in from the passage
 ## is so dark that she needs her lamp, and the lamps of the station leave it dark in every state of the
-## water. In the last choice she sees from Ostap's room where the wheel of the old sluice and the handle of
-## the bell are, and at each place that she has to find then burns a steady lantern.
+## water. In the last choice she sees from Ostap's room where the handle of the bell is, and from the wheel
+## of the sluice, on the balcony of the tower behind the old waterworks, she sees the sluice with its name.
+## At each place that she has to find then burns a steady lantern.
 
 const SCENES: Array[PackedScene] = [
 	preload("res://level/zones/zone_5_passage.tscn"), preload("res://level/zones/zone_6_sluice.tscn"),
@@ -22,8 +23,25 @@ const DARK_UP_TO_M: float = 1.7
 const BESIDE_OSTAP: Array[Vector3] = [
 	Vector3(-7.75, PLATFORM_Y, -94.85), Vector3(-7.2, PLATFORM_Y, -94.85), Vector3(-6.7, PLATFORM_Y, -94.6),
 ]
-## The middle of what she has to find: the old wheel, and the plate over the handle of the bell.
-const OLD_WHEEL: Vector3 = Vector3(4.62, 4.35, -86.4)
+## Where she stands to turn the wheel of the sluice, and the middle of the wheel.
+const AT_WHEEL: Vector3 = Vector3(-23.9, 6.2, -91.2)
+const WHEEL: Vector3 = Vector3(-23.9, 7.55, -92.08)
+## What she sees from there: the plate with the name of the sluice on its leaf, as the middle and the half of
+## the size, and the bolt that Ostap knocks out.
+const NAME_PLATE: Vector3 = Vector3(-23.9, 1.25, -100.8)
+const HALF_PLATE: Vector2 = Vector2(1.5, 0.85)
+const BOLT: Vector3 = Vector3(-23.22, 3.85, -100.66)
+## The board with the way to Dry Ford, beside the opening from the tank room to the tunnel. She sees it as soon
+## as she has come around the vessel from the hall, and when she has walked a few steps from the valves.
+const BOARD: Vector3 = Vector3(-19.55, 6.72, -77.65)
+const FROM_HALL: Vector3 = Vector3(-13.6, 5.3, -79.0)
+const FROM_VALVES: Vector3 = Vector3(-17.6, 5.3, -80.6)
+## No sign tells of the wheel. She sees it and its lantern from the tunnel, where she has come up the steps.
+const WAY_BACK: PackedScene = preload("res://level/way_back.tscn")
+const AT_JUNCTION: Array[Vector3] = [
+	Vector3(-24.0, 6.2, -79.0), Vector3(-23.4, 6.2, -79.4), Vector3(-22.9, 6.2, -79.0),
+]
+## The plate over the handle of the bell.
 const BELL_PLATE: Vector3 = Vector3(4.2, 5.1, -84.0)
 const FIRST_STEP: Vector3 = Vector3(4.1, PLATFORM_Y, -76.6)
 const RED_WHEEL: Vector3 = Vector3(3.6, 4.1, -91.5)
@@ -83,19 +101,59 @@ func test_a_kerb_lies_before_the_pool() -> void:
 
 
 ## The door stands open in the last stage.
-func test_both_places_of_the_choice_are_seen_from_ostaps_door() -> void:
+func test_the_handle_of_the_bell_is_seen_from_ostaps_door() -> void:
 	(_zones[6].get_node("Props/KeeperDoor/Leaf") as Block).free()
 	await wait_physics_frames(1)
 	for from: Vector3 in BESIDE_OSTAP:
 		var eyes: Vector3 = from + Vector3.UP * EYES_M
-		for place: Vector3 in [OLD_WHEEL, BELL_PLATE] as Array[Vector3]:
+		assert_lt(eyes.distance_to(BELL_PLATE), IN_SIGHT_M)
+		assert_true(_is_free(eyes, BELL_PLATE), "it is seen from %.1v" % eyes)
+
+
+## No wall and no floor is between her eyes and any corner of the plate, or the bolt.
+func test_the_sluice_and_its_name_are_seen_from_the_wheel() -> void:
+	assert_almost_eq(_ground_y(AT_WHEEL + Vector3.UP), AT_WHEEL.y, 0.01, "she stands there")
+	assert_almost_eq((_zones[6].get_node("Props/OldSluice/Wheel/Turning") as Node3D).global_position, WHEEL, Vector3.ONE * 0.05)
+	var eyes: Vector3 = AT_WHEEL + Vector3.UP * EYES_M
+	var places: Array[Vector3] = [BOLT]
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)] as Array[Vector2]:
+		places.append(NAME_PLATE + Vector3(corner.x * HALF_PLATE.x, corner.y * HALF_PLATE.y, 0.0))
+	for place: Vector3 in places:
+		assert_lt(eyes.distance_to(place), IN_SIGHT_M)
+		assert_eq(_wall_between(eyes, place), "", "%.1v is seen" % place)
+
+
+## It is faint, but her own lamp does not reach so far.
+func test_a_lantern_shines_on_the_name_of_the_sluice() -> void:
+	var near: Array[ZoneLamp] = _lamps().filter(func(lamp: ZoneLamp) -> bool:
+		return lamp.source == ZoneLamp.Source.OIL and lamp.global_position.distance_to(NAME_PLATE) < lamp.omni_range * 0.75 \
+				and _wall_between(lamp.global_position, NAME_PLATE) == "")
+	assert_eq(near.size(), 1, "one lantern shines on it")
+
+
+func test_the_board_with_the_way_is_seen_in_the_tank_room() -> void:
+	for from: Vector3 in [FROM_HALL, FROM_VALVES] as Array[Vector3]:
+		var eyes: Vector3 = from + Vector3.UP * EYES_M
+		assert_true(_is_free(eyes, BOARD), "from %.1v" % eyes)
+		assert_lt(eyes.distance_to(BOARD), 11.0)
+
+
+func test_the_wheel_and_its_lantern_are_seen_from_the_steps_of_the_tank_room() -> void:
+	add_child_autofree(WAY_BACK.instantiate())
+	await wait_physics_frames(1)
+	var lamp: ZoneLamp = _zones[6].get_node("Lights/LampWheel")
+	assert_eq([lamp.source, lamp.is_visible_in_tree()], [ZoneLamp.Source.OIL, true])
+	for from: Vector3 in AT_JUNCTION:
+		assert_almost_eq(_ground_y(from + Vector3.UP), from.y, 0.05, "she stands at %.1v" % from)
+		var eyes: Vector3 = from + Vector3.UP * EYES_M
+		for place: Vector3 in [WHEEL, lamp.get_flame()] as Array[Vector3]:
+			assert_eq(_wall_between(eyes, place), "", "%.1v from %.1v" % [place, eyes])
 			assert_lt(eyes.distance_to(place), IN_SIGHT_M)
-			assert_true(_is_free(eyes, place), "%.1v is seen from %.1v" % [place, eyes])
 
 
 ## The state of the water changes nothing about them. The red wheel does nothing any more, so it has none.
 func test_a_steady_lantern_burns_at_each_place_of_the_last_stage() -> void:
-	for place: Vector3 in [OLD_WHEEL, BELL_PLATE, FIRST_STEP + Vector3.UP * EYES_M] as Array[Vector3]:
+	for place: Vector3 in [WHEEL, BELL_PLATE, FIRST_STEP + Vector3.UP * EYES_M] as Array[Vector3]:
 		var near: Array[ZoneLamp] = _lamps().filter(func(lamp: ZoneLamp) -> bool:
 			return lamp.source == ZoneLamp.Source.OIL and lamp.get_flame().distance_to(place) < SHOWS_WITHIN_M \
 					and _is_free(lamp.global_position, place))
@@ -104,10 +162,10 @@ func test_a_steady_lantern_burns_at_each_place_of_the_last_stage() -> void:
 		assert_gt(lamp.get_flame().distance_to(RED_WHEEL), SHOWS_WITHIN_M, "%s stands away from the red wheel" % lamp.name)
 
 
-## The sluice cannot be seen from the passage. What trickles there is heard from its end on, a little.
+## The sluice cannot be seen from the drain. What trickles there is heard from its end on, a little.
 func test_the_old_sluice_is_heard_before_it_is_seen() -> void:
 	var trickle: AudioStreamPlayer3D = _zones[6].get_node("Props/OldSluice/Trickle")
-	var ear: Vector3 = Vector3(0.1, BED_Y + EYES_M, -75.0)
+	var ear: Vector3 = Vector3(-20.6, 1.1, -80.4)
 	var away_m: float = trickle.global_position.distance_to(ear)
 	assert_lt(away_m, trickle.max_distance)
 	assert_gt(trickle.volume_db + linear_to_db(trickle.unit_size / away_m), HEARD_FROM_DB)
@@ -130,6 +188,21 @@ func _lamps() -> Array[ZoneLamp]:
 func _is_free(from: Vector3, to: Vector3) -> bool:
 	var hit: Dictionary = _hit(from, to)
 	return hit.is_empty() or (hit["position"] as Vector3).distance_to(to) < 0.6
+
+
+## The wall or the floor that a line goes through, or nothing. The irons of the sluice and the railings do not
+## hide what is behind them.
+func _wall_between(from: Vector3, to: Vector3) -> String:
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, GROUND)
+	for number: int in 20:
+		var hit: Dictionary = _zones[6].get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			return ""
+		var path: String = str(_zones[6].get_path_to(hit["collider"] as Node))
+		if not path.begins_with("Props/OldSluice/") and "Rail" not in path:
+			return path
+		query.exclude = query.exclude + ([hit["rid"]] as Array[RID])
+	return "too much"
 
 
 func _ground_y(from: Vector3) -> float:

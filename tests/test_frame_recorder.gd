@@ -1206,8 +1206,8 @@ func test_a_measurement_by_zones_that_is_not_complete_does_not_count() -> void:
 	var changes: Dictionary[String, Callable] = {
 		"only a part of the zones was measured: 5, 6": func(run: FrameReport.Run) -> void: run.options.zones = [5, 6],
 		"each viewpoint was measured for only 9.0 s instead of 10.0": func(run: FrameReport.Run) -> void: run.options.seconds = 9.0,
-		"z6_wheels, surge: the water was at \"working\"": func(run: FrameReport.Run) -> void:
-			run.water_at[_index(run, "z6_wheels, surge")] = "working",
+		"z6_sluice_wheel, surge: the water was at \"working\"": func(run: FrameReport.Run) -> void:
+			run.water_at[_index(run, "z6_sluice_wheel, surge")] = "working",
 		"z7_shaft, surge: the water was at \"unknown\"": func(run: FrameReport.Run) -> void:
 			run.water_at[_index(run, "z7_shaft, surge")] = "",
 		"only 20 of 21 viewpoints have frames": func(run: FrameReport.Run) -> void: run.viewpoint_names.append("more"),

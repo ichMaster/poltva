@@ -29,7 +29,10 @@ const TUNNELS: Dictionary[String, AABB] = {
 	"service": AABB(Vector3(-14.1, 0.3, -78.5), Vector3(3.6, 2.6, 1.2)),
 	"machine": AABB(Vector3(-19.6, 0.3, -83.6), Vector3(5.0, 4.6, 6.6)),
 	"store": AABB(Vector3(-19.6, 0.3, -88.6), Vector3(5.0, 2.5, 4.4)),
-	"settling": AABB(Vector3(-26.4, -2.0, -101.0), Vector3(5.0, 7.6, 23.4)),
+	"settling": AABB(Vector3(-26.4, -2.0, -93.0), Vector3(5.0, 7.6, 15.4)),
+	# The end of the settling chamber is open up to the vault of the tower. In its far wall is the sluice.
+	"tower": AABB(Vector3(-26.4, -2.0, -101.0), Vector3(5.0, 11.6, 8.0)),
+	"balcony": AABB(Vector3(-26.4, 6.2, -93.0), Vector3(5.0, 2.8, 4.0)),
 	"keepers": AABB(Vector3(-20.9, 3.0, -101.0), Vector3(5.7, 2.6, 5.6)),
 	"pipe": AABB(Vector3(-17.4, 3.0, -95.0), Vector3(1.4, 2.6, 6.0)),
 	"lamps": AABB(Vector3(-15.5, 3.0, -91.7), Vector3(4.5, 2.6, 2.7)),
@@ -48,7 +51,10 @@ const OPENINGS: Dictionary[String, AABB] = {
 	"machine to store": AABB(Vector3(-16.2, 0.3, -84.2), Vector3(1.1, 2.5, 0.6)),
 	"drain": AABB(Vector3(-21.4, 0.3, -80.9), Vector3(1.8, 1.2, 1.0)),
 	"machine to valves": AABB(Vector3(-17.4, 2.9, -84.2), Vector3(1.4, 1.8, 0.6)),
-	"settling to keepers": AABB(Vector3(-21.4, 3.0, -100.5), Vector3(0.5, 2.6, 1.2)),
+	"settling to keepers": AABB(Vector3(-21.4, 3.0, -100.6), Vector3(0.5, 2.6, 1.6)),
+	"balcony to way back": AABB(Vector3(-25.0, 6.2, -89.0), Vector3(2.2, 2.3, 0.3)),
+	"tank to way back": AABB(Vector3(-20.0, 5.3, -79.6), Vector3(0.4, 2.2, 1.2)),
+	"keepers to porch": AABB(Vector3(-15.2, 3.0, -97.7), Vector3(1.3, 1.9, 0.9)),
 	"keepers to pipe": AABB(Vector3(-17.4, 3.0, -95.4), Vector3(1.4, 2.6, 0.4)),
 	"pipe to lamps": AABB(Vector3(-16.0, 3.0, -90.9), Vector3(0.5, 2.6, 1.0)),
 	"pipe to valves": AABB(Vector3(-17.4, 3.0, -89.0), Vector3(1.4, 2.6, 0.4)),
@@ -59,10 +65,17 @@ const OPENINGS: Dictionary[String, AABB] = {
 	"stair to porch": AABB(Vector3(-12.7, 3.0, -97.7), Vector3(0.3, 2.6, 0.9)),
 	"porch to Ostap": AABB(Vector3(-10.5, 3.0, -95.3), Vector3(0.5, 1.9, 0.9)),
 }
+## The air of the long tunnel behind the balcony and of the ramp that leads to it, which are a scene of their own.
+const WAY_BACK: Array[AABB] = [
+	AABB(Vector3(-25.0, 6.2, -88.7), Vector3(2.2, 2.6, 61.8)), AABB(Vector3(-22.8, 5.3, -79.6), Vector3(2.8, 3.0, 1.2)),
+]
+## The slot over the back door, into which its leaf goes up. In there the model has a dark lid.
+const DOOR_SLOT: AABB = AABB(Vector3(-14.7, 4.9, -97.76), Vector3(0.3, 0.3, 1.02))
 ## The rooms that a surge floods, and those that stay dry in it. The names are those of SluiceWays.
 const LOW_ROOMS: Array[StringName] = [&"service", &"machine", &"store", &"drain", &"settling landing", &"entry",
 	&"near bank", &"far bank", &"bank by the dam"]
 const DRY_ROOMS: Array[StringName] = [&"keepers", &"pipe", &"lamps", &"valves", &"tank", &"outlet", &"stair", &"porch",
+	&"walkway", &"balcony",
 	&"end of the porch", &"ostap", &"near gallery", &"far gallery", &"platform", &"platform behind the wall",
 	&"platform behind the arch"]
 
@@ -142,6 +155,7 @@ func test_walls_have_only_the_openings_to_zones_5_and_7_and_to_the_tunnels() -> 
 ## tunnel. So nobody looks or falls out of them anywhere, and every opening is where it is written down.
 func test_the_tunnels_are_closed_in_but_for_their_openings() -> void:
 	var air: Dictionary[String, AABB] = TUNNELS.merged(OPENINGS)
+	var known: Array[AABB] = air.values() + WAY_BACK + ([DOOR_SLOT] as Array[AABB])
 	var wrong: PackedStringArray = []
 	var looked_at: int = 0
 	for tunnel: String in air:
@@ -157,8 +171,8 @@ func test_the_tunnels_are_closed_in_but_for_their_openings() -> void:
 						place[across] = one
 						place[along] = other
 						looked_at += 1
-						var is_known: bool = place.x > -HALL_HALF_M or air.values().any(
-							func(known: AABB) -> bool: return known.grow(0.001).has_point(place))
+						var is_known: bool = place.x > -HALL_HALF_M or known.any(
+							func(box_there: AABB) -> bool: return box_there.grow(0.001).has_point(place))
 						if not is_known and not _is_solid(place):
 							wrong.append("%s at %.2v" % [tunnel, place])
 	assert_gt(looked_at, 5000)
@@ -168,6 +182,9 @@ func test_the_tunnels_are_closed_in_but_for_their_openings() -> void:
 ## She fits through every opening: standing, crouching through the drain, and climbing over the sill of the
 ## window between the machine chamber and the valves.
 func test_the_openings_of_the_tunnels_are_free() -> void:
+	# The back door opens in the last stage.
+	(_zone.get_node("Props/BackDoor/Leaf") as Node).free()
+	await wait_physics_frames(1)
 	for opening: String in OPENINGS:
 		var box: AABB = OPENINGS[opening]
 		var middle: Vector3 = box.get_center()
@@ -205,7 +222,7 @@ func test_rungs_lead_from_floor_to_floor() -> void:
 	var all: Array[Node] = _zone.find_children("*", "Area3D", true, false).filter(
 		func(node: Node) -> bool: return node is Rungs)
 	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -80.6), Vector3(3.0, BED_Y, -88.2), Vector3(-3.0, BED_Y, -85.2),
-		Vector3(3.0, -2.6, GANGWAY_Z), Vector3(-21.4, -2.0, -99.9), Vector3(-24.9, 0.3, -78.7), Vector3(-17.8, 0.3, -78.2)]
+		Vector3(3.0, -2.6, GANGWAY_Z), Vector3(-21.4, -2.0, -99.5), Vector3(-24.9, 0.3, -78.7), Vector3(-17.8, 0.3, -78.2)]
 	# The planks of the gangway cover the last ones. How they open is in test_choice.gd.
 	var below_gangway: Rungs = _zone.get_node("Connections/RungsBehindGates")
 	assert_false(below_gangway.is_open())
@@ -340,10 +357,10 @@ func test_a_surge_covers_the_low_rooms_but_not_the_room_of_ostap() -> void:
 	assert_true(_hit(Vector3(-8.0, 0.6, -86.0), Vector3(0.0, 0.6, -86.0)).is_empty(), "open toward the channel")
 
 
-func test_wheels_handle_and_stairs_are_opposite_the_room_of_ostap() -> void:
-	for wheel: Node3D in _wheels():
-		assert_gt(wheel.global_position.x, CHANNEL_HALF_M)
-		assert_almost_eq(_ground_y(wheel.global_position + wheel.global_basis.z * 0.9 + Vector3.UP * 0.5), PLATFORM_Y, 0.01)
+func test_wheel_handle_and_stairs_are_opposite_the_room_of_ostap() -> void:
+	var wheel: Node3D = _zone.find_children("*", "GateControl", true, false)[0]
+	assert_gt(wheel.global_position.x, CHANNEL_HALF_M)
+	assert_almost_eq(_ground_y(wheel.global_position + wheel.global_basis.z * 0.9 + Vector3.UP * 0.5), PLATFORM_Y, 0.01)
 	for part: String in ["Cable", "Handle"]:
 		assert_gt((_zone.get_node("Props/BellPull/" + part) as Block).bounds().position.x, CHANNEL_HALF_M)
 	var handle: AABB = (_zone.get_node("Props/BellPull/Handle") as Block).bounds()
@@ -351,6 +368,19 @@ func test_wheels_handle_and_stairs_are_opposite_the_room_of_ostap() -> void:
 	assert_gt((_zone.get_node("Connections/StairRamp") as Block).bounds().position.x, CHANNEL_HALF_M)
 	for block: Block in _zone.get_node("Props/Hideout").get_children():
 		assert_lt(block.bounds().end.x, -CHANNEL_HALF_M)
+
+
+## The other wheel is on the balcony of the tower, higher than the water of the flood rises, and she looks down at
+## the sluice while she turns it.
+func test_the_wheel_of_the_sluice_is_over_the_flood_and_faces_the_sluice() -> void:
+	var sluice: OldSluice = _zone.find_children("*", "OldSluice", true, false)[0]
+	var wheel: Node3D = sluice.get_node("Wheel")
+	var before: Vector3 = wheel.global_position + wheel.global_basis.z * 0.9
+	var ground: float = _ground_y(before + Vector3.UP * 0.5)
+	assert_almost_eq(ground, wheel.global_position.y, 0.01, "it stands on the floor of the balcony")
+	assert_gt(ground, BALANCE.sluice_flood_full_m + 0.5)
+	var away: Vector3 = sluice.global_position - before
+	assert_gt(-wheel.global_basis.z.dot(Vector3(away.x, 0.0, away.z).normalized()), 0.99, "the sluice is straight ahead")
 
 
 # The gangway
@@ -768,9 +798,3 @@ func _walk(walker: CharacterBody3D, places: Array[Vector3]) -> float:
 				steepest = maxf(steepest, walker.get_floor_angle())
 	return steepest
 
-
-## What she turns on the platform: the red wheel and the one of the old sluice.
-func _wheels() -> Array[Node3D]:
-	return [
-		_zone.find_children("*", "GateControl", true, false)[0] as Node3D,
-		_zone.find_children("*", "OldSluice", true, false)[0].get_node("Wheel") as Node3D]

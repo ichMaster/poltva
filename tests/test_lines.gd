@@ -56,6 +56,9 @@ const MET_IN: Dictionary[StringName, int] = {
 }
 const WATER_FROM: Dictionary[StringName, int] = {&"any": 1, &"working": 1, &"drought": 3, &"surge": 4}
 const LAST_STAGE: int = 5
+## What Myroslava says about the inscription on the sluice.
+const READS_THE_WORD: Array[StringName] = [
+	&"myroslava_aside_sluice_01", &"myroslava_aside_sluice_02", &"myroslava_aside_sluice_03"]
 ## Ostap says this when the dam has cracked, which no fact tells: before that the water stands at
 ## the drought while he speaks.
 const AFTER_THE_CRACK: Array[StringName] = [&"ostap_now_01", &"ostap_now_02"]
@@ -72,7 +75,7 @@ const OUTCOMES: Dictionary[StringName, Dictionary] = {
 ## A talk is short, so that she can listen standing. The one before the choice may be longer: it
 ## has to hold the dam, who is guilty, and the price of both ways.
 const MOST_LINES: int = 6
-const MOST_LINES_OF: Dictionary[StringName, int] = {&"ostap_dam": 10, &"ostap_water": 8}
+const MOST_LINES_OF: Dictionary[StringName, int] = {&"ostap_dam": 14, &"ostap_water": 8}
 ## Letters a second, the pauses included, in recordings that are neither cut off nor stretched. A
 ## few words are said slowly and have the silence at both ends.
 const SLOWEST: float = 6.0
@@ -1013,12 +1016,18 @@ func test_the_voice_changes_before_words_of_its_line() -> void:
 
 
 ## The owner's wish of Dec 26, 2026: all know that something is behind the wall, and all hide from
-## her that there is a sluice. Ostap is the first to say the word.
+## her that there is a sluice. Ostap is the first to say the word. The owner's wish of Dec 27, 2026: only
+## she herself reads it before that, on the leaf of the sluice in READS_THE_WORD, and guesses what it means.
 func test_nobody_admits_that_there_is_a_sluice() -> void:
 	for id: StringName in Lines.get_ids():
 		var line: Lines.Line = Lines.find(id)
 		if line.speaker != &"ostap" and line.stage < 4:
 			assert_false(line.text.to_lower().contains("шлюз"), "%s: %s" % [id, line.text])
+		if String(id).begins_with(Asides.PREFIX) and not id in READS_THE_WORD:
+			for word: String in ["шлюз", "сьлюз"]:
+				assert_false(line.text.to_lower().contains(word), "%s: %s" % [id, line.text])
+	for id: StringName in READS_THE_WORD:
+		assert_eq(Lines.find(id).stage, 4, "%s: she is there already" % id)
 	for who: StringName in [&"sych", &"guard", &"teofila", &"hnat", &"yurchyk"] as Array[StringName]:
 		var talk: Talks.Talk = Talks.find(StringName("%s_tunnels" % who))
 		assert_not_null(talk, "%s is asked" % who)

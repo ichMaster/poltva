@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://level/level_sounds.tscn" id="sounds"]
 [ext_resource type="PackedScene" path="res://level/zone_echo.tscn" id="echo"]
 [ext_resource type="PackedScene" path="res://level/hidden_parts.tscn" id="hidden"]
+[ext_resource type="PackedScene" path="res://level/way_back.tscn" id="way_back"]
 [ext_resource type="Script" path="res://level/wet_walls.gd" id="wet"]
 
 [node name="DryFord" type="Node3D"]
@@ -44,6 +45,8 @@
 [node name="SluiceHall" parent="." instance=ExtResource("6")]
 
 [node name="UpperWalkway" parent="." instance=ExtResource("7")]
+
+[node name="WayBack" parent="." instance=ExtResource("way_back")]
 
 [node name="WaterSurface" parent="." instance=ExtResource("water")]
 

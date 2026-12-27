@@ -62,6 +62,7 @@ func test_the_story_goes_on_from_every_file() -> void:
 	await hear_everything_from_ostap()
 	DirAccess.copy_absolute(QuestState.save_file, _file_of_5)
 	_close_and_open("stage 5")
+	await run_to_the_platform()
 	await ring_the_bell()
 	_close_and_open(AFTER_TRUTH)
 	await go_on_from_the_landing()
@@ -74,8 +75,21 @@ func test_the_story_goes_on_from_every_file() -> void:
 	# And the other ending from the same file.
 	DirAccess.copy_absolute(_file_of_5, QuestState.save_file)
 	_close_and_open("stage 5")
+	await run_to_the_wheel()
 	await open_the_old_sluice()
 	_close_and_open(AFTER_SILENCE)
+	await leave_by_the_tunnel()
+	await ask_how_it_ended("Hnat", Vector3(-2.8, MIDDLE_TIER_Y, -19.8))
+	await watch_the_end()
+	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
+	assert_eq(credits, 1)
+
+	# And once more, by the stairs.
+	DirAccess.copy_absolute(_file_of_5, QuestState.save_file)
+	_close_and_open("stage 5")
+	await run_to_the_wheel()
+	await open_the_old_sluice()
+	await leave_by_the_stairs()
 	await go_on_from_the_landing()
 	await ask_how_it_ended("Teofila", Vector3(2.7, MIDDLE_TIER_Y, -21.4))
 	await watch_the_end()
@@ -152,10 +166,9 @@ func _close_and_open(when: String) -> void:
 		(_saved[when]["facts known"] as Array).append(LowestTier.LOST_FACT)
 	for field: String in now:
 		assert_eq(now[field], _saved[when][field], "%s, loaded: %s" % [when, field])
-	var has_chosen: bool = not QuestState.get_choice().is_empty()
 	for node: Node in level.get_node("Checkpoints").get_children():
 		var checkpoint: Checkpoint = node
-		if checkpoint.stage != QuestState.get_stage() or checkpoint.after_choice != has_chosen:
+		if checkpoint.stage != QuestState.get_stage() or checkpoint.after_choice != String(QuestState.get_choice()):
 			continue
 		if checkpoint.step == int(_saved[when]["step"] as float):
 			assert_almost_eq(player.global_position, checkpoint.get_place().origin, Vector3.ONE * 0.01, when)

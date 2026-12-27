@@ -36,9 +36,8 @@ extends Resource
 ## How long the door of the upper walkway and the gate of the footbridge open.
 @export var door_open_s: float
 ## How many blows with the wrench break the thin brickwork at the end of the corridor behind the
-## passage, and how long each of them takes.
+## passage.
 @export var brickwork_blows: int
-@export var brickwork_blow_s: float
 
 @export_group("Movement")
 @export var walk_speed_m_s: float
@@ -403,7 +402,3 @@ extends Resource
 @export var quarrel_at_fish_m: float
 @export var quarrel_after_s: float
 @export var quarrel_ends_at_m: float
-
-## When a blow at the thin brickwork falls: at the same share of its time as any blow with the wrench.
-func get_brickwork_windup_s() -> float:
-	return brickwork_blow_s * wrench_windup_s / wrench_swing_s
