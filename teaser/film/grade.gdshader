@@ -31,8 +31,8 @@ void fragment() {
 	color = mix(vec3(light), color, 0.92);
 	vec2 from = (SCREEN_UV - 0.5) * vec2(1.0, 0.72);
 	color *= 1.0 - vignette * smoothstep(0.25, 0.75, length(from) * 1.35);
-	// Grain of about one and a half pixels of a picture 1080 high, strongest in the middle tones.
-	vec2 at = SCREEN_UV * size * (1080.0 / size.y) / 1.5;
+	// Grain of about one and a half pixels of a picture 1080 high, or wide if it is upright, strongest in the middle tones.
+	vec2 at = SCREEN_UV * size * (1080.0 / min(size.x, size.y)) / 1.5;
 	float n = chance(floor(at) + picture * vec2(17.0, 31.0)) + chance(floor(at + 0.5) + picture * vec2(41.0, 11.0) + 71.0) - 1.0;
 	color += n * grain * (0.25 + 0.75 * smoothstep(0.0, 0.3, light)) * (1.0 - 0.6 * light);
 	color *= 1.0 - darkness;

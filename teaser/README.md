@@ -25,6 +25,12 @@ The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s, with a
 | 13_black | 56.4 | 56.9 | Black, for half a second. Only the voice |
 | 14_title | 56.9 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. It rules the picture up to an old sluice at its left and passes softly into it. The leaf of the sluice carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The picture stands still. The lamps flicker twice and go out |
 
+## The upright film
+
+`tools/make_teaser.sh --upright` renders the same film for TikTok and Instagram: 1080 × 1920, `build/teaser/Poltva-teaser-upright.mp4`, one file for both. It has no black bars, and its sound is the same. The file stays below 70 MB, because TikTok on Android has taken no more than 72.
+
+It is not cut out of the wide film, where a third of the width would be left and the rest enlarged, but rendered from the same places. In `teaser/film/film.plan` every shot has `upright`: `wider` says how much wider the camera looks than in the wide film, `middle` what is in the middle at which time (the place in the wide picture, from -0.5 at its left edge to 0.5 at its right one; where a shot has a cut, it changes exactly there), and `lower` by which share of the height it looks down. The camera stands where it stands in the wide film, so her face is not seen here either. In shot 14 the sluice with the title is over the poster instead of beside it. The title and her face stay clear of the upper 220 pixels and the lower 450, where the apps put their own signs.
+
 ## Parts and who builds them
 
 Everything is in `teaser/`, which is not exported into the app. Models come from Blender scripts in `tools/blender/teaser/`, exported to `teaser/models/`. Materials of the game may be used, its places may not.

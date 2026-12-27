@@ -2,9 +2,10 @@
 # Renders the teaser, build/teaser/Poltva-teaser.mp4: every shot of teaser/film/film.plan one after the
 # other, then the sound. See teaser/README.md. A window opens for as long as it takes.
 #   tools/make_teaser.sh                    the film: 1920x1080, 30 pictures a second
+#   tools/make_teaser.sh --upright          1080x1920 for TikTok and Instagram, build/teaser/Poltva-teaser-upright.mp4
 #   tools/make_teaser.sh --draft            640x360, 15 pictures a second, build/teaser/Poltva-teaser-draft.mp4
 #   tools/make_teaser.sh --stills           one picture for every second, build/teaser/stills/ and stills.jpg
-#   tools/make_teaser.sh --shot 07_town     only this shot, without sound, build/teaser/07_town.mp4; also with --draft
+#   tools/make_teaser.sh --shot 07_town     only this shot, without sound, build/teaser/07_town.mp4; also with --draft or --upright
 #   tools/make_teaser.sh --flood [place]    simulates the floods again (hours), or only this one: 09_wave, 10_flight ...
 # The single shots wait in a folder outside the repository. TEASER_WORK names it, and then it stays, so that
 # a shot, or a second of it, that is already there is not rendered again, except with --shot.
@@ -14,10 +15,12 @@ cd "$(dirname "$0")/.."
 export TERM=dumb
 BUILD=build/teaser
 PLACES="09_wave 09_front 10_flight 11_run 12_bridge"
-SIZE=1920x1080 RATE=30 EXPOSURES=6 KIND= SHOT= STILLS=
+SIZE=1920x1080 RATE=30 EXPOSURES=6 KIND= DRAFT= SHOT= STILLS= BITS=14M
 while [ $# -gt 0 ]; do
 	case $1 in
-	--draft) SIZE=640x360 RATE=15 EXPOSURES=3 KIND=-draft ;;
+	--draft) SIZE=640x360 RATE=15 EXPOSURES=3 KIND=-draft DRAFT=yes ;;
+	# Not more than 70 MB: TikTok on Android has taken no more than 72.
+	--upright) SIZE=1080x1920 KIND=-upright BITS=8M ;;
 	--stills) STILLS=yes ;;
 	--shot)
 		SHOT=$2
@@ -31,7 +34,7 @@ while [ $# -gt 0 ]; do
 		exit
 		;;
 	*)
-		sed -n '2,11p' "$0" >&2
+		sed -n '2,12p' "$0" >&2
 		exit 2
 		;;
 	esac
@@ -121,7 +124,7 @@ for shot in $SHOTS; do
 	[ -n "$SHOT" ] && rm -f "$PIECES".[0-9][0-9][0-9].mkv
 	# Fast things need more moments in a picture. The plan says where.
 	exposures=$EXPOSURES
-	[ -z "$KIND" ] && exposures=$(python3 -c '
+	[ -z "$DRAFT" ] && exposures=$(python3 -c '
 import json, sys
 print(next(s for s in json.load(open("teaser/film/film.plan"))["shots"] if s["name"] == sys.argv[1]).get("exposures", sys.argv[2]))' "$shot" $EXPOSURES)
 	play $((RATE * exposures)) --shot "$shot" --size $SIZE --rate $RATE --exposures "$exposures" --pieces --out "$PIECES"
@@ -145,7 +148,7 @@ if [ -n "$SHOT" ]; then
 fi
 python3 teaser/film/sound.py "$WORK/sound.wav"
 TARGET="$BUILD/Poltva-teaser$KIND.mp4"
-if [ -n "$KIND" ]; then
+if [ -n "$DRAFT" ]; then
 	ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list$KIND" -i "$WORK/sound.wav" -map 0:v -map 1:a -map_metadata -1 \
 		$H264 -crf 20 -c:a aac -b:a 192k -movflags +faststart -shortest "$TARGET"
 else
@@ -153,8 +156,8 @@ else
 		output="-an -f null /dev/null"
 		[ $pass = 2 ] && output="-map 1:a -c:a aac -b:a 256k -movflags +faststart -shortest"
 		[ $pass = 2 ] && set -- "$TARGET" || set --
-		ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list" -i "$WORK/sound.wav" -map 0:v -map_metadata -1 \
-			$H264 -b:v 14M -maxrate 24M -bufsize 28M -pass $pass -passlogfile "$WORK/pass" $output "$@"
+		ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list$KIND" -i "$WORK/sound.wav" -map 0:v -map_metadata -1 \
+			$H264 -b:v $BITS -maxrate 24M -bufsize 28M -pass $pass -passlogfile "$WORK/pass" $output "$@"
 	done
 fi
 echo "Wrote $TARGET"

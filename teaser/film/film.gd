@@ -4,7 +4,7 @@ extends Node
 ## single pictures:
 ##   godot --path . --rendering-method forward_plus --fixed-fps 120 res://teaser/film/film.tscn -- [arguments]
 ##       --shot 07_town        only this shot
-##       --size 1920x1080      of the pictures
+##       --size 1920x1080      of the pictures. One that is higher than wide is framed by "upright" of the plan
 ##       --rate 30             pictures in a second
 ##       --exposures 4         so many moments make one picture. --fixed-fps has to be rate times exposures
 ##       --from 1.0 --to 2.0   a part of the shot
@@ -57,6 +57,8 @@ var _tells_heads: bool = false
 var _written: int = 0
 ## How bright the last picture was, and whether this one has been made a second time.
 var _bright: float = -1.0
+## The field of view that the shot has asked for, before an upright picture changes it.
+var _fov: float = 0.0
 var _is_repeated: bool = false
 var _began_ms: int = 0
 
@@ -116,7 +118,8 @@ func _next_shot() -> void:
 	_shot.length_s = float(entry["to"]) - float(entry["from"])
 	_shot.build()
 	_shot.lay_over($Print/Poster as TextureRect, _size)
-	_grade.set_shader_parameter(&"shape", _shot.shape)
+	_grade.set_shader_parameter(&"shape", float(_size.x) / float(_size.y) if _is_upright() else _shot.shape)
+	_fov = _shot.camera.fov
 	_shot.take_clocks()
 	_her = _find_her()
 	_face_angle = 180.0
@@ -233,12 +236,37 @@ func _show(time_s: float) -> void:
 	# When a picture is made a second time, the people wait until the time has caught up with them.
 	var step_s: float = maxf(time_s - _now_s, 0.0)
 	_now_s = maxf(time_s, _now_s)
+	_shot.camera.fov = _fov
 	_shot.show_at(time_s, step_s)
+	_fov = _shot.camera.fov
+	if _is_upright():
+		_frame_upright(time_s)
 	_shot.let_pass(step_s)
 	_shot.settle(time_s)
 	_watch_face(time_s)
 	_grade.set_shader_parameter(&"picture", float(_picture + 1000 * _number))
 	_grade.set_shader_parameter(&"darkness", _shot.get(&"darkness") if &"darkness" in _shot else 0.0)
+
+
+func _is_upright() -> bool:
+	return _size.y > _size.x
+
+
+## An upright picture shows less than a third of the width of the other one. The plan says for every shot how much
+## wider the camera looks, and what is in the middle at which time: the place in the wide picture, from -0.5 at its
+## left edge to 0.5 at its right one. With "lower" it also looks down, by this share of the height.
+func _frame_upright(time_s: float) -> void:
+	if not _plan[_number].has("upright"):
+		return
+	var framing: Dictionary = _plan[_number]["upright"]
+	var half: float = tan(deg_to_rad(_fov) * 0.5)
+	var places: Array = framing["middle"]
+	var middle: float = places[0][1]
+	for i: int in range(1, places.size()):
+		middle = lerpf(middle, places[i][1], TeaserShot.ease_between(places[i - 1][0], places[i][0], time_s))
+	_shot.camera.fov = rad_to_deg(2.0 * atan(half * float(framing["wider"])))
+	_shot.camera.rotate_object_local(Vector3.UP, -atan(middle * 2.0 * half * 16.0 / 9.0))
+	_shot.camera.rotate_object_local(Vector3.RIGHT, -atan(float(framing.get("lower", 0.0)) * 2.0 * half))
 
 
 ## Her face is never seen: how near the camera comes to it, as the angle between where she looks and where the
