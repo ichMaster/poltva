@@ -18,7 +18,7 @@ The scripts run in the Python of Blender, which has numpy and can write OGG Vorb
 
 Recording needs a key of an ElevenLabs account that has the voices, in a plan that allows sound with 48 kHz (Pro or higher). The script takes it from the environment variable `ELEVENLABS_API_KEY`. If that is not set, it reads a YAML file: `ELEVENLABS_KEY_FILE` is its path and `ELEVENLABS_KEY_FIELD` the name of the field, `elevenlabs_api_key` if not set. The key is never printed and belongs in no file of this repository.
 
-Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four and a whispered one six. All 400 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
+Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four and a whispered one six. All 387 lines together would cost about 53,000 credits, and writing the recordings down again is included in that.
 
 ## What is where
 
@@ -80,19 +80,23 @@ Only the calm lines have these settings in what makes a recording out of date. I
 
 ## Whispered lines
 
-In the dark Myroslava whispers verses of «Тихо, Полтво» to herself. `WHISPERED` in `cast.py` holds the beginnings of the ids of such lines, at present `myroslava_aside_mantra_`. The direction alone does not make a whisper: `myroslava_aside_feeler_01` has `whispering` and is spoken in a low voice. So the script measures it:
+Now and then while she walks, in the settlement and in the dark, Myroslava whispers verses of «Тихо, Полтво» to herself. `WHISPERED` in `cast.py` holds the beginnings of the ids of such lines, at present `myroslava_aside_mantra_`. The direction alone does not make a whisper: `myroslava_aside_feeler_01` has `whispering` and is spoken in a low voice. So the script measures it:
 
-- `voice_in()` in `hearing.py` tells how much of a recording is on a note. A whisper is noise and has none. Of the 400 other recordings the middle one has 0.63, `myroslava_aside_feeler_01` 0.51, and only three have 0.1 or less. A take with more than 0.1 has a fault (`WHISPERED` in `hearing.py`).
+- `voice_in()` in `hearing.py` tells how much of a recording is on a note. A whisper is noise and has none. Of the 394 other recordings the middle one has 0.63, `myroslava_aside_feeler_01` 0.51, and only three have 0.1 or less. A take with more than 0.07 has a fault (`WHISPERED` in `hearing.py`).
+- `longest_note()` tells how long the voice stays on without a break. A single syllable that is spoken half aloud hardly changes the first value and can still be heard. A take with a note longer than 0.07 s has a fault (`WHISPERED_NOTE`). In her spoken lines the longest note is half a second in the middle.
+- Whether "буди" or "бути" was whispered nobody can hear, because only the voice tells д from т. The comparison takes such pairs for the same letter in a whispered line, and in no other.
 - Of at least six takes the slowest without a fault is kept, because she calms herself with it. No line is sent as context.
 - The direction is `whispers very slowly, no voice, only breath`, and `short breath, whispers` before the second verse. Of seven ways that were tried with both lines three gave hardly any voice, and of these this one was the slowest and had a breath between the verses. With the other four up to a third of a take was spoken.
 
-`myroslava_aside_mantra_01` has 0.10 and `myroslava_aside_mantra_02` 0.06. Singing was tried before and given up at the owner's wish of Dec 27, 2026.
+Both lines have 0.06. The longest note is 0.05 s in `myroslava_aside_mantra_01` and 0.03 s in `myroslava_aside_mantra_02`. The former recording of the first had 0.10 and a note of 0.14 s, and was made again for that on Dec 27, 2026. Singing was tried before and given up at the owner's wish of the same day.
+
+A line that is only half a whisper, such as `myroslava_aside_deep_01`, is not in `WHISPERED`: its direction says so, and nothing is measured.
 
 ## How a recording is made
 
 1. `eleven_v4` speaks the line with 48 kHz, three times, a calm one four times, a whispered one six times.
 2. The silence at the ends is cut to 0.06 and 0.09 s, what lies below 50 Hz is taken away, and the loudness is set: -18 dB in the parts with a voice, 2 dB more for a shout, 2.5 dB less for a whisper (`LEVELS` in `cast.py`).
-3. `scribe_v3` writes down what it hears. The words are compared without case, punctuation, stress and spaces.
+3. `scribe_v3` writes down what it hears. The words are compared without case, punctuation, stress and spaces. The old spelling «сьлюза» on the sluice counts as «слюза», which sounds the same.
 4. The length, the pauses, the noise, cut ends, the level and the movement of the voice are measured.
 5. While all takes have other words or something out of its limits, there is another one, up to eight in all. Of those without a fault the liveliest is kept, the calmest of a calm line, or the slowest of a whispered one, and its row in `recordings_check.tsv` says what is still wrong.
 

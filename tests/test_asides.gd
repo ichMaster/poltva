@@ -15,6 +15,8 @@ const NOWHERE_SPECIAL: int = 2
 const DRY_Y: float = 0.3
 ## No water comes up here after the choice either.
 const HIGH_Y: float = 6.2
+## A walkway before the inscription, over the floor and out of the water.
+const ON_WALKWAY: Vector3 = Vector3(0.0, 3.5, -4.0)
 ## The longest line and a little more.
 const LINE_S: float = 12.0
 ## Longer than any remark waits.
@@ -111,7 +113,9 @@ func test_every_line_belongs_to_exactly_one_moment_and_every_moment_has_lines() 
 		names.append(moment.name)
 		assert_gt(moment.lines.size(), 0, "%s has lines" % moment.name)
 		assert_gt(moment.waits_s, 0.0, "%s can wait" % moment.name)
-		if moment.kind != Asides.Kind.ONCE:
+		if moment.kind == Asides.Kind.AGAIN:
+			assert_eq(moment.lines.size(), 1, "%s has one line" % moment.name)
+		elif moment.kind != Asides.Kind.ONCE:
 			assert_gt(moment.lines.size(), 1, "%s has several lines" % moment.name)
 		used.append_array(moment.lines)
 	used.sort()
@@ -266,9 +270,9 @@ func test_the_places_that_have_a_node(what: StringName = use_parameters([&"door"
 	assert_eq(await hear(5.0), line_of(what))
 
 
-## She reads the inscription on the sluice in the light of her lamp, and all three lines follow one
-## another, although she does not look there any more. Once in a game.
-func test_the_inscription_on_the_sluice() -> void:
+## A level without the place on the walkway: she reads the inscription from below in the light of her lamp, and
+## all lines follow one another, although she does not look there any more. Once in a game.
+func test_the_inscription_on_the_sluice_without_a_walkway() -> void:
 	_put_inscription()
 	await begin(NOWHERE_SPECIAL, 4)
 	assert_eq(await hear(20.0), &"", "she cannot read in the dark")
@@ -278,11 +282,140 @@ func test_the_inscription_on_the_sluice() -> void:
 	player.place_at(Vector3(0.0, DRY_Y, 0.0))
 	assert_eq(await hear(5.0), line_of(&"sluice"))
 	player.turn_to(PI)
-	for index: int in range(1, 3):
+	for index: int in range(1, 5):
 		assert_eq(await hear(LINE_S), line_of(&"sluice", index))
 	await let_pause_pass()
 	player.turn_to(0.0)
 	assert_eq(await hear(5.0), &"", "she has read it")
+
+
+## The owner's wish of Dec 27, 2026: when she has climbed up to the iron walkway she asks what it is, reads it,
+## and at last asks where the sluice is opened. She needs no lamp, because a lantern burns there. In the water
+## below she says nothing, whatever she looks at and however bright her lamp is.
+func test_the_inscription_is_read_from_the_walkway() -> void:
+	_put_walkway()
+	await begin(NOWHERE_SPECIAL, 4)
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(true)
+	assert_eq(await hear(20.0), &"", "from below")
+	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(false)
+	player.place_at(ON_WALKWAY)
+	var from: int = _tick
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+	assert_between((_began_at[0] - from) * TICK_S, 0.5, 1.2, "she looks at it")
+	for index: int in range(1, 5):
+		assert_eq(await hear(LINE_S), line_of(&"sluice", index))
+	for index: int in range(1, 5):
+		assert_between((_began_at[index] - _ended_at[index - 1]) * TICK_S, asides.quiet_before_s - 0.1, asides.quiet_before_s + 0.2)
+	await let_pause_pass()
+	player.place_at(Vector3(0.0, DRY_Y, 0.0))
+	await ticks(60)
+	player.place_at(ON_WALKWAY)
+	assert_eq(await hear(LONG_S), &"", "once in a game")
+
+
+## She does not look at it, and goes on through the door at once. She speaks of it all the same.
+func test_nobody_misses_the_inscription(how: String = use_parameters(["looks away", "goes on"])) -> void:
+	_put_walkway()
+	await begin(NOWHERE_SPECIAL, 4)
+	player.place_at(ON_WALKWAY, PI * 0.5)
+	var from: int = _tick
+	if how == "goes on":
+		press(KEY_W)
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+	release(KEY_W)
+	assert_between((_began_at[0] - from) * TICK_S, 1.2, 1.9)
+	if how == "goes on":
+		assert_lt(player.global_position.x, ON_WALKWAY.x - 2.0)
+	for index: int in range(1, 5):
+		assert_eq(await hear(LINE_S), line_of(&"sluice", index))
+
+
+## She climbs up to it, and does not begin before she stands.
+func test_the_inscription_waits_until_she_has_climbed_up() -> void:
+	WaterSystem.set_state_immediately(DROUGHT)
+	_put_walkway()
+	add_rungs(ON_WALKWAY + Vector3(0.0, DRY_Y - ON_WALKWAY.y, 1.0), ON_WALKWAY.y - DRY_Y)
+	await begin(NOWHERE_SPECIAL, 4)
+	player.place_at(ON_WALKWAY + Vector3(0.0, DRY_Y - ON_WALKWAY.y, 1.9))
+	press(KEY_W)
+	assert_true(await until(func() -> bool: return player.get_motion() == Player.Motion.CLIMB, 5.0))
+	assert_true(await until(func() -> bool: return player.get_motion() == Player.Motion.WALK, 10.0))
+	release(KEY_W)
+	assert_eq(_said, [] as Array[StringName], "not on the rungs")
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+	assert_gt(player.global_position.y, ON_WALKWAY.y - 0.2)
+
+
+## A talk cuts the row short. She goes on with it, where she stands or when she comes back.
+func test_the_rest_of_the_inscription_is_not_lost(goes_away: bool = use_parameters([false, true])) -> void:
+	_put_walkway()
+	await begin(NOWHERE_SPECIAL, 4)
+	player.place_at(ON_WALKWAY)
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+	assert_eq(await hear(LINE_S), line_of(&"sluice", 1))
+	if goes_away:
+		player.place_at(Vector3(0.0, DRY_Y, 0.0))
+	VoicePlayer.play(&"myroslava_arrival_01", player)
+	await ticks(2)
+	assert_eq(_ended_at.size(), 2)
+	assert_true(await until(func() -> bool: return not VoicePlayer.is_talking(), LINE_S))
+	if goes_away:
+		assert_eq(await hear(20.0), &"", "not down there")
+		player.place_at(ON_WALKWAY)
+	for index: int in range(2, 5):
+		assert_eq(await hear(LINE_S), line_of(&"sluice", index))
+
+
+## What she has seen while the bell rang she speaks of afterwards, if she is still up there.
+func test_on_the_walkway_she_waits_for_the_bell_and_for_whoever_hunts_her(what: String = use_parameters(["bell", "enemy"])) -> void:
+	_put_walkway()
+	await begin(NOWHERE_SPECIAL, 4)
+	QuestState.hear(line_of(&"feeler"))
+	for line: StringName in lines_of(&"hiding"):
+		QuestState.hear(line)
+	var feeler: Enemy = add_enemy(FEELER, ON_WALKWAY + Vector3(0.0, DRY_Y - ON_WALKWAY.y, asides.searched_within_m - 3.0))
+	if what == "bell":
+		QuestState.ring_bell()
+	else:
+		feeler._state = Enemy.State.SEARCH
+	player.place_at(ON_WALKWAY)
+	assert_eq(await hear(BALANCE.bell_mask_s - 0.5), &"")
+	feeler._state = Enemy.State.IDLE
+	assert_eq(await hear(4.0), line_of(&"sluice"))
+
+
+## The year below the inscription comes after it: not before, not in the middle, and not if she has read only a part.
+func test_the_year_on_the_gate_waits_for_the_inscription() -> void:
+	_put_walkway()
+	var node: Node3D = Marker3D.new()
+	node.name = Asides.PLACES[&"gate"]
+	node.position = Vector3(0.0, 1.6, -5.0)
+	place.add_child(node)
+	await begin(NOWHERE_SPECIAL, 4)
+	assert_eq(await hear(LONG_S), &"", "she looks at it, but has not been up there")
+	player.place_at(ON_WALKWAY)
+	assert_eq(await hear(5.0), line_of(&"sluice"))
+	VoicePlayer.play(&"myroslava_arrival_01", player)
+	player.place_at(Vector3(0.0, DRY_Y, 0.0))
+	assert_eq(await hear(LONG_S), &"", "nor has she read the rest")
+	player.place_at(ON_WALKWAY)
+	for index: int in range(1, 5):
+		assert_eq(await hear(LINE_S), line_of(&"sluice", index))
+	player.place_at(Vector3(0.0, DRY_Y, 0.0))
+	assert_eq(await hear(LINE_S), line_of(&"gate"))
+
+
+## The inscription hangs over the floor on which begin() puts her, and before it is the walkway.
+func _put_walkway() -> void:
+	add_block(ON_WALKWAY, Vector3(12.0, 0.1, 1.6))
+	var up: Node3D = Marker3D.new()
+	up.name = Asides.READING_PLACE
+	up.position = ON_WALKWAY
+	place.add_child(up)
+	var letters: Node3D = Marker3D.new()
+	letters.name = Asides.PLACES[&"sluice"]
+	letters.position = ON_WALKWAY + Vector3(0.0, 2.0, -2.0)
+	place.add_child(letters)
 
 
 ## She has read it and turns away while the bell rings. After the ring she speaks of it, if she has not gone away.
@@ -412,6 +545,62 @@ func test_cold_water_at_the_knees_and_deep_water() -> void:
 	place.get_node("Zone").free()
 	add_zone(NOWHERE_SPECIAL, water_y() - 4.0)
 	assert_eq(await hear(8.0), line_of(&"swim"))
+
+
+## The owner's wish of Dec 27, 2026: after the silence the water stands between her and the dam, and in it she
+## is afraid. Soon after she is in it, and again only after a pause. No other remark is left there.
+func test_the_deep_water_after_the_silence() -> void:
+	await _begin_in_deep_water(Asides.SLUICE, QuestState.SILENCE)
+	var from: int = _tick
+	assert_eq(await hear(5.0), line_of(&"deep"))
+	assert_between((_began_at[0] - from) * TICK_S, 0.5, 2.5)
+	for time: int in 2:
+		assert_eq(await hear(LONG_S), line_of(&"deep"))
+		assert_between((_began_at[time + 1] - _ended_at[time]) * TICK_S, BALANCE.aside_pause_s, BALANCE.aside_pause_s + 1.0)
+	await let_end()
+	var other_floor: Node = place.get_node("Zone")
+	other_floor.free()
+	add_zone(Asides.SLUICE, water_y() + 0.1)
+	player.place_at(Vector3(0.0, water_y() + 0.1, 0.0))
+	assert_eq(await hear(LONG_S), &"", "she has come out")
+	hit_her_from(add_enemy(FEELER, Vector3(1.0, water_y(), 0.0)))
+	assert_eq(await hear(1.0), line_of(&"bitten"), "pain still makes her cry out")
+
+
+## She says something else first. Then she need not wait long.
+func test_the_deep_water_waits_for_what_is_said() -> void:
+	await _begin_in_deep_water(Asides.SLUICE, QuestState.SILENCE, &"myroslava_silence_01")
+	assert_eq(await hear(3.0), &"")
+	assert_true(await until(func() -> bool: return not VoicePlayer.is_talking(), LINE_S))
+	assert_eq(await hear(asides.quiet_before_s + 0.5), line_of(&"deep"))
+
+
+func test_only_there_and_only_after_the_silence(where: String = use_parameters(["truth", "before", "hall", "shallow"])) -> void:
+	var choice: StringName = {"truth": QuestState.TRUTH, "before": &""}.get(where, QuestState.SILENCE)
+	await _begin_in_deep_water(Asides.HALL if where == "hall" else Asides.SLUICE, choice, &"",
+			0.9 if where == "shallow" else 4.0)
+	assert_eq(await hear(LONG_S), &"")
+
+
+func test_water_over_her_chest_is_deep_for_whoever_still_walks() -> void:
+	await _begin_in_deep_water(Asides.SLUICE, QuestState.SILENCE, &"", 1.15)
+	assert_eq(player.get_motion(), Player.Motion.WALK)
+	assert_eq(await hear(5.0), line_of(&"deep"))
+
+
+## The choice lets the water rise, so she is put into it when it stands.
+func _begin_in_deep_water(zone: int, choice: StringName, says: StringName = &"", depth_m: float = 4.0) -> void:
+	await begin(zone, 4, HIGH_Y + 3.0)
+	choose(choice)
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	await ticks(2)
+	place.get_node("Zone").free()
+	var surface_y: float = WaterSystem.get_height_at(player.global_position)
+	add_zone(zone, surface_y - depth_m)
+	if not says.is_empty():
+		VoicePlayer.play(says, player)
+	player.place_at(Vector3(0.0, surface_y - minf(depth_m, 1.3), 0.0))
+	await ticks(2)
 
 
 ## Whoever has jumped into deep water has not felt it at the knees first.
@@ -841,14 +1030,14 @@ func test_in_the_dark_she_whispers_her_mantra_and_the_next_verses_after_a_pause(
 	assert_between((_began_at[0] - walked_from) * TICK_S, asides.mantra_first_s.x, asides.mantra_first_s.y + 0.5)
 	assert_false(VoicePlayer.is_busy(), "nobody has to wait for it")
 	for time: int in 3:
-		assert_eq(await stroll(200.0), mantra(2 if time % 2 == 0 else 1))
+		assert_eq(await stroll(260.0), mantra(2 if time % 2 == 0 else 1))
 		assert_almost_eq((_ended_at[time] - _began_at[time]) * TICK_S, asides._length_of(_said[time]) + 0.15, 0.1, "to its end")
 		assert_between((_began_at[time + 1] - _ended_at[time]) * TICK_S, asides.mantra_pause_s.x,
 				asides.mantra_pause_s.y + asides.mantra_walk_s + 1.0)
 
 
 ## Outside of all zones lies the long tunnel back to the hall.
-func test_where_it_comes(zone: int = use_parameters([0, 1, 5, 6, 7])) -> void:
+func test_where_it_comes_in_the_dark(zone: int = use_parameters([0, 1, 5, 6])) -> void:
 	await begin(zone if zone > 0 else NOWHERE_SPECIAL)
 	if zone == 0:
 		(place.get_node("Zone") as Zone).remove_from_group(Zone.GROUP)
@@ -856,22 +1045,93 @@ func test_where_it_comes(zone: int = use_parameters([0, 1, 5, 6, 7])) -> void:
 	assert_eq(await stroll(30.0), mantra(1))
 
 
-## People live in the zones 2 to 4.
-func test_not_among_people(zone: int = use_parameters([2, 3, 4])) -> void:
+## The owner's wish of Dec 27, 2026: also while she walks about in the settlement, and there in any light.
+func test_among_people_it_comes_in_any_light(zone: int = use_parameters([2, 3, 4, 7])) -> void:
 	await begin(zone)
 	for line: StringName in lines_of(&"hall"):
 		QuestState.hear(line)
+	_put_lamp()
+	assert_gt((player.get_node("Camera/Lamp") as PlayerLamp).get_light_at(player.get_eyes()),
+			(player.get_node("Camera/Lamp") as PlayerLamp).dark_below)
+	assert_eq(await stroll(30.0), mantra(1))
+	for time: int in 2:
+		assert_eq(await stroll(260.0), mantra(2 if time == 0 else 1))
+		assert_gt((_began_at[time + 1] - _ended_at[time]) * TICK_S, asides.mantra_pause_s.x)
+
+
+## Among people she holds no weapon while she whispers, does not run, and is silent while somebody tells something.
+func test_among_people_it_does_not_come(why: String = use_parameters(["weapon", "runs", "stands", "rumours", "bell"])) -> void:
+	await begin(Asides.HALL)
+	for line: StringName in lines_of(&"hall") + lines_of(&"weapon") + lines_of(&"miss") + lines_of(&"last"):
+		QuestState.hear(line)
+	match why:
+		"weapon":
+			await click_once()
+			assert_true(player.get_target_body().holds_weapon)
+		"runs":
+			press(KEY_SHIFT)
+		"stands":
+			assert_eq(await hear(LONG_S), &"")
+			return
+	var disturb: Callable = func() -> void:
+		if why == "rumours" and not VoicePlayer.is_busy() and asides._since_talk_s > asides.mantra_after_words_s - 1.0:
+			VoicePlayer.play_rumour(&"resident_1_boat_01", null)
+		elif why == "bell" and asides._since_ring_s > BALANCE.bell_mask_s - 0.5:
+			QuestState.ring_bell()
+	get_tree().physics_frame.connect(disturb)
 	assert_eq(await stroll(LONG_S), &"")
+	get_tree().physics_frame.disconnect(disturb)
 
 
-func test_not_in_the_light_of_a_lamp_of_the_station() -> void:
-	await begin(Asides.TUNNEL)
+## The residents tell a rumour every 12 to 25 s. She begins so soon after one that the next cannot cut her off,
+## and not while it may come. If nobody speaks for longer than that, nobody is near.
+func test_among_people_she_ends_before_the_next_rumour() -> void:
+	await begin(Asides.HALL)
+	for line: StringName in lines_of(&"hall"):
+		QuestState.hear(line)
+	asides._mantra_after_walk_s = 0.0
+	asides._since_talk_s = BALANCE.rumour_shortest_pause_s - asides._length_of(mantra(1)) + 0.1
+	var from: int = _tick
+	var left_s: float = BALANCE.rumour_longest_pause_s - asides._since_talk_s
+	assert_eq(await stroll(30.0), mantra(1))
+	assert_almost_eq((_began_at[0] - from) * TICK_S, left_s, 0.3, "too late for this pause")
+	await until(func() -> bool: return _ended_at.size() == 1, LINE_S)
+	asides._mantra_pause_left_s = 0.0
+	assert_true(VoicePlayer.play_rumour(&"resident_1_boat_01", null))
+	await ticks(2)
+	VoicePlayer.break_off_rumour()
+	from = _tick
+	assert_eq(await stroll(30.0), mantra(2))
+	assert_almost_eq((_began_at[-1] - from) * TICK_S, asides.mantra_after_words_s, 0.3)
+	await until(func() -> bool: return _ended_at.size() == 2, LINE_S)
+	assert_lt((_ended_at[-1] - from) * TICK_S, BALANCE.rumour_shortest_pause_s)
+
+
+## She draws the weapon in the middle of a verse.
+func test_a_weapon_among_people_breaks_it_off() -> void:
+	await begin(Asides.HALL)
+	for line: StringName in lines_of(&"hall") + lines_of(&"weapon"):
+		QuestState.hear(line)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(60)
+	await click_once()
+	assert_true(await until(func() -> bool: return _ended_at.size() == 1, 0.5))
+
+
+## Bright enough for the whole floor, as a lamp of the station.
+func _put_lamp() -> OmniLight3D:
 	var light: OmniLight3D = OmniLight3D.new()
 	light.omni_range = 60.0
 	light.light_energy = 100.0
 	light.position = Vector3(0.0, 8.0, 0.0)
 	light.add_to_group(PlayerLamp.LAMP_GROUP)
 	place.add_child(light)
+	return light
+
+
+func test_not_in_the_light_of_a_lamp_of_the_station() -> void:
+	await begin(Asides.TUNNEL)
+	var light: OmniLight3D = _put_lamp()
 	assert_eq(await stroll(LONG_S), &"")
 	light.hide()
 	(player.get_node("Camera/Lamp") as PlayerLamp).set_charge_s(BALANCE.lamp_charge_s)
@@ -916,6 +1176,25 @@ func test_not_near_an_enemy(what: String = use_parameters(["feeler", "guard", "h
 	assert_eq(await stroll(5.0), mantra(1), "and as soon as it has gone")
 
 
+## Before the end of the verses she would come too near to an enemy who is still far enough away, if it is
+## ahead of her. It does not matter behind her.
+func test_not_on_the_way_to_an_enemy() -> void:
+	await begin(Asides.TUNNEL)
+	for line: StringName in lines_of(&"hiding"):
+		QuestState.hear(line)
+	var enemy: Enemy = add_enemy(FEELER, Vector3(0.0, -60.0, 0.0))
+	var away: Array[float] = [asides.mantra_begins_m + 3.0]
+	var is_there: Callable = func() -> void:
+		# Where she walks, which is for a moment not where she looks when she turns round.
+		var way: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z)
+		enemy.global_position = player.global_position + (way.normalized() if way.length() > 0.1 else -player.global_basis.z) * away[0]
+	get_tree().physics_frame.connect(is_there)
+	assert_eq(await stroll(LONG_S), &"")
+	away[0] = -away[0]
+	assert_eq(await stroll(5.0), mantra(1))
+	get_tree().physics_frame.disconnect(is_there)
+
+
 ## She falls silent in the middle of a word, and it does not come again for a long time.
 func test_an_enemy_who_comes_breaks_it_off(what: String = use_parameters(["feeler", "guard", "blow"])) -> void:
 	await begin(Asides.TUNNEL)
@@ -934,8 +1213,9 @@ func test_an_enemy_who_comes_breaks_it_off(what: String = use_parameters(["feele
 	assert_true(sound.playing, "it dies away")
 	assert_true(await until(func() -> bool: return not sound.playing, 1.0))
 	assert_lte((_tick - from) * TICK_S, 0.35)
-	assert_between(asides._mantra_pause_left_s, asides.mantra_pause_s.x * asides.mantra_after_danger_times - 1.0,
-			asides.mantra_pause_s.y * asides.mantra_after_danger_times)
+	# So little of it was heard that the short pause counts, but danger makes that longer too.
+	assert_between(asides._mantra_pause_left_s, asides.mantra_again_s + asides.mantra_after_danger_s - 1.0,
+			asides.mantra_again_s + asides.mantra_after_danger_s)
 
 
 func test_after_danger_it_does_not_come_for_a_while(what: String = use_parameters(["hunter", "blow"])) -> void:
@@ -949,8 +1229,29 @@ func test_after_danger_it_does_not_come_for_a_while(what: String = use_parameter
 		hunter.free()
 	else:
 		player.get_target_body().hit(player.global_position + Vector3.UP * 3.0)
-	assert_eq(await stroll(asides.mantra_pause_s.x - 1.0), &"")
+	assert_eq(await stroll(asides.mantra_after_danger_s - 1.0), &"")
 	assert_eq(await stroll(30.0), mantra(1))
+
+
+## Whoever fails again and again hears it all the same: a failure does not begin the whole pause anew. But it
+## does not come at once either.
+func test_a_failure_does_not_put_it_off_for_ever() -> void:
+	await begin(Asides.TUNNEL)
+	QuestState.hear(line_of(&"again"))
+	QuestState.hear(line_of(&"again", 1))
+	QuestState.hear(line_of(&"again", 2))
+	assert_eq(await stroll(30.0), mantra(1))
+	await until(func() -> bool: return _ended_at.size() == 1, LINE_S)
+	var left_s: float = asides.mantra_after_danger_s + 50.0
+	asides._mantra_pause_left_s = left_s
+	await ticks(roundi(40.0 / TICK_S))
+	QuestState.report_failure(&"hits")
+	await ticks(2)
+	assert_almost_eq(asides._mantra_pause_left_s, left_s - 40.0, 0.5)
+	asides._mantra_pause_left_s = 5.0
+	QuestState.report_failure(&"hits")
+	await ticks(2)
+	assert_almost_eq(asides._mantra_pause_left_s, asides.mantra_after_danger_s, 0.5)
 
 
 ## Whoever wants to speak begins at once, and so does the bell.
@@ -976,16 +1277,41 @@ func test_whatever_else_is_said_breaks_it_off(
 			weapons.sounded.emit(&"harpoon_shot")
 	assert_eq(_ended_at.size(), 1, "at once")
 	VoicePlayer.break_off()
-	assert_eq(await stroll(LONG_S), &"", "and the rest of it is not said")
+	assert_eq(await stroll(asides.mantra_again_s - 1.0), &"", "and the rest of it is not said")
 
 
-## Her own remark comes after a breath, and the pause after a remark does not begin with the mantra.
-func test_a_remark_breaks_the_mantra_off() -> void:
+## A rumour that cuts it off at the first words must not cost her the whole pause. At the last ones it has been
+## heard, and does not come again before its time.
+func test_cut_off_at_once_it_soon_comes_again(share: float = use_parameters([0.2, 0.8])) -> void:
+	await begin(Asides.TUNNEL)
+	assert_eq(await stroll(30.0), mantra(1))
+	await ticks(roundi(asides._length_of(mantra(1)) * share / TICK_S))
+	assert_true(VoicePlayer.play_rumour(&"resident_1_boat_01", null))
+	assert_eq(_ended_at.size(), 1)
+	VoicePlayer.break_off_rumour()
+	assert_eq(await stroll(260.0), mantra(2), "the other verses all the same")
+	var pause_s: float = (_began_at[-1] - _ended_at[0]) * TICK_S
+	if share < asides.mantra_heard_from:
+		assert_between(pause_s, asides.mantra_again_s, asides.mantra_again_s + asides.mantra_walk_s + 1.0)
+	else:
+		assert_gt(pause_s, asides.mantra_pause_s.x)
+
+
+## Her own remark comes after a breath, and the pause after a remark does not begin with the mantra. If the
+## remark can wait, she whispers the verses to their end, and stops in the middle if it cannot.
+func test_a_remark_comes_after_the_mantra_or_breaks_it_off(can_wait: bool = use_parameters([true, false])) -> void:
 	await begin(Asides.TUNNEL)
 	assert_eq(await stroll(30.0), mantra(1))
 	await ticks(120)
 	QuestState.learn(&"sych_sells_maps")
-	assert_eq(await hear(2.0), line_of(&"sych"))
+	if not can_wait:
+		asides._moments[&"sych"].left_s = 2.0
+	assert_eq(await hear(LINE_S), line_of(&"sych"))
+	var sounded_s: float = (_ended_at[0] - _began_at[0]) * TICK_S
+	if can_wait:
+		assert_almost_eq(sounded_s, asides._length_of(mantra(1)) + 0.15, 0.1, "to its end")
+	else:
+		assert_lt(sounded_s, 2.5)
 	assert_almost_eq((_began_at[1] - _ended_at[0]) * TICK_S, asides.quiet_before_s, 0.2)
 
 
@@ -1028,7 +1354,7 @@ func test_once_after_the_silence(zone: int = use_parameters([0, 7])) -> void:
 	if zone == 0:
 		ground.remove_from_group(Zone.GROUP)
 	assert_eq(await stroll(LONG_S), mantra(1))
-	assert_eq(await stroll(200.0), &"", "never again")
+	assert_eq(await stroll(260.0), &"", "never again")
 	assert_almost_eq((_ended_at[0] - _began_at[0]) * TICK_S, asides._length_of(mantra(1)) + 0.15, 0.1, "to its end")
 
 
@@ -1055,7 +1381,7 @@ func test_after_loading_it_does_not_come_at_once() -> void:
 	player.free()
 	await begin_again()
 	var from: int = _tick
-	assert_eq(await stroll(200.0), mantra(2), "another one than before")
+	assert_eq(await stroll(260.0), mantra(2), "another one than before")
 	assert_gte((_began_at[1] - from) * TICK_S, asides.mantra_pause_s.x)
 
 

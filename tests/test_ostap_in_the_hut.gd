@@ -341,7 +341,7 @@ func test_a_failure_after_the_silence_leaves_him_gone(after_s: float = use_param
 	_assert_gone("after a failure %.0f s later" % after_s)
 	assert_true(_hut().is_broken())
 	_clock.speed_up()
-	await _ticks(6.0)
+	await _ticks(10.0)
 	_clock.restore()
 	assert_eq(VoicePlayer.is_talking(), false)
 	assert_has(_said, &"myroslava_silence_01", "she says it all the same")

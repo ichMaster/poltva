@@ -77,6 +77,25 @@ func test_the_station_is_drawn_wherever_one_sees_into_it() -> void:
 	assert_has(seen_from, "the door of the walkway from stairs", "the lines find an opening at all")
 
 
+## Whoever stands at the far end of the platform looks up past the stairs and through the door of the walkway.
+func test_from_the_far_end_of_the_platform_the_station_is_drawn() -> void:
+	_random.seed = SEED
+	var seen: int = 0
+	for x: float in range(16, 72, 2):
+		for z: float in range(-101, -76):
+			for height: float in [4.3, 4.45, 4.6, 4.75]:
+				var eye: Vector3 = Vector3(x / 10.0, height, z)
+				if not _sees(eye, OPENINGS["the door of the walkway"]):
+					continue
+				seen += 1
+				for node: Node in get_tree().get_nodes_in_group(Zone.GROUP):
+					var zone: Zone = node as Zone
+					if zone.number < 5:
+						assert_false(zone.is_hidden_from(SLUICE, eye), "zone %d at %.2v" % [zone.number, eye])
+	gut.p("seen from %d places" % seen)
+	assert_gt(seen, 5)
+
+
 func test_from_the_rooms_the_station_is_not_drawn() -> void:
 	for node: Node in get_tree().get_nodes_in_group(Zone.GROUP):
 		var zone: Zone = node as Zone

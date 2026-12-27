@@ -13,14 +13,15 @@ extends Node
 ## the story breaks it off at once. Nobody has to wait for it, and nothing keeps her from talking to
 ## somebody meanwhile.
 ##
-## In the dark she also whispers a mantra to herself, see "The mantra".
+## Now and then, while she walks, she also whispers a mantra to herself, see "The mantra".
 ##
 ## What she has said is known to QuestState, with all other lines heard, and is in the saved game.
 
 ## ONCE: each line is said once in a game, one each time. ROW: all of them one after another, once.
 ## TURNS: another one each time, but only now and then, see Balance.aside_turns_every.
-## MANTRA: again and again, for no reason but the dark. It never waits to be said, see _look_after_mantra().
-enum Kind { ONCE, ROW, TURNS, MANTRA }
+## AGAIN: the same line whenever its moment comes, with a pause between.
+## MANTRA: again and again, for no reason but to be calm. It never waits to be said, see _look_after_mantra().
+enum Kind { ONCE, ROW, TURNS, AGAIN, MANTRA }
 
 
 ## Something that she can have a remark about.
@@ -56,13 +57,13 @@ const PREFIX: String = "myroslava_aside_"
 ## Short answers to what has just happened. They may also come while an enemy is about to strike,
 ## and break off her own remark.
 const SHOUTS: Array[StringName] = [&"bitten", &"struck", &"miss", &"killed", &"flees"]
-## The only ones that are left from the talk with Ostap until the end: what pain makes her say, and what
-## she shouts at the wall that closes the way back.
-const TO_THE_END: Array[StringName] = [&"bitten", &"struck", &"bricked"]
+## The only ones that are left from the talk with Ostap until the end: what pain makes her say, her fear of
+## the water that has risen, and what she shouts at the wall that closes the way back.
+const TO_THE_END: Array[StringName] = [&"bitten", &"struck", &"deep", &"bricked"]
 ## These would be too late after the long pause between two remarks. The short one is enough.
-const SOON: Array[StringName] = [&"hall", &"again", &"maps_differ"]
+const SOON: Array[StringName] = [&"hall", &"again", &"maps_differ", &"gate"]
 ## These wait for silence only. After any other pause she has gone on.
-const AT_ONCE: Array[StringName] = [&"sluice", &"wayback", &"bricked"]
+const AT_ONCE: Array[StringName] = [&"sluice", &"wayback", &"bricked", &"deep"]
 ## If something has cut these rows short, she says the rest when she comes back. What they tell matters.
 const GOES_ON_LATER: Array[StringName] = [&"sluice", &"bricked"]
 ## Their time stands still during a conversation and while the bell rings.
@@ -92,6 +93,9 @@ const PLACES: Dictionary[StringName, String] = {
 	&"door": "AsideDoor", &"dark": "AsideDark", &"lost": "AsideLost", &"gate": "AsideGate",
 	&"sluice": "AsideSluice", &"wayback": "AsideWayBack", &"bricked": "AsideBricked",
 }
+## The place on the iron walkway before the sluice, at the head of the rungs. From there she reads the
+## inscription at AsideSluice. Without this node she reads it from below, in the light of her lamp.
+const READING_PLACE: String = "AsideSluiceRead"
 
 ## The numbers of the zones.
 const ENTRANCE: Array[int] = [1, 2]
@@ -100,6 +104,8 @@ const HALL: int = 3
 const PASSAGE: int = 5
 const SLUICE: int = 6
 const WALKWAY: int = 7
+## Where people live or come by. There she whispers her mantra in any light.
+const AMONG_PEOPLE: Array[int] = [2, HALL, 4, WALKWAY]
 
 ## The moment of the mantra: two verses of a song about the river, and the other time the next two.
 const MANTRA: StringName = &"mantra"
@@ -129,6 +135,7 @@ const DEAD: int = -1
 @export var ring_is_late_s: float = 1.0
 @export_group("Water")
 @export var knees_m: float = 0.45
+@export var chest_m: float = 1.1
 @export_group("Enemies")
 ## An enemy that attacks from nearer than this is about to strike.
 @export var strikes_soon_m: float = 4.0
@@ -146,8 +153,14 @@ const DEAD: int = -1
 @export var dark_within_m: float = 3.0
 @export var fork_within_m: float = 2.5
 @export var gate_seen_at_m: float = 8.0
-## From here she can read the letters on the leaf of the sluice in the light of her lamp.
+## From here she can read the letters on the leaf of the sluice in the light of her lamp, if there is no
+## place on the walkway.
 @export var sluice_read_at_m: float = 14.0
+## With it: as near to it, in plan, she has come up onto the walkway, and as near she is still beside it. She
+## speaks of the inscription when she looks at it, and after so long also when she does not.
+@export var walkway_within_m: float = 1.5
+@export var walkway_left_at_m: float = 5.0
+@export var walkway_looked_at_s: float = 1.0
 @export var way_back_seen_at_m: float = 6.0
 ## The end of the way back is dark. So near she sees the wall in the light of her lamp, and so near she
 ## touches it without. After the first word about it she looks at it for a while.
@@ -163,15 +176,21 @@ const DEAD: int = -1
 @export var long_climb_m: float = 2.5
 @export var tired_of_climbs: int = 2
 @export_group("Mantra")
-## She has walked through dark places for so long when it comes for the first time: between x and y.
+## She has walked for so long when it comes for the first time: between x and y.
 @export var mantra_first_s: Vector2 = Vector2(10.0, 20.0)
-## So long it does not come again. If danger has made her fall silent, it is so many times longer.
-@export var mantra_pause_s: Vector2 = Vector2(90.0, 150.0)
-@export var mantra_after_danger_times: float = 2.0
-## Then, and on the way back, so much of a walk through the dark is enough.
+## So long it does not come again: about 8 times in a game of half an hour, see test_mantra_in_a_game.gd.
+@export var mantra_pause_s: Vector2 = Vector2(105.0, 150.0)
+## Unless something has cut it off before she had whispered so much of it. Then nobody has heard it, and it
+## comes again after this time.
+@export_range(0.0, 1.0) var mantra_heard_from: float = 0.6
+@export var mantra_again_s: float = 40.0
+## If danger has made her fall silent, it is so much longer. It is also the least time after a hunt or a blow.
+@export var mantra_after_danger_s: float = 90.0
+## Then, and on the way back, so much of a walk is enough.
 @export var mantra_walk_s: float = 4.0
-## Nobody has said anything for so long.
-@export var mantra_after_words_s: float = 8.0
+## Nobody has said anything for so long. Among people that leaves her just enough time before the next rumour,
+## see _has_time_for().
+@export var mantra_after_words_s: float = 5.0
 ## No enemy is so near when she begins, or comes so near while she whispers. A feeler hears her steps at
 ## 5 m, and a whisper is not louder.
 @export var mantra_begins_m: float = 7.0
@@ -234,22 +253,29 @@ var _is_hunted: bool = false
 
 ## The line of the mantra that sounds now, or empty, and whether she has said one after the choice.
 var _mantra: StringName = &""
+var _mantra_sounds_s: float = 0.0
 var _is_said_on_way_back: bool = false
 var _mantra_pause_left_s: float = 0.0
-## How far she has walked through the dark since the pause was over, in seconds, and how far she has to.
-var _dark_walk_s: float = 0.0
+## How far she has walked since the pause was over, in seconds, and how far she has to.
+var _mantra_walked_s: float = 0.0
 var _mantra_after_walk_s: float = 0.0
 ## How long nobody has said anything. A ring of the bell does not count.
-var _since_talk_s: float = 0.0
+var _since_talk_s: float = INF
 ## The zone in which she is now, or 0.
 var _here: int = 0
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
+
+## How long ago she last spoke of the deep water.
+var _since_deep_s: float = INF
 
 ## The nodes of PLACES that the level has, and when she was last at each fork.
 var _places: Dictionary[StringName, Array] = {}
 var _was_at_fork: Dictionary[Node3D, float] = {}
 ## What the last of the places is about. Once it is open there is nothing to remark on.
 var _brickwork: ThinBrickwork
+## The node READING_PLACE, or null, and how long ago she came up there. Below zero: she is not there.
+var _reading_place: Node3D
+var _on_walkway_s: float = -1.0
 ## A saved game goes on. That is no failure.
 var _is_loading: bool = false
 
@@ -267,6 +293,7 @@ static func make_moments() -> Array[Moment]:
 		Moment.new(&"swarm", Kind.ONCE, 5.0, 0.5),
 		Moment.new(&"feeler", Kind.ONCE, 3.0, 0.3),
 		Moment.new(&"mason", Kind.ONCE, 3.0),
+		Moment.new(&"deep", Kind.AGAIN, 30.0, 0.5),
 		Moment.new(&"pool", Kind.ONCE, 3.0),
 		Moment.new(&"water", Kind.ONCE, 3.0),
 		Moment.new(&"swim", Kind.ONCE, 6.0, 1.0),
@@ -274,7 +301,8 @@ static func make_moments() -> Array[Moment]:
 		Moment.new(&"bed", Kind.ONCE, 5.0, 0.5),
 		# The inscription, which she reads and thinks about. After the warnings, because it takes a while.
 		Moment.new(&"sluice", Kind.ROW, 15.0, 0.5),
-		Moment.new(&"gate", Kind.ONCE, 6.0, 0.5),
+		# The year below it, only after that, and only while she still looks up there. The bell can come between.
+		Moment.new(&"gate", Kind.ONCE, 45.0, 0.5),
 		Moment.new(&"door", Kind.ONCE, 6.0, 0.5),
 		# She runs past the first one, and up to the second.
 		Moment.new(&"wayback", Kind.ONCE, 8.0),
@@ -357,13 +385,16 @@ func get_missing_places() -> Array[StringName]:
 func _find_places() -> void:
 	var found: Array[Node] = get_parent().find_children("Aside*", "Node3D", true, false)
 	for what: StringName in PLACES:
-		_places[what] = found.filter(func(node: Node) -> bool: return node.name.begins_with(PLACES[what]))
+		_places[what] = found.filter(func(node: Node) -> bool:
+				return node.name.begins_with(PLACES[what]) and not node.name.begins_with(READING_PLACE))
+	_reading_place = get_parent().find_child(READING_PLACE + "*", true, false) as Node3D
 	_brickwork = get_parent().find_child("ThinBrickwork", true, false) as ThinBrickwork
 
 
 func _count(delta: float) -> void:
 	_time_s += delta
 	_since_ring_s += delta
+	_since_deep_s += delta
 	if _sounds.is_empty():
 		_since_words_s += delta
 		_since_shout_s += delta
@@ -375,6 +406,7 @@ func _count(delta: float) -> void:
 	_quiet_s = _quiet_s + delta if is_quiet else 0.0
 	_since_talk_s = 0.0 if VoicePlayer.is_busy() or VoicePlayer.is_asking() else _since_talk_s + delta
 	_mantra_pause_left_s = maxf(_mantra_pause_left_s - delta, 0.0)
+	_mantra_sounds_s += delta
 
 
 # What has happened
@@ -460,6 +492,9 @@ func _look_at_herself(her: Target) -> void:
 	_has_swum = _has_swum or motion == Player.Motion.SWIM
 	_while(&"swim", motion == Player.Motion.SWIM)
 	_while(&"wade", not _has_swum and her.depth_m >= knees_m)
+	# The water that she has let into the rooms of the old waterworks stands between her and the dam.
+	_while(&"deep", QuestState.get_choice() == QuestState.SILENCE and _here == SLUICE
+			and (motion == Player.Motion.SWIM or her.depth_m >= chest_m) and _since_deep_s >= BALANCE.aside_pause_s)
 	var bed_y: float = HallLayout.section("hall")["canal_bed_y"]
 	_while(&"bed", _zone == HALL and WaterSystem.get_state() == WaterSystem.State.DROUGHT
 			and _player.is_on_ground() and her.global_position.y < bed_y + BALANCE.step_height_m)
@@ -562,8 +597,8 @@ func _notices(her: Target, enemy: Enemy, distance: float) -> bool:
 
 func _look_at_places(her: Target) -> void:
 	_while(&"door", _is_before(&"door", door_seen_at_m, her))
-	_once_seen(&"sluice", her.lamp_is_on and not _is_hunted and _is_before(&"sluice", sluice_read_at_m, her))
-	_while(&"gate", _is_before(&"gate", gate_seen_at_m, her))
+	_once_seen(&"sluice", not _is_hunted and _reads_inscription(her))
+	_while(&"gate", _has_read_inscription() and _is_before(&"gate", gate_seen_at_m, her))
 	_while(&"wayback", _is_before(&"wayback", way_back_seen_at_m, her))
 	_once_seen(&"bricked", _is_near(&"bricked", bricked_felt_at_m, her)
 			or (her.lamp_is_on and _is_before(&"bricked", bricked_seen_at_m, her)))
@@ -576,6 +611,31 @@ func _look_at_places(her: Target) -> void:
 			if _time_s - _was_at_fork.get(fork, INF) > back_after_s:
 				_happens(&"lost")
 			_was_at_fork[fork] = _time_s
+
+
+## She stands on the iron walkway before the sluice, where a lantern burns, and looks at the inscription, or
+## has come up there a moment ago. Whoever goes straight on through the door must not miss it.
+func _reads_inscription(her: Target) -> bool:
+	if _reading_place == null:
+		return her.lamp_is_on and _is_before(&"sluice", sluice_read_at_m, her)
+	var way: Vector3 = _reading_place.global_position - her.global_position
+	var distance: float = Vector2(way.x, way.z).length()
+	# The node may be anywhere between her feet and her eyes. In the water below she is not there.
+	var is_up_there: bool = absf(way.y) < her.eyes.y - her.global_position.y
+	if not is_up_there or distance > walkway_left_at_m:
+		_on_walkway_s = -1.0
+	elif _on_walkway_s >= 0.0:
+		_on_walkway_s += LOOK_EVERY_S
+	elif distance < walkway_within_m and her.is_on_ground:
+		_on_walkway_s = 0.0
+	return _on_walkway_s >= walkway_looked_at_s or (
+			_on_walkway_s >= 0.0 and _is_before(&"sluice", sluice_read_at_m, her))
+
+
+## Or there is nothing to read.
+func _has_read_inscription() -> bool:
+	return ((_reading_place == null and _places[&"sluice"].is_empty())
+			or _moments[&"sluice"].lines.all(QuestState.has_heard))
 
 
 func _is_near(what: StringName, within_m: float, her: Target) -> bool:
@@ -661,7 +721,8 @@ func _may_speak_of(moment: Moment, her: Target) -> bool:
 func _is_still_there(moment: Moment, her: Target) -> bool:
 	match moment.name:
 		&"sluice":
-			return not _is_hunted and (moment == _row or _is_near(&"sluice", sluice_read_at_m, her))
+			return not _is_hunted and (moment == _row or (_on_walkway_s >= 0.0 if _reading_place != null
+					else _is_near(&"sluice", sluice_read_at_m, her)))
 		&"bricked":
 			return _is_near(&"bricked", bricked_seen_at_m, her)
 	return true
@@ -680,6 +741,8 @@ func _next_line(moment: Moment) -> StringName:
 			var left: int = moment.lines.find_custom(func(line: StringName) -> bool: return not QuestState.has_heard(line))
 			return moment.lines[left] if left >= 0 else &""
 		return &"" if moment.lines.any(QuestState.has_heard) else moment.lines[0]
+	if moment.kind == Kind.AGAIN:
+		return moment.lines[0]
 	if moment.name == MAPS_DIFFER:
 		# The tunnels are missing on the one, or they are there on the other.
 		return moment.lines[0 if _map.get_kind() == PlayerPurse.FREE_MAP else 1]
@@ -698,9 +761,10 @@ func _next_line(moment: Moment) -> StringName:
 
 func _say(line: StringName, moment: Moment, her: Target) -> void:
 	if not _mantra.is_empty() and not moment.name in SHOUTS:
-		# After a breath, and not in the last note.
-		_end_mantra()
-		_quiet_s = 0.0
+		# She whispers it to its end if the remark can wait for so long, and speaks after a breath.
+		var rest_s: float = _length_of(_mantra) - _mantra_sounds_s
+		if moment.name in AT_ONCE or moment.left_s < rest_s + quiet_before_s + LOOK_EVERY_S * 2.0:
+			_end_mantra()
 		return
 	if moment != _row:
 		# Only her own remark can sound now, and this is a shout.
@@ -729,19 +793,29 @@ func _fall_silent() -> void:
 	_end_row()
 
 
+## If it is worth going on with, that she still stands there counts as a new moment.
 func _end_row() -> void:
-	if _row != null:
-		_row.left_s = 0.0
-		_row = null
+	if _row == null:
+		return
+	_row.left_s = 0.0
+	if _row.name in GOES_ON_LATER:
+		_row.is_noted = false
+		_row.lasted_s = 0.0
+	_row = null
 
 
 func _on_line_ended(id: StringName) -> void:
 	if id == _mantra:
 		_mantra = &""
+		_quiet_s = 0.0
 		_wait_for_mantra()
+		if _mantra_sounds_s < _length_of(id) * mantra_heard_from:
+			_mantra_pause_left_s = minf(_mantra_pause_left_s, mantra_again_s)
 	if id != _sounds:
 		return
 	_since_words_s = 0.0
+	if _speaks_of.name == &"deep":
+		_since_deep_s = 0.0
 	if _speaks_of.name in SHOUTS:
 		_since_shout_s = 0.0
 	if _speaks_of == _row:
@@ -779,15 +853,16 @@ func _length_of(line: StringName) -> float:
 # The mantra
 
 
-## She walks through a dark place, and nothing else is there. Then she whispers to herself, for no
-## other reason than to be calm. It is no noise in the sense of NoiseBus, because she does it only where
-## nobody is who could hear it. The light is looked at last, because that costs a ray for every lamp near her.
+## She walks through the settlement with empty hands, or through a dark place elsewhere, and nobody talks and
+## no enemy is there. Then she whispers to herself, for no other reason than to be calm. It is no noise in the
+## sense of NoiseBus, because she does it only where nobody hunts her. The light is looked at last, because
+## that costs a ray for every lamp near her.
 func _look_after_mantra(her: Target) -> void:
 	if _is_hunted:
 		_calm_down()
-	var line: StringName = _choose_mantra()
+	var line: StringName = _choose_mantra(her)
 	if line.is_empty():
-		_dark_walk_s = 0.0
+		_mantra_walked_s = 0.0
 		_end_mantra()
 		return
 	var speed: float = Vector2(her.velocity.x, her.velocity.z).length()
@@ -796,41 +871,52 @@ func _look_after_mantra(her: Target) -> void:
 			and her.eyes.y > WaterSystem.get_height_at(her.eyes))
 	if not _mantra.is_empty():
 		if _is_in_danger(her, mantra_ends_m):
-			_end_mantra(mantra_after_danger_times)
+			_end_mantra(mantra_after_danger_s)
 		elif not is_walking:
 			_end_mantra()
 		return
 	if (not is_walking or speed < BALANCE.guard_still_m_s
 			or (_mantra_pause_left_s > 0.0 and not _is_serious())
-			or _lamp.get_light_at(her.eyes) >= _lamp.dark_below):
+			or (not _here in AMONG_PEOPLE and _lamp.get_light_at(her.eyes) >= _lamp.dark_below)):
 		return
-	_dark_walk_s += LOOK_EVERY_S
-	if _dark_walk_s < (mantra_walk_s if _is_serious() else _mantra_after_walk_s):
+	_mantra_walked_s += LOOK_EVERY_S
+	if _mantra_walked_s < (mantra_walk_s if _is_serious() else _mantra_after_walk_s):
 		return
-	if (_since_talk_s < mantra_after_words_s or _bell_left_s > 0.0 or _bell_rings_within(_length_of(line))
+	if (not _has_time_for(_length_of(line)) or _bell_left_s > 0.0 or _bell_rings_within(_length_of(line))
 			or _moments.values().any(func(moment: Moment) -> bool: return moment.left_s > 0.0)
-			or _is_in_danger(her, mantra_begins_m)):
+			or _is_in_danger(her, mantra_begins_m) or _walks_up_to_enemy(her, _length_of(line))):
 		return
 	if VoicePlayer.play_mantra(line, her.get_parent() as Node3D):
 		_mantra = line
+		_mantra_sounds_s = 0.0
 		_is_said_on_way_back = _is_serious()
 		_said_count += 1
 		_said[line] = _said_count
 
 
-## Empty where people live, from the talk with Ostap until the choice, and after it except on the way back.
-func _choose_mantra() -> StringName:
+## Empty among people while she holds a weapon, from the talk with Ostap until the choice, and after it except
+## on the way back.
+func _choose_mantra(her: Target) -> StringName:
 	if _is_serious():
 		if (QuestState.get_choice() != QuestState.SILENCE or not _here in WAY_BACK
 				or (_is_said_on_way_back and _mantra.is_empty())):
 			return &""
-	elif _here in Zone.STATION:
+	elif _here in AMONG_PEOPLE and her.holds_weapon:
 		return &""
 	if not _mantra.is_empty():
 		return _mantra
 	var lines: Array[StringName] = _moments[MANTRA].lines
 	var is_second: bool = QuestState.has_heard(lines[0]) and _said.get(lines[0], 0) >= _said.get(lines[1], 0)
 	return lines[1] if is_second else lines[0]
+
+
+## Among people somebody tells the next rumour a while after the last one. She begins only if she will have
+## ended before that, or where nobody has told her anything for so long that nobody is near.
+func _has_time_for(seconds: float) -> bool:
+	if _since_talk_s < mantra_after_words_s:
+		return false
+	return (not _here in AMONG_PEOPLE or _since_talk_s + seconds < BALANCE.rumour_shortest_pause_s
+			or _since_talk_s > BALANCE.rumour_longest_pause_s)
 
 
 ## An enemy that is nearer than this or after her, or a guard who comes and whom she can see.
@@ -849,24 +935,33 @@ func _is_in_danger(her: Target, near_m: float) -> bool:
 	return false
 
 
+## Whether an enemy would make her fall silent before this time is over if she walked straight on: that is
+## more than 10 m in the time of two verses. Her pace counts, and not how slow she is for a moment in a turn.
+func _walks_up_to_enemy(her: Target, seconds: float) -> bool:
+	var to: Vector3 = her.global_position + her.velocity.normalized() * BALANCE.walk_speed_m_s * seconds
+	return get_tree().get_nodes_in_group(Enemy.GROUP).any(func(enemy: Enemy) -> bool:
+			var there: Vector3 = Geometry3D.get_closest_point_to_segment(enemy.global_position, her.global_position, to)
+			return not enemy.is_dead() and there.distance_to(enemy.global_position) < mantra_ends_m)
+
+
 ## How long she waits before it comes again, or for the first time in this game.
 func _wait_for_mantra() -> void:
 	var is_first: bool = not _moments[MANTRA].lines.any(QuestState.has_heard)
-	_dark_walk_s = 0.0
+	_mantra_walked_s = 0.0
 	_mantra_after_walk_s = _random.randf_range(mantra_first_s.x, mantra_first_s.y) if is_first else mantra_walk_s
 	_mantra_pause_left_s = 0.0 if is_first else _random.randf_range(mantra_pause_s.x, mantra_pause_s.y)
 
 
-## Does nothing if it does not sound. The next pause is so many times longer.
-func _end_mantra(times: float = 1.0) -> void:
+## Does nothing if it does not sound. The next pause is so much longer.
+func _end_mantra(longer_s: float = 0.0) -> void:
 	if not _mantra.is_empty():
 		VoicePlayer.break_off_rumour()
-		_mantra_pause_left_s *= times
+		_mantra_pause_left_s += longer_s
 
 
-## A hunt or a blow has made her afraid, whether she whispered or not: she waits at least the shortest pause.
+## A hunt or a blow has made her afraid, whether she whispered or not: she waits at least so long.
 func _calm_down() -> void:
-	_mantra_pause_left_s = maxf(_mantra_pause_left_s, mantra_pause_s.x)
+	_mantra_pause_left_s = maxf(_mantra_pause_left_s, mantra_after_danger_s)
 
 
 # What the others tell
@@ -901,12 +996,17 @@ func _on_fact_learned(fact: StringName) -> void:
 ## She is somewhere else now, and nothing of what was before is worth a word.
 func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 	_fall_silent()
-	_wait_for_mantra()
+	if _is_loading:
+		_wait_for_mantra()
+	else:
+		# A new pause after every failure would leave no room for it where she fails often.
+		_calm_down()
 	for moment: Moment in _moments.values():
 		moment.left_s = 0.0
 		moment.lasted_s = 0.0
 		moment.is_noted = false
 	_zone = 0
+	_on_walkway_s = -1.0
 	_quiet_s = 0.0
 	_idle_s = 0.0
 	_was_at_fork.clear()
@@ -920,7 +1020,7 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 func _on_was_hit(from: Vector3) -> void:
 	if not _target.is_active:
 		return
-	_end_mantra(mantra_after_danger_times)
+	_end_mantra(mantra_after_danger_s)
 	_calm_down()
 	var nearest: Enemy = null
 	for node: Node in get_tree().get_nodes_in_group(Enemy.GROUP):

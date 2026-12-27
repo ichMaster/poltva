@@ -19,7 +19,7 @@
 		"dynamo": { "do": "work", "clip": "work_table", "on": "quay", "at": [8.4, -20.98], "looks_at": [8.4, -21.65] },
 		"net_2": { "do": "work", "clip": "work_table", "on": "quay", "at": [-6.5, -17], "looks_at": [-6.95, -17] },
 		"cage_right_2": { "do": "work", "clip": "work_low", "on": "quay", "at": [3.25, -7], "looks_at": [2.15, -7], "water": ["working"] },
-		"cage_left_1": { "do": "work", "clip": "work_low", "on": "quay", "at": [-3.25, 12.3], "looks_at": [-2.15, 12.3], "water": ["working"] },
+		"cage_left_1": { "do": "work", "clip": "work_low", "on": "quay", "at": [-3.25, 13], "looks_at": [-2.15, 13], "water": ["working"] },
 		"cage_left_3": { "do": "work", "clip": "work_low", "on": "quay", "at": [-3.25, -13.2], "looks_at": [-2.15, -13.2], "water": ["working"] },
 		"cage_left_4": { "do": "work", "clip": "work_low", "on": "quay", "at": [-3.25, -15.4], "looks_at": [-2.15, -15.4], "water": ["working"] },
 		"sacks_left_2": { "do": "work", "clip": "work_low", "on": "quay", "at": [-4.9, 7.85], "looks_at": [-4.9, 7] },

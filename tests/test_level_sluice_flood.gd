@@ -195,6 +195,8 @@ func _check_arrival(title: String, result: WalkResult, dive_s: float) -> void:
 func _choose_and_fill(height_m: float, choice: StringName) -> void:
 	level.get_node("Story").free()
 	QuestState.begin_stage(5)
+	# In the hall, where the level puts her, Hnat would find her at once after the silence and end the story.
+	player.place_at(LANDING)
 	WaterSystem.set_state_immediately(SURGE)
 	WaterSystem.set_physics_process(false)
 	QuestState.choose(choice)

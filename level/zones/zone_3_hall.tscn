@@ -11,7 +11,7 @@ script = ExtResource("zone")
 number = 3
 hidden_from = Array[int]([6, 8])
 hidden_below_y = 100.0
-seen_from = Array[AABB]([AABB(1.6, 4.8, -101.5, 5.6, 3.4, 37.1), AABB(-9.4, 5.1, -29.4, 1.4, 2.9, 2.8)])
+seen_from = Array[AABB]([AABB(1.6, 4.8, -101.5, 5.6, 3.4, 37.1), AABB(3.2, 4.2, -101.5, 2, 0.6, 9.5), AABB(-9.4, 5.1, -29.4, 1.4, 2.9, 2.8)])
 
 [node name="Hall" parent="." instance=ExtResource("hall")]
 

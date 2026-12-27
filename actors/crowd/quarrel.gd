@@ -28,7 +28,7 @@ const AT_PLACE_M: float = 0.5
 const STILL_M_S: float = 0.1
 
 ## Those who are no farther from the quarrel than this turn their heads.
-@export var heard_within_m: float = 5.0
+@export var heard_within_m: float = 5.8
 
 var _cages: PackedVector3Array = []
 var _stands_s: float = 0.0

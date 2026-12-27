@@ -33,10 +33,11 @@ The player's lamp is on in none of these pictures. In a drought only the narrow 
 
 # The introduction and the endings
 
-Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The sheets show the version of the evening of Dec 26, except the first four pictures of the "silence", which are from Dec 27.
+Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The "truth" shows the version of the evening of Dec 26, the introduction, the rescue and the "silence" that of Dec 27.
 
 | Sheet | Pictures |
 | --- | --- |
 | [Introduction](introduction.jpg) | The six shots in their order: the street grating with the ruin above it, the locked grate and the old door, the river under the vault, the second grating with the bare stones, the water wheel, the dark tunnel |
+| [After the silence](rescue.jpg) | What she sees: from the broken brickwork Hnat's light across the hall, in the water under the lowest tier towards the light, the lit marks, on the raised deck beside him, Hnat says that not everybody got away, and asks what has happened |
 | [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the water rising to the middle tier, Hnat without his lantern, Ostap among the people, the new mark above all others, the last line |
 | [Ending "silence"](ending_silence.jpg) | The hall with all tiers, the place where Ostap's hut stood with its torn beams, boards and his hat on the water, the same nearer to the hat, Hnat on the quay, the old mark before the new date is written, the last line with the new mark level with the old one |

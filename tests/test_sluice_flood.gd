@@ -34,6 +34,7 @@ const MEANS_THE_LEVEL: Dictionary[String, int] = {
 	# These draw or follow the water of the whole level, or stand in the hall of the station. The side water, a
 	# second plane in the settling chamber, lies at its height too: the shader lifts both by the difference.
 	"ambience.gd": 4, "captions.gd": 2, "debug_keys.gd": 1, "ferry.gd": 1, "hall.gd": 1, "hall_atmosphere.gd": 1,
+	"hall_ground.gd": 1,
 	"level_navigation.gd": 4, "light_grid.gd": 2, "lowest_tier.gd": 2, "lowest_tier_break.gd": 1, "outlet_sound.gd": 1,
 	"side_water.gd": 2, "thin_brickwork.gd": 4, "water_surface.gd": 2, "wet_walls.gd": 1, "zone_air.gd": 1,
 }

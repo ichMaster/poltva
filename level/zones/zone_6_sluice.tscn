@@ -1947,7 +1947,7 @@ cast_shadow = 0
 cast_shadow = 0
 
 [node name="AsideGate" type="Marker3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 1.3, -100.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 4.45, -100.7)
 
 [node name="AsideSluiceRead" type="Marker3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 3, -97.65)

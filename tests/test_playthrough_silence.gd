@@ -1,12 +1,13 @@
 extends PlaythroughTest
 ## Criteria 4.1 and 4.2 of phase 4 with the second ending: she plays from the first second to the
-## credits. From the gallery she goes back into the tunnels, opens the sluice alone, hears how the water
-## takes Ostap with his hut, and leaves by the long tunnel and through the thin brickwork.
+## credits. From the gangway she goes back into the tunnels, opens the sluice alone, learns nothing of what has
+## happened to Ostap, leaves by the long tunnel and through the thin brickwork, and Hnat pulls her out of the water.
 ## test_playthrough_odd_ways.gd has the way by the stairs.
 
 ## What Myroslava says about the inscription on the sluice.
 const READS: Array[StringName] = [
-	&"myroslava_aside_sluice_01", &"myroslava_aside_sluice_02", &"myroslava_aside_sluice_03"]
+	&"myroslava_aside_sluice_01", &"myroslava_aside_sluice_02", &"myroslava_aside_sluice_03",
+	&"myroslava_aside_sluice_04", &"myroslava_aside_sluice_05"]
 
 
 func test_the_story_with_the_silence() -> void:

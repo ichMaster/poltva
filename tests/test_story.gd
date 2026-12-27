@@ -20,6 +20,8 @@ const SURGE: WaterSystem.State = WaterSystem.State.SURGE
 const TICKS_PER_S: int = 60
 ## Two ticks: one for the order of the nodes, one for rounding.
 const EXACT_S: float = 0.04
+## By then Ostap has shouted that the dam is gone, and she has said what is left to her: two recordings of 12.3 s.
+const CRACK_TOLD_S: float = 15.0
 
 const START: Vector3 = Vector3(0.0, 3.1, 95.0)
 const FOOTBRIDGE: Vector3 = Vector3(0.0, 0.3, 34.5)
@@ -817,7 +819,7 @@ func test_he_calls_after_her_when_she_runs_past_him_to_the_sluice() -> void:
 
 ## Also when she has stood on the gangway for a while, or has been on the platform first, and before a
 ## reminder that would come at the same moment. He calls once.
-func test_he_calls_at_once_when_nobody_talks(comes_after_s: float = use_parameters([12.0, BALANCE.hurry_first_s - 0.02])) -> void:
+func test_he_calls_at_once_when_nobody_talks(comes_after_s: float = use_parameters([CRACK_TOLD_S, BALANCE.hurry_first_s - 0.02])) -> void:
 	_her.global_position = PLATFORM
 	_enter(5)
 	await _seconds(comes_after_s - 0.5)
@@ -857,7 +859,7 @@ func test_he_does_not_call_when_she_comes_from_the_porch() -> void:
 func test_he_calls_after_her_who_leaves_the_hut_for_the_sluice(goes_to_sluice: bool = use_parameters([true, false])) -> void:
 	_her.global_position = BESIDE_OSTAP
 	_enter(5)
-	await _seconds(12.0)
+	await _seconds(CRACK_TOLD_S)
 	assert_eq(_heard, [&"ostap_crack_01", &"myroslava_crack_01"] as Array[StringName])
 	_her.global_position = IN_THE_PORCH if goes_to_sluice else AT_HIS_DOOR
 	await _seconds(0.5)
@@ -868,12 +870,12 @@ func test_he_calls_after_her_who_leaves_the_hut_for_the_sluice(goes_to_sluice: b
 func test_he_calls_once_in_every_attempt_and_only_if_she_can_hear_him() -> void:
 	_her.global_position = ON_GANGWAY
 	_enter(5)
-	await _seconds(12.0)
+	await _seconds(CRACK_TOLD_S)
 	await _go_past_him()
 	assert_eq(_heard.count(&"ostap_run_01"), 1)
 	QuestState.report_failure(&"too_late")
 	_her.global_position = AT_HIS_DOOR
-	await _seconds(12.0)
+	await _seconds(CRACK_TOLD_S)
 	await _go_past_him()
 	assert_eq(_heard.count(&"ostap_run_01"), 2, "the time has begun anew")
 	QuestState.report_failure(&"too_late")

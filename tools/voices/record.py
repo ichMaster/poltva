@@ -179,7 +179,7 @@ def recorded(line, before, first):
                 raise
             best["remarks"].append(f"take {tries}: {error}")
             break
-        agrees = hearing.agreement(text, transcript)
+        agrees = hearing.agreement(text, transcript, is_whispered)
         besides = cast.sounds_besides(line)
         remarks = list(hearing.faults(raw, sound, len(text) + ACT_LETTERS * besides))
         if not besides:
@@ -187,8 +187,8 @@ def recorded(line, before, first):
         lively = hearing.liveliness(sound, with_creaks=not is_calm)
         pace = len(text) * hearing.RATE / len(sound)
         likes = -pace if is_whispered else -lively - abs(pace - CALM_PACE) if is_calm else lively
-        if is_whispered and hearing.voice_in(sound) > hearing.WHISPERED:
-            remarks.append(f"no whisper, {hearing.voice_in(sound):.0%} of it has a voice")
+        if is_whispered:
+            remarks += hearing.spoken(sound)
         worth = (agrees - FAULT * len(remarks), likes)
         if best is None or worth > best["worth"]:
             best = {"sound": sound, "transcript": transcript, "agreement": agrees, "remarks": remarks,
