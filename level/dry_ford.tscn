@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://level/story/story.tscn" id="story"]
 [ext_resource type="PackedScene" path="res://level/asides/asides.tscn" id="asides"]
 [ext_resource type="PackedScene" path="res://level/ending/ending.tscn" id="ending"]
+[ext_resource type="PackedScene" path="res://level/ending/rescue.tscn" id="rescue"]
 [ext_resource type="PackedScene" path="res://level/ambience.tscn" id="ambience"]
 [ext_resource type="PackedScene" path="res://level/level_sounds.tscn" id="sounds"]
 [ext_resource type="PackedScene" path="res://level/zone_echo.tscn" id="echo"]
@@ -82,6 +83,8 @@ script = ExtResource("wet")
 
 [node name="Asides" parent="." instance=ExtResource("asides")]
 
+[node name="Rescue" parent="." instance=ExtResource("rescue")]
+
 [node name="Ending" parent="." instance=ExtResource("ending")]
 
 [node name="Ambience" parent="." instance=ExtResource("ambience")]
@@ -100,7 +103,6 @@ thing = NodePath("../Characters/StoolOfOstap")
 [connection signal="gone_changed" from="SluiceHall/Props/KeeperHut" to="StoolGoesWithHut" method="set_gone"]
 [connection signal="washed_away" from="SluiceHall/Props/KeeperHut" to="StoolGoesWithHut" method="fall"]
 [connection signal="washed_away" from="SluiceHall/Props/KeeperHut" to="Characters/Ostap" method="_on_hut_washed_away"]
-[connection signal="washed_away" from="SluiceHall/Props/KeeperHut" to="Story" method="_on_hut_washed_away"]
 
 [editable path="SluiceHall"]
 [editable path="Characters"]

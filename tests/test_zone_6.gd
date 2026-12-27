@@ -694,7 +694,7 @@ func _is_solid(place: Vector3) -> bool:
 	return not _space().intersect_point(query, 1).is_empty()
 
 
-## As Ostap does when the dam cracks.
+## As Ostap does when he has told her about the dam.
 func _open_door_of_ostap() -> void:
 	var door: KeeperDoor = _zone.get_node("Props/KeeperDoor")
 	assert_false(door.is_open())

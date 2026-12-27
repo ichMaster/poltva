@@ -4,8 +4,8 @@ extends CanvasLayer
 ## otherwise Start switches them off, and this node does nothing and shows nothing:
 ##   F1, F2, F3     ask WaterSystem for the drought, the working level and the surge; with
 ##                  Shift the water is there at once
-##   F4             the great surge begins: she stands at the gates, and the dam cracks. After the
-##                  choice it only brings her back there
+##   F4             the great surge begins: she stands on the gangway before Ostap's door, and the
+##                  dam cracks. After the choice it only brings her back above the water
 ##   Shift + 1 … 7  put the player at the start of that zone, and a failure sends her back there.
 ##                  The stage is the one in which the route enters the zone, and she knows what
 ##                  she has learned before it, so the story goes on from there. After the choice

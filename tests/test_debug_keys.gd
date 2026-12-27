@@ -226,7 +226,7 @@ func test_the_story_goes_on_after_every_zone_key() -> void:
 	QuestState.learn(&"dam_will_break")
 	_clock.speed_up()
 	(get_tree().get_first_node_in_group(&"player") as Player).place_at(LastWays.FAR_GALLERY)
-	await _ticks(roundi((WaterSystem.BALANCE.dam_cracks_up_there_s + 1.0) * 60.0))
+	await _ticks(roundi((WaterSystem.BALANCE.dam_cracks_out_there_s + 1.0) * 60.0))
 	_clock.restore()
 	assert_eq(QuestState.get_stage(), 5)
 

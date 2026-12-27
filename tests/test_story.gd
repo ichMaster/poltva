@@ -32,8 +32,12 @@ const BESIDE_HNAT: Vector3 = Vector3(-4.7, 0.3, -19.0)
 const PASSAGE: Vector3 = Vector3(0.0, -1.45, -50.0)
 const PLATFORM: Vector3 = Vector3(5.5, 3.0, -84.0)
 const BESIDE_OSTAP: Vector3 = Vector3(-8.9, 3.0, -94.9)
-## The gallery above the porch, from which one sees the dam, and a place on the way to it that is not on it.
-const FAR_GALLERY: Vector3 = Vector3(-9.3, 5.3, -91.2)
+## On the gangway, and at its end before Ostap's door, where a wall stands before the hole in the dam.
+const ON_GANGWAY: Vector3 = LastWays.ON_GANGWAY
+const AT_HIS_DOOR: Vector3 = Vector3(-6.6, 3.0, -94.85)
+const IN_THE_PORCH: Vector3 = Vector3(-11.0, 3.0, -94.85)
+## The gallery above the porch, from which one sees the dam too, and a place on the way to it that is not on it.
+const FAR_GALLERY: Vector3 = LastWays.FAR_GALLERY
 const ABOVE_THE_PORCH: Vector3 = Vector3(-13.3, 5.3, -92.8)
 const EYES_M: float = 1.6
 const WALKWAY: Vector3 = Vector3(2.7, 5.6, -40.0)
@@ -61,7 +65,7 @@ const LINES: Dictionary[StringName, StringName] = {
 	&"ostap_crack_01": &"ostap", &"myroslava_crack_01": &"myroslava",
 	&"myroslava_hurry_01": &"myroslava", &"myroslava_hurry_02": &"myroslava",
 	&"ostap_truth_01": &"ostap", &"myroslava_truth_01": &"myroslava", &"ostap_came_01": &"ostap",
-	&"ostap_silence_01": &"ostap", &"myroslava_silence_01": &"myroslava",
+	&"ostap_run_01": &"ostap", &"myroslava_silence_01": &"myroslava",
 }
 const OFFER: StringName = &"hnat_pays_for_the_answer"
 const FACTS_OF_THE_STATION: Array[StringName] = [
@@ -552,12 +556,13 @@ func test_he_does_not_call_after_her_who_has_heard_everything() -> void:
 	assert_does_not_have(_heard, &"ostap_wait_01")
 
 
-## He sends her up to the gallery, and tells her so again when she asks him. The dam waits for her.
-func test_ostap_sends_her_up_and_the_dam_cracks_before_her_eyes() -> void:
+## He sends her out onto the gangway, and tells her so again when she asks him. The dam waits for her.
+func test_ostap_sends_her_out_and_the_dam_cracks_before_her_eyes() -> void:
 	_enter(4)
 	WaterSystem.set_state_immediately(DROUGHT)
-	_her.global_position = FAR_GALLERY
-	await _seconds(BALANCE.dam_cracks_up_there_s + 5.0)
+	for place: Vector3 in [ON_GANGWAY, FAR_GALLERY] as Array[Vector3]:
+		_her.global_position = place
+		await _seconds(BALANCE.dam_cracks_out_there_s + 5.0)
 	assert_eq(_stages, [4] as Array[int], "he has not told her yet")
 	_her.global_position = BESIDE_OSTAP
 	await _seconds(1.0)
@@ -578,19 +583,19 @@ func test_ostap_sends_her_up_and_the_dam_cracks_before_her_eyes() -> void:
 		ostap.begin_talk(_her)
 		assert_true(await _until(func() -> bool: return not ostap.is_talking(), 20.0))
 	assert_eq(_stages, [4] as Array[int], "not while she stays with him")
-	_her.global_position = ABOVE_THE_PORCH
-	await _seconds(BALANCE.dam_cracks_up_there_s + 1.0)
-	assert_eq(_stages, [4] as Array[int], "nor before she is there")
-	_her.global_position = FAR_GALLERY
+	_her.global_position = IN_THE_PORCH
+	await _seconds(BALANCE.dam_cracks_out_there_s + 1.0)
+	assert_eq(_stages, [4] as Array[int], "nor before she is out there")
+	_her.global_position = ON_GANGWAY
 	var came_at: float = _now()
-	await _seconds(BALANCE.dam_cracks_up_there_s + 0.5)
+	await _seconds(BALANCE.dam_cracks_out_there_s + 0.5)
 	assert_eq(_stages, [4, 5] as Array[int])
-	assert_almost_eq(_stages_at[1], came_at + BALANCE.dam_cracks_up_there_s, EXACT_S)
+	assert_almost_eq(_stages_at[1], came_at + BALANCE.dam_cracks_out_there_s, EXACT_S)
 	assert_eq(WaterSystem.get_state(), SURGE)
 
 
-## A moment is enough, but it has to be one look.
-func test_the_dam_cracks_as_soon_as_she_has_looked_toward_it() -> void:
+## A moment is enough, but it has to be one look, and from a place from which she sees the hole.
+func test_the_dam_cracks_as_soon_as_she_has_looked_toward_it(place: Vector3 = use_parameters([ON_GANGWAY, FAR_GALLERY])) -> void:
 	_enter(4)
 	WaterSystem.set_state_immediately(DROUGHT)
 	QuestState.learn(&"dam_will_break")
@@ -599,40 +604,99 @@ func test_the_dam_cracks_as_soon_as_she_has_looked_toward_it() -> void:
 	camera.position.y = EYES_M
 	camera.make_current()
 	var at_dam: Vector3 = _story().get_node("Dam").global_position
-	# From everywhere else it is only the wall that she looks at.
-	_look_from(ABOVE_THE_PORCH, camera, at_dam)
-	await _seconds(BALANCE.dam_cracks_seen_s + 1.0)
-	_look_from(FAR_GALLERY, camera, FAR_GALLERY + Vector3(0.0, EYES_M, 5.0))
-	await _seconds(BALANCE.dam_cracks_seen_s + 0.5)
+	# From everywhere else it is only a wall that she looks at.
+	_look_from(ABOVE_THE_PORCH if place == FAR_GALLERY else AT_HIS_DOOR, camera, at_dam)
+	await _seconds(BALANCE.dam_cracks_seen_s + 0.1)
+	_look_from(place, camera, place + Vector3(0.0, EYES_M, 5.0))
+	await _seconds(BALANCE.dam_cracks_seen_s + 0.1)
 	assert_eq(_stages, [4] as Array[int], "she looks away from it")
-	_look_from(FAR_GALLERY, camera, at_dam)
+	_look_from(place, camera, at_dam)
 	await _seconds(BALANCE.dam_cracks_seen_s * 0.6)
-	_look_from(FAR_GALLERY, camera, FAR_GALLERY + Vector3(-5.0, EYES_M, 0.0))
+	_look_from(place, camera, place + Vector3(-5.0, EYES_M, 0.0))
 	await _seconds(0.1)
-	# Straight ahead, over the dam.
-	_look_from(FAR_GALLERY, camera, Vector3(at_dam.x, FAR_GALLERY.y + EYES_M, at_dam.z))
+	_look_from(place, camera, Vector3(at_dam.x, place.y + EYES_M, at_dam.z))
 	var looks_from: float = _now()
 	await _seconds(BALANCE.dam_cracks_seen_s + 0.2)
 	assert_eq(_stages, [4, 5] as Array[int])
 	assert_almost_eq(_stages_at[1], looks_from + BALANCE.dam_cracks_seen_s, EXACT_S)
 
 
-func test_the_dam_does_not_crack_while_somebody_talks() -> void:
+## She does not look at the dam and goes on over the gangway, or back to him. It breaks behind her, at the
+## same time as if she had stayed.
+func test_the_dam_cracks_after_her_who_has_been_on_the_gangway(goes_to: Vector3 = use_parameters([
+		PLATFORM, BESIDE_OSTAP, IN_THE_PORCH])) -> void:
 	_enter(4)
 	WaterSystem.set_state_immediately(DROUGHT)
 	QuestState.learn(&"dam_will_break")
+	_her.global_position = AT_HIS_DOOR
+	var came_at: float = _now()
+	await _seconds(0.5)
+	_her.global_position = goes_to
+	await _seconds(BALANCE.dam_cracks_out_there_s)
+	assert_eq(_stages, [4, 5] as Array[int])
+	assert_almost_eq(_stages_at[1], came_at + BALANCE.dam_cracks_out_there_s, EXACT_S)
+
+
+## On the gallery it counts only as long as she is there: the stair back to him begins beside it.
+func test_the_dam_holds_when_she_leaves_the_gallery_at_once() -> void:
+	_enter(4)
+	WaterSystem.set_state_immediately(DROUGHT)
+	QuestState.learn(&"dam_will_break")
+	for time: int in 3:
+		_her.global_position = FAR_GALLERY
+		await _seconds(BALANCE.dam_cracks_out_there_s - 0.5)
+		_her.global_position = ABOVE_THE_PORCH
+		await _seconds(1.0)
+	assert_eq(_stages, [4] as Array[int])
 	_her.global_position = FAR_GALLERY
-	await _seconds(BALANCE.dam_cracks_up_there_s - 0.5)
+	await _seconds(BALANCE.dam_cracks_out_there_s + 0.1)
+	assert_eq(_stages, [4, 5] as Array[int])
+
+
+func test_the_dam_does_not_crack_while_somebody_talks(place: Vector3 = use_parameters([ON_GANGWAY, FAR_GALLERY])) -> void:
+	_enter(4)
+	WaterSystem.set_state_immediately(DROUGHT)
+	QuestState.learn(&"dam_will_break")
+	_her.global_position = place
+	await _seconds(BALANCE.dam_cracks_out_there_s - 0.5)
 	VoicePlayer.play(&"myroslava_bricks_01", _her)
 	assert_true(await _until(func() -> bool: return not VoicePlayer.is_talking(), 20.0))
 	assert_eq(_stages, [4] as Array[int])
 	var ended_at: float = _now()
-	await _seconds(BALANCE.dam_cracks_up_there_s + 0.5)
-	assert_almost_eq(_stages_at[1], ended_at + BALANCE.dam_cracks_up_there_s, EXACT_S)
+	await _seconds(BALANCE.dam_cracks_out_there_s + 0.5)
+	assert_almost_eq(_stages_at[1], ended_at + BALANCE.dam_cracks_out_there_s, EXACT_S)
 
 
-## She stays below, or goes anywhere else in the sluice hall.
-func test_the_dam_cracks_in_the_end_if_she_does_not_go_up() -> void:
+## He asks her whether she hears it hum. It does so before, more quietly, and is silent when it has broken.
+func test_the_dam_hums_until_it_breaks() -> void:
+	var hum: AudioStreamPlayer3D = _story().get_node("Dam/Hum")
+	assert_not_null(hum.stream)
+	assert_gt(Captions.loudness_of(hum, hum.global_position.distance_to(ON_GANGWAY)), -9.0, "she hears it on the gangway")
+	assert_eq(Captions.loudness_of(hum, hum.global_position.distance_to(PASSAGE)), -INF, "and not in the passage")
+	await _seconds(0.5)
+	assert_false(hum.playing, "not before stage 4")
+	_enter(4)
+	WaterSystem.set_state_immediately(DROUGHT)
+	_her.global_position = BESIDE_OSTAP
+	await _seconds(0.5)
+	assert_true(hum.playing)
+	assert_almost_eq(hum.volume_db, -_story().hums_quieter_db, 0.01)
+	QuestState.learn(&"dam_will_break")
+	await _seconds(_story().hums_quieter_db / _story().hum_grows_db_s + 0.2)
+	assert_eq(hum.volume_db, 0.0, "it has grown louder")
+	QuestState.report_failure(&"hits")
+	await _seconds(0.1)
+	assert_true(hum.playing)
+	assert_eq(hum.volume_db, 0.0)
+	_enter(5)
+	await _seconds(0.1)
+	assert_false(hum.playing)
+	await _load(5, QuestState.SILENCE)
+	assert_false((_story().get_node("Dam/Hum") as AudioStreamPlayer3D).playing)
+
+
+## She stays with him, or goes anywhere else in the sluice hall.
+func test_the_dam_cracks_in_the_end_if_she_does_not_go_out() -> void:
 	_enter(4)
 	WaterSystem.set_state_immediately(DROUGHT)
 	_her.global_position = BESIDE_OSTAP
@@ -661,6 +725,21 @@ func test_the_dam_holds_until_she_is_in_the_sluice_hall() -> void:
 	await _seconds(BALANCE.dam_cracks_after_s + 0.5)
 	assert_eq(_stages, [4, 5] as Array[int])
 	assert_almost_eq(_stages_at[1], came_at + BALANCE.dam_cracks_after_s, EXACT_S)
+
+
+## The same if she has been on the gangway and was in the passage before the time was over.
+func test_the_dam_holds_when_she_runs_from_the_gangway_into_the_passage() -> void:
+	_enter(4)
+	WaterSystem.set_state_immediately(DROUGHT)
+	QuestState.learn(&"dam_will_break")
+	_her.global_position = ON_GANGWAY
+	await _seconds(1.0)
+	_her.global_position = PASSAGE
+	await _seconds(BALANCE.dam_cracks_out_there_s + 5.0)
+	assert_eq(_stages, [4] as Array[int])
+	_her.global_position = PLATFORM
+	await _seconds(0.1)
+	assert_eq(_stages, [4, 5] as Array[int], "she has been out there long enough")
 
 
 ## The ramp belongs to no zone. Whoever is on her way out must not begin the last stage there.
@@ -699,9 +778,9 @@ func test_the_bell_is_silent_while_ostap_is_with_her() -> void:
 # Stage 5: great surge
 
 
-## He shouts from below. After that she speaks to herself, wherever she is and however far from him.
+## He shouts from his hut. After that she speaks to herself, wherever she is and however far from him.
 func test_what_is_said_while_she_does_not_choose(place: Vector3 = use_parameters([PLATFORM, FAR_GALLERY, IN_THE_TUNNEL])) -> void:
-	_her.global_position = FAR_GALLERY
+	_her.global_position = ON_GANGWAY
 	_enter(5)
 	var cracked_at: float = _now()
 	await _seconds(10.0)
@@ -714,6 +793,108 @@ func test_what_is_said_while_she_does_not_choose(place: Vector3 = use_parameters
 	assert_almost_eq(_heard_at[2], cracked_at + BALANCE.hurry_first_s, 0.1)
 	assert_almost_eq(_heard_at[3], cracked_at + BALANCE.hurry_second_s, 0.1)
 	assert_eq(_speakers, [_character(&"ostap"), _her, _her, _her] as Array[Node3D])
+
+
+## She runs past him on the way to the old sluice. His shout about the dam is not over then: he calls right
+## after it, and what she has to say herself comes later.
+func test_he_calls_after_her_when_she_runs_past_him_to_the_sluice() -> void:
+	_her.global_position = ON_GANGWAY
+	_enter(5)
+	await _seconds(1.5)
+	assert_eq(_heard, [&"ostap_crack_01"] as Array[StringName])
+	await _go_past_him()
+	assert_eq(_heard, [&"ostap_crack_01"] as Array[StringName], "he does not cut off his own shout")
+	_her.global_position = FAR_GALLERY
+	var shout_ends_at: float = -1.0
+	assert_true(await _until(func() -> bool: return _heard.size() > 1, 10.0))
+	shout_ends_at = _heard_at[1]
+	assert_eq(_heard[1], &"ostap_run_01")
+	assert_eq(_speakers[1], _character(&"ostap"))
+	assert_true(await _until(func() -> bool: return _heard.size() > 2, 10.0))
+	assert_gt(_heard_at[2], shout_ends_at + 1.0, "she waits until he is at the end")
+	assert_eq(_heard[2], &"myroslava_crack_01")
+
+
+## Also when she has stood on the gangway for a while, or has been on the platform first, and before a
+## reminder that would come at the same moment. He calls once.
+func test_he_calls_at_once_when_nobody_talks(comes_after_s: float = use_parameters([12.0, BALANCE.hurry_first_s - 0.02])) -> void:
+	_her.global_position = PLATFORM
+	_enter(5)
+	await _seconds(comes_after_s - 0.5)
+	assert_false(VoicePlayer.is_talking())
+	_heard.clear()
+	_heard_at.clear()
+	_her.global_position = AT_HIS_DOOR
+	await _seconds(0.5)
+	_her.global_position = BESIDE_OSTAP
+	var comes_at: float = _now()
+	await _seconds(0.5)
+	assert_eq(_heard, [&"ostap_run_01"] as Array[StringName])
+	assert_almost_eq(_heard_at[0], comes_at, EXACT_S)
+	await _seconds(7.0)
+	for time: int in 2:
+		await _go_past_him()
+		_her.global_position = AT_HIS_DOOR
+		await _seconds(0.5)
+	assert_eq(_heard.count(&"ostap_run_01"), 1, "once")
+
+
+## From the gallery or from the wheel she comes the other way round, and goes to the bell.
+func test_he_does_not_call_when_she_comes_from_the_porch() -> void:
+	for place: Vector3 in [FAR_GALLERY, AT_WHEEL] as Array[Vector3]:
+		await _load(5)
+		_her.global_position = place
+		await _seconds(1.0)
+		for step: Vector3 in [IN_THE_PORCH, BESIDE_OSTAP, IN_THE_PORCH, BESIDE_OSTAP, AT_HIS_DOOR, PLATFORM] as Array[Vector3]:
+			_her.global_position = step
+			await _seconds(0.5)
+		await _seconds(12.0)
+		assert_eq(_heard[0], &"ostap_crack_01")
+		assert_does_not_have(_heard, &"ostap_run_01")
+
+
+## The dam has cracked while she was with him. He calls only when she goes out to the porch.
+func test_he_calls_after_her_who_leaves_the_hut_for_the_sluice(goes_to_sluice: bool = use_parameters([true, false])) -> void:
+	_her.global_position = BESIDE_OSTAP
+	_enter(5)
+	await _seconds(12.0)
+	assert_eq(_heard, [&"ostap_crack_01", &"myroslava_crack_01"] as Array[StringName])
+	_her.global_position = IN_THE_PORCH if goes_to_sluice else AT_HIS_DOOR
+	await _seconds(0.5)
+	assert_eq(_heard.count(&"ostap_run_01"), 1 if goes_to_sluice else 0)
+
+
+## After a failure he does it once more, and when she is too far away by the time he can call, he does not.
+func test_he_calls_once_in_every_attempt_and_only_if_she_can_hear_him() -> void:
+	_her.global_position = ON_GANGWAY
+	_enter(5)
+	await _seconds(12.0)
+	await _go_past_him()
+	assert_eq(_heard.count(&"ostap_run_01"), 1)
+	QuestState.report_failure(&"too_late")
+	_her.global_position = AT_HIS_DOOR
+	await _seconds(12.0)
+	await _go_past_him()
+	assert_eq(_heard.count(&"ostap_run_01"), 2, "the time has begun anew")
+	QuestState.report_failure(&"too_late")
+	_heard.clear()
+	_her.global_position = AT_HIS_DOOR
+	await _seconds(1.0)
+	await _go_past_him()
+	_her.global_position = IN_THE_TUNNEL
+	assert_eq(_heard, [&"ostap_crack_01"] as Array[StringName])
+	await _seconds(10.0)
+	assert_does_not_have(_heard, &"ostap_run_01")
+
+
+func test_he_does_not_call_after_the_choice() -> void:
+	_her.global_position = ON_GANGWAY
+	_enter(5)
+	await _seconds(12.0)
+	QuestState.choose(QuestState.TRUTH)
+	await _go_past_him()
+	await _seconds(BALANCE.bell_mask_s * 2.0)
+	assert_does_not_have(_heard, &"ostap_run_01")
 
 
 ## Whoever turns the wheel needs nobody to tell her where it is.
@@ -754,7 +935,7 @@ func test_after_a_failure_he_says_it_once_more() -> void:
 func test_a_choice_drops_what_waits_to_be_said_about_the_crack() -> void:
 	const AFTER_IT: Dictionary[StringName, Array] = {
 		&"truth": [&"ostap_truth_01", &"myroslava_truth_01"],
-		&"silence": [&"ostap_silence_01", &"myroslava_silence_01"],
+		&"silence": [&"myroslava_silence_01"],
 	}
 	for choice: StringName in AFTER_IT:
 		await _load(5)
@@ -816,35 +997,44 @@ func test_nobody_begins_to_speak_during_the_rings_of_the_truth() -> void:
 						"%s at %.1f s, ring at %.1f s" % [_heard[index], _heard_at[index], ring_at])
 
 
-## Whatever she is saying to herself then, he shouts in the moment of the choice, and the water breaks it off
-## when it takes the hut. She cries a moment later. In a loaded game the hut has gone already.
-func test_after_the_silence_the_water_breaks_off_his_shout(after_s: float = use_parameters([
+## Whatever she is saying to herself then breaks off. She speaks when the leaf is up and the dam has torn open,
+## and from him nothing is heard: she does not know what becomes of him.
+func test_after_the_silence_only_she_speaks(after_s: float = use_parameters([
 		BALANCE.hurry_first_s - 1.0, BALANCE.hurry_first_s + 1.0])) -> void:
 	_her.global_position = AT_WHEEL
 	_enter(5)
 	await _seconds(after_s)
 	assert_eq(VoicePlayer.is_talking(), after_s > BALANCE.hurry_first_s, "she reminds herself")
+	_heard.clear()
+	_heard_at.clear()
+	_speakers.clear()
 	QuestState.choose(QuestState.SILENCE)
 	var opened_at: float = _now()
-	await _seconds(BALANCE.dam_tears_after_silence_s - 0.1)
-	assert_eq(_heard[-1], &"ostap_silence_01")
-	assert_almost_eq(_heard_at[-1], opened_at, EXACT_S)
-	assert_eq(_speakers[-1], _character(&"ostap"))
-	assert_true(VoicePlayer.is_talking(), "he is not at the end")
-	await _seconds(0.2)
-	assert_false(VoicePlayer.is_talking(), "it breaks off")
+	assert_false(VoicePlayer.is_talking())
+	await _seconds(BALANCE.dam_tears_after_silence_s + 0.1)
+	assert_true((get_tree().get_first_node_in_group(KeeperHut.GROUP) as KeeperHut).is_broken())
 	assert_null(_character(&"ostap"), "he is gone")
-	await _seconds(10.0)
-	assert_eq(_heard.slice(-2), [&"ostap_silence_01", &"myroslava_silence_01"] as Array[StringName])
-	assert_almost_eq(_heard_at[-1], opened_at + BALANCE.dam_tears_after_silence_s + BALANCE.cry_after_hut_s, 0.1)
+	assert_eq(_heard, [] as Array[StringName], "nobody could understand her yet")
+	await _seconds(30.0)
+	assert_eq(_heard, [&"myroslava_silence_01"] as Array[StringName])
+	assert_eq(_speakers, [_her] as Array[Node3D])
+	assert_almost_eq(_heard_at[0], opened_at + BALANCE.dam_tears_after_silence_s + _story().crack_is_loud_s, EXACT_S)
+
+
+## In a loaded game she says it if she has not said it yet, and nothing if she has.
+func test_a_loaded_game_after_the_silence() -> void:
 	await _load(5, QuestState.SILENCE)
 	_her.global_position = AT_WHEEL
 	await _seconds(8.0)
 	assert_eq(_heard, [&"myroslava_silence_01"] as Array[StringName])
+	await _load(5, QuestState.SILENCE, [], [&"myroslava_silence_01"])
+	_her.global_position = AT_WHEEL
+	await _seconds(8.0)
+	assert_eq(_heard, [] as Array[StringName])
 
 
 ## The gangway and the hut go after the truth too, but he is not there any more.
-func test_after_the_truth_nobody_cries_when_the_hut_goes() -> void:
+func test_after_the_truth_nobody_speaks_when_the_hut_goes() -> void:
 	_her.global_position = PLATFORM
 	_enter(5)
 	await _seconds(8.0)
@@ -855,20 +1045,21 @@ func test_after_the_truth_nobody_cries_when_the_hut_goes() -> void:
 	assert_not_null(_character(&"ostap"))
 
 
-## Whoever is far away by then does not hear him, and cries all the same.
-func test_nobody_hears_ostap_from_far_away(place: Vector3 = use_parameters([WALKWAY, IN_THE_TUNNEL])) -> void:
-	_her.global_position = place
-	_enter(5)
-	await _seconds(1.0)
-	QuestState.choose(QuestState.SILENCE)
-	await _seconds(15.0)
-	assert_does_not_have(_heard, &"ostap_silence_01")
-	assert_has(_heard, &"myroslava_silence_01")
+## What follows then is decided by Rescue, which is not here. Wherever she goes, whatever she learns.
+func test_after_the_silence_the_story_does_not_end_the_level() -> void:
+	await _choose_and_wait_for_the_surge(QuestState.SILENCE)
+	_heard.clear()
+	_her.global_position = IN_THE_HALL
+	QuestState.learn(&"told_how_it_ended")
+	await _seconds(BALANCE.ending_latest_s + 5.0)
+	assert_eq(_ends_at, [] as Array[float])
+	assert_eq(_heard, [] as Array[StringName])
 
 
 func test_the_final_shot_follows_the_last_word_in_the_hall() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.SILENCE)
+	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
 	_her.global_position = IN_THE_HALL
+	QuestState.learn(&"ostap_told_the_end")
 	await _seconds(10.0)
 	assert_eq(_ends_at, [] as Array[float], "nobody has told her")
 	QuestState.learn(&"told_how_it_ended")
@@ -897,7 +1088,9 @@ func test_the_final_shot_comes_at_the_latest_time_in_any_case() -> void:
 
 ## The one who tells her is a character of the level, and he has the last word.
 func test_the_final_shot_follows_a_conversation_about_what_has_happened() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.SILENCE)
+	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
+	QuestState.learn(&"ostap_told_the_end")
+	assert_true(await _until(QuestState.knows.bind(LowestTier.LOST_FACT), 30.0), "he speaks of the tier")
 	var yurchyk: Character = _character(&"yurchyk")
 	_her.global_position = yurchyk.global_position + Vector3.RIGHT
 	yurchyk.begin_talk(_her)
@@ -1014,7 +1207,7 @@ func test_a_loaded_game_goes_on_in_every_stage() -> void:
 	assert_eq(_heard, [&"myroslava_bricks_01"] as Array[StringName], "she sees the opening")
 
 	await _load(4, &"", [&"dam_will_break"])
-	_her.global_position = FAR_GALLERY
+	_her.global_position = ON_GANGWAY
 	assert_true(await _until(func() -> bool: return QuestState.get_stage() == 5, 10.0), "stage 4: the dam cracks")
 
 	await _load(5)
@@ -1022,7 +1215,7 @@ func test_a_loaded_game_goes_on_in_every_stage() -> void:
 	await _seconds(BALANCE.hurry_first_s + 1.0)
 	assert_eq(_heard, [&"ostap_crack_01", &"myroslava_crack_01", &"myroslava_hurry_01"] as Array[StringName], "stage 5")
 
-	await _load(5, QuestState.SILENCE)
+	await _load(5, QuestState.TRUTH)
 	_her.global_position = IN_THE_HALL
 	await _seconds(BALANCE.ending_latest_s + 1.0)
 	assert_eq(_ends_at.size(), 1, "after the choice: the final shot")
@@ -1073,7 +1266,7 @@ func test_every_line_of_the_story_is_in_the_data() -> void:
 			assert_eq(line.speaker, LINES[id], id)
 	for list: Array[StringName] in [Story.ARRIVAL_LINES, Story.ALONE_LINES, Story.DROUGHT_LINES,
 			Story.BRICKS_LINES, Story.WAIT_LINES, Story.CRACK_LINES, Story.TRUTH_LINES,
-			Story.LAST_SHOUT_LINES, Story.CRY_LINES, Story.OSTAP_CAME_LINES]:
+			Story.SILENCE_LINES, Story.OSTAP_CAME_LINES, [Story.RUN_LINE] as Array[StringName]]:
 		for id: StringName in list:
 			assert_has(LINES, id)
 
@@ -1097,7 +1290,8 @@ func test_a_line_that_is_missing_does_not_stop_the_story() -> void:
 	Lines._lines.merge(taken)
 	assert_eq(_heard, [&"myroslava_crack_01"] as Array[StringName], "the one that is there is said")
 	for id: StringName in taken:
-		if not id in [&"ostap_wait_01", &"ostap_came_01"] and not id.ends_with("silence_01") and id != &"myroslava_drought_01" and id != &"myroslava_bricks_01":
+		if not id in [&"ostap_wait_01", &"ostap_came_01", &"ostap_run_01", &"myroslava_silence_01",
+				&"myroslava_drought_01", &"myroslava_bricks_01"]:
 			assert_push_error("\"%s\"" % id)
 
 
@@ -1122,6 +1316,13 @@ func _look_from(place: Vector3, camera: Camera3D, at: Vector3) -> void:
 	_her.global_position = place
 	Target.find_player(get_tree()).eyes = place + Vector3.UP * EYES_M
 	camera.look_at_from_position(place + Vector3.UP * EYES_M, at)
+
+
+## From the gangway through his hut to the porch, faster than she could run.
+func _go_past_him() -> void:
+	for place: Vector3 in [AT_HIS_DOOR, BESIDE_OSTAP, IN_THE_PORCH] as Array[Vector3]:
+		_her.global_position = place
+		await _seconds(0.2)
 
 
 ## She stands on each of these floors until it counts.
@@ -1175,7 +1376,6 @@ func _load(
 func _join_the_hut() -> void:
 	var hut: KeeperHut = get_tree().get_first_node_in_group(KeeperHut.GROUP) as KeeperHut
 	hut.washed_away.connect(Callable(_character(&"ostap"), &"_on_hut_washed_away"))
-	hut.washed_away.connect(Callable(_story(), &"_on_hut_washed_away"))
 
 
 func _story() -> Story:

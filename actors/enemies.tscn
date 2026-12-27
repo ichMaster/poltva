@@ -323,6 +323,12 @@ script = ExtResource("bounds")
 kind = 1
 size = Vector3(6.8, 2.8, 5)
 
+[node name="ReturnOnGangway" type="Marker3D" parent="Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.05, 4.2, -94.85)
+script = ExtResource("bounds")
+kind = 1
+size = Vector3(4.3, 2.8, 2)
+
 [node name="Ford" type="Marker3D" parent="Bounds"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -51.4)
 script = ExtResource("bounds")

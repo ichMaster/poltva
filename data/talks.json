@@ -316,20 +316,6 @@
     "turns": true
   },
   {
-    "id": "sych_silence",
-    "with": "sych",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [],
-    "lines": [
-      "sych_silence_01"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
     "id": "sych_surge",
     "with": "sych",
     "water": "surge",
@@ -439,28 +425,6 @@
     ]
   },
   {
-    "id": "teofila_silence",
-    "with": "teofila",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [
-      "teofila_told_the_end"
-    ],
-    "lines": [
-      "teofila_silence_01",
-      "myroslava_basket_01",
-      "teofila_silence_02",
-      "myroslava_basket_02",
-      "teofila_silence_03"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "teofila_told_the_end"
-    ]
-  },
-  {
     "id": "teofila_truth_again",
     "with": "teofila",
     "water": "any",
@@ -470,20 +434,6 @@
     "unless": [],
     "lines": [
       "teofila_truth_05"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "teofila_silence_again",
-    "with": "teofila",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [],
-    "lines": [
-      "teofila_silence_04"
     ],
     "teaches": [],
     "turns": true
@@ -704,48 +654,6 @@
     ]
   },
   {
-    "id": "hnat_silence",
-    "with": "hnat",
-    "water": "any",
-    "requires": [
-      "gates_were_closed",
-      "hnat_pays_for_the_answer"
-    ],
-    "unless": [
-      "hnat_told_the_end"
-    ],
-    "lines": [
-      "hnat_silence_01",
-      "hnat_silence_02",
-      "hnat_silence_03",
-      "myroslava_matches_01",
-      "hnat_silence_04"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "hnat_told_the_end"
-    ]
-  },
-  {
-    "id": "hnat_silence_stranger",
-    "with": "hnat",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [
-      "hnat_told_the_end"
-    ],
-    "lines": [
-      "hnat_silence_01",
-      "hnat_silence_02"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "hnat_told_the_end"
-    ]
-  },
-  {
     "id": "hnat_truth_again",
     "with": "hnat",
     "water": "any",
@@ -756,20 +664,6 @@
     "unless": [],
     "lines": [
       "hnat_truth_04"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "hnat_silence_again",
-    "with": "hnat",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [],
-    "lines": [
-      "hnat_silence_05"
     ],
     "teaches": [],
     "turns": true
@@ -1020,28 +914,6 @@
     ]
   },
   {
-    "id": "yurchyk_silence",
-    "with": "yurchyk",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [
-      "yurchyk_told_the_end"
-    ],
-    "lines": [
-      "yurchyk_silence_01",
-      "yurchyk_silence_02",
-      "myroslava_rescue_01",
-      "yurchyk_silence_03",
-      "myroslava_rescue_02"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "yurchyk_told_the_end"
-    ]
-  },
-  {
     "id": "yurchyk_truth_again",
     "with": "yurchyk",
     "water": "any",
@@ -1052,20 +924,6 @@
     "unless": [],
     "lines": [
       "yurchyk_truth_05"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "yurchyk_silence_again",
-    "with": "yurchyk",
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
-    ],
-    "unless": [],
-    "lines": [
-      "yurchyk_silence_04"
     ],
     "teaches": [],
     "turns": true
@@ -1395,9 +1253,6 @@
       "ostap_dam_05",
       "ostap_dam_06",
       "ostap_dam_09",
-      "ostap_dam_10",
-      "ostap_dam_08",
-      "ostap_dam_11",
       "myroslava_dam_03",
       "ostap_dam_07"
     ],

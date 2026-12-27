@@ -1,7 +1,12 @@
 class_name Ostap
 extends Character
-## The keeper of the sluice, who lives in the hut by the dam. In the last stage he goes on foot, because the
-## player is near him.
+## The keeper of the sluice, who lives in the hut by the dam.
+##
+## When he has told her that the dam will break he gets up and draws the bolt of the door to the gangway: the
+## door opens by itself meanwhile, see KeeperDoor. Then he stands beside the way between his two doors and
+## turns to her wherever she goes, until she has chosen.
+##
+## In the last stage he goes on foot, because the player is near him.
 ##
 ## If the bell has rung he leaves by the gangway and the upper walkway and comes to the middle tier, as soon
 ## as he has begun to say so. He talks to her again when he is there.
@@ -22,7 +27,13 @@ const HALF_WIDTH_M: float = 0.35
 const DOOR_WITHIN_M: float = 0.6
 ## Story lets him say this between two rings of the bell, and he sets out with it.
 const LEAVES_WITH: StringName = &"ostap_truth_01"
+## She learns it with his last word, and he gets up.
+const SENDS_HER_OUT: StringName = &"dam_will_break"
+## He takes his hand from the bolt so long after the door has begun to open.
+const LETS_GO_AFTER_S: float = 1.0
 
+## The one of "way" at which he stops to draw the bolt.
+@export var at_bolt: Marker3D
 @export_group("After the truth")
 ## From the place in his room to the one after the truth, and the room beside the part that ends
 ## at each of these points. The last number belongs to the part that ends at the place itself.
@@ -32,6 +43,10 @@ const LEAVES_WITH: StringName = &"ostap_truth_01"
 @export var before_door: Marker3D
 @export_group("")
 
+## How long ago he has got up from his seat.
+var _up_s: float = 0.0
+## A line of Story sounds with his voice, and no conversation.
+var _is_shouting: bool = false
 var _sets_out_in_s: float = 0.0
 var _has_set_out: bool = false
 var _is_gone: bool = false
@@ -42,6 +57,9 @@ func _ready() -> void:
 	# Nothing in this level lights it: on the gangway it would take the place of a lamp in the mist.
 	_lantern.hide()
 	VoicePlayer.line_began.connect(_on_line_began)
+	VoicePlayer.line_ended.connect(func(line: StringName) -> void:
+		if Lines.find(line).speaker == who:
+			_is_shouting = false)
 
 
 func _live(delta: float) -> void:
@@ -55,6 +73,34 @@ func _live(delta: float) -> void:
 ## Whether the water has taken him, with the hut.
 func is_gone() -> bool:
 	return _is_gone
+
+
+func get_clip() -> StringName:
+	return &"reach_out" if _draws_bolt() else super()
+
+
+## A stop on the way, and not a step of it.
+func _show(delta: float) -> void:
+	if _draws_bolt():
+		_figure.act(get_clip(), delta)
+	else:
+		super(delta)
+
+
+func _wanted_heading(her: Target) -> float:
+	return at_bolt.global_rotation.y if _draws_bolt() else super(her)
+
+
+func _draws_bolt() -> bool:
+	return _way != null and not _has_set_out and _way.is_before_shut()
+
+
+func _is_speaking() -> bool:
+	return super() or _is_shouting
+
+
+func _faces(her: Target) -> bool:
+	return super(her) or (QuestState.knows(SENDS_HER_OUT) and QuestState.get_choice().is_empty())
 
 
 func _on_choice_made(choice: StringName) -> void:
@@ -74,27 +120,44 @@ func _on_hut_washed_away() -> void:
 
 
 func _on_line_began(line: StringName) -> void:
+	if Lines.find(line).speaker == who:
+		_is_shouting = not _talk.is_going_on()
 	if line == LEAVES_WITH and _sets_out_in_s > 0.0:
 		_sets_out_in_s = 0.0
 		_set_out()
 
 
-## In a loaded game, or after a failure, the hut has gone already.
+## In a loaded game, or after a failure, the hut has gone already after the silence, and before the choice he
+## stands where he waits for her.
 func _on_checkpoint_restored(stage: int, place: Transform3D) -> void:
 	super(stage, place)
 	if QuestState.get_choice() == QuestState.SILENCE:
 		_vanish()
+	elif _last_place == null:
+		_go_at_once()
+
+
+func _set_places() -> void:
+	super()
+	if at_bolt in way:
+		_way.shut(way.find(at_bolt) + 1)
+		# There is no room beside him in the hut. If she stands in his way he waits until she has gone.
+		_way.lets_others_go_first = true
+		_way.patience_s = INF
 
 
 func _go_at_once() -> void:
 	_sets_out_in_s = 0.0
 	super()
+	if _way != null and _is_up:
+		_way.open()
 
 
 ## The way goes on from the place in his room, where he stands while the water is high.
 func _set_out() -> void:
 	_has_set_out = true
 	_way.lets_others_go_first = true
+	_way.patience_s = CharacterWay.PATIENCE_S
 	for index: int in way_out.size():
 		_way.append(way_out[index].global_position, way_out_rooms_m[index])
 		if way_out[index] == before_door:
@@ -104,8 +167,13 @@ func _set_out() -> void:
 
 
 func _go_on(delta: float, her: Target) -> void:
-	if _way.is_before_shut() and _is_door_open():
-		_way.open()
+	if _has_set_out:
+		if _way.is_before_shut() and _is_door_open():
+			_way.open()
+	elif _is_up:
+		_up_s += delta
+		if _up_s >= BALANCE.keeper_door_waits_s + LETS_GO_AFTER_S:
+			_way.open()
 	super(delta, her)
 	if _has_set_out and _last_place != null and _way.is_at(true):
 		_stay_at(_last_place)
@@ -117,11 +185,12 @@ func _is_free() -> bool:
 
 
 func _is_wanted_up() -> bool:
-	return _has_set_out or super()
+	return _has_set_out or QuestState.knows(SENDS_HER_OUT) or super()
 
 
+## The hut is dry in every state of the water, and later he is too old for it.
 func _hurries() -> bool:
-	return super() and not _has_set_out
+	return false
 
 
 func _walks_m_s() -> float:

@@ -54,6 +54,9 @@ const MOST_TILT_RAD: float = 1.5
 
 ## The rungs behind the gates that lead up to the end at the platform.
 @export var rungs: Rungs
+## So far one hears it break after the silence: not behind the walls of the settling chamber, where she has
+## opened the old sluice.
+@export var heard_after_silence_m: float = 20.0
 
 ## From the middle of the channel to its sides.
 var _pieces: Array[Piece] = []
@@ -68,6 +71,7 @@ var _torn_deck: MeshInstance3D
 var _at_door: Piece
 
 @onready var _sound: AudioStreamPlayer3D = $Sound
+@onready var _heard_m: float = _sound.max_distance
 
 
 ## A piece of the part over the channel.
@@ -124,6 +128,7 @@ func break_away() -> void:
 	for piece: Piece in _pieces:
 		piece.falls_at_s = piece.hits_at_s - sqrt(2.0 * drop_m / GRAVITY_M_S2)
 	_open_rungs(true)
+	_sound.max_distance = heard_after_silence_m if QuestState.get_choice() == QuestState.SILENCE else _heard_m
 	Sounds.play_at(_sound, BREAK_SOUND)
 	set_physics_process(true)
 

@@ -2,9 +2,10 @@ class_name KeeperDoor
 extends Node3D
 ## The door between the hut of the sluice keeper and the gangway. Its leaf is lifted in guides by a
 ## counterweight, as the gates of the sluice are, and it is bolted on the -x side of this node, where he
-## lives. Nobody else can open it, from neither side: the bolt does not give way to her. He draws it when
-## the dam cracks. From then on the way over the gangway is open, also after a failure and in a loaded
-## game, so nobody has to go back through the tunnels in the last stage.
+## lives. Nobody else can open it, from neither side: the bolt does not give way to her. He draws it when he
+## has told her that the dam will break, and sends her out to look at it. From then on the way over the
+## gangway is open, also after a failure and in a loaded game. In the last stage it is open in any case,
+## because she begins it on the gangway, and the old sluice is behind this door.
 ##
 ## The origin is the middle of the threshold.
 
@@ -13,6 +14,8 @@ signal opened
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 const OPEN_SOUND: StringName = &"door_open"
+## With this he sends her out. She learns it with his last word.
+const OPENS_WITH: StringName = &"dam_will_break"
 
 ## How far the leaf goes up, and how far the counterweight comes down meanwhile.
 @export var lift_m: float = 1.92
@@ -42,11 +45,14 @@ func _ready() -> void:
 		for mesh: MeshInstance3D in moving.find_children("*", "MeshInstance3D", true, false):
 			MaterialLibrary.let_move(mesh)
 	set_process(false)
+	QuestState.fact_learned.connect(func(fact: StringName) -> void:
+		if fact == OPENS_WITH:
+			_open_later())
 	QuestState.stage_changed.connect(func(stage: int) -> void:
 		if stage == QuestState.LAST_STAGE:
 			_open_later())
 	QuestState.checkpoint_restored.connect(func(stage: int, _place: Transform3D) -> void:
-		if stage == QuestState.LAST_STAGE:
+		if QuestState.knows(OPENS_WITH) or stage == QuestState.LAST_STAGE:
 			_open_at_once())
 
 
@@ -56,9 +62,11 @@ func _process(_delta: float) -> void:
 	_rope_of_weight.scale.y = _rope_of_weight.position.y - _weight.position.y - _to_eye_m.y
 
 
-## Not at once: the raised leaf covers the dam for whoever stands at the stair to the gallery, and she is to
-## see it break.
+## Not at once: Ostap gets up and goes to the bolt first.
 func _open_later() -> void:
+	# The level has been taken out of the tree, but not freed.
+	if not is_inside_tree():
+		return
 	var wait: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	wait.tween_interval(BALANCE.keeper_door_waits_s)
 	wait.tween_callback(open)

@@ -196,13 +196,18 @@ func get_clip() -> StringName:
 		return &"climb" if _way.is_climbing else &"hurry" if _hurries() else &"walk"
 	if absf(_turn_speed) > 0.0:
 		return &"stroll"
-	if _talk.is_speaking():
+	if _is_speaking():
 		return &"talk"
 	if _hears_bell():
 		return bell_clip
 	if _talk.is_going_on() or _attention_s > 0.0 or _is_hushed(Target.find_player(get_tree())):
 		return &"idle"
 	return up_clips[_rest % up_clips.size()] if _is_up else rest_clips[_rest % rest_clips.size()]
+
+
+## Whether their voice sounds.
+func _is_speaking() -> bool:
+	return _talk.is_speaking()
 
 
 ## Which talk begins with E now. Null if there is none.
@@ -291,7 +296,7 @@ func _show_face(delta: float) -> void:
 	var is_wanted: bool = her != null and not is_on_the_way() and not _hears_bell() \
 			and (_talk.is_going_on() or _attention_s > 0.0 or her.global_position.distance_to(global_position) < WATCHES_M)
 	_figure.watch(her.eyes if is_wanted else Vector3.ZERO, delta, is_wanted)
-	_figure.speak(_talk.is_speaking(), delta)
+	_figure.speak(_is_speaking(), delta)
 
 
 func _wanted_heading(her: Target) -> float:
@@ -300,10 +305,15 @@ func _wanted_heading(her: Target) -> float:
 	if _hears_bell():
 		# The canal lies along x = 0.
 		return signf(global_position.x) * PI * 0.5
-	if her != null and (_talk.is_going_on() or _attention_s > 0.0 or _is_hushed(her)):
+	if her != null and _faces(her):
 		var to_her: Vector3 = her.global_position - global_position
 		return atan2(-to_her.x, -to_her.z)
 	return _headings[1] if _is_up else _headings[0] + deg_to_rad(rest_turns_deg[_rest % rest_turns_deg.size()])
+
+
+## Whether they turn to her from what they do.
+func _faces(her: Target) -> bool:
+	return _talk.is_going_on() or _attention_s > 0.0 or _is_hushed(her)
 
 
 func _on_bell_rang(duration: float) -> void:

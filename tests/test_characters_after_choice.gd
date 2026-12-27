@@ -50,6 +50,8 @@ func _have_a_level_without_a_choice() -> void:
 
 ## The dam cracks, the water rises, and she decides so many seconds later.
 func _choose(choice: StringName, after_s: float) -> void:
+	# Ostap has told her, so his door is open.
+	QuestState.learn(&"dam_will_break")
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	WaterSystem.request_state(SURGE)
 	await wait_physics_frames(roundi(after_s * 60.0))

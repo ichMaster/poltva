@@ -51,7 +51,7 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 ## In the passage the water reaches the ceiling, and nobody can stay above it there. Before the
 ## choice nobody can drown: the time for it is over earlier. After it the sluice hall is under water, so
 ## she goes on from the landing of its stairs.
-func test_whoever_comes_too_late_goes_on_from_the_gallery_and_whoever_drowns_from_the_landing() -> void:
+func test_whoever_comes_too_late_goes_on_from_the_gangway_and_whoever_drowns_from_the_landing() -> void:
 	await play_until_the_dam_cracks()
 	await go([WalkStep.wait_until(func() -> bool: return play_log.failures.size() == 1, BALANCE.choice_time_s + 5.0).named("let the time run out")])
 	assert_eq(QuestState.get_choice(), &"")

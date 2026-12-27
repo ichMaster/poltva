@@ -53,6 +53,10 @@ const BOARDS_FROM_S: float = 1.3
 @export var lantern: Node3D
 @export var light: ZoneLamp
 
+## So far one hears it break after the silence. She has opened the old sluice then and is behind the walls of
+## the settling chamber, which begin beyond this distance: she does not learn what becomes of the hut.
+@export var heard_after_silence_m: float = 12.0
+
 @export_group("Look")
 ## The current beside the wall of the bank, and farther on, where it turns toward the channel. Metres per second.
 @export var current_m_s: Vector3 = Vector3(0.3, 0.0, 1.5)
@@ -84,6 +88,7 @@ var _stumps: MeshInstance3D
 @onready var _remains: KeeperHutRemains = $Remains
 @onready var _splashes: Array[Node] = $Splashes.get_children()
 @onready var _sound: AudioStreamPlayer3D = $Sound
+@onready var _heard_m: float = _sound.max_distance
 
 
 ## Something that the water carries away.
@@ -139,6 +144,7 @@ func break_away() -> void:
 		_cast_shadow(piece.node, false)
 	for splash: Node in _splashes:
 		(splash as Node3D).global_position.y = _water_y((splash as Node3D).global_position)
+	_sound.max_distance = heard_after_silence_m if QuestState.get_choice() == QuestState.SILENCE else _heard_m
 	Sounds.play_at(_sound, BREAK_SOUND)
 	set_physics_process(true)
 	washed_away.emit()

@@ -100,14 +100,15 @@ func test_from_the_far_end_of_the_iron_walkway() -> void:
 	assert_eq(result.under_water_s, 0.0)
 
 
-## With the door to the gangway shut, as it is until the dam cracks, she goes by the porch. And with the door
-## open.
+## With the door to the gangway shut, as it is until Ostap has told her about the dam, she goes by the porch.
+## And with the door open.
 func test_in_the_room_of_ostap() -> void:
 	var door: KeeperDoor = level.find_child("KeeperDoor", true, false) as KeeperDoor
 	WaterSystem.set_state_immediately(SURGE)
 	assert_false(door.is_open(), "the door is shut")
 	await _leave_dry_room(&"ostap", true)
 	assert_false(door.is_open(), "she went by the porch")
+	QuestState.learn(&"dam_will_break")
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	var result: WalkResult = await walker.walk([
 		WalkStep.wait_until(door.is_open, BALANCE.keeper_door_waits_s + BALANCE.door_open_s + 1.0).named("wait until the door is open")])

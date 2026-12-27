@@ -13,8 +13,10 @@ const EYES_M: float = 1.65
 const GALLERY_Y: float = 5.3
 ## Where the stair comes up, on the landing before it, and the middle of the gallery.
 const FROM_GALLERY: Array[Vector3] = [Vector3(-10.1, GALLERY_Y, -92.8), Vector3(-9.4, GALLERY_Y, -92.6), Vector3(-9.15, GALLERY_Y, -91.4)]
+## In the middle of the gallery.
+const ON_GALLERY: Vector3 = Vector3(-9.3, GALLERY_Y, -91.2)
 ## There she stands after a failure in the last stage, and looks at the dam.
-const CHECKPOINT: Vector3 = Vector3(-9.3, GALLERY_Y, -91.2)
+const CHECKPOINT: Vector3 = Vector3(-4.0, 3.0, -94.85)
 ## The room, the walls and the roof, above the posts that stay under the end of the gangway.
 const HUT: AABB = AABB(Vector3(-9.95, 2.75, -96.25), Vector3(2.6, 2.4, 3.3))
 const CRIB: AABB = AABB(Vector3(-9.9, 0.7, -96.7), Vector3(2.35, 2.05, 3.9))
@@ -74,7 +76,13 @@ func test_the_raised_door_leaves_the_view_of_the_dam_free() -> void:
 	gut.p("places of the hole that are seen, of 15: %s" % seen)
 	assert_gt(seen[2], 12, "from the middle of the gallery")
 	assert_gt(seen[1], 4, "a step from the stair")
-	assert_gt(_count_hole(CHECKPOINT + Vector3.UP * EYES_M), 12, "from the checkpoint")
+	assert_gt(_count_hole(ON_GALLERY + Vector3.UP * EYES_M), 12, "from farther along the gallery")
+
+
+## Ostap sends her out onto the gangway to look at the dam, and there it breaks.
+func test_the_hole_in_the_dam_is_seen_from_the_gangway() -> void:
+	for x: float in [CHECKPOINT.x, LastWays.ON_GANGWAY.x, -1.0, 1.0, 3.0]:
+		assert_gt(_count_hole(Vector3(x, 3.0 + EYES_M, LastWays.ON_GANGWAY.z)), 12, "from x %.1f" % x)
 
 
 ## The walls are blocks that nobody sees, so without boards before them there would be a wall of air. The crib is
@@ -163,13 +171,29 @@ func test_the_boards_stay_in_the_open_water() -> void:
 				assert_true(free.has_point(middle), "%s at %.1v after %d s" % [board.name, middle, second + 1])
 
 
-func test_it_is_loud_enough_at_the_wheel_of_the_old_sluice() -> void:
-	var sound: AudioStreamPlayer3D = _hut.get_node("Sound")
-	var away_m: float = sound.global_position.distance_to(AT_WHEEL)
-	assert_gt(away_m, 14.0)
-	assert_lt(away_m, sound.max_distance)
-	assert_gt(linear_to_db(sound.unit_size / away_m), -3.0, "the loss of the distance, in decibels")
+## After the truth she stands at the handle of the bell or is on the stairs, and hears it. After the silence she
+## is behind the walls of the settling chamber and does not learn that the hut goes: there is nothing to hear on the
+## whole balcony and in the tunnel, also not a text for whoever cannot hear.
+func test_how_far_one_hears_it_break(choice: StringName = use_parameters([QuestState.SILENCE, QuestState.TRUTH])) -> void:
+	const AT_HANDLE: Vector3 = Vector3(5.1, 4.65, -84.0)
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	QuestState.choose(choice)
 	assert_not_null(Sounds.of(KeeperHut.BREAK_SOUND))
+	assert_not_null(Sounds.of(Gangway.BREAK_SOUND))
+	var gangway: Gangway = _zone.find_child("Gangway", true, false) as Gangway
+	_hut.break_away()
+	gangway.break_away()
+	for sound: AudioStreamPlayer3D in [_hut.get_node("Sound"), gangway.get_node("Sound")] as Array[AudioStreamPlayer3D]:
+		var title: String = sound.get_parent().name
+		if choice == QuestState.TRUTH:
+			assert_true(sound.playing, title)
+			assert_gt(Captions.loudness_of(sound, sound.global_position.distance_to(AT_HANDLE)), -6.0, title)
+			continue
+		var chamber: AABB = AABB(Vector3(-27.0, -3.0, -104.0), Vector3(6.0, 14.0, 28.0))
+		assert_true(chamber.has_point(AT_WHEEL))
+		var nearest: Vector3 = sound.global_position.clamp(chamber.position, chamber.end)
+		for ears: Vector3 in [AT_WHEEL, nearest, LastWays.JUNCTION, LastWays.TURN] as Array[Vector3]:
+			assert_eq(Captions.loudness_of(sound, sound.global_position.distance_to(ears)), -INF, "%s at %.1v" % [title, ears])
 
 
 # Afterwards
@@ -294,7 +318,7 @@ func _assert_gone(moment: String) -> void:
 	assert_eq(_visible_pieces(), [] as Array[Node3D], "%s: nothing of it is seen" % moment)
 	assert_false(_is_lit(), "%s: no light" % moment)
 	assert_true((_hut.get_node("Stumps") as Node3D).visible, "%s: the stumps" % moment)
-	assert_gt(_count_hole(CHECKPOINT + Vector3.UP * EYES_M), 12, "%s: the hole is seen from the checkpoint" % moment)
+	assert_gt(_count_hole(ON_GALLERY + Vector3.UP * EYES_M), 12, "%s: the hole is seen from the gallery" % moment)
 	for title: String in ["Stays", "Stumps"]:
 		var part: MeshInstance3D = _hut.get_node(title)
 		assert_lt((part.global_transform * part.get_aabb()).end.y, GALLERY_Y, "%s: %s lie below the gallery" % [moment, title])

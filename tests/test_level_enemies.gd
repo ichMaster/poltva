@@ -749,7 +749,8 @@ func check_return_place(checkpoint: Checkpoint, state: WaterSystem.State) -> voi
 			assert_false(
 				(enemy as Feeler).would_hear(player.global_position, BALANCE.crank_noise_radius_m),
 				"%s, %s does not hear her crank" % [title, enemy.name])
-		else:
+		elif checkpoint.stage != QuestState.LAST_STAGE:
+			# In the last stage the guards run away and look for nobody, see test_level_guards_flee.gd.
 			assert_gt(distance, BALANCE.guard_sees_walking_m, "%s, %s does not see her walk" % [title, enemy.name])
 	await look_around(title + ", with the lamp on", LOOKS_AROUND_S)
 	lamp.set_switched_on(false)

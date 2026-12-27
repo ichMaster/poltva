@@ -249,7 +249,7 @@ func test_the_gangway_can_be_walked_in_every_state() -> void:
 ## From his room to the platform within seconds, the way that Ostap takes as well.
 func test_the_gangway_leads_from_the_room_of_the_keeper_to_the_platform() -> void:
 	var door: KeeperDoor = level.find_child("KeeperDoor", true, false) as KeeperDoor
-	QuestState.begin_stage(5)
+	QuestState.learn(Story.DAM_WILL_BREAK)
 	var result: WalkResult = await walk(DROUGHT, IN_HIS_ROOM, [WalkStep.wait_until(door.is_open, 5.0)] as Array[WalkStep])
 	assert_true(result.is_ok(), result.describe())
 	result = await walker.walk(_over_gangway(false))
@@ -297,6 +297,8 @@ func test_the_gangway_breaks_away_after_the_silence() -> void:
 		if is_inf(gone_at_s) and _solid_places() == 0:
 			gone_at_s = now_s
 	_assert_sounds(_gangway(), &"gangway_break")
+	assert_eq(Captions.loudness_of(_sound_of(_gangway()), _gangway().global_position.distance_to(player.get_eyes())), -INF,
+			"the walls keep it from her")
 	gut.p("it falls after %.2f s, the cable tears after %.2f s, it is gone after %.2f s" % [began_at_s, torn_at_s, gone_at_s])
 	assert_between(began_at_s, tears_at_s, tears_at_s + 1.2, "with the new hole")
 	assert_between(torn_at_s, began_at_s, gone_at_s + 0.5)

@@ -35,7 +35,8 @@ extends Resource
 
 ## How long the door of the upper walkway and the gate of the footbridge open.
 @export var door_open_s: float
-## Ostap opens the door of his hut so long after the dam has cracked.
+## Ostap draws the bolt of his door so long after he has sent her out to look at the dam. Until then he gets up
+## and goes to the door.
 @export var keeper_door_waits_s: float
 ## How many blows with the wrench break the thin brickwork at the end of the corridor behind the
 ## passage.
@@ -360,11 +361,12 @@ extends Resource
 ## of stage 2, and again after every such time.
 @export var summons_first_s: float
 @export var summons_again_s: float
-## Ostap has sent her up to look at the dam. On the far gallery it cracks once she has looked toward it for
-## so long, and at the latest so long after she has come there.
+## Ostap has sent her out to look at the dam. On the gangway it cracks once she has looked toward it for so
+## long, and at the latest so long after she has come there, wherever she has gone since. On the gallery above
+## his hut the same counts while she is there.
 @export var dam_cracks_seen_s: float
-@export var dam_cracks_up_there_s: float
-## If she does not go there it cracks so long after she has heard of it, as soon as nobody has talked for the
+@export var dam_cracks_out_there_s: float
+## If she goes to neither of them it cracks so long after she has heard of it, as soon as nobody has talked for the
 ## second time.
 @export var dam_cracks_latest_s: float
 @export var dam_cracks_after_s: float
@@ -376,8 +378,6 @@ extends Resource
 ## When she reminds herself for the first and for the second time, counted from the crack.
 @export var hurry_first_s: float
 @export var hurry_second_s: float
-## After the silence she cries after Ostap so long after the water has begun to take his hut.
-@export var cry_after_hut_s: float
 ## How often the bell rings, one ring after another, when she has pulled the cable.
 @export var truth_rings: int
 ## Between them it is quiet for so long, so that people can be understood.

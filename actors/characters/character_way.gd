@@ -27,8 +27,10 @@ var heading: float = 0.0
 var is_climbing: bool = false
 ## Of the last step, metres per second.
 var speed: float = 0.0
-## Whether they stop before somebody whom they cannot pass. Whoever flees from the water does not.
+## Whether they stop before somebody whom they cannot pass, and how long they wait then. Whoever flees from the
+## water does not.
 var lets_others_go_first: bool = false
+var patience_s: float = PATIENCE_S
 
 var _points: PackedVector3Array
 ## The way from the first point to each of them.
@@ -57,9 +59,10 @@ func append(point: Vector3, room_beside_m: float) -> void:
 	_rooms_m.append(room_beside_m)
 
 
-## Something at the last point keeps them from going on, until open() is called.
-func shut() -> void:
-	_shut_at = _points.size() - 1
+## Something at the point with this number keeps them from going on upward, until open() is called. Without a
+## number it is the last one.
+func shut(at: int = -1) -> void:
+	_shut_at = at if at >= 0 else _points.size() - 1
 
 
 func open() -> void:
@@ -153,7 +156,7 @@ func _has_to_wait(delta: float, along: Vector3, left: Vector3, aside_m: float, o
 		if not is_climbing and absf(way.y) < 1.5 and way.dot(along) > 0.0 and way.dot(along) < STOPS_AT_M \
 				and absf(beside_m) < TOO_NARROW_M:
 			_waited_s += delta
-			return _waited_s < PATIENCE_S
+			return _waited_s < patience_s
 	_waited_s = 0.0
 	return false
 
