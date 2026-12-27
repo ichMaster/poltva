@@ -20,7 +20,8 @@ extends Node3D
 signal opened
 
 const BALANCE: Balance = preload("res://data/balance.tres")
-const LAMP_GROUP: StringName = &"station_lamps"
+## The lamps on the current of the water wheel, without the lantern of Hnat, which is nearer after the silence.
+const LAMP_GROUP: StringName = &"wheel_lamps"
 
 ## How far the leaf slides along +x: so far that nothing of its boards stays in the way.
 @export var slide_m: float = 1.7

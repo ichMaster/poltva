@@ -1,8 +1,7 @@
 class_name PlaceAfterChoice
 extends Marker3D
 ## Where one of the named characters is after the choice, and what they do there. Things that
-## belong to the place, such as a basket beside the feet, are its children. They can be seen only
-## once somebody has come to stay.
+## belong to the place are its children. They can be seen only once somebody has come to stay.
 
 ## What they do here by turns, and how far they turn aside for each, in degrees to the left.
 @export var clips: Array[StringName] = [&"idle"]

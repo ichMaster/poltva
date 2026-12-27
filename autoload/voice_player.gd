@@ -33,6 +33,8 @@ class Turn:
 	var speaker: Node3D
 	## The mouth of the speaker, or where it was last.
 	var place: Vector3
+	## How much louder it is than people usually speak, for a call over a distance.
+	var louder_db: float = 0.0
 	var length_s: float = 0.0
 	var left_s: float = 0.0
 	## Who speaks, as the subtitle says it, and the text in parts that fit the subtitle.
@@ -191,10 +193,12 @@ func _input(event: InputEvent) -> void:
 
 
 ## A line of a conversation. It comes from the speaker, and waits until the one before it has
-## ended. What the residents say is broken off.
-func play(id: StringName, speaker: Node3D) -> void:
+## ended. What the residents say is broken off. With louder_db it is called out.
+func play(id: StringName, speaker: Node3D, louder_db: float = 0.0) -> void:
+	var turn: Turn = _prepare(id, speaker)
+	turn.louder_db = louder_db
 	# It waits already when the rumour ends, so nobody can begin another rumour in answer.
-	_waiting.append(_prepare(id, speaker))
+	_waiting.append(turn)
 	break_off_rumour()
 
 
@@ -370,6 +374,7 @@ func _begin_story() -> void:
 	var turn: Turn = _waiting.pop_front()
 	_story = turn
 	if turn.line != null:
+		_story_sound.volume_db = turn.louder_db
 		_say(turn, _story_sound)
 	QuestState.hear(turn.id)
 	line_began.emit(turn.id)

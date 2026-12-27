@@ -1,14 +1,9 @@
-"""The covered basket in which Teofila carries the food: wicker with a handle, and a cloth over a
+"""The covered basket on the table of Teofila, see zone_4.py: wicker with a handle, and a cloth over a
 loaf whose end looks out. The origin is on the floor under its middle, and it is longest along x."""
 
 import math
-import pathlib
-import random
-import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import common  # noqa: E402
-from props.geo import Batch, Frame, lathe, mix, shade, smoothstep, tube  # noqa: E402
+from props.geo import Frame, lathe, mix, shade, smoothstep, tube
 
 NAME = "Basket"
 TAU = 2 * math.pi
@@ -93,16 +88,3 @@ def cloth(batch, rng):
                 faces.append((i * sides + j, (i + 1) * sides + j, (i + 1) * sides + k, i * sides + k))
     faces = [tuple(reversed(f)) for f in faces]
     part.add(vertices, faces, colours, smooth=True)
-
-
-def build():
-    batch = Batch()
-    wicker(batch)
-    loaf(batch)
-    cloth(batch, random.Random(4))
-    batch.build()
-    print(f"[poltva] {NAME}: {batch.triangles()[NAME]} triangles")
-    common.export("basket.glb")
-
-
-common.run(build)

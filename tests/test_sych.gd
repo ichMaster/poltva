@@ -451,8 +451,8 @@ class TestInTheLevel:
 		var choice: StringName = TRUTH
 		await _choose_and_hear(choice, &"sych_truth")
 
-	func test_after_the_silence_he_tells_it_too() -> void:
-		await _choose_and_hear(SILENCE, &"sych_silence")
+	func test_after_the_silence_he_says_what_he_says_in_any_surge() -> void:
+		await _choose_and_hear(SILENCE, &"sych_surge")
 
 	func _choose_and_hear(choice: StringName, talk: StringName) -> void:
 		QuestState.begin_stage(QuestState.LAST_STAGE)

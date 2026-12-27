@@ -301,6 +301,18 @@ func act(clip: StringName, delta: float) -> void:
 		_show(clip, shown.row(_act_phase), 0.0, 0.0, delta)
 
 
+## Shows a clip on the spot at this phase of it, from 0 to 1, for a movement that happens once and has to
+## fit to something else, such as &"pull_out".
+func act_at(clip: StringName, phase: float, delta: float) -> void:
+	var shown: FigureModel.Clip = _find(clip)
+	if shown == null:
+		animate(0.0, delta)
+		return
+	_begin(clip)
+	_act_phase = clampf(phase, 0.0, 1.0)
+	_show(clip, shown.row(_act_phase), 0.0, 0.0, delta)
+
+
 ## Shows a clip whose steps follow the speed: &"back_away", &"hurry", &"climb" or &"help". The
 ## speed is the one along the way. &"climb" sees from the calls of place() whether the way goes
 ## up or down and how steep it is; the figure faces the ladder in both directions. A clip without

@@ -395,6 +395,19 @@ extends Resource
 ## to him.
 @export var ending_waits_for_ostap_s: float
 @export var ending_latest_s: float
+## After the silence Hnat takes her out of the water when she is so near to the place before him. He calls
+## her in the meantime, so long after the last word and so much louder than people speak, and calls her back
+## when she is so much farther from him than she has been.
+@export var rescue_reach_m: float
+@export var rescue_call_pause_s: float
+@export var rescue_call_louder_db: float
+@export var rescue_astray_m: float
+## If she has not come to him so long after she has come into the hall, or if she comes no nearer to him for
+## so long on the middle tier or higher, she stands beside him after a short dark.
+@export var rescue_latest_s: float
+@export var rescue_from_above_s: float
+## He has asked what has happened, and she says nothing for so long. Then the level ends.
+@export var rescue_silence_s: float
 
 @export_group("Asides")
 ## The shortest pause before a remark that Myroslava makes to herself, and between two short shouts.

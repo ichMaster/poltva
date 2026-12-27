@@ -4,3 +4,23 @@
 
 [node name="Rescue" type="Node3D"]
 script = ExtResource("script")
+opening = AABB(-8.2, 2.9, -22.95, 1.6, 2.2, 0.75)
+
+[node name="InWater" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.5, -20.1)
+
+[node name="BesideHim" type="Marker3D" parent="."]
+transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, 6.17, 3.1, -20.35)
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+
+[node name="Dark" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

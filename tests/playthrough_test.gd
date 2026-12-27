@@ -333,8 +333,7 @@ func go_back_to_the_hall() -> void:
 	await go_on_from_the_landing()
 
 
-## After the silence: by the long tunnel, through the thin brickwork into the hall, where the surge stands,
-## and up to the middle tier.
+## After the silence: by the long tunnel and through the thin brickwork into the hall, where the surge stands.
 func leave_by_the_tunnel() -> void:
 	await go(LastWays.to_corridor(WalkStep.Gait.RUN))
 	if not thin_brickwork().is_open():
@@ -343,9 +342,6 @@ func leave_by_the_tunnel() -> void:
 			WalkStep.wait_until(QuestState.has_heard.bind(&"myroslava_aside_bricked_02"), 15.0)
 				.named("wait until she has seen what kind of wall it is")])
 	await go(corridor_to_hall().slice(1))
-	await go([
-		WalkStep.to(Vector3(-4.2, QUAY_Y, -21.1)).at_any_height(), WalkStep.climb_up(rungs(FAR_LONG_LADDER)),
-		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, -19.5))])
 
 
 ## The other way out after the silence, for whoever is quick: back to the room of Ostap, through the
@@ -382,6 +378,20 @@ func meet_ostap_in_the_hall() -> void:
 	await go(find_way(ostap.global_position - ostap.global_basis.z * 1.1))
 	await go([talk_to("Ostap"), silence()])
 	assert_true(QuestState.knows(&"ostap_told_the_end"))
+
+
+## After the silence: along the end wall to the lantern of Hnat. He pulls her out of the water, says that not
+## everybody got away, and asks what has happened. Nothing else is said, and with that the level ends.
+func swim_to_hnat() -> void:
+	var rescue: Rescue = level.get_node("Rescue")
+	await go([
+		WalkStep.to(Vector3(0.0, 1.3, -20.7)).at_any_height(),
+		WalkStep.to(rescue.get_place_in_water()).at_any_height().near(BALANCE.rescue_reach_m),
+		WalkStep.wait_until(func() -> bool: return play_log.lines[-1] == &"hnat_rescue_01", 0.5).named("take his hand")])
+	await go([WalkStep.wait_until(QuestState.is_ended, 25.0).named("listen to Hnat")])
+	assert_eq(play_log.lines.slice(-3), [&"hnat_rescue_01", &"hnat_rescue_02", &"hnat_rescue_03"] as Array[StringName])
+	assert_has(play_log.lines, &"hnat_calls_01")
+	assert_false(QuestState.knows(&"told_how_it_ended"), "nobody knows what has happened")
 
 
 func ask_how_it_ended(character_name: String, from: Vector3) -> void:

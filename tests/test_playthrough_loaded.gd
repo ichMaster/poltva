@@ -79,19 +79,18 @@ func test_the_story_goes_on_from_every_file() -> void:
 	await open_the_old_sluice()
 	_close_and_open(AFTER_SILENCE)
 	await leave_by_the_tunnel()
-	await ask_how_it_ended("Hnat", Vector3(-2.8, MIDDLE_TIER_Y, -19.8))
+	await swim_to_hnat()
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
 	assert_eq(credits, 1)
 
-	# And once more, by the stairs.
+	# And once more, by the stairs. No way leads down to Hnat from there: she comes to him all the same.
 	DirAccess.copy_absolute(_file_of_5, QuestState.save_file)
 	_close_and_open("stage 5")
 	await run_to_the_wheel()
 	await open_the_old_sluice()
 	await leave_by_the_stairs()
 	await go_on_from_the_landing()
-	await ask_how_it_ended("Teofila", Vector3(2.7, MIDDLE_TIER_Y, -21.4))
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
 	assert_eq(credits, 1)

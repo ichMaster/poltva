@@ -2,6 +2,7 @@ extends Node
 ## Builds what is solid in the main hall: the models show it but have no bodies. The blocks go
 ## below the nodes Floor, Walls, Props and Connections of the zone. The sizes come from
 ## hall_layout.json; what only the scripts of the models know is in the constants here.
+## The water wheel is solid only as long as it can be seen, see _on_water_level_changed().
 ## The lowest tier rises in a surge, so all its solids are shapes of one body, LowestTierBody.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -51,6 +52,11 @@ const HOMES_FROM_STAIR_M: float = 0.96
 # canal.py: planks and stringers of a jetty, and the frame of the wheel with its pulley.
 const JETTY_THICKNESS_M: float = 0.16
 const WHEEL_FRAME_X: Vector2 = Vector2(-1.2, 1.5)
+## With so much water over the wheel nobody sees it any more. A swimmer passes over it then, although her
+## feet hang deeper.
+const WHEEL_COVERED_M: float = 0.3
+## The layer of everything solid.
+const WHEEL_LAYER: int = 1
 
 ## What steps on a solid or on rungs sound like, by the title given to _solid(), _block() and
 ## _rungs(): the materials of the models. Whatever is not here is stone. The lowest tier is one
@@ -93,6 +99,7 @@ var _closed_stairs: Dictionary[Rungs, StairLid] = {}
 var _end_stairs: Array[Rungs] = []
 
 var _floor: Node3D
+var _wheel: Block
 
 
 ## Everything stands before the first _ready, so that other scripts find it there.
@@ -110,6 +117,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	WaterSystem.water_level_changed.connect(_on_water_level_changed)
+	_on_water_level_changed(WaterSystem.get_height())
 	for stair: Rungs in _end_stairs:
 		_link_beside_the_opening(stair)
 	for stair: Rungs in _closed_stairs:
@@ -302,6 +311,27 @@ func _build_canal(props: Node3D) -> void:
 	var reach: float = minf(wheel["radius"], _half_length + axle.z)
 	_solid(props, "WaterWheel", Vector3(axle.x + WHEEL_FRAME_X.x, _bed_y, axle.z - reach),
 			Vector3(axle.x + WHEEL_FRAME_X.y, axle.y + reach, axle.z + reach))
+	_wheel = props.get_child(-1) as Block
+
+
+## The wheel stands in the canal before the end wall, and in a surge its top is half a metre below the
+## surface. Nobody would understand what holds her there.
+func _on_water_level_changed(height: float) -> void:
+	if not is_inside_tree():
+		return
+	var is_covered: bool = height > _wheel.bounds().end.y + WHEEL_COVERED_M
+	if is_covered:
+		_wheel.collision_layer = 0
+	set_physics_process(not is_covered and _wheel.collision_layer == 0)
+
+
+## The water has fallen. The wheel is solid again as soon as nobody is in it.
+func _physics_process(_delta: float) -> void:
+	var her: Target = get_tree().get_first_node_in_group(Target.PLAYER_GROUP) as Target
+	if her != null and _wheel.bounds().grow(her.radius_m).has_point(her.global_position):
+		return
+	_wheel.collision_layer = WHEEL_LAYER
+	set_physics_process(false)
 
 
 ## A ramp through the middles of the steps, behind the flat first one.

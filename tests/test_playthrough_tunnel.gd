@@ -12,7 +12,7 @@ func test_the_end_from_a_game_that_was_saved_after_the_silence(is_broken: bool =
 	assert_true((level.get_node("Characters/Ostap") as Ostap).is_gone())
 	await leave_by_the_tunnel()
 	assert_true(thin_brickwork().is_open())
-	await ask_how_it_ended("Hnat", Vector3(-2.8, MIDDLE_TIER_Y, -19.8))
+	await swim_to_hnat()
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
 	assert_eq(play_log.failures, [] as Array[int])

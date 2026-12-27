@@ -5,9 +5,13 @@ extends CharactersLevelTest
 
 const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
+## Where Teofila always is.
+const IN_BELL_ROOM: Vector3 = Vector3(4.5, MIDDLE_TIER_Y, 27.0)
 const CHOICES: Array[StringName] = [TRUTH, SILENCE]
 ## Where she stands when she rings the bell.
 const AT_HANDLE: Vector3 = Vector3(4.6, PLATFORM_Y, -83.0)
+## In a surge the lowest tier hangs higher.
+const LIFTED_TIER_Y: float = 3.1
 ## What each choice leaves behind: who, the zone, and the middle of the free way beside them.
 const PLACES: Dictionary[StringName, Array] = {
 	TRUTH: [
@@ -18,9 +22,10 @@ const PLACES: Dictionary[StringName, Array] = {
 		["Sych", 3, Vector3(-5.85, MIDDLE_TIER_Y, 19.2)],
 	],
 	SILENCE: [
-		# The basket stands between her and the way.
-		["Teofila", 3, Vector3(2.7, MIDDLE_TIER_Y, -20.5)],
-		["Hnat", 3, Vector3(-2.8, MIDDLE_TIER_Y, -19.8)],
+		# In the bell room, as in any surge.
+		["Teofila", 4, Vector3(2.7, MIDDLE_TIER_Y, 25.5)],
+		# Where he gets her out of the water. The free way is that between the homes and the winch.
+		["Hnat", 3, Vector3(5.0, LIFTED_TIER_Y, -19.4)],
 		["Yurchyk", 3, Vector3(2.8, MIDDLE_TIER_Y, 16.6)],
 		["Sych", 3, Vector3(-5.85, MIDDLE_TIER_Y, 19.2)],
 	],
@@ -67,6 +72,9 @@ func _choose_and_fail(choice: StringName) -> void:
 
 func _place_of(character_name: String, choice: StringName) -> Vector3:
 	var character: Character = _find(character_name)
+	if choice == SILENCE and character_name == "Teofila":
+		assert_null(character.after_silence, "nothing takes her out of the bell room")
+		return IN_BELL_ROOM
 	return (character.after_truth if choice == TRUTH else character.after_silence).global_position
 
 
@@ -75,13 +83,12 @@ func _assert_at_places(choice: StringName, title: String) -> void:
 	if choice == TRUTH:
 		assert_eq(_find("Ostap").global_position, _place_of("Ostap", choice), "Ostap, %s" % title)
 	_assert_ostap_is_gone(choice == SILENCE, title)
-	var hnat: Character = _find("Hnat")
-	var of_hnat: Vector3 = _place_of("Hnat", TRUTH) if choice == TRUTH else hnat.way[-1].global_position
-	assert_eq(hnat.global_position, of_hnat, "Hnat, %s" % title)
+	var hnat: Hnat = _find("Hnat") as Hnat
+	assert_eq(hnat.global_position, _place_of("Hnat", choice), "Hnat, %s" % title)
+	assert_eq(hnat.is_shining(), choice == SILENCE, "the raised lantern, %s" % title)
+	assert_eq(hnat.get_beam().is_visible_in_tree(), choice == SILENCE, "the cone of light, %s" % title)
 	for character: Character in _all():
 		assert_false(character.is_on_the_way(), "%s, %s" % [character.name, title])
-	var basket: Node3D = level.get_node("Characters").find_child("Basket", true, false)
-	assert_eq(basket.is_visible_in_tree(), choice == SILENCE, "the basket, %s" % title)
 
 
 ## Nothing is left of him in the level: no figure, no light, nobody to talk to.
@@ -125,22 +132,6 @@ func test_the_places_are_dry_and_beside_the_way() -> void:
 		assert_eq(_lamps_lost_to_lanterns(), PackedStringArray(), "the light after %s" % choice)
 
 
-## It stands on the floor beside her, and nobody stumbles over it.
-func test_the_basket_leaves_the_way_from_the_door_free() -> void:
-	await _choose_and_fail(SILENCE)
-	var basket: Node3D = level.get_node("Characters").find_child("Basket", true, false)
-	var box: AABB
-	for node: Node in basket.find_children("*", "MeshInstance3D", true, false):
-		var part: MeshInstance3D = node as MeshInstance3D
-		var part_box: AABB = part.global_transform * part.get_aabb()
-		box = part_box if not box.has_volume() else box.merge(part_box)
-	assert_almost_eq(box.position.y, _ground_below(box.get_center()), 0.02, "on the floor")
-	assert_lt(_level_distance(box.get_center(), _find("Teofila").global_position), 0.8, "beside her")
-	assert_gt(box.position.x, 2.7 + FREE_M * 0.5, "beside the way")
-	assert_between(box.size.y, 0.25, 0.7, "as big as a basket")
-	assert_eq(basket.find_children("*", "CollisionObject3D", true, false).size(), 0)
-
-
 # On foot
 
 
@@ -156,13 +147,25 @@ func test_from_the_door_past_everybody_after_the_truth() -> void:
 	await _walk_past(ways, [&"hnat_truth", &"teofila_truth", &"ostap_truth"])
 
 
-func test_from_the_door_past_teofila_after_the_silence() -> void:
+## Nobody knows yet what has happened. Whoever is asked says what they say in any surge, and Hnat only calls.
+func test_after_the_silence_the_others_speak_of_the_water_only() -> void:
 	await _choose_and_fail(SILENCE)
-	var ways: Array[WalkStep] = [
-		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -21.4)), _silence(), _talk_to("Teofila"), _silence(),
-		# Soon after she has been told how it ended the final shot begins.
-		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -16.0))]
-	await _walk_past(ways, [&"teofila_silence"])
+	assert_false((_find("Hnat").get_node("Interactable") as Interactable).enabled, "nobody can speak to Hnat")
+	# Rescue would take her to him soon.
+	(level.get_node("Rescue") as Rescue).process_mode = Node.PROCESS_MODE_DISABLED
+	var said: Array[StringName] = []
+	for asked: Array in [
+			["Teofila", Vector3(3.6, MIDDLE_TIER_Y, 26.2), &"teofila_surge_1"],
+			["Yurchyk", Vector3(2.8, MIDDLE_TIER_Y, 16.6), &"yurchyk_surge_1"],
+			["Sych", Vector3(-4.8, MIDDLE_TIER_Y, 19.2), &"sych_surge"]]:
+		player.place_at(asked[1] as Vector3)
+		await wait_physics_frames(10)
+		_heard.clear()
+		var result: WalkResult = await walker.walk([_silence(), _talk_to(asked[0] as String), _silence()])
+		assert_true(result.is_ok(), "%s: %s" % [asked[0], result.describe()])
+		assert_eq(_heard, Talks.find(asked[2] as StringName).lines, "%s" % asked[0])
+		said.append_array(_heard)
+	assert_false(said.any(func(id: StringName) -> bool: return &"gates_were_closed" in Lines.find(id).requires))
 
 
 ## The door is open: she has come through it.
@@ -336,6 +339,7 @@ func test_in_the_final_shot_they_stay_and_only_hnat_goes_down() -> void:
 		WaterSystem.set_state_immediately(WORKING)
 		await wait_physics_frames(2)
 		assert_eq(_find("Teofila").global_position, _place_of("Teofila", choice), "Teofila after %s" % choice)
+		assert_false((_find("Hnat") as Hnat).is_shining(), "the lantern of Hnat after %s" % choice)
 		_assert_ostap_is_gone(choice == SILENCE, "%s, in the final shot" % choice)
 		if choice == TRUTH:
 			assert_eq(_find("Ostap").global_position, _place_of("Ostap", TRUTH), "Ostap")

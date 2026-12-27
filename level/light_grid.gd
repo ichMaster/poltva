@@ -9,7 +9,8 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 ## Lights of other modules that cast a shadow while they are visible.
 const OTHER_SHADOWS_GROUP: StringName = &"shadow_lights"
 ## The lights of all lamps on the current of the water wheel, in the hall and in the other zones:
-## those that dim, burn bright and fail. The group station_lamps holds only those of the hall.
+## those that dim, burn bright and fail. The group station_lamps holds only those of the hall,
+## and after the silence the raised lantern of Hnat.
 const WHEEL_GROUP: StringName = &"wheel_lamps"
 
 ## Not preloaded: see "Loading" in Architecture.md.
@@ -31,6 +32,9 @@ const WHEEL_GROUP: StringName = &"wheel_lamps"
 ## every lamp says itself whether it does.
 @export var survivor_count: int = 8
 @export var survivor_brightness: float = 0.3
+## After the silence the lantern of Hnat alone shows her the way, see Rescue. The lamp of the hall nearest
+## to here does not go on glowing then: it hangs beside the long ladder and would lead her the other way.
+@export var dark_after_silence: Vector3 = Vector3(-3.8, 5.3, -20.28)
 ## Keeps the lamps in the bright phase, for still pictures.
 @export var hold_bright_phase: bool = false:
 	set(value):
@@ -81,6 +85,8 @@ class LampRecord:
 	## Moment of the failure at which this lamp goes, from 0 to 1.
 	var fails_at: float
 	var survives: bool
+	## It leads away from Hnat, see dark_after_silence.
+	var leads_astray: bool = false
 	## The lamp works again once the falling water has brought the current below this.
 	var relights_below: float
 	## The lamp has gone out in a surge and stays out until it relights.
@@ -207,6 +213,12 @@ func _hang_lamps() -> void:
 		for place: Array in places:
 			_hang_lamp(group, HallLayout.vector(place), random)
 	_choose_survivors(random)
+	var nearest: LampRecord = _records[0]
+	for record: LampRecord in _records:
+		if (record.lamp.position.distance_squared_to(dark_after_silence)
+				< nearest.lamp.position.distance_squared_to(dark_after_silence)):
+			nearest = record
+	nearest.leads_astray = true
 
 
 func _hang_lamp(group: String, place: Vector3, random: RandomNumberGenerator) -> void:
@@ -374,7 +386,7 @@ func _update_brightness(delta: float, first: int = 0, step: int = 1) -> void:
 			target = 0.0 if record.under_water else _steady_brightness(record, index)
 		elif not record.under_water:
 			var full: float = _current * record.strength * pulse * _dip(index)
-			var rest: float = survivor_brightness * pulse if record.survives else 0.0
+			var rest: float = survivor_brightness * pulse if _goes_on(record) else 0.0
 			target = lerpf(rest, full, _health(record, index))
 		record.set_brightness(lerpf(record.shown, target, follow))
 
@@ -406,10 +418,20 @@ func _health(record: LampRecord, index: int) -> float:
 	return 1.0 if spark > lerpf(-0.35, 0.3, progress) else 0.08
 
 
+## Whether it glows on when the others have failed.
+func _goes_on(record: LampRecord) -> bool:
+	return record.survives and not _misleads(record)
+
+
+## Then it is also the first that fails: whoever runs all the way from the wheel is in the hall soon after.
+func _misleads(record: LampRecord) -> bool:
+	return record.leads_astray and QuestState.get_choice() == QuestState.SILENCE
+
+
 func _is_out(record: LampRecord) -> bool:
 	if record.under_water or record.is_broken():
 		return true
-	return record.lamp != null and not record.survives and _failure_progress(record) >= 1.0
+	return record.lamp != null and not _goes_on(record) and _failure_progress(record) >= 1.0
 
 
 ## 0 while the lamp works, 1 once it has gone out.
@@ -421,7 +443,8 @@ func _failure_progress(record: LampRecord) -> float:
 		return 0.0
 	if record.failed:
 		return 1.0
-	var starts_at_s: float = BALANCE.surge_bright_s + record.fails_at * maxf(BALANCE.surge_failing_s - stutter_s, 0.0)
+	var share: float = 0.0 if _misleads(record) else record.fails_at
+	var starts_at_s: float = BALANCE.surge_bright_s + share * maxf(BALANCE.surge_failing_s - stutter_s, 0.0)
 	var progress: float = clampf((_standing_s - starts_at_s) / stutter_s, 0.0, 1.0)
 	record.failed = progress >= 1.0
 	return progress

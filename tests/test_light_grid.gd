@@ -105,6 +105,37 @@ func test_the_lamps_fail_only_after_the_bright_phase() -> void:
 	_assert_failed_look()
 
 
+## The one beside the long ladder would lead her away from Hnat, whose lantern alone shows her the way then.
+func test_after_the_silence_one_lamp_does_not_glow_on() -> void:
+	_add_grid()
+	var place: Vector3 = _grid.dark_after_silence
+	var astray: OmniLight3D = _lights()[0]
+	for light: OmniLight3D in _lights():
+		if light.global_position.distance_to(place) < astray.global_position.distance_to(place):
+			astray = light
+	assert_lt(astray.global_position.distance_to(place), 0.5, "it hangs there")
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	_run(BALANCE.surge_bright_s + BALANCE.surge_failing_s + 1.0)
+	_assert_failed_look()
+	assert_true(astray.visible, "in any other surge it glows on")
+	var glowed: int = _lit_count()
+	QuestState.start_level(Transform3D.IDENTITY)
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	_run(5.0)
+	assert_false(astray.visible, "now it is out")
+	assert_eq(_lit_count(), glowed - 1, "and no other")
+	# The water comes only after the choice.
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	_run(5.0)
+	assert_true(astray.visible)
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	_run(BALANCE.surge_bright_s + _grid.stutter_s + 1.0)
+	assert_false(astray.visible, "it is the first that goes out")
+	assert_gt(_lit_count(), _lights().size() / 2, "while most of the others still work")
+	QuestState.start_level(Transform3D.IDENTITY)
+
+
 func test_a_surge_that_turns_back_early_puts_no_lamp_out() -> void:
 	_add_grid()
 	WaterSystem.request_state(WaterSystem.State.SURGE)

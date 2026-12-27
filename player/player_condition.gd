@@ -24,6 +24,9 @@ const MUFFLE_EFFECT: int = 0
 ## How long the strained breath takes to its full loudness, or to silence.
 @export var breath_fade_s: float = 0.4
 
+## Nothing can happen to her any more. She has all the air she needs.
+var is_spared: bool = false
+
 var _hits: int = 0
 var _air_s: float = BALANCE.air_s
 ## How long her eyes have been under water without a break.
@@ -145,7 +148,7 @@ func _on_was_hit(from: Vector3) -> void:
 
 
 func _breathe(delta: float) -> void:
-	if _player.is_under_water():
+	if _player.is_under_water() and not is_spared:
 		_under_s += delta
 		_air_s = maxf(_air_s - delta, 0.0)
 		if _air_s <= 0.0:

@@ -483,6 +483,112 @@ def climb(p, slope):
     return moves
 
 
+# --- Hnat with the raised lantern, after the silence -------------------------------------
+
+
+# Where the left wrist holds the lantern, as the chest at rest sees it: raised beside the face, and
+# before the shoulder. The upper arm stays below the shoulder, or it would draw the cape into the coat.
+LANTERN_UP, LANTERN_LOW = Vector((-0.31, 1.48, -0.24)), Vector((-0.30, 1.21, -0.33))
+
+
+def hold_lantern(moves, lift):
+    """The left hand holds the ring of the lantern: up with lift 1, before the shoulder with 0."""
+    bend_arm(moves, "l", moves["chest"] @ LANTERN_LOW.lerp(LANTERN_UP, lift), Vector((-0.8 + 0.3 * lift, -1.0, 0.25)), 10)
+
+
+def with_lantern(p, lift, right, right_elbow, palm, curl, **body):
+    """A pose on both feet with the lantern in the left hand. The right hand is given as the chest at rest
+    sees it."""
+    moves = pose(p, **body, hands={"l": ((-0.3, 1.2, -0.3), (-1, -0.6, 0.3), 0), "r": ((0.2, 1.2, -0.3), (1, -0.8, 0.3), 0)})
+    hold_lantern(moves, lift)
+    bend_arm(moves, "r", moves["chest"] @ right, right_elbow, palm)
+    finish_hands(moves, {}, {"l": GRASP, "r": (0.0, curl)})
+    return moves
+
+
+def shine_call(p):
+    """Leans forward with the lantern up and calls through the hollow hand."""
+    push = through(p, [(0.0, 0), (0.12, 1), (0.40, 0.7), (0.50, 0), (0.62, 1), (0.85, 0.8), (0.95, 0)])
+    turn = 5 * wave(p, 1, 0.1)
+    moves = with_lantern(p, 1.0, Vector((0.13, 1.40, -0.20)), Vector((0.25, -1.0, 0.1)), 0, 14,
+                         hips=(0.012 * wave(p), -0.035, -0.02 - 0.02 * push), pelvis=(-4 - 2 * push, 0, 0), spine=(-3 - 3 * push, turn * 0.3, 0),
+                         chest=(-2 - 4 * push, turn * 0.5, 1.5 * wave(p)), head=(8 + 6 * push, turn, 0), feet=feet_at(-0.16, 0.13, 0.12))
+    beside_mouth = moves["head"] @ Vector((0.115, 1.415, -0.165))
+    bend_arm(moves, "r", beside_mouth, Vector((0.25, -1.0, 0.1)), -8)
+    finish_hands(moves, {}, {"l": GRASP, "r": (6.0, 14.0)})
+    return moves
+
+
+def shine_wave(p):
+    """Holds the lantern up, looks for her, and beckons with the whole arm. Then the hand shows the place
+    right before him."""
+    out, back, here = Vector((0.36, 1.38, -0.38)), Vector((0.24, 1.30, -0.22)), Vector((0.26, 1.02, -0.42))
+    right = through(p, [(0.0, out), (0.10, back), (0.21, out), (0.31, back), (0.42, out), (0.56, here), (0.63, here + Vector((0, 0.09, -0.02))),
+                        (0.70, here), (0.80, here + Vector((0, 0.04, 0))), (0.93, out)])
+    curl = through(p, [(0.0, -14), (0.10, 42), (0.21, -14), (0.31, 42), (0.42, -14), (0.56, 4), (0.80, 4), (0.93, -14)])
+    palm = through(p, [(0.0, -20), (0.42, -20), (0.56, 80), (0.80, 80), (0.93, -20)])
+    bow = through(p, [(0.0, 0), (0.42, 0), (0.56, 1), (0.80, 1), (0.93, 0)])
+    turn = 7 * wave(p, 1, 0.15)
+    return with_lantern(p, 1.0, right, Vector((0.6, -1.0, 0.2)), palm, curl,
+                        hips=(0.015 * wave(p, 1, 0.1), -0.030, -0.01 - 0.02 * bow), pelvis=(-3 - 3 * bow, 0, 0), spine=(-3 - 4 * bow, turn * 0.3, 0),
+                        chest=(-3 - 4 * bow, turn * 0.4, 0), head=(4 + 7 * bow, turn, 0), feet=feet_at(-0.14, 0.11, 0.12))
+
+
+# Between two words, and where pull_out() begins and ends: the right hand, and the lift of the lantern.
+SHINE_REST, SHINE_LIFT = Vector((0.20, 1.02, -0.22)), 0.25
+
+
+def shine_talk(p):
+    """Asks with the open palm, and shows the water beside them twice."""
+    open_, water = Vector((0.31, 1.15, -0.33)), Vector((0.42, 1.06, -0.26))
+    gesture = through(p, [(0.0, SHINE_REST), (0.09, open_), (0.15, open_ - Vector((0, 0.05, 0))), (0.21, open_), (0.33, SHINE_REST), (0.45, water),
+                          (0.51, water + Vector((0, 0.05, 0))), (0.57, water), (0.70, open_), (0.82, open_ - Vector((0, 0.04, 0))), (0.94, SHINE_REST)])
+    palm = through(p, [(0.0, 20), (0.09, -62), (0.21, -62), (0.33, 10), (0.45, 30), (0.57, 30), (0.70, -70), (0.82, -70), (0.94, 20)])
+    ask = through(p, [(0.0, 0), (0.60, 0), (0.70, 1), (0.84, 1), (0.95, 0)])
+    nod = 2.6 * wave(p, 4) + 1.4 * wave(p, 7, 0.2)
+    return with_lantern(p, SHINE_LIFT + 0.03 * wave(p, 2), gesture, Vector((0.7, -0.9, 0.35)), palm, 8.0 - 0.12 * abs(palm),
+                        hips=(0.016 * wave(p, 1, 0.05), -0.022, 0.0), pelvis=(-2, 0, 1.0 * wave(p, 1, 0.05)), spine=(-4 - 2 * ask, 0, 0),
+                        chest=(-4 - 2 * ask, 4 * wave(p, 1, 0.1), 0), head=(2 + nod, -4 * wave(p, 1, 0.1), 5 * ask), feet=feet_at(-0.07, 0.05, 0.11))
+
+
+def pull_out(p):
+    """Goes down on one knee at the edge of a deck, reaches down over it, comes up with the weight of
+    somebody on the arm, and lets go when they stand. It is shown once: the first and the last pose are
+    those of shine_talk() between two words."""
+    down = through(p, [(0.0, 0), (0.24, 1), (0.40, 1), (0.68, 0.22), (0.86, 0), (0.999, 0)])
+    reach = through(p, [(0.0, 0), (0.05, 0), (0.29, 1), (0.36, 1), (0.54, 0.40), (0.72, 0), (0.999, 0)])
+    pulls = through(p, [(0.0, 0), (0.33, 0), (0.46, 1), (0.62, 1), (0.78, 0), (0.999, 0)])
+    # Each foot is lifted while it goes to its new place and back.
+    step = math.sin(math.pi * smooth(0.0, 0.24, p)) + math.sin(math.pi * smooth(0.60, 0.88, p))
+    stands = feet_at(-0.07, 0.05, 0.11)
+    kneels = {"l": ((-0.15, ANKLE.y, -0.27), (0, 14, 0)), "r": ((0.12, 0.182, 0.44), (-54, 0, 0))}
+    feet = {}
+    for key, lifted in (("l", 0.05), ("r", 0.02)):
+        (a, turn_a), (b, turn_b) = stands[key], kneels[key]
+        feet[key] = (Vector(a).lerp(Vector(b), down) + Vector((0, lifted * step, 0)), tuple(u + (v - u) * down for u, v in zip(turn_a, turn_b)))
+    body = dict(hips=(0.0, -0.022 - 0.418 * down, 0.05 * down + 0.09 * pulls * (1 - 0.5 * down)), pelvis=(-2 - 44 * reach + 4 * pulls, 0, 0),
+                spine=(-4 - 26 * reach + 6 * pulls, -5 * reach, 0), chest=(-4 - 20 * reach + 5 * pulls, -10 * reach, 0),
+                head=(2 + 52 * reach + 5 * pulls, 0, 0), feet=feet, knees={"l": (-0.12 - 0.35 * down, 0, -1), "r": (0.1, -down, -1 + 0.7 * down)},
+                hands={"l": ((-0.3, 1.2, -0.3), (-1, -0.6, 0.3), 0), "r": ((0.2, 1.2, -0.3), (1, -0.8, 0.3), 0)})
+    moves = pose(p, **body)
+    # The coat goes over from the way it hangs to the way it lies on the ground.
+    lying = pose(p, **body, kneels="r")
+    for bone in moves:
+        if bone.startswith(("skirt", "hem")):
+            moves[bone] = moves[bone].lerp(lying[bone], smooth(0.35, 0.95, down))
+    # The lantern stays up at his side and does not go down with the chest.
+    held = moves["chest"] @ LANTERN_LOW.lerp(LANTERN_UP, SHINE_LIFT)
+    aside = Vector((-0.45, 1.36 - 0.60 * down, -0.36))
+    bend_arm(moves, "l", held.lerp(aside, smooth(0.0, 0.7, max(reach, down))), Vector((-0.8, -1.0, 0.25)), 10)
+    # The hand goes to somebody below the edge, comes up with them, and lets go at the height of the belt.
+    hand = Vector((0.12, 0.02, -0.62)).lerp(Vector((0.17, 0.88, -0.50)), smooth(0.36, 0.68, p))
+    out = through(p, [(0.0, 0), (0.05, 0), (0.28, 1), (0.66, 1), (0.88, 0), (0.999, 0)])
+    grasps = through(p, [(0.0, 0), (0.26, 0), (0.34, 1), (0.64, 1), (0.74, 0), (0.999, 0)])
+    bend_arm(moves, "r", (moves["chest"] @ SHINE_REST).lerp(hand, out), Vector((0.7, -0.9 + 0.7 * out, 0.35 + 0.3 * out)), 20 - 10 * out)
+    finish_hands(moves, {}, {"l": GRASP, "r": (0.0, 5.6 - 20 * out * (1 - grasps) + 42 * grasps)})
+    return moves
+
+
 # --- The clips --------------------------------------------------------------------------
 
 # stride: metres walked in one cycle. reach: where the ankle lands, ahead is negative.
@@ -523,4 +629,8 @@ CLIPS = {
     "look": (240, look),
     "hold_off": (120, hold_off),
     "reach_out": (120, reach_out),
+    "shine_call": (120, shine_call),
+    "shine_wave": (180, shine_wave),
+    "shine_talk": (210, shine_talk),
+    "pull_out": (108, pull_out),
 }

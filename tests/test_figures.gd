@@ -6,6 +6,7 @@ const STEP_S: float = 1.0 / 60.0
 const ASKED_FOR: Array[StringName] = [
 	&"idle", &"stroll", &"walk", &"sit", &"eat", &"work_table", &"work_low", &"trade", &"talk", &"look",
 	&"back_away", &"hurry", &"climb", &"help", &"huddle", &"huddle_talk",
+	&"shine_call", &"shine_wave", &"shine_talk", &"pull_out",
 ]
 const NAMED: Array[String] = ["Teofila", "Hnat", "Yurchyk", "Ostap", "Guard", "Sych"]
 ## The body in an apron is a woman, the porter a man, the greatcoat belongs to an old man and the
@@ -729,7 +730,7 @@ func test_the_cape_of_hnat_lies_on_his_arms_in_every_clip() -> void:
 	var figure: Figure = _dressed("Hnat")
 	var mesh: ArrayMesh = _close_mesh(figure).mesh
 	var arm: int = _model.find_bone("upper_arm_r")
-	for clip: StringName in [&"sit", &"talk", &"look", &"idle"] as Array[StringName]:
+	for clip: StringName in [&"sit", &"talk", &"look", &"idle", &"shine_wave", &"shine_talk"] as Array[StringName]:
 		figure.act(clip, 1.0)
 		figure.act(clip, 1.0)
 		var farthest: float = 0.0

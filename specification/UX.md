@@ -156,7 +156,8 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - The wheel to turn is told by its look and by his words: the old one is large and rusty and stands alone on a balcony above the sluice, the red one is jammed.
 - No clock counts the 54 seconds. Ostap shouts once that the dam has broken and what the two ways are, and if she runs past him to the sluice, he calls after her to hurry and where the wheel is. Then Myroslava repeats to herself, while she runs, what the two ways out are, and twice where the handle and the wheel are. At every new try he shouts again.
 - Both are physical actions with no confirmation dialog.
-- The consequences of the choice are visible in the hall. Every named character there can be asked how it ended.
+- The consequences of the choice are visible in the hall. After the truth every named character there can be asked how it ended.
+- After the silence she drops into dark water. One bright point and one voice lead her: Hnat's lantern and his call from the side of the water marks. Nothing can hurt her there, no text tells where to swim, and whoever does not find him is brought to him after a while. He pulls her out, asks what has happened, and gets no answer.
 - Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the dark water where his hut stood, with its boards and his hat.
 - The final shots take about 45 to 50 seconds: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
 - Credits follow the final shot, then the main menu. They name the author and what the game was made with. The song «Тихо, Полтво» begins with them. Opened from the main menu, they let the song go on where it is.

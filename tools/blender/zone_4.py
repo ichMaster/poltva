@@ -22,10 +22,9 @@ from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import basket  # noqa: E402
 import common  # noqa: E402
 import zone_blocks  # noqa: E402
-from props import cloth, furniture as fu  # noqa: E402
+from props import basket, cloth, furniture as fu  # noqa: E402
 from props.geo import (Batch, Frame, add, beam, box, cross, disc, dot, grid, lathe, lerp, mix, mul, norm,  # noqa: E402
                        rope, shade, smoothstep, spread, sub, tint, tube)
 from props.marks import GLYPHS, LEVELS, WIDTH  # noqa: E402
@@ -1315,7 +1314,7 @@ def build_supper():
             lathe(soup, g, [(size, 0.0), (size * 0.8, size * 0.35), (0.0, size * 0.5)], 6, colour, squash=(1.0, rng.uniform(0.4, 0.9)))
         batch.set_origin(name, middle)
 
-    # The basket that she carries to the sluice, the same as in basket.glb.
+    # The basket that she carries to the sluice.
     parts = Batch()
     basket.wicker(parts)
     basket.loaf(parts)

@@ -343,3 +343,33 @@ func test_after_the_silence_the_old_life_comes_back(jumps: bool = use_parameters
 				"people go down again")
 	assert_gte(_count_lower_than(BELOW_Y), MANY, "people on the quays")
 	assert_gt(_count_lower_than(MIDDLE_TIER_Y), _count_lower_than(BELOW_Y), "and on the lowest tier")
+
+
+## While Hnat calls her out of the water nobody notices her, so nobody tells her anything. If she comes by the
+## upper door instead she hears the people on the gallery, who ask why no bell has rung.
+func test_after_the_silence_nobody_talks_into_the_calls_of_hnat() -> void:
+	_add_crowd()
+	var player: Target = Target.new()
+	player.is_player = true
+	add_child_autofree(player)
+	player.global_position = Vector3(2.7, 5.6, -60.0)
+	await _crack_the_dam(100.0)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	await _run_for(BALANCE.water_transition_s + 5.0)
+	var told: Array[StringName] = []
+	var remember: Callable = func(id: StringName) -> void: told.append(id)
+	VoicePlayer.line_began.connect(remember)
+	var walked: Callable = func() -> void:
+			player.global_position.z = minf(player.global_position.z + 1.5 * TICK_S, 10.0)
+			player.eyes = player.global_position + Vector3.UP * 1.6
+	player.global_position = Vector3(2.7, 5.6, -22.0)
+	player.is_active = false
+	await _run_for(20.0, walked)
+	assert_eq(told, [] as Array[StringName], "nobody speaks to whom Hnat has found")
+	player.global_position = Vector3(2.7, 5.6, -22.0)
+	player.is_active = true
+	assert_true(await _run_until(func() -> bool:
+			walked.call()
+			return not told.is_empty(), 20.0), "otherwise somebody would have")
+	VoicePlayer.line_began.disconnect(remember)
+	gut.p(told)

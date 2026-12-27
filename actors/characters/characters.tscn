@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://actors/characters/characters.gd" id="script"]
 [ext_resource type="Script" path="res://actors/characters/place_after_choice.gd" id="place_after"]
-[ext_resource type="PackedScene" path="res://models/basket.glb" id="basket"]
 [ext_resource type="PackedScene" path="res://actors/characters/teofila.tscn" id="teofila"]
 [ext_resource type="PackedScene" path="res://actors/characters/hnat.tscn" id="hnat"]
 [ext_resource type="PackedScene" path="res://actors/characters/yurchyk.tscn" id="yurchyk"]
@@ -117,17 +116,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.725, 85)
 transform = Transform3D(0.64018, 0, 0.76822, 0, 1, 0, -0.76822, 0, 0.64018, 3.5, 5.6, -14.1)
 script = ExtResource("place_after")
 
-[node name="TeofilaSilence" type="Marker3D" parent="PlacesAfterChoice"]
-transform = Transform3D(0.88623, 0, 0.46325, 0, 1, 0, -0.46325, 0, 0.88623, 3.85, 5.6, -20.4)
-script = ExtResource("place_after")
-
-[node name="Basket" parent="PlacesAfterChoice/TeofilaSilence" instance=ExtResource("basket")]
-transform = Transform3D(0.62161, 0, 0.78333, 0, 1, 0, -0.78333, 0, 0.62161, -0.42, 0, -0.12)
-
 [node name="HnatTruth" type="Marker3D" parent="PlacesAfterChoice"]
 transform = Transform3D(0.97014, 0, 0.24254, 0, 1, 0, -0.24254, 0, 0.97014, 3.45, 5.6, -17.6)
 script = ExtResource("place_after")
 without_lantern = true
+
+[node name="HnatSilence" type="Marker3D" parent="PlacesAfterChoice"]
+transform = Transform3D(0.22495, 0, 0.97437, 0, 1, 0, -0.97437, 0, 0.22495, 5.93, 3.1, -19.2)
+script = ExtResource("place_after")
+
+[node name="LooksFrom" type="Marker3D" parent="PlacesAfterChoice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.5, -21.6)
+
+[node name="LooksTo" type="Marker3D" parent="PlacesAfterChoice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 2.5, -20.4)
+
+[node name="Mark" type="Marker3D" parent="PlacesAfterChoice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.7, -15)
 
 [node name="OstapTruth" type="Marker3D" parent="PlacesAfterChoice"]
 transform = Transform3D(0.33035, 0, 0.94386, 0, 1, 0, -0.94386, 0, 0.33035, 3.15, 5.6, -13.1)
@@ -135,15 +140,18 @@ script = ExtResource("place_after")
 clips = Array[StringName]([&"idle", &"idle"])
 turns_deg = Array[float]([0.0, 50.0])
 
-[node name="Teofila" parent="." node_paths=PackedStringArray("after_truth", "after_silence") instance=ExtResource("teofila")]
+[node name="Teofila" parent="." node_paths=PackedStringArray("after_truth") instance=ExtResource("teofila")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.5, 5.6, 27.0)
 after_truth = NodePath("../PlacesAfterChoice/TeofilaTruth")
-after_silence = NodePath("../PlacesAfterChoice/TeofilaSilence")
 
-[node name="Hnat" parent="." node_paths=PackedStringArray("way", "after_truth") instance=ExtResource("hnat")]
+[node name="Hnat" parent="." node_paths=PackedStringArray("looks_from", "looks_to", "mark", "way", "after_truth", "after_silence") instance=ExtResource("hnat")]
 transform = Transform3D(0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, 0.89443, -3.75, 0.3, -19.0)
 way = [NodePath("../Ways/WayOfHnat/AtLadder"), NodePath("../Ways/WayOfHnat/LadderFoot"), NodePath("../Ways/WayOfHnat/LadderHead"), NodePath("../Ways/WayOfHnat/Landing"), NodePath("../Ways/WayOfHnat/Place")]
 after_truth = NodePath("../PlacesAfterChoice/HnatTruth")
+after_silence = NodePath("../PlacesAfterChoice/HnatSilence")
+looks_from = NodePath("../PlacesAfterChoice/LooksFrom")
+looks_to = NodePath("../PlacesAfterChoice/LooksTo")
+mark = NodePath("../PlacesAfterChoice/Mark")
 
 [node name="Yurchyk" parent="." instance=ExtResource("yurchyk")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.87, 5.6, 16.6)

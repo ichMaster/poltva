@@ -6,8 +6,9 @@ extends CharacterBody3D
 ## She moves in physics ticks only, so equal input gives an equal way. The body is moved by
 ## this script and not by move_and_slide(), so is_on_floor() says nothing: ask is_on_ground().
 ##
-## The lamp, the weapons, the noise of her steps, what happens to her, what she has bought or
-## found and her map are in the scenes below her: Lamp, Weapons, Steps, Condition, Purse, Map.
+## The lamp, the weapons, the noise of her steps, what happens to her, how she is taken out of the
+## water at the end, what she has bought or found and her map are in the scenes below her: Lamp,
+## Weapons, Steps, Condition, Rescued, Purse, Map.
 ## They belong to this module and may use what is public here. Others see her only as the
 ## Target.
 
@@ -92,6 +93,14 @@ var _interact_was_down: bool = false
 var _needless: Array[StringName] = []
 ## Her keys do nothing, for example while the picture is dark after a failure.
 var _is_held: bool = false
+## Somebody takes her along, and this is where her feet go. Meanwhile she does nothing by herself.
+var _is_led: bool = false
+var _led_to: Vector3
+## Both of her hands are busy with it.
+var _is_pulled: bool = false
+## Her view stays around this yaw and pitch, no further aside and up or down than the room.
+var _view_middle: Vector2 = Vector2.ZERO
+var _view_room: Vector2 = Vector2.INF
 ## The final shot has begun. She is not needed any more.
 var _has_ended: bool = false
 
@@ -143,7 +152,9 @@ func _physics_process(delta: float) -> void:
 	var before: Vector3 = _feet
 	var interacts: bool = _read_keys(delta)
 	var climbed: bool = _motion == Motion.CLIMB
-	if _edge_step != null:
+	if _is_led:
+		_be_led()
+	elif _edge_step != null:
 		_go_on_over_edge(delta)
 	elif climbed:
 		_climb(delta, interacts)
@@ -163,7 +174,7 @@ func _physics_process(delta: float) -> void:
 	_camera.follow(_feet, _eye_height(), walked_m, delta)
 	_show_to_others()
 	# Neither a ladder nor an unfolded map leaves her a free hand.
-	if _motion == Motion.CLIMB or _edge_step != null or _map.is_unfolded() or _has_ended or QuestState.is_in_intro():
+	if _motion == Motion.CLIMB or _edge_step != null or _is_led or _map.is_unfolded() or _has_ended or QuestState.is_in_intro():
 		_reach.look_away()
 		return
 	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless, _purse.get_matches())
@@ -182,7 +193,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var turn: Vector2 = motion.screen_relative * deg_to_rad(mouse_degrees_per_pixel * Settings.mouse_sensitivity)
 	if Settings.invert_y:
 		turn.y = -turn.y
-	turn_to(rotation.y - turn.x, _camera.rotation.x - turn.y)
+	var yaw: float = rotation.y - turn.x
+	var pitch: float = _camera.rotation.x - turn.y
+	if _view_room.is_finite():
+		yaw = _view_middle.x + clampf(angle_difference(_view_middle.x, yaw), -_view_room.x, _view_room.x)
+		pitch = clampf(pitch, _view_middle.y - _view_room.y, _view_middle.y + _view_room.y)
+	turn_to(yaw, pitch)
 
 
 ## Turns the view: yaw as rotation around y, zero looks along -z; pitch is positive upwards.
@@ -191,13 +207,35 @@ func turn_to(yaw: float, pitch: float = 0.0) -> void:
 	_camera.set_pitch(pitch)
 
 
+## From now on she can look around only so far from a view, in radians: aside, and up or down. A room of
+## zero leaves the view to turn_to() alone, and Vector2.INF sets it free again.
+func keep_view_near(yaw: float, pitch: float, room: Vector2) -> void:
+	_view_middle = Vector2(yaw, pitch)
+	_view_room = room
+
+
+## Somebody takes her along. Until let_go() her feet are where this says, whatever is in the way, and she
+## stands. With "by_the_hand" both of her hands are busy.
+func lead_to(feet: Vector3, by_the_hand: bool = false) -> void:
+	_is_led = true
+	_led_to = feet
+	_is_pulled = by_the_hand
+
+
+## She goes on by herself from where she is.
+func let_go() -> void:
+	_is_led = false
+	_is_pulled = false
+	_view_room = Vector2.INF
+
+
 func get_motion() -> Motion:
 	return _motion
 
 
-## Whether she is pulling herself over an edge, with both hands.
+## Whether she is pulling herself over an edge, or is pulled over one, with both hands.
 func is_stepping_over_edge() -> bool:
-	return _edge_step != null
+	return _edge_step != null or _is_pulled
 
 
 func is_crouching() -> bool:
@@ -623,6 +661,23 @@ func _climb_over_edge(ahead: Vector3, highest: float, lowest: float) -> bool:
 		return false
 	_step_over_edge(best.node, best.place, BALANCE.climb_out_s)
 	return true
+
+
+# Being led
+
+
+## Without collisions, and without a step or a fall of her own.
+func _be_led() -> void:
+	_feet = _led_to
+	_motion = Motion.WALK
+	_top = BALANCE.stand_height_m
+	_level_velocity = Vector3.ZERO
+	_edge_step = null
+	_rungs = null
+	_crouch_stays = false
+	_run_stays = false
+	_leave_ground()
+	_on_ground = true
 
 
 # Edges

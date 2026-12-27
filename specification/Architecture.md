@@ -28,7 +28,7 @@ Strict typing is enforced by setting `debug/gdscript/warnings/untyped_declaratio
 3. **Numbers and lines in data.** Every gameplay number lives in `data/balance.tres`, every line in `data/lines.json`, and how lines form conversations in `data/talks.json`.
 4. **Everything can be rebuilt.** Every model is produced by a Blender Python script kept in the repository.
 
-How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer and Settings are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. The same holds for the static functions of helpers that belong to nobody, such as `Sounds`, `MaterialLibrary`, `Lines` and `MousePointer`, which holds the mouse for the game and frees it for the menus. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Ten exceptions: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier; the debug keys may call the player's `place_at()`; Ambience finds CrowdDirector by its group, reads the moods of the residents and asks whether they whisper, and reads how the water wheel turns; Ambience and Asides find ThinBrickwork and read how much of it is gone; Story finds the named characters by their group, asks whether one of them talks and where they are, and passes them to VoicePlayer as the speakers of its lines; MusicPlayer finds the enemies by their group, listens to them and reads where they are and whether they live; Captions finds the sound players of the enemies, the zones, LevelSounds and the player, and reads what they play; LevelSounds asks whether a thing that has been used belongs to a OneWayDoor or the Ferry; and the loading screen asks PauseMenu whether it is open before it lets the level go on.
+How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer and Settings are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. The same holds for the static functions of helpers that belong to nobody, such as `Sounds`, `MaterialLibrary`, `Lines` and `MousePointer`, which holds the mouse for the game and frees it for the menus. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Twelve exceptions: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier; the debug keys may call the player's `place_at()`; Ambience finds CrowdDirector by its group, reads the moods of the residents and asks whether they whisper, and reads how the water wheel turns; Ambience and Asides find ThinBrickwork and read how much of it is gone; Story finds the named characters by their group, asks whether one of them talks and where they are, and passes them to VoicePlayer as the speakers of its lines; MusicPlayer finds the enemies by their group, listens to them and reads where they are and whether they live; Captions finds the sound players of the enemies, the zones, LevelSounds and the player, and reads what they play; LevelSounds asks whether a thing that has been used belongs to a OneWayDoor or the Ferry; the loading screen asks PauseMenu whether it is open before it lets the level go on; Rescue finds the player, Hnat and LevelNavigation by their groups and reads where they are and how long her way to him is; and PlayerRescue finds Rescue by its group and listens to it.
 
 ## Project structure
 
@@ -86,6 +86,8 @@ poltva/
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
 | Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, the hum of the dam, lines of events, the end after the truth | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
 | Intro | `level/intro/` | The introduction of a new game: its own camera, six shots that follow the recordings, skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
+| Rescue | `level/ending/` | The end of the story after the silence: Hnat calls her, takes her out of the water and asks, and then the level ends | `saw_her`, `spared_her`, `took_her` | `checkpoint_restored` |
+| PlayerRescue | `player/` | Part of the player: leads her body and her view when Hnat takes her out, lets water run off her, and spares her from everything before that | none | `spared_her`, `took_her`, `checkpoint_restored` |
 | Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
 | Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds`, LightGrid, the hanging loads and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
 | MusicPlayer | autoload, `autoload/` | Chooses the music by scene, water, stage, choice and zone; steps back for voices, the bell, hunting enemies and the pause | none | `bell_rang`, `checkpoint_restored`, `intro_ended`, `level_ended`, `line_began`, `line_ended`, `state_changed` |
@@ -153,12 +155,15 @@ poltva/
 | `names_changed` | KeyList | QuickSettings |
 | `fact_learned(fact)` | QuestState | Asides, KeeperDoor; others ask `QuestState.knows()` |
 | `checkpoint_reached(stage)` | QuestState | Player, HangingLoad, ZoneLamp |
-| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperHut, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides |
+| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperHut, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides, Rescue, PlayerRescue |
 | `weapon_drawn(is_drawn)` | Player | parts of the player; others read `Target.holds_weapon` |
 | `player_failed(cause)` | Player | QuestState |
 | `cable_torn` | Gangway | BellPull, joined in the scene of zone 6 |
 | `tore_open` | Dam | Gangway and KeeperHut, joined in the scene of zone 6 |
 | `washed_away` | KeeperHut | Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices; Ostap acts only after the silence |
+| `saw_her` | Rescue | Hnat, joined in `level/dry_ford.tscn` |
+| `spared_her` | Rescue | PlayerRescue |
+| `took_her(how, to)` | Rescue | PlayerRescue, and Hnat, joined in `level/dry_ford.tscn` |
 | `gone_changed(is_gone)` | KeeperHut | the stove of the hut and GoesWithHut, joined in `level/dry_ford.tscn`. Also after a failure and in a loaded game |
 | `lost` | LowestTier | none so far: whoever needs to know asks QuestState for the fact `tier_is_lost` |
 | `line_began(id)`, `line_ended(id)` | VoicePlayer | Character, CrowdDirector, RagOffer, MusicPlayer; Ending `line_began`, Story and Asides `line_ended` |
@@ -205,7 +210,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
   - Ground that moves is an `AnimatableBody3D` moved in `_physics_process`, so that it carries the player.
 - Node groups are part of the contracts between scripts:
   - `player`, `zones`, `interactables`, `rungs` and `route_links` hold what their names say.
-  - `station_lamps` are the lamps of the hall. `wheel_lamps` are the lights of all lamps on the current of the water wheel, in the hall and in the other zones.
+  - `station_lamps` are the lamps of the hall, and after the silence also the lantern that Hnat holds up. `wheel_lamps` are the lights of all lamps on the current of the water wheel, in the hall and in the other zones.
   - `lowest_tier_body` is the body of the lowest tier. LowestTier moves it, and its height is the lift of the tier for everybody who stands or walks there.
   - `surge_lids` are the lids and the quay ladders. LowestTier calls `set_shut()` on them.
   - `not_in_navigation` are bodies that the baker leaves out.

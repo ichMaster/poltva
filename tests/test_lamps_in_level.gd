@@ -52,6 +52,8 @@ const CARRIED_OR_ON_FIRE: Dictionary[String, String] = {
 	"SluiceHall/Props/KeeperHut/OverRoof": "what comes out of the roof of Ostap's hut of the light of his lantern; it goes out with that",
 	"Characters/FootbridgeGuard/Figure/Lantern": "the light of the lantern that the guard holds; its glass belongs to his figure",
 	"Characters/Hnat/Figure/Lantern/Light": "the lantern at Hnat's belt, the sign of his office",
+	"Characters/Hnat/Beam": "the cone from that lantern with which he looks for her in the water after the silence",
+	"Characters/Hnat/OnMarks": "what the same lantern sheds on the wall with the water marks beside him then",
 	"Characters/Ostap/Figure/Lantern/Light": "the lantern that Ostap lights when he stays behind; the flood puts it out",
 	"Enemies/GuardPassage/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
 	"Enemies/GuardChannel/Body/Trunk/LanternArm/Lantern/Light": "the lantern that a guard of the Masons carries",
