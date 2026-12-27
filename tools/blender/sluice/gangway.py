@@ -1,9 +1,11 @@
-"""The gangway from the door of the keeper to the platform, in the pieces in which it breaks, and the
-cable of the bell beside it. The origin of a piece is the middle of the top of its planks."""
+"""The gangway from the door of the keeper to the platform, in the pieces in which it breaks, its ladder
+down to the far bank, and the cable of the bell beside it. The origin of a piece is the middle of the top of
+its planks."""
 
 import math
+import random
 
-from props.geo import Frame, add, beam, box, lashing, lerp, rope, shade, tint, tube
+from props.geo import Frame, add, beam, box, lashing, lerp, rope, shade, smoothstep, tint, tube
 
 from . import numbers
 from .shapes import CAST, OAK, RUSTY, X, Y, Z, rivet, rough, timber, turned
@@ -14,11 +16,16 @@ HALF = N["CHANNEL_HALF_M"]
 WIDTH, DECK, RAIL = N["WIDTH_M"], N["DECK_M"], N["RAIL_M"]
 LOW_RAIL, TOP_RAIL = N["LOW_RAIL_Y"], N["TOP_RAIL_Y"]
 CABLE_Y, CABLE_Z, CABLE_R = N["CABLE_Y"], N["CABLE_Z"], 0.017
+LADDER_X, GAP_HALF, LADDER_DOWN, LADDER_Z = N["LADDER_X"], N["LADDER_GAP_HALF_M"], N["LADDER_DOWN_M"], N["LADDER_Z"]
 PLANK = 0.05
 # Arms from the back of the two piers of the gates carry the part over the channel.
 FOOT_Y = -0.95
 ROPE = (0.84, 0.76, 0.62)
 WIRE = (0.62, 0.60, 0.57)
+# The rungs of the ladder are as far apart as those of level/blocks/rungs.gd, and its poles rise so far over the
+# planks: over the heads of those who walk there.
+RUNG_STEP = 0.3
+LADDER_TOP = 2.0
 # Beams and posts are older than the planks, and darker.
 BEAM = (0.72, 0.66, 0.59)
 
@@ -53,50 +60,108 @@ def _part(batch, rng, name, from_x, to_x, over_channel):
         middle_x = x + w / 2
         worn = lambda p, c=colour: shade(c, 1.0 + 0.18 * rough(p, 3.0) - 0.12 * (abs(p[2]) > 0.3))
         timber(wood, (middle_x - yaw * far, -PLANK / 2 - drop, -far), (middle_x + yaw * reach, -PLANK / 2 - drop, reach), w - rng.uniform(0.008, 0.02),
-               PLANK, worn, Y, 0.007, 3)
+               PLANK, worn, Y, 0.007, 2)
         for z in (-0.36, 0.36):
             rivet(iron, (middle_x + rng.uniform(-0.03, 0.03), -drop, z + rng.uniform(-0.02, 0.02)), Y, 0.008, tint(rng, CAST, 0.1), 0.003)
         x += w
     # Two beams below.
     for z in (-0.36, 0.36):
         timber(wood, (x0, -(DECK + PLANK) / 2, z), (x1, -(DECK + PLANK) / 2, z), 0.10, DECK - PLANK, tint(rng, BEAM, 0.08), Y, 0.008, 2)
-    posts = max(1, math.ceil(length / 1.1))
     for side in (-1, 1):
-        z = side * (WIDTH + RAIL) / 2
-        spots = [x0 + (i + 0.5) * length / posts for i in range(posts)]
-        for x in spots:
-            lean = rng.uniform(-0.012, 0.012)
-            timber(wood, (x, -DECK, z), (x + lean, TOP_RAIL + 0.055, z + rng.uniform(-0.006, 0.006)), 0.058, 0.062, tint(rng, BEAM, 0.1), X, 0.007)
-            rivet(iron, (x, -0.12, z + side * 0.03), (0, 0, side), 0.018, tint(rng, CAST, 0.1))
-            # The rail is tied to the post.
-            lashing(cord, (x - 0.035, TOP_RAIL, z), (x + 0.035, TOP_RAIL, z), 0.040, tint(rng, ROPE, 0.1), 0.07)
-        # A rail of rough poles, whose ends overlap at the joints between the pieces.
-        n = max(3, round(length / 0.35))
-        seed = rng.uniform(0, 50)
-        ring = [tint(rng, (0.96, 0.88, 0.76), 0.08) for _ in range(n + 1)]
-        tube(wood, [(lerp(x0, x1, i / n), TOP_RAIL + 0.010 * rough((i, seed, 0), 0.7), z + 0.010 * rough((i, 0, seed), 0.7)) for i in range(n + 1)],
-             [0.031 + 0.003 * rough((i, 1, seed), 0.8) for i in range(n + 1)], 7, [c for c in ring for _ in range(7)])
-        # A rope at the height of the knees, slack between the posts.
-        knots = [x0] + spots + [x1]
-        for a, b in zip(knots, knots[1:]):
-            half = a == x0 or b == x1
-            sag = 0.025 if not half else 0.012
-            ay = LOW_RAIL - (0.012 if a == x0 else 0.0)
-            by = LOW_RAIL - (0.012 if b == x1 else 0.0)
-            rope(cord, (a, ay, z), (b, by, z), sag, 0.017, 5, 6, tint(rng, ROPE, 0.06))
-        for x in spots:
-            lashing(cord, (x - 0.045, LOW_RAIL, z), (x + 0.045, LOW_RAIL, z), 0.043, tint(rng, ROPE, 0.08), 0.045)
-        if side < 0:
-            # An eye on every post guides the cable.
-            for x in spots:
-                beam(iron, (x, CABLE_Y, z - 0.02), (x, CABLE_Y, CABLE_Z + 0.022), 0.022, 0.012, tint(rng, RUSTY, 0.1))
-                _ring(iron, (x, CABLE_Y, CABLE_Z), 0.026, 0.006, tint(rng, RUSTY, 0.1))
+        if side > 0 and not over_channel:
+            # The rail is open at the ladder, whose poles are its posts there.
+            _rail(batch, rng, name, side, x0, LADDER_X - GAP_HALF - middle)
+            _rail(batch, rng, name, side, LADDER_X + GAP_HALF - middle, x1)
+            _ladder(batch, random.Random(632), name, LADDER_X - middle)
+        else:
+            _rail(batch, rng, name, side, x0, x1)
     for name_ in ("PierLeft", "PierRight"):
         pier = numbers.works(f"Gates/{name_}")
         if over_channel and from_x < pier.center[0] < to_x:
             _brace(batch, rng, name, pier.center[0] - middle, pier.low[2] - numbers.ZONE.nodes["Props/Gangway"][1][2])
     if not over_channel:
         _far_bank_end(batch, rng, name, middle, x1)
+
+
+def _rail(batch, rng, name, side, x0, x1):
+    """The posts, the pole and the rope on one side between two places."""
+    wood, iron, cord = (batch.part(name, m) for m in ("wood", "rust", "rope"))
+    length, z = x1 - x0, side * (WIDTH + RAIL) / 2
+    posts = max(1, math.ceil(length / 1.1))
+    spots = [x0 + (i + 0.5) * length / posts for i in range(posts)]
+    for x in spots:
+        lean = rng.uniform(-0.012, 0.012)
+        timber(wood, (x, -DECK, z), (x + lean, TOP_RAIL + 0.055, z + rng.uniform(-0.006, 0.006)), 0.058, 0.062, tint(rng, BEAM, 0.1), X, 0.007)
+        rivet(iron, (x, -0.12, z + side * 0.03), (0, 0, side), 0.018, tint(rng, CAST, 0.1))
+        # The rail is tied to the post.
+        lashing(cord, (x - 0.035, TOP_RAIL, z), (x + 0.035, TOP_RAIL, z), 0.040, tint(rng, ROPE, 0.1), 0.07)
+    # A rail of rough poles, whose ends overlap at the joints between the pieces.
+    n = max(2, round(length / 0.5))
+    seed = rng.uniform(0, 50)
+    ring = [tint(rng, (0.96, 0.88, 0.76), 0.08) for _ in range(n + 1)]
+    tube(wood, [(lerp(x0, x1, i / n), TOP_RAIL + 0.010 * rough((i, seed, 0), 0.7), z + 0.010 * rough((i, 0, seed), 0.7)) for i in range(n + 1)],
+         [0.031 + 0.003 * rough((i, 1, seed), 0.8) for i in range(n + 1)], 7, [c for c in ring for _ in range(7)])
+    # A rope at the height of the knees, slack between the posts.
+    knots = [x0] + spots + [x1]
+    for a, b in zip(knots, knots[1:]):
+        half = a == x0 or b == x1
+        sag = 0.025 if not half else 0.012
+        ay = LOW_RAIL - (0.012 if a == x0 else 0.0)
+        by = LOW_RAIL - (0.012 if b == x1 else 0.0)
+        rope(cord, (a, ay, z), (b, by, z), sag, 0.017, 5, 6, tint(rng, ROPE, 0.06))
+    for x in spots:
+        lashing(cord, (x - 0.045, LOW_RAIL, z), (x + 0.045, LOW_RAIL, z), 0.043, tint(rng, ROPE, 0.08), 0.045)
+    if side < 0:
+        # An eye on every post guides the cable.
+        for x in spots:
+            beam(iron, (x, CABLE_Y, z - 0.02), (x, CABLE_Y, CABLE_Z + 0.022), 0.022, 0.012, tint(rng, RUSTY, 0.1))
+            _ring(iron, (x, CABLE_Y, CABLE_Z), 0.026, 0.006, tint(rng, RUSTY, 0.1))
+
+
+def _ladder(batch, rng, name, x):
+    """The way down to the far bank. Its two poles rise higher than the rail and carry a bar, so that somebody
+    who walks toward the door sees the opening from far, and hands have polished them. The rungs are paler than
+    the planks, and trodden in the middle."""
+    wood, iron, cord = (batch.part(name, m) for m in ("wood", "rust", "rope"))
+    pale, top = (1.0, 0.94, 0.82), LADDER_TOP
+    for side in (-1, 1):
+        px = x + side * (GAP_HALF - 0.02)
+        grey = tint(rng, (0.80, 0.73, 0.64), 0.06)
+
+        def aged(p, c=grey):
+            handled = smoothstep(0.35, 0.9, p[1])
+            damp = smoothstep(-LADDER_DOWN + 0.55, -LADDER_DOWN, p[1])
+            return tuple(lerp(a, b, handled) * (1 - 0.45 * damp) * (1 + 0.1 * rough(p, 4.0)) for a, b in zip(c, pale))
+        timber(wood, (px, -LADDER_DOWN - 0.04, LADDER_Z), (px + side * 0.012, top, LADDER_Z - 0.01), 0.066, 0.08, aged, X, 0.012, 5)
+        # An iron strap holds it to the beam below the planks, and the ends of the rail are tied to it.
+        beam(iron, (px, -DECK * 0.6, WIDTH / 2 - 0.1), (px, -DECK * 0.6, LADDER_Z + 0.046), 0.05, 0.012, tint(rng, RUSTY, 0.1))
+        box(iron, HERE, (px, -DECK * 0.6, LADDER_Z + 0.044), (0.078, 0.06, 0.012), tint(rng, RUSTY, 0.1), 0.003)
+        for y, turns in ((TOP_RAIL, 3), (LOW_RAIL, 2)):
+            for k in range(turns):
+                at = y + (k - (turns - 1) / 2) * 0.034
+                lashing(cord, (px, at - 0.017, LADDER_Z - 0.006), (px, at + 0.017, LADDER_Z - 0.006), 0.056, tint(rng, ROPE, 0.08), 0.02)
+        # The bar lies on two notches and is lashed crosswise.
+        for tilt in (-0.05, 0.05):
+            lashing(cord, (px - 0.03, top - 0.075 - tilt, LADDER_Z - 0.01), (px + 0.03, top - 0.075 + tilt, LADDER_Z - 0.01), 0.062, tint(rng, ROPE, 0.08), 0.05)
+    n = 3
+    tube(wood, [(lerp(x - GAP_HALF - 0.13, x + GAP_HALF + 0.15, i / n), top - 0.075 + 0.012 * rough((i, 5, 2), 0.7), LADDER_Z - 0.052) for i in range(n + 1)],
+         [0.034 + 0.004 * rough((i, 1, 9), 0.8) for i in range(n + 1)], 7, shade(pale, 0.96))
+    # A knotted rope hangs from it to hold on to.
+    grip, end = x - GAP_HALF + 0.13, top - 1.0
+    tube(cord, [(grip + 0.01 * math.sin(i * 1.1), lerp(top - 0.1, end, i / 5), LADDER_Z - 0.05) for i in range(6)], 0.014, 5, tint(rng, ROPE, 0.05))
+    for y in (end + 0.04, end + 0.36, end + 0.68):
+        turned(cord, (grip, y - 0.03, LADDER_Z - 0.05), Y, [(0.0, 0.0), (0.034, 0.02), (0.034, 0.04), (0.0, 0.06)], 6, tint(rng, ROPE, 0.05))
+    count = int(LADDER_DOWN / RUNG_STEP)
+    for i in range(count):
+        y = -LADDER_DOWN + RUNG_STEP / 2 + RUNG_STEP * i
+        shift, reach = rng.uniform(-0.006, 0.006), GAP_HALF + 0.03
+        level = rng.uniform(0.93, 1.0)
+
+        def trodden(p, k=level):
+            away = smoothstep(0.12, 0.3, abs(p[0] - x))
+            return tuple(min(1.0, c * k * lerp(1.0, 0.72, away)) for c in pale)
+        timber(wood, (x - reach, y + shift, LADDER_Z), (x + reach, y - shift, LADDER_Z), 0.05, 0.042, trodden, Y, 0.012, 3,
+               lambda t: (0.0, -0.008 * math.sin(math.pi * t), 0.0))
 
 
 def _ring(part, centre, radius, thick, colour):

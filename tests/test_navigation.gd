@@ -621,6 +621,21 @@ func test_enemies_do_not_walk_over_the_gangway() -> void:
 	assert_false(_real_navigation.can_reach(AT_GANGWAY, ON_GANGWAY, ON_LAND))
 
 
+## Out of the channel in the sluice hall one climbs up only on the right. From the left bank everybody gets down
+## to the bed, and nobody back: who runs from the dam comes out of the machine chamber over the edge.
+func test_the_left_bank_of_the_sluice_hall_leads_only_down_to_the_bed() -> void:
+	await _open_real_level(DROUGHT)
+	var bank: Vector3 = Vector3(FAR_BANK.x, 0.3, FAR_BANK.z)
+	var bed: Vector3 = Vector3(0.0, -1.45, -78.0)
+	var platform: Vector3 = Vector3(5.0, 3.0, -86.0)
+	assert_true(_real_navigation.can_reach(bank, bed, ON_LAND), "down over the edge")
+	assert_true(_real_navigation.can_reach(Vector3(MACHINE.x, 0.3, MACHINE.z), platform, ON_LAND), "and up on the right")
+	assert_false(_real_navigation.can_reach(bank, bed, WALK), "nobody who hunts jumps after her")
+	for layers: int in [ON_LAND, EVERYTHING]:
+		assert_false(_real_navigation.can_reach(bed, bank, layers), "not up on the left")
+		assert_false(_real_navigation.can_reach(platform, bank, layers), "nor over the gangway")
+
+
 ## At the end of the passage the way comes up from below the ceiling to the surface.
 func test_a_feeler_fits_along_its_whole_way_in_a_surge() -> void:
 	await _open_real_level(SURGE)

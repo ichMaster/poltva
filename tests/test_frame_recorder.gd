@@ -285,7 +285,8 @@ func test_the_walk_runs_through_all_zones_without_a_jump() -> void:
 				return
 			before = view
 	assert_eq(zones.size(), 7)
-	assert_between(length_s / 60.0, 2.0, 3.0, "minutes")
+	# The way of the story leads over the platform and the gangway into the lower rooms, and later back over them.
+	assert_between(length_s / 60.0, 2.0, 3.5, "minutes")
 
 
 func test_the_walk_pauses_only_where_the_water_changes() -> void:

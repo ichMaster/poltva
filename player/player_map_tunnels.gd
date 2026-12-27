@@ -60,7 +60,12 @@ const HALL: Rect2 = Rect2(-10.0, -101.5, 20.0, 24.98)
 ## The channel in its middle, and the basin in the bed of the channel.
 const CHANNEL_HALF: float = 3.0
 const HALL_BASIN: Rect2 = Rect2(-2.1, -87.6, 5.1, 5.6)
-const BANK_STEPS: Rect2 = Rect2(-5.9, -78.6, 2.9, 1.4)
+## Out of the channel only one ladder leads up near the way in, to the platform. The planks over the channel lead
+## from the platform to the other ladder, down to the bank with the way into the lower rooms. They are drawn no
+## farther than to its head: what is behind it nobody has told him.
+const PLATFORM_LADDER: Vector2 = Vector2(3.0, -80.6)
+const BANK_LADDER: Vector2 = Vector2(-6.2, -94.4)
+const PLANKS: Rect2 = Rect2(-6.6, -95.3, 9.6, 0.9)
 ## The broken gallery along the wall, high over the bank: three pieces, the middle one is narrow.
 const GALLERY: Array[Rect2] = [
 	Rect2(-10.0, -89.2, 1.7, 3.3), Rect2(-10.0, -90.5, 0.9, 1.3), Rect2(-10.0, -92.8, 1.7, 2.3),
@@ -137,7 +142,7 @@ const BASIN_LEDGE: Rect2 = Rect2(-26.4, -79.8, 1.5, 2.2)
 const BASIN_SLOPE_Z: Vector2 = Vector2(-81.4, -84.8)
 const ISLANDS: Array[Rect2] = [Rect2(-26.4, -91.4, 2.9, 4.0), Rect2(-24.3, -97.0, 2.9, 4.0)]
 const DRAINS: Array[Vector3] = [Vector3(-26.4, -86.2, -1.0), Vector3(-21.4, -91.4, 1.0), Vector3(-26.4, -96.0, -1.0)]
-## The only ladder between the two plans.
+## The only ladder between the two plans. Those in the old hall are further up.
 const LADDER: Vector2 = Vector2(-21.4, -99.5)
 ## Heights over the working level, to know what the water covers: the floor of the rooms below and of the bank
 ## in the old hall, and the bottom of the slope in the basin.
@@ -156,7 +161,7 @@ const NAMES: Array[Array] = [
 	["ТУНЕЛЬ", Vector2(1376.0, 173.5), SMALL],
 	["СТАРІ", Vector2(1367.0, 219.0), SMALL],
 	["КІМНАТИ", Vector2(1370.0, 240.5), SMALL],
-	["ЗАЛА", Vector2(1532.0, 237.0), SMALL],
+	["ЗАЛА", Vector2(1461.5, 236.0), SMALL],
 	["ВНИЗ", Vector2(1547.5, 128.0), SMALL],
 	["ВЕЛИКИЙ БАСЕЙН", Vector2(1444.0, 396.0), SMALL],
 	["ВГОРУ", Vector2(1530.0, 433.0), SMALL],

@@ -30,6 +30,12 @@ const VALVE_ROOM: AABB = AABB(Vector3(-19.7, 2.9, -88.7), Vector3(5.2, 2.6, 5.8)
 const BESIDE_CABLE: Vector3 = Vector3(4.5, PLATFORM_Y, -83.5)
 ## Between the red wheel and the crates.
 const BEFORE_GATES: Vector3 = Vector3(5.4, PLATFORM_Y, -91.0)
+## Before the end of the gangway at the platform, and on it, over the far bank.
+const BEFORE_GANGWAY: Vector3 = Vector3(3.8, PLATFORM_Y, -94.8)
+const ON_GANGWAY: Vector3 = Vector3(-5.4, PLATFORM_Y, -94.85)
+## So long after she has lost sight of him the guard of the dry way goes along the gates to the other side of the
+## channel, with his back to her, and is not yet back.
+const BEHIND_GATES_S: Vector2 = Vector2(2.8, 6.0)
 ## So long she looks at the dam.
 const ON_GALLERY_S: float = 5.0
 ## The longest wait for a good moment: two rounds of the slowest guard.
@@ -125,24 +131,47 @@ func second_ledge_to_corner() -> Array[WalkStep]:
 # Zone 6
 
 
-## The shortest way out: up the rungs, to the stairs and to the landing.
-func corner_to_zone_7() -> Array[WalkStep]:
+## The only way out of the channel.
+func corner_to_platform() -> Array[WalkStep]:
 	return [
 		sneak_to(BESIDE_RUNGS).near(HUGS_WALL_M),
 		wait_for("nobody sees or hears her on the rungs", is_free_to_climb),
-		WalkStep.climb_up(rungs(SLUICE_RUNGS)),
+		WalkStep.climb_up(rungs(SLUICE_RUNGS))]
+
+
+## The shortest way out: up the rungs, to the stairs and to the landing.
+func corner_to_zone_7() -> Array[WalkStep]:
+	return corner_to_platform() + ([
 		WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.2)).within(PATIENCE_S),
 		WalkStep.to(Vector3(4.1, MIDDLE_TIER_Y, -71.0)),
 		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -67.5)),
-		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -62.0))]
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -62.0))] as Array[WalkStep])
 
 
-## Over the bed and up the steps to the tunnel. The guard of the dry way is too far away to see
-## her crouched.
+## Up to the platform, behind the back of its guard to the gangway, over it and down to the left bank. There
+## she keeps away from the edge: the guard of the dry way walks on the bed.
 func corner_to_tunnel() -> Array[WalkStep]:
+	return corner_to_platform() + platform_to_bank() + bank_to_tunnel_unseen()
+
+
+## Past the wheels while the guard of the platform goes to its far end, and over the gangway.
+func platform_to_bank() -> Array[WalkStep]:
 	return [
-		sneak_to(Vector3(-1.5, BED_Y, -78.0)),
-		sneak_to(Vector3(-6.5, QUAY_Y, -77.9)),
+		sneak_to(BESIDE_CABLE),
+		wait_for("he leaves the wheels", has_left_the_wheels),
+		sneak_to(BEFORE_GATES),
+		sneak_to(BEFORE_GANGWAY),
+		sneak_to(ON_GANGWAY),
+		wait_for("the guard of the dry way is at the gates", has_gone_to_the_gates),
+		WalkStep.climb_down(rungs(GANGWAY_LADDER)).within(PATIENCE_S)]
+
+
+func bank_to_tunnel_unseen() -> Array[WalkStep]:
+	return [
+		sneak_to(Vector3(-7.0, QUAY_Y, -90.6)),
+		sneak_to(Vector3(-6.4, QUAY_Y, -89.4)),
+		sneak_to(Vector3(-6.6, QUAY_Y, -88.0)),
+		sneak_to(Vector3(-9.2, QUAY_Y, -86.0)),
 		sneak_to(BEFORE_TUNNEL)]
 
 
@@ -223,12 +252,17 @@ func ostap_to_gallery() -> Array[WalkStep]:
 # What she waits for
 
 
-## Nobody would see or hear her on rungs, where she cannot crouch, and the guard of the dry way
-## does not come nearer now: he looks to the gates or is on the other side of the channel.
+## Nobody would see or hear her on rungs, where she cannot crouch. She knows where the guard of the dry way is, and
+## he comes no nearer than the gates and the basin.
 func is_free_to_climb() -> bool:
-	var looks: Vector3 = -channel_guard.global_basis.z
-	return sneaker.sees(channel_guard) and (looks.z < 0.3 or channel_guard.global_position.x > 0.0) \
-			and not sneaker.would_be_noticed_climbing()
+	return sneaker.sees(channel_guard) and not sneaker.would_be_noticed_climbing()
+
+
+## She has seen the guard of the dry way below the arch in the wall across the hall, and then he has gone on to the
+## gates, behind which he does not see the ladder.
+func has_gone_to_the_gates() -> bool:
+	var unseen_s: float = sneaker.seconds_unseen(channel_guard)
+	return unseen_s > BEHIND_GATES_S.x and unseen_s < BEHIND_GATES_S.y
 
 
 ## The guard of the machine chamber has stood at the end of the tunnel and goes on along his round.
@@ -239,6 +273,11 @@ func has_left_the_tunnel() -> bool:
 ## He has looked into the store and walks away from it.
 func has_left_the_store() -> bool:
 	return sneaker.sees_him_turned_away(passage_guard) and -passage_guard.global_basis.z.x < -0.5
+
+
+## The guard of the platform goes to its far end.
+func has_left_the_wheels() -> bool:
+	return sneaker.sees_him_turned_away(platform_guard) and absf(platform_guard.global_position.z + 93.5) < 1.0
 
 
 ## Whether a guard is at the place of his route with this index.
@@ -269,9 +308,7 @@ func wait_for(text: String, condition: Callable) -> WalkStep:
 func stairs_to_wheels(place: Vector3, thing: Interactable) -> Array[WalkStep]:
 	return [
 		sneak_to(BESIDE_CABLE),
-		wait_for("he leaves the wheels", func() -> bool:
-			return sneaker.sees_him_turned_away(platform_guard) \
-					and absf(platform_guard.global_position.z + 93.5) < 1.0),
+		wait_for("he leaves the wheels", has_left_the_wheels),
 		sneak_to(place),
 		WalkStep.use(thing)]
 

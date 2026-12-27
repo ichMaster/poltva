@@ -19,7 +19,7 @@ const BEHIND_OPENINGS: Array[String] = ["Model/Tunnels"]
 ## The hut of Ostap is built onto the hall, and the water can take it away. Its pieces are a model of their own.
 const HUT: String = "Props/KeeperHut"
 ## The ramps on which one walks up steps.
-const RAMPS: Array[String] = ["StairRamp", "BankSteps"]
+const RAMPS: Array[String] = ["StairRamp"]
 ## Cloth and paper are single sheets that one may see from behind. They close no wall.
 const SHEETS: Array[String] = ["sailcloth", "laundry", "coat", "paper", "sluice_works_sacking", "raincoat"]
 ## Openings nobody walks through, and the roof of the hut: what lies on them lies in nobody's way.
@@ -31,6 +31,8 @@ const MAX_LAMPS: int = 8
 const DECORATION_M: float = 0.065
 ## Higher above the ground than this nobody walks into anything.
 const OVERHEAD_M: float = 2.2
+## Between the edge of the platform and the head of the ladder out of the channel.
+const PLATFORM_RAIL_Y: float = 3.6
 ## The edges of the steps stand so far above the smooth ramp on which people walk.
 const STEP_M: float = 0.12
 ## Below its ceiling of solid blocks at 8 m nothing may hang lower than this over the whole hall.
@@ -197,12 +199,27 @@ func test_steps_lie_on_the_ramp() -> void:
 			var solid: Dictionary = _solid_hit(from, from + Vector3.DOWN * 5.0)
 			var seen: Dictionary = _seen.intersect_ray(from, Vector3.DOWN)
 			assert_almost_eq((seen["position"] as Vector3).y, (solid["position"] as Vector3).y, STEP_M, "step at %s" % from)
-	for x: float in _steps(-5.8, -3.1, 0.05):
-		for z: float in [-78.4, -77.9, -77.4]:
-			var from: Vector3 = Vector3(x, 1.5, z)
-			var solid: Dictionary = _solid_hit(from, from + Vector3.DOWN * 5.0)
-			var seen: Dictionary = _seen.intersect_ray(from, Vector3.DOWN)
-			assert_almost_eq((seen["position"] as Vector3).y, (solid["position"] as Vector3).y, STEP_M, "step of the bank at %s" % from)
+
+
+## The ladder out of the channel hangs where her hands and feet are: a rung at every 0.3 m, and both rails as
+## far apart as the rungs are wide. At its head the rails rise over the edge as the solid ones do.
+func test_the_ladder_out_of_the_channel_hangs_on_its_rungs() -> void:
+	var ladder: Rungs = _zone.get_node("Connections/RungsPlatformNear")
+	assert_false(ladder.shown, "the model shows it")
+	var seen_rungs: int = 0
+	for index: int in int(ladder.height / Rungs.STEP_M):
+		var hand: Vector3 = Vector3(0.0, 0.5 * Rungs.STEP_M + index * Rungs.STEP_M, 0.0)
+		for beside: float in [-0.2, 0.0, 0.2]:
+			var from: Vector3 = ladder.to_global(hand + Vector3(beside, -0.004, 1.0))
+			var seen: Dictionary = _seen.intersect_ray(from, ladder.get_forward())
+			var away: float = INF if seen.is_empty() else ladder.to_local(seen["position"] as Vector3).z
+			seen_rungs += int(absf(away - Rungs.RUNG_Z_M) < 0.03)
+	assert_eq(seen_rungs, 3 * int(ladder.height / Rungs.STEP_M), "rungs, each at three places")
+	for side: float in [-1.0, 1.0]:
+		var rail: Block = _zone.get_node("Props/WayUp/RailNear" if side > 0.0 else "Props/WayUp/RailFar")
+		var from: Vector3 = Vector3(1.0, PLATFORM_RAIL_Y, rail.global_position.z)
+		var seen: Dictionary = _seen.intersect_ray(from, Vector3.RIGHT)
+		assert_almost_eq((seen["position"] as Vector3).x, rail.global_position.x - rail.size.x * 0.5, 0.03, "%s is seen" % rail.name)
 
 
 ## Seen from the floor the walls stand where the solid ones do. Only the blind arches are deeper.
@@ -257,7 +274,8 @@ func test_nothing_stands_in_the_way() -> void:
 					continue
 				var below: Node = ground["collider"]
 				var is_step: bool = below.name in RAMPS and at.y - (ground["position"] as Vector3).y < STEP_M
-				if is_step or below.name in SILLS or _is_furniture(below) or _is_at_furniture(at) or _hangs_over_furniture(at):
+				if is_step or below.name in SILLS or _is_furniture(below) or _is_at_furniture(at) or _hangs_over_furniture(at) \
+						or _is_ladder(at):
 					continue
 				wrong.append("%s %s at %s" % [instance.name, instance.mesh.surface_get_material(surface).resource_name, at])
 	assert_gt(free, 1000, "points away from the blocks")
@@ -320,6 +338,15 @@ func _is_furniture(node: Node) -> bool:
 	return path.begins_with("Props/") and not path.begins_with(HUT) and node.name != "PoolKerb"
 
 
+## The ladder of iron before the wall of the platform. She climbs there and does not walk through it. It is
+## no deeper than the rungs in other walls.
+func _is_ladder(at: Vector3) -> bool:
+	var ladder: Rungs = _zone.get_node("Connections/RungsPlatformNear")
+	var place: Vector3 = ladder.to_local(at)
+	return absf(place.x) < ladder.width * 0.5 + 0.13 and place.y > -0.1 and place.y < ladder.height + 0.1 \
+			and place.z > 0.0 and place.z < Rungs.RUNG_Z_M + 0.03
+
+
 ## Bedding and pots are higher than their solid block and may hang over its edge a little.
 func _is_at_furniture(at: Vector3) -> bool:
 	return _solids_around(at + Vector3.DOWN * STEP_M).any(_is_furniture)
@@ -376,6 +403,8 @@ func _check_wall(from: Vector3, direction: Vector3, deeper: float, wrong: Array[
 		return 0
 	var solid: Dictionary = _solid_hit(from, from + direction * 14.0)
 	if solid.is_empty() or absf((solid["normal"] as Vector3).dot(direction)) < 0.99:
+		return 0
+	if _is_ladder((solid["position"] as Vector3) - direction * 0.05):
 		return 0
 	# The walls of boards and the posts of the hut are looked at in test_keeper_hut.gd.
 	if _is_furniture(solid["collider"] as Node) or _zone.get_node(HUT).is_ancestor_of(solid["collider"] as Node):

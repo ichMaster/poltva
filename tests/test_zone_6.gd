@@ -19,6 +19,8 @@ const GANGWAY_Z: float = -94.85
 const GANGWAY_HALF_M: float = 0.45
 const GANGWAY_FROM_X: float = -7.3
 const GANGWAY_TO_X: float = 3.0
+## The foot of the ladder from the gangway to the far bank.
+const FAR_BANK_LADDER: Vector3 = Vector3(-6.2, 0.3, -94.4)
 ## Longer than anything at the dam moves.
 const CRACK_S: float = 2.7
 const TRUTH: StringName = QuestState.TRUTH
@@ -221,7 +223,7 @@ func test_the_stairs_are_closed_in_and_open_only_toward_zone_7() -> void:
 func test_rungs_lead_from_floor_to_floor() -> void:
 	var all: Array[Node] = _zone.find_children("*", "Area3D", true, false).filter(
 		func(node: Node) -> bool: return node is Rungs)
-	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -80.6), Vector3(3.0, BED_Y, -88.2), Vector3(-3.0, BED_Y, -85.2),
+	var expected: Array[Vector3] = [Vector3(3.0, BED_Y, -80.6), Vector3(3.0, BED_Y, -88.2), FAR_BANK_LADDER,
 		Vector3(3.0, -2.6, GANGWAY_Z), Vector3(-21.4, -2.0, -99.5), Vector3(-24.9, 0.3, -78.7), Vector3(-17.8, 0.3, -78.2)]
 	# The planks of the gangway cover the last ones. How they open is in test_choice.gd.
 	var below_gangway: Rungs = _zone.get_node("Connections/RungsBehindGates")
@@ -324,9 +326,8 @@ func test_a_surge_covers_the_low_rooms_but_not_the_room_of_ostap() -> void:
 		var seen: int = 0
 		for x: float in _steps(box.position.x + 0.2, box.end.x - 0.2, 0.4):
 			for z: float in _steps(box.position.z + 0.2, box.end.z - 0.2, 0.4):
-				var on_bank_steps: bool = x > -6.0 and x < -3.0 and z > -78.7 and z < -77.1
 				var ground: float = _ground_y(Vector3(x, 0.8, z))
-				if ground == -INF or on_bank_steps:
+				if ground == -INF:
 					continue
 				seen += 1
 				assert_gt(ground, BALANCE.water_level_working_m + 0.2, "%s at %.1f %.1f" % [room, x, z])
@@ -584,12 +585,10 @@ func _jet_is_near(jet: MeshInstance3D, place: Vector3) -> bool:
 	return nearest < 0.75
 
 
-## Everywhere but in the wall across the hall. Beside the passage broad steps lead up from the bed.
+## Everywhere but in the wall across the hall.
 func test_a_swimmer_can_climb_out_onto_the_far_bank_everywhere() -> void:
 	for z: float in _steps(-92.1, -76.9, 0.2):
 		if z > -89.5 - BODY_RADIUS_M and z < -88.9 + BODY_RADIUS_M:
-			continue
-		if z > -78.6 - BODY_RADIUS_M and z < -77.2 + BODY_RADIUS_M:
 			continue
 		var landing: Vector3 = Vector3(-CHANNEL_HALF_M - Rungs.LANDING_M, 0.0, z)
 		landing.y = _ground_y(landing + Vector3.UP * 0.8)
@@ -597,15 +596,66 @@ func test_a_swimmer_can_climb_out_onto_the_far_bank_everywhere() -> void:
 		assert_true(_is_free(landing), "room at z %.1f" % z)
 
 
-func test_the_steps_lead_from_the_bed_to_the_far_bank() -> void:
-	for z: float in [-78.2, -77.9, -77.6]:
+## Out of the channel there is a way up only on the right. On the left stands a plain wall as high as she
+## is, without a step, a rung or a hole, from the passage to the gates.
+func test_nothing_leads_from_the_bed_to_the_far_bank() -> void:
+	var gates_z: float = -92.5
+	var wrong: PackedStringArray = PackedStringArray()
+	for z: float in _steps(gates_z, -76.6, 0.1):
+		for y: float in _steps(BED_Y + 0.05, 0.25, 0.1):
+			var hit: Dictionary = _hit(Vector3(-2.2, y, z), Vector3(-3.5, y, z))
+			if hit.is_empty() or absf((hit["position"] as Vector3).x + CHANNEL_HALF_M) > 0.01:
+				wrong.append("%.1f %.1f" % [y, z])
+	assert_eq(wrong.size(), 0, ", ".join(wrong.slice(0, 5)))
+	assert_gt(0.3 - BED_Y, BALANCE.climb_out_m, "higher than she climbs without rungs")
+	for node: Node in _zone.find_children("*", "Area3D", true, false):
+		var rungs: Rungs = node as Rungs
+		if rungs != null and rungs.global_position.x > -10.0 and rungs.global_position.z > gates_z:
+			assert_eq(rungs.global_position.x, CHANNEL_HALF_M, "%s is on the right" % rungs.name)
+	for z: float in [-91.0, -87.0, -84.0, -78.0]:
 		var walker: CharacterBody3D = _make_walker(BALANCE.stand_height_m)
-		walker.global_position = Vector3(-1.5, BED_Y + 0.05, z)
-		var steepest: float = await _walk(walker, [Vector3(-6.5, 0.3, z)])
-		assert_lt(walker.global_position.distance_to(Vector3(-6.5, 0.3, z)), 0.3, "up at z %.1f" % z)
-		assert_lt(rad_to_deg(steepest), 40.0)
-		await _walk(walker, [Vector3(-1.5, BED_Y, z)])
-		assert_lt(walker.global_position.distance_to(Vector3(-1.5, BED_Y, z)), 0.3, "down at z %.1f" % z)
+		walker.global_position = Vector3(-2.5, BED_Y + 0.05, z)
+		await _walk(walker, [Vector3(-6.5, 0.3, z)])
+		assert_almost_eq(walker.global_position.y, BED_Y, 0.05, "nobody walks up at z %.1f" % z)
+
+
+## The ladder from the gangway to the far bank stands on the part that stays. Its gap in the rail is wide
+## enough for her and lets nobody through who only runs past, and the rail on the side of the dam has none.
+func test_the_rail_of_the_gangway_is_open_only_at_the_ladder() -> void:
+	var ball: SphereShape3D = SphereShape3D.new()
+	ball.radius = BODY_RADIUS_M
+	var open: Array[float] = []
+	for x: float in _steps(GANGWAY_FROM_X + 0.35, GANGWAY_TO_X - 0.35, 0.02):
+		for y: float in [PLATFORM_Y + 0.5, PLATFORM_Y + 1.0]:
+			assert_false(_passes(ball, Vector3(x, y, GANGWAY_Z), Vector3(x, y, GANGWAY_Z - 1.0)), "toward the dam at %.2f" % x)
+			if _passes(ball, Vector3(x, y, GANGWAY_Z), Vector3(x, y, GANGWAY_Z + 1.0)) and not x in open:
+				open.append(x)
+	assert_gt(open.size(), 3, "she fits through")
+	assert_almost_eq((open[0] + open[-1]) * 0.5, FAR_BANK_LADDER.x, 0.03, "at the ladder")
+	assert_lt(open[-1] - open[0], 0.2)
+	# Below the planks the ladder is solid, and beside it one passes on both sides.
+	var middle: Vector3 = Vector3(FAR_BANK_LADDER.x, 1.3, GANGWAY_Z + 1.2)
+	assert_false(_passes(ball, middle, middle + Vector3.FORWARD * 2.0), "nobody walks through the ladder")
+	for x: float in [FAR_BANK_LADDER.x - 0.72, -5.0]:
+		var from: Vector3 = Vector3(x, 1.3, GANGWAY_Z + 1.2)
+		assert_true(_passes(ball, from, from + Vector3.FORWARD * 2.0), "past the ladder at x %.2f" % x)
+
+
+## Whoever has crossed the gangway and stands before the shut door sees it close beside her. Nothing of it is
+## in the way of the door, and the hut that the water takes away does not touch it.
+func test_the_ladder_stands_beside_the_door_of_ostap_and_clear_of_his_hut() -> void:
+	var ladder: Rungs = _zone.get_node("Connections/RungsGangway")
+	assert_between(ladder.get_landing().x - GANGWAY_FROM_X, 0.7, 1.5, "metres from the door")
+	assert_almost_eq(ladder.get_landing().z, GANGWAY_Z, 0.01, "she climbs out in the middle of the planks")
+	assert_true(ladder.is_in_group(Rungs.WOOD_GROUP), "it is of wood, and sounds so")
+	var gangway: Gangway = _zone.get_node("Props/Gangway")
+	assert_almost_eq(gangway.global_position + Vector3(Gangway.LADDER_X, -Gangway.LADDER_DOWN_M, Gangway.WIDTH_M * 0.5),
+		ladder.global_position, Vector3.ONE * 0.01, "the solid ladder is where she climbs")
+	var hut: KeeperHut = _zone.get_node("Props/KeeperHut")
+	for mesh: MeshInstance3D in hut.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh != null and mesh.is_visible_in_tree():
+			var bounds: AABB = mesh.global_transform * mesh.get_aabb()
+			assert_lt(bounds.end.x, ladder.global_position.x - ladder.width * 0.5, "%s is beside it" % mesh.name)
 
 
 func test_the_pool_leaves_a_dry_way_and_can_be_left_at_both_ends() -> void:

@@ -84,7 +84,7 @@ poltva/
 | Hall | `level/` | Materials of the hall's models and the wheel that turns | none | `water_level_changed` |
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
-| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `washed_away`, `saving`, `loaded` |
+| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, the hum of the dam, lines of events, the end after the truth | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
 | Intro | `level/intro/` | The introduction of a new game: its own camera, six shots that follow the recordings, skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
 | Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
 | Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds`, LightGrid, the hanging loads and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
@@ -94,7 +94,7 @@ poltva/
 | Overflow, GateLeaks | `level/` | Water that leaves the sluice hall above a lip, and water at the edges of the jammed gates | none | Overflow: `sluice_level_changed`, `checkpoint_restored`, `level_ended` |
 | SluiceRooms | `level/` | Tells WaterSystem where the sluice hall is | none | none |
 | BellPull | `level/` | The handle of the bell cable on the platform, the choice of the truth | none | `bell_rang`, `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored` |
-| Gangway | `level/` | The way from Ostap's hut to the platform, which breaks when the dam tears further open. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
+| Gangway | `level/` | The way from Ostap's hut to the platform, with a ladder down to the left bank. It breaks when the dam tears further open; the part over the bank stays. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
 | KeeperHut | `level/` | The wooden hut of Ostap beside the dam, which breaks when the dam tears further open; whatever belongs to it goes with it. The scene of zone 6 joins the signals | `washed_away`, `gone_changed` | `tore_open`, `checkpoint_restored` |
 | KeeperHutRemains | `level/` | Seven floating boards of the hut, after it has broken and in the last shot | none | none |
 | GoesWithHut | `level/` | Lets a thing of another scene fall with the hut, so far Ostap's stool | none | `washed_away`, `gone_changed` |
@@ -104,7 +104,7 @@ poltva/
 | HiddenParts | `level/` | Does not draw parts of the sluice hall, of its rooms, of the tower with the balcony, of the long tunnel and of the passages to them from rooms from which walls hide them | none | none |
 | BackDoor | `level/` | The door between the room of the first keepers and Ostap's porch, bolted on his side, and again after a failure or in a loaded game | `opened` | `checkpoint_restored` |
 | WayBack | `level/` | The long tunnel between zones 6 and 3. Gives its places the number 8 and the corridor of zone 5 the number 5, for ZoneEcho, Ambience, ZoneAir and PlayerWeapons; PlayerLamp finds it by its group. It is no zone of its own: story, music and what Myroslava says to herself keep the zone in which she was last | none | none |
-| KeeperDoor | `level/` | The door between Ostap's hut and the gangway: bolted, also for her from inside, and open once the dam has cracked | `opened` | `stage_changed`, `checkpoint_restored` |
+| KeeperDoor | `level/` | The door between Ostap's hut and the gangway: bolted, also for her from inside, and open once Ostap has told her that the dam will break | `opened` | `fact_learned`, `stage_changed`, `checkpoint_restored` |
 | LevelNavigation | `level/` | Holds the three baked navigation meshes and puts the right one on the map; lets paths through a door once it is open | none | `water_state_changed`, `water_level_changed`, `opened` |
 | Bell | `level/` | The bell in zone 4: its model, its sound and its swing | none | `bell_rang` |
 | ZoneEcho | `level/` | Gives the sounds around the player the echo of her zone, and names the bus of a zone for VoicePlayer | none | none |
@@ -151,14 +151,14 @@ poltva/
 | `saving(save)`, `loaded(save)` | QuestState | Player, HarpoonPickup, Matches, OneWayDoor, Story, ThinBrickwork, HangingLoad, ZoneLamp; Asides only `loaded` |
 | `changed` | Settings | Player, VoicePlayer, HallAtmosphere, SettingsMenu, Captions, QuickSettings, KeyList, PauseMenu |
 | `names_changed` | KeyList | QuickSettings |
-| `fact_learned(fact)` | QuestState | Asides; others ask `QuestState.knows()` |
+| `fact_learned(fact)` | QuestState | Asides, KeeperDoor; others ask `QuestState.knows()` |
 | `checkpoint_reached(stage)` | QuestState | Player, HangingLoad, ZoneLamp |
 | `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperHut, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides |
 | `weapon_drawn(is_drawn)` | Player | parts of the player; others read `Target.holds_weapon` |
 | `player_failed(cause)` | Player | QuestState |
 | `cable_torn` | Gangway | BellPull, joined in the scene of zone 6 |
 | `tore_open` | Dam | Gangway and KeeperHut, joined in the scene of zone 6 |
-| `washed_away` | KeeperHut | Story, Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices; Story and Ostap act only after the silence |
+| `washed_away` | KeeperHut | Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices; Ostap acts only after the silence |
 | `gone_changed(is_gone)` | KeeperHut | the stove of the hut and GoesWithHut, joined in `level/dry_ford.tscn`. Also after a failure and in a loaded game |
 | `lost` | LowestTier | none so far: whoever needs to know asks QuestState for the fact `tier_is_lost` |
 | `line_began(id)`, `line_ended(id)` | VoicePlayer | Character, CrowdDirector, RagOffer, MusicPlayer; Ending `line_began`, Story and Asides `line_ended` |

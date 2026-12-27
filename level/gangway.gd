@@ -10,6 +10,10 @@ extends Node3D
 ## once. Whoever falls gets out by the rungs below the end at the platform, which the planks cover
 ## before.
 ##
+## From the part that stays a ladder leads down to the far bank, through a gap in the rail on the side away
+## from the dam. It is the only way onto the far bank for somebody who comes out of zone 5 in a drought, so it
+## stands on in every state of the water, also after the choice.
+##
 ## Its bodies are in the group "not_in_navigation", so enemies do not walk here.
 
 ## The cable has torn, while the part over the channel falls.
@@ -31,6 +35,15 @@ const RAIL_M: float = 0.06
 ## The middles of the rope and of the pole of the rails, above the planks.
 const LOW_RAIL_Y: float = 0.54
 const TOP_RAIL_Y: float = 1.04
+## The ladder to the far bank: its middle along x, half the gap in the rail between its poles, and how far it
+## reaches down. The climbing itself belongs to the rungs RungsGangway of the zone.
+const LADDER_X: float = -6.2
+const LADDER_GAP_HALF_M: float = 0.38
+const LADDER_DOWN_M: float = 2.7
+## The solid ladder below the planks: its thickness, and its middle outside the edge of the planks. It leaves
+## room for the body of whoever climbs.
+const LADDER_M: float = 0.07
+const LADDER_Z: float = 0.525
 ## The cable runs outside the rail on the side of the dam and ends with a handle at the door. This
 ## and the numbers above are also read by tools/blender/sluice/gangway.py.
 const CABLE_Y: float = 0.86
@@ -202,8 +215,9 @@ func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 
 ## The way between two places along x. It has a rail on both sides: nobody gets out of the water
 ## behind the gates while the planks cover the rungs, and whoever runs from the door to the platform
-## must not fall to the far bank, which the surge covers. Planks and bars are solid, and what is seen
-## comes from the model.
+## must not fall to the far bank, which the surge covers. Only at the ladder the rail is open, and who steps
+## off there takes hold of the ladder. Planks, bars and the ladder are solid, and what is seen comes from the
+## model.
 func _add_part(from_x: float, to_x: float, over_channel: bool) -> StaticBody3D:
 	var length: float = to_x - from_x
 	var body: StaticBody3D = StaticBody3D.new()
@@ -215,12 +229,26 @@ func _add_part(from_x: float, to_x: float, over_channel: bool) -> StaticBody3D:
 	body.add_to_group(Block.SURFACES[Block.Kind.WOOD])
 	add_child(body)
 	_add_solid(body, Vector3(length, DECK_M, WIDTH_M), Vector3.DOWN * DECK_M * 0.5)
-	for side: float in [-1.0, 1.0]:
-		for height: float in [LOW_RAIL_Y, TOP_RAIL_Y]:
-			_add_solid(body, Vector3(length, RAIL_M, RAIL_M), Vector3(0.0, height, side * (WIDTH_M + RAIL_M) * 0.5))
+	_add_rail(body, -1.0, from_x, to_x)
+	if over_channel:
+		_add_rail(body, 1.0, from_x, to_x)
+	else:
+		_add_rail(body, 1.0, from_x, LADDER_X - LADDER_GAP_HALF_M)
+		_add_rail(body, 1.0, LADDER_X + LADDER_GAP_HALF_M, to_x)
+		# Nobody walks through it from below the planks.
+		var down_m: float = LADDER_DOWN_M - DECK_M
+		_add_solid(body, Vector3(2.0 * LADDER_GAP_HALF_M, down_m, LADDER_M),
+			Vector3(LADDER_X - body.position.x, -DECK_M - down_m * 0.5, LADDER_Z))
 	var title: String = body.name
 	body.add_child(SluiceParts.take(PARTS, [title], over_channel)[title])
 	return body
+
+
+## The two bars on one side, between two places along x.
+static func _add_rail(body: StaticBody3D, side: float, from_x: float, to_x: float) -> void:
+	for height: float in [LOW_RAIL_Y, TOP_RAIL_Y]:
+		_add_solid(body, Vector3(to_x - from_x, RAIL_M, RAIL_M),
+			Vector3((from_x + to_x) * 0.5 - body.position.x, height, side * (WIDTH_M + RAIL_M) * 0.5))
 
 
 static func _add_solid(body: StaticBody3D, size: Vector3, middle: Vector3) -> void:

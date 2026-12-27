@@ -134,7 +134,7 @@ func test_the_guard_of_the_bed_waits_above_the_water_and_comes_down_with_the_dro
 	var of_machines: MasonGuard = level.get_node("Enemies/GuardPassage")
 	assert_almost_eq(of_machines.global_position.y, QUAY_Y, 0.1, "he stays on his floor")
 	WaterSystem.request_state(DROUGHT)
-	await check_way_down(on_bed, 5, BALANCE.water_transition_s + 80.0)
+	await check_way_down(on_bed, 4, BALANCE.water_transition_s + 80.0)
 
 
 ## When the water has come to rest they set out at once, and by then the way has to be the one of
@@ -145,7 +145,7 @@ func test_the_guards_of_the_low_floors_come_down_from_a_surge_on_foot_too() -> v
 	WaterSystem.request_state(DROUGHT)
 	# Only the last second of the fall matters here.
 	WaterSystem.advance(BALANCE.water_transition_s - 1.0)
-	await check_way_down(guards_of_the_low_floors(), 9, 80.0)
+	await check_way_down(guards_of_the_low_floors(), 8, 80.0)
 
 
 ## They climb down the rungs and come to every place of their rounds, so many in all. Ends as soon as
@@ -177,12 +177,13 @@ func check_way_down(who: Array[MasonGuard], places: int, limit_s: float) -> void
 		assert_eq(watch.swims_at, "", "%s does not swim" % watch.enemy.name)
 
 
-## They stand right before the pool, which is 1.1 m deep in the drought. One of them climbs up to the
-## platform, the other one runs up the steps to the machine chamber and climbs onto its ledge.
-func test_guards_whom_a_surge_catches_in_the_pool_swim_for_a_moment_and_get_out() -> void:
+## One stands right before the pool, which is 1.1 m deep in the drought, and climbs up to the platform. The
+## other one is behind the wall across the hall, runs along the bank to the machine chamber and climbs onto its
+## ledge: he hunts no farther than the bank reaches.
+func test_guards_whom_a_surge_catches_far_from_a_ledge_swim_for_a_moment_and_get_out() -> void:
 	player.place_at(START)
 	await set_water(DROUGHT)
-	var places: Array[Vector3] = [Vector3(0.0, BED_Y, -79.5), Vector3(1.0, BED_Y, -81.5)]
+	var places: Array[Vector3] = [Vector3(-6.0, QUAY_Y, -91.0), Vector3(1.0, BED_Y, -81.5)]
 	var swum_s: Dictionary[MasonGuard, float] = {}
 	for guard: MasonGuard in guards_of_the_low_floors():
 		var marker: Marker3D = Marker3D.new()

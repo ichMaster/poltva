@@ -180,12 +180,13 @@ func test_all_places_are_found_on_one_way_through_the_level() -> void:
 		WalkStep.to(Vector3(0.1, BED_Y, -66.0))]
 	to_pipes.append_array([WalkStep.to(Vector3(0.1, BED_Y, -71.2)), _take("PassagePipes")] as Array[WalkStep])
 	await _walk_on(to_pipes, 7)
-	# Through the machine chamber into the store behind it, and back.
-	await _walk_on([
-		WalkStep.to(Vector3(0.1, BED_Y, -75.5)), WalkStep.to(Vector3(-1.5, BED_Y, -78.0)),
-		WalkStep.to(Vector3(-6.5, QUAY_Y, -77.9)), WalkStep.to(Vector3(-15.2, QUAY_Y, -77.9)),
+	# Over the platform and the gangway to the bank, through the machine chamber into the store behind it, and
+	# back. From the edge of the bank she goes down into the channel, whose only way up is on the other side.
+	await _walk_on(([
+		WalkStep.to(Vector3(0.1, BED_Y, -75.5))] as Array[WalkStep]) + sluice_to_bank() + bank_to_tunnel() + ([
+		WalkStep.to(Vector3(-15.2, QUAY_Y, -77.9)),
 		WalkStep.to(Vector3(-15.6, QUAY_Y, -82.8)), WalkStep.to(Vector3(-15.65, QUAY_Y, -84.6)),
-		WalkStep.to(Vector3(-16.9, QUAY_Y, -86.7)), _take("FarBank")], 8)
+		WalkStep.to(Vector3(-16.9, QUAY_Y, -86.7)), _take("FarBank")] as Array[WalkStep]), 8)
 	await _walk_on([
 		WalkStep.to(Vector3(-15.65, QUAY_Y, -84.6)), WalkStep.to(Vector3(-15.6, QUAY_Y, -82.8)),
 		WalkStep.to(Vector3(-15.2, QUAY_Y, -77.9)), WalkStep.to(Vector3(-6.5, QUAY_Y, -77.9)),

@@ -53,7 +53,7 @@ func test_each_guard_gets_out_from_every_part_of_his_way() -> void:
 		"GuardPassage": [Vector3(0.0, BED_Y, -78.6), Vector3(0.3, BED_Y, -69.2), END_OF_PASSAGE,
 			# In the machine chamber he goes round the engine.
 			Vector3(-15.3, QUAY_Y, -78.0), Vector3(-15.5, QUAY_Y, -82.8), Vector3(-18.9, QUAY_Y, -82.8), Vector3(-18.8, QUAY_Y, -79.0)],
-		"GuardChannel": [Vector3(-2.5, BED_Y, -85.0), Vector3(-2.5, BED_Y, -88.4), Vector3(-1.7, BED_Y, -91.6), Vector3(1.7, BED_Y, -91.6)],
+		"GuardChannel": [Vector3(-2.5, BED_Y, -85.0), Vector3(-1.0, BED_Y, -88.6), Vector3(-1.7, BED_Y, -91.6), Vector3(1.9, BED_Y, -91.6)],
 		"GuardPlatform": [Vector3(5.4, PLATFORM_Y, -91.6), Vector3(5.0, PLATFORM_Y, -99.6), Vector3(8.4, PLATFORM_Y, -99.6),
 			Vector3(8.2, PLATFORM_Y, -88.4), Vector3(8.2, PLATFORM_Y, -92.8)],
 	}

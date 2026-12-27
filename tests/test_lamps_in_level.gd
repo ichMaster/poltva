@@ -39,6 +39,7 @@ const OF_OIL: Dictionary[String, String] = {
 	"SluiceHall/Lights/LampWheel": "the lantern at the wheel of the old sluice: one finds the wheel in every water",
 	"SluiceHall/Lights/LampSluice": "the lantern beside the sluice, by which its name can be read from the wheel",
 	"SluiceHall/Lights/LampBellPull": "the lantern beside the handle of the bell, for the same reason",
+	"SluiceHall/Lights/LampWayUp": "the lantern over the ladder out of the channel: whoever comes out of the passage finds the only way up",
 	"SluiceHall/Lights/LampStairs": "the lantern beside the first step of the stairs, for the same reason",
 	"SluiceHall/Lights/LampBack": "the lantern of the guards in the back passage of the platform",
 	"SluiceHall/Lights/LampKeeper": "the lantern of Ostap in his hut; it goes out when the water takes the hut",

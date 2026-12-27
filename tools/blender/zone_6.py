@@ -29,8 +29,8 @@ from sluice_hall.place import (BANK_X, BANK_Y, BAY, BAYS, BED_Y, CEILING_Y, CROS
                                cuts_at_thirds, high, low, marker, streak, third, use_weather)
 from sluice_hall.shell import GALLERY_DOORS, IRON, SERVICE, rivet  # noqa: E402
 
-# The steps out of the channel onto the bank.
-STEPS_X, STEPS_FAR, STEPS_NEAR = low("Floor/BankSteps")[0], low("Floor/BankSteps")[2], high("Floor/BankSteps")[2]
+# The iron ladder out of the channel onto the platform: the only way up for whoever comes out of the passage.
+WAY_UP_Z = marker("Connections/RungsPlatformNear")[2]
 SERVICE_Z = (SERVICE[0] + SERVICE[1]) / 2
 
 # The blind arches in the walls: once openings of the old waterworks, most of them long since closed.
@@ -188,8 +188,8 @@ def mooring_ring(part, wall, a, b, tone=(0.75, 0.66, 0.6)):
 
 
 def build_channel_walls(batch, rng):
-    """The brick wall below the far bank, the ashlar below the platform, and the walls behind the
-    gates that stand on the far bank."""
+    """The brick wall below the far bank, without a step or a rung, the ashlar below the platform, and the
+    walls behind the gates that stand on the far bank."""
     left, right = Wall("z", BANK_X, 1), Wall("z", EDGE_X, -1)
     drains_left, drains_right = [(-83.4, -0.6, 0.3)], [(-83.2, -0.5, 0.36), (-90.6, -0.62, 0.3)]
     rings_left = [(-79.6, -0.12), (-86.9, -0.1), (-90.6, -0.12)]
@@ -199,9 +199,7 @@ def build_channel_walls(batch, rng):
     for a, b in rings_right:
         streak(right(a, b), 0.16, 1.3)
     streak(right(-86.2, 1.95), 0.34, 2.6)
-    # The bank is interrupted by the steps that lead up to it.
-    stretches = [((START_Z + 0.02, STEPS_NEAR), left)]
-    stretches += [(ends, left) for ends in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(STEPS_FAR, END_Z - UNDER)))]
+    stretches = [(ends, left) for ends in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(START_Z + 0.02, END_Z - UNDER)))]
     stretches += [(ends, right) for ends in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(START_Z + 0.02, END_Z - UNDER)))]
     for (z0, z1), this in stretches:
         middle = (z0 + z1) / 2
@@ -234,7 +232,7 @@ def build_channel_walls(batch, rng):
     flat(batch.part("Platform_2", "darkness"), [right(a + 0.16 * math.cos(t), b + 0.16 * math.sin(t), 0.038)
                                                 for t in steps(0, math.tau, math.tau / 14)[:-1]], right.normal)
 
-    for start, stop in ((START_Z + 0.02, STEPS_NEAR), (STEPS_FAR, CROSS_NEAR), (CROSS_FAR, high("Walls/WallBehindGatesNear")[2] - 0.03)):
+    for start, stop in ((START_Z + 0.02, CROSS_NEAR), (CROSS_FAR, high("Walls/WallBehindGatesNear")[2] - 0.03)):
         coping(lambda z: batch.part(f"Bank_{third(z)}", "zone_6_slab"), BANK_X, 1, BANK_Y, 0.62, 0.23, start, stop, rng, 1.9, 0.6)
     coping(lambda z: batch.part(f"Platform_{third(z)}", "zone_6_slab"), EDGE_X, -1, PLATFORM_Y, 0.95, 0.3,
            START_Z + 0.02, END_Z - 0.02, rng)
@@ -285,18 +283,16 @@ def spillway(part_of, start, stop, rng):
 def build_far_bank(batch, rng):
     inner = BANK_X - 0.6
     walked = trodden([("x", LEFT_X, 1.3), ("z", START_Z, 0.7), ("z", END_Z, 1.6)], lambda z: -4.7)
-    stretches = [(START_Z + 0.04, STEPS_NEAR, inner), (STEPS_NEAR, STEPS_FAR, STEPS_X)]
-    stretches += [(z0, z1, inner) for z0, z1 in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(STEPS_FAR, END_Z - UNDER)))]
-    for z0, z1, right in stretches:
+    for z0, z1 in zip(*(lambda c: (c, c[1:]))(cuts_at_thirds(START_Z + 0.04, END_Z - UNDER))):
         name = f"Bank_{third((z0 + z1) / 2)}"
-        paving(batch.part(name, "stone"), LEFT_X - UNDER, right, z0, z1, BANK_Y, walked)
+        paving(batch.part(name, "stone"), LEFT_X - UNDER, inner, z0, z1, BANK_Y, walked)
 
         def mud(x, z):
             away = min(x - LEFT_X, (START_Z - z) * 1.2, (z - END_Z) * 0.45)
             # Trodden down before the service door and on the way to it.
             path = smoothstep(0.9, 0.3, abs(z - SERVICE_Z))
             return BANK_Y - 0.035 + (0.032 * noise(x, 7, z, 0.6) + 0.06 * smoothstep(0.75, 0.0, away) * (0.75 + 0.5 * noise(x, 8, z, 0.7))) * (1 - 0.9 * path)
-        silt_drift(batch.part(name, "silt"), LEFT_X - UNDER, right, z0, z1, mud, 0.3)
+        silt_drift(batch.part(name, "silt"), LEFT_X - UNDER, inner, z0, z1, mud, 0.3)
     # Behind the walls at the gates the edge has no slabs.
     start = high("Walls/WallBehindGatesNear")[2] - 0.02
     paving(batch.part("Bank_3", "stone"), inner - 0.01, BANK_X + 0.01, start, END_Z - UNDER, BANK_Y, walked)
@@ -307,20 +303,54 @@ def build_far_bank(batch, rng):
             rubble(batch.part(f"Bank_{third(z)}", "brick_wall"), LEFT_X + abs(rng.gauss(0.08, 0.14)), BANK_Y + 0.008, z, rng, rng.uniform(0.6, 1.1))
 
 
-def build_bank_steps(batch, rng):
-    """Ten steps out of the channel onto the bank, hollow in the middle."""
-    slab, count = batch.part("Bank_1", "zone_6_slab"), 10
-    rise, run = (BANK_Y - BED_Y) / count, (BANK_X - STEPS_X) / count
+def build_way_up(batch, rng):
+    """The iron ladder from the bed to the platform. Whoever comes out of the passage has to find it with her
+    lamp: its rungs are worn bright, its rails rise above the edge and bend back to the platform, and before
+    it lies a pale stone that boots have hollowed."""
+    wall, half = Wall("z", EDGE_X, -1), (high("Props/WayUp/RailNear")[2] - low("Props/WayUp/RailFar")[2]) / 2 - 0.025
+    back, top = high("Props/WayUp/RailNear")[0] - 0.025, high("Props/WayUp/RailNear")[1] - 0.025
+    rust, bright, slab = (batch.part("Platform_1", m) for m in ("rust", "small_things_steel", "zone_6_slab"))
+    out, bend = 0.1, (back - EDGE_X + 0.1) / 2
+    for side in (-1, 1):
+        z = WAY_UP_Z + side * half
+        arc_ = [(EDGE_X - out + bend * (1 - math.cos(t)), top - bend + bend * math.sin(t), z) for t in steps(0, math.pi, math.pi / 8)]
+        line = [(EDGE_X - out, y, z) for y in steps(BED_Y - 0.05, top - bend, 0.5)] + arc_[1:] + [(back, PLATFORM_Y - 0.02, z)]
+        # The hands of many years have kept the bow bright.
+        tones = [lerp(0.66, 0.95, smoothstep(PLATFORM_Y - 0.6, PLATFORM_Y + 0.5, y)) * rng.uniform(0.95, 1.05) for _, y, _ in line]
+        tube(rust, line, 0.024, 8, [(k, k * 0.96, k * 0.9) for k in tones for _ in range(8)])
+        lathe(rust, Frame((back, PLATFORM_Y, z)), [(0.055, 0.0), (0.053, 0.012), (0.03, 0.016), (0.028, 0.04)], 10, (0.7, 0.6, 0.54), False)
+        # Clamps hold it to the wall.
+        for y in steps(BED_Y + 0.45, PLATFORM_Y - 0.55, 1.2):
+            beam(rust, (EDGE_X + 0.02, y, z), (EDGE_X - out, y, z), 0.05, 0.014, (0.66, 0.56, 0.5), up=(0, 0, 1.0))
+            stone(rust, wall, (z - 0.055, z + 0.055), (y - 0.06, y + 0.06), (-0.02, 0.014), 0.62, 0.004)
+    count = int((PLATFORM_Y - BED_Y) / 0.3)
     for i in range(count):
-        y, front = BED_Y + rise * (i + 1), BANK_X - run * (i + 0.5) + 0.02
-        level, back = mottled(rng, 1.0, 0.1), max(front - run - 0.07, STEPS_X - 0.015)
-        rows = []
-        for z in steps(STEPS_FAR + 0.004, STEPS_NEAR - 0.004, 0.24):
-            across = (z - STEPS_FAR) / (STEPS_NEAR - STEPS_FAR)
-            top = y + 0.012 - 0.022 * max(0.0, math.sin(math.pi * across)) ** 2 - 0.004 * noise(front, y, z, 2.0)
-            rows.append([(back, top, z), (front - 0.05, top, z), (front - 0.02, top - 0.006, z), (front, top - 0.028, z), (front - 0.006, y - rise - 0.02, z)])
-        patch(slab, rows, lambda p, m=(front - 0.3, y - 0.3): (p[0] - m[0], p[1] - m[1], 0),
-              lambda p, k=level: tuple(c * f * (0.55 if p[1] < y - rise * 0.8 else 1.0) for c, f in zip(weather(p), k)))
+        y = BED_Y + 0.15 + 0.3 * i
+        # Trodden thin in the middle.
+        spots = [(-1.0, 0.016, 0.45), (-0.66, 0.0155, 0.65), (-0.4, 0.0145, 1.0), (0.4, 0.0145, 1.0), (0.66, 0.0155, 0.65), (1.0, 0.016, 0.45)]
+        points = [(EDGE_X - out, y - 0.005 * (1 - abs(a)) + rng.uniform(-0.002, 0.002), WAY_UP_Z + a * half) for a, _, _ in spots]
+        tube(bright, points, [r for _, r, _ in spots], 7, [(k, k * 0.97, k * 0.92) for _, _, k in spots for _ in range(7)])
+    # The stone before the foot, 5 cm above the bed and hollow where one steps on it.
+    z0, z1, x0, x1 = WAY_UP_Z - 0.62, WAY_UP_Z + 0.66, EDGE_X - 1.15, EDGE_X - 0.02
+    middle = (EDGE_X - 0.42, WAY_UP_Z)
+    rows = []
+    for x in steps(x0, x1, 0.12):
+        rows.append([])
+        for z in steps(z0, z1, 0.12):
+            hollow = smoothstep(0.55, 0.05, math.hypot(x - middle[0], (z - middle[1]) * 0.8))
+            rows[-1].append((x, BED_Y + 0.05 - 0.03 * hollow + 0.004 * noise(x, 0, z, 2.0), z))
+
+    def worn(p):
+        k = 0.86 + 0.14 * smoothstep(0.75, 0.1, math.hypot(p[0] - middle[0], p[2] - middle[1])) + 0.1 * noise(p[0], 1, p[2], 1.7)
+        return tuple(min(1.0, k * f) for f in (1.0, 0.99, 0.95))
+    # Not through patch(), which darkens what the floods cover.
+    points, width = [p for row in rows for p in row], len(rows[0])
+    faces = [(r * width + c, r * width + c + 1, (r + 1) * width + c + 1, (r + 1) * width + c) for r in range(len(rows) - 1) for c in range(width - 1)]
+    slab.add(points, turned(points, faces, (0, 1, 0)), [worn(p) for p in points], True)
+    for a, b in (((x0, z0), (x1, z0)), ((x0, z1), (x1, z1)), ((x0, z0), (x0, z1))):
+        line = [(lerp(a[0], b[0], t), lerp(a[1], b[1], t)) for t in steps(0, 1, 0.12)]
+        middle_of = (sub((a[0] + b[0], 0, a[1] + b[1]), (x0 + x1, 0, z0 + z1)))
+        patch(slab, [[(x, BED_Y + 0.05 + 0.004 * noise(x, 0, z, 2.0), z) for x, z in line], [(x, BED_Y - 0.05, z) for x, z in line]], middle_of, 1.0)
 
 
 def build_platform(batch, rng):
@@ -985,7 +1015,7 @@ def build():
     def rng_of(number):
         return random.Random(600 + number)
     for number, make in enumerate((build_channel, build_channel_walls, build_far_bank, build_platform, build_side_walls, build_near_wall,
-                                   build_end_wall, build_ironwork, build_bank_steps, build_overflow_corner, build_waterworks, build_bell_cable,
+                                   build_end_wall, build_ironwork, build_way_up, build_overflow_corner, build_waterworks, build_bell_cable,
                                    flood_debris)):
         make(batch, rng_of(number))
     shell.build(batch, vaults, lambda number: rng_of(20 + number))

@@ -98,7 +98,7 @@ func test_the_long_tunnel_and_the_walkway_run_as_in_the_level() -> void:
 
 func test_the_things_are_where_they_stand_in_the_level() -> void:
 	var things: Dictionary[String, Rect2] = {
-		"PoolBottom": MapTunnels.HALL_BASIN, "BankSteps": MapTunnels.BANK_STEPS, "GalleryNear": MapTunnels.GALLERY[0],
+		"PoolBottom": MapTunnels.HALL_BASIN, "GalleryNear": MapTunnels.GALLERY[0],
 		"GalleryBroken": MapTunnels.GALLERY[1], "GalleryFar": MapTunnels.GALLERY[2], "CrossWall3": MapTunnels.PILLARS[0],
 		"CrossWall5": MapTunnels.PILLARS[1], "CrossWall9": MapTunnels.PILLARS[2], "PlatformArch1": MapTunnels.PILLARS[3],
 		"PlatformArch3": MapTunnels.PILLARS[4], "AirVessel": MapTunnels.AIR_VESSEL, "ValveStair": MapTunnels.VALVE_STAIRS,
@@ -118,6 +118,27 @@ func test_the_things_are_where_they_stand_in_the_level() -> void:
 			assert_false(_is_solid(Vector3(MapTunnels.PLATFORM_WALL_X, 5.0, outside)), "the wall on the platform ends at z %.1f" % z)
 	var ladder: Vector3 = _node("RungsSettling").global_position
 	assert_almost_eq(MapTunnels.LADDER, Vector2(ladder.x, ladder.z), Vector2.ONE * NEAR)
+
+
+## Up to the platform, over the planks and down to the bank with the door to the lower rooms. No other way leads out
+## of the channel in a drought, so nothing else may be drawn on its edges.
+func test_the_way_through_the_hall_goes_over_the_planks() -> void:
+	var ladders: Dictionary[String, Vector2] = {
+		"RungsPlatformNear": MapTunnels.PLATFORM_LADDER, "RungsGangway": MapTunnels.BANK_LADDER,
+	}
+	for rungs: String in ladders:
+		var foot: Vector3 = _node(rungs).global_position
+		assert_almost_eq(ladders[rungs], Vector2(foot.x, foot.z), Vector2.ONE * NEAR, rungs)
+	var gangway: Gangway = _node("Gangway") as Gangway
+	var planks: Rect2 = MapTunnels.PLANKS
+	assert_almost_eq(planks.get_center().y, gangway.global_position.z, NEAR, "they lie where the gangway does")
+	assert_almost_eq(planks.end.x, MapTunnels.CHANNEL_HALF, NEAR, "from the platform")
+	for x: float in [planks.position.x + NEAR, planks.get_center().x, planks.end.x - NEAR]:
+		var top: Vector3 = _ground_below(Vector3(x, gangway.global_position.y + 1.0, planks.get_center().y))
+		assert_almost_eq(top.y, gangway.global_position.y, NEAR, "planks at x %.1f" % x)
+	assert_between(MapTunnels.BANK_LADDER.x, planks.position.x, -MapTunnels.CHANNEL_HALF, "over the bank a ladder leads down")
+	assert_almost_eq(MapTunnels.BANK_LADDER.y, planks.end.y, NEAR, "at their side")
+	assert_lt(MapTunnels.BANK_LADDER.x - planks.position.x, 0.5, "and nothing is drawn behind it")
 
 
 func test_the_basin_has_its_slope_its_islands_and_its_drains() -> void:

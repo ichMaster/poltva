@@ -16,6 +16,10 @@ const WAVES_APART: float = 9.0
 ## The sign of the ladder in the basin, and how much of an island looks out of the water.
 const LADDER_DOWN: float = 17.0
 const HEAP: float = 0.5
+## The signs of the ladders in the old hall, and how far their middles lie from the ladders.
+const HALL_LADDER: float = 13.0
+const LADDER_ON_PLATFORM: Vector2 = Vector2(0.0, -7.0)
+const LADDER_ON_BANK: Vector2 = Vector2(-6.0, 0.0)
 
 
 func _draw_tunnels(state: WaterSystem.State) -> void:
@@ -154,7 +158,9 @@ func _draw_old_hall() -> void:
 	for z: float in range(-79, -101, -3):
 		var post: Vector2 = MapTunnels.at(Vector2(half, z))
 		_line([post + Vector2(0.0, -2.5), post + Vector2(0.0, 1.5)], PENCIL, FINE)
-	_draw_steps(MapTunnels.space(MapTunnels.BANK_STEPS), false)
+	_draw_planks()
+	_draw_sign(&"ladder", MapTunnels.at(MapTunnels.PLATFORM_LADDER) + LADDER_ON_PLATFORM, HALL_LADDER, PENCIL, FINE)
+	_draw_sign(&"ladder", MapTunnels.at(MapTunnels.BANK_LADDER) + LADDER_ON_BANK, HALL_LADDER, PENCIL, FINE)
 	_box(MapTunnels.space(MapTunnels.HALL_BASIN), PENCIL, FINE)
 	for heap: Vector2 in MapTunnels.FALLEN:
 		_draw_stones(MapTunnels.at(heap))
@@ -167,6 +173,14 @@ func _draw_old_hall() -> void:
 		var boards: Rect2 = MapTunnels.space(piece)
 		_line([Vector2(boards.position.x, boards.end.y), boards.end], PENCIL, FINE)
 		_draw_steps(boards, true, LIGHT)
+
+
+## The way over the channel to the bank, board by board, with a rail on both sides.
+func _draw_planks() -> void:
+	var planks: Rect2 = MapTunnels.space(MapTunnels.PLANKS)
+	for x: float in [planks.position.x, planks.end.x]:
+		_line([Vector2(x, planks.position.y), Vector2(x, planks.end.y)], PENCIL, FINE)
+	_draw_steps(planks, false, LIGHT)
 
 
 # The rooms

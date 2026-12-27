@@ -1,8 +1,8 @@
 extends LevelWalkTest
-## The search for Ostap in the whole level: the way from the passage through the tunnels beside the
-## sluice hall to his hut, the short way over the gangway that he opens when he has told her about the dam, and
-## from the gangway, where she sees it break, to both places of the last choice, the handle of the bell and the
-## wheel of the sluice, and to the stairs.
+## The search for Ostap in the whole level: the way from the passage over the platform and the gangway to the left
+## bank and through the tunnels beside the sluice hall to his hut, the short way over the gangway that he opens when
+## he has told her about the dam, and from the gangway, where she sees it break, to both places of the last choice,
+## the handle of the bell and the wheel of the sluice, and to the stairs.
 
 ## The time for the choice, of which so much has to be left when she has rung or has opened the sluice.
 const TO_SPARE_S: float = 10.0
@@ -36,7 +36,7 @@ func test_the_search_leads_from_the_passage_to_ostap() -> void:
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(result.under_water_s, 0.0)
 	assert_does_not_have(result.motions, Player.Motion.SWIM, "she wades")
-	assert_between(_length_m(Vector3(0.1, BED_Y, -75.5), route), 90.0, 130.0, "metres")
+	assert_between(_length_m(Vector3(0.1, BED_Y, -75.5), route), 135.0, 175.0, "metres")
 	assert_false(door.is_open())
 
 

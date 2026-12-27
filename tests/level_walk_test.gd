@@ -34,6 +34,8 @@ const LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, 21.12)
 const FAR_LONG_LADDER: Vector3 = Vector3(-3.4, QUAY_Y, -21.12)
 const PASSAGE_RUNGS: Vector3 = Vector3(-1.5, BED_Y, -28.0)
 const SLUICE_RUNGS: Vector3 = Vector3(3.0, BED_Y, -80.6)
+## From the gangway beside the dam down to the left bank, where the old waterworks begin.
+const GANGWAY_LADDER: Vector3 = Vector3(-6.2, QUAY_Y, -94.4)
 ## From the bed of the settling chamber into the room of the first keepers.
 const SETTLING_RUNGS: Vector3 = Vector3(-21.4, -2.0, -99.5)
 ## The corridor behind the rungs at the hall end of the passage: where it turns to the hall, the place
@@ -185,13 +187,28 @@ const OSTAP: Vector3 = Vector3(-8.6, PLATFORM_Y, -93.6)
 const BEFORE_OSTAP: Vector3 = Vector3(-8.7, PLATFORM_Y, -94.75)
 
 
+## From the end of zone 5 to the left bank: up on the right, along the platform past the bell, the wheel and
+## the dam, over the gangway and down its ladder.
+func sluice_to_bank() -> Array[WalkStep]:
+	return [
+		WalkStep.climb_up(rungs(SLUICE_RUNGS)), WalkStep.to(Vector3(4.8, PLATFORM_Y, -83.6)),
+		WalkStep.to(Vector3(5.2, PLATFORM_Y, -91.5)), WalkStep.to(Vector3(3.8, PLATFORM_Y, -94.8)),
+		WalkStep.climb_down(rungs(GANGWAY_LADDER))]
+
+
+## From the foot of the ladder through the wall across the hall into the service tunnel.
+func bank_to_tunnel() -> Array[WalkStep]:
+	return [
+		WalkStep.to(Vector3(-6.0, QUAY_Y, -90.4)), WalkStep.to(Vector3(-6.0, QUAY_Y, -88.2)),
+		WalkStep.to(Vector3(-8.6, QUAY_Y, -79.0)), WalkStep.to(Vector3(-10.4, QUAY_Y, -77.9))]
+
+
 ## From the end of zone 5 to the drain that leads into the settling chamber.
 func sluice_to_settling() -> Array[WalkStep]:
-	return [
-		WalkStep.to(Vector3(-1.5, BED_Y, -78.0)), WalkStep.to(Vector3(-6.5, QUAY_Y, -77.9)),
+	return sluice_to_bank() + bank_to_tunnel() + ([
 		WalkStep.to(Vector3(-15.0, QUAY_Y, -77.9)), WalkStep.to(Vector3(-15.4, QUAY_Y, -82.7)),
 		WalkStep.to(Vector3(-18.9, QUAY_Y, -82.6)), WalkStep.to(Vector3(-19.0, QUAY_Y, -80.4)),
-		WalkStep.crouch_to(Vector3(-22.0, QUAY_Y, -80.4))]
+		WalkStep.crouch_to(Vector3(-22.0, QUAY_Y, -80.4))] as Array[WalkStep])
 
 
 ## Through the water of a drought from one island to the next and up the rungs.
