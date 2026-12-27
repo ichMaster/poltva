@@ -1,13 +1,16 @@
 class_name PlayerMap
 extends Node
-## The map that she has bought. M unfolds it over most of the view, and the game goes on
-## behind it. M again puts it away, and so does a weapon in her hands. She needs both hands to
+## The map that she has bought. She unfolds it over most of the view as soon as she has it, and the
+## game goes on behind it. M puts it away and takes it out again, and so does a weapon in her hands. She needs both hands to
 ## swim and to climb, so then it is folded as well.
 ##
 ## The map shows the water state in which it was bought and does not follow the water. It is
 ## drawn once, into a texture, whenever she gets a new one. What she finds out herself never comes on
 ## it: the boy has drawn it. Her hands on its edges are a picture as well, from
 ## tools/blender/player_map_hands.py: a model would be behind the paper, also with its thumb.
+
+## It has been unfolded or folded.
+signal turned(is_unfolded: bool)
 
 const SHEET: Vector2 = Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)
 
@@ -63,6 +66,7 @@ func _ready() -> void:
 	set_physics_process(false)
 	_player.weapon_drawn.connect(_on_weapon_drawn)
 	_purse.map_changed.connect(_draw_map)
+	_purse.map_bought.connect(unfold)
 	Sounds.load_early([&"map_unfold", &"map_fold"])
 
 
@@ -114,13 +118,16 @@ func unfold() -> void:
 		_show()
 	set_process(true)
 	set_physics_process(true)
+	turned.emit(true)
 
 
 func fold() -> void:
-	if _is_unfolded:
-		Sounds.play(_sound, &"map_fold")
+	if not _is_unfolded:
+		return
+	Sounds.play(_sound, &"map_fold")
 	_is_unfolded = false
 	set_physics_process(false)
+	turned.emit(false)
 
 
 func _has_free_hands() -> bool:

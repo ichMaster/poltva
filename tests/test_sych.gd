@@ -220,7 +220,9 @@ class TestAlone:
 		await tap(KEY_E)
 		assert_true(purse.has_map())
 		assert_eq(purse.get_matches(), 2)
-		assert_eq((purse.get_node("Screen/Note") as Label).text, "Сірники: 2\nM – мапа")
+		assert_eq((purse.get_node("Screen/Note") as Label).text, "Сірники: 2\nM – скласти", "it unfolds by itself")
+		assert_true((player.get_node("Map") as PlayerMap).is_unfolded())
+		await tap(KEY_M)
 		assert_true(QuestState.knows(PlayerPurse.ON_THE_MAP))
 		assert_true(await _until_heard(&"sych_sold_01", 1.0))
 		# She asks about the tunnels by herself.
@@ -254,6 +256,7 @@ class TestAlone:
 		await tap(KEY_E)
 		assert_true(await _until_heard(&"sych_tunnels_02", 60.0))
 		assert_true(await _until_silent())
+		await tap(KEY_M)
 		WaterSystem.set_state_immediately(WaterSystem.State.DROUGHT)
 		await ticks(3)
 		_heard.clear()
@@ -271,6 +274,7 @@ class TestAlone:
 		await _come_to_the_crate()
 		await tap(KEY_E)
 		assert_true(await _until_heard(&"myroslava_tunnels_01", 20.0))
+		await tap(KEY_M)
 		await _go_to(NEAR_M)
 		assert_true(await _until_silent())
 		assert_false(QuestState.knows(HIDES))
@@ -377,7 +381,7 @@ class TestInTheLevel:
 		assert_eq(_heard, [&"sych_call_01"] as Array[StringName])
 		var route: Array[WalkStep] = [
 			WalkStep.to(END_BRIDGE), WalkStep.to(BEFORE_CRATE), _silence(), _buy(),
-			WalkStep.wait_until(QuestState.knows.bind(&"sych_hides_the_tunnels"), 60.0).named("hear about the tunnels"),
+			WalkStep.wait_until(QuestState.knows.bind(&"sych_hides_the_tunnels"), 60.0).named("hear about the tunnels"), put_the_map_away(),
 			WalkStep.to(BEFORE_HIM), _talk_to("Sych"), _silence(), WalkStep.to(BEFORE_CRATE)]
 		route.append_array(end_bridge_to_bell_room().slice(0, 3))
 		result = await walker.walk(route)

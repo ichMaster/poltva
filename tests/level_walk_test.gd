@@ -219,6 +219,14 @@ func thin_brickwork() -> ThinBrickwork:
 	return level.find_child("ThinBrickwork", true, false) as ThinBrickwork
 
 
+## A map unfolds by itself when she buys it, and with it in her hands she can use nothing.
+func put_the_map_away() -> WalkStep:
+	return WalkStep.wait_until(func() -> bool:
+		(player.get_node("Map") as PlayerMap).fold()
+		return true, 1.0).named("put the map away")
+
+
+
 ## From the top of the rungs at the hall end of the passage along the corridor, through the brickwork,
 ## which she breaks if it still stands, and down onto the quay of the hall.
 func corridor_to_hall() -> Array[WalkStep]:

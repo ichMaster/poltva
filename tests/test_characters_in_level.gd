@@ -250,6 +250,7 @@ func test_from_the_tunnel_past_the_guard_and_yurchyk_to_teofila() -> void:
 	route.insert(route.size() - 2, WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 15.4)))
 	route.insert(route.size() - 2, WalkStep.use(_find("Yurchyk").get_node("MapOffer") as Interactable))
 	route.insert(route.size() - 2, WalkStep.wait(0.2))
+	route.insert(route.size() - 2, put_the_map_away())
 	route.insert(route.size() - 2, _silence())
 	route.insert(route.size() - 2, _talk_to("Yurchyk"))
 	route.insert(route.size() - 2, _silence())

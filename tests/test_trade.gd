@@ -140,6 +140,7 @@ class TestPurchases:
 		purse.add_matches(8)
 		var offer: MapOffer = await _offer(MAP_OFFER)
 		await tap(KEY_E)
+		await tap(KEY_M)
 		assert_eq(_prompt(), "Мапа на цю воду вже є")
 		await tap(KEY_E)
 		assert_eq(purse.get_matches(), 5, "paid once")
@@ -156,6 +157,7 @@ class TestPurchases:
 		assert_eq(purse.get_matches(), 2)
 		assert_eq(purse.get_map_state(), DROUGHT)
 		assert_eq(_sheet().get_state(), DROUGHT)
+		await tap(KEY_M)
 		assert_eq(_prompt(), "Мапа на цю воду вже є")
 		WaterSystem.request_state(WORKING)
 		await ticks(3)
@@ -175,6 +177,7 @@ class TestPurchases:
 			await tap(KEY_E)
 			assert_eq(purse.get_map_state(), state)
 			assert_eq(_sheet().get_state(), state)
+			await tap(KEY_M)
 			# Not freed before the end: GUT watches it, and goes round and round for good when a
 			# second one that has been freed was at the same address.
 			remove_child(offer)
@@ -442,6 +445,33 @@ class TestPurchases:
 		assert_false(weapons.is_damp())
 
 	# The map
+
+	## The owner's wish of Dec 27, 2026. The key that puts it away is told until she has done so.
+	func test_a_map_that_she_buys_unfolds_by_itself() -> void:
+		purse.add_matches(3)
+		await _offer(MAP_OFFER)
+		await tap(KEY_E)
+		assert_true(map.is_unfolded(), "without a key")
+		assert_eq(_sheet().get_state(), WORKING)
+		assert_eq(_note(), "Сірники: 0\nM – скласти")
+		await ticks(roundi((purse.hint_shown_s + 1.0) * Engine.physics_ticks_per_second))
+		assert_true(map.is_unfolded())
+		assert_eq(_note(), "Сірники: 0\nM – скласти", "as long as she holds it")
+		await tap(KEY_M)
+		assert_false(map.is_unfolded())
+		assert_eq(_note(), "Сірники: 0\nM – мапа", "the same key takes it out again")
+		await ticks(roundi((purse.hint_shown_s + 0.5) * Engine.physics_ticks_per_second))
+		assert_eq(_note(), "")
+
+	func test_a_second_map_unfolds_too_without_the_key() -> void:
+		purse.set_map(DROUGHT)
+		assert_false(map.is_unfolded(), "a map that nobody sold her stays away, as in a loaded game")
+		purse.add_matches(3)
+		await _offer(MAP_OFFER)
+		await tap(KEY_E)
+		assert_true(map.is_unfolded())
+		assert_eq(_sheet().get_state(), WORKING)
+		assert_eq(_note(), "Сірники: 0", "she knows the key")
 
 	func test_m_unfolds_and_folds_the_map() -> void:
 		# Without a window the screen would be a square.

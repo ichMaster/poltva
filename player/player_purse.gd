@@ -9,8 +9,10 @@ extends Node
 ## long for it, such as the name of a mouse button, goes on in another row above the edge.
 
 signal matches_changed(count: int)
-## She has bought a map, the first one or a new one.
+## She has another map than before: bought, or from a saved game.
 signal map_changed
+## She has just bought one, and holds it in her hand.
+signal map_bought
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 ## The abandoned tunnels are drawn on every map, and she can ask about them from now on.
@@ -20,7 +22,8 @@ const ON_THE_MAP: StringName = &"tunnels_are_on_the_map"
 @export var note_shown_s: float = 2.0
 ## The same for a note that tells a key.
 @export var hint_shown_s: float = 6.0
-## With the key in front.
+## With the key in front. The first one is for the map in her hands.
+@export var fold_hint: String = "%s – скласти"
 @export var map_hint: String = "%s – мапа"
 @export var rag_hint: String = "%s – протерти рушницю"
 
@@ -36,6 +39,7 @@ var _note_action: StringName = &""
 
 @onready var _player: Player = get_parent()
 @onready var _weapons: PlayerWeapons = _player.get_node("Camera/Weapons")
+@onready var _map: PlayerMap = _player.get_node("Map")
 @onready var _note: Label = $Screen/Note
 @onready var _pickup_sound: AudioStreamPlayer = $PickupSound
 
@@ -44,14 +48,18 @@ func _ready() -> void:
 	set_physics_process(false)
 	_player.used.connect(_on_used)
 	_player.weapon_drawn.connect(_on_weapon_drawn)
+	_map.turned.connect(_on_map_turned)
 	WaterSystem.water_state_changed.connect(_on_water_state_changed)
 	Settings.changed.connect(_write_note)
 	QuestState.saving.connect(_on_saving)
 	QuestState.loaded.connect(_on_loaded)
 
 
-## Runs only while a note is seen.
+## Runs only while a note is seen. The key that puts the map away is told as long as she holds the
+## map that has come into her hands without a key.
 func _physics_process(delta: float) -> void:
+	if _note_action == &"map" and _map.is_unfolded():
+		return
 	_note_left_s -= delta
 	if _note_left_s <= 0.0:
 		_note.visible = false
@@ -144,6 +152,7 @@ func _on_used(thing: Interactable) -> void:
 			var is_first: bool = not _has_map
 			set_map(WaterSystem.get_state())
 			_show_note([_describe_matches()], &"map" if is_first else &"")
+			map_bought.emit()
 		&"rag":
 			add_rags(thing.amount)
 			_show_note([_describe_matches(), _describe_rags()], &"interact" if _can_wipe() else &"")
@@ -200,9 +209,16 @@ func _show_note(lines: PackedStringArray, action: StringName = &"") -> void:
 	set_physics_process(true)
 
 
+func _on_map_turned(_is_unfolded: bool) -> void:
+	_write_note()
+
+
 ## The key can get another one while the note is seen.
 func _write_note() -> void:
 	var lines: PackedStringArray = _note_lines.duplicate()
 	if not _note_action.is_empty():
-		lines.append((map_hint if _note_action == &"map" else rag_hint) % Settings.key_name(_note_action))
+		var hint: String = rag_hint
+		if _note_action == &"map":
+			hint = fold_hint if _map.is_unfolded() else map_hint
+		lines.append(hint % Settings.key_name(_note_action))
 	_note.text = "\n".join(lines)

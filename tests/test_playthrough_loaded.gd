@@ -107,6 +107,7 @@ func _buy_a_map_of_the_drought() -> void:
 		WalkStep.climb_up(under_the_bridge), WalkStep.to(Vector3(0.0, QUAY_Y, 23.0)), WalkStep.to(END_BRIDGE)])
 	await go(end_bridge_to_bell_room().slice(0, 4))
 	await fetch(level.get_node("Characters/Yurchyk/MapOffer") as Interactable, Vector3(2.7, MIDDLE_TIER_Y, 15.4))
+	await go([put_the_map_away()])
 	await go(find_way(Vector3(2.7, MIDDLE_TIER_Y, 20.4)))
 	await go(bell_room_to_end_bridge().slice(1))
 

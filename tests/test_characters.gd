@@ -1244,7 +1244,8 @@ func test_the_talk_goes_on_while_she_looks_at_her_map() -> void:
 	await tap(KEY_E)
 	assert_true(await _until_heard(&"yurchyk_sold_01", 2.0))
 	assert_true(await _until_silent())
-	await ticks(3)
+	# It has unfolded by itself, and she needs a hand to begin a talk.
+	await tap(KEY_M)
 	await _look_at(yurchyk.get_node("Interactable") as Interactable)
 	await tap(KEY_E)
 	assert_true(await _until_heard(&"yurchyk_maps_01", 2.0))
