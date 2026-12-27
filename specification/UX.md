@@ -162,7 +162,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 ## Menus and settings
 
-- **Main menu:** Continue, New game, Settings, Credits, Quit. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost.
+- **Main menu:** Continue, New game, Settings, Credits, Quit. At the right stands the poster: Myroslava from behind, who looks back over her shoulder, before the hall with its moving water. The title «Полтва» is as large as on a poster. Her song «Тихо, Полтво» is sung there; whoever stays longer hears a piece without words after it. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost.
 - **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu. All keys stand beside the entries.
 - **Controls:** key remapping, mouse sensitivity, invert Y, hold or toggle for run and crouch.
 - **Quick keys:** the keys that change settings during the game, each can be remapped.

@@ -151,7 +151,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Голоси персонажів синтезовано, а музику згенеровано в ElevenLabs."
+text = "Голоси персонажів синтезовано, а музику згенеровано в ElevenLabs. Пісню «Тихо, Полтво» створено в Suno."
 autowrap_mode = 3
 
 [node name="Space5" type="Control" parent="Roll"]
@@ -174,7 +174,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Усе інше, що видно й чути, створили скрипти цього проєкту. Чужих моделей, текстур і записів у грі немає."
+text = "Усе інше, що видно й чути, створили скрипти цього проєкту. Чужих моделей, текстур і записів у грі немає. Картинку головного меню згенеровано за описом."
 autowrap_mode = 3
 
 [node name="Space7" type="Control" parent="Roll"]

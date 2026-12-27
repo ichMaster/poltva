@@ -25,14 +25,15 @@ An inhabited storm drain at night: dark, sparse, slow and humane. People live he
 - **Instruments.** A hammered dulcimer, the tsymbaly of Galicia, for the people. Bass clarinet and duduk for single persons. Felt piano and plucked cello for what is dry and bare. Violas, cellos and basses below all of it. A wordless low choir only in the surge.
 - **Key.** Everything rests on D, because the bell does: its strike note is a D, with F and A among its partials (`tools/sounds/places.py`). The station has D minor and D dorian. Under the station the ground sinks: the first piece of the drought has the notes of D dorian over an E, and the second one, the passage and the sluice have the notes of D phrygian over a G. After the truth D minor turns to D major. After the silence it stays minor.
 - **Tempo.** 60 beats a minute or no beat at all. The surge alone has a pulse, twice as fast.
-- **No** drum kit, no sung or spoken words, and no bells, water, steps or creaking: these are sounds of the game, and a player must be able to trust them.
+- **No** drum kit, no sung or spoken words except in the song of the menu, and no bells, water, steps or creaking: these are sounds of the game, and a player must be able to trust them.
 - **Motifs.** Myroslava's is D, F, E, A, slowly, on the tsymbaly. That of the bell is the falling fifth from A to D. The words of the pieces ask for them, but the service does not follow single notes reliably.
 
 ## Where each piece plays
 
 | Piece | Where | What it is |
 | --- | --- | --- |
-| `menu` | Main menu | Tsymbaly alone over soft strings, then the bass clarinet |
+| `song` | Main menu, first | The ballad «Тихо, Полтво», sung by Myroslava, from Suno: see [title_song.md](title_song.md) |
+| `menu` | Main menu, after the song | Tsymbaly alone over soft strings, then the bass clarinet |
 | `intro` | Introduction of a new game, under Myroslava's voice | A piano chord every six seconds, ends on D |
 | `tunnel` | Zone 1 | A held D and A, later a far duduk |
 | `station_1`, `_2`, `_3` | Zones 2, 3 and 4 at the working level, in turn | A tune on the tsymbaly; piano chords; a lullaby |
@@ -71,6 +72,17 @@ In all 45 minutes and 15 seconds were generated for them, with six takes that we
 Every piece has -23 LUFS and peaks of at most about -4 dB. The differences between loud and quiet parts are made 40 % smaller, because a quiet end would drown in the water and a loud one would cover a voice. What lies below 38 Hz is taken away.
 
 A piece begins and ends softly, and the game leaves a pause between two pieces. Only `surge` goes on for as long as the water is high: `finish.py` looks for two moments that sound most alike, blends the later one into the earlier one over four seconds, and the game jumps back there.
+
+### The song
+
+The owner's file from Suno stays in this folder and is not in the repository. It is turned into a take first:
+
+```
+ffmpeg -i "tools/music/Тихо, Полтво.mp3" -map 0:a -ar 48000 -ac 2 <folder>/song.wav
+tools/make_music.sh --finish <folder> song
+```
+
+It is mixed already, so its loud and quiet parts stay as they are, and only the loudness of the whole is set.
 
 ## Licence
 

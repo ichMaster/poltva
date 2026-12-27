@@ -20,6 +20,8 @@ const STEP_S: float = 1.0 / 30.0
 ## The owner wants music on the whole level: no silence may be longer.
 const LONGEST_SILENCE_S: float = 20.0
 const MOST_MEGABYTES: float = 25.0
+## The song of the menu has two verses, a bridge and three choruses.
+const LONGEST_PIECE_S: float = 240.0
 ## Longer than any piece needs to begin, by the clock.
 const PATIENCE_S: float = 10.0
 
@@ -134,7 +136,7 @@ func test_every_piece_is_there_and_as_long_as_noted() -> void:
 			fail_test("%s has a file, see audio/music/README.md" % piece)
 			continue
 		assert_almost_eq(stream.get_length(), PIECES.seconds[piece], 0.05, piece)
-		assert_between(stream.get_length(), 60.0, 200.0, piece)
+		assert_between(stream.get_length(), 60.0, LONGEST_PIECE_S, piece)
 	var bytes: int = 0
 	for file: String in DirAccess.get_files_at(MusicPlayerScript.FOLDER):
 		if file.ends_with(".ogg"):
@@ -155,7 +157,7 @@ func test_the_table_and_the_script_know_the_same_pieces() -> void:
 	chosen.sort()
 	assert_eq(chosen, _known_pieces(), "chosen by the script")
 	for piece: StringName in PIECES.seconds:
-		assert_between(PIECES.seconds[piece], 60.0, 200.0, piece)
+		assert_between(PIECES.seconds[piece], 60.0, LONGEST_PIECE_S, piece)
 	assert_eq(PIECES.goes_on_from.keys(), [&"surge"])
 	assert_between(PIECES.goes_on_from[&"surge"], 1.0, PIECES.seconds[&"surge"] - 30.0)
 
@@ -218,20 +220,32 @@ func test_the_zones_of_the_level_have_their_pieces() -> void:
 func test_the_menu_and_the_credits_have_pieces_of_their_own() -> void:
 	_music.scene = App.MENU
 	_let_pass(2.0)
-	assert_eq(_music.get_piece(), &"menu")
+	assert_eq(_music.get_piece(), &"song")
 	_music.scene = App.LOADING
 	_let_pass(5.0)
-	assert_eq(_music.get_piece(), &"menu", "it goes on until the level is there")
+	assert_eq(_music.get_piece(), &"song", "it goes on until the level is there")
 	_music.scene = App.CREDITS
 	_let_pass(1.0)
 	assert_eq(_music.get_piece(), &"credits")
-	assert_eq(_music._before.piece, &"menu", "they overlap")
+	assert_eq(_music._before.piece, &"song", "they overlap")
 	_let_pass(3.0)
 	assert_eq(_music._before.piece, &"")
 	_let_pass(PIECES.seconds[&"credits"] - 5.0)
 	_let_pass_until(func() -> bool: return _music.get_piece() == &"", 5.0)
 	var pause_s: float = _let_pass_until(func() -> bool: return _music.get_piece() == &"credits", 20.0)
 	assert_between(pause_s, _music.shortest_pause_s - 0.1, _music.longest_pause_s + 0.1, "again after a pause")
+
+
+## Whoever leaves the menu open does not hear the song over and over.
+func test_the_menu_begins_with_the_song_and_goes_on_without_words() -> void:
+	_music.scene = App.MENU
+	var order: Array[StringName] = []
+	for step: int in ceili(450.0 / 0.1):
+		_step(0.1)
+		var piece: StringName = _music.get_piece()
+		if not piece.is_empty() and (order.is_empty() or order[-1] != piece):
+			order.append(piece)
+	assert_eq(order, [&"song", &"menu", &"song"] as Array[StringName])
 
 
 ## The tools open the probe scene, and most tests no scene of the app at all.
@@ -477,7 +491,7 @@ func test_without_any_file_the_game_is_silent() -> void:
 func test_a_piece_begins_by_itself_and_goes_on(scene: String = use_parameters([App.MENU, App.GAME])) -> void:
 	_music.scene = scene
 	_music.set_process(true)
-	await _assert_it_sounds(_music, &"menu" if scene == App.MENU else &"station_1")
+	await _assert_it_sounds(_music, &"song" if scene == App.MENU else &"station_1")
 	get_tree().paused = true
 	var at_s: float = _music._now.at_s
 	assert_true(await _until(func() -> bool: return _music._now.at_s > at_s + 0.1), "also in a pause")
@@ -489,7 +503,7 @@ func test_the_app_has_music_in_the_main_menu_and_in_the_level() -> void:
 		return
 	_her.free()
 	App.open_menu(get_tree())
-	await _assert_it_sounds(MusicPlayer, &"menu")
+	await _assert_it_sounds(MusicPlayer, &"song")
 	QuestState.prepare_new_game()
 	get_tree().change_scene_to_file(App.GAME)
 	await _assert_it_sounds(MusicPlayer, &"tunnel")
@@ -637,7 +651,7 @@ static func _silence() -> AudioStreamWAV:
 
 ## All that are played somewhere, in the order of the alphabet.
 func _known_pieces() -> PackedStringArray:
-	var known: PackedStringArray = ["menu", "intro", "credits"]
+	var known: PackedStringArray = ["song", "menu", "intro", "credits"]
 	for moment: Array in MOMENTS:
 		for piece: String in moment[6]:
 			if not piece in known:

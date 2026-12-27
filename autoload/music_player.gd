@@ -21,7 +21,8 @@ const FOLDER: String = "res://audio/music/"
 const BUS: StringName = &"Music"
 const PLAYER_GROUP: StringName = &"player"
 
-const MENU: Array[StringName] = [&"menu"]
+## The song first. Whoever stays longer hears the piece without words after it, and then the song again.
+const MENU: Array[StringName] = [&"song", &"menu"]
 const CREDITS: Array[StringName] = [&"credits"]
 const INTRO: Array[StringName] = [&"intro"]
 const TUNNEL: Array[StringName] = [&"tunnel"]

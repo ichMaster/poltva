@@ -1,4 +1,5 @@
 """The pieces of the game: what ElevenLabs Music is asked for, and what is done with the answer.
+Only the song of the main menu comes from elsewhere: the owner has made it with Suno, see title_song.md.
 
 The words of a piece are sent exactly as they stand here. A new take with the same words and the
 same seed sounds alike, but is not the same recording. So the files in audio/music/ cannot be
@@ -370,5 +371,13 @@ PIECES = {
                     "muted strings settle on D minor", "slow fade to silence",
                 ], adherence="medium"),
         ],
+    },
+    # The last one, so that the others keep their serial numbers. It is mixed already, and nothing in it
+    # is made more even. Its last sound is one low note that fades by itself.
+    "song": {
+        "take": "song.wav",
+        "made": "2026-12-27",
+        "evened": 0.0,
+        "fades_s": 1.0,
     },
 }

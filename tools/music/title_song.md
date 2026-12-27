@@ -123,6 +123,10 @@ Paste the same line with the stress mark, or with the stressed vowel as a capita
 
 The song is heard before the first game. It names the stones above, the matches, the bell that rings with nobody near it, and the water that whispers and calls at night. It does not name Dry Ford, the sluice, the feelers, Ostap or the choice.
 
+## In the game
+
+The owner made the song on December 27, 2026. It is 3 minutes and 36 seconds long and is the piece `song` of the main menu, see [README.md](README.md#the-song).
+
 ## Before the song goes into the game
 
 1. Make the final take on a paid Suno plan. According to Suno's help pages, songs of the free plan are for non-commercial use only, and subscribing later does not change that for them: <https://help.suno.com/en/articles/2425729>, <https://help.suno.com/en/articles/2416769>.

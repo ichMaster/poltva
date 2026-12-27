@@ -386,6 +386,28 @@ func test_everything_fits_into_windows_of_every_shape() -> void:
 		get_tree().paused = false
 
 
+## Myroslava stands at the right, whole from the hair to the boots. The title and the entries stay beside her.
+func test_the_poster_stands_beside_the_entries_in_every_window() -> void:
+	for shape: Vector2i in SHAPES:
+		get_tree().root.size = shape
+		var menu: MenuWithSave = await menu_with(saved(5, 1199.0))
+		var view: Rect2 = get_viewport().get_visible_rect()
+		var poster: Poster = menu.get_node("Poster") as Poster
+		var seen: Rect2 = poster.get_global_rect()
+		assert_true(view.grow(0.5).encloses(seen), "nothing of it is cut off in %s" % shape)
+		assert_almost_eq(seen.end, view.end, Vector2.ONE, "in the lower right corner in %s" % shape)
+		var picture: Vector2 = poster.texture.get_size()
+		assert_almost_eq(seen.size.x / seen.size.y, picture.x / picture.y, 0.01, "not stretched in %s" % shape)
+		# Her body and the harpoon gun begin at a quarter of the width.
+		var her_left: float = seen.position.x + 0.25 * seen.size.x
+		for node: Node in menu.find_children("*", "Label", true, false) + menu.find_children("*", "Button", true, false):
+			var control: Control = node as Control
+			if control.is_visible_in_tree():
+				assert_lt(control.get_global_rect().end.x, her_left, "%s in %s" % [control.name, shape])
+		assert_eq((menu.get_node("Column/Title") as Label).text, "Полтва")
+		menu.free()
+
+
 func _assert_all_in_view(menu: Node, shape: Vector2i) -> void:
 	var view: Rect2 = get_viewport().get_visible_rect()
 	var seen: int = 0

@@ -7,3 +7,5 @@ __pycache__/
 # Their licence may not allow offering them for download: see audio/music/README.md
 audio/music/*.ogg
 audio/music/*.ogg.import
+# The song as it came from Suno. It has the name of an account in it.
+tools/music/*.mp3

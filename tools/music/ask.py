@@ -100,6 +100,8 @@ def main(arguments):
     unknown = [name for name in arguments[1:] if name not in PIECES]
     if unknown:
         sys.exit("ask.py: pieces.py has no " + ", ".join(unknown))
+    if foreign := [name for name in arguments[1:] if "chunks" not in PIECES[name]]:
+        sys.exit("ask.py: ElevenLabs is not asked for " + ", ".join(foreign))
     takes = [(name, random.randrange(1, 2**31) if seed is None else seed) for name in arguments[1:]]
     paths = [folder / ("%s-%d.wav" % take) for take in takes]
     if len(set(paths)) < len(paths):

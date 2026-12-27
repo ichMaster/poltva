@@ -80,14 +80,14 @@ def smooth(curve, seconds, step_s):
     return np.convolve(padded, weight / np.sum(weight), mode="valid")
 
 
-def evened(sound):
+def evened(sound, share=EVENED):
     """Slow changes of the volume that bring loud and quiet parts nearer to each other."""
     step = 0.25
     levels = measure.loudness_over_time(sound, RATE, step)
     middle = measure.loudness(sound, RATE)
     # What is nearly silent stays so.
     away = np.where(levels > middle - 25.0, levels - middle, 0.0)
-    gain = smooth(np.clip(-EVENED * away, -MOST_EVENED, MOST_EVENED), 3.0, step)
+    gain = smooth(np.clip(-share * away, -MOST_EVENED, MOST_EVENED), 3.0, step)
     return sound * 10.0 ** (np.interp(times(sound.shape[1]), np.arange(len(gain)) * step, gain) / 20.0)
 
 
@@ -246,10 +246,16 @@ def read_finished(path):
     return sound.data().reshape(-1, 2).T.astype(float)
 
 
+def take_of(name):
+    """The file of a take in the folder that is given."""
+    piece = PIECES[name]
+    return piece.get("take") or "%s-%d.wav" % (name, piece["seed"])
+
+
 def finish(name, folder):
     """Makes one piece. Returns the second at which it goes on, or None if it has an end."""
     piece = PIECES[name]
-    sound = read(folder / ("%s-%d.wav" % (name, piece["seed"])))[:, int(piece.get("begins_s", 0.0) * RATE):]
+    sound = read(folder / take_of(name))[:, int(piece.get("begins_s", 0.0) * RATE):]
     sound = without_rumble(sound, piece.get("bass_db", 0.0))
     goes_on = None
     if "joint" in piece:
@@ -257,7 +263,7 @@ def finish(name, folder):
         rise = int(1.0 * RATE)
         sound[:, :rise] *= np.sin(np.linspace(0.0, np.pi / 2.0, rise)) ** 2
     else:
-        sound = evened(trimmed(sound, piece.get("ends_s"), piece.get("fades_s", 6.0)))
+        sound = evened(trimmed(sound, piece.get("ends_s"), piece.get("fades_s", 6.0)), piece.get("evened", EVENED))
     # The limiter takes a little of the loudness away, so this is done twice.
     for _ in range(2):
         sound *= 10.0 ** ((LOUDNESS - measure.loudness(sound, RATE)) / 20.0)
@@ -297,7 +303,7 @@ def main(arguments):
     if unknown:
         sys.exit("pieces.py has no " + ", ".join(unknown))
     names = arguments[1:] or list(PIECES)
-    missing = [path for path in ("%s-%d.wav" % (name, PIECES[name]["seed"]) for name in names) if not (folder / path).is_file()]
+    missing = [path for path in map(take_of, names) if not (folder / path).is_file()]
     if missing:
         sys.exit("%s does not hold %s" % (folder, ", ".join(missing)))
     MUSIC.mkdir(parents=True, exist_ok=True)

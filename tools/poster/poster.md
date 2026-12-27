@@ -8,7 +8,11 @@ The picture: we stand behind Myroslava at the mouth of a brick tunnel. Her body 
 
 ![Myroslava on the quay, seen from behind, her head turned back](<Темноволоса героїня в підземному тунелі.png>)
 
-The owner made it from the prompt below with OpenAI's image generator on Dec 27, 2026, 1024 × 1536. Its content credentials (C2PA) are still in the file and say so. By [OpenAI's terms](https://openai.com/policies/terms-of-use/) the output belongs to whoever made it. Godot does not see this folder (`.gdignore`), so the picture is not in the app.
+The owner made it from the prompt below with OpenAI's image generator on Dec 27, 2026, 1024 × 1536. Its content credentials (C2PA) are still in the file and say so. By [OpenAI's terms](https://openai.com/policies/terms-of-use/) the output belongs to whoever made it. Godot does not see this folder (`.gdignore`). The main menu shows a copy without the upper 26 and the lower 116 rows, `menu/poster.jpg`:
+
+```
+sips -s format jpeg -s formatOptions 92 --cropOffset 26 0 -c 1394 1024 "tools/poster/Темноволоса героїня в підземному тунелі.png" --out menu/poster.jpg
+```
 
 ## Prompt
 

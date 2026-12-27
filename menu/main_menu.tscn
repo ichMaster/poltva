@@ -5,10 +5,21 @@
 [ext_resource type="Script" path="res://menu/menu_entries.gd" id="entries"]
 [ext_resource type="PackedScene" path="res://menu/backdrop.tscn" id="backdrop"]
 [ext_resource type="PackedScene" path="res://menu/menu_question.tscn" id="question"]
+[ext_resource type="Shader" path="res://menu/poster.gdshader" id="poster_shader"]
+[ext_resource type="Texture2D" path="res://menu/poster.jpg" id="poster_picture"]
+[ext_resource type="Script" path="res://menu/poster.gd" id="poster"]
 
 [sub_resource type="StyleBoxEmpty" id="note"]
 content_margin_left = 28.0
 content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxEmpty" id="under_title"]
+content_margin_left = 14.0
+
+[sub_resource type="ShaderMaterial" id="poster_material"]
+resource_local_to_scene = true
+shader = ExtResource("poster_shader")
+shader_parameter/shown = 0.0
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -23,6 +34,15 @@ script = ExtResource("script")
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 layout_mode = 1
 
+[node name="Poster" type="TextureRect" parent="."]
+material = SubResource("poster_material")
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("poster_picture")
+expand_mode = 1
+stretch_mode = 0
+script = ExtResource("poster")
+
 [node name="Column" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 anchor_top = 0.5
@@ -34,7 +54,7 @@ alignment = 1
 
 [node name="Title" type="Label" parent="Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 132
+theme_override_font_sizes/font_size = 190
 theme_override_constants/line_spacing = 0
 text = "Полтва"
 
@@ -42,6 +62,7 @@ text = "Полтва"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
 theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("under_title")
 text = "Сухий Брід"
 
 [node name="Space" type="Control" parent="Column"]
