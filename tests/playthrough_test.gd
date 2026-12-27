@@ -18,6 +18,10 @@ const AT_MARKS: Vector3 = Vector3(1.0, 0.4, 39.0)
 ## In the sluice hall, before the handle.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
 const TALK_LIMIT_S: float = 150.0
+## The feet of the stairs and the ladder by which she goes from the bell room over all tiers.
+const TOP_STAIR: Vector3 = Vector3(-4.875, MIDDLE_TIER_Y, 19.4)
+const LOWEST_STAIR: Vector3 = Vector3(4.875, LOWEST_TIER_Y, 19.4)
+const QUAY_LADDER: Vector3 = Vector3(7.42, QUAY_Y, 19.6)
 
 var game: Node
 var play_log: PlayLog
@@ -215,13 +219,38 @@ func see_the_bell_ring_and_talk_to_teofila() -> void:
 	assert_eq(QuestState.get_stage(), 2)
 
 
+## From the bell room to the floors that she has not seen yet, the top tier and the lowest one, and
+## down to the quay. The drought waits for them. She walks from end to end of the first bridge and
+## back, as somebody does who looks round.
+func look_round_the_tiers() -> void:
+	await go([
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 25.5)), WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 20.4)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 11.0)), WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 18.4)), WalkStep.climb_up(rungs(TOP_STAIR)),
+		WalkStep.to(Vector3(-3.0, TOP_TIER_Y, 20.6)), WalkStep.to(Vector3(-2.7, TOP_TIER_Y, 18.0)),
+		WalkStep.to(Vector3(-2.7, TOP_TIER_Y, 11.0)), WalkStep.to(Vector3(2.7, TOP_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(-2.7, TOP_TIER_Y, 11.0)), WalkStep.to(Vector3(-2.7, TOP_TIER_Y, 18.0)),
+		WalkStep.to(Vector3(-3.0, TOP_TIER_Y, 20.6)), WalkStep.climb_down(rungs(TOP_STAIR)),
+		WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 18.0)), WalkStep.to(Vector3(-2.7, MIDDLE_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 11.0)), WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, 18.0)),
+		WalkStep.to(Vector3(3.0, MIDDLE_TIER_Y, 20.6)), WalkStep.climb_down(rungs(LOWEST_STAIR))])
+	assert_eq(QuestState.get_stage(), 2, "one floor is still missing")
+	await go([
+		WalkStep.to(Vector3(2.7, LOWEST_TIER_Y, 18.0)), WalkStep.to(Vector3(2.7, LOWEST_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(-2.7, LOWEST_TIER_Y, 11.0)), WalkStep.to(Vector3(2.7, LOWEST_TIER_Y, 11.0)),
+		WalkStep.to(Vector3(2.7, LOWEST_TIER_Y, 18.0)), WalkStep.climb_down(rungs(QUAY_LADDER)),
+		WalkStep.to(Vector3(8.15, QUAY_Y, 21.4)), WalkStep.to(END_BRIDGE)])
+	assert_eq(QuestState.get_stage(), 2)
+
+
+## She has seen everything that it waits for, so it does not take until the latest time.
 func wait_for_the_drought() -> void:
-	await go([stage_begins(3, BALANCE.drought_after_offer_s + 45.0), silence()])
+	await go([stage_begins(3, BALANCE.drought_after_floors_s + 1.0), silence()])
 
 
+## From the bridge at the arrival end of the hall.
 func go_to_the_brickwork() -> void:
-	var route: Array[WalkStep] = bell_room_to_end_bridge()
-	route.append_array(end_bridge_to_canal_stair())
+	var route: Array[WalkStep] = end_bridge_to_canal_stair()
 	route.append(WalkStep.wait_until(stands_still).named("wait until the water has fallen"))
 	route.append_array(canal_stair_to_wheel())
 	route.append_array(wheel_to_brickwork())
@@ -247,6 +276,7 @@ func play_until_the_dam_cracks() -> void:
 	await come_to_the_guard_and_answer()
 	await talk_to_hnat()
 	await see_the_bell_ring_and_talk_to_teofila()
+	await look_round_the_tiers()
 	await wait_for_the_drought()
 	await go_to_the_brickwork()
 	await go_through_the_passage_to_ostap()

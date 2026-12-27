@@ -4,19 +4,23 @@ extends PlaythroughTest
 ## for the choice run out, she drowns after it.
 
 
-## The drought waits for the offer of Hnat, and the final shot comes at the latest time.
+## The drought waits for the offer of Hnat. She has seen nothing but the quays, so it comes at the
+## latest time after it, and so does the final shot.
 func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> void:
 	await come_to_the_guard_and_answer()
+	var passed_at_s: float = QuestState.get_played_s()
 	await go(end_bridge_to_canal_stair())
 	await go([
 		WalkStep.wait_until(QuestState.has_heard.bind(Summons.LINE), BALANCE.summons_first_s + 60.0).named("wait until somebody sends her to Hnat"),
-		WalkStep.wait(BALANCE.drought_after_offer_s)])
+		# The call comes a little earlier, because she has walked meanwhile.
+		WalkStep.wait(BALANCE.drought_latest_s - BALANCE.summons_first_s + 30.0)])
+	assert_gt(QuestState.get_played_s() - passed_at_s, BALANCE.drought_latest_s)
 	assert_eq(QuestState.get_stage(), 2, "no drought without his offer")
 	await go(find_way(END_BRIDGE))
 	await talk_to_hnat()
 	var heard_at_s: float = QuestState.get_played_s()
-	await go(find_way(END_BRIDGE) + end_bridge_to_canal_stair() + ([stage_begins(3, BALANCE.drought_after_offer_s)] as Array[WalkStep]))
-	assert_between(QuestState.get_played_s() - heard_at_s, BALANCE.drought_after_offer_s - 15.0, BALANCE.drought_after_offer_s + 1.0)
+	await go(find_way(END_BRIDGE) + end_bridge_to_canal_stair() + ([stage_begins(3, BALANCE.drought_latest_s)] as Array[WalkStep]))
+	assert_between(QuestState.get_played_s() - heard_at_s, BALANCE.drought_latest_s - 15.0, BALANCE.drought_latest_s + 1.0)
 	assert_false(QuestState.knows(&"bell_rings_by_itself") or QuestState.knows(&"bell_was_seen_ringing"))
 	await go([WalkStep.wait_until(stands_still).named("wait until the water has fallen")])
 	await go(canal_stair_to_wheel() + wheel_to_brickwork())

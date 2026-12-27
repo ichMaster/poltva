@@ -18,6 +18,7 @@ func test_the_story_without_an_attack() -> void:
 	await come_to_the_guard_and_answer()
 	await talk_to_hnat()
 	await see_the_bell_ring_and_talk_to_teofila()
+	await look_round_the_tiers()
 	await wait_for_the_drought()
 	await go_to_the_brickwork()
 	await go(gap_to_island())

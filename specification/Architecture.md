@@ -83,7 +83,7 @@ poltva/
 | Hall | `level/` | Materials of the hall's models and the wheel that turns | none | `water_level_changed` |
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
-| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin, the bell in the tunnel and the one that rings by itself, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
+| Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, lines of events, the end | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
 | Intro | `level/intro/` | The introduction of a new game: its own camera, eight shots that follow the recordings, the rings on the water in one of them (`StirredWater`), skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
 | Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
 | Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds`, LightGrid, the hanging loads and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
@@ -193,7 +193,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
   - `Rungs` are rungs or a ladder that the player climbs.
   - `RouteLink` is a way that a navigation mesh cannot show: a hole, a door, a drop. The baker reads it, and LevelNavigation finds a door again by its path in the tree. `only_player` marks a way that nobody else takes. A door sets `one_way` of its link to false and emits `opened`; a door with another signal would not change the paths.
   - `Interactable` is something to use with E. The player calls its `use()`, or `refuse()` if she cannot pay; Ostap calls the `use()` of the door when he leaves; the owner of the node listens to its signals `used` and `refused`. `price` is what it costs in matches, `amount` how much of a thing she gets. With `only_tells` it only shows a text, without the key. `&"wrench_work"` makes the player strike `amount` blows. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key.
-  - `Target`, in `actors/`, is somebody who can be noticed and hit. The player, every enemy, the named characters and the residents carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes, whether it stands in the dark of a broken lamp) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()`.
+  - `Target`, in `actors/`, is somebody who can be noticed and hit. The player, every enemy, the named characters and the residents carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes, whether it stands on ground, whether it stands in the dark of a broken lamp) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()`.
   - Ground that moves is an `AnimatableBody3D` moved in `_physics_process`, so that it carries the player.
 - Node groups are part of the contracts between scripts:
   - `player`, `zones`, `interactables`, `rungs` and `route_links` hold what their names say.
@@ -366,11 +366,13 @@ Example:
   "door_is_open": false,
   "choice": null,
   "since_offer_s": 0.0,
+  "floors_visited": ["quay", "tier_1"],
+  "since_floors_s": 0.0,
   "played_s": 512.4
 }
 ```
 
-`map` is null or the name of the water for which her map was drawn. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork that she has broken, lamps shot out and loads that have come down. `step` is the last checkpoint on the way through the stage, and 0 is its beginning. `since_offer_s` is the seconds since Hnat's offer. Both may be missing in older files and then count as 0. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
+`map` is null or the name of the water for which her map was drawn. The file holds at least as many harpoons as she had at the last checkpoint; what sticks in walls is not in it. `things_taken` also holds the brickwork that she has broken, lamps shot out and loads that have come down. `step` is the last checkpoint on the way through the stage, and 0 is its beginning. `since_offer_s` is the seconds since Hnat's offer. `floors_visited` holds the floors on which she has been before the drought, and `since_floors_s` the seconds since the last of all five. All four may be missing in older files; then the numbers count as 0, and she has been on no floor. The file is written under a second name first and renamed when it is complete, so a crash cannot leave half a file.
 
 A file with an unknown `version` is treated as corrupted.
 

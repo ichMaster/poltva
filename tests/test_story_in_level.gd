@@ -107,6 +107,46 @@ func test_on_the_way_through_the_canal_bed_she_speaks_before_the_opening() -> vo
 	assert_eq(_heard.count(&"myroslava_bricks_01"), 1)
 
 
+## With her own feet: only a floor on which she walks counts, and the long ladder leads past the lowest
+## tier. Hanging on it at the height of that tier or falling past it is not enough.
+func test_only_the_floors_on_which_she_walks_count_as_visited() -> void:
+	QuestState.begin_stage(2)
+	player.place_at(END_BRIDGE)
+	var long_ladder: Rungs = rungs(LONG_LADDER)
+	await _go_on([
+		WalkStep.to(Vector3(-4.3, QUAY_Y, 21.7)), WalkStep.to(Vector3(-4.1, QUAY_Y, 20.2)),
+		WalkStep.to(Vector3(-4.3, QUAY_Y, 21.7)), WalkStep.to(END_BRIDGE)])
+	assert_eq(_get_visited(), [&"quay"] as Array[StringName])
+	for time: int in 4:
+		await _go_on([WalkStep.climb_up(long_ladder), WalkStep.climb_down(long_ladder)])
+	assert_does_not_have(_get_visited(), &"tier_1", "she has climbed past it eight times")
+
+	var hangs: Callable = func() -> bool: return player.get_motion() == Player.Motion.CLIMB
+	player.place_at(Vector3(-3.4, LOWEST_TIER_Y, 21.4))
+	Input.action_press(&"move_forward")
+	await wait_until(hangs, 5.0)
+	Input.action_release(&"move_forward")
+	assert_true(hangs.call(), "she has taken hold of it")
+	await wait_physics_frames(roundi(BALANCE.floor_counts_after_s * 60.0) + 60)
+	assert_true(hangs.call())
+	assert_almost_eq(player.global_position.y, LOWEST_TIER_Y, 0.6)
+	assert_does_not_have(_get_visited(), &"tier_1", "nor does it help to hang there")
+
+	for time: int in 5:
+		player.place_at(Vector3(-7.9, TOP_TIER_Y, 21.4))
+		await wait_physics_frames(3)
+		assert_false(player.is_on_ground(), "she falls")
+		await _go_on([WalkStep.wait_until(player.is_on_ground, 5.0)])
+		assert_almost_eq(player.global_position.y, QUAY_Y, 0.05, "she has fallen past all tiers")
+	assert_does_not_have(_get_visited(), &"tier_1")
+	assert_does_not_have(_get_visited(), &"tier_3")
+
+	await _go_on([
+		WalkStep.to(Vector3(-7.9, QUAY_Y, 19.0)), WalkStep.to(Vector3(-7.9, QUAY_Y, -0.8)),
+		WalkStep.climb_up(rungs(Vector3(-7.42, QUAY_Y, -0.8))), WalkStep.wait(BALANCE.floor_counts_after_s)])
+	assert_has(_get_visited(), &"tier_1", "on the left gallery")
+
+
 ## The bell that rings on arrival is heard on the way through the tunnel, more than once.
 func test_the_bell_calls_her_on_the_way_to_the_guard() -> void:
 	var rings: Array[float] = []
@@ -127,6 +167,12 @@ func test_the_bell_calls_her_on_the_way_to_the_guard() -> void:
 func _go_on(route: Array[WalkStep]) -> void:
 	var result: WalkResult = await walker.walk(route)
 	assert_true(result.is_ok(), result.describe())
+
+
+func _get_visited() -> Array[StringName]:
+	var save: SaveGame = SaveGame.new()
+	(level.get_node("Story") as Story)._floors.write_to(save)
+	return save.floors_visited
 
 
 func _stands_still() -> bool:

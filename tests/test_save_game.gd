@@ -57,6 +57,8 @@ func _full_save() -> SaveGame:
 	save.things_taken = [&"Pickups/Tunnel", &"Matches/TopTier"]
 	save.door_is_open = true
 	save.since_offer_s = 500.0 / 7.0
+	save.floors_visited = [&"quay", &"tier_3"]
+	save.since_floors_s = 100.0 / 7.0
 	save.played_s = 1234.0 + 1.0 / 60.0
 	return save
 
@@ -87,7 +89,7 @@ func test_every_field_comes_back_from_the_file() -> void:
 	var save: SaveGame = _full_save()
 	var values: Dictionary = _values_of(save)
 	var usual: Dictionary = _values_of(SaveGame.new())
-	assert_eq(values.size(), 18, "the fields of the class")
+	assert_eq(values.size(), 20, "the fields of the class")
 	for field: String in values:
 		assert_ne(values[field], usual[field], "%s is not the usual value, so its loss is seen" % field)
 	assert_true(save.write_to(_file))
@@ -232,13 +234,28 @@ func test_every_field_must_be_there() -> void:
 		for field: String in part.keys():
 			var value: Variant = part[field]
 			part.erase(field)
-			if field in ["step", "since_offer_s"]:
+			if field in ["step", "since_offer_s", "floors_visited", "since_floors_s"]:
 				# Files that were written before there was this field.
-				assert_eq(float(SaveGame.from_text(JSON.stringify(fields)).get(field)), 0.0, field)
+				var older: SaveGame = SaveGame.from_text(JSON.stringify(fields))
+				assert_not_null(older, "without %s" % field)
+				if older != null:
+					assert_eq(older.get(field), SaveGame.new().get(field), field)
 			else:
 				assert_null(SaveGame.from_text(JSON.stringify(fields)), "without %s" % field)
 			part[field] = value
 	assert_not_null(SaveGame.from_text(JSON.stringify(fields)), "all of them are there again")
+
+
+## A game from before the owner's wish of Dec 27, 2026, that the drought waits for the floors.
+func test_a_file_that_knows_nothing_of_floors_is_a_saved_game() -> void:
+	var fields: Dictionary = JSON.parse_string(_full_save().to_text())
+	fields.erase("floors_visited")
+	fields.erase("since_floors_s")
+	var save: SaveGame = SaveGame.from_text(JSON.stringify(fields))
+	assert_not_null(save)
+	assert_eq(save.floors_visited, [] as Array[StringName])
+	assert_eq(save.since_floors_s, 0.0)
+	assert_eq(save.since_offer_s, 71.429)
 
 
 func test_every_field_must_make_sense() -> void:
@@ -247,7 +264,8 @@ func test_every_field_must_make_sense() -> void:
 		"version": NO_COUNT + [0, 2], "stage": NO_COUNT + [0, 6], "step": NO_COUNT, "water": NO_WATER + [null],
 		"equipment": [null, 1, "a", [], {}],
 		"lines_heard": NO_NAMES, "facts_known": NO_NAMES, "things_taken": NO_NAMES,
-		"choice": ["", "lie", "TRUTH", "none", 0, false, [], {}], "door_is_open": NO_FLAG, "since_offer_s": NO_TIME, "played_s": NO_TIME,
+		"choice": ["", "lie", "TRUTH", "none", 0, false, [], {}], "door_is_open": NO_FLAG, "since_offer_s": NO_TIME,
+		"floors_visited": NO_NAMES, "since_floors_s": NO_TIME, "played_s": NO_TIME,
 	}
 	assert_eq(_sorted(wrong.keys()), _sorted(fields.keys()), "all fields are tried")
 	_expect_refused(fields, fields, wrong)

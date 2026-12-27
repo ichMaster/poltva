@@ -41,6 +41,7 @@ func test_the_story_goes_on_from_every_file() -> void:
 	await see_the_bell_ring_and_talk_to_teofila()
 	await fetch(thing_at("Matches/BellRoom"), Vector3(0.9, MIDDLE_TIER_Y, 28.2))
 	await go(find_way(Vector3(2.7, MIDDLE_TIER_Y, 25.5)))
+	await look_round_the_tiers()
 	await wait_for_the_drought()
 	_close_and_open("stage 3")
 
@@ -107,6 +108,7 @@ func _buy_a_map_of_the_drought() -> void:
 	await go(end_bridge_to_bell_room().slice(0, 4))
 	await fetch(level.get_node("Characters/Yurchyk/MapOffer") as Interactable, Vector3(2.7, MIDDLE_TIER_Y, 15.4))
 	await go(find_way(Vector3(2.7, MIDDLE_TIER_Y, 20.4)))
+	await go(bell_room_to_end_bridge().slice(1))
 
 
 ## The harpoon lies in the canal bed, a few steps back from the brickwork.
@@ -173,6 +175,8 @@ func _note(save: SaveGame) -> void:
 func _look() -> Dictionary[String, Variant]:
 	var weapons: PlayerWeapons = player.get_node("Camera/Weapons")
 	var purse: PlayerPurse = player.get_node("Purse")
+	var floors: SaveGame = SaveGame.new()
+	(level.get_node("Story") as Story)._floors.write_to(floors)
 	var taken: PackedStringArray = []
 	for group: String in ["Pickups", "Matches"]:
 		for thing: Node3D in level.get_node(group).get_children():
@@ -195,6 +199,8 @@ func _look() -> Dictionary[String, Variant]:
 		"door is open": door().is_open(),
 		"choice": QuestState.get_choice(),
 		"since the offer": snappedf((level.get_node("Story") as Story)._since_offer_s, 0.001),
+		"floors visited": floors.floors_visited,
+		"since the last floor": floors.since_floors_s,
 		"time played": snappedf(QuestState.get_played_s(), 0.001),
 	}
 
@@ -203,6 +209,6 @@ func _look() -> Dictionary[String, Variant]:
 func _assert_every_field_has_changed() -> void:
 	for field: String in _saved["stage 2"]:
 		var values: Array = _saved.values().map(func(state: Dictionary) -> Variant: return state[field])
-		gut.p("%s: %s" % [field, values if field not in ["lines heard", "facts known"] else values.map(func(names: Array) -> int: return names.size())])
+		gut.p("%s: %s" % [field, values if field not in ["lines heard", "facts known", "floors visited"] else values.map(func(names: Array) -> int: return names.size())])
 		if field != "wrench":
 			assert_false(values.all(func(value: Variant) -> bool: return value == values[0]), "%s changes in this game" % field)

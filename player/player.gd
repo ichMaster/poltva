@@ -340,6 +340,7 @@ func _show_to_others() -> void:
 	_target.height_m = _top
 	_target.velocity = velocity
 	_target.is_crouching = is_crouching()
+	_target.is_on_ground = is_on_ground()
 	_target.depth_m = get_depth()
 	_target.eyes = get_eyes()
 

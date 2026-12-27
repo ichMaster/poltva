@@ -52,6 +52,13 @@ var door_is_open: bool = false
 var since_offer_s: float = 0.0:
 	set(value):
 		since_offer_s = roundf(value * 1000.0) / 1000.0
+## The floors of the settlement on which she has been before the drought, by the names in
+## FloorsVisited, and how long ago she has been on the last of all of them. In a file that was written
+## before there were these fields she has been on none.
+var floors_visited: Array[StringName] = []
+var since_floors_s: float = 0.0:
+	set(value):
+		since_floors_s = roundf(value * 1000.0) / 1000.0
 ## Seconds in the level.
 var played_s: float = 0.0:
 	set(value):
@@ -121,14 +128,16 @@ func to_text() -> String:
 		"things_taken": things_taken,
 		"door_is_open": door_is_open,
 		"since_offer_s": since_offer_s,
+		"floors_visited": floors_visited,
+		"since_floors_s": since_floors_s,
 		"played_s": played_s,
 	}
 	return JSON.stringify(fields, "  ", false)
 
 
 ## Null if the text is no saved game of this version: cut off, no JSON, an unknown version, or
-## a field that is missing or makes no sense. Only "step" and "since_offer_s"
-## may be missing.
+## a field that is missing or makes no sense. Only "step", "since_offer_s", "floors_visited" and
+## "since_floors_s" may be missing.
 static func from_text(text: String) -> SaveGame:
 	var json: JSON = JSON.new()
 	var error: Error = _quietly(json.parse.bind(text))
@@ -147,6 +156,8 @@ static func from_text(text: String) -> SaveGame:
 	save.things_taken = _names(fields["things_taken"])
 	save.door_is_open = fields["door_is_open"]
 	save.since_offer_s = fields.get("since_offer_s", 0.0)
+	save.floors_visited = _names(fields.get("floors_visited", []) as Array)
+	save.since_floors_s = fields.get("since_floors_s", 0.0)
 	save.played_s = fields["played_s"]
 	var equipment: Dictionary = fields["equipment"]
 	save.harpoons = int(equipment["harpoons"] as float)
@@ -179,6 +190,8 @@ static func _is_complete(fields: Dictionary) -> bool:
 		and _are_names(fields.get("things_taken"))
 		and fields.get("door_is_open") is bool
 		and _is_time(fields.get("since_offer_s", 0.0))
+		and _are_names(fields.get("floors_visited", []))
+		and _is_time(fields.get("since_floors_s", 0.0))
 		and _is_time(fields.get("played_s"))
 	)
 

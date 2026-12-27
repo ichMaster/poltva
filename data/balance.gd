@@ -345,8 +345,15 @@ extends Resource
 @export var arrival_bell_every_s: float
 ## In stage 2 the bell rings by itself when she has been in its room for so long.
 @export var bell_alone_after_s: float
-## The drought begins so long after she has heard Hnat's offer, and never without it.
-@export var drought_after_offer_s: float
+## A floor of the main hall, or the bell room, counts as visited when she has stood or walked on it for
+## so long in all.
+@export var floor_counts_after_s: float
+## The drought begins so long after she has both heard Hnat's offer and visited all of these floors.
+@export var drought_after_floors_s: float
+## Counted from the offer alone it begins never earlier than the first time, and at the latest after
+## the second one, whatever she has visited. Without the offer it never begins.
+@export var drought_earliest_s: float
+@export var drought_latest_s: float
 ## Until she has heard it a resident sends her to him, for the first time so long after the beginning
 ## of stage 2, and again after every such time.
 @export var summons_first_s: float

@@ -22,8 +22,8 @@ const BELL_ROOM: int = 4
 const SLUICE: int = 6
 
 const BELL_WAS_SEEN: StringName = &"bell_was_seen_ringing"
-## She has heard what Hnat offers for the answer. The drought follows some minutes later, and as long
-## as she has not talked to him there is none: see Summons.
+## She has heard what Hnat offers for the answer. The drought follows when she has looked round the
+## settlement as well, and as long as she has not talked to him there is none: see Summons.
 const OFFER: StringName = &"hnat_pays_for_the_answer"
 ## The people of the station have whispered that the water leaves: see Whispers.
 const STATION_SAW_IT: StringName = &"station_saw_water_leave"
@@ -95,6 +95,8 @@ var _sounds: StringName = &""
 var _until_ring_s: float = BALANCE.arrival_bell_first_s
 ## How long ago she has heard Hnat's offer. The saved game keeps it, and a failure does not set it back.
 var _since_offer_s: float = 0.0
+## On which floors of the settlement she has been. It is kept in the same way.
+var _floors: FloorsVisited = FloorsVisited.new()
 ## How long the water has stood since it fell before her eyes in the drought. INF if it did not.
 var _stands_s: float = INF
 ## She has talked to Ostap and has not gone away from him since.
@@ -167,6 +169,8 @@ func _watch(her: Target, delta: float) -> void:
 	if zone != 0 and zone != _zone:
 		_zone = zone
 		_quiet_s = 0.0
+	if _stage < 3:
+		_floors.watch(her, zone, delta)
 
 
 ## A stage begins, or she comes back to its beginning.
@@ -218,8 +222,17 @@ func _go_on_with_station(delta: float) -> void:
 		# Otherwise a saved game would send her to Hnat once more.
 		QuestState.save_game()
 	_since_offer_s += delta
-	if _since_offer_s >= BALANCE.drought_after_offer_s and not _somebody_talks():
+	if _is_time_for_drought() and not _somebody_talks():
 		QuestState.begin_stage(3)
+
+
+## A while after she has both heard the offer and been on every floor. Nothing tells her that the
+## story waits for the floors, so it does not wait for ever.
+func _is_time_for_drought() -> bool:
+	if _since_offer_s >= BALANCE.drought_latest_s:
+		return true
+	return (_since_offer_s >= BALANCE.drought_earliest_s
+			and minf(_since_offer_s, _floors.get_since_last_s()) >= BALANCE.drought_after_floors_s)
 
 
 ## She has heard the offer, and the drought has not begun yet.
@@ -425,10 +438,12 @@ func _on_line_ended(line: StringName) -> void:
 
 func _on_saving(save: SaveGame) -> void:
 	save.since_offer_s = _since_offer_s
+	_floors.write_to(save)
 
 
 func _on_loaded(save: SaveGame) -> void:
 	_since_offer_s = save.since_offer_s
+	_floors.read_from(save)
 
 
 func _on_checkpoint_restored(_restored_stage: int, _place: Transform3D) -> void:

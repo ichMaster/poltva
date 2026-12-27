@@ -678,6 +678,8 @@ func _file_with_everything(stage: int, choice: StringName) -> Dictionary:
 		"things_taken": ["Matches/Tunnel", "Pickups/Tunnel", "Pickups/QuayNet"],
 		"door_is_open": true,
 		"since_offer_s": 0.0,
+		"floors_visited": ["quay", "tier_2"],
+		"since_floors_s": 0.0,
 		"played_s": 754.25,
 	}
 	if not choice.is_empty():

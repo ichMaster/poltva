@@ -29,6 +29,9 @@ var is_active: bool = true
 ## Metres per second.
 var velocity: Vector3 = Vector3.ZERO
 var is_crouching: bool = false
+## Whether the owner stands or walks on something, and does not climb, fall or swim. Only the player
+## keeps it up to date.
+var is_on_ground: bool = false
 var lamp_is_on: bool = false
 ## Whether the owner is where a lamp has been shot out and no other one gives as much light.
 var is_in_dark: bool = false

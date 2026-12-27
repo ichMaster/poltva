@@ -36,6 +36,11 @@ const WALKWAY: Vector3 = Vector3(2.7, 5.6, -40.0)
 const LANDING: Vector3 = Vector3(4.1, 5.6, -71.0)
 ## The ramp from the sluice hall up to the walkway. It belongs to neither of them.
 const RAMP: Vector3 = Vector3(4.1, 4.3, -70.0)
+## A place on each floor of the settlement: the first two on the right side, the next ones on the left.
+const FLOORS: Dictionary[StringName, Vector3] = {
+	&"quay": Vector3(4.5, 0.3, 1.0), &"tier_1": Vector3(2.7, 2.4, 5.0), &"tier_2": Vector3(-2.7, 5.6, 5.0),
+	&"tier_3": Vector3(-2.7, 8.8, -5.0), &"bell_room": BELL_ROOM,
+}
 const PLACES: Dictionary[int, Vector3] = {
 	1: START, 2: FOOTBRIDGE, 3: IN_THE_HALL, 4: BELL_ROOM, 5: PASSAGE, 6: PLATFORM, 7: WALKWAY,
 }
@@ -86,6 +91,7 @@ func before_each() -> void:
 	_her.add_to_group(&"player")
 	var target: Target = Target.new()
 	target.is_player = true
+	target.is_on_ground = true
 	_her.add_child(target)
 	_her.global_position = START
 	_clock.speed_up()
@@ -232,16 +238,18 @@ func test_without_teofila_only_she_speaks() -> void:
 	assert_eq(_heard, [&"myroslava_alone_01"] as Array[StringName])
 
 
-## Nothing else begins it: neither what she has seen and heard of the bell nor the time.
-func test_the_drought_follows_the_offer_of_hnat() -> void:
+## Nothing else begins it: neither what she has seen and heard of the bell, nor the floors, nor the
+## time. Floors on which she has been before count, so after the offer only the shortest time is left.
+func test_there_is_no_drought_without_the_offer_of_hnat() -> void:
 	_enter(2)
 	QuestState.learn(&"bell_was_seen_ringing")
 	QuestState.learn(&"bell_rings_by_itself")
+	await _visit(FLOORS.keys())
 	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.drought_after_offer_s * 3.0)
+	await _seconds(BALANCE.drought_latest_s + 60.0)
 	assert_eq(_stages, [2] as Array[int], "as long as she has not talked to him")
 	QuestState.learn(OFFER)
-	await _seconds(BALANCE.drought_after_offer_s - 1.0)
+	await _seconds(BALANCE.drought_earliest_s - 1.0)
 	assert_eq(_stages, [2] as Array[int])
 	assert_eq(WaterSystem.get_state(), WORKING)
 	await _seconds(1.1)
@@ -250,88 +258,180 @@ func test_the_drought_follows_the_offer_of_hnat() -> void:
 	assert_true(WaterSystem.is_moving(), "it falls before her eyes")
 
 
-func test_the_offer_alone_is_enough_and_its_time_runs_in_every_zone() -> void:
+func test_the_drought_waits_for_each_of_the_floors() -> void:
+	for missing: StringName in FLOORS:
+		await _load(2, &"", FACTS_OF_THE_STATION)
+		var others: Array[StringName] = FLOORS.keys()
+		others.erase(missing)
+		await _visit(others)
+		await _seconds(BALANCE.drought_earliest_s + BALANCE.drought_after_floors_s + 30.0)
+		assert_eq(_stages, [] as Array[int], "without %s" % missing)
+		_her.global_position = FLOORS[missing]
+		await _seconds(BALANCE.floor_counts_after_s + BALANCE.drought_after_floors_s - 1.0)
+		assert_eq(_stages, [] as Array[int], "%s, but not at once" % missing)
+		await _seconds(1.1)
+		assert_eq(_stages, [3] as Array[int], missing)
+
+
+## Whoever sees the last floor right after the offer has the shortest time all the same.
+func test_the_drought_never_comes_right_after_the_offer() -> void:
+	assert_gt(BALANCE.drought_earliest_s, BALANCE.drought_after_floors_s + BALANCE.floor_counts_after_s + 1.0)
 	_enter(2)
+	for fact: StringName in FACTS_OF_THE_STATION.slice(0, 2):
+		QuestState.learn(fact)
+	await _visit([&"quay", &"tier_1", &"tier_3", &"bell_room"])
+	_her.global_position = FLOORS[&"tier_2"]
 	QuestState.learn(OFFER)
-	for zone: int in [3, 4, 2, 1]:
-		_her.global_position = PLACES[zone]
-		await _seconds(BALANCE.drought_after_offer_s / 4.0 - 0.5)
-		assert_eq(_stages, [2] as Array[int], "zone %d" % zone)
-	_her.global_position = BELL_ROOM
-	await _seconds(2.1)
+	await _seconds(BALANCE.drought_earliest_s - 1.0)
+	assert_eq(_stages, [2] as Array[int])
+	await _seconds(1.1)
 	assert_eq(_stages, [2, 3] as Array[int])
 
 
-func test_the_time_stands_still_in_a_pause() -> void:
+## Nothing tells her what the story waits for, so whoever does not find a floor is not stuck.
+func test_at_the_latest_the_drought_comes_whatever_she_has_seen() -> void:
 	_enter(2)
-	_her.global_position = IN_THE_HALL
 	QuestState.learn(OFFER)
-	await _seconds(BALANCE.drought_after_offer_s - 1.0)
+	await _visit([&"quay", &"tier_1", &"tier_2"])
+	var spent_s: float = _now()
+	await _seconds(BALANCE.drought_latest_s - spent_s - 1.0)
+	assert_eq(_stages, [2] as Array[int])
+	await _seconds(1.1)
+	assert_eq(_stages, [2, 3] as Array[int])
+
+
+## So does whoever goes on with a file that knows nothing of floors: the time counts, and she has
+## been on none.
+func test_a_game_from_an_older_file_goes_on_until_the_latest_time() -> void:
+	const SINCE_OFFER_S: float = 170.0
+	await _load(2, &"", FACTS_OF_THE_STATION, [], SINCE_OFFER_S)
+	_her.global_position = IN_THE_HALL
+	await _seconds(BALANCE.drought_latest_s - SINCE_OFFER_S - 1.0)
+	assert_eq(_stages, [] as Array[int])
+	await _seconds(1.1)
+	assert_eq(_stages, [3] as Array[int])
+
+
+func test_whoever_only_falls_or_climbs_past_a_floor_has_not_been_there() -> void:
+	await _load(2, &"", FACTS_OF_THE_STATION)
+	await _visit([&"quay", &"tier_2", &"tier_3", &"bell_room"])
+	var target: Target = Target.find_player(get_tree())
+	target.is_on_ground = false
+	await _visit([&"tier_1", &"tier_1", &"tier_1"])
+	target.is_on_ground = true
+	_her.global_position = IN_THE_HALL
+	await _seconds(BALANCE.drought_earliest_s + BALANCE.drought_after_floors_s + 30.0)
+	assert_eq(_stages, [] as Array[int])
+	await _visit([&"tier_1"])
+	await _seconds(BALANCE.drought_after_floors_s + 0.1)
+	assert_eq(_stages, [3] as Array[int])
+
+
+func test_the_time_before_the_drought_runs_in_every_zone() -> void:
+	await _load(2, &"", FACTS_OF_THE_STATION.slice(0, 2))
+	await _visit(FLOORS.keys())
+	QuestState.learn(OFFER)
+	for zone: int in [3, 4, 2, 1]:
+		_her.global_position = PLACES[zone]
+		await _seconds(BALANCE.drought_earliest_s / 4.0 - 0.5)
+		assert_eq(_stages, [] as Array[int], "zone %d" % zone)
+	_her.global_position = BELL_ROOM
+	await _seconds(2.1)
+	assert_eq(_stages, [3] as Array[int])
+
+
+func test_the_time_stands_still_in_a_pause() -> void:
+	await _load(2, &"", FACTS_OF_THE_STATION, [], BALANCE.drought_earliest_s, FLOORS.keys())
+	_her.global_position = IN_THE_HALL
+	await _seconds(BALANCE.drought_after_floors_s - 1.1)
 	get_tree().paused = true
 	await _seconds(5.0)
 	get_tree().paused = false
 	await _seconds(0.5)
-	assert_eq(_stages, [2] as Array[int])
+	assert_eq(_stages, [] as Array[int])
 	await _seconds(0.6)
-	assert_eq(_stages, [2, 3] as Array[int])
+	assert_eq(_stages, [3] as Array[int])
 
 
 ## She goes on talking to Hnat.
 func test_the_drought_does_not_begin_in_the_middle_of_a_conversation() -> void:
-	_enter(2)
+	await _load(2, &"", FACTS_OF_THE_STATION, [], BALANCE.drought_earliest_s, FLOORS.keys())
 	_her.global_position = BESIDE_HNAT
-	QuestState.learn(OFFER)
-	await _seconds(BALANCE.drought_after_offer_s - 2.0)
+	var due_at: float = _now() + BALANCE.drought_after_floors_s
+	await _seconds(BALANCE.drought_after_floors_s - 2.0)
 	var hnat: Character = _character(&"hnat")
 	hnat.begin_talk(_her)
 	assert_true(await _until(func() -> bool: return not hnat.is_talking(), 90.0))
 	var ended_at: float = _now()
-	assert_gt(ended_at, BALANCE.drought_after_offer_s + 1.0, "it was time already")
+	assert_gt(ended_at, due_at + 1.0, "it was time already")
 	await _seconds(0.1)
-	assert_eq(_stages, [2, 3] as Array[int])
-	assert_almost_eq(_stages_at[1], ended_at, EXACT_S)
+	assert_eq(_stages, [3] as Array[int])
+	assert_almost_eq(_stages_at[0], ended_at, EXACT_S)
 
 
-## A failure on the way takes no time away from her and gives her none.
-func test_a_failure_does_not_set_back_the_time_before_the_drought() -> void:
-	_enter(2)
-	_her.global_position = IN_THE_HALL
-	QuestState.learn(OFFER)
-	await _seconds(BALANCE.drought_after_offer_s - 1.0)
+## Nor does the latest time break into it.
+func test_the_latest_time_waits_for_the_end_of_a_conversation_too() -> void:
+	await _load(2, &"", FACTS_OF_THE_STATION, [], BALANCE.drought_latest_s - 2.0)
+	_her.global_position = BESIDE_HNAT
+	var hnat: Character = _character(&"hnat")
+	hnat.begin_talk(_her)
+	await _seconds(3.0)
+	assert_true(hnat.is_talking())
+	assert_eq(_stages, [] as Array[int])
+	assert_true(await _until(func() -> bool: return not hnat.is_talking(), 90.0))
+	await _seconds(0.1)
+	assert_eq(_stages, [3] as Array[int])
+
+
+## A failure on the way takes no time and no floor away from her, and gives her none.
+func test_a_failure_does_not_set_back_the_way_to_the_drought() -> void:
+	await _load(2, &"", FACTS_OF_THE_STATION)
+	await _visit([&"quay", &"tier_1", &"tier_2", &"bell_room"])
+	QuestState.report_failure(&"restart")
+	await _visit([&"tier_3"])
+	await _seconds(BALANCE.drought_after_floors_s - 1.0)
 	QuestState.report_failure(&"restart")
 	_her.global_position = IN_THE_HALL
 	await _seconds(0.5)
-	assert_eq(_stages, [2] as Array[int])
+	assert_eq(_stages, [] as Array[int])
 	await _seconds(0.7)
-	assert_eq(_stages, [2, 3] as Array[int])
+	assert_eq(_stages, [3] as Array[int])
 
 
 ## The file is written when she has heard the offer, and once more when she stops the game or closes
 ## the window.
-func test_a_loaded_game_goes_on_with_the_time_that_is_left() -> void:
+func test_a_loaded_game_goes_on_with_the_floors_and_the_time_that_is_left() -> void:
 	QuestState.save_file = ScratchFiles.path_of("story.json")
 	_enter(2)
-	_her.global_position = IN_THE_HALL
-	await _seconds(1.0)
+	for fact: StringName in FACTS_OF_THE_STATION.slice(0, 2):
+		QuestState.learn(fact)
+	await _visit([&"bell_room", &"tier_2"])
 	QuestState.learn(OFFER)
 	await _seconds(0.1)
 	var save: SaveGame = SaveGame.read_from(QuestState.save_file)
 	assert_true(OFFER in save.facts_known, "she has not to hear it again")
 	assert_almost_eq(save.since_offer_s, 0.0, EXACT_S)
+	assert_eq(save.floors_visited, [&"bell_room", &"tier_2"] as Array[StringName], "also those from before the offer")
 	await _seconds(60.0)
 	get_tree().paused = true
 	get_tree().paused = false
-	assert_almost_eq(SaveGame.read_from(QuestState.save_file).since_offer_s, 60.0, 0.2)
-	await _seconds(60.0)
+	save = SaveGame.read_from(QuestState.save_file)
+	assert_almost_eq(save.since_offer_s, 60.0, 0.2)
+	assert_eq(save.since_floors_s, 0.0)
+	await _load(2, &"", save.facts_known, [], save.since_offer_s, save.floors_visited, save.since_floors_s)
+	await _visit([&"quay", &"tier_1", &"tier_3"])
+	await _seconds(BALANCE.drought_after_floors_s - 15.0)
+	assert_eq(_stages, [] as Array[int])
 	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 	save = SaveGame.read_from(QuestState.save_file)
 	QuestState.delete_save()
 	QuestState.save_file = ""
 	assert_eq(save.stage, 2)
-	assert_almost_eq(save.since_offer_s, 120.0, 0.2)
-	await _load(2, &"", save.facts_known, [], save.since_offer_s)
-	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.drought_after_offer_s - save.since_offer_s - 1.0)
+	assert_almost_eq(save.since_floors_s, BALANCE.drought_after_floors_s - 15.0, 0.2)
+	assert_eq(save.floors_visited.size(), FLOORS.size())
+	await _load(2, &"", save.facts_known, [], save.since_offer_s, save.floors_visited, save.since_floors_s)
+	_her.global_position = FOOTBRIDGE
+	await _seconds(14.0)
 	assert_eq(_stages, [] as Array[int])
 	await _seconds(1.2)
 	assert_eq(_stages, [3] as Array[int])
@@ -785,8 +885,9 @@ func test_a_loaded_game_goes_on_in_every_stage() -> void:
 	await _seconds(BALANCE.bell_alone_after_s + 0.5)
 	assert_eq(_rings.size(), 1, "stage 2: the bell rings by itself")
 	QuestState.learn(OFFER)
+	await _visit(FLOORS.keys())
 	assert_true(await _until(
-			func() -> bool: return QuestState.get_stage() == 3, BALANCE.drought_after_offer_s + 10.0))
+			func() -> bool: return QuestState.get_stage() == 3, BALANCE.drought_earliest_s + 10.0))
 
 	await _load(3)
 	assert_eq(WaterSystem.get_height(), WaterSystem.level_of(DROUGHT))
@@ -817,9 +918,9 @@ func test_a_loaded_game_goes_on_in_every_stage() -> void:
 
 func test_what_is_in_the_saved_game_does_not_happen_again() -> void:
 	var lines: Array[StringName] = LINES.keys()
-	await _load(2, &"", FACTS_OF_THE_STATION, lines)
+	await _load(2, &"", FACTS_OF_THE_STATION, lines, 0.0, FLOORS.keys())
 	_her.global_position = BELL_ROOM
-	await _seconds(BALANCE.drought_after_offer_s - 1.0)
+	await _seconds(BALANCE.drought_earliest_s - 1.1)
 	assert_eq(_rings.size(), 0)
 	assert_eq(_stages, [] as Array[int])
 	await _seconds(1.1)
@@ -905,6 +1006,13 @@ func _enter(stage: int) -> void:
 	QuestState.begin_stage(stage)
 
 
+## She stands on each of these floors until it counts.
+func _visit(floors: Array[StringName]) -> void:
+	for place: StringName in floors:
+		_her.global_position = FLOORS[place]
+		await _seconds(BALANCE.floor_counts_after_s + 0.1)
+
+
 func _choose_and_wait_for_the_surge(choice: StringName) -> void:
 	_her.global_position = PLATFORM
 	_enter(5)
@@ -918,7 +1026,7 @@ func _choose_and_wait_for_the_surge(choice: StringName) -> void:
 ## whatever remembers something is a new one here too.
 func _load(
 	stage: int, choice: StringName = &"", facts: Array[StringName] = [], lines: Array[StringName] = [],
-	since_offer_s: float = 0.0,
+	since_offer_s: float = 0.0, floors: Array[StringName] = [], since_floors_s: float = 0.0,
 ) -> void:
 	var save: SaveGame = SaveGame.new()
 	save.stage = stage
@@ -927,6 +1035,8 @@ func _load(
 	save.facts_known = facts
 	save.lines_heard = lines
 	save.since_offer_s = since_offer_s
+	save.floors_visited = floors
+	save.since_floors_s = since_floors_s
 	for node: Node in get_children():
 		if node is Story or node is Characters:
 			node.free()

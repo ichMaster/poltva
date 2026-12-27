@@ -119,7 +119,7 @@ The player finds out who rings the bell at night and decides whether the communi
 | Stage | Minutes | Water | What happens |
 | --- | --- | --- | --- |
 | 1. Entrance | 3 | Working | Myroslava follows the sound of the bell, finds the water mark and gets past the guard, who gives her the task: to find out who rings the bell at night, and why. |
-| 2. Station | 8 | Working | A voice calls her from a dark corner: Sych, a strange man, sells her a map and is afraid to speak about the abandoned tunnels on it. She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. His offer leads to the drought. |
+| 2. Station | 8 | Working | A voice calls her from a dark corner: Sych, a strange man, sells her a map and is afraid to speak about the abandoned tunnels on it. She trades, listens to rumours and sees the bell ring by itself. Teofila asks her not to look for the cause, while Hnat offers payment for the answer. The drought comes after his offer, once she has seen all of the settlement. |
 | 3. Drought | 4 | Drought | The water recedes, the lamps dim, and the people at the rails whisper that it leaves. Nobody says that one can walk over the canal bed. Behind the fish cages the player finds fresh brickwork and a passage. |
 | 4. Sluice | 12 | Drought | Ostap lives in the sluice hall, beyond the brickwork. He has shut off the water to keep the feelers from the people, and this was a mistake: the pressure grows, and the Masons' dam will soon fall. He pulls the bell cable to warn. Hnat walled up the passage to hide the dam. |
 | 5. Great surge | 4 | Surge | The dam cracks. The player rings the bell or opens the old sluice, then returns to the hall by the upper walkway. |
@@ -133,7 +133,7 @@ How one stage leads to the next:
 - **Arrival.** The bell is heard 4 seconds after the start and then every 20 seconds, until the player has passed the guard. It is silent while he talks with her, because it drowns out every word, and rings again 4 seconds later at the earliest. The checkpoint behind the gate begins stage 2.
 - **Sych calls.** When she comes within 7.5 metres he calls her out of the dark, and once more 3 seconds later if she has not come. He never calls while somebody speaks, while the bell rings or while she holds a weapon, and she can walk on.
 - **The bell rings by itself** once, when she has stood in the bell room for 2 seconds.
-- **The drought begins** 180 seconds after she has heard Hnat's offer, and never without it. The time runs in every zone, waits for the end of a conversation and is kept in the saved game. If she has not talked to Hnat 5 minutes after the beginning of stage 2, a resident near her sends her to him, and again every 3 minutes. The checkpoint behind the brickwork begins stage 4, and so does the sluice hall for whoever gets there while the water still falls.
+- **The drought begins** 45 seconds after she has both heard Hnat's offer and been on every floor of the settlement: the quays, the lowest, the middle and the top tier, and the bell room. A floor counts after 4 seconds on it in all, also before the offer, but not while she climbs, falls or swims. It never begins earlier than 60 seconds after the offer, at the latest 10 minutes after it, and never without it. The time runs in every zone, waits for the end of a conversation and is kept in the saved game together with the floors. Nobody tells her that the water waits for this. If she has not talked to Hnat 5 minutes after the beginning of stage 2, a resident near her sends her to him, and again every 3 minutes. The checkpoint behind the brickwork begins stage 4, and so does the sluice hall for whoever gets there while the water still falls.
 - **The dam cracks** 3 seconds after Ostap has told her everything, if she is in the sluice hall. From here on the guards of the Masons do not attack any more: they run away up the stairs.
 - **The end.** Everybody in the hall can be asked how it ended. The final shots begin 15 seconds after the last talk about it, so there is time to go to the next person. After the truth it first waits for Ostap, who comes on foot about 70 seconds after the choice and calls to her: if somebody else has told her and she does not go to him, it begins 20 seconds after his arrival. At the latest it begins 110 seconds after she has come into the hall.
 
@@ -452,7 +452,10 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `arrival_bell_first_s` | 4 | Time from the start of the level to the first ring of the bell |
 | `arrival_bell_every_s` | 20 | Time between the rings until she has passed the guard |
 | `bell_alone_after_s` | 2 | In stage 2 the bell rings by itself when she has been in its room for so long |
-| `drought_after_offer_s` | 180 | The drought begins so long after she has heard Hnat's offer, and never without it |
+| `floor_counts_after_s` | 4 | A floor of the main hall, or the bell room, counts as visited when she has stood or walked on it for so long in all |
+| `drought_after_floors_s` | 45 | The drought begins so long after she has both heard Hnat's offer and visited all of these floors |
+| `drought_earliest_s` | 60 | It never begins earlier than this after the offer |
+| `drought_latest_s` | 600 | It begins at the latest so long after the offer, whatever she has visited. Without the offer it never begins |
 | `summons_first_s` | 300 | If she has not talked to Hnat so long after the beginning of stage 2, a resident sends her to him |
 | `summons_again_s` | 180 | Pause until a resident sends her to him again |
 | `dam_cracks_after_s` | 3 | The dam cracks so long after Ostap's warning |
