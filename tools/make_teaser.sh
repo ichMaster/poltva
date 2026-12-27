@@ -1,6 +1,7 @@
 #!/bin/sh
 # Renders the teaser, build/teaser/Poltva-teaser.mp4: every shot of teaser/film/film.plan one after the
-# other, then the sound. See teaser/README.md. A window opens for as long as it takes.
+# other, then the texts of teaser/film/texts.plan and the sound. See teaser/README.md. A window opens for as
+# long as it takes.
 #   tools/make_teaser.sh                    the film: 1920x1080, 30 pictures a second
 #   tools/make_teaser.sh --upright          1080x1920 for TikTok and Instagram, build/teaser/Poltva-teaser-upright.mp4
 #   tools/make_teaser.sh --draft            640x360, 15 pictures a second, build/teaser/Poltva-teaser-draft.mp4
@@ -20,7 +21,7 @@ while [ $# -gt 0 ]; do
 	case $1 in
 	--draft) SIZE=640x360 RATE=15 EXPOSURES=3 KIND=-draft DRAFT=yes ;;
 	# Not more than 70 MB: TikTok on Android has taken no more than 72.
-	--upright) SIZE=1080x1920 KIND=-upright BITS=8M ;;
+	--upright) SIZE=1080x1920 KIND=-upright BITS=7800k ;;
 	--stills) STILLS=yes ;;
 	--shot)
 		SHOT=$2
@@ -147,16 +148,28 @@ if [ -n "$SHOT" ]; then
 	exit
 fi
 python3 teaser/film/sound.py "$WORK/sound.wav"
+# The texts lie over the finished shots, so for a new text no shot is rendered again.
+length=$(python3 -c 'import json; print(json.load(open("teaser/film/film.plan"))["shots"][-1]["to"])')
+if ! godot --path . --disable-vsync --resolution 480x270 --position 40,60 --fixed-fps 60 res://teaser/film/texts.tscn -- 	--size $SIZE --rate $RATE --length "$length" --out "$WORK/texts$KIND.mkv" >"$WORK/log" 2>&1 ||
+	grep -q '^ERROR\|^SCRIPT ERROR' "$WORK/log" || ! grep -q '^teaser: ' "$WORK/log"; then
+	tail -30 "$WORK/log" >&2
+	exit 1
+fi
+# Where there is no text the picture stays as it is, to the last bit.
+YUV="scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int"
+# Both are counted by their pictures: the times in the files are rounded, and one picture would come twice.
+COUNT="settb=1/$RATE,setpts=N"
+TEXTS="[2:v]$COUNT,format=gbrap,unpremultiply=inplace=1,$YUV,format=yuva420p10le[t];[0:v]$COUNT[m];[m][t]overlay=format=yuv420p10[v]"
 TARGET="$BUILD/Poltva-teaser$KIND.mp4"
 if [ -n "$DRAFT" ]; then
-	ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list$KIND" -i "$WORK/sound.wav" -map 0:v -map 1:a -map_metadata -1 \
+	ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list$KIND" -i "$WORK/sound.wav" -i "$WORK/texts$KIND.mkv" 		-filter_complex "$TEXTS" -map "[v]" -map 1:a -map_metadata -1 \
 		$H264 -crf 20 -c:a aac -b:a 192k -movflags +faststart -shortest "$TARGET"
 else
 	for pass in 1 2; do
 		output="-an -f null /dev/null"
 		[ $pass = 2 ] && output="-map 1:a -c:a aac -b:a 256k -movflags +faststart -shortest"
 		[ $pass = 2 ] && set -- "$TARGET" || set --
-		ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list$KIND" -i "$WORK/sound.wav" -map 0:v -map_metadata -1 \
+		ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$WORK/list$KIND" -i "$WORK/sound.wav" -i "$WORK/texts$KIND.mkv" 			-filter_complex "$TEXTS" -map "[v]" -map_metadata -1 \
 			$H264 -b:v $BITS -maxrate 24M -bufsize 28M -pass $pass -passlogfile "$WORK/pass" $output "$@"
 	done
 fi

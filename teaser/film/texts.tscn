@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://teaser/film/texts.gd" id="1_texts"]
+
+[node name="Texts" type="Node"]
+script = ExtResource("1_texts")
+
+[node name="View" type="SubViewport" parent="."]
+transparent_bg = true
+disable_3d = true
+render_target_update_mode = 4

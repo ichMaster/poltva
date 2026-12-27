@@ -14,9 +14,11 @@ def main(target):
     plan = json.loads((ROOT / "teaser" / "film" / "film.plan").read_text())
     song = plan["song"]
     length = plan["shots"][-1]["to"]
-    inputs = ["-ss", str(song["from"]), "-t", str(length), "-i", str(ROOT / song["file"].removeprefix("res://"))]
+    # The second verse begins there, and the film goes on without music.
+    until = song["until"]
+    inputs = ["-ss", str(song["from"]), "-t", str(until), "-i", str(ROOT / song["file"].removeprefix("res://"))]
     parts = [f"[0:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d={song['fade_in']},"
-             f"afade=t=out:st={length - song['fade_out']}:d={song['fade_out']}[song]"]
+             f"afade=t=out:st={until - song['fade_out']}:d={song['fade_out']},apad=whole_dur={length}[song]"]
     names = ["[song]"]
     for k, cue in enumerate(plan["sounds"], 1):
         file = ROOT / "audio" / "effects" / (cue["file"] + ".wav")

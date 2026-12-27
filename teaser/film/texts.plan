@@ -1,0 +1,16 @@
+{
+	"texts": [
+		{"from": 0.7, "to": 5.9, "large": "This game|was generated", "small": "with Claude Code|and Opus 5.6"},
+		{"from": 6.8, "to": 11.0, "large": "Poltva", "small": "A story-driven|first-person game"},
+		{"from": 11.5, "to": 15.3, "large": "Lviv, Ukraine", "small": "The year 2091"},
+		{"from": 15.8, "to": 21.4, "large": "The Poltva is|a real river", "small": "Enclosed in a tunnel|under the city of Lviv"},
+		{"from": 21.9, "to": 27.3, "large": "Nobody goes up|any more", "small": "Those who did|never came back"},
+		{"from": 27.8, "to": 32.7, "large": "Who survived|on the surface?", "small": "Nobody knows"},
+		{"from": 33.2, "to": 37.8, "large": "Player:|tunnel walker", "small": "The water listens"},
+		{"from": 40.4, "to": 44.8, "large": "145,000 lines|of code", "small": "In four days"},
+		{"from": 45.3, "to": 50.4, "large": "Every wall,|lamp and wave", "small": "Made by scripts,|not by hand"},
+		{"from": 50.9, "to": 56.3, "large": "Built in Godot", "small": "Voices by ElevenLabs,|song by Suno"},
+		{"from": 57.9, "to": 63.4, "place": "title", "large": "Poltva", "small": "The|underground|river"},
+		{"from": 63.7, "to": 68.2, "place": "middle", "large": "Vitalii Bondarenko|& Claude", "small": "Created by"}
+	]
+}

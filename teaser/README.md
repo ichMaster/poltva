@@ -2,11 +2,11 @@
 
 A film of about one minute, made with the engine and the scripts of the game. The sound is the first verse and the chorus of «Тихо, Полтво». It shows another underground world than the level of the game: Myroslava wanders through long tunnels, people live there, and then they flee from a flood, and so does she.
 
-What it must not show: any place, prop arrangement or scene of the game, the name «Сухий Брід», the feelers or any other sign of what lives in the water. The only text is the title «ПОЛТВА» at the end. The face of Myroslava is never seen, in no shot and in no picture: not from the front, not in profile, not in a reflection. The one exception is the last shot: there the owner wants their own poster, on which she turns her head. The faces of others may be seen. No match is lit anywhere: the lamp of Myroslava has a crank. No daylight, no plants, nothing of the surface: nobody has gone up for 63 years.
+What it must not show: any place, prop arrangement or scene of the game, the name «Сухий Брід», the feelers or any other sign of what lives in the water. The only text in the pictures themselves is the title «ПОЛТВА» at the end; the English texts lie over them, see [The texts](#the-texts). The face of Myroslava is never seen, in no shot and in no picture: not from the front, not in profile, not in a reflection. The one exception is the last shot: there the owner wants their own poster, on which she turns her head. The faces of others may be seen. No match is lit anywhere: the lamp of Myroslava has a crank. No daylight, no plants, nothing of the surface: nobody has gone up for 63 years.
 
 ## Time
 
-The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s, with a short fade at both ends: 6.7 s of music alone, the first verse, the chorus, and 6.4 s of music alone again (the owner asked for music before and after the words). Its half bars are 1.67 s long. The singing begins at film time 6.6, the chorus at 33.3, and the last word ends at 57.7. Cuts lie on this grid.
+The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s (film time 64.8), with a short fade at both ends: 6.7 s of music alone, the first verse, the chorus, and 6.4 s of music alone again (the owner asked for music before and after the words). The film is 68.4 s long: in its last three and a half seconds the song is over, because its second verse would begin there, and only drops fall. Its half bars are 1.67 s long. The singing begins at film time 6.6, the chorus at 33.3, and the last word ends at 57.7. Cuts lie on this grid.
 
 | Shot | From | To | What one sees |
 | --- | --- | --- | --- |
@@ -23,13 +23,23 @@ The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s, with a
 | 11_run | 50.0 | 53.4 | The camera runs behind Myroslava, who has a child at her hand. The water overtakes the camera from behind and reaches for their heels. The child may look back, she does not |
 | 12_bridge | 53.4 | 56.4 | From behind and a little above: a plank bridge breaks under the water behind them. She pushes the child ahead and leaps away from the camera |
 | 13_black | 56.4 | 56.9 | Black, for half a second. Only the voice |
-| 14_title | 56.9 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. It rules the picture up to an old sluice at its left and passes softly into it. The leaf of the sluice carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The picture stands still. The lamps flicker twice and go out |
+| 14_title | 56.9 | 68.4 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. It rules the picture up to an old sluice at its left and passes softly into it. The leaf of the sluice carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The picture stands still. The lamps flicker twice and go out at 63.2, and in the dark the names of the authors stand alone |
 
 ## The upright film
 
 `tools/make_teaser.sh --upright` renders the same film for TikTok and Instagram: 1080 × 1920, `build/teaser/Poltva-teaser-upright.mp4`, one file for both. It has no black bars, and its sound is the same. The file stays below 70 MB, because TikTok on Android has taken no more than 72.
 
 It is not cut out of the wide film, where a third of the width would be left and the rest enlarged, but rendered from the same places. In `teaser/film/film.plan` every shot has `upright`: `wider` says how much wider the camera looks than in the wide film, `middle` what is in the middle at which time (the place in the wide picture, from -0.5 at its left edge to 0.5 at its right one; where a shot has a cut, it changes exactly there), and `lower` by which share of the height it looks down. The camera stands where it stands in the wide film, so her face is not seen here either. In shot 14 the sluice with the title is over the poster instead of beside it. The title and her face stay clear of the upper 220 pixels and the lower 450, where the apps put their own signs.
+
+## The texts
+
+The owner wants short texts in English over both films: what the game is, what the Poltva is, in which world it is set, how it was made, and the two authors at the end. The owner approved the wording line by line.
+
+1. `teaser/film/texts.plan` holds them with their times in the film. `large` and `small` are the two lines of a text, `|` is where an upright picture breaks a line. A text stands for about four to five and a half seconds: with three seconds the owner could not read them. So they go on over the cuts, and nearly the whole film has one. `place` is only for the last two: `title` stands beside the title on the sluice, `middle` alone in the dark.
+2. `teaser/film/texts.gd` writes them as a film with a transparent ground, and `tools/make_teaser.sh` lays it over the finished shots. So a new text needs no shot again: with the shots in `TEASER_WORK` it takes a few minutes for each film.
+3. The face is Futura, which comes with macOS and is not in the repository. The large line is ivory, the small one has the brass of the lamps. The ground under a text gets dark softly, so that it can be read before bright walls. A text grows by 2 % while it stands, except in the last shot, where nothing moves.
+4. In the wide film all texts begin 170 pixels from the left edge, above the black bar, on one line with the title on the sluice. In the upright one they stand in the middle, above the lower 450 pixels. «POLTVA, the underground river» explains the Ukrainian title in English while the lamp burns: under the title in the wide film, beside the figure in the upright one. The two authors come when the light has gone out, in the wide film at the same place, in the upright one in the middle of the black picture.
+5. «145,000 lines of code» are the lines that are not empty in the scripts, shaders and tools of the repository without `addons/`, counted on Dec 27, 2026. The four days are Dec 24 to 27.
 
 ## Parts and who builds them
 
