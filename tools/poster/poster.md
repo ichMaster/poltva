@@ -4,6 +4,12 @@ For an image generator. Copy a block as it is. The prompts are in English, becau
 
 The picture: we stand behind Myroslava at the mouth of a brick tunnel. Her body faces away from us, into the dark. Only her head is turned back over the shoulder, and she smiles slyly, as if she knew something that we do not.
 
+## The picture
+
+![Myroslava on the quay, seen from behind, her head turned back](<Темноволоса героїня в підземному тунелі.png>)
+
+The owner made it from the prompt below with OpenAI's image generator on Dec 27, 2026, 1024 × 1536. Its content credentials (C2PA) are still in the file and say so. By [OpenAI's terms](https://openai.com/policies/terms-of-use/) the output belongs to whoever made it. Godot does not see this folder (`.gdignore`), so the picture is not in the app.
+
 ## Prompt
 
 ```
