@@ -17,7 +17,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
-| 5. Atmosphere | Awaiting validation | Dec 25, 2026, 22:13 | Dec 26, 2026, 23:28 | 18 h 44 min |
+| 5. Atmosphere | Awaiting validation | Dec 25, 2026, 22:13 | Dec 27, 2026, 12:55 | 28 h 25 min |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
@@ -28,7 +28,7 @@ A phase moves through four statuses: Not started, In progress, Awaiting validati
 The owner closed Phases 1 to 4 on Dec 25, 2026 and decided to skip the checks that were still open. All their Test and Agent criteria had passed. Not checked are:
 
 - **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 asks the same questions (5.8).
-- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and at its end all limits were kept in every zone ([numbers](../phases/phase-5/evidence/measurements.md)).
+- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and on Dec 26 all limits were kept in every zone. The build of Dec 27 missed some of them on a busy Mac and has to be measured again ([numbers](../phases/phase-5/evidence/measurements.md)).
 
 ## How a phase is described
 
@@ -266,7 +266,7 @@ The owner changed two of these on Dec 26, 2026, in Phase 5: in a drought feelers
 - **Release build.** The signed `.app`, from [Build](Architecture.md#build).
 - **Trial with new players** and the fixes that follow from it.
 
-**Not in this phase.** New mechanics, zones, characters or story events. On Dec 26, 2026 the owner asked for some of them while validating: they are the answers 12 to 34 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
+**Not in this phase.** New mechanics, zones, characters or story events. On Dec 26 and 27, 2026 the owner asked for some of them while validating: they are the answers 12 to 48 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
 **Settled before the start.** The voices and the music are made with ElevenLabs, music plays on the whole level, and 60 fps are checked on the M1 Pro with its stricter limit for graphics: see the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 

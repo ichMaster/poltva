@@ -172,9 +172,82 @@ NOTE: other programs were busy, so the times may be too high
 Result: every limit is kept in every zone that was measured
 ```
 
-## Criterion 5.4: the build of the evening is not measured
+## Criterion 5.4: the last build misses limits on a busy Mac
 
-The build of the evening of Dec 26, commit `5b1e496`, holds everything that the owner asked for since the measurements above: a new sluice hall with its tunnels, more feelers, other models in zones 1, 5, 6 and 7. **Criterion 5.4 is not checked for it.** The screen of the Mac was locked from the evening on, and then `tools/measure.sh` refuses to run, because no picture reaches the screen. The tables above are of older builds and prove nothing about this one. It takes four commands, one after another, with the screen unlocked and no other work on the machine:
+Dec 27, 2026, 12:34 to 12:51, the build of commit `09e3219`, which holds everything that the owner asked for: the new sluice hall with its tunnels and Ostap's hut, more feelers, other models in zones 1, 5, 6 and 7. Screen unlocked, no agents, builds or tests running. **All four commands ended with exit code 2, "a limit is missed", so criterion 5.4 is not passed.** The tables above are of older builds and prove nothing about this one.
+
+Chrome, VS Code and other programs were at work all the time. Without the game the GPU was busy to 55 %, and while the game ran in its window the others took 22 to 23 % of it, against 14 to 16 % on the morning of Dec 26, when every limit was kept.
+
+`tools/measure.sh`, the five viewpoints of the hall for 60 s: 1.48, 1.68, 4.25, 7.87 and 1.30 % late pictures, with a limit of 1 %. The graphics took 4.08 ms on average, which is within 4.5 ms. With `--first-start` two of the five viewpoints were late, 2.81 and 1.04 %.
+
+`tools/measure.sh --zones`:
+
+```
+                              GPU, ms   median      own others, %  busy, %  late, %  longest  crowd  physics  logic draw calls  primitives
+zone 1, working                  3.80     3.66     2.90        13       96     1.46            0.56     0.05   0.43                         MISSED: late pictures
+  z1_tunnel_start                3.81     3.66     2.90        13       95     1.46     58.3   0.55     0.05   0.44        699      552328
+  z1_tunnel_middle               3.80     3.65     2.91        13       96     1.11     66.7   0.58     0.05   0.43        689      576572
+zone 2, working                  4.51     4.21     3.35        15       98     0.59            0.66     0.05   0.42                         MISSED: graphics
+  z2_footbridge_from_tunnel      4.46     4.23     3.30        15       97     0.59     33.3   0.65     0.05   0.42        678      677935
+  z2_footbridge_to_hall          4.55     4.20     3.40        15       99     0.37     25.0   0.66     0.05   0.42        651     1420008
+zone 3, working                  4.34     4.04     3.28        14       97     1.03            0.68     0.05   0.43                         MISSED: late pictures
+  1_arrival                      4.60     4.20     3.49        14       99     0.09     25.0   0.69     0.05   0.41        637     1437143
+  3_lowest_tier                  4.03     3.78     3.08        14       96     1.03     33.3   0.66     0.05   0.43        600     1221997
+  4_top_tier                     4.37     4.14     3.27        15       97     0.69     41.7   0.68     0.05   0.45        564      583504
+zone 3, surge                    4.98     4.67     3.69        16       98     1.05            0.66     0.05   0.46                         MISSED: late pictures, graphics
+  1_arrival                      5.36     4.88     4.01        16       99     0.32     50.0   0.67     0.05   0.46        583      596123
+  3_lowest_tier                  4.67     4.41     3.45        15       98     0.76     66.7   0.71     0.05   0.46        499      558684
+  4_top_tier                     4.92     4.71     3.61        16       97     1.05     58.3   0.61     0.05   0.45        565      586830
+zone 4, working                  3.57     3.29     2.53        15       99     0.59            1.00     0.06   0.55                         ok
+  z4_bell_room                   3.57     3.29     2.53        15       99     0.59     33.3   1.00     0.06   0.55         74      274220
+zone 5, drought                  3.54     3.26     2.69        14       96     1.89            0.85     0.05   0.49                         MISSED: late pictures
+  z5_brickwork                   3.38     3.14     2.58        13       95     0.68     50.0   0.88     0.06   0.49        149      648568
+  z5_pool_a                      3.33     3.06     2.56        14       96     0.37     41.7   0.82     0.05   0.47        195      504486
+  z5_pool_b                      3.90     3.57     2.94        15       97     1.89     50.0   0.87     0.05   0.49        179      599086
+zone 6, drought                  3.42     3.15     2.58        12       97     0.97            0.93     0.06   0.52                         ok
+  z6_entry                       3.55     3.32     2.77        13       95     0.97     33.3   0.84     0.06   0.48        301      752264
+  z6_settling                    3.28     2.98     2.39        11       98     0.50     58.3   1.02     0.05   0.57        108      152365
+zone 6, surge                    3.77     3.48     2.76        15       97     0.58            1.06     0.06   0.60                         ok
+  z6_sluice_wheel                3.38     3.12     2.39        14       98     0.58     33.3   1.15     0.06   0.69         37       93039
+  z6_from_ostap                  4.16     3.85     3.13        15       96     0.38     25.0   0.97     0.05   0.51        401      735794
+zone 7, surge                    4.24     3.97     3.27        14       93     0.60            0.71     0.05   0.44                         ok
+  z7_walkway                     4.16     3.90     3.25        14       93     0.60     41.7   0.75     0.05   0.44        714     1175392
+  z7_shaft                       4.32     4.04     3.30        15       94     0.38     25.0   0.67     0.05   0.45        658     1219478
+```
+
+`tools/measure.sh --walk`:
+
+```
+                              seconds pictures     late others, %  busy, %  late, %  longest  crowd  physics  logic draw calls   pipelines
+zone 1, working                  16.1     1400       19        23       44     1.36     41.7   0.58     0.05   0.45        778           0  MISSED: late pictures
+zone 2, working                   5.6      463        5        23       44     1.08     33.3   0.66     0.06   0.50        724           0  MISSED: late pictures
+zone 3, working                  28.7     2386       16        23       43     0.67     66.7   0.85     0.06   0.50        646           0  ok
+zone 3, drought                  26.2     2828       12        22       46     0.42     58.3   0.83     0.05   0.48        820           0  ok
+zone 3, surge                    18.0     1595       14        22       47     0.88    104.2   0.68     0.05   0.46        725           0  ok
+zone 4, working                   4.2      352        5        24       45     1.42     25.0   0.90     0.06   0.58        804           0  MISSED: late pictures
+zone 5, drought                  14.1     1368       14        23       45     1.02     75.0   0.87     0.06   0.53        751           0  MISSED: late pictures
+zone 6, drought                  40.2     3435       20        23       40     0.58     41.7   1.19     0.06   0.61        474           0  ok
+zone 6, surge                    12.8     1315       13        22       48     0.99     66.7   0.86     0.05   0.60        733           0  ok
+zone 7, surge                    12.0      996        2        23       47     0.20     50.0   0.70     0.05   0.47        720           0  ok
+```
+
+What the game itself asks of the GPU has not grown. This is the column "own", the time that the GPU worked for the game per frame, without the time for others in between, in ms:
+
+| Zone | Dec 26, 07:43, all limits kept | Dec 27, 12:37 |
+| --- | --- | --- |
+| 1, working | 2.98 | 2.90 |
+| 2, working | 3.44 | 3.35 |
+| 3, working | 3.33 | 3.28 |
+| 3, surge | 3.63 | 3.69 |
+| 4, working | 2.68 | 2.53 |
+| 5, drought | 2.59 | 2.69 |
+| 6, drought | 3.02 | 2.58 |
+| 6, surge | 2.93 | 2.76 |
+| 7, surge | 3.23 | 3.27 |
+
+So the other programs are the likely cause, but only a run without them can show it. By D9 a time of the graphics above the limit does not count as measured when others used the GPU, and never as passed. "Other logic" in zone 6 during the surge takes 0.60 ms, which is the whole of its limit.
+
+To measure again: close Chrome, VS Code and Godot, open Terminal in the folder of the project and run these commands one after another, with the screen unlocked. Together they take about 17 minutes.
 
 ```
 tools/measure.sh
@@ -182,18 +255,6 @@ tools/measure.sh --zones
 tools/measure.sh --walk
 tools/measure.sh --first-start
 ```
-
-A rough look with the locked screen, Dec 26, 23:00, commit `8dc5e95`: the graphics run, which needs no screen, in three zones. It does not count: it is a part of the measurement, a copy of the tool without its check of the lock made it, and the Mac was at work with other programs.
-
-| Zone | Graphics, ms | Limit, ms |
-| --- | --- | --- |
-| 3, working | 3.76 | 4.5 |
-| 3, surge | 4.04 | 4.5 |
-| 6, drought | 2.87 | 4.5 |
-| 6, surge | 3.43 | 4.5 |
-| 7, surge | 3.94 | 4.5 |
-
-The entrance of the hall during the surge took 4.67 ms by itself, as in the morning. "Other logic" had grown from 0.40 to 0.55 ms of the 0.6 ms allowed. 0.12 ms of it was the hiding of parts of the sluice hall in every frame, which is fixed in this build.
 
 ## The hall
 
@@ -246,6 +307,8 @@ The first run gave 3.87 ms of graphics, at most 0.29 % late pictures, 0.40 ms of
 
 `tools/measure.sh --first-start`, the same morning at 07:35, exit code 2: **the level was there after 12.12 s, and the limit of Architecture.md is 10 s.** Everything else kept its limits. In other runs of that night the same took 10 to 13 s, depending on what else the Mac was doing. It happens once for each build on each Mac: the engine makes 165 shaders ready for this graphics chip, and Metal keeps them. Later starts take 4 to 6 s in this tool.
 
+The build of Dec 27 took 15.13 s at its first start, on the busy Mac described above, with 200 shaders to make ready. Later starts took 5.8 and 8.0 s.
+
 A player goes another way, from the main menu with "New game", and sees a picture that moves. In a window, from "New game" to the level, the final version took 9.96, 10.40, 10.44 and 11.69 s in four first starts, with at most 1.9 s without a new picture, and 2.21 to 2.46 s in four later ones. Before the change of the loading (D53) it was 14.3 s with 6.2 s of standing still at the first start, and 8 to 10 s later. The main menu itself is there 4.4 to 7.2 s after the first launch of a build, and 2.2 to 2.8 s after later ones. These starts were timed with a copy of the app that prints the times and has a settings folder of its own.
 
 If the app were built on a Mac with Xcode, Godot could put finished shaders into it, and the first start would be shorter. Only the Command Line Tools are installed here.
@@ -282,3 +345,5 @@ Criterion C-3, Dec 26, 2026, 08:00, `tools/measure.sh --soak 5` with the build a
 Both ran again on Dec 26 at 14:12 with the new background story, again with exit code 0 and without errors or warnings.
 
 The build of the evening ran at 23:21, both ways at the same time, again with exit code 0 and without errors or warnings. The screen was locked: everything was drawn, but not shown.
+
+The build with Ostap's hut, commit `2ece24b`, ran on Dec 27 from 11:06 to 11:17, one way after the other, with exit code 0 and without errors or warnings. The teaser that came after it changes nothing in the app.

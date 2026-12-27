@@ -15,7 +15,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | Dec 26, 2026, 13:20 | Dec 26, 2026, 14:19 | 59 min | The new background story and the confirmed decisions. About 2 minutes of it waited for the owner to approve the text |
 | Dec 26, 2026, 15:42 | Dec 26, 2026, 23:28 | 7 h 46 min | The owner's wishes 12 to 34 |
 | Dec 27, 2026, 02:15 | Dec 27, 2026, 06:06 | 3 h 51 min | The owner's wishes 35 to 46 |
-| Dec 27, 2026, 07:05 | under way | | The owner's wishes 47 and 48: Ostap's hut and the teaser |
+| Dec 27, 2026, 07:05 | Dec 27, 2026, 12:55 | 5 h 50 min | The owner's wishes 47 and 48: Ostap's hut and the teaser |
 
 ## Answers before the start
 
