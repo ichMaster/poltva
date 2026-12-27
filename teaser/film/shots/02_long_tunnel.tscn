@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teaser/film/shots/shot_02_long_tunnel.gd" id="shot"]
+
+[node name="LongTunnel" type="Node3D"]
+script = ExtResource("shot")

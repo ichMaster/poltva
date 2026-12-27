@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/weapons/player_thing.gd" id="thing"]
+[ext_resource type="Material" path="res://teaser/people/thing.tres" id="matter"]
+
+[node name="Gun" type="Node3D"]
+
+[node name="Shape" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Shape"]
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Gun"
+
+[node name="Pump" type="MeshInstance3D" parent="Shape"]
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Pump"
+
+[node name="Trigger" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, -0.018)
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Trigger"
+
+[node name="Valve" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0215, 0.052, -0.052)
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Valve"
+
+[node name="Harpoon" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.78)
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Harpoon"

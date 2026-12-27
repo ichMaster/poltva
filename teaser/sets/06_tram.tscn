@@ -1,0 +1,315 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teaser/sets/film_set.gd" id="e1"]
+[ext_resource type="Texture2D" path="res://teaser/materials/grading.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://teaser/models/tram.glb" id="e3"]
+[ext_resource type="Script" path="res://teaser/sets/still_water.gd" id="e4"]
+[ext_resource type="Material" path="res://teaser/materials/rope.tres" id="e5"]
+[ext_resource type="PackedScene" path="res://teaser/models/lantern.glb" id="e6"]
+[ext_resource type="Material" path="res://teaser/materials/smoke.tres" id="e7"]
+
+[sub_resource type="Environment" id="s1"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.5, 0.5, 1)
+ambient_light_energy = 0.06
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.2
+tonemap_agx_contrast = 1.25
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 4
+ssil_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.014
+volumetric_fog_albedo = Color(0.75, 0.68, 0.6, 1)
+volumetric_fog_emission = Color(0, 0, 0, 1)
+volumetric_fog_anisotropy = 0.4
+volumetric_fog_length = 80
+volumetric_fog_detail_spread = 1.6
+volumetric_fog_ambient_inject = 0
+adjustment_enabled = true
+adjustment_brightness = 1
+adjustment_contrast = 1.06
+adjustment_saturation = 0.9
+adjustment_color_correction = ExtResource("e2")
+
+[sub_resource type="CylinderMesh" id="s2"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 2.35
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="QuadMesh" id="s3"]
+size = Vector2(1, 1)
+
+[sub_resource type="Curve3D" id="s4"]
+_data = {
+"points": PackedVector3Array(0.1, 0, 1.1333, -0.1, 0, -1.1333, -1.9, 0.02, -1.6, 0.0843, 0, 1.1346, -0.0843, 0, -1.1346, -2.2, 0.02, -5, 0.0333, 0, 1.333, -0.0333, 0, -1.333, -2.45, 0.02, -9, -0.0666, 0, 1.3318, 0.0666, 0, -1.3318, -2.4, 0.02, -13, -0.1777, 0, 2.3325, 0.1777, 0, -2.3325, -1.9, 0.02, -20, -0.3667, 0, 4.6667, 0.3667, 0, -4.6667, -0.8, 0.02, -34),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[node name="Tram" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("s1")
+
+[node name="Model" parent="." instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Water" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+script = ExtResource("e4")
+ripples = 0.004
+ripple_size_m = 0.9
+drops = 0.03
+blur = 0.01
+clear_after_1m = Color(0.25, 0.21, 0.13, 1)
+body_color = Color(0.05, 0.05, 0.035, 1)
+metadata/size = Vector2(40, 90)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="InsideNear" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2.45, -9.5)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3.8
+light_size = 0.06
+light_volumetric_fog_energy = 0.7
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="InsideFar" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2.45, -12.2)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3.8
+light_size = 0.06
+light_volumetric_fog_energy = 0.7
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="PlatformNear" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 2.4, -6.9)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 1.6
+light_size = 0.05
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 5
+omni_attenuation = 1
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="OverTheTable" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 4.9, -9.3)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/OverTheTable"]
+mesh = SubResource("s2")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.175, 0)
+
+[node name="Model" parent="Lanterns/OverTheTable" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.35, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/OverTheTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.65, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.9
+light_size = 0.04
+light_volumetric_fog_energy = 0.6
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 8.5
+omni_attenuation = 1
+
+[node name="AtTheSteps" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 2.72, -6.5)
+
+[node name="Model" parent="Lanterns/AtTheSteps" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/AtTheSteps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.2
+light_size = 0.04
+light_volumetric_fog_energy = 0.6
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 6
+omni_attenuation = 1
+
+[node name="OnTheWall" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.7, -14.2)
+
+[node name="Model" parent="Lanterns/OnTheWall" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/OnTheWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.8
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="Farther" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 3.1, -24)
+
+[node name="Model" parent="Lanterns/Farther" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Farther"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.8
+light_size = 0.04
+light_volumetric_fog_energy = 1.6
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 8
+omni_attenuation = 1
+
+[node name="Farthest" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.3, -31)
+
+[node name="Model" parent="Lanterns/Farthest" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Farthest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2
+light_size = 0.04
+light_volumetric_fog_energy = 1.8
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 9
+omni_attenuation = 1
+
+[node name="SideLeft" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.6, -24)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 2
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="SideRight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.7, -35)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 8
+omni_attenuation = 1
+
+[node name="End" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.6, -66)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 7
+light_volumetric_fog_energy = 2.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 22
+omni_attenuation = 1
+
+[node name="Lift" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.8, 0.5)
+light_color = Color(0.8, 0.75, 0.62, 1)
+light_energy = 0.25
+light_volumetric_fog_energy = 0
+light_specular = 0
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Smoke" type="MeshInstance3D" parent="."]
+mesh = SubResource("s3")
+transform = Transform3D(2.4, 0, 0, 0, 1.7, 0, 0, 0, 1, -0.010000000000000009, 6.0, -7.9)
+material_override = ExtResource("e7")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.6
+instance_shader_parameters/rise = 0.2
+instance_shader_parameters/foot = 0.08
+
+[node name="Cameras" type="Node3D" parent="."]
+
+[node name="From" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.974, -0.0055, -0.2266, 0, 0.9997, -0.0241, 0.2266, 0.0235, 0.9737, -2.75, 1.5, 0.6)
+
+[node name="To" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.966, -0.0038, -0.2585, 0, 0.9999, -0.0146, 0.2586, 0.0141, 0.9659, -2.85, 1.6, -2.6)
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Walk" type="Path3D" parent="Ways"]
+curve = SubResource("s4")
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="Nod" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.464, 0, 0.8858, 0, 1, 0, -0.8858, 0, -0.464, -0.2, 0.02, -7.6)
+
+[node name="Steps" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.3803, 0, 0.9248, 0, 1, 0, -0.9248, 0, -0.3803, -0.09, 0.28, -6.95)
+
+[node name="TableLeft" type="Marker3D" parent="Places"]
+transform = Transform3D(0.1322, 0, -0.9912, 0, 1, 0, 0.9912, 0, 0.1322, -1.8, 0.02, -8.9)
+
+[node name="TableBack" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.2095, 0, -0.9778, 0, 1, 0, 0.9778, 0, -0.2095, -1.75, 0.02, -9.65)
+
+[node name="TableRight" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1376, 0, 0.9905, 0, 1, 0, -0.9905, 0, -0.1376, -0.33, 0.02, -9.3)
+
+[node name="Window" type="Marker3D" parent="Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.8, 0.83, -9.05)
+
+[node name="InsideFar" type="Marker3D" parent="Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.25, 0.83, -11.5)
+
+[node name="Tub" type="Marker3D" parent="Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.35, 0.02, -7)
+
+[node name="FarStand" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.8575, 0, 0.5145, 0, 1, 0, -0.5145, 0, -0.8575, 1.4, 0.02, -22)

@@ -1,0 +1,365 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teaser/sets/film_set.gd" id="e1"]
+[ext_resource type="Texture2D" path="res://teaser/materials/grading.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://teaser/models/long_tunnel.glb" id="e3"]
+[ext_resource type="Script" path="res://teaser/sets/still_water.gd" id="e4"]
+[ext_resource type="Script" path="res://teaser/sets/drips.gd" id="e5"]
+
+[sub_resource type="Environment" id="s1"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.5, 0.5, 1)
+ambient_light_energy = 0.042
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.2
+tonemap_agx_contrast = 1.25
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 4
+ssil_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.018
+volumetric_fog_albedo = Color(0.75, 0.68, 0.6, 1)
+volumetric_fog_emission = Color(0, 0, 0, 1)
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 120
+volumetric_fog_detail_spread = 1.6
+volumetric_fog_ambient_inject = 0
+adjustment_enabled = true
+adjustment_brightness = 1
+adjustment_contrast = 1.06
+adjustment_saturation = 0.9
+adjustment_color_correction = ExtResource("e2")
+
+[sub_resource type="Curve3D" id="s2"]
+_data = {
+"points": PackedVector3Array(-0.0389, 0, 3.6663, 0.0389, 0, -3.6663, 0.0456, -0.15, 0.9996, -0.0064, 0, 3.6665, 0.0064, 0, -3.6665, 0.1622, -0.15, -9.9994, -0.0522, 0, 5.3329, 0.0522, 0, -5.3329, 0.0925, -0.15, -25.9986, -0.4513, 0, 6.6519, 0.4513, 0, -6.6519, 0.5142, -0.15, -45.9956, -1.558, 0, 9.8758, 1.558, 0, -9.8758, 3.4744, -0.15, -75.843, -3.0883, 0, 11.2353, 3.0883, 0, -11.2353, 11.4021, -0.15, -115.0105, -3.9586, 0, 10.959, 3.9586, 0, -10.959, 23.2778, -0.15, -147.8874),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[node name="LongTunnel" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("s1")
+
+[node name="Model" parent="." instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Water" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2119, 0, -76)
+script = ExtResource("e4")
+ripples = 0.022
+ripple_size_m = 1.3
+drops = 0.12
+blur = 0.014
+clear_after_1m = Color(0.12, 0.1, 0.055, 1)
+body_color = Color(0.06, 0.06, 0.04, 1)
+metadata/size = Vector2(90, 200)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="SideA" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.2848, 0.19, -0.9396, 0, 0.9802, 0.1982, 0.9586, 0.0564, -0.2792, -7.8432, 2.3, -30.3273)
+light_color = Color(1, 0.748, 0.502, 1)
+light_energy = 40
+light_size = 0.12
+light_volumetric_fog_energy = 2.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+spot_range = 16
+spot_attenuation = 1
+spot_angle = 34
+spot_angle_attenuation = 1
+
+[node name="SideAGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0626, 1.5, -29.0782)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 2.5
+light_volumetric_fog_energy = 0.8
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6
+omni_attenuation = 1
+
+[node name="SideB" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.2067, -0.1941, 0.959, 0, 0.9801, 0.1984, -0.9784, 0.041, -0.2026, 8.895, 2.3, -50.645)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 55
+light_size = 0.12
+light_volumetric_fog_energy = 2.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+spot_range = 16
+spot_attenuation = 1
+spot_angle = 34
+spot_angle_attenuation = 1
+
+[node name="SideBGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0251, 1.5, -49.6596)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 2.5
+light_volumetric_fog_energy = 0.8
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6
+omni_attenuation = 1
+
+[node name="SideC" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.3837, 0.1829, -0.9052, 0, 0.9802, 0.1981, 0.9235, 0.076, -0.3761, -4.9189, 2.3, -74.0567)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 55
+light_size = 0.12
+light_volumetric_fog_energy = 2.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+spot_range = 16
+spot_attenuation = 1
+spot_angle = 34
+spot_angle_attenuation = 1
+
+[node name="SideCGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2867, 1.5, -72.5051)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 2.5
+light_volumetric_fog_energy = 0.8
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6
+omni_attenuation = 1
+
+[node name="SideD" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.0656, -0.1979, 0.978, 0, 0.9801, 0.1983, -0.9978, 0.013, -0.0643, 14.7969, 2.3, -95.0818)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 60
+light_size = 0.12
+light_volumetric_fog_energy = 2.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+spot_range = 16
+spot_attenuation = 1
+spot_angle = 34
+spot_angle_attenuation = 1
+
+[node name="SideDGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8147, 1.5, -94.5069)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 2.5
+light_volumetric_fog_energy = 0.8
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6
+omni_attenuation = 1
+
+[node name="SideE" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.526, 0.1684, -0.8336, 0, 0.9802, 0.1981, 0.8505, 0.1042, -0.5156, 4.8636, 2.3, -121.287)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 70
+light_size = 0.12
+light_volumetric_fog_energy = 2.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+spot_range = 16
+spot_attenuation = 1
+spot_angle = 34
+spot_angle_attenuation = 1
+
+[node name="SideEGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2131, 1.5, -119.33)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 2.5
+light_volumetric_fog_energy = 0.8
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6
+omni_attenuation = 1
+
+[node name="Far1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.1471, 2.4, -143.7974)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 14
+light_volumetric_fog_energy = 2.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 30
+omni_attenuation = 1
+
+[node name="Far2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.9863, 2.4, -165.6806)
+light_color = Color(1, 0.67, 0.385, 1)
+light_energy = 14
+light_volumetric_fog_energy = 2.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 30
+omni_attenuation = 1
+
+[node name="Behind" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.7, 13)
+light_color = Color(1, 0.748, 0.502, 1)
+light_energy = 1.9
+light_size = 0.1
+light_volumetric_fog_energy = 0.3
+light_specular = 0.4
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 17
+omni_attenuation = 1
+
+[node name="Lift1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7294, 2.6, -2.0037)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8637, 2.6, -15.0065)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9216, 2.6, -27.9865)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 2.6, -41.0222)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9144, 2.6, -53.9117)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5208, 2.6, -67.0033)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7166, 2.6, -79.7027)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift8" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3402, 2.6, -92.7855)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift9" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6897, 2.6, -105.1392)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift10" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4432, 2.6, -118.1191)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Lift11" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8598, 2.6, -130.0403)
+light_color = Color(0.75, 0.78, 0.7, 1)
+light_energy = 0.42
+light_volumetric_fog_energy = 0
+light_specular = 0.3
+shadow_enabled = false
+omni_range = 12
+omni_attenuation = 1
+
+[node name="Drips" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("e5")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -22)
+count = 70
+space = Vector3(3.6, 4.4, 60)
+
+[node name="Cameras" type="Node3D" parent="."]
+
+[node name="From" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9986, -0.0029, -0.0528, 0, 0.9984, -0.0557, 0.0529, 0.0556, 0.9971, -0.75, 1, 9)
+
+[node name="To" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9992, -0.0018, -0.0411, 0, 0.999, -0.044, 0.0411, 0.044, 0.9982, -0.5, 1.2, 5)
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Walk" type="Path3D" parent="Ways"]
+curve = SubResource("s2")

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teaser/people/lamp.gd" id="script"]
+[ext_resource type="Script" path="res://player/weapons/player_thing.gd" id="thing"]
+[ext_resource type="Material" path="res://teaser/people/thing.tres" id="matter"]
+
+[node name="Lamp" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Shape" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Shape"]
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Lamp"
+
+[node name="Crank" type="MeshInstance3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056, -0.004, 0.002)
+material_override = ExtResource("matter")
+cast_shadow = 1
+script = ExtResource("thing")
+part = &"Crank"
+
+[node name="Spot" type="SpotLight3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.092)
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 9.0
+light_size = 0.035
+light_specular = 0.6
+light_volumetric_fog_energy = 1.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.6
+shadow_blur = 1.4
+spot_range = 32.0
+spot_attenuation = 0.8
+spot_angle = 48.0
+spot_angle_attenuation = 1.4
+
+[node name="Near" type="OmniLight3D" parent="Shape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.13)
+light_color = Color(1, 0.68, 0.38, 1)
+light_energy = 0.55
+light_size = 0.03
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.4
+omni_range = 2.6
+omni_attenuation = 1.6

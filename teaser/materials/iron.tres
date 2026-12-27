@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://teaser/materials/film_metal.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_relief.png" id="2"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/metal_color = Color(0.3, 0.29, 0.28, 1)
+shader_parameter/noise_map = ExtResource("3")
+shader_parameter/relief_map = ExtResource("2")

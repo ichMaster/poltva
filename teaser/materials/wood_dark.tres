@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://teaser/materials/film_wood.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/wood_grain.png" id="2"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/damp_patches = 0.75
+shader_parameter/grain_color = Color(0.105, 0.08, 0.06, 1)
+shader_parameter/grain_map = ExtResource("2")
+shader_parameter/grey_color = Color(0.26, 0.24, 0.21, 1)
+shader_parameter/noise_map = ExtResource("3")
+shader_parameter/weathering = 0.35
+shader_parameter/wood_color = Color(0.27, 0.205, 0.15, 1)

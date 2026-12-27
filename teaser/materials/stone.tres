@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://teaser/materials/film_masonry.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/slab_relief.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/block_color_a = Color(0.45, 0.42, 0.365, 1)
+shader_parameter/block_color_b = Color(0.38, 0.365, 0.335, 1)
+shader_parameter/block_color_burnt = Color(0.29, 0.275, 0.245, 1)
+shader_parameter/block_size = Vector2(0.78, 0.36)
+shader_parameter/blocks_in_tile = Vector2(4, 6)
+shader_parameter/grime = 0.6
+shader_parameter/joint_color = Color(0.17, 0.15, 0.12, 1)
+shader_parameter/relief_map = ExtResource("2")
+shader_parameter/salts = 0.35
+shader_parameter/tone_spread = 0.45

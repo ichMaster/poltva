@@ -1,0 +1,4679 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teaser/sets/film_set.gd" id="e1"]
+[ext_resource type="Texture2D" path="res://teaser/materials/grading.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://teaser/models/town.glb" id="e3"]
+[ext_resource type="Script" path="res://teaser/sets/still_water.gd" id="e4"]
+[ext_resource type="Material" path="res://teaser/materials/rope.tres" id="e5"]
+[ext_resource type="PackedScene" path="res://teaser/models/lantern.glb" id="e6"]
+[ext_resource type="PackedScene" path="res://teaser/models/boat.glb" id="e7"]
+[ext_resource type="Material" path="res://teaser/materials/wood_dark.tres" id="e8"]
+[ext_resource type="Material" path="res://teaser/materials/smoke.tres" id="e9"]
+
+[sub_resource type="Environment" id="s1"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.46, 1)
+ambient_light_energy = 0.072
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.3
+tonemap_agx_contrast = 1.25
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 4
+ssil_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0045
+volumetric_fog_albedo = Color(0.75, 0.68, 0.6, 1)
+volumetric_fog_emission = Color(0, 0, 0, 1)
+volumetric_fog_anisotropy = 0.25
+volumetric_fog_length = 90
+volumetric_fog_detail_spread = 1.6
+volumetric_fog_ambient_inject = 0
+adjustment_enabled = true
+adjustment_brightness = 1
+adjustment_contrast = 1.06
+adjustment_saturation = 0.9
+adjustment_color_correction = ExtResource("e2")
+
+[sub_resource type="CylinderMesh" id="s2"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1226
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s3"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0672
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s4"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0572
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s5"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1262
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s6"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1595
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s7"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1533
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s8"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2957
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s9"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3661
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s10"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3793
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s11"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1771
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s12"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1392
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s13"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3854
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s14"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3908
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s15"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1503
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s16"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3578
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s17"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1777
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s18"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2409
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s19"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2514
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s20"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3057
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s21"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3642
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s22"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1488
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s23"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3251
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s24"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1491
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s25"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3021
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s26"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2333
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s27"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2444
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s28"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1155
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s29"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2965
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s30"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2328
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s31"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2999
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s32"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1741
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s33"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0526
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s34"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2097
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s35"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0583
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s36"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0706
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s37"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2878
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s38"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3987
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s39"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.393
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s40"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1401
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s41"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3234
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s42"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0572
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s43"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1366
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s44"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0819
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s45"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2296
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s46"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3422
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s47"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2246
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s48"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3094
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s49"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2875
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s50"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.153
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s51"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2141
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s52"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.137
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s53"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1452
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s54"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0958
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s55"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1286
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s56"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2214
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s57"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3975
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s58"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2135
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s59"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2262
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s60"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2399
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s61"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2437
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s62"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2904
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s63"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0645
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s64"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.196
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s65"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0864
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s66"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3167
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s67"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2361
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s68"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3184
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s69"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2536
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s70"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2913
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s71"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3272
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s72"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2192
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s73"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1267
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s74"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3706
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s75"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3635
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s76"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2313
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s77"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2675
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s78"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2909
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s79"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3047
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s80"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1906
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s81"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2669
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s82"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2822
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s83"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1139
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s84"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1839
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s85"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3681
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s86"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2074
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s87"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3976
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s88"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2287
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s89"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3271
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s90"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0879
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s91"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.0602
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s92"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.21
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s93"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2564
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s94"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2305
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s95"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2394
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s96"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3093
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s97"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1779
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s98"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3629
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s99"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1262
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s100"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.1799
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s101"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2423
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s102"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.175
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s103"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.2452
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s104"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.3244
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s105"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 20.3558
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s106"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 21.8968
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s107"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 18.8236
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s108"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 18.4265
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s109"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 19.4054
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s110"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 21.6971
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s111"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 1.2
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s112"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.5
+radial_segments = 6
+rings = 1
+material = ExtResource("e5")
+
+[sub_resource type="CylinderMesh" id="s113"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="CylinderMesh" id="s114"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="CylinderMesh" id="s115"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="CylinderMesh" id="s116"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="CylinderMesh" id="s117"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="CylinderMesh" id="s118"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="CylinderMesh" id="s119"]
+top_radius = 0.018
+bottom_radius = 0.025
+height = 1.4
+radial_segments = 6
+rings = 1
+material = ExtResource("e8")
+
+[sub_resource type="QuadMesh" id="s120"]
+size = Vector2(1, 1)
+
+[sub_resource type="Curve3D" id="s121"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 7.6955, 0.71, -21.1431, 0, 0, 0, 0, 0, 0, 12.5818, 0.71, -18.6533),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="s122"]
+_data = {
+"points": PackedVector3Array(-0.4464, 0, -0.9101, 0.4464, 0, 0.9101, 19.4856, 0.71, -11.25, -0.383, 0, -0.9361, 0.383, 0, 0.9361, 20.8247, 0.71, -8.5196, -0.2532, 0, -0.9792, 0.2532, 0, 0.9792, 21.7833, 0.71, -5.6336, -0.1189, 0, -1.0044, 0.1189, 0, 1.0044, 22.344, 0.71, -2.6446, 0.0177, 0, -1.0112, -0.0177, 0, 1.0112, 22.4966, 0.71, 0.3927, 0.1539, 0, -0.9996, -0.1539, 0, 0.9996, 22.2381, 0.71, 3.4228, 0.2872, 0, -0.9697, -0.2872, 0, 0.9697, 21.5734, 0.71, 6.3903, 0.4154, 0, -0.9221, -0.4154, 0, 0.9221, 20.5146, 0.71, 9.2412, 0.4779, 0, -0.894, -0.4779, 0, 0.894, 19.0811, 0.71, 11.9232),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="s123"]
+_data = {
+"points": PackedVector3Array(0.1108, 0, 1.0842, -0.1108, 0, -1.0842, -22.1582, 0.71, 3.9071, 0.0316, 0, 1.0865, -0.0316, 0, -1.0865, -22.4905, 0.71, 0.6544, -0.1262, 0, 1.0796, 0.1262, 0, -1.0796, -22.3479, 0.71, -2.6121, -0.2813, 0, 1.05, 0.2813, 0, -1.05, -21.7333, 0.71, -5.8234, -0.4305, 0, 0.9981, 0.4305, 0, -0.9981, -20.6599, 0.71, -8.9118, -0.5706, 0, 0.9252, 0.5706, 0, -0.9252, -19.1501, 0.71, -11.812, -0.638, 0, 0.8836, 0.638, 0, -0.8836, -17.236, 0.71, -14.4627),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="s124"]
+_data = {
+"points": PackedVector3Array(-0.2907, 0, -0.9814, 0.2907, 0, 0.9814, 23.6333, 4.11, -8.6018, -0.2298, 0, -0.9955, 0.2298, 0, 0.9955, 24.5054, 4.11, -5.6575, -0.1068, 0, -1.0161, 0.1068, 0, 1.0161, 25.0122, 4.11, -2.6289, 0.0178, 0, -1.0215, -0.0178, 0, 1.0215, 25.1462, 4.11, 0.4389, 0.1422, 0, -1.0117, -0.1422, 0, 1.0117, 24.9052, 4.11, 3.5002, 0.2644, 0, -0.9869, -0.2644, 0, 0.9869, 24.293, 4.11, 6.5093, 0.3248, 0, -0.9707, -0.3248, 0, 0.9707, 23.3187, 4.11, 9.4214),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="s125"]
+_data = {
+"points": PackedVector3Array(0.1245, 0, 1.2363, -0.1245, 0, -1.2363, -24.7679, 4.11, 4.3673, 0.0324, 0, 1.2387, -0.0324, 0, -1.2387, -25.1414, 4.11, 0.6584, -0.151, 0, 1.2299, 0.151, 0, -1.2299, -24.9625, 4.11, -3.065, -0.3311, 0, 1.1941, 0.3311, 0, -1.1941, -24.2353, 4.11, -6.721, -0.4199, 0, 1.1695, 0.4199, 0, -1.1695, -22.9757, 4.11, -10.2294),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="s126"]
+_data = {
+"points": PackedVector3Array(-0.935, 0, 0.4687, 0.935, 0, -0.4687, -13.325, 7.41, -23.0796, -0.9593, 0, 0.4122, 0.9593, 0, -0.4122, -10.5199, 7.41, -24.4858, -1.0011, 0, 0.2965, 1.0011, 0, -0.2965, -7.569, 7.41, -25.5525, -1.029, 0, 0.1768, 1.029, 0, -0.1768, -4.5132, 7.41, -26.2651, -1.0427, 0, 0.0546, 1.0427, 0, -0.0546, -1.3948, 7.41, -26.6135, -1.0419, 0, -0.0683, 1.0419, 0, 0.0683, 1.743, 7.41, -26.5929, -1.0266, 0, -0.1903, 1.0266, 0, 0.1903, 4.8566, 7.41, -26.2037, -0.9972, 0, -0.3096, 0.9972, 0, 0.3096, 7.9028, 7.41, -25.4513, -0.9789, 0, -0.3684, 0.9789, 0, 0.3684, 10.8395, 7.41, -24.346),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="s127"]
+_data = {
+"points": PackedVector3Array(0.0662, 0, -1.0826, -0.0662, 0, 1.0826, 26.65, 7.41, 0, 0.1319, 0, -1.0745, -0.1319, 0, 1.0745, 26.4514, 7.41, 3.2478, 0.2619, 0, -1.0504, -0.2619, 0, 1.0504, 25.8584, 7.41, 6.4472, 0.388, 0, -1.0107, -0.388, 0, 1.0107, 24.8799, 7.41, 9.5505, 0.4498, 0, -0.987, -0.4498, 0, 0.987, 23.5306, 7.41, 12.5114),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="s128"]
+_data = {
+"points": PackedVector3Array(-0.6795, 0, 1.0169, 0.6795, 0, -1.0169, -24.292, 10.61, -14.025, -0.7429, 0, 0.9682, 0.7429, 0, -0.9682, -22.2536, 10.61, -17.0758, -0.863, 0, 0.863, 0.863, 0, -0.863, -19.8343, 10.61, -19.8343, -0.9682, 0, 0.7429, 0.9682, 0, -0.7429, -17.0758, 10.61, -22.2536, -1.0169, 0, 0.6795, 1.0169, 0, -0.6795, -14.025, 10.61, -24.292),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="s129"]
+_data = {
+"points": PackedVector3Array(-0.9375, 0, -0.4004, 0.9375, 0, 0.4004, 9.5937, 10.61, -26.3584, -0.9129, 0, -0.4502, 0.9129, 0, 0.4502, 12.4062, 10.61, -25.1573, -0.8585, 0, -0.5469, 0.8585, 0, 0.5469, 15.0713, 10.61, -23.6571, -0.7938, 0, -0.6371, 0.7938, 0, 0.6371, 17.5572, 10.61, -21.8758, -0.7198, 0, -0.7198, 0.7198, 0, 0.7198, 19.8343, 10.61, -19.8343, -0.6371, 0, -0.7938, 0.6371, 0, 0.7938, 21.8758, 10.61, -17.5572, -0.5469, 0, -0.8585, 0.5469, 0, 0.8585, 23.6571, 10.61, -15.0713, -0.4502, 0, -0.9129, 0.4502, 0, 0.9129, 25.1573, 10.61, -12.4062, -0.4004, 0, -0.9375, 0.4004, 0, 0.9375, 26.3584, 10.61, -9.5937),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="s130"]
+_data = {
+"points": PackedVector3Array(-0.3197, -0.0067, -0.1424, 0.3197, 0.0067, 0.1424, -22.8386, 4.11, -10.1684, -0.3495, 0.0154, -0.0116, 0.3495, -0.0154, 0.0116, -21.8794, 4.13, -9.7413, -1.2781, 0.0694, 0.0894, 1.2781, -0.0694, -0.0894, -18.0439, 3.8986, -10.0095, -1.2782, 0.054, 0.0894, 1.2782, -0.054, -0.0894, -14.2085, 3.7135, -10.2777, -1.2783, 0.0386, 0.0894, 1.2783, -0.0386, -0.0894, -10.373, 3.5746, -10.5459, -1.2784, 0.0231, 0.0894, 1.2784, -0.0231, -0.0894, -6.5375, 3.4821, -10.8142, -1.2785, 0.0077, 0.0894, 1.2785, -0.0077, -0.0894, -2.7021, 3.4358, -11.0824, -1.2785, -0.0077, 0.0894, 1.2785, 0.0077, -0.0894, 1.1334, 3.4358, -11.3506, -1.2784, -0.0231, 0.0894, 1.2784, 0.0231, -0.0894, 4.9689, 3.4821, -11.6188, -1.2783, -0.0386, 0.0894, 1.2783, 0.0386, -0.0894, 8.8043, 3.5746, -11.887, -1.2782, -0.054, 0.0894, 1.2782, 0.054, -0.0894, 12.6398, 3.7135, -12.1552, -1.2781, -0.0694, 0.0894, 1.2781, 0.0694, -0.0894, 16.4753, 3.8986, -12.4234, -0.3445, -0.0154, 0.0601, 0.3445, 0.0154, -0.0601, 20.3108, 4.13, -12.6916, -0.2968, 0.0067, 0.1855, 0.2968, -0.0067, -0.1855, 21.2012, 4.11, -13.248),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 14
+
+[sub_resource type="Curve3D" id="s131"]
+_data = {
+"points": PackedVector3Array(-0.3245, -0.0067, 0.1311, 0.3245, 0.0067, -0.1311, -24.5704, 7.41, 9.9271, -0.2837, 0.0178, 0.2043, 0.2837, -0.0178, -0.2043, -23.5968, 7.43, 9.5337, -1.1459, 0.0892, 0.9279, 1.1459, -0.0892, -0.9279, -20.1579, 7.1325, 6.7489, -1.146, 0.0694, 0.928, 1.146, -0.0694, -0.928, -16.719, 6.8945, 3.9641, -1.1461, 0.0496, 0.9281, 1.1461, -0.0496, -0.9281, -13.28, 6.716, 1.1794, -1.1462, 0.0297, 0.9282, 1.1462, -0.0297, -0.9282, -9.8411, 6.5969, -1.6054, -1.1463, 0.0099, 0.9282, 1.1463, -0.0099, -0.9282, -6.4022, 6.5374, -4.3902, -1.1463, -0.0099, 0.9282, 1.1463, 0.0099, -0.9282, -2.9632, 6.5374, -7.175, -1.1462, -0.0297, 0.9282, 1.1462, 0.0297, -0.9282, 0.4757, 6.5969, -9.9598, -1.1461, -0.0496, 0.9281, 1.1461, 0.0496, -0.9281, 3.9147, 6.716, -12.7446, -1.146, -0.0694, 0.928, 1.146, 0.0694, -0.928, 7.3536, 6.8945, -15.5294, -1.1459, -0.0892, 0.9279, 1.1459, 0.0892, -0.9279, 10.7925, 7.1325, -18.3142, -0.2588, -0.0178, 0.235, 0.2588, 0.0178, -0.235, 14.2315, 7.43, -21.099, -0.1957, 0.0067, 0.2902, 0.1957, -0.0067, -0.2902, 14.8186, 7.41, -21.9695),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 14
+
+[sub_resource type="Curve3D" id="s132"]
+_data = {
+"points": PackedVector3Array(0.3424, -0.0067, 0.0728, -0.3424, 0.0067, -0.0728, 27.2903, 10.61, 5.8007, 0.2903, 0.0183, 0.1947, -0.2903, -0.0183, -0.1947, 26.2633, 10.63, 5.5824, 1.1263, 0.0892, 0.9121, -1.1263, -0.0892, -0.9121, 22.8829, 10.3325, 2.8451, 1.1265, 0.0694, 0.9122, -1.1265, -0.0694, -0.9122, 19.5025, 10.0945, 0.1077, 1.1266, 0.0496, 0.9123, -1.1266, -0.0496, -0.9123, 16.1221, 9.916, -2.6297, 1.1267, 0.0297, 0.9124, -1.1267, -0.0297, -0.9124, 12.7418, 9.7969, -5.3671, 1.1268, 0.0099, 0.9124, -1.1268, -0.0099, -0.9124, 9.3614, 9.7374, -8.1044, 1.1268, -0.0099, 0.9124, -1.1268, 0.0099, -0.9124, 5.981, 9.7374, -10.8418, 1.1267, -0.0297, 0.9124, -1.1267, 0.0297, -0.9124, 2.6006, 9.7969, -13.5792, 1.1266, -0.0496, 0.9123, -1.1266, 0.0496, -0.9123, -0.7797, 9.916, -16.3166, 1.1265, -0.0694, 0.9122, -1.1265, 0.0694, -0.9122, -4.1601, 10.0945, -19.0539, 1.1263, -0.0892, 0.9121, -1.1263, 0.0892, -0.9121, -7.5405, 10.3325, -21.7913, 0.2508, -0.0183, 0.2435, -0.2508, 0.0183, -0.2435, -10.9209, 10.63, -24.5287, 0.1424, 0.0067, 0.3197, -0.1424, -0.0067, -0.3197, -11.348, 10.61, -25.4879),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 14
+
+[sub_resource type="Curve3D" id="s133"]
+_data = {
+"points": PackedVector3Array(0.309, -0.0067, 0.1643, -0.309, 0.0067, -0.1643, 22.0737, 4.11, 11.7368, 0.3473, 0.0134, -0.0422, -0.3473, -0.0134, 0.0422, 21.1466, 4.13, 11.2438, 0.9473, 0.0496, -0.317, -0.9473, -0.0496, 0.317, 18.304, 3.9647, 12.195, 0.9473, 0.0386, -0.317, -0.9473, -0.0386, 0.317, 15.4614, 3.8325, 13.1461, 0.9474, 0.0275, -0.317, -0.9474, -0.0275, 0.317, 12.6189, 3.7333, 14.0972, 0.9475, 0.0165, -0.317, -0.9475, -0.0165, 0.317, 9.7763, 3.6672, 15.0483, 0.9475, 0.0055, -0.317, -0.9475, -0.0055, 0.317, 6.9337, 3.6341, 15.9994, 0.9475, -0.0055, -0.317, -0.9475, 0.0055, 0.317, 4.0912, 3.6341, 16.9505, 0.9475, -0.0165, -0.317, -0.9475, 0.0165, 0.317, 1.2486, 3.6672, 17.9016, 0.9474, -0.0275, -0.317, -0.9474, 0.0275, 0.317, -1.594, 3.7333, 18.8527, 0.9473, -0.0386, -0.317, -0.9473, 0.0386, 0.317, -4.4366, 3.8325, 19.8038, 0.9473, -0.0496, -0.317, -0.9473, 0.0496, 0.317, -7.2791, 3.9647, 20.755, 0.3027, -0.0134, -0.1753, -0.3027, 0.0134, 0.1753, -10.1217, 4.13, 21.7061, 0.1479, 0.0067, -0.3172, -0.1479, -0.0067, 0.3172, -10.5655, 4.11, 22.6577),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 14
+
+[sub_resource type="Curve3D" id="s134"]
+_data = {
+"points": PackedVector3Array(-1.4022, 0, -0.5313, 1.4022, 0, 0.5313, 5.8105, 0.71, -21.685, -1.3352, 0, -0.6657, 1.3352, 0, 0.6657, 10.0171, 0.71, -20.0913, -1.3062, -0.521, -0.5204, 1.3062, 0.521, 0.5204, 13.8216, 0.71, -17.6908, -1.2976, -0.5667, -0.8693, 1.2976, 0.5667, 0.8693, 18.5415, 4.11, -16.6948, -0.2867, -0.55, 0.0512, 0.2867, 0.55, -0.0512, 21.6073, 4.11, -12.475, -0.0959, -0.55, 0.3218, 0.0959, 0.55, -0.3218, 20.2619, 7.41, -17.0017, -1.0534, -0.0012, 0.2217, 1.0534, 0.0012, -0.2217, 22.1828, 7.41, -14.4057, -2.2784, -0.0033, 1.4796, 2.2784, 0.0033, -1.4796, 29.018, 7.42, -18.8445),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="s135"]
+_data = {
+"points": PackedVector3Array(2.1219, 0, -0.9895, -2.1219, 0, 0.9895, -6.1881, 0.71, -21.5803, 1.7963, -0.5481, -0.5856, -1.7963, 0.5481, 0.5856, -12.5539, 0.71, -18.6119, 1.4342, -0.5667, -0.8984, -1.4342, 0.5667, 0.8984, -17.3317, 4.11, -17.9475, 0.3874, -0.55, -0.0415, -0.3874, 0.55, 0.0415, -21.1588, 4.11, -13.2215, 0.2522, -0.55, 0.0669, -0.2522, 0.55, -0.0669, -19.6562, 7.41, -17.6985, 0.8664, 0, -1.442, -0.8664, 0, 1.442, -22.6721, 7.41, -13.6228, 0.766, -0.5155, -1.4156, -0.766, 0.5155, 1.4156, -24.8549, 7.41, -9.0464, 0.272, -0.5333, -0.0734, -0.272, 0.5333, 0.0734, -27.4269, 10.61, -4.8361, 0.8849, -0.0016, 0.9457, -0.8849, 0.0016, -0.9457, -26.4869, 10.61, -8.6061, 2.1399, -0.0033, 0.6953, -2.1399, 0.0033, -0.6953, -32.9066, 10.62, -10.692),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Curve3D" id="s136"]
+_data = {
+"points": PackedVector3Array(0.5333, 0, -1.7443, -0.5333, 0, 1.7443, 22.1089, 0.71, 3.8984, 0.7363, 0, -1.6539, -0.7363, 0, 1.6539, 20.5091, 0.71, 9.1312, 0.6089, -0.5667, -1.544, -0.6089, 0.5667, 1.544, 17.6908, 0.71, 13.8216, 0.8693, -0.5667, -1.2976, -0.8693, 0.5667, 1.2976, 16.856, 4.11, 18.3951, 0.0053, -0.55, -0.3357, -0.0053, 0.55, 0.3357, 12.475, 4.11, 21.6073, -1.1554, -0.5145, 0.6497, 1.1554, 0.5145, -0.6497, 16.8243, 7.41, 20.4095, -0.9344, 0, 1.0655, 0.9344, 0, -1.0655, 19.8862, 7.41, 17.4397, -1.4155, -0.0015, -0.134, 1.4155, 0.0015, 0.134, 22.4309, 7.41, 14.0164, -2.3039, -0.0033, -1.4396, 2.3039, 0.0033, 1.4396, 29.3425, 7.42, 18.3352),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="s137"]
+_data = {
+"points": PackedVector3Array(-1.2785, 0.0771, 0.0894, 1.2785, -0.0771, -0.0894, -21.8794, 4.13, -9.7413, -1.2781, 0.0694, 0.0894, 1.2781, -0.0694, -0.0894, -18.0439, 3.8986, -10.0095, -1.2782, 0.054, 0.0894, 1.2782, -0.054, -0.0894, -14.2085, 3.7135, -10.2777, -1.2783, 0.0386, 0.0894, 1.2783, -0.0386, -0.0894, -10.373, 3.5746, -10.5459, -1.2784, 0.0231, 0.0894, 1.2784, -0.0231, -0.0894, -6.5375, 3.4821, -10.8142, -1.2785, 0.0077, 0.0894, 1.2785, -0.0077, -0.0894, -2.7021, 3.4358, -11.0824, -1.2785, -0.0077, 0.0894, 1.2785, 0.0077, -0.0894, 1.1334, 3.4358, -11.3506, -1.2784, -0.0231, 0.0894, 1.2784, 0.0231, -0.0894, 4.9689, 3.4821, -11.6188, -1.2783, -0.0386, 0.0894, 1.2783, 0.0386, -0.0894, 8.8043, 3.5746, -11.887, -1.2782, -0.054, 0.0894, 1.2782, 0.054, -0.0894, 12.6398, 3.7135, -12.1552, -1.2781, -0.0694, 0.0894, 1.2781, 0.0694, -0.0894, 16.4753, 3.8986, -12.4234, -0.3283, -0.0148, 0.056, 0.3283, 0.0148, -0.056, 20.3108, 4.13, -12.6916, -0.2161, 0.0033, -0.0361, 0.2161, -0.0033, 0.0361, 21.1588, 4.11, -13.2215, 0.0511, -0.1879, 0.2153, -0.0511, 0.1879, -0.2153, 21.6073, 4.11, -12.475, -0.0959, -0.55, 0.3218, 0.0959, 0.55, -0.3218, 20.2619, 7.41, -17.0017, -1.0534, -0.0012, 0.2217, 1.0534, 0.0012, -0.2217, 22.1828, 7.41, -14.4057, -2.2784, -0.0033, 1.4796, 2.2784, 0.0033, -1.4796, 29.018, 7.42, -18.8445),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 17
+
+[sub_resource type="Curve3D" id="s138"]
+_data = {
+"points": PackedVector3Array(-1.1463, 0.0992, 0.9283, 1.1463, -0.0992, -0.9283, -23.5968, 7.43, 9.5337, -1.1459, 0.0892, 0.9279, 1.1459, -0.0892, -0.9279, -20.1579, 7.1325, 6.7489, -1.146, 0.0694, 0.928, 1.146, -0.0694, -0.928, -16.719, 6.8945, 3.9641, -1.1461, 0.0496, 0.9281, 1.1461, -0.0496, -0.9281, -13.28, 6.716, 1.1794, -1.1462, 0.0297, 0.9282, 1.1462, -0.0297, -0.9282, -9.8411, 6.5969, -1.6054, -1.1463, 0.0099, 0.9282, 1.1463, -0.0099, -0.9282, -6.4022, 6.5374, -4.3902, -1.1463, -0.0099, 0.9282, 1.1463, 0.0099, -0.9282, -2.9632, 6.5374, -7.175, -1.1462, -0.0297, 0.9282, 1.1462, 0.0297, -0.9282, 0.4757, 6.5969, -9.9598, -1.1461, -0.0496, 0.9281, 1.1461, 0.0496, -0.9281, 3.9147, 6.716, -12.7446, -1.146, -0.0694, 0.928, 1.146, 0.0694, -0.928, 7.3536, 6.8945, -15.5294, -1.1459, -0.0892, 0.9279, 1.1459, 0.0892, -0.9279, 10.7925, 7.1325, -18.3142, -0.3769, -0.022, 0.2445, 0.3769, 0.022, -0.2445, 14.2315, 7.43, -21.099, -0.3884, 0.0016, -0.2267, 0.3884, -0.0016, 0.2267, 15.5469, 7.41, -21.3985, -1.106, 0, -1.1655, 1.106, 0, 1.1655, 19.1862, 7.41, -18.207, -1.6101, -0.0016, 0.1044, 1.6101, 0.0016, -0.1044, 22.1828, 7.41, -14.4057, -2.2784, -0.0033, 1.4796, 2.2784, 0.0033, -1.4796, 29.018, 7.42, -18.8445),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 16
+
+[sub_resource type="Curve3D" id="s139"]
+_data = {
+"points": PackedVector3Array(1.1268, 0.0992, 0.9125, -1.1268, -0.0992, -0.9125, 26.2633, 10.63, 5.5824, 1.1263, 0.0892, 0.9121, -1.1263, -0.0892, -0.9121, 22.8829, 10.3325, 2.8451, 1.1265, 0.0694, 0.9122, -1.1265, -0.0694, -0.9122, 19.5025, 10.0945, 0.1077, 1.1266, 0.0496, 0.9123, -1.1266, -0.0496, -0.9123, 16.1221, 9.916, -2.6297, 1.1267, 0.0297, 0.9124, -1.1267, -0.0297, -0.9124, 12.7418, 9.7969, -5.3671, 1.1268, 0.0099, 0.9124, -1.1268, -0.0099, -0.9124, 9.3614, 9.7374, -8.1044, 1.1268, -0.0099, 0.9124, -1.1268, 0.0099, -0.9124, 5.981, 9.7374, -10.8418, 1.1267, -0.0297, 0.9124, -1.1267, 0.0297, -0.9124, 2.6006, 9.7969, -13.5792, 1.1266, -0.0496, 0.9123, -1.1266, 0.0496, -0.9123, -0.7797, 9.916, -16.3166, 1.1265, -0.0694, 0.9122, -1.1265, 0.0694, -0.9122, -4.1601, 10.0945, -19.0539, 1.1263, -0.0892, 0.9121, -1.1263, 0.0892, -0.9121, -7.5405, 10.3325, -21.7913, 0.3781, -0.0225, 0.2625, -0.3781, 0.0225, -0.2625, -10.9209, 10.63, -24.5287, 0.4356, 0.0017, -0.1503, -0.4356, -0.0017, 0.1503, -12.2086, 10.61, -25.0314, 1.2128, 0, -0.8556, -1.2128, 0, 0.8556, -16.0536, 10.61, -22.7575, 1.0604, 0, -1.0385, -1.0604, 0, 1.0385, -19.4856, 10.61, -19.8981, 0.8808, 0, -1.1946, -0.8808, 0, 1.1946, -22.4163, 10.61, -16.5267, 0.6784, 0, -1.3201, -0.6784, 0, 1.3201, -24.7702, 10.61, -12.7302, 1.3561, -0.0017, -0.3397, -1.3561, 0.0017, 0.3397, -26.4869, 10.61, -8.6061, 2.1399, -0.0033, 0.6953, -2.1399, 0.0033, -0.6953, -32.9066, 10.62, -10.692),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 19
+
+[sub_resource type="Curve3D" id="s140"]
+_data = {
+"points": PackedVector3Array(2.1667, 0, -5.3333, -2.1667, 0, 5.3333, 9, 0, -72.6, 1.3622, 0, -4.5406, -1.3622, 0, 4.5406, 2.5, 0, -56.6, 0.3828, 0, -3.9816, -0.3828, 0, 3.9816, 0, 0, -42.6, 0, 0, -4, 0, 0, 4, 0, 0, -30.6, 0, 0, -5, 0, 0, 5, 0, 0, -15, 0, 0, -5, 0, 0, 5, 0, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[node name="Town" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("s1")
+
+[node name="Model" parent="." instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Water" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("e4")
+is_round = false
+ripples = 0.012
+ripple_size_m = 1.9
+blur = 0.014
+drops = 0.004
+mirror_scale = 0.8
+body_color = Color(0.045, 0.05, 0.035, 1)
+mirror_least = 0.16
+metadata/size = Vector2(53.2, 53.2)
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="Lantern1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4142, 3.8, 19.8594)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern1"]
+mesh = SubResource("s2")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0613, 0)
+
+[node name="Model" parent="Lanterns/Lantern1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1226, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4226, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.7582
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8504, 3.8, 15.7852)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern2"]
+mesh = SubResource("s3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0336, 0)
+
+[node name="Model" parent="Lanterns/Lantern2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0672, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3672, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.4703
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6788, 3.8, 11.6746)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern3"]
+mesh = SubResource("s4")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0286, 0)
+
+[node name="Model" parent="Lanterns/Lantern3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0572, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3572, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.4682
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern4" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2952, 3.8, 8.351)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern4"]
+mesh = SubResource("s5")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0631, 0)
+
+[node name="Model" parent="Lanterns/Lantern4" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1262, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4262, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.5309
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern5" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.652, 3.8, -0.1758)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern5"]
+mesh = SubResource("s6")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0797, 0)
+
+[node name="Model" parent="Lanterns/Lantern5" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1595, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4595, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.9819
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern6" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4908, 3.8, -3.3604)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern6"]
+mesh = SubResource("s7")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0767, 0)
+
+[node name="Model" parent="Lanterns/Lantern6" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1533, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4533, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2732
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern7" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0034, 3.8, -7.9663)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern7"]
+mesh = SubResource("s8")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1478, 0)
+
+[node name="Model" parent="Lanterns/Lantern7" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2957, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5957, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.432
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern8" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2562, 3.8, -12.3893)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern8"]
+mesh = SubResource("s9")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1831, 0)
+
+[node name="Model" parent="Lanterns/Lantern8" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3661, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6661, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.7435
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern9" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7921, 3.8, -20.3851)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern9"]
+mesh = SubResource("s10")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1897, 0)
+
+[node name="Model" parent="Lanterns/Lantern9" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3793, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6793, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.921
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern10" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7432, 3.8, -22.3296)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern10"]
+mesh = SubResource("s11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0886, 0)
+
+[node name="Model" parent="Lanterns/Lantern10" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1771, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4771, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.4548
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern11" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4131, 3.8, -22.0328)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern11"]
+mesh = SubResource("s12")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0696, 0)
+
+[node name="Model" parent="Lanterns/Lantern11" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1392, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4392, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.119
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern12" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7831, 3.8, -20.3323)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern12"]
+mesh = SubResource("s13")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1927, 0)
+
+[node name="Model" parent="Lanterns/Lantern12" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3854, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6854, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.6212
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern13" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6667, 3.8, -4.1882)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern13"]
+mesh = SubResource("s14")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1954, 0)
+
+[node name="Model" parent="Lanterns/Lantern13" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3908, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6908, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.8311
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern14" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8086, 3.8, 0.8766)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern14"]
+mesh = SubResource("s15")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0751, 0)
+
+[node name="Model" parent="Lanterns/Lantern14" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1503, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4503, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.9115
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern15" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.9222, 3.8, 8.4807)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern15"]
+mesh = SubResource("s16")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1789, 0)
+
+[node name="Model" parent="Lanterns/Lantern15" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3578, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6578, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.1111
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern16" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.911, 3.8, 12.0784)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern16"]
+mesh = SubResource("s17")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0889, 0)
+
+[node name="Model" parent="Lanterns/Lantern16" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1777, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4777, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.2349
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern17" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4104, 3.8, 18.5707)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern17"]
+mesh = SubResource("s18")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1205, 0)
+
+[node name="Model" parent="Lanterns/Lantern17" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2409, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5409, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2106
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern18" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1423, 3.8, 20.0509)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern18"]
+mesh = SubResource("s19")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1257, 0)
+
+[node name="Model" parent="Lanterns/Lantern18" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2514, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5514, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.1148
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern19" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6257, 3.8, 22.852)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern19"]
+mesh = SubResource("s20")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1528, 0)
+
+[node name="Model" parent="Lanterns/Lantern19" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3057, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6057, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.6002
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern20" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9111, 7.1, 24.9645)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern20"]
+mesh = SubResource("s21")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1821, 0)
+
+[node name="Model" parent="Lanterns/Lantern20" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3642, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6642, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.7724
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern21" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3088, 7.1, 23.0689)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern21"]
+mesh = SubResource("s22")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0744, 0)
+
+[node name="Model" parent="Lanterns/Lantern21" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1488, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4488, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.9006
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern22" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3903, 7.1, 11.5181)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern22"]
+mesh = SubResource("s23")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1626, 0)
+
+[node name="Model" parent="Lanterns/Lantern22" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3251, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6251, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.727
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern23" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.3922, 7.1, 4.2926)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern23"]
+mesh = SubResource("s24")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0745, 0)
+
+[node name="Model" parent="Lanterns/Lantern23" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1491, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4491, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.5503
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern24" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.3149, 7.1, -0.1621)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern24"]
+mesh = SubResource("s25")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.151, 0)
+
+[node name="Model" parent="Lanterns/Lantern24" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3021, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6021, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.0329
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern25" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5374, 7.1, -9.1719)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern25"]
+mesh = SubResource("s26")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1166, 0)
+
+[node name="Model" parent="Lanterns/Lantern25" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2333, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5333, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.6965
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern26" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6207, 7.1, -15.4664)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern26"]
+mesh = SubResource("s27")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1222, 0)
+
+[node name="Model" parent="Lanterns/Lantern26" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2444, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5444, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.4811
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern27" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2047, 7.1, -23.2417)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern27"]
+mesh = SubResource("s28")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0577, 0)
+
+[node name="Model" parent="Lanterns/Lantern27" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1155, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4155, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.5818
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern28" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.827, 7.1, -21.5823)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern28"]
+mesh = SubResource("s29")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1483, 0)
+
+[node name="Model" parent="Lanterns/Lantern28" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2965, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5965, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.6992
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern29" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5304, 7.1, -18.3605)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern29"]
+mesh = SubResource("s30")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1164, 0)
+
+[node name="Model" parent="Lanterns/Lantern29" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2328, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5328, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.6326
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern30" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.3801, 7.1, 0.2997)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern30"]
+mesh = SubResource("s31")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1499, 0)
+
+[node name="Model" parent="Lanterns/Lantern30" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2999, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5999, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.1022
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern31" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.922, 7.1, 4.6415)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern31"]
+mesh = SubResource("s32")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.087, 0)
+
+[node name="Model" parent="Lanterns/Lantern31" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1741, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4741, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.6108
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern32" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.3411, 7.1, 11.2357)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern32"]
+mesh = SubResource("s33")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0263, 0)
+
+[node name="Model" parent="Lanterns/Lantern32" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0526, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3526, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.9891
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern33" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7224, 7.1, 22.7149)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern33"]
+mesh = SubResource("s34")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1049, 0)
+
+[node name="Model" parent="Lanterns/Lantern33" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2097, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5097, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.5129
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern34" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2684, 7.1, 24.2592)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern34"]
+mesh = SubResource("s35")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0291, 0)
+
+[node name="Model" parent="Lanterns/Lantern34" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0583, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3583, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.1836
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern35" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9844, 7.1, 24.8216)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern35"]
+mesh = SubResource("s36")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0353, 0)
+
+[node name="Model" parent="Lanterns/Lantern35" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0706, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3706, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.0573
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern36" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4619, 10.3, 26.2552)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern36"]
+mesh = SubResource("s37")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1439, 0)
+
+[node name="Model" parent="Lanterns/Lantern36" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2878, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5878, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.078
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern37" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2958, 10.3, 25.7656)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern37"]
+mesh = SubResource("s38")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1994, 0)
+
+[node name="Model" parent="Lanterns/Lantern37" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3987, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6987, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2063
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern38" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.7823, 10.3, 20.6716)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern38"]
+mesh = SubResource("s39")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1965, 0)
+
+[node name="Model" parent="Lanterns/Lantern38" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.393, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.693, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.004
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern39" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5037, 10.3, 17.7272)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern39"]
+mesh = SubResource("s40")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0701, 0)
+
+[node name="Model" parent="Lanterns/Lantern39" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1401, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4401, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.3868
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern40" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.1148, 10.3, 9.5372)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern40"]
+mesh = SubResource("s41")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1617, 0)
+
+[node name="Model" parent="Lanterns/Lantern40" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3234, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6234, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.1681
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern41" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.3133, 10.3, 6.8348)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern41"]
+mesh = SubResource("s42")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0286, 0)
+
+[node name="Model" parent="Lanterns/Lantern41" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0572, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3572, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.5284
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern42" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0563, 10.3, -26.6068)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern42"]
+mesh = SubResource("s43")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0683, 0)
+
+[node name="Model" parent="Lanterns/Lantern42" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1366, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern42"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4366, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.6373
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern43" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0205, 10.3, -24.4414)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern43"]
+mesh = SubResource("s44")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0409, 0)
+
+[node name="Model" parent="Lanterns/Lantern43" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0819, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern43"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3819, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.0159
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern44" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.1078, 10.3, -17.5921)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern44"]
+mesh = SubResource("s45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1148, 0)
+
+[node name="Model" parent="Lanterns/Lantern44" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2296, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern44"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5296, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.8389
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern45" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8515, 10.3, -5.5508)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern45"]
+mesh = SubResource("s46")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1711, 0)
+
+[node name="Model" parent="Lanterns/Lantern45" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3422, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern45"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6422, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.1855
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern46" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5242, 10.3, -1.8375)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern46"]
+mesh = SubResource("s47")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1123, 0)
+
+[node name="Model" parent="Lanterns/Lantern46" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2246, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern46"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5246, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.9301
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern47" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.51, 10.3, 10.1666)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern47"]
+mesh = SubResource("s48")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1547, 0)
+
+[node name="Model" parent="Lanterns/Lantern47" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3094, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern47"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6094, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.1948
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern48" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.4968, 10.3, 16.6992)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern48"]
+mesh = SubResource("s49")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1437, 0)
+
+[node name="Model" parent="Lanterns/Lantern48" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2875, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern48"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5875, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.529
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern49" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0537, 10.3, 22.5461)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern49"]
+mesh = SubResource("s50")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0765, 0)
+
+[node name="Model" parent="Lanterns/Lantern49" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.153, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern49"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.453, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.7493
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern50" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3862, 10.3, 24.3725)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern50"]
+mesh = SubResource("s51")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1071, 0)
+
+[node name="Model" parent="Lanterns/Lantern50" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2141, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern50"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5141, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.6566
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern51" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1606, 10.3, 26.7501)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern51"]
+mesh = SubResource("s52")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0685, 0)
+
+[node name="Model" parent="Lanterns/Lantern51" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.137, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern51"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.437, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.8584
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern52" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6005, 13.3, 27.9104)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern52"]
+mesh = SubResource("s53")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0726, 0)
+
+[node name="Model" parent="Lanterns/Lantern52" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1452, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern52"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4452, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.0905
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern53" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0285, 13.3, 26.9317)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern53"]
+mesh = SubResource("s54")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0479, 0)
+
+[node name="Model" parent="Lanterns/Lantern53" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0958, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern53"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3958, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.643
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern54" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4933, 13.3, 26.5361)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern54"]
+mesh = SubResource("s55")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0643, 0)
+
+[node name="Model" parent="Lanterns/Lantern54" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1286, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern54"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4286, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.6433
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern55" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6825, 13.3, 21.5331)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern55"]
+mesh = SubResource("s56")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1107, 0)
+
+[node name="Model" parent="Lanterns/Lantern55" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2214, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern55"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5214, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.7698
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern56" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.9799, 13.3, 9.2275)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern56"]
+mesh = SubResource("s57")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1988, 0)
+
+[node name="Model" parent="Lanterns/Lantern56" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3975, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern56"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6975, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.1723
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern57" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9822, 13.3, -11.6713)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern57"]
+mesh = SubResource("s58")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1067, 0)
+
+[node name="Model" parent="Lanterns/Lantern57" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2135, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern57"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5135, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.2421
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern58" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.9137, 13.3, -18.4238)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern58"]
+mesh = SubResource("s59")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1131, 0)
+
+[node name="Model" parent="Lanterns/Lantern58" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2262, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern58"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5262, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.2259
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern59" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8345, 13.3, -22.5938)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern59"]
+mesh = SubResource("s60")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1199, 0)
+
+[node name="Model" parent="Lanterns/Lantern59" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2399, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern59"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5399, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.1096
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern60" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.175, 13.3, -26.0532)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern60"]
+mesh = SubResource("s61")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1219, 0)
+
+[node name="Model" parent="Lanterns/Lantern60" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2437, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern60"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5437, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.5096
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern61" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7297, 13.3, -27.4433)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern61"]
+mesh = SubResource("s62")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1452, 0)
+
+[node name="Model" parent="Lanterns/Lantern61" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2904, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern61"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5904, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2279
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern62" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7769, 13.3, -27.529)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern62"]
+mesh = SubResource("s63")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0323, 0)
+
+[node name="Model" parent="Lanterns/Lantern62" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0645, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern62"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3645, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.0226
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern63" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9527, 13.3, -28.1188)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern63"]
+mesh = SubResource("s64")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.098, 0)
+
+[node name="Model" parent="Lanterns/Lantern63" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.196, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern63"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.496, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.1164
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern64" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.296, 13.3, -27.6049)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern64"]
+mesh = SubResource("s65")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0432, 0)
+
+[node name="Model" parent="Lanterns/Lantern64" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0864, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern64"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3864, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.9059
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern65" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7881, 13.3, -25.5499)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern65"]
+mesh = SubResource("s66")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1583, 0)
+
+[node name="Model" parent="Lanterns/Lantern65" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3167, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern65"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6167, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.6169
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern66" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7596, 13.3, -21.9174)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern66"]
+mesh = SubResource("s67")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1181, 0)
+
+[node name="Model" parent="Lanterns/Lantern66" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2361, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern66"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5361, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.2422
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern67" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9178, 13.3, -19.0998)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern67"]
+mesh = SubResource("s68")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1592, 0)
+
+[node name="Model" parent="Lanterns/Lantern67" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3184, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern67"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6184, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.4826
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern68" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2415, 13.3, -10.9284)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern68"]
+mesh = SubResource("s69")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1268, 0)
+
+[node name="Model" parent="Lanterns/Lantern68" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2536, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern68"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5536, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.3389
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern69" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8559, 13.3, -7.3654)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern69"]
+mesh = SubResource("s70")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1457, 0)
+
+[node name="Model" parent="Lanterns/Lantern69" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2913, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern69"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5913, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.5131
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern70" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8177, 13.3, -3.5708)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern70"]
+mesh = SubResource("s71")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1636, 0)
+
+[node name="Model" parent="Lanterns/Lantern70" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3272, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern70"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6272, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2448
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern71" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8476, 13.3, 0.7982)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern71"]
+mesh = SubResource("s72")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1096, 0)
+
+[node name="Model" parent="Lanterns/Lantern71" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2192, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern71"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5192, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.0056
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern72" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.682, 13.3, 21.281)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern72"]
+mesh = SubResource("s73")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0633, 0)
+
+[node name="Model" parent="Lanterns/Lantern72" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1267, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern72"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4267, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.0411
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern73" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3856, 13.3, 23.4894)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern73"]
+mesh = SubResource("s74")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1853, 0)
+
+[node name="Model" parent="Lanterns/Lantern73" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3706, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern73"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6706, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.1802
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern74" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0361, 13.3, 26.0209)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern74"]
+mesh = SubResource("s75")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1818, 0)
+
+[node name="Model" parent="Lanterns/Lantern74" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3635, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern74"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6635, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 1.4718
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern75" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.11, 13.3, 27.705)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern75"]
+mesh = SubResource("s76")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1157, 0)
+
+[node name="Model" parent="Lanterns/Lantern75" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2313, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern75"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5313, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.0992
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern76" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9073, 16.1, 29.0489)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern76"]
+mesh = SubResource("s77")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1338, 0)
+
+[node name="Model" parent="Lanterns/Lantern76" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2675, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern76"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5675, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.8264
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern77" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1084, 16.1, 28.4091)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern77"]
+mesh = SubResource("s78")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1454, 0)
+
+[node name="Model" parent="Lanterns/Lantern77" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2909, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern77"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5909, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.9674
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern78" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5595, 16.1, 27.0136)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern78"]
+mesh = SubResource("s79")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1523, 0)
+
+[node name="Model" parent="Lanterns/Lantern78" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3047, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern78"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6047, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.8261
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern79" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1387, 16.1, 25.1722)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern79"]
+mesh = SubResource("s80")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0953, 0)
+
+[node name="Model" parent="Lanterns/Lantern79" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1906, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern79"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4906, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.7235
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern80" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.6452, 16.1, 19.7132)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern80"]
+mesh = SubResource("s81")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1335, 0)
+
+[node name="Model" parent="Lanterns/Lantern80" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2669, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern80"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5669, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.6974
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern81" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.3618, 16.1, 16.0951)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern81"]
+mesh = SubResource("s82")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1411, 0)
+
+[node name="Model" parent="Lanterns/Lantern81" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2822, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern81"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5822, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 0.9434
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern82" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4409, 16.1, 9.3708)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern82"]
+mesh = SubResource("s83")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0569, 0)
+
+[node name="Model" parent="Lanterns/Lantern82" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1139, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern82"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4139, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.6277
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern83" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.7539, 16.1, 0.9783)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern83"]
+mesh = SubResource("s84")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.092, 0)
+
+[node name="Model" parent="Lanterns/Lantern83" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1839, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern83"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4839, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 0.9057
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern84" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6484, 16.1, -4.1115)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern84"]
+mesh = SubResource("s85")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.184, 0)
+
+[node name="Model" parent="Lanterns/Lantern84" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3681, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern84"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6681, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 0.7182
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern85" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.9741, 16.1, -7.3468)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern85"]
+mesh = SubResource("s86")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1037, 0)
+
+[node name="Model" parent="Lanterns/Lantern85" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2074, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern85"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5074, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.0716
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern86" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.7117, 16.1, -10.5438)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern86"]
+mesh = SubResource("s87")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1988, 0)
+
+[node name="Model" parent="Lanterns/Lantern86" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3976, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern86"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6976, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.0131
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern87" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.005, 16.1, -21.8272)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern87"]
+mesh = SubResource("s88")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1144, 0)
+
+[node name="Model" parent="Lanterns/Lantern87" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2287, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern87"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5287, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.9748
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern88" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3316, 16.1, -24.2817)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern88"]
+mesh = SubResource("s89")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1635, 0)
+
+[node name="Model" parent="Lanterns/Lantern88" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3271, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern88"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6271, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 0.7638
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern89" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.1767, 16.1, -25.5377)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern89"]
+mesh = SubResource("s90")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.044, 0)
+
+[node name="Model" parent="Lanterns/Lantern89" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0879, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern89"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3879, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 1.0898
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern90" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3303, 16.1, -28.3848)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern90"]
+mesh = SubResource("s91")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0301, 0)
+
+[node name="Model" parent="Lanterns/Lantern90" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0602, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern90"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3602, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.952
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern91" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7876, 16.1, -27.1718)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern91"]
+mesh = SubResource("s92")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.105, 0)
+
+[node name="Model" parent="Lanterns/Lantern91" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern91"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.6491
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern92" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8702, 16.1, -25.7334)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern92"]
+mesh = SubResource("s93")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1282, 0)
+
+[node name="Model" parent="Lanterns/Lantern92" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2564, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern92"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5564, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.9089
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern93" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.4167, 16.1, -21.7674)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern93"]
+mesh = SubResource("s94")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1152, 0)
+
+[node name="Model" parent="Lanterns/Lantern93" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2305, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern93"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5305, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.7873
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern94" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5571, 16.1, -18.9453)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern94"]
+mesh = SubResource("s95")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1197, 0)
+
+[node name="Model" parent="Lanterns/Lantern94" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2394, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern94"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5394, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 0.6777
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern95" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7071, 16.1, -14.9341)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern95"]
+mesh = SubResource("s96")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1547, 0)
+
+[node name="Model" parent="Lanterns/Lantern95" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3093, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern95"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6093, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.9908
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern96" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.1959, 16.1, -10.4252)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern96"]
+mesh = SubResource("s97")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0889, 0)
+
+[node name="Model" parent="Lanterns/Lantern96" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1779, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern96"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4779, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 0.8642
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern97" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0965, 16.1, -6.3746)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern97"]
+mesh = SubResource("s98")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1815, 0)
+
+[node name="Model" parent="Lanterns/Lantern97" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3629, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern97"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6629, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.8071
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern98" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7479, 16.1, -3.9213)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern98"]
+mesh = SubResource("s99")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0631, 0)
+
+[node name="Model" parent="Lanterns/Lantern98" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1262, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern98"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4262, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.7579
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern99" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.2245, 16.1, 4.2341)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern99"]
+mesh = SubResource("s100")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0899, 0)
+
+[node name="Model" parent="Lanterns/Lantern99" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1799, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern99"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4799, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 0.6907
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern100" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.9093, 16.1, 9.4716)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern100"]
+mesh = SubResource("s101")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1212, 0)
+
+[node name="Model" parent="Lanterns/Lantern100" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2423, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern100"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5423, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 0.6946
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern101" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5265, 16.1, 12.9493)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern101"]
+mesh = SubResource("s102")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0875, 0)
+
+[node name="Model" parent="Lanterns/Lantern101" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern101"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.475, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 0.9955
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern102" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2239, 16.1, 17.6301)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern102"]
+mesh = SubResource("s103")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1226, 0)
+
+[node name="Model" parent="Lanterns/Lantern102" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2452, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern102"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5452, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 1.049
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Lantern103" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5879, 16.1, 25.081)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Lantern103"]
+mesh = SubResource("s104")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1622, 0)
+
+[node name="Model" parent="Lanterns/Lantern103" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3244, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Lantern103"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6244, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 0.8575
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7.5
+omni_attenuation = 1
+
+[node name="Bridge1Lantern1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8524, 4.96, -9.2907)
+
+[node name="Model" parent="Lanterns/Bridge1Lantern1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge1Lantern1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge1Lantern2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4506, 4.6686, -11.6224)
+
+[node name="Model" parent="Lanterns/Bridge1Lantern2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge1Lantern2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge1Lantern3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0464, 4.6121, -10.5423)
+
+[node name="Model" parent="Lanterns/Bridge1Lantern3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge1Lantern3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge1Lantern4" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3006, 4.832, -12.9336)
+
+[node name="Model" parent="Lanterns/Bridge1Lantern4" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge1Lantern4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge2Lantern1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7313, 8.1629, 5.8391)
+
+[node name="Model" parent="Lanterns/Bridge2Lantern1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge2Lantern1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge2Lantern2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.1213, 7.7882, -1.6239)
+
+[node name="Model" parent="Lanterns/Bridge2Lantern2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge2Lantern2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge2Lantern3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.683, 7.7155, -7.1566)
+
+[node name="Model" parent="Lanterns/Bridge2Lantern3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge2Lantern3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge2Lantern4" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6912, 7.9983, -15.2384)
+
+[node name="Model" parent="Lanterns/Bridge2Lantern4" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge2Lantern4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge3Lantern1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4895, 11.3629, 0.7259)
+
+[node name="Model" parent="Lanterns/Bridge3Lantern1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge3Lantern1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge3Lantern2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.0084, 10.9882, -4.1604)
+
+[node name="Model" parent="Lanterns/Bridge3Lantern2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge3Lantern2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge3Lantern3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7144, 10.9155, -12.0485)
+
+[node name="Model" parent="Lanterns/Bridge3Lantern3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge3Lantern3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge3Lantern4" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5179, 11.1983, -17.5431)
+
+[node name="Model" parent="Lanterns/Bridge3Lantern4" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge3Lantern4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge4Lantern1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4646, 5.0572, 11.9457)
+
+[node name="Model" parent="Lanterns/Bridge4Lantern1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge4Lantern1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge4Lantern2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6682, 4.849, 15.6146)
+
+[node name="Model" parent="Lanterns/Bridge4Lantern2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge4Lantern2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge4Lantern3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1993, 4.8086, 16.3842)
+
+[node name="Model" parent="Lanterns/Bridge4Lantern3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge4Lantern3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Bridge4Lantern4" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2288, 4.9657, 20.2644)
+
+[node name="Model" parent="Lanterns/Bridge4Lantern4" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Bridge4Lantern4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.4
+light_size = 0.04
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Hanging1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 28.8558, -7)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Hanging1"]
+mesh = SubResource("s105")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.1779, 0)
+
+[node name="Model" parent="Lanterns/Hanging1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20.3558, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Hanging1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20.6558, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 3.2
+light_size = 0.04
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 13
+omni_attenuation = 1
+
+[node name="Hanging2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 29.3968, 3.5)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Hanging2"]
+mesh = SubResource("s106")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.9484, 0)
+
+[node name="Model" parent="Lanterns/Hanging2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -21.8968, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Hanging2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -22.1968, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 3.2
+light_size = 0.04
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 13
+omni_attenuation = 1
+
+[node name="Hanging3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 29.3236, 6.5)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Hanging3"]
+mesh = SubResource("s107")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.4118, 0)
+
+[node name="Model" parent="Lanterns/Hanging3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18.8236, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Hanging3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19.1236, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 3.2
+light_size = 0.04
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 13
+omni_attenuation = 1
+
+[node name="Hanging4" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 28.4265, -8.5)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Hanging4"]
+mesh = SubResource("s108")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.2132, 0)
+
+[node name="Model" parent="Lanterns/Hanging4" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18.4265, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Hanging4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18.7265, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 3.2
+light_size = 0.04
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 13
+omni_attenuation = 1
+
+[node name="Hanging5" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 28.9054, -11.5)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Hanging5"]
+mesh = SubResource("s109")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.7027, 0)
+
+[node name="Model" parent="Lanterns/Hanging5" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19.4054, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Hanging5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19.7054, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 3.2
+light_size = 0.04
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 13
+omni_attenuation = 1
+
+[node name="Hanging6" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 28.4971, 1.5)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/Hanging6"]
+mesh = SubResource("s110")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.8485, 0)
+
+[node name="Model" parent="Lanterns/Hanging6" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -21.6971, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Hanging6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -21.9971, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 3.2
+light_size = 0.04
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 13
+omni_attenuation = 1
+
+[node name="NearLeft" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4328, 14.6, 26.075)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/NearLeft"]
+mesh = SubResource("s111")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+
+[node name="Model" parent="Lanterns/NearLeft" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/NearLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 3.4
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="NearRight" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9837, 14.6, 25.9182)
+
+[node name="Rope" type="MeshInstance3D" parent="Lanterns/NearRight"]
+mesh = SubResource("s112")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="Model" parent="Lanterns/NearRight" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/NearRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 3
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Market1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.75, -2.6)
+
+[node name="Model" parent="Lanterns/Market1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Market1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 3.4
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 8
+omni_attenuation = 1
+
+[node name="Market2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.75, -5.3)
+
+[node name="Model" parent="Lanterns/Market2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Market2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 3.4
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 8
+omni_attenuation = 1
+
+[node name="Market3" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.75, 1.3)
+
+[node name="Model" parent="Lanterns/Market3" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/Market3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 3.4
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 8
+omni_attenuation = 1
+
+[node name="Boats" type="Node3D" parent="."]
+
+[node name="Boat1" type="Node3D" parent="Boats"]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -9, 0.02, 5.5)
+
+[node name="Model" parent="Boats/Boat1" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat1" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat1/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat1/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat1"]
+mesh = SubResource("s113")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="InBoat1" type="Marker3D" parent="Places"]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -8.4551, 0.05, 6.2782)
+
+[node name="Boat2" type="Node3D" parent="Boats"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 8.5, 0.02, -1.5)
+
+[node name="Model" parent="Boats/Boat2" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat2" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat2/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat2/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat2"]
+mesh = SubResource("s114")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="InBoat2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 7.6773, 0.05, -1.025)
+
+[node name="Boat3" type="Node3D" parent="Boats"]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 11.5, 0.02, 6)
+
+[node name="Model" parent="Boats/Boat3" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat3" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat3/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat3/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.644, 0.346, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat3"]
+mesh = SubResource("s115")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="InBoat3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 11.8249, 0.05, 5.1073)
+
+[node name="Boat4" type="Node3D" parent="Boats"]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -12, 0.02, -8)
+
+[node name="Model" parent="Boats/Boat4" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat4" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat4/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat4/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat4"]
+mesh = SubResource("s116")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="InBoat4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -11.0644, 0.05, -8.165)
+
+[node name="Boat5" type="Node3D" parent="Boats"]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, 5, 0.02, 8.5)
+
+[node name="Model" parent="Boats/Boat5" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat5" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat5/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat5/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat5"]
+mesh = SubResource("s117")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="InBoat5" type="Marker3D" parent="Places"]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, 5.9356, 0.05, 8.665)
+
+[node name="Boat6" type="Node3D" parent="Boats"]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, -3, 0.02, 11)
+
+[node name="Model" parent="Boats/Boat6" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat6" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat6/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat6/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.722, 0.437, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat6"]
+mesh = SubResource("s118")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="InBoat6" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, -3.9356, 0.05, 10.835)
+
+[node name="Boat7" type="Node3D" parent="Boats"]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -6.6, 0.02, -6.4)
+
+[node name="Model" parent="Boats/Boat7" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="InBoat7" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -6.3541, 0.05, -5.4824)
+
+[node name="Boat8" type="Node3D" parent="Boats"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 14.5, 0.02, -11)
+
+[node name="Model" parent="Boats/Boat8" instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Lantern" type="Node3D" parent="Boats/Boat8" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.75)
+
+[node name="Model" parent="Boats/Boat8/Lantern" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Boats/Boat8/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.748, 0.476, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 6.5
+omni_attenuation = 1
+
+[node name="Pole" type="MeshInstance3D" parent="Boats/Boat8"]
+mesh = SubResource("s119")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.75, -1.8)
+
+[node name="InBoat8" type="Marker3D" parent="Places"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 14.975, 0.05, -10.1773)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="MouthGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.5, -47.6)
+light_color = Color(1, 0.67, 0.398, 1)
+light_energy = 12
+light_volumetric_fog_energy = 2.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 20
+omni_attenuation = 1
+
+[node name="Out1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5987, 9.3, -18.5722)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="Out2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.431, 12.5, -10.5375)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="Out3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.05, 15.5, -29.5315)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="Out4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1085, 15.5, 16.009)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="Out5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.05, 6, -29.5315)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="Out6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.9184, 9.3, 18.0702)
+light_color = Color(1, 0.696, 0.411, 1)
+light_energy = 3
+light_volumetric_fog_energy = 1.5
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 7
+omni_attenuation = 1
+
+[node name="LiftMiddle" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -2)
+light_color = Color(1, 0.735, 0.476, 1)
+light_energy = 1.6
+light_volumetric_fog_energy = 0.25
+light_specular = 0
+shadow_enabled = false
+omni_range = 34
+omni_attenuation = 0.7
+
+[node name="LiftDome" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 0)
+light_color = Color(0.62, 0.74, 0.74, 1)
+light_energy = 1.6
+light_volumetric_fog_energy = 0.1
+light_specular = 0
+shadow_enabled = false
+omni_range = 34
+omni_attenuation = 0.7
+
+[node name="Opening" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, 0)
+light_color = Color(0.6, 0.66, 0.66, 1)
+light_energy = 0.5
+light_volumetric_fog_energy = 0.2
+light_specular = 0
+shadow_enabled = false
+omni_range = 26
+omni_attenuation = 1
+
+[node name="Smoke" type="Node3D" parent="."]
+
+[node name="Smoke1" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.325, 0, 0, 0, 5.167, 0, 0, 0, 1, -16.480, 5.483, 15.023)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.13
+instance_shader_parameters/lean = -0.1263
+
+[node name="Smoke2" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.219, 0, 0, 0, 4.930, 0, 0, 0, 1, -18.960, 5.365, 11.739)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.26
+instance_shader_parameters/lean = 0.0661
+
+[node name="Smoke3" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.581, 0, 0, 0, 5.735, 0, 0, 0, 1, -20.794, 5.767, 8.056)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.39
+instance_shader_parameters/lean = 0.1492
+
+[node name="Smoke4" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(3.066, 0, 0, 0, 6.812, 0, 0, 0, 1, -16.480, 6.306, -15.023)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.52
+instance_shader_parameters/lean = -0.0355
+
+[node name="Smoke5" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(1.804, 0, 0, 0, 4.010, 0, 0, 0, 1, 9.940, 4.905, -19.962)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.65
+instance_shader_parameters/lean = -0.0249
+
+[node name="Smoke6" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.660, 0, 0, 0, 5.912, 0, 0, 0, 1, 18.960, 5.856, -11.739)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.78
+instance_shader_parameters/lean = 0.0877
+
+[node name="Smoke7" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.837, 0, 0, 0, 6.304, 0, 0, 0, 1, 22.300, 6.052, -0.000)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 0.91
+instance_shader_parameters/lean = 0.0086
+
+[node name="Smoke8" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(1.993, 0, 0, 0, 4.429, 0, 0, 0, 1, 21.920, 5.114, 4.098)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.04
+instance_shader_parameters/lean = -0.1459
+
+[node name="Smoke9" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(1.955, 0, 0, 0, 4.344, 0, 0, 0, 1, 13.439, 5.072, 17.796)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.17
+instance_shader_parameters/lean = 0.0217
+
+[node name="Smoke10" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.421, 0, 0, 0, 5.381, 0, 0, 0, 1, -16.661, 8.990, 18.099)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.3
+instance_shader_parameters/lean = 0.0205
+
+[node name="Smoke11" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.980, 0, 0, 0, 6.623, 0, 0, 0, 1, -21.635, 9.612, 11.708)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.43
+instance_shader_parameters/lean = -0.0923
+
+[node name="Smoke12" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.468, 0, 0, 0, 5.485, 0, 0, 0, 1, -24.264, 9.042, 4.049)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.56
+instance_shader_parameters/lean = 0.0335
+
+[node name="Smoke13" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(1.930, 0, 0, 0, 4.289, 0, 0, 0, 1, -24.264, 8.444, -4.049)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.69
+instance_shader_parameters/lean = 0.1038
+
+[node name="Smoke14" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.588, 0, 0, 0, 5.751, 0, 0, 0, 1, -23.267, 9.176, -7.988)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.82
+instance_shader_parameters/lean = 0.0699
+
+[node name="Smoke15" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.078, 0, 0, 0, 4.619, 0, 0, 0, 1, 13.455, 8.609, -20.594)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 1.95
+instance_shader_parameters/lean = 0.0401
+
+[node name="Smoke16" type="MeshInstance3D" parent="Smoke"]
+mesh = SubResource("s120")
+transform = Transform3D(2.348, 0, 0, 0, 5.217, 0, 0, 0, 1, 23.267, 8.909, -7.988)
+material_override = ExtResource("e9")
+cast_shadow = 0
+instance_shader_parameters/thickness = 0.35
+instance_shader_parameters/rise = 0.07
+instance_shader_parameters/foot = 0.05
+instance_shader_parameters/shift = 2.08
+instance_shader_parameters/lean = -0.0588
+
+[node name="Cameras" type="Node3D" parent="."]
+
+[node name="From" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9992, -0.0063, 0.0388, 0, 0.9869, 0.1615, -0.0393, -0.1614, 0.9861, 1.9462, 12.45, 27.832)
+
+[node name="To" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9998, -0.0034, 0.0194, 0, 0.9853, 0.1711, -0.0197, -0.171, 0.9851, 0.8585, 11.7, 24.585)
+
+[node name="RingsFrom" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9876, -0.0018, 0.1572, 0, 0.9999, 0.0115, -0.1573, -0.0114, 0.9875, 7.8665, 1.95, 21.6129)
+
+[node name="RingsTo" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9899, -0.0012, 0.142, 0, 1, 0.0083, -0.142, -0.0082, 0.9898, 7.3578, 1.85, 21.3687)
+
+[node name="FlightFrom" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9732, -0.0141, 0.2295, 0, 0.9981, 0.0612, -0.2299, -0.0596, 0.9714, 6.4, 4.9, 3.4)
+
+[node name="FlightTo" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9734, -0.0156, 0.2287, 0, 0.9977, 0.0682, -0.2293, -0.0664, 0.9711, 6.1, 5, 2.2)
+
+[node name="OldWoman" type="Marker3D" parent="Places"]
+transform = Transform3D(0.8788, 0, 0.4772, 0, 1, 0, -0.4772, 0, 0.8788, 10.4498, 0.7, 19.2461)
+
+[node name="Child" type="Marker3D" parent="Places"]
+transform = Transform3D(0.8499, 0, 0.527, 0, 1, 0, -0.527, 0, 0.8499, 11.4086, 0.7, 18.4002)
+
+[node name="Work1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.817, 0, 0.5767, 0, 1, 0, -0.5767, 0, -0.817, -17.6725, 0.7, 15.1078)
+
+[node name="Stand2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.501, 0, -0.8655, 0, 1, 0, 0.8655, 0, 0.501, -19.523, 0.7, 11.3013)
+
+[node name="Stand3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.3739, 0, -0.9274, 0, 1, 0, 0.9274, 0, 0.3739, -20.6325, 0.7, 8.319)
+
+[node name="Stand4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.1549, 0, -0.9879, 0, 1, 0, 0.9879, 0, 0.1549, -21.9403, 0.7, 3.4399)
+
+[node name="Stand5" type="Marker3D" parent="Places"]
+transform = Transform3D(0.033, 0, -0.9995, 0, 1, 0, 0.9995, 0, 0.033, -22.2007, 0.7, 0.7322)
+
+[node name="Work6" type="Marker3D" parent="Places"]
+transform = Transform3D(0.4726, 0, 0.8813, 0, 1, 0, -0.8813, 0, 0.4726, -21.8259, 0.7, -8.0121)
+
+[node name="Stand7" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.7992, 0, -0.601, 0, 1, 0, 0.601, 0, -0.7992, -13.8748, 0.7, -18.4502)
+
+[node name="Stand8" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.8982, 0, -0.4396, 0, 1, 0, 0.4396, 0, -0.8982, -10.1471, 0.7, -20.7312)
+
+[node name="Stand9" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9621, 0, -0.2728, 0, 1, 0, 0.2728, 0, -0.9621, -6.1018, 0.7, -21.5228)
+
+[node name="Stand10" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9474, 0, 0.32, 0, 1, 0, -0.32, 0, -0.9474, 7.3355, 0.7, -21.721)
+
+[node name="Work11" type="Marker3D" parent="Places"]
+transform = Transform3D(0.3844, 0, -0.9232, 0, 1, 0, 0.9232, 0, 0.3844, 19.4773, 0.7, -12.6963)
+
+[node name="Stand12" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.3785, 0, 0.9256, 0, 1, 0, -0.9256, 0, -0.3785, 20.9548, 0.7, -8.5699)
+
+[node name="Stand13" type="Marker3D" parent="Places"]
+transform = Transform3D(0.7883, 0, 0.6153, 0, 1, 0, -0.6153, 0, 0.7883, 14.0813, 0.7, 18.0416)
+
+[node name="Stand14" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9736, 0, -0.2283, 0, 1, 0, 0.2283, 0, 0.9736, -5.6016, 4.1, 23.883)
+
+[node name="Stand15" type="Marker3D" parent="Places"]
+transform = Transform3D(0.853, 0, -0.5218, 0, 1, 0, 0.5218, 0, 0.853, -12.8596, 4.1, 21.0216)
+
+[node name="Work16" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.3034, 0, 0.9529, 0, 1, 0, -0.9529, 0, -0.3034, -19.3733, 4.1, 16.6576)
+
+[node name="Work17" type="Marker3D" parent="Places"]
+transform = Transform3D(0.016, 0, -0.9999, 0, 1, 0, 0.9999, 0, 0.016, -25.5467, 4.1, 0.4085)
+
+[node name="Stand18" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.8497, 0, 0.5273, 0, 1, 0, -0.5273, 0, -0.8497, 12.8825, 4.1, -20.7574)
+
+[node name="Stand19" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.7388, 0, 0.6739, 0, 1, 0, -0.6739, 0, -0.7388, 16.7558, 4.1, -18.3699)
+
+[node name="Stand20" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.2951, 0, 0.9555, 0, 1, 0, -0.9555, 0, -0.2951, 23.9008, 4.1, -7.3827)
+
+[node name="Work21" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1724, 0, 0.985, 0, 1, 0, -0.985, 0, -0.1724, 25.1672, 4.1, -4.406)
+
+[node name="Stand22" type="Marker3D" parent="Places"]
+transform = Transform3D(0.0359, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0359, 24.8631, 4.1, 0.8938)
+
+[node name="Stand23" type="Marker3D" parent="Places"]
+transform = Transform3D(0.6264, 0, 0.7795, 0, 1, 0, -0.7795, 0, 0.6264, 19.7246, 4.1, 15.8514)
+
+[node name="Stand24" type="Marker3D" parent="Places"]
+transform = Transform3D(0.7442, 0, 0.6679, 0, 1, 0, -0.6679, 0, 0.7442, 16.355, 4.1, 18.2237)
+
+[node name="Stand25" type="Marker3D" parent="Places"]
+transform = Transform3D(0.8147, 0, 0.5799, 0, 1, 0, -0.5799, 0, 0.8147, 14.4335, 4.1, 20.2784)
+
+[node name="Stand26" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9575, 0, 0.2883, 0, 1, 0, -0.2883, 0, 0.9575, 7.2288, 4.1, 24.0083)
+
+[node name="Stand27" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9793, 0, -0.2025, 0, 1, 0, 0.2025, 0, 0.9793, -5.3645, 7.4, 25.9484)
+
+[node name="Stand28" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9141, 0, -0.4054, 0, 1, 0, 0.4054, 0, 0.9141, -10.6471, 7.4, 24.0062)
+
+[node name="Stand29" type="Marker3D" parent="Places"]
+transform = Transform3D(0.7915, 0, -0.6112, 0, 1, 0, 0.6112, 0, 0.7915, -16.2767, 7.4, 21.0774)
+
+[node name="Stand30" type="Marker3D" parent="Places"]
+transform = Transform3D(0.6306, 0, -0.7761, 0, 1, 0, 0.7761, 0, 0.6306, -20.4749, 7.4, 16.6366)
+
+[node name="Work31" type="Marker3D" parent="Places"]
+transform = Transform3D(0.3708, 0, -0.9287, 0, 1, 0, 0.9287, 0, 0.3708, -25.1222, 7.4, 10.0288)
+
+[node name="Stand32" type="Marker3D" parent="Places"]
+transform = Transform3D(0.0697, 0, -0.9976, 0, 1, 0, 0.9976, 0, 0.0697, -26.2295, 7.4, 1.8334)
+
+[node name="Stand33" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1299, 0, -0.9915, 0, 1, 0, 0.9915, 0, -0.1299, -26.0795, 7.4, -3.4168)
+
+[node name="Stand34" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.5482, 0, -0.8363, 0, 1, 0, 0.8363, 0, -0.5482, -22.4948, 7.4, -14.7447)
+
+[node name="Work35" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9408, 0, 0.339, 0, 1, 0, -0.339, 0, 0.9408, -10.4965, 7.4, -24.9304)
+
+[node name="Stand36" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9631, 0, 0.2692, 0, 1, 0, -0.2692, 0, -0.9631, 7.2383, 7.4, -25.8943)
+
+[node name="Stand37" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9194, 0, 0.3933, 0, 1, 0, -0.3933, 0, -0.9194, 10.3865, 7.4, -24.2823)
+
+[node name="Stand38" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.7644, 0, 0.6447, 0, 1, 0, -0.6447, 0, -0.7644, 17.1539, 7.4, -20.3394)
+
+[node name="Stand39" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.3698, 0, 0.9291, 0, 1, 0, -0.9291, 0, -0.3698, 24.2921, 7.4, -9.6684)
+
+[node name="Stand40" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1856, 0, 0.9826, 0, 1, 0, -0.9826, 0, -0.1856, 25.977, 7.4, -4.9057)
+
+[node name="Stand41" type="Marker3D" parent="Places"]
+transform = Transform3D(0.1109, 0, 0.9938, 0, 1, 0, -0.9938, 0, 0.1109, 26.0105, 7.4, 2.9015)
+
+[node name="Stand42" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9091, 0, 0.4166, 0, 1, 0, -0.4166, 0, 0.9091, 11.1718, 7.4, 24.3789)
+
+[node name="Stand43" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9785, 0, 0.206, 0, 1, 0, -0.206, 0, 0.9785, 5.5311, 7.4, 26.2688)
+
+[node name="Stand44" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9831, 0, -0.1833, 0, 1, 0, 0.1833, 0, 0.9831, -5.0472, 10.6, 27.0753)
+
+[node name="Work45" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9325, 0, -0.3613, 0, 1, 0, 0.3613, 0, 0.9325, -10.2419, 10.6, 26.4353)
+
+[node name="Stand46" type="Marker3D" parent="Places"]
+transform = Transform3D(0.8426, 0, -0.5386, 0, 1, 0, 0.5386, 0, 0.8426, -14.6948, 10.6, 22.9886)
+
+[node name="Stand47" type="Marker3D" parent="Places"]
+transform = Transform3D(0.6524, 0, -0.7579, 0, 1, 0, 0.7579, 0, 0.6524, -21.1391, 10.6, 18.1952)
+
+[node name="Stand48" type="Marker3D" parent="Places"]
+transform = Transform3D(0.5367, 0, -0.8438, 0, 1, 0, 0.8438, 0, 0.5367, -23.3912, 10.6, 14.8782)
+
+[node name="Stand49" type="Marker3D" parent="Places"]
+transform = Transform3D(0.3308, 0, -0.9437, 0, 1, 0, 0.9437, 0, 0.3308, -26.3849, 10.6, 9.2489)
+
+[node name="Stand50" type="Marker3D" parent="Places"]
+transform = Transform3D(0.0261, 0, -0.9997, 0, 1, 0, 0.9997, 0, 0.0261, -27.3277, 10.6, 0.7132)
+
+[node name="Stand51" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.1463, 0, -0.9892, 0, 1, 0, 0.9892, 0, -0.1463, -27.1127, 10.6, -4.0094)
+
+[node name="Work52" type="Marker3D" parent="Places"]
+transform = Transform3D(0.453, 0, 0.8915, 0, 1, 0, -0.8915, 0, 0.453, -20.117, 10.6, -19.9757)
+
+[node name="Market1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9982, 0, -0.0605, 0, 1, 0, 0.0605, 0, -0.9982, -3.6, 0.46, -3.3)
+
+[node name="Market2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9701, 0, 0.2425, 0, 1, 0, -0.2425, 0, 0.9701, -2.4, 0.46, -1.6)
+
+[node name="Market3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9979, 0, 0.0644, 0, 1, 0, -0.0644, 0, -0.9979, 3.4, 0.46, -6.2)
+
+[node name="Market4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.9734, 0, -0.229, 0, 1, 0, 0.229, 0, 0.9734, 2.2, 0.46, -4.6)
+
+[node name="Market5" type="Marker3D" parent="Places"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 0.46, 0.2)
+
+[node name="Market6" type="Marker3D" parent="Places"]
+transform = Transform3D(0.2249, 0, 0.9744, 0, 1, 0, -0.9744, 0, 0.2249, 2.6, 0.46, 1.6)
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Walk1" type="Path3D" parent="Ways"]
+curve = SubResource("s121")
+
+[node name="Walk2" type="Path3D" parent="Ways"]
+curve = SubResource("s122")
+
+[node name="Walk3" type="Path3D" parent="Ways"]
+curve = SubResource("s123")
+
+[node name="Walk4" type="Path3D" parent="Ways"]
+curve = SubResource("s124")
+
+[node name="Walk5" type="Path3D" parent="Ways"]
+curve = SubResource("s125")
+
+[node name="Walk6" type="Path3D" parent="Ways"]
+curve = SubResource("s126")
+
+[node name="Walk7" type="Path3D" parent="Ways"]
+curve = SubResource("s127")
+
+[node name="Walk8" type="Path3D" parent="Ways"]
+curve = SubResource("s128")
+
+[node name="Walk9" type="Path3D" parent="Ways"]
+curve = SubResource("s129")
+
+[node name="Bridge1" type="Path3D" parent="Ways"]
+curve = SubResource("s130")
+
+[node name="Bridge2" type="Path3D" parent="Ways"]
+curve = SubResource("s131")
+
+[node name="Bridge3" type="Path3D" parent="Ways"]
+curve = SubResource("s132")
+
+[node name="Bridge4" type="Path3D" parent="Ways"]
+curve = SubResource("s133")
+
+[node name="Flee1" type="Path3D" parent="Ways"]
+curve = SubResource("s134")
+
+[node name="Flee2" type="Path3D" parent="Ways"]
+curve = SubResource("s135")
+
+[node name="Flee3" type="Path3D" parent="Ways"]
+curve = SubResource("s136")
+
+[node name="Flee4" type="Path3D" parent="Ways"]
+curve = SubResource("s137")
+
+[node name="Flee5" type="Path3D" parent="Ways"]
+curve = SubResource("s138")
+
+[node name="Flee6" type="Path3D" parent="Ways"]
+curve = SubResource("s139")
+
+[node name="Flood" type="Path3D" parent="Ways"]
+curve = SubResource("s140")

@@ -50,6 +50,7 @@ godot --path . -- --probe              # the level with a free camera and no pla
 tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders; --without-music in a clone that has none
 tools/make_icon.sh                     # the icon of the app again, tools/icon/
 tools/make_menu_picture.sh             # the picture of the hall behind the menu again, after a change of the look
+tools/make_teaser.sh                   # the teaser, build/teaser/Poltva-teaser.mp4; --draft, --stills, --shot <name>, see teaser/README.md
 tools/build_models.sh                  # rebuild models/*.glb from tools/blender/
 tools/make_textures.sh [name]          # the textures of the surfaces and of the water again
 tools/make_sounds.sh [name]            # generate audio/effects/*.wav again from tools/sounds/

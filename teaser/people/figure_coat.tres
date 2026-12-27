@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://teaser/people/figure_cloth.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://actors/materials/figure_cloth.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/cloth_texture = ExtResource("2")
+shader_parameter/person_tint = 1.0
+shader_parameter/cloth_roughness = 0.88
+shader_parameter/stain_strength = 0.3
+shader_parameter/weave_strength = 0.55
+shader_parameter/crease_strength = 0.52

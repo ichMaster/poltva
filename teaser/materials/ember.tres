@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://teaser/materials/film_glow.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://materials/textures/surface_noise.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/dirt = 1.0
+shader_parameter/flicker = 0.2
+shader_parameter/noise_map = ExtResource("2")
+shader_parameter/strength = 2.5
+shader_parameter/tone = Color(1, 0.27, 0.05, 1)

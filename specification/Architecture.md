@@ -60,6 +60,7 @@ poltva/
   materials/      one material per surface name, with generated textures
   tests/          automated checks
   models/         glTF exported from Blender
+  teaser/         the teaser: its places, people, film and models; not in the app
   tools/          build, test, capture and measurement scripts, the baker of the navigation
   tools/blender/  Blender Python scripts, with a .gdignore file
   tools/sounds/   Python scripts that compute the sounds
@@ -455,6 +456,7 @@ The crowd, with its rumours, reports the time that it has used so far as the mon
 - The build is exported as an `.app` for macOS arm64. The official template holds both architectures; `tools/build.sh` keeps only arm64 and checks the signature at the end.
 - Local signing is enough for one's own Mac, while distribution without a warning needs Apple notarization. `README.md` tells how to open the app on another Mac.
 - `tools/make_icon.sh` renders the icon in Blender, `tools/make_menu_picture.sh` takes the picture of the hall behind the menu, the loading screen and the credits. The second one is run again whenever the look of the hall changes.
+- `tools/make_teaser.sh` renders the teaser, a film of about one minute, from `teaser/`. This folder has its own places, people and models, uses the materials of the game and is not exported into the app. The game uses nothing from it. See [teaser/README.md](../teaser/README.md).
 
 ## Sound
 

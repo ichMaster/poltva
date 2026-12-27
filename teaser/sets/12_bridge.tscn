@@ -1,0 +1,280 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://teaser/sets/film_set.gd" id="e1"]
+[ext_resource type="Texture2D" path="res://teaser/materials/grading.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://teaser/models/bridge.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://teaser/models/bridge_planks.glb" id="e4"]
+[ext_resource type="Script" path="res://teaser/sets/still_water.gd" id="e5"]
+[ext_resource type="PackedScene" path="res://teaser/models/lantern.glb" id="e6"]
+[ext_resource type="PackedScene" path="res://teaser/models/wall_lamp.glb" id="e7"]
+
+[sub_resource type="Environment" id="s1"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.5, 0.52, 1)
+ambient_light_energy = 0.054
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.2
+tonemap_agx_contrast = 1.25
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 4
+ssil_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.75, 0.68, 0.6, 1)
+volumetric_fog_emission = Color(0, 0, 0, 1)
+volumetric_fog_anisotropy = 0.35
+volumetric_fog_length = 60
+volumetric_fog_detail_spread = 1.6
+volumetric_fog_ambient_inject = 0
+adjustment_enabled = true
+adjustment_brightness = 1
+adjustment_contrast = 1.06
+adjustment_saturation = 0.9
+adjustment_color_correction = ExtResource("e2")
+
+[sub_resource type="Curve3D" id="s2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0.5556, 0, 0, -0.5556, 0, 8.02, 5, 0, 0, 0.5556, 0, 0, -0.5556, 0, 8.02, 3.3333, 0, 0, 0.5556, 0, 0, -0.5556, 0, 8.02, 1.6667, 0, 0.0307, 0.5032, 0, -0.0307, -0.5032, 0, 8.02, 0, 0, 0.0571, 0.5009, 0, -0.0571, -0.5009, 0, 7.827, -1.5, 0, 0.0474, 0.5618, 0, -0.0474, -0.5618, 0, 7.6568, -3.1875, 0, 0.0289, 0.5621, 0, -0.0289, -0.5621, 0, 7.5424, -4.875, 0, 0.0103, 0.5624, 0, -0.0103, -0.5624, 0, 7.4836, -6.5625, 0, -0.0082, 0.5624, 0, 0.0082, -0.5624, 0, 7.4805, -8.25, 0, -0.0268, 0.5621, 0, 0.0268, -0.5621, 0, 7.5331, -9.9375, 0, -0.0453, 0.5618, 0, 0.0453, -0.5618, 0, 7.6414, -11.625, 0, -0.0638, 0.5615, 0, 0.0638, -0.5615, 0, 7.8053, -13.3125, 0, -0.0547, 0.4005, 0, 0.0547, -0.4005, 0, 8.025, -15, 0, -0.0106, 0.4041, 0, 0.0106, -0.4041, 0, 8.2, -16.2, 0, -0.0067, 2.0667, 0, 0.0067, -2.0667, 0, 8.22, -22.4),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 15
+
+[node name="BridgeSet" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("s1")
+
+[node name="Model" parent="." instance=ExtResource("e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Bridge" parent="." instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Water" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.9)
+script = ExtResource("e5")
+ripples = 0.035
+ripple_size_m = 1.8
+drops = 0.1
+blur = 0.02
+body_color = Color(0.05, 0.055, 0.035, 1)
+mirror_least = 0.08
+metadata/size = Vector2(24, 21)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="GateLight" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1, 0, 0, 0, 0.9936, 0.1128, 0, 0.1128, -0.9936, 0, 10.9, -23.9)
+light_color = Color(1, 0.683, 0.398, 1)
+light_energy = 24
+light_size = 0.2
+light_volumetric_fog_energy = 1
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+spot_range = 30
+spot_attenuation = 1
+spot_angle = 36
+spot_angle_attenuation = 1
+
+[node name="GateGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, -20.6)
+light_color = Color(1, 0.683, 0.398, 1)
+light_energy = 2.6
+light_volumetric_fog_energy = 0.7
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 9
+omni_attenuation = 1
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="GateLamp1" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 10.9, -17.95)
+
+[node name="Model" parent="Lanterns/GateLamp1" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/GateLamp1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 0.6
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 12
+omni_attenuation = 1
+
+[node name="GateBracket1" parent="." instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 10.87, -18.38)
+
+[node name="GateLamp2" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 10.9, -17.95)
+
+[node name="Model" parent="Lanterns/GateLamp2" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/GateLamp2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 2.2
+light_size = 0.04
+light_volumetric_fog_energy = 0.6
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 12
+omni_attenuation = 1
+
+[node name="GateBracket2" parent="." instance=ExtResource("e7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 10.87, -18.38)
+
+[node name="FarPost" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.8, -15.35)
+
+[node name="Model" parent="Lanterns/FarPost" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/FarPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.2
+light_size = 0.04
+light_volumetric_fog_energy = 0.5
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7
+omni_attenuation = 1
+
+[node name="NearPost" type="Node3D" parent="Lanterns" groups=["swings"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 9.6, 0.35)
+
+[node name="Model" parent="Lanterns/NearPost" instance=ExtResource("e6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lanterns/NearPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+light_color = Color(1, 0.683, 0.385, 1)
+light_energy = 1.2
+light_size = 0.04
+light_volumetric_fog_energy = 0.4
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 7
+omni_attenuation = 1
+
+[node name="NicheLeft" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 2.2, -18.2)
+light_color = Color(1, 0.683, 0.398, 1)
+light_energy = 2.2
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 9
+omni_attenuation = 1
+
+[node name="NicheRight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 2.2, -18.2)
+light_color = Color(1, 0.683, 0.398, 1)
+light_energy = 2.2
+light_volumetric_fog_energy = 1.4
+light_specular = 0.5
+shadow_enabled = false
+omni_range = 9
+omni_attenuation = 1
+
+[node name="LeftHole" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 13, -3.4)
+light_color = Color(1, 0.683, 0.398, 1)
+light_energy = 3.2
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 11
+omni_attenuation = 1
+
+[node name="RightHole" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 11, -8.9)
+light_color = Color(1, 0.683, 0.398, 1)
+light_energy = 3.2
+light_volumetric_fog_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1
+shadow_blur = 1.3
+omni_range = 11
+omni_attenuation = 1
+
+[node name="Lift" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, -6)
+light_color = Color(0.6, 0.7, 0.7, 1)
+light_energy = 0.5
+light_volumetric_fog_energy = 0
+light_specular = 0
+shadow_enabled = false
+omni_range = 26
+omni_attenuation = 1
+
+[node name="Cameras" type="Node3D" parent="."]
+
+[node name="From" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9985, -0.0088, 0.0544, 0, 0.9872, 0.1595, -0.0551, -0.1592, 0.9857, 0.75, 10.75, 4.6)
+
+[node name="To" type="Marker3D" parent="Cameras"]
+transform = Transform3D(0.9992, -0.0055, 0.0397, 0, 0.9905, 0.1373, -0.0401, -0.1372, 0.9897, 0.55, 10.6, 2.7)
+
+[node name="Ways" type="Node3D" parent="."]
+
+[node name="Cross" type="Path3D" parent="Ways"]
+curve = SubResource("s2")
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="Leap" type="Marker3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.673, -12)
+
+[node name="Land" type="Marker3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -15.9)
+
+[node name="Child" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9998, 0, 0.0179, 0, 1, 0, -0.0179, 0, -0.9998, 0.3, 8.2, -16.8)
+
+[node name="Waiting1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9948, 0, -0.1019, 0, 1, 0, 0.1019, 0, -0.9948, -1.7, 8.2, -16.6)
+
+[node name="Waiting2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9937, 0, 0.1117, 0, 1, 0, -0.1117, 0, -0.9937, 1.9, 8.2, -16.9)
+
+[node name="Waiting3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.9989, 0, 0.0463, 0, 1, 0, -0.0463, 0, -0.9989, 0.9, 8.22, -19.4)
