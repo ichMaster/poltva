@@ -16,6 +16,8 @@ var stage: Node3D
 var air: Environment
 ## Times at which the camera is somewhere else at once. The fog of the renderer settles there anew.
 var cuts: PackedFloat64Array = []
+## Width to height of the picture between the black bars.
+var shape: float = 2.39
 var _shake_seed: int = 0
 ## Nodes that would follow the clock of the engine. The film lets time pass for them itself.
 var _clocks: Array[Node] = []
@@ -24,6 +26,12 @@ var _clocks: Array[Node] = []
 ## The set and everything that stays. Called once, before the first show_at().
 func build() -> void:
 	pass
+
+
+## What lies flat over the picture: the poster and the title. Only the last shot shows them.
+func lay_over(poster: TextureRect, title: TextureRect, _size: Vector2) -> void:
+	poster.visible = false
+	title.visible = false
 
 
 ## Finds everything below that moves by itself and stops it. Called after build().

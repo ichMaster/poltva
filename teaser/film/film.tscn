@@ -3,7 +3,11 @@
 [ext_resource type="Script" path="res://teaser/film/film.gd" id="film"]
 [ext_resource type="Shader" path="res://teaser/film/grade.gdshader" id="grade"]
 [ext_resource type="Shader" path="res://teaser/film/exposure.gdshader" id="exposure"]
-[ext_resource type="Theme" path="res://menu/theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://menu/poster.jpg" id="poster"]
+[ext_resource type="Shader" path="res://teaser/film/poster.gdshader" id="poster_look"]
+[ext_resource type="Texture2D" path="res://teaser/film/title_rust.png" id="rust"]
+[ext_resource type="Texture2D" path="res://teaser/film/title_relief.png" id="relief"]
+[ext_resource type="Shader" path="res://teaser/film/title.gdshader" id="title_look"]
 
 [sub_resource type="ViewportTexture" id="stage_picture"]
 viewport_path = NodePath("Print/Sum/Stage")
@@ -19,6 +23,14 @@ shader = ExtResource("exposure")
 
 [sub_resource type="ShaderMaterial" id="lens"]
 shader = ExtResource("grade")
+
+[sub_resource type="ShaderMaterial" id="poster_light"]
+shader = ExtResource("poster_look")
+
+[sub_resource type="ShaderMaterial" id="title_light"]
+shader = ExtResource("title_look")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/shown = 0.0
 
 [node name="Film" type="Node"]
 script = ExtResource("film")
@@ -54,16 +66,19 @@ anchor_bottom = 1.0
 texture = SubResource("sum_picture")
 expand_mode = 1
 
-[node name="Title" type="Label" parent="Print"]
-modulate = Color(1, 1, 1, 0)
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme = ExtResource("theme")
-theme_override_font_sizes/font_size = 190
-text = "ПОЛТВА"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Poster" type="TextureRect" parent="Print"]
+visible = false
+texture_filter = 4
+material = SubResource("poster_light")
+texture = ExtResource("poster")
+expand_mode = 1
+
+[node name="Title" type="TextureRect" parent="Print"]
+visible = false
+texture_filter = 4
+material = SubResource("title_light")
+texture = ExtResource("rust")
+expand_mode = 1
 
 [node name="Copy" type="BackBufferCopy" parent="Print"]
 copy_mode = 2

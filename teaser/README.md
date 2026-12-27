@@ -2,7 +2,7 @@
 
 A film of about one minute, made with the engine and the scripts of the game. The sound is the first verse and the chorus of «Тихо, Полтво». It shows another underground world than the level of the game: Myroslava wanders through long tunnels, people live there, and then they flee from a flood, and so does she.
 
-What it must not show: any place, prop arrangement or scene of the game, the name «Сухий Брід», the feelers or any other sign of what lives in the water. The only text is the title «ПОЛТВА» at the end. The face of Myroslava is never seen, in no shot and in no picture: not from the front, not in profile, not in a reflection. The faces of others may be seen. No match is lit anywhere: the lamp of Myroslava has a crank. No daylight, no plants, nothing of the surface: nobody has gone up for 63 years.
+What it must not show: any place, prop arrangement or scene of the game, the name «Сухий Брід», the feelers or any other sign of what lives in the water. The only text is the title «ПОЛТВА» at the end. The face of Myroslava is never seen, in no shot and in no picture: not from the front, not in profile, not in a reflection. The one exception is the last shot: there the owner wants their own poster, on which she turns her head. The faces of others may be seen. No match is lit anywhere: the lamp of Myroslava has a crank. No daylight, no plants, nothing of the surface: nobody has gone up for 63 years.
 
 ## Time
 
@@ -23,7 +23,7 @@ The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s, with a
 | 11_run | 50.0 | 53.4 | The camera runs behind Myroslava, who has a child at her hand. The water overtakes the camera from behind and reaches for their heels. The child may look back, she does not |
 | 12_bridge | 53.4 | 56.7 | From behind and a little above: a plank bridge breaks under the water behind them. She pushes the child ahead and leaps away from the camera |
 | 13_black | 56.7 | 58.4 | Black. Only the voice |
-| 14_title | 58.4 | 64.8 | Still black water. Her lamp floats on it. The title «ПОЛТВА», then the light of the lamp gets weaker by itself and goes out |
+| 14_title | 58.4 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side and passes into a tunnel over still black water. Beside it hangs the title «ПОЛТВА» in letters cut from rusty sheet iron, none of them straight. The lamps flicker twice and go out |
 
 ## Parts and who builds them
 
@@ -44,6 +44,14 @@ Everything is in `teaser/`, which is not exported into the app. Models come from
    `teaser/people/figure.tscn` is the scene. Clips are those of the game (`walk`, `stroll`, `idle`, `sit`, `talk`, `look`, `work_table`, `work_low`, `climb`, `eat` …) and new ones: `run`, `run_scared`, `run_holding_hand` (she) and `run_led` (the child), `leap`, `wade`, `crank_lamp`, `start_up` (jumps up from sitting), `look_up`.
 3. **Flood and film**, `teaser/film/`: `flood.gd` with the moving water, foam, spray and mist; `shots/<shot>.tscn` with camera, people and flood of each shot; `film.gd`, `film.tscn` and `film.plan` play them in the order of the table; `tools/make_teaser.sh` renders the film and puts sound and picture together in `build/teaser/Poltva-teaser.mp4`.
 
+## The title
+
+`tools/blender/teaser/title_letters.py` makes the letters: strips of iron with uneven edges, rivets and rust, each letter hung a little askew. It uses no font. It writes `teaser/film/title_rust.png` (the colour) and `teaser/film/title_relief.png` (the form, for the light), and `teaser/film/title.gdshader` lights them. To make them again:
+
+```
+blender --background --factory-startup --python tools/blender/teaser/title_letters.py
+```
+
 ## The flood
 
 The water of shots 09 to 12 is simulated once in Blender and kept as one file for each picture in `build/teaser/flood/<place>/`, which is not in the repository. `tools/make_teaser.sh` makes what is missing, `tools/make_teaser.sh --flood 10_flight` makes one place again.
@@ -58,7 +66,7 @@ The water of shots 09 to 12 is simulated once in Blender and kept as one file fo
 
 1. `tools/blender/teaser/flood.py` begins, `flood_places.py` holds the shapes of the places, `flood_solver.py` runs the solver of Blender and writes the frames, `flood_air.py` smooths the surface once (the solver leaves it rough by about a cell, which looks like crumpled paper), counts thin arms of water as foam, and adds drops and mist. Only `flood_air.py` can be run again on frames that are there, in one to two minutes. While the solver works it needs up to 1 GB more for a place; it deletes that itself.
 2. `teaser/film/flood.gd` shows a moment between two frames: all corners go on with their velocity. The time of the water comes from the time of the film, so every run gives the same picture. `flood_water.gdshader` draws one dark mass with dull foam. What is white in the picture are the drops and the clouds, `flood_drops.gdshader` and `flood_mist.gdshader`. Where the foam is dense, the exposures of a picture leave out other points of the surface, so torn crests are half transparent.
-3. The film prints for each shot from which side one sees Myroslava: 180 degrees are from behind. Below about 130 degrees her cheek comes into sight, which must not be. In shot 04 the angle is smaller because the camera looks down on her head.
+3. The film prints for each shot from which side one sees Myroslava: 180 degrees are from behind. Below about 130 degrees her cheek comes into sight, which must not be; the poster in shot 14 is a picture and is not counted. In shot 04 the angle is smaller because the camera looks down on her head.
 4. With `--heads` the film writes for every picture where her head is, so that one can cut it out and look at it.
 5. Godot may lose the GPU (`timeout waiting for fence`): when other programs keep it busy, and in the town when more than about sixty bodies are drawn at once, which gives a page fault of the GPU. So the town shots draw only people in or near the picture. Every shot is written in pieces of a second, and `tools/make_teaser.sh` starts the engine again behind the last whole piece. A picture that is much darker or brighter than the one before is rendered a second time, and the log says so (`again:`).
 6. `teaser/film/film.plan` is JSON with another ending, because `tests/test_project.gd` wants every `.json` outside `tools/` in the app.

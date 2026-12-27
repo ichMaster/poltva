@@ -65,7 +65,6 @@ var _began_ms: int = 0
 @onready var _stage: SubViewport = $Print/Sum/Stage
 @onready var _add: ShaderMaterial = ($Print/Sum/Add as TextureRect).material
 @onready var _grade: ShaderMaterial = ($Print/Grade as ColorRect).material
-@onready var _title: Label = $Print/Title
 
 
 func _ready() -> void:
@@ -73,7 +72,6 @@ func _ready() -> void:
 	_plan = JSON.parse_string(FileAccess.get_file_as_string(PLAN))["shots"]
 	for view: SubViewport in [_print, _sum, _stage] as Array[SubViewport]:
 		view.size = _size
-	_title.add_theme_font_size_override(&"font_size", roundi(190.0 * _size.y / 1080.0))
 	RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_HIGH, true)
 	RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_CIRCLE)
 	TeaserSet.raise_quality(_stage)
@@ -117,6 +115,8 @@ func _next_shot() -> void:
 	TeaserSet.raise_quality(_stage)
 	_shot.length_s = float(entry["to"]) - float(entry["from"])
 	_shot.build()
+	_shot.lay_over($Print/Poster as TextureRect, $Print/Title as TextureRect, _size)
+	_grade.set_shader_parameter(&"shape", _shot.shape)
 	_shot.take_clocks()
 	_her = _find_her()
 	_face_angle = 180.0
@@ -239,7 +239,6 @@ func _show(time_s: float) -> void:
 	_watch_face(time_s)
 	_grade.set_shader_parameter(&"picture", float(_picture + 1000 * _number))
 	_grade.set_shader_parameter(&"darkness", _shot.get(&"darkness") if &"darkness" in _shot else 0.0)
-	_title.modulate.a = _shot.get(&"title") if &"title" in _shot else 0.0
 
 
 ## Her face is never seen: how near the camera comes to it, as the angle between where she looks and where the
