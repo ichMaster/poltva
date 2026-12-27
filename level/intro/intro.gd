@@ -70,8 +70,6 @@ const SKIP_OPENS_S: float = 0.25
 ## How long the text that explains it stands after any key.
 const HINT_S: float = 3.0
 const HINT: String = "Утримуйте %s, щоб пропустити"
-## The shot over the black water, from 0.
-const STIRRED_SHOT: int = 5
 
 var _shots: Array[Shot] = [
 	# Down from the street: the evening sky and the burnt-out front of a house, through the grating over
@@ -92,16 +90,9 @@ var _shots: Array[Shot] = [
 	Shot.new([&"myroslava_intro_08", &"myroslava_intro_09"],
 		[Vector3(-2.6, 1.5, -22.15), Vector3(0.4, 0.3, -19.8), Vector3(-2.6, 1.6, -22.0), Vector3(1.1, 1.85, -19.1)],
 		75.0, 1.0),
-	# Black water. Something swims there, and only the rings are seen that it leaves.
-	Shot.new([&"myroslava_intro_10"],
-		[Vector3(-1.6, 1.0, -81.2), Vector3(1.6, -0.9, -78.6), Vector3(-1.4, 0.9, -81.0), Vector3(1.6, -0.9, -78.5)], 62.0, 0.0),
-	# The dark tunnel as she sees it when she walks.
+	# The dark tunnel as she sees it when she walks. The player stands in it when the picture opens again.
 	Shot.new([&"myroslava_intro_11", &"myroslava_intro_12"],
 		[Vector3(0.3, 3.9, 74.0), Vector3(-0.2, 2.4, 54.0), Vector3(0.15, 3.9, 71.0), Vector3(-0.2, 2.4, 51.0)], 75.0, 1.0),
-	# The keeper of the bell over her ledger, beside the heights of the water on the wall, and up to
-	# the bell.
-	Shot.new([&"myroslava_intro_13", &"myroslava_intro_14"],
-		[Vector3(0.6, 6.6, 27.6), Vector3(3.8, 7.1, 26.7), Vector3(0.9, 6.5, 27.4), Vector3(2.8, 8.15, 26.5)], 75.0, 0.4),
 ]
 
 var _part: Part = Part.WAITING
@@ -128,7 +119,6 @@ var _camera_before: Camera3D
 @onready var _light: SpotLight3D = $Camera/Light
 ## Falls through the grating in the first shot. The daylight there belongs to the zone.
 @onready var _rain: GPUParticles3D = $Rain
-@onready var _stirred_water: StirredWater = $StirredWater
 @onready var _screen: CanvasLayer = $Screen
 @onready var _dark: ColorRect = $Screen/Dark
 @onready var _caption: Label = $Screen/Caption
@@ -240,9 +230,6 @@ func _begin_shot(number: int) -> void:
 	_way_s = shot.speaks_after_s + _speaking_s(shot) + AFTER_WORDS_S + CLOSES_S
 	_light.light_energy = shot.light
 	_show_rain(number == 0)
-	_stirred_water.hide()
-	if number == STIRRED_SHOT:
-		_stirred_water.begin()
 	_look_as_wide_as(shot.view_deg, get_viewport().get_visible_rect().size)
 	_place_camera(0.0)
 
@@ -261,8 +248,6 @@ func _go_on_with_shot(delta: float) -> void:
 	_set_darkness(maxf(1.0 - (_time_s - shot.dark_s) / shot.opens_s, _closing_s / CLOSES_S))
 	if _number == 0:
 		_caption.modulate.a = _caption_at(_time_s)
-	if _number == STIRRED_SHOT:
-		_stirred_water.go_on(_time_s)
 	if _closing_s < CLOSES_S:
 		return
 	if _number + 1 < _shots.size():
@@ -286,7 +271,6 @@ func _on_intro_ended() -> void:
 	_hint.hide()
 	_light.hide()
 	_show_rain(false)
-	_stirred_water.hide()
 	if is_instance_valid(_camera_before):
 		_camera_before.make_current()
 

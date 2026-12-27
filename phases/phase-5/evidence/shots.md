@@ -37,6 +37,6 @@ Taken from the running game in a window, at the size that the sheets have. These
 
 | Sheet | Pictures |
 | --- | --- |
-| [Introduction](introduction.jpg) | The eight shots in their order: the street grating with the ruin above it, the locked grate and the old door, the river under the vault, the second grating with the bare stones, the water wheel, the black water with the rings, the dark tunnel, the bell in Teofila's room |
+| [Introduction](introduction.jpg) | The six shots in their order: the street grating with the ruin above it, the locked grate and the old door, the river under the vault, the second grating with the bare stones, the water wheel, the dark tunnel |
 | [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the water rising to the middle tier, Hnat without his lantern, Ostap among the people, the new mark above all others, the last line |
 | [Ending "silence"](ending_silence.jpg) | The hall with all tiers, the place where Ostap's hut stood with its torn beams, boards and his hat on the water, the same nearer to the hat, Hnat on the quay, the old mark before the new date is written, the last line with the new mark level with the old one |

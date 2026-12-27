@@ -18,7 +18,7 @@ The scripts run in the Python of Blender, which has numpy and can write OGG Vorb
 
 Recording needs a key of an ElevenLabs account that has the voices, in a plan that allows sound with 48 kHz (Pro or higher). The script takes it from the environment variable `ELEVENLABS_API_KEY`. If that is not set, it reads a YAML file: `ELEVENLABS_KEY_FILE` is its path and `ELEVENLABS_KEY_FIELD` the name of the field, `elevenlabs_api_key` if not set. The key is never printed and belongs in no file of this repository.
 
-Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four and a whispered one six. All 409 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
+Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four and a whispered one six. All 406 lines together cost about 56,000 credits, and writing the recordings down again is included in that.
 
 ## What is where
 
@@ -74,7 +74,7 @@ The way above looks for movement. The introduction is the opposite, at the owner
 
 In the introduction the movement fell from 21.4 to 13.7 on average, both measured without creaks, and the range of the notes from 12.0 to 5.7 semitones. The middle note of the lines lies between 148 and 178 Hz, where it was 160 to 235 Hz before. Whether it sounds sad is for a listener to say.
 
-The lines 11 and 12 of the introduction are the halves of one take, and so are 13 and 14: a subtitle holds at most 90 characters, and the whole text had more. Each take was cut in the middle of the pause of 0.9 s between two sentences, and each half was finished, heard and noted like a take of its own. In `built.json` they have `cut_from`, the text that was spoken in one go. If one of them changes or is named in a call, it is recorded alone.
+The lines 11 and 12 of the introduction are the halves of one take: a subtitle holds at most 90 characters, and the whole text had more. The take was cut in the middle of the pause of 0.9 s between two sentences, and each half was finished, heard and noted like a take of its own. In `built.json` they have `cut_from`, the text that was spoken in one go. If one of them changes or is named in a call, it is recorded alone.
 
 Only the calm lines have these settings in what makes a recording out of date. If a line becomes calm or stops being so, it alone is recorded again.
 

@@ -32,8 +32,7 @@ const EVENTS: Dictionary[StringName, int] = {
 	&"myroslava_intro_01": 1, &"myroslava_intro_02": 1, &"myroslava_intro_03": 1,
 	&"myroslava_intro_04": 1, &"myroslava_intro_05": 1, &"myroslava_intro_06": 1,
 	&"myroslava_intro_07": 1, &"myroslava_intro_08": 1, &"myroslava_intro_09": 1,
-	&"myroslava_intro_10": 1, &"myroslava_intro_11": 1, &"myroslava_intro_12": 1,
-	&"myroslava_intro_13": 1, &"myroslava_intro_14": 1,
+	&"myroslava_intro_11": 1, &"myroslava_intro_12": 1,
 	&"myroslava_arrival_01": 1,
 	&"myroslava_alone_01": 2, &"teofila_alone_01": 2, &"resident_1_calls_01": 2,
 	&"resident_1_quarrel_01": 2, &"myroslava_quarrel_01": 2, &"resident_1_quarrel_02": 2,
@@ -486,7 +485,7 @@ func test_the_introduction_is_said_calmly() -> void:
 			continue
 		assert_lt(fields[columns.find("liveliness")].to_float(), CALM, "%s: the voice moves" % id)
 		assert_null(RegEx.create_from_string("[(\\[]").search(fields[columns.find("transcript")]), "%s: only words are heard" % id)
-	assert_eq(count, 14)
+	assert_eq(count, 11)
 
 
 func test_a_recording_that_is_not_final_is_found() -> void:

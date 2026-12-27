@@ -3021,17 +3021,6 @@
     "requires": []
   },
   {
-    "id": "myroslava_intro_10",
-    "speaker": "myroslava",
-    "kind": "event",
-    "text_uk": "Тепер кажуть, у річці щось завелося. Живе там. А що — ніхто не каже.",
-    "spoken_uk": "Тепе́р ка́жуть, у рі́чці щось завело́ся. Живе́ там. А що — ніхто́ не ка́же.",
-    "audio": "audio/voice/myroslava_intro_10.ogg",
-    "stage": 1,
-    "water": "any",
-    "requires": []
-  },
-  {
     "id": "myroslava_intro_11",
     "speaker": "myroslava",
     "kind": "event",
@@ -3054,33 +3043,11 @@
     "requires": []
   },
   {
-    "id": "myroslava_intro_13",
-    "speaker": "myroslava",
-    "kind": "event",
-    "text_uk": "Вода цього року сама не своя. А за два дні дороги від нас ночами б’є дзвін.",
-    "spoken_uk": "Вода́ цього́ ро́ку сама́ не своя́. А за два дні доро́ги від нас ноча́ми б’є дзвін.",
-    "audio": "audio/voice/myroslava_intro_13.ogg",
-    "stage": 1,
-    "water": "any",
-    "requires": []
-  },
-  {
-    "id": "myroslava_intro_14",
-    "speaker": "myroslava",
-    "kind": "event",
-    "text_uk": "Ніхто не пішов дивитися. То я пішла.",
-    "spoken_uk": "Ніхто́ не пішо́в диви́тися. То я пішла́.",
-    "audio": "audio/voice/myroslava_intro_14.ogg",
-    "stage": 1,
-    "water": "any",
-    "requires": []
-  },
-  {
     "id": "myroslava_arrival_01",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "О, знову б’є. Третя ніч… І коло нього, звичайно, нікого. Ну-ну.",
-    "spoken_uk": "О, зно́ву б’є. Тре́тя ніч… І ко́ло ньо́го, звича́йно, ніко́го. Ну-ну.",
+    "text_uk": "Вже третю ніч б’є.",
+    "spoken_uk": "Вже тре́тю ніч б’є.",
     "audio": "audio/voice/myroslava_arrival_01.ogg",
     "stage": 1,
     "water": "any",
