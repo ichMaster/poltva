@@ -172,9 +172,68 @@ NOTE: other programs were busy, so the times may be too high
 Result: every limit is kept in every zone that was measured
 ```
 
-## Criterion 5.4: the last build misses limits on a busy Mac
+## Criterion 5.4: the last build keeps every limit
 
-Dec 27, 2026, 12:34 to 12:51, the build of commit `09e3219`, which holds everything that the owner asked for: the new sluice hall with its tunnels and Ostap's hut, more feelers, other models in zones 1, 5, 6 and 7. Screen unlocked, no agents, builds or tests running. **All four commands ended with exit code 2, "a limit is missed", so criterion 5.4 is not passed.** The tables above are of older builds and prove nothing about this one.
+Dec 27, 2026, 21:51 to 22:07, the build of commit `31dd968` with the owner's wishes 49 to 54. Screen unlocked, no agents, builds or tests running. All three commands ended with exit code 0, "every limit is kept". So criterion 5.4 is passed, measured on an M1 Pro with the limit of 4.5 ms for the graphics.
+
+Other programs were at work this time too: 59 to 65 % of the GPU before the start, 8 to 9 % while the graphics were measured and 17 to 21 % while the game ran in its window. They can only make the times longer.
+
+`tools/measure.sh`, the five viewpoints of the hall for 60 s: 0.07, 0.14, 0.14, 0.28 and 0.14 % late pictures, with a limit of 1 %. The graphics took 3.91 ms on average, the crowd and the enemies 0.74 ms, the other logic 0.45 ms. Memory 750 MB, loading 5.0 s.
+
+`tools/measure.sh --zones`. Each zone is judged by its average; one viewpoint, the arrival in a surge, takes 5.08 ms by itself:
+
+```
+                              GPU, ms   median      own others, %  busy, %  late, %  longest  crowd  physics  logic draw calls  primitives
+zone 1, working                  3.69     3.56     2.96         8       96     0.43            0.59     0.05   0.43                         ok
+  z1_tunnel_start                3.72     3.58     2.97         8       94     0.08     25.0   0.56     0.05   0.44        699      552328
+  z1_tunnel_middle               3.66     3.54     2.94         7       97     0.43     66.7   0.61     0.05   0.43        689      576572
+zone 2, working                  4.36     3.98     3.43         9       99     0.35            0.69     0.05   0.44                         ok
+  z2_footbridge_from_tunnel      4.25     3.90     3.36         8       99     0.09    133.3   0.66     0.05   0.43        678      678161
+  z2_footbridge_to_hall          4.46     4.06     3.50        10       98     0.35     75.0   0.71     0.05   0.46        651     1420008
+zone 3, working                  4.18     3.83     3.35         9       98     0.34            0.70     0.05   0.43                         ok
+  1_arrival                      4.50     4.04     3.59         9       99     0.34     41.7   0.72     0.05   0.42        637     1437143
+  3_lowest_tier                  3.84     3.60     3.13         8       98     0.00     16.7   0.68     0.05   0.42        600     1221997
+  4_top_tier                     4.19     3.86     3.32         9       98     0.08     25.0   0.70     0.05   0.44        564      583504
+zone 3, surge                    4.42     4.03     3.52         9       99     0.26            0.64     0.05   0.44                         ok
+  1_arrival                      5.08     4.66     4.12         9       99     0.00     16.7   0.66     0.05   0.43        583      596123
+  3_lowest_tier                  3.94     3.58     3.17         8       99     0.00     16.7   0.65     0.05   0.44        499      558684
+  4_top_tier                     4.24     3.86     3.27        11       98     0.26     25.0   0.61     0.05   0.45        565      586830
+zone 4, working                  3.51     3.25     2.64         9       99     0.00            0.88     0.06   0.49                         ok
+  z4_bell_room                   3.51     3.25     2.64         9       99     0.00     16.7   0.88     0.06   0.49         74      274220
+zone 5, drought                  3.48     3.21     2.72         9       98     0.08            0.88     0.05   0.47                         ok
+  z5_brickwork                   3.27     3.08     2.53         9       98     0.00     16.7   0.87     0.05   0.47        149      648568
+  z5_pool_a                      3.20     2.92     2.52         8       98     0.08     25.0   0.83     0.05   0.45        197      507736
+  z5_pool_b                      3.98     3.64     3.12        10       99     0.00     16.7   0.94     0.05   0.48        180      599220
+zone 6, drought                  3.40     3.09     2.62         9       97     0.09            0.91     0.05   0.50                         ok
+  z6_entry                       3.58     3.32     2.87        10       95     0.00     16.7   0.86     0.06   0.47        301      755815
+  z6_settling                    3.22     2.86     2.37         8       99     0.09     20.8   0.97     0.05   0.52        110      155502
+zone 6, surge                    3.56     3.33     2.72        10       98     0.18            0.86     0.05   0.52                         ok
+  z6_sluice_wheel                3.31     3.06     2.45        10       99     0.09     50.0   0.88     0.05   0.56         36       97347
+  z6_from_ostap                  3.81     3.60     2.99         9       98     0.18     33.3   0.83     0.05   0.48        399      750928
+zone 7, surge                    4.07     3.78     3.29        10       96     0.09            0.73     0.05   0.45                         ok
+  z7_walkway                     4.03     3.75     3.27         9       96     0.00     16.7   0.78     0.05   0.45        714     1175394
+  z7_shaft                       4.11     3.82     3.31        10       97     0.09     50.0   0.68     0.05   0.45        658     1219480
+```
+
+`tools/measure.sh --walk`, the camera runs through all zones. The two longest pictures, 268 and 217 ms, are the first two seconds in the tunnel:
+
+```
+                              seconds pictures     late others, %  busy, %  late, %  longest  crowd  physics  logic draw calls   pipelines
+zone 1, working                  16.1     1817        5        24       55     0.28    283.3   0.58     0.04   0.45        778           0  ok
+zone 2, working                   5.6      644        1        37       60     0.16     66.7   0.65     0.05   0.51        724           0  ok
+zone 3, working                  28.7     3388        3        27       52     0.09     58.3   0.77     0.05   0.48        646           0  ok
+zone 3, drought                  26.2     3096        6        18       53     0.19     75.0   0.76     0.05   0.46        824           0  ok
+zone 3, surge                    18.0     2159        0        18       57     0.00     16.7   0.66     0.05   0.49        733           0  ok
+zone 4, working                   4.2      499        0        17       56     0.00     16.7   0.79     0.06   0.53        807           0  ok
+zone 5, drought                  14.1     1673        0        17       52     0.00     16.7   0.90     0.05   0.52        765           0  ok
+zone 6, drought                  53.8     6344        3        19       49     0.05     25.0   0.97     0.05   0.56        475           0  ok
+zone 6, surge                    12.8     1509        1        18       53     0.07     25.0   0.83     0.05   0.57        732           0  ok
+zone 7, surge                    12.0     1421        2        18       55     0.14     33.3   0.72     0.05   0.50        720           0  ok
+```
+
+## Criterion 5.4: the build of midday missed limits on a busy Mac
+
+Dec 27, 2026, 12:34 to 12:51, the build of commit `09e3219`, which holds everything that the owner asked for: the new sluice hall with its tunnels and Ostap's hut, more feelers, other models in zones 1, 5, 6 and 7. Screen unlocked, no agents, builds or tests running. **All four commands ended with exit code 2, "a limit is missed", so criterion 5.4 is not passed.** The tables of Dec 26 are of older builds and prove nothing about this one.
 
 Chrome, VS Code and other programs were at work all the time. Without the game the GPU was busy to 55 %, and while the game ran in its window the others took 22 to 23 % of it, against 14 to 16 % on the morning of Dec 26, when every limit was kept.
 
@@ -347,3 +406,5 @@ Both ran again on Dec 26 at 14:12 with the new background story, again with exit
 The build of the evening ran at 23:21, both ways at the same time, again with exit code 0 and without errors or warnings. The screen was locked: everything was drawn, but not shown.
 
 The build with Ostap's hut, commit `2ece24b`, ran on Dec 27 from 11:06 to 11:17, one way after the other, with exit code 0 and without errors or warnings. The teaser that came after it changes nothing in the app.
+
+The build with wishes 49 to 54, commit `31dd968`, ran on Dec 27 from 22:06 to 22:18, first as it is and then as the debug version, both times with exit code 0 and without errors or warnings. Tests were running beside the second one, so its times say nothing.

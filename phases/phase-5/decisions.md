@@ -17,6 +17,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | Dec 27, 2026, 02:15 | Dec 27, 2026, 06:06 | 3 h 51 min | The owner's wishes 35 to 46 |
 | Dec 27, 2026, 07:05 | Dec 27, 2026, 12:55 | 5 h 50 min | The owner's wishes 47 and 48: Ostap's hut and the teaser |
 | Dec 27, 2026, 16:36 | Dec 27, 2026, 16:40 | 4 min | Files that nothing uses are deleted |
+| Dec 27, 2026, 17:24 | Dec 27, 2026, 22:32 | 5 h 8 min | The owner's wishes 49 to 60: the way through the sluice hall, the tall sluice, the new end after the silence, the mantra, the end of the teaser, its upright copy and its texts |
 
 ## Answers before the start
 
