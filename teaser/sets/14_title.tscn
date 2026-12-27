@@ -54,9 +54,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="Water" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 script = ExtResource("e4")
-ripples = 0.012
+ripples = 0
 ripple_size_m = 0.7
-drops = 0.5
+drops = 0
 blur = 0.01
 mirror_scale = 1
 body_color = Color(0.03, 0.035, 0.03, 1)
@@ -117,7 +117,4 @@ omni_attenuation = 1
 [node name="Cameras" type="Node3D" parent="."]
 
 [node name="From" type="Marker3D" parent="Cameras"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.2, 5.9)
-
-[node name="To" type="Marker3D" parent="Cameras"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.974, 1.283, 4.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.361, 1.243, 5.04)

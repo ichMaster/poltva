@@ -23,7 +23,7 @@ The sound is `audio/music/song.ogg` from 23.95 s (film time 0) to 88.7 s, with a
 | 11_run | 50.0 | 53.4 | The camera runs behind Myroslava, who has a child at her hand. The water overtakes the camera from behind and reaches for their heels. The child may look back, she does not |
 | 12_bridge | 53.4 | 56.7 | From behind and a little above: a plank bridge breaks under the water behind them. She pushes the child ahead and leaps away from the camera |
 | 13_black | 56.7 | 58.4 | Black. Only the voice |
-| 14_title | 58.4 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. Its left side passes into a tunnel that ends at an old sluice, whose leaf carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The lamps flicker twice and go out |
+| 14_title | 58.4 | 64.8 | The poster of the game, `menu/poster.jpg`, as high as the screen and without black bars, stands at the right side. It rules the picture up to an old sluice at its left and passes softly into it. The leaf of the sluice carries the title «ПОЛТВА» in straight cast letters of rusty iron. A lantern hangs over it. The picture stands still. The lamps flicker twice and go out |
 
 ## Parts and who builds them
 
@@ -48,7 +48,7 @@ Everything is in `teaser/`, which is not exported into the app. Models come from
 
 The title is part of the set of shot 14, `tools/blender/teaser/set_14_title.py`: a plate on the leaf of a sluice with cast letters on it, made in the way of the plate of the old sluice in the game (`tools/blender/old_sluice.py`). It uses no font; the letters are lines in a table of that script. The iron is `teaser/materials/gate.tres`, and that of the letters, which is a little paler, `gate_letters.tres`.
 
-The poster lies flat over the picture, so that its colours stay as they are. `teaser/film/poster.gdshader` lets its left side pass into the picture behind it.
+The poster lies flat over the picture, so that its colours stay as they are. `teaser/film/poster.gdshader` lets it pass into the sluice over a wide way. For that the left side of the poster, where only the tunnel is, is drawn out a little.
 
 ## The flood
 

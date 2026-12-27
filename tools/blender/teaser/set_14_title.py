@@ -308,14 +308,13 @@ def build():
     st = Stage("14_title", "Title")
     st.environment(ambient=(0.4, 0.5, 0.55), ambient_energy=0.035, fog_density=0.007, fog_length=20.0, anisotropy=0.3, fog_albedo=(0.75, 0.72, 0.68))
     st.model("Model", "title.glb")
-    st.water((0, 0, 5.0), (5.6, 10.0), ripples=0.012, ripple_size_m=0.7, drops=0.5, blur=0.01, mirror_scale=1.0, body_color="Color(0.03, 0.035, 0.03, 1)", mirror_least=0.05)
+    st.water((0, 0, 5.0), (5.6, 10.0), ripples=0.0, ripple_size_m=0.7, drops=0.0, blur=0.01, mirror_scale=1.0, body_color="Color(0.03, 0.035, 0.03, 1)", mirror_least=0.05)
     # Over the plate and a little before it, so that the letters throw shadows.
     st.lantern("Lantern", (0.62, 2.86, 0.42), energy=0.75, reach=5.0, swings=False, fog=0.6, size=0.03)
     # The lamps of the poster light the sluice from its side.
     st.omni("Poster", (2.3, 1.75, 1.5), (1.0, 0.60, 0.30), 0.55, 5.0, fog=0.4, specular=0.6)
     st.omni("Fill", (-1.7, 1.9, 1.9), (1.0, 0.66, 0.36), 0.22, 4.0, fog=0.0, specular=0.3)
     st.omni("Far", (0.9, 1.9, 4.4), (0.85, 0.75, 0.62), 0.22, 7.0, fog=0.0, specular=0.0)
-    # The sluice stays at the same place of the picture, left of the poster.
-    st.camera("From", (1.350, 1.200, 5.90), (1.350, 1.200, 0.0))
-    st.camera("To", (0.974, 1.283, 4.25), (0.974, 1.283, 0.0))
+    # The picture stands still, with the sluice left of the poster.
+    st.camera("From", (1.361, 1.243, 5.04), (1.361, 1.243, 0.0))
     st.write()
