@@ -25,6 +25,17 @@ The level is meant to take 25 to 40 minutes. The game speaks Ukrainian: voices, 
 
 ![The hall of Dry Ford](menu/backdrop.jpg)
 
+## Download
+
+Both installers are on the page of the [latest release](https://github.com/ichMaster/poltva/releases/latest):
+
+| System | File | Needs |
+| --- | --- | --- |
+| Mac | `Poltva-1.0.0-mac.dmg` | Apple Silicon (M1 or later), macOS 14 or later |
+| Windows | `Poltva-1.0.0-windows-setup.exe` | 64-bit Windows 10 or later, a graphics card with Vulkan |
+
+Neither file is signed by an author whom Apple or Microsoft has checked, so both systems warn before the first start. What to do then: [on a Mac](#opening-the-app-on-another-mac), [on Windows](#installing-it-on-windows).
+
 ## How to play
 
 | Action | Key |
@@ -66,7 +77,7 @@ The design documents are in [specification](specification/), the rules for chang
 
 ## Opening the app on another Mac
 
-The build has a valid signature, but it is not notarised by Apple. The Mac that built it opens it at once. To pass it on, use the disk image from `tools/make_installers.sh`. On the other Mac, macOS refuses at first:
+The build has a valid signature, but it is not notarised by Apple. The Mac that built it opens it at once. To pass it on, use the disk image: open it and drag Poltva onto the folder Applications. On the other Mac, macOS refuses at first:
 
 1. Open the app once and close the message.
 2. Open System Settings, Privacy & Security, and scroll down to Security. For about an hour there is a button "Open Anyway" beside the name of the app.
