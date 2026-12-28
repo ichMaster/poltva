@@ -5,14 +5,11 @@ extends LevelWalkTest
 var _clock: WalkClock = WalkClock.new()
 var _asides: Asides
 var _said: Array[StringName] = []
-## How far the nearest enemy was when each line began.
-var _nearest_m: Array[float] = []
 
 
 func before_each() -> void:
 	_clock.speed_up()
 	_said.clear()
-	_nearest_m.clear()
 	VoicePlayer.line_began.connect(_on_line_began)
 	super()
 	_asides = level.find_child("Asides", true, false)
@@ -38,15 +35,6 @@ func _on_line_began(id: StringName) -> void:
 	if String(id).begins_with(Asides.PREFIX):
 		_said.append(id)
 		gut.p("%s at %.1v" % [id, player.global_position])
-		_nearest_m.append(_nearest_enemy_m())
-
-
-func _nearest_enemy_m() -> float:
-	var nearest_m: float = INF
-	for node: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
-		if not (node as Enemy).is_dead():
-			nearest_m = minf(nearest_m, (node as Enemy).global_position.distance_to(player.global_position))
-	return nearest_m
 
 
 ## Lists what other parts of the level have to bring before every line can be heard. It passes when
@@ -113,7 +101,7 @@ func test_what_she_reads_in_the_old_waterworks() -> void:
 	player.place_at(Vector3(-24.0, 0.3, -82.0))
 	var to_gate: WalkResult = await walker.walk(to_settling_rungs() + ([WalkStep.wait(5.0)] as Array[WalkStep]))
 	assert_true(to_gate.is_ok(), to_gate.describe())
-	assert_eq(_without_mantras(), [] as Array[StringName], "not from the water")
+	assert_eq(_said, [] as Array[StringName], "not from the water")
 	await _let_the_bell_ring()
 	_said.clear()
 	(player.get_node("Camera/Lamp") as PlayerLamp).set_switched_on(false)
@@ -125,7 +113,7 @@ func test_what_she_reads_in_the_old_waterworks() -> void:
 	await _run_for(45.0)
 	var lines: Array[StringName] = Asides.make_moments().filter(func(one: Asides.Moment) -> bool: return one.name == &"sluice")[0].lines.duplicate()
 	lines.append(&"myroslava_aside_gate_01")
-	assert_eq(_without_mantras(), lines, "the year last, for she still looks up there")
+	assert_eq(_said, lines, "the year last, for she still looks up there")
 	await _let_the_bell_ring()
 	_said.clear()
 	var route: Array[WalkStep] = [WalkStep.run_to(LastWays.JUNCTION)]
@@ -133,8 +121,7 @@ func test_what_she_reads_in_the_old_waterworks() -> void:
 	route.append_array([WalkStep.run_to(CORRIDOR_BEND), WalkStep.run_to(CORRIDOR_END), WalkStep.wait(8.0)] as Array[WalkStep])
 	var through_tunnel: WalkResult = await walk(DROUGHT, Vector3(-18.4, 5.3, -79.0), route)
 	assert_true(through_tunnel.is_ok(), through_tunnel.describe())
-	# In the dark there she may whisper her mantra as well. The wall breaks it off.
-	assert_eq(_without_mantras(), [
+	assert_eq(_said, [
 		&"myroslava_aside_wayback_01", &"myroslava_aside_bricked_01", &"myroslava_aside_bricked_02"] as Array[StringName])
 
 
@@ -162,67 +149,9 @@ func _let_the_bell_ring() -> void:
 	await _run_for(BALANCE.bell_mask_s)
 
 
-## Each way goes to and fro through one of the dark parts of the level.
-func test_where_it_is_dark_her_mantra_comes(where: String = use_parameters(["tunnel", "passage", "rooms", "walkway"])) -> void:
-	var way: PackedVector3Array = {
-		"tunnel": [START, Vector3(0.0, QUAY_Y, 40.0)],
-		"passage": PASSAGE.slice(1, 8),
-		"rooms": [Vector3(-18.0, PLATFORM_Y, -98.8), Vector3(-16.7, PLATFORM_Y, -96.0), Vector3(-16.7, PLATFORM_Y, -87.6)],
-		"walkway": [Vector3(2.7, MIDDLE_TIER_Y, -64.0), Vector3(2.7, MIDDLE_TIER_Y, -28.0)],
-	}[where]
-	_free_enemies()
-	await _stroll(way, WORKING if where == "tunnel" else DROUGHT, 70.0)
-	assert_eq(_mantras(), [_mantra(1)] as Array[StringName], "once in little more than a minute: %s" % [_said])
-
-
-## In a new game it does not wait for the pause of the game before.
-func test_in_a_new_game_it_comes_as_early_as_in_the_first() -> void:
-	QuestState.hear(_mantra(1))
-	for node: Node in [walker, player, level]:
-		node.free()
-	level = add_child_autofree(LEVEL.instantiate())
-	player = add_child_autofree(PLAYER.instantiate())
-	walker = add_child_autofree(ScriptedWalker.new(player))
-	_asides = level.find_child("Asides", true, false)
-	assert_false(QuestState.has_heard(_mantra(1)), "the player begins a new game")
-	_free_enemies()
-	await _stroll([START, Vector3(0.0, QUAY_Y, 40.0)], WORKING, 40.0)
-	assert_eq(_mantras(), [_mantra(1)] as Array[StringName])
-
-
-## The owner's wish of Dec 27, 2026: also where people live, among whom somebody tells a rumour every now and then.
-func test_in_the_settlement_it_comes_too(where: String = use_parameters(["hall", "hall in the drought", "bell room"])) -> void:
-	var way: PackedVector3Array = [Vector3(3.6, QUAY_Y, 18.0), Vector3(3.6, QUAY_Y, 6.0)]
-	if where == "bell room":
-		way = [Vector3(2.7, MIDDLE_TIER_Y, 11.0), Vector3(2.7, MIDDLE_TIER_Y, 25.5)]
-	_free_enemies()
-	QuestState.set_checkpoint(2, Transform3D(Basis.IDENTITY, END_BRIDGE))
-	await _stroll(way, DROUGHT if where == "hall in the drought" else WORKING, 90.0)
-	assert_eq(_mantras(), [_mantra(1)] as Array[StringName], "%s" % [_said])
-
-
-## The rooms beside the sluice hall with everything that lives there.
-func test_it_does_not_come_near_an_enemy_of_the_level() -> void:
-	await _stroll([Vector3(-18.0, PLATFORM_Y, -98.8), Vector3(-16.7, PLATFORM_Y, -96.0), Vector3(-16.7, PLATFORM_Y, -87.6)],
-			DROUGHT, 70.0)
-	for index: int in _said.size():
-		if _said[index] in [_mantra(1), _mantra(2)]:
-			assert_gt(_nearest_m[index], _asides.mantra_begins_m)
-	gut.p("she said %s, with the nearest enemy at %s m" % [_said, _nearest_m])
-	assert_lte(_mantras().size(), 1)
-
-
 func _free_enemies() -> void:
 	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP):
 		enemy.free()
-
-
-func _mantra(number: int) -> StringName:
-	return StringName("%s%s_%02d" % [Asides.PREFIX, Asides.MANTRA, number])
-
-
-func _without_mantras() -> Array[StringName]:
-	return _said.filter(func(line: StringName) -> bool: return not line in _mantras())
 
 
 ## The place on the walkway before the sluice, if the level does not have it.
@@ -234,30 +163,6 @@ func _put_reading_place() -> void:
 	level.add_child(up)
 	up.global_position = rungs(SETTLING_RUNGS).get_landing()
 	_asides._find_places()
-
-
-func _mantras() -> Array[StringName]:
-	return _said.filter(func(line: StringName) -> bool: return String(line).contains(Asides.MANTRA))
-
-
-## She has arrived and heard what is said on arrival, and walks to and fro between these places.
-func _stroll(places: PackedVector3Array, state: WaterSystem.State, seconds: float) -> void:
-	QuestState.hear(Asides.ARRIVAL)
-	for number: int in 3:
-		QuestState.hear(StringName("%stunnel_%02d" % [Asides.PREFIX, number + 1]))
-	WaterSystem.set_state_immediately(state)
-	player.place_at(places[0])
-	var until: int = Engine.get_physics_frames() + ceili(seconds / WalkClock.STEP_S)
-	var index: int = 0
-	var step: int = 1
-	while Engine.get_physics_frames() < until:
-		if index + step < 0 or index + step >= places.size():
-			step = -step
-		index += step
-		var result: WalkResult = await walker.walk([WalkStep.to(places[index]).at_any_height()] as Array[WalkStep])
-		if not result.is_ok():
-			fail_test(result.describe())
-			return
 
 
 func _run_for(seconds: float) -> void:

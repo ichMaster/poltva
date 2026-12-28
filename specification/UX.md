@@ -120,7 +120,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - A voice comes from where the character stands and echoes more in the hall than in the narrow passages.
 - While the bell rings, residents fall silent and resume their line afterwards.
 - Two story lines never play at once.
-- What Myroslava says to herself has the smaller and dimmer subtitle of a rumour. It never delays a conversation, which breaks it off. Her whispered mantra is quieter still, and whatever else is said, and the bell, ends it within 0.2 seconds.
+- What Myroslava says to herself has the smaller and dimmer subtitle of a rumour. It never delays a conversation, which breaks it off.
 - Subtitles are on by default and can be turned off in the settings. If a recording does not exist yet, the subtitle appears on its own.
 - A subtitle starts with the speaker's name. Ostap is a stranger there until he has said who he is.
 - Important sounds, such as the bell, rising water or a feeler nearby, can be shown as captions for players who cannot hear them. Sound is a mechanic here, so this is an accessibility requirement. They are off until the player turns them on in the settings or with Y. At most three stand at the top of the screen, with the direction if the sound has one, and they follow the text size. They tell only what can be heard at that moment, so a guard who stands still has none. There are none in the introduction and in the final shots.

@@ -22,15 +22,6 @@ OPEN = -45.0  # a raw recording that is louder than this at an end was cut there
 CLIPPED = 0.0005  # the part of the samples at the limit
 VOICE = (60.0, 500.0)  # hertz: the lowest and the highest note of a voice
 VOICED = 0.6  # how much a piece of sound with a note is like itself one period later
-# A whisper is noise and has no notes. With these two instead of 900 Hz and VOICED its noise is no longer
-# taken for a note, and at most this part of it may be on one.
-WHISPER_BELOW, WHISPER_VOICED = 2500.0, 0.75
-WHISPERED = 0.07
-# Nor may one syllable be spoken half aloud: a note as long as this, in seconds, is heard as a voice.
-WHISPERED_NOTE = 0.07
-# What tells these letters from those is the voice, which a whisper has not: nobody hears whether "буди" or
-# "бути" was whispered.
-ALIKE_IN_WHISPER = str.maketrans("бдзжгґ", "птсшхк")
 CREAK = 8.0  # a note that lies so many semitones below the middle one is a creak
 
 
@@ -87,13 +78,12 @@ def faults(raw, sound, letters):
         yield "the level is over the limit"
 
 
-def _notes(sound, below=900.0, voice_from=VOICED):
-    """For each hundredth of a second with a voice the note, in semitones, and the strength, in decibels, and
-    for every hundredth whether it has a voice: from how much the sound is like itself a little later,
-    without what lies above a frequency."""
+def _notes(sound):
+    """For each hundredth of a second with a voice the note, in semitones, and the strength, in
+    decibels: from how much the sound is like itself a little later."""
     wide, slower = 1 << int(len(sound)).bit_length(), 6
     f = np.fft.rfftfreq(wide, 1.0 / RATE)
-    low = np.fft.irfft(np.fft.rfft(sound, wide) * (f < below), wide)[: len(sound)][::slower]
+    low = np.fft.irfft(np.fft.rfft(sound, wide) * (f < 900.0), wide)[: len(sound)][::slower]
     rate, piece = RATE // slower, RATE // slower // 25
     window = np.hanning(piece)
     pieces = np.lib.stride_tricks.sliding_window_view(low, piece)[:: rate // 100] * window
@@ -110,30 +100,8 @@ def _notes(sound, below=900.0, voice_from=VOICED):
     tops = (same[:, 1:-1] >= same[:, :-2]) & (same[:, 1:-1] >= same[:, 2:]) & (same[:, 1:-1] > 0.88 * best[:, None])
     period = np.where(tops.any(axis=1), tops.argmax(axis=1) + 1, same.argmax(axis=1)) + first
     strength = 10.0 * np.log10(np.mean(pieces ** 2, axis=1) + 1e-12)
-    voiced = (best > voice_from) & (strength > loud_of(strength) - 28.0)
-    return 12.0 * np.log2(rate / period[voiced]), strength[voiced], voiced
-
-
-def voice_in(sound):
-    """The part of the sound that has a voice in it: near 0 for a whisper, 0.5 to 0.9 when she speaks."""
-    strength = _strength(sound)
-    loud = np.sum(strength > loud_of(strength) - 28.0)
-    return min(len(_notes(sound, WHISPER_BELOW, WHISPER_VOICED)[0]) / max(loud, 1), 1.0)
-
-
-def longest_note(sound):
-    """How long the voice stays on without a break, in seconds. In a whisper that is a spoken syllable, which
-    the part of the whole does not show."""
-    voiced = _notes(sound, WHISPER_BELOW, WHISPER_VOICED)[2]
-    return max(map(len, "".join("#" if on else "." for on in voiced).split("."))) * STEP / RATE
-
-
-def spoken(sound):
-    """What is wrong with a whisper."""
-    if voice_in(sound) > WHISPERED:
-        yield f"no whisper, {voice_in(sound):.0%} of it has a voice"
-    if longest_note(sound) > WHISPERED_NOTE:
-        yield f"no whisper, a note of {longest_note(sound):.2f} s"
+    voiced = (best > VOICED) & (strength > loud_of(strength) - 28.0)
+    return 12.0 * np.log2(rate / period[voiced]), strength[voiced]
 
 
 def liveliness(sound, with_creaks=True):
@@ -141,7 +109,7 @@ def liveliness(sound, with_creaks=True):
     decibels, each without the highest and the lowest tenth. For a whisper, which has no notes, only
     the strength counts. A quiet voice creaks at the end of a sentence, and a creak is read as a note an
     octave too low. Without creaks these notes are put back, so that they do not count as movement."""
-    notes, strength, _ = _notes(sound)
+    notes, strength = _notes(sound)
     if len(notes) < 20:
         strength = _strength(sound)
         return 0.5 * float(np.ptp(np.percentile(strength[strength > loud_of(strength) - 28.0], (10, 90))))
@@ -160,11 +128,9 @@ def _plain(text):
     return re.sub(r"(.)\1{2,}", r"\1", "".join("і" if word == "й" else word for word in words))
 
 
-def agreement(text, transcript, is_whispered=False):
+def agreement(text, transcript):
     """1 if the recording says the text, less for each letter that differs."""
     wanted, said = _plain(text), _plain(transcript)
-    if is_whispered:
-        wanted, said = wanted.translate(ALIKE_IN_WHISPER), said.translate(ALIKE_IN_WHISPER)
     return difflib.SequenceMatcher(None, wanted, said, autojunk=False).ratio()
 
 

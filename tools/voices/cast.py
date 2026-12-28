@@ -118,8 +118,6 @@ VOICES = {
 # stability, and the calmest take is kept instead of the liveliest. Their directions name one mood for
 # all of them, and TURNS has nothing for them.
 CALM = ("myroslava_intro_",)
-# Lines that begin so are whispered from the first word to the last, without any voice, and slowly.
-WHISPERED = ("myroslava_aside_mantra_",)
 _THINKING_ALOUD = "very slow, quiet, sad, low and even, thinking aloud, long pauses"
 
 # How a line begins, where it is not the usual mood of its speaker. The directions are in English
@@ -457,8 +455,6 @@ DIRECTIONS = {
     "myroslava_aside_idle_01": "bored",
     "myroslava_aside_idle_02": "impatient",
     "myroslava_aside_weapon_01": "soothing",
-    "myroslava_aside_mantra_01": "whispers very slowly, no voice, only breath",
-    "myroslava_aside_mantra_02": "whispers very slowly, no voice, only breath",
     "myroslava_dam_01": "tense, listening, quiet",
     "myroslava_dam_02": "tense",
     "myroslava_dam_03": "worried, soft",
@@ -788,8 +784,6 @@ TURNS = {
     "myroslava_aside_struck_02": (("Боляче", "gasping"),),
     "myroslava_aside_flees_01": (("Мамі", "laughs"),),
     "myroslava_aside_hiding_01": (("Дуже", "smug whisper"),),
-    "myroslava_aside_mantra_01": (("не буди", "short breath, whispers"),),
-    "myroslava_aside_mantra_02": (("того", "short breath, whispers"),),
     "myroslava_aside_passage_01": (("Ну", "sarcastic, almost fond"),),
     "myroslava_aside_water_01": (("Та звичайно", "groans"), ("Куди", "sarcastic")),
     "myroslava_aside_dark_01": (("Гостинні", "sarcastic"),),
@@ -882,10 +876,6 @@ def direction(line):
 
 def is_calm(line):
     return line["id"].startswith(CALM)
-
-
-def is_whispered(line):
-    return line["id"].startswith(WHISPERED)
 
 
 def sounds_besides(line):

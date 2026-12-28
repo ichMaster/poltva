@@ -3835,28 +3835,6 @@
     "requires": []
   },
   {
-    "id": "myroslava_aside_mantra_01",
-    "speaker": "myroslava",
-    "kind": "aside",
-    "text_uk": "Тихо, Полтво, тихо, не буди нам лиха.",
-    "spoken_uk": "Ти́хо, По́лтво, ти́хо, не буди́ нам ли́ха.",
-    "audio": "audio/voice/myroslava_aside_mantra_01.ogg",
-    "stage": 1,
-    "water": "any",
-    "requires": []
-  },
-  {
-    "id": "myroslava_aside_mantra_02",
-    "speaker": "myroslava",
-    "kind": "aside",
-    "text_uk": "Хто тебе розбудить — того вже не буде.",
-    "spoken_uk": "Хто тебе́ розбу́дить — того́ вже не бу́де.",
-    "audio": "audio/voice/myroslava_aside_mantra_02.ogg",
-    "stage": 1,
-    "water": "any",
-    "requires": []
-  },
-  {
     "id": "myroslava_dam_01",
     "speaker": "myroslava",
     "kind": "talk",
