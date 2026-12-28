@@ -21,6 +21,7 @@ const ON_WALKWAY: Vector3 = Vector3(0.0, 3.5, -4.0)
 const LINE_S: float = 12.0
 ## Longer than any remark waits.
 const LONG_S: float = 40.0
+const HALF_FLOOR_M: float = 20.0
 
 
 ## Takes the place of the crowd: it does nothing but answer who is there.
@@ -575,11 +576,23 @@ func test_the_deep_water_waits_for_what_is_said() -> void:
 	assert_eq(await hear(asides.quiet_before_s + 0.5), line_of(&"deep"))
 
 
-func test_only_there_and_only_after_the_silence(where: String = use_parameters(["truth", "before", "hall", "shallow"])) -> void:
+func test_only_there_and_only_after_the_silence(where: String = use_parameters(["truth", "before", "hall", "above"])) -> void:
 	var choice: StringName = {"truth": QuestState.TRUTH, "before": &""}.get(where, QuestState.SILENCE)
 	await _begin_in_deep_water(Asides.HALL if where == "hall" else Asides.SLUICE, choice, &"",
-			0.9 if where == "shallow" else 4.0)
+			-0.8 if where == "above" else 4.0)
 	assert_eq(await hear(LONG_S), &"")
+
+
+## The owner's wish of Dec 28, 2026: she can go to Ostap, who calls, but there is the water. She is afraid
+## before she is in it, on the last step above it or up to her knees, and says so once.
+func test_at_the_edge_of_the_flood_she_is_afraid_once(depth_m: float = use_parameters([-0.5, -0.05, 0.3, 0.9])) -> void:
+	await _begin_in_deep_water(Asides.SLUICE, QuestState.SILENCE, &"", depth_m)
+	if depth_m < 0.0:
+		assert_eq(await hear(LONG_S), &"", "the water is under the floor, and she is dry")
+		player.place_at(player.global_position + Vector3.RIGHT * (HALF_FLOOR_M - 0.4))
+	assert_eq(await hear(5.0), line_of(&"deep"))
+	assert_eq(player.get_motion(), Player.Motion.WALK)
+	assert_eq(await hear(LONG_S), &"", "%.2f m deep" % depth_m)
 
 
 func test_water_over_her_chest_is_deep_for_whoever_still_walks() -> void:
@@ -1083,7 +1096,7 @@ func add_zone(number: int, floor_y: float) -> void:
 	ground.name = "Floor"
 	zone.add_child(ground)
 	var block: Block = Block.new()
-	block.size = Vector3(40.0, 0.5, 40.0)
+	block.size = Vector3(HALF_FLOOR_M * 2.0, 0.5, HALF_FLOOR_M * 2.0)
 	block.position.y = floor_y - 0.25
 	ground.add_child(block)
 	place.add_child(zone)

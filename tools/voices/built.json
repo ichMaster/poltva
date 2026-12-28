@@ -335,6 +335,14 @@
   "take": 2,
   "tried": 2
  },
+ "hnat_rescue_04": {
+  "made_by": "voice",
+  "text": "А вода́ пішла́ да́лі, в туне́ль. На Старі́ Млини́. Хто там вряту́ється — невідо́мо.",
+  "file": "c6ed206b1f0261c204ec",
+  "source": "373557d78231ad8c8489",
+  "take": 1,
+  "tried": 2
+ },
  "hnat_short_01": {
   "made_by": "voice",
   "text": "До́бра стіна́ — то та, про яку́ не пита́ють. Запиші́ть собі́.",
@@ -1055,6 +1063,22 @@
   "take": 6,
   "tried": 6
  },
+ "myroslava_calls_01": {
+  "made_by": "voice",
+  "text": "Оста́пе! Де ви?",
+  "file": "757fa4c533900c0c27ea",
+  "source": "5679f981488e53faec56",
+  "take": 1,
+  "tried": 2
+ },
+ "myroslava_calls_02": {
+  "made_by": "voice",
+  "text": "Уже́ не кли́че… Там, пе́вно, ніко́го живо́го нема́.",
+  "file": "f165327b24b2e4a1c52f",
+  "source": "5a04550c2c5bd8eb2bec",
+  "take": 1,
+  "tried": 2
+ },
  "myroslava_canal_01": {
   "made_by": "voice",
   "text": "Га́рно стої́ш. А куди́ втекла́?",
@@ -1113,11 +1137,11 @@
  },
  "myroslava_end_silence_02": {
   "made_by": "voice",
-  "text": "Гнат спита́в, що ста́лося. А я й не зна́ла, що сказа́ти.",
-  "file": "320447866645b5502859",
-  "source": "2f50614f72a2aa70090e",
-  "take": 18,
-  "tried": 18
+  "text": "А вода́ пішла́ на Млини́. До ме́не додо́му.",
+  "file": "0c06bbef43d14c8d4827",
+  "source": "f3bbeff2b739b78613d3",
+  "take": 21,
+  "tried": 21
  },
  "myroslava_end_truth_01": {
   "made_by": "voice",
@@ -1166,6 +1190,38 @@
   "source": "e82c1d71524201171195",
   "take": 7,
   "tried": 9
+ },
+ "myroslava_epilogue_silence_05": {
+  "made_by": "voice",
+  "text": "Оста́п кли́кав, а я не дійшла́. Побоя́лася.",
+  "file": "1c4ee10e20920f12bf72",
+  "source": "ac83fe4b50d03ca6ab25",
+  "take": 1,
+  "tried": 2
+ },
+ "myroslava_epilogue_silence_06": {
+  "made_by": "voice",
+  "text": "Гнат спита́в, що ста́лося. А я змовча́ла. Бо ви́нна: не вда́рила в дзвін.",
+  "file": "55dce92f7c1a9f5ac9c7",
+  "source": "780d96ef53a6675c289c",
+  "take": 2,
+  "tried": 2
+ },
+ "myroslava_epilogue_silence_07": {
+  "made_by": "voice",
+  "text": "Але́ ж якби́ я шлюз не відкри́ла — заги́нули б усі́.",
+  "file": "5ec3050bca4601739b40",
+  "source": "95b765ff41fedecf5992",
+  "take": 0,
+  "tried": 2
+ },
+ "myroslava_epilogue_silence_08": {
+  "made_by": "voice",
+  "text": "Та й кому́ каза́ти? Гнат — брехли́ва потво́ра. До́бре, що взагалі́ мене́ не втопи́в.",
+  "file": "fa375d39b3f57ae172a8",
+  "source": "c18e31a4cdcfb4536ff8",
+  "take": 1,
+  "tried": 2
  },
  "myroslava_epilogue_truth_01": {
   "made_by": "voice",
@@ -1880,6 +1936,38 @@
   "source": "90c0ad97395ab1fff2fb",
   "take": 4,
   "tried": 6
+ },
+ "ostap_calls_01": {
+  "made_by": "voice",
+  "text": "Ді́вчино! Ряту́й! До ме́не!",
+  "file": "e8bf40ba8efc6d836888",
+  "source": "e84f64fb7598b7b3bc8f",
+  "take": 2,
+  "tried": 2
+ },
+ "ostap_calls_02": {
+  "made_by": "voice",
+  "text": "Сюди́! Ха́ту зірва́ло! Ряту́й мене́!",
+  "file": "fd44d0397450e81bfa16",
+  "source": "e14b2a7bbde55fea7b7c",
+  "take": 1,
+  "tried": 2
+ },
+ "ostap_calls_03": {
+  "made_by": "voice",
+  "text": "До ме́не… Я ще трима́юся! Чу́єш?",
+  "file": "aea6ea0a6ec7c5f21316",
+  "source": "b2cf4ef524617db5c159",
+  "take": 0,
+  "tried": 2
+ },
+ "ostap_calls_04": {
+  "made_by": "voice",
+  "text": "Ряту́й… Ді́вчино…",
+  "file": "043887bf6f1ca915b26e",
+  "source": "c08354c7787dddb0ceb9",
+  "take": 2,
+  "tried": 2
  },
  "ostap_came_01": {
   "made_by": "voice",

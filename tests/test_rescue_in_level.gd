@@ -15,9 +15,9 @@ const BEFORE_THE_BRICKWORK: Vector3 = Vector3(-7.4, 3.1, -23.1)
 const ALONG_THE_WALL_Z: float = -20.7
 const PLACE_BEFORE_TEOFILA: Vector3 = Vector3(3.6, MIDDLE_TIER_Y, 26.2)
 const TAKES: StringName = &"hnat_rescue_01"
-const TALK: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_03"]
+const TALK: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"]
 const OF_HNAT: Array[StringName] = [
-	&"hnat_calls_01", &"hnat_calls_02", &"hnat_calls_03", TAKES, &"hnat_rescue_02", &"hnat_rescue_03"]
+	&"hnat_calls_01", &"hnat_calls_02", &"hnat_calls_03", TAKES, &"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"]
 
 var rescue: Rescue
 var hnat: Hnat
@@ -30,6 +30,7 @@ func before_each() -> void:
 	super()
 	_find_nodes()
 	_clock.speed_up()
+	await _clock.settle(get_tree())
 	VoicePlayer.line_began.connect(_on_any_line)
 
 
@@ -63,6 +64,10 @@ func _after_the_silence(at: Vector3) -> void:
 	(level.find_child("ThinBrickwork", true, false) as ThinBrickwork)._skip()
 	assert_lt(await _wait_for(QuestState.has_heard.bind(&"myroslava_silence_01"), 15.0), INF)
 	assert_lt(await _wait_for(func() -> bool: return not VoicePlayer.is_talking(), 10.0), INF)
+	# How he calls for help is in test_ostap_calls.gd.
+	for line: StringName in OstapCalls.LINES:
+		QuestState.hear(line)
+	(level.get_node("OstapCalls") as OstapCalls).fall_silent()
 	_said.clear()
 	player.place_at(at, PI)
 	await wait_physics_frames(5)
@@ -110,7 +115,7 @@ func _assert_he_asks_and_it_ends(how: Rescue.How) -> void:
 	Input.action_release("move_forward")
 	assert_lt(ends_after_s, INF, "the level ends")
 	assert_almost_eq(player.global_position, place.origin, Vector3.ONE * 0.02, "the keys do nothing")
-	assert_eq(_said.slice(-2), TALK)
+	assert_eq(_said.slice(-TALK.size()), TALK)
 	assert_eq(_said.filter(func(id: StringName) -> bool: return id not in OF_HNAT and not Lines.find(id).is_whisper), [] as Array[StringName], "nobody else speaks")
 
 
@@ -319,6 +324,8 @@ func test_a_loaded_game_leads_to_him(at: Array = use_parameters([[], [Vector3(-7
 		assert_eq(rescue.get_part(), Rescue.Part.WAITING, "she is in the tunnel")
 		await _wait_for(func() -> bool: return false, BALANCE.rescue_latest_s + 5.0)
 		assert_eq(rescue.get_part(), Rescue.Part.WAITING, "for as long as she likes")
+		assert_eq(_said, OstapCalls.LINES, "meanwhile Ostap calls")
+		_said.clear()
 		player.place_at(HOLE, PI)
 		await _swim_to_him()
 		await _assert_he_asks_and_it_ends(Rescue.How.BY_THE_HAND)

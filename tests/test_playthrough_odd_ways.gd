@@ -30,7 +30,12 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 	await run_to_the_wheel()
 	var rings_before: int = play_log.rings
 	await open_the_old_sluice()
+	var said_before: int = play_log.lines.size()
 	await leave_by_the_stairs()
+	var said: Array[StringName] = play_log.lines.slice(said_before)
+	gut.p("heard on the way to him: %s" % [said])
+	assert_has(said, OstapCalls.CALLS[1], "he calls again and again")
+	assert_has(said, &"myroslava_aside_deep_01", "and she is afraid of the water between them")
 	assert_true((level.get_node("SluiceHall/Props/BellPull") as BellPull).is_torn())
 	await go([WalkStep.to(AT_HANDLE).at_any_height()])
 	await (sneaker as StoryWalker).press_e_at(handle())

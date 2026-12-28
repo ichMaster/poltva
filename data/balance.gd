@@ -395,6 +395,12 @@ extends Resource
 ## to him.
 @export var ending_waits_for_ostap_s: float
 @export var ending_latest_s: float
+## After the silence Ostap calls for help from the flood: so long after the last word, and so much louder than
+## people speak.
+@export var ostap_calls_pause_s: float
+@export var ostap_calls_louder_db: float
+## So long after his last call she gives him up.
+@export var ostap_given_up_after_s: float
 ## After the silence Hnat takes her out of the water when she is so near to the place before him. He calls
 ## her in the meantime, so long after the last word and so much louder than people speak, and calls her back
 ## when she is so much farther from him than she has been.

@@ -1,8 +1,8 @@
 extends PlaythroughTest
 ## Criteria 4.1 and 4.2 of phase 4 with the second ending: she plays from the first second to the
-## credits. From the gangway she goes back into the tunnels, opens the sluice alone, learns nothing of what has
-## happened to Ostap, leaves by the long tunnel and through the thin brickwork, and Hnat pulls her out of the water.
-## test_playthrough_odd_ways.gd has the way by the stairs.
+## credits. From the gangway she goes back into the tunnels, opens the sluice alone, hears Ostap call for help,
+## runs away by the long tunnel and through the thin brickwork, and Hnat pulls her out of the water.
+## test_playthrough_odd_ways.gd has the way back to Ostap and by the stairs.
 
 ## What Myroslava says about the inscription on the sluice.
 const READS: Array[StringName] = [
@@ -27,8 +27,12 @@ func test_the_story_with_the_silence() -> void:
 	assert_true(ostap.is_gone())
 	assert_true((level.get_node("SluiceHall/Props/KeeperHut") as KeeperHut).is_broken())
 	assert_eq(play_log.lines[-1], &"myroslava_silence_01")
-	assert_eq(play_log.lines.slice(said_before).filter(func(line: StringName) -> bool: return Lines.find(line).speaker == &"ostap"), [] as Array[StringName], "nothing is heard of him")
+	assert_eq(play_log.lines.slice(said_before).filter(func(line: StringName) -> bool: return Lines.find(line).speaker == &"ostap"), [] as Array[StringName], "nothing is heard of him yet")
 	await leave_by_the_tunnel()
+	assert_has(play_log.lines, OstapCalls.CALLS[0], "he calls for help behind her")
+	assert_has(play_log.lines, OstapCalls.HER_ANSWER)
+	assert_has(play_log.lines, OstapCalls.CALLS[1], "and once more, although she runs as fast as she can")
+	gut.p("heard in the tunnel: %s" % [play_log.lines.slice(said_before)])
 	gut.p("in the hall %.1f s after the wheel, the water at %.2f m" % [QuestState.get_played_s() - chose_at_s, WaterSystem.get_height()])
 	assert_eq(WaterSystem.get_time_left(), 0.0, "Hnat stands on the lifted tier, so the water has to be there before her")
 	var grid: LightGrid = level.get_node("LightGrid")

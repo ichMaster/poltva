@@ -104,6 +104,8 @@ const WALKWAY: int = 7
 const LOOK_EVERY_S: float = 0.1
 ## Physics layers of the ground and of moving ground. Nothing is seen through them.
 const SOLID: int = 1 | 2
+## In so many directions around her she looks for the edge of the flood.
+const BRINK_WAYS: int = 8
 ## Whoever looks at a plate on a wall meets the wall this near to it.
 const AT_WALL_M: float = 0.3
 ## The blow of an enemy comes from where it is, up to this distance.
@@ -120,6 +122,10 @@ const DEAD: int = -1
 @export_group("Water")
 @export var knees_m: float = 0.45
 @export var chest_m: float = 1.1
+## After the silence she is at the edge of the flood when it stands no lower than this below her feet, and so
+## near to her it lies open and is deep.
+@export var brink_m: float = 0.6
+@export var brink_within_m: float = 1.5
 @export_group("Enemies")
 ## An enemy that attacks from nearer than this is about to strike.
 @export var strikes_soon_m: float = 4.0
@@ -433,9 +439,7 @@ func _look_at_herself(her: Target) -> void:
 	_has_swum = _has_swum or motion == Player.Motion.SWIM
 	_while(&"swim", motion == Player.Motion.SWIM)
 	_while(&"wade", not _has_swum and her.depth_m >= knees_m)
-	# The water that she has let into the rooms of the old waterworks stands between her and the dam.
-	_while(&"deep", QuestState.get_choice() == QuestState.SILENCE and _here == SLUICE
-			and (motion == Player.Motion.SWIM or her.depth_m >= chest_m) and _since_deep_s >= BALANCE.aside_pause_s)
+	_while(&"deep", QuestState.get_choice() == QuestState.SILENCE and _here == SLUICE and _fears_water(her, motion))
 	var bed_y: float = HallLayout.section("hall")["canal_bed_y"]
 	_while(&"bed", _zone == HALL and WaterSystem.get_state() == WaterSystem.State.DROUGHT
 			and _player.is_on_ground() and her.global_position.y < bed_y + BALANCE.step_height_m)
@@ -460,6 +464,26 @@ func _look_at_herself(her: Target) -> void:
 	_gun_was_loaded = _weapons.is_loaded()
 	_gun_was_damp = _weapons.is_damp()
 	_watch_idleness(her)
+
+
+## The water that she has let into the rooms of the old waterworks stands between her and Ostap, who calls.
+## The first time it is enough to stand at its edge, and later she says it only when she is in it.
+func _fears_water(her: Target, motion: Player.Motion) -> bool:
+	if motion == Player.Motion.SWIM or her.depth_m >= chest_m:
+		return _since_deep_s >= BALANCE.aside_pause_s
+	return (her.is_on_ground and not _moments[&"deep"].lines.any(QuestState.has_heard)
+			and (her.depth_m > 0.0 or _is_at_deep_water(her)))
+
+
+## Not where the water stands under a floor: she has to be able to fall into it.
+func _is_at_deep_water(her: Target) -> bool:
+	for index: int in BRINK_WAYS:
+		var over_it: Vector3 = her.eyes + Vector3.FORWARD.rotated(Vector3.UP, TAU * index / BRINK_WAYS) * brink_within_m
+		var surface_y: float = WaterSystem.get_height_at(over_it)
+		if (her.global_position.y - surface_y <= brink_m and _hit_between(her, her.eyes, over_it).is_empty()
+				and _hit_between(her, over_it, Vector3(over_it.x, surface_y - chest_m, over_it.z)).is_empty()):
+			return true
+	return false
 
 
 ## She neither moves nor looks around, and nobody talks to her.
@@ -602,9 +626,13 @@ func _looks_at(her: Target, point: Vector3) -> bool:
 
 ## Whether nothing solid is between her eyes and a point.
 func _sees(her: Target, point: Vector3) -> bool:
-	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(her.eyes, point, SOLID)
-	var hit: Dictionary = her.get_world_3d().direct_space_state.intersect_ray(ray)
+	var hit: Dictionary = _hit_between(her, her.eyes, point)
 	return hit.is_empty() or (hit["position"] as Vector3).distance_to(point) < AT_WALL_M
+
+
+## The first solid thing on the way from one point to another.
+func _hit_between(her: Target, from: Vector3, to: Vector3) -> Dictionary:
+	return her.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, SOLID))
 
 
 # Speaking

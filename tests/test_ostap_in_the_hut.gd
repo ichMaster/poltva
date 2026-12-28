@@ -310,7 +310,7 @@ func test_the_water_takes_him_with_the_hut() -> void:
 	_assert_gone("with the hut")
 	await _ticks(8.0)
 	_clock.restore()
-	assert_eq(_said.keys(), [&"myroslava_silence_01"] as Array[StringName])
+	assert_eq(_said.keys(), [&"myroslava_silence_01", &"ostap_calls_01"] as Array[StringName], "then he calls out of the water")
 	assert_almost_eq(_said[&"myroslava_silence_01"], breaks[0] + (level.get_node("Story") as Story).crack_is_loud_s, EXACT_S)
 	for path: String in ["SluiceHall/Props/KeeperHut/Sound", "SluiceHall/Props/Gangway/Sound"]:
 		var sound: AudioStreamPlayer3D = level.get_node(path)
@@ -343,8 +343,8 @@ func test_a_failure_after_the_silence_leaves_him_gone(after_s: float = use_param
 	_clock.speed_up()
 	await _ticks(10.0)
 	_clock.restore()
-	assert_eq(VoicePlayer.is_talking(), false)
 	assert_has(_said, &"myroslava_silence_01", "she says it all the same")
+	assert_has(_said, &"ostap_calls_01", "and hears him")
 	_assert_gone("and he stays gone")
 
 

@@ -407,7 +407,9 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 	turn.sound = sound
 	_follow(turn)
 	sound.panning_strength = 0.0 if is_own else 1.0
-	sound.bus = DRY_BUS if _is_narration() else ZoneEcho.bus_at(get_tree(), turn.place)
+	# The echo of the room where the speaker is, also of somebody whose voice comes from nearer, see OstapCalls.
+	var room: Vector3 = turn.speaker.global_position + Vector3.UP * MOUTH_HEIGHT_M if is_there else turn.place
+	sound.bus = DRY_BUS if _is_narration() else ZoneEcho.bus_at(get_tree(), room)
 	sound.stream = load(turn.line.audio) as AudioStream if ResourceLoader.exists(turn.line.audio) else null
 	if sound.stream != null:
 		turn.left_s = maxf(sound.stream.get_length() + PAUSE_S, SHORTEST_S)

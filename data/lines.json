@@ -1316,6 +1316,19 @@
     ]
   },
   {
+    "id": "hnat_rescue_04",
+    "speaker": "hnat",
+    "kind": "event",
+    "text_uk": "А вода пішла далі, в тунель. На Старі Млини. Хто там врятується — невідомо.",
+    "spoken_uk": "А вода́ пішла́ да́лі, в туне́ль. На Старі́ Млини́. Хто там вряту́ється — невідо́мо.",
+    "audio": "audio/voice/hnat_rescue_04.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
     "id": "yurchyk_surge_01",
     "speaker": "yurchyk",
     "kind": "talk",
@@ -1924,6 +1937,58 @@
     "water": "any",
     "requires": [
       "dam_will_break"
+    ]
+  },
+  {
+    "id": "ostap_calls_01",
+    "speaker": "ostap",
+    "kind": "event",
+    "text_uk": "Дівчино! Рятуй! До мене!",
+    "spoken_uk": "Ді́вчино! Ряту́й! До ме́не!",
+    "audio": "audio/voice/ostap_calls_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "ostap_calls_02",
+    "speaker": "ostap",
+    "kind": "event",
+    "text_uk": "Сюди! Хату зірвало! Рятуй мене!",
+    "spoken_uk": "Сюди́! Ха́ту зірва́ло! Ряту́й мене́!",
+    "audio": "audio/voice/ostap_calls_02.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "ostap_calls_03",
+    "speaker": "ostap",
+    "kind": "event",
+    "text_uk": "До мене… Я ще тримаюся! Чуєш?",
+    "spoken_uk": "До ме́не… Я ще трима́юся! Чу́єш?",
+    "audio": "audio/voice/ostap_calls_03.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "ostap_calls_04",
+    "speaker": "ostap",
+    "kind": "event",
+    "text_uk": "Рятуй… Дівчино…",
+    "spoken_uk": "Ряту́й… Ді́вчино…",
+    "audio": "audio/voice/ostap_calls_04.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
     ]
   },
   {
@@ -2940,6 +3005,32 @@
     ]
   },
   {
+    "id": "myroslava_calls_01",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Остапе! Де ви?",
+    "spoken_uk": "Оста́пе! Де ви?",
+    "audio": "audio/voice/myroslava_calls_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_calls_02",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Уже не кличе… Там, певно, нікого живого нема.",
+    "spoken_uk": "Уже́ не кли́че… Там, пе́вно, ніко́го живо́го нема́.",
+    "audio": "audio/voice/myroslava_calls_02.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
     "id": "myroslava_epilogue_truth_01",
     "speaker": "myroslava",
     "kind": "event",
@@ -3070,6 +3161,58 @@
     ]
   },
   {
+    "id": "myroslava_epilogue_silence_05",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Остап кликав, а я не дійшла. Побоялася.",
+    "spoken_uk": "Оста́п кли́кав, а я не дійшла́. Побоя́лася.",
+    "audio": "audio/voice/myroslava_epilogue_silence_05.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_06",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Гнат спитав, що сталося. А я змовчала. Бо винна: не вдарила в дзвін.",
+    "spoken_uk": "Гнат спита́в, що ста́лося. А я змовча́ла. Бо ви́нна: не вда́рила в дзвін.",
+    "audio": "audio/voice/myroslava_epilogue_silence_06.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_07",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Але ж якби я шлюз не відкрила — загинули б усі.",
+    "spoken_uk": "Але́ ж якби́ я шлюз не відкри́ла — заги́нули б усі́.",
+    "audio": "audio/voice/myroslava_epilogue_silence_07.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
+    "id": "myroslava_epilogue_silence_08",
+    "speaker": "myroslava",
+    "kind": "event",
+    "text_uk": "Та й кому казати? Гнат — брехлива потвора. Добре, що взагалі мене не втопив.",
+    "spoken_uk": "Та й кому́ каза́ти? Гнат — брехли́ва потво́ра. До́бре, що взагалі́ мене́ не втопи́в.",
+    "audio": "audio/voice/myroslava_epilogue_silence_08.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "gates_were_closed"
+    ]
+  },
+  {
     "id": "myroslava_end_silence_01",
     "speaker": "myroslava",
     "kind": "event",
@@ -3086,8 +3229,8 @@
     "id": "myroslava_end_silence_02",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "Гнат спитав, що сталося. А я й не знала, що сказати.",
-    "spoken_uk": "Гнат спита́в, що ста́лося. А я й не зна́ла, що сказа́ти.",
+    "text_uk": "А вода пішла на Млини. До мене додому.",
+    "spoken_uk": "А вода́ пішла́ на Млини́. До ме́не додо́му.",
     "audio": "audio/voice/myroslava_end_silence_02.ogg",
     "stage": 5,
     "water": "any",

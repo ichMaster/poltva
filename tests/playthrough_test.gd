@@ -381,15 +381,15 @@ func meet_ostap_in_the_hall() -> void:
 
 
 ## After the silence: along the end wall to the lantern of Hnat. He pulls her out of the water, says that not
-## everybody got away, and asks what has happened. Nothing else is said, and with that the level ends.
+## everybody got away and where the water has gone, and asks what has happened. Nothing else is said, and with that the level ends.
 func swim_to_hnat() -> void:
 	var rescue: Rescue = level.get_node("Rescue")
 	await go([
 		WalkStep.to(Vector3(0.0, 1.3, -20.7)).at_any_height(),
 		WalkStep.to(rescue.get_place_in_water()).at_any_height().near(BALANCE.rescue_reach_m),
 		WalkStep.wait_until(func() -> bool: return play_log.lines[-1] == &"hnat_rescue_01", 0.5).named("take his hand")])
-	await go([WalkStep.wait_until(QuestState.is_ended, 25.0).named("listen to Hnat")])
-	assert_eq(play_log.lines.slice(-3), [&"hnat_rescue_01", &"hnat_rescue_02", &"hnat_rescue_03"] as Array[StringName])
+	await go([WalkStep.wait_until(QuestState.is_ended, 35.0).named("listen to Hnat")])
+	assert_eq(play_log.lines.slice(-4), [&"hnat_rescue_01", &"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"] as Array[StringName])
 	assert_has(play_log.lines, &"hnat_calls_01")
 	assert_false(QuestState.knows(&"told_how_it_ended"), "nobody knows what has happened")
 
@@ -402,7 +402,7 @@ func ask_how_it_ended(character_name: String, from: Vector3) -> void:
 func watch_the_end() -> void:
 	await go([
 		WalkStep.wait_until(QuestState.is_ended, 60.0).named("wait for the final shot"),
-		WalkStep.wait_until(func() -> bool: return credits > 0, 60.0).named("watch the final shot")])
+		WalkStep.wait_until(func() -> bool: return credits > 0, 100.0).named("watch the final shot")])
 
 
 # What every playthrough has to show

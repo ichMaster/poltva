@@ -85,6 +85,7 @@ poltva/
 | Ferry | `level/` | The boat: it floats, crosses the canal and carries the player | none | `water_state_changed`, `water_level_changed` |
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
 | Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, the hum of the dam, lines of events, the end after the truth | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
+| OstapCalls | `level/story/` | After the silence: Ostap calls for help from the flood, what she answers, and that she gives him up. It stands where his hut was and is the place of his voice | none | `checkpoint_restored`, `line_ended`, `saw_her` |
 | Intro | `level/intro/` | The introduction of a new game: its own camera, six shots that follow the recordings, skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
 | Rescue | `level/ending/` | The end of the story after the silence: Hnat calls her, takes her out of the water and asks, and then the level ends | `saw_her`, `spared_her`, `took_her` | `checkpoint_restored` |
 | PlayerRescue | `player/` | Part of the player: leads her body and her view when Hnat takes her out, lets water run off her, and spares her from everything before that | none | `spared_her`, `took_her`, `checkpoint_restored` |
@@ -155,13 +156,13 @@ poltva/
 | `names_changed` | KeyList | QuickSettings |
 | `fact_learned(fact)` | QuestState | Asides, KeeperDoor; others ask `QuestState.knows()` |
 | `checkpoint_reached(stage)` | QuestState | Player, HangingLoad, ZoneLamp |
-| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperHut, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides, Rescue, PlayerRescue |
+| `checkpoint_restored(stage, place)` | QuestState | Player, EnemyAI, CrowdDirector, Character, FootbridgeGate, RagOffer, Story, Dam, GateControl, BellPull, Gangway, KeeperHut, KeeperDoor, BackDoor, LowestTier, LevelSounds, Captions, Intro, MusicPlayer, OldSluice, Overflow, HangingLoad, ZoneLamp, Asides, OstapCalls, Rescue, PlayerRescue |
 | `weapon_drawn(is_drawn)` | Player | parts of the player; others read `Target.holds_weapon` |
 | `player_failed(cause)` | Player | QuestState |
 | `cable_torn` | Gangway | BellPull, joined in the scene of zone 6 |
 | `tore_open` | Dam | Gangway and KeeperHut, joined in the scene of zone 6 |
 | `washed_away` | KeeperHut | Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices; Ostap acts only after the silence |
-| `saw_her` | Rescue | Hnat, joined in `level/dry_ford.tscn` |
+| `saw_her` | Rescue | Hnat and OstapCalls, joined in `level/dry_ford.tscn` |
 | `spared_her` | Rescue | PlayerRescue |
 | `took_her(how, to)` | Rescue | PlayerRescue, and Hnat, joined in `level/dry_ford.tscn` |
 | `gone_changed(is_gone)` | KeeperHut | the stove of the hut and GoesWithHut, joined in `level/dry_ford.tscn`. Also after a failure and in a loaded game |
@@ -234,7 +235,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 
 - The water is a plane with a shader, and WaterSystem sets its height. There is no fluid simulation. The shader lifts the plane by waves of at most 4.5 cm, which are only drawn: every rule of the game uses the height of WaterSystem. In the outlet it is drawn up to 13 cm lower. Foam at edges and wakes come from the depth buffer. The child Below of WaterSurface draws the view under water.
 - WaterSystem moves the height between the levels in `balance.tres` over `water_transition_s`, at a steady speed. A new request during a transition turns the water around from its current height and takes the full time again.
-- The water shader lights itself: it mirrors the scene through the depth buffer and draws the glints of the lamps in the node group `station_lamps`. Outside the hall it shows the glints of the 8 nearest zone lamps only. Of all other lights it shows one: the spot light from the group `shadow_lights`, which is the lamp of the player, or, while that is out, one from the group `water_lights`, which only the water reads; both without a shadow.
+- The water shader lights itself: it mirrors the scene through the depth buffer and draws the glints of the lamps in the node group `station_lamps`. Outside the hall it shows the glints of the 8 nearest zone lamps only. Of all other lights it shows one: the spot light from the group `shadow_lights`, which is the lamp of the player, or, while that is out, one from the group `water_lights`: the lamp over the hat of Ostap, or the camera light of the final shots in the flooded hall. Both are without a shadow in the water.
 - New states are requested by QuestState through `stage_changed` and by the debug keys. Ending and the main menu put the water at the working level at once.
 - Player compares its camera height with the water height to run the air timer and to make the harpoon gun damp. The gun gets damp as soon as she swims, not only when her head is under water.
 
@@ -425,7 +426,7 @@ A file with an unknown `version` is treated as corrupted.
 - Models are built by Python scripts in Blender and exported to glTF. Materials, water and light are set up in Godot.
 - The scripts live in the repository, so every model can be rebuilt. Exported files are not edited by hand.
 - All models are rebuilt with `tools/build_models.sh`, one alone with `tools/build_models.sh <name>`. Two builds in a row give identical files.
-- The rooms of the old waterworks beside the sluice hall are `zone_6_tunnels.glb`, with at most 65,000 triangles. The tower over the settling chamber, with the balcony and the steps from the tank room, is a model of its own, `zone_6_tower.glb` from `tools/blender/zone_6_tower.py`, with at most 7,000. The long tunnel is `way_back.glb`, with at most 90,000 in all and 80,000 in view.
+- The rooms of the old waterworks beside the sluice hall are `zone_6_tunnels.glb`, with at most 65,000 triangles. The tower over the settling chamber, with the balcony and the steps from the tank room, is a model of its own, `zone_6_tower.glb` from `tools/blender/zone_6_tower.py`, with at most 7,000. The long tunnel is `way_back.glb`, with at most 90,000 in all and 80,000 in view. The two iron plates in it are cast by `tools/blender/tunnels/valve_plate.py` with the shapes of the inscription on the sluice; their words are `WayBack.PLATE_TEXT`.
 - Positions that models and scenes share, such as tiers, lamps and viewpoints, are in `level/hall_layout.json`. Both the Blender scripts and Godot read it.
 - A Blender script names each material slot, and `MaterialLibrary` gives it the material of the same name from `materials/`. The figures of the crowd and the guards of the Masons have materials of their own in `actors/materials/`; a guard is one mesh with one material, `mason_guard.tres`. Materials are drawn from world position, or from the position in the model for things that move, and need no texture coordinates. Vertex colour is a tint; its alpha belongs to `MaterialLibrary` and stays 1 in the scripts. The figures are the exception: alpha below 1 makes a surface of theirs glow, such as the glass of the guard's lantern.
 - Textures are generated by `tools/make_textures.sh` from `tools/textures/make_textures.gd` and `shaders/water_textures.gd`. Every block of masonry takes a random block of the relief texture. The stain textures and `left_wet` are global shader parameters. Alpha below 0.6 marks a single brick and carries its tone. The skin of the feelers is written by `tools/blender/feeler.py` together with their model. The pictures of the hands in `player/weapons/textures/` come from `player_hands.py` and `player_map_hands.py` in the same way.
@@ -468,7 +469,7 @@ The crowd, with its rumours, reports the time that it has used so far as the mon
 ## Sound
 
 - Sounds are generated by a script in `tools/sounds/` and lie in `audio/effects/`. `Sounds.of()` finds one by its name and picks among its variants. No file has an echo of its own, except distant noises of the station, because the bus `World` gives everything the echo of the zone. The bell sounds at 590 Hz, and the music is written round that D.
-- Buses: `Ears` with a low-pass filter that is on while her eyes are under water; below it `World` for everything around the player, with one reverb, and `Voice` for all speech, with a reverb bus for each zone below it (`EchoTunnel`, `EchoSmall`, `EchoHall`, `EchoBellRoom`, `EchoPassage`, `EchoSluice`, `EchoWalkway`, and `EchoWayBack` for the long tunnel); `Own` for her breath and pain, and `Music`, both without echo and never muffled. `ZoneEcho` gives the reverb of `World` the values of the zone in which the camera is, over 1.5 s. `tools/measure_echo.sh` measures all echoes.
+- Buses: `Ears` with a low-pass filter that is on while her eyes are under water; below it `World` for everything around the player, with one reverb, and `Voice` for all speech, with a reverb bus for each zone below it (`EchoTunnel`, `EchoSmall`, `EchoHall`, `EchoBellRoom`, `EchoPassage`, `EchoSluice`, `EchoWalkway`, and `EchoWayBack` for the long tunnel), chosen by where the speaker stands, also if the voice is heard from nearer; `Own` for her breath and pain, and `Music`, both without echo and never muffled. `ZoneEcho` gives the reverb of `World` the values of the zone in which the camera is, over 1.5 s. `tools/measure_echo.sh` measures all echoes.
 - What a player hears from the loudspeakers and what an enemy hears are separate things: only `NoiseBus.emit_noise()` reaches enemies.
 
 ## Open questions

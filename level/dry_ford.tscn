@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://actors/enemies.tscn" id="enemies"]
 [ext_resource type="PackedScene" path="res://actors/characters/characters.tscn" id="characters"]
 [ext_resource type="PackedScene" path="res://level/story/story.tscn" id="story"]
+[ext_resource type="PackedScene" path="res://level/story/ostap_calls.tscn" id="ostap_calls"]
 [ext_resource type="PackedScene" path="res://level/asides/asides.tscn" id="asides"]
 [ext_resource type="PackedScene" path="res://level/ending/ending.tscn" id="ending"]
 [ext_resource type="PackedScene" path="res://level/ending/rescue.tscn" id="rescue"]
@@ -81,6 +82,9 @@ script = ExtResource("wet")
 
 [node name="Story" parent="." instance=ExtResource("story")]
 
+[node name="OstapCalls" parent="." instance=ExtResource("ostap_calls")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.5, -93)
+
 [node name="Asides" parent="." instance=ExtResource("asides")]
 
 [node name="Rescue" parent="." instance=ExtResource("rescue")]
@@ -105,6 +109,7 @@ thing = NodePath("../Characters/StoolOfOstap")
 [connection signal="washed_away" from="SluiceHall/Props/KeeperHut" to="Characters/Ostap" method="_on_hut_washed_away"]
 [connection signal="saw_her" from="Rescue" to="Characters/Hnat" method="_on_saw_her"]
 [connection signal="took_her" from="Rescue" to="Characters/Hnat" method="_on_took_her"]
+[connection signal="saw_her" from="Rescue" to="OstapCalls" method="fall_silent"]
 
 [editable path="SluiceHall"]
 [editable path="Characters"]

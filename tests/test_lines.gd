@@ -26,7 +26,7 @@ const MAPS_DIFFER: StringName = &"maps_differ"
 const SEEN: Array[StringName] = [&"bell_was_seen_ringing", MAP_FACT, MAPS_DIFFER]
 ## The same after the truth, when the lowest tier has broken away. Until then nobody knows it.
 const TIER_IS_LOST: StringName = LowestTier.LOST_FACT
-## The lines that Story and Ending play, with the stage to which their event belongs, from the
+## The lines that Story, OstapCalls, Rescue and Ending play, with the stage to which their event belongs, from the
 ## plan of Phase 4.
 const EVENTS: Dictionary[StringName, int] = {
 	&"myroslava_intro_01": 1, &"myroslava_intro_02": 1, &"myroslava_intro_03": 1,
@@ -41,14 +41,18 @@ const EVENTS: Dictionary[StringName, int] = {
 	&"ostap_wait_01": 4,
 	&"ostap_crack_01": 5, &"myroslava_crack_01": 5, &"myroslava_hurry_01": 5, &"myroslava_hurry_02": 5,
 	&"ostap_run_01": 5,
+	&"ostap_calls_01": 5, &"ostap_calls_02": 5, &"ostap_calls_03": 5, &"ostap_calls_04": 5,
+	&"myroslava_calls_01": 5, &"myroslava_calls_02": 5,
 	&"ostap_truth_01": 5, &"myroslava_truth_01": 5, &"ostap_came_01": 5,
 	&"myroslava_silence_01": 5,
 	&"hnat_calls_01": 5, &"hnat_calls_02": 5, &"hnat_calls_03": 5,
-	&"hnat_rescue_01": 5, &"hnat_rescue_02": 5, &"hnat_rescue_03": 5,
+	&"hnat_rescue_01": 5, &"hnat_rescue_02": 5, &"hnat_rescue_03": 5, &"hnat_rescue_04": 5,
 	&"myroslava_epilogue_truth_01": 5, &"myroslava_epilogue_truth_02": 5,
 	&"myroslava_epilogue_truth_03": 5, &"myroslava_epilogue_truth_04": 5,
 	&"myroslava_epilogue_silence_01": 5, &"myroslava_epilogue_silence_02": 5,
 	&"myroslava_epilogue_silence_03": 5, &"myroslava_epilogue_silence_04": 5,
+	&"myroslava_epilogue_silence_05": 5, &"myroslava_epilogue_silence_06": 5,
+	&"myroslava_epilogue_silence_07": 5, &"myroslava_epilogue_silence_08": 5,
 	&"myroslava_end_truth_01": 5, &"myroslava_end_truth_02": 5,
 	&"myroslava_end_silence_01": 5, &"myroslava_end_silence_02": 5,
 }
@@ -60,8 +64,9 @@ const MET_IN: Dictionary[StringName, int] = {
 }
 const WATER_FROM: Dictionary[StringName, int] = {&"any": 1, &"working": 1, &"drought": 3, &"surge": 4}
 const LAST_STAGE: int = 5
-## Hnat calls her out of the water and pulls her up only after the silence, which these ids do not say.
-const AFTER_THE_SILENCE: String = "^hnat_(calls|rescue)_"
+## Only after the silence Ostap calls for help, and Hnat calls her out of the water and pulls her up. These ids
+## do not say so.
+const AFTER_THE_SILENCE: String = "^((hnat|ostap|myroslava)_calls|hnat_rescue)_"
 ## She reads the inscription on the sluice, and guesses what it means.
 const READS_THE_WORD: Array[StringName] = [&"myroslava_aside_sluice_02", &"myroslava_aside_sluice_03"]
 ## The only remark that belongs to one of the two choices: the water stands so deep only after it.
@@ -810,7 +815,7 @@ func test_no_talk_belongs_to_the_silence() -> void:
 	var said: Array = Array(Lines.get_ids()).filter(func(id: StringName) -> bool:
 			return SILENCE in Lines.find(id).requires and Lines.find(id).speaker == &"hnat")
 	assert_eq(said, [&"hnat_calls_01", &"hnat_calls_02", &"hnat_calls_03",
-			&"hnat_rescue_01", &"hnat_rescue_02", &"hnat_rescue_03"])
+			&"hnat_rescue_01", &"hnat_rescue_02", &"hnat_rescue_03", &"hnat_rescue_04"])
 
 
 ## The same in the game itself, from the choice on: the water still rises then.

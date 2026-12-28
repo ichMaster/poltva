@@ -18,6 +18,9 @@ var _steps_per_frame: int
 var _sleep_usec: int
 
 
+## What the engine has not yet used of the last real frame counts as many short steps then, and it takes those
+## beyond STEPS_PER_FRAME off the time of _process(). So the second frame from here on can last less than nothing,
+## down to -2.5 s. Whoever needs something that counts time from the first moment waits for settle() before.
 func speed_up() -> void:
 	if _is_fast:
 		return
@@ -31,6 +34,12 @@ func speed_up() -> void:
 	Engine.max_physics_steps_per_frame = STEPS_PER_FRAME
 	# Without a window the engine sleeps this long in every frame.
 	OS.low_processor_usage_mode_sleep_usec = 1
+
+
+## Lets the first frames pass. Await it.
+func settle(tree: SceneTree) -> void:
+	for frame: int in 3:
+		await tree.process_frame
 
 
 ## Puts back what speed_up() found.

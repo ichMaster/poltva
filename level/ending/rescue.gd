@@ -3,7 +3,8 @@ extends Node3D
 ## The end of the story after the silence. She has dropped through the thin brickwork into the water of the
 ## hall and does not know how to get out. Hnat calls her from the side of the water marks and shines his
 ## lantern at her. When she has swum to him she sees the mark, he pulls her out, says that not everybody got
-## away because no bell rang, and asks what has happened. She does not answer: this node ends the level
+## away because no bell rang, and that the water has gone on through the tunnel to Stari Mlyny, where nobody
+## knows who will be saved, and asks what has happened. She does not answer: this node ends the level
 ## (QuestState.end_level()), and Ending tells the rest.
 ##
 ## From the moment she is down at the water nothing can happen to her any more: nobody sees, hunts or hits
@@ -43,7 +44,7 @@ const HNAT: StringName = &"hnat"
 const CALL_LINES: Array[StringName] = [&"hnat_calls_01", &"hnat_calls_02"]
 const ASTRAY_LINE: StringName = &"hnat_calls_03"
 const TAKES_LINE: StringName = &"hnat_rescue_01"
-const TALK_LINES: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_03"]
+const TALK_LINES: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"]
 
 ## The movement of his clip "pull_out": how long it takes, when his hand has hers, and when she stands. It is
 ## as long as in tools/blender/figures/clips.py.

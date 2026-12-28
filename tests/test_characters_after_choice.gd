@@ -151,8 +151,9 @@ func test_from_the_door_past_everybody_after_the_truth() -> void:
 func test_after_the_silence_the_others_speak_of_the_water_only() -> void:
 	await _choose_and_fail(SILENCE)
 	assert_false((_find("Hnat").get_node("Interactable") as Interactable).enabled, "nobody can speak to Hnat")
-	# Rescue would take her to him soon.
+	# Rescue would take her to him soon. When she comes into the hall it ends the calls of Ostap.
 	(level.get_node("Rescue") as Rescue).process_mode = Node.PROCESS_MODE_DISABLED
+	(level.get_node("OstapCalls") as OstapCalls).fall_silent()
 	var said: Array[StringName] = []
 	for asked: Array in [
 			["Teofila", Vector3(3.6, MIDDLE_TIER_Y, 26.2), &"teofila_surge_1"],

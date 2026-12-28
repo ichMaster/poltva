@@ -453,7 +453,9 @@ class TestInTheLevel:
 
 	func test_after_the_silence_he_says_what_he_says_in_any_surge() -> void:
 		# Rescue would take her to Hnat before she has asked, for she stands still while the choice is spoken of.
+		# It would end the calls of Ostap too.
 		(level.get_node("Rescue") as Rescue).process_mode = Node.PROCESS_MODE_DISABLED
+		(level.get_node("OstapCalls") as Node).process_mode = Node.PROCESS_MODE_DISABLED
 		await _choose_and_hear(SILENCE, &"sych_surge")
 
 	func _choose_and_hear(choice: StringName, talk: StringName) -> void:

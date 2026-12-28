@@ -2,6 +2,8 @@ extends LevelWalkTest
 ## What Myroslava says to herself, in the real level: that nobody has to wait for it, and which of
 ## its places the level still lacks.
 
+const DEEP: StringName = &"myroslava_aside_deep_01"
+
 var _clock: WalkClock = WalkClock.new()
 var _asides: Asides
 var _said: Array[StringName] = []
@@ -123,6 +125,29 @@ func test_what_she_reads_in_the_old_waterworks() -> void:
 	assert_true(through_tunnel.is_ok(), through_tunnel.describe())
 	assert_eq(_said, [
 		&"myroslava_aside_wayback_01", &"myroslava_aside_bricked_01", &"myroslava_aside_bricked_02"] as Array[StringName])
+
+
+## After the silence, with the flood at its highest: on the way back from the wheel the water is close under the
+## floors, and she minds it only where they end.
+func test_she_is_afraid_of_the_flood_only_at_its_edge() -> void:
+	_free_enemies()
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	assert_true(QuestState.choose(QuestState.SILENCE))
+	(level.get_node("OstapCalls") as OstapCalls).fall_silent()
+	WaterSystem.set_state_immediately(SURGE)
+	for place: Vector3 in [LastWays.AT_WHEEL, LastWays.JUNCTION, Vector3(-20.8, 5.75, -79.0), Vector3(-17.8, 5.3, -79.0), Vector3(-13.0, 5.3, -80.0)] as Array[Vector3]:
+		player.place_at(place)
+		await _run_for(6.0)
+		assert_does_not_have(_said, DEEP, "at %.1v" % place)
+	player.place_at(Vector3(-13.0, 5.3, -79.0))
+	walker.walk(LastWays.back_to_ostap().slice(4))
+	var depth_m: float = INF
+	for tick: int in 60 * 60:
+		if DEEP in _said:
+			depth_m = (player.get_node("Target") as Target).depth_m
+			break
+		await get_tree().physics_frame
+	assert_lte(depth_m, _asides.knees_m, "she says it before she is in it")
 
 
 func test_the_boat() -> void:

@@ -15,7 +15,7 @@ const NEAR_THE_HOLE: Vector3 = Vector3(-7.4, AFLOAT_Y, -21.0)
 const CALLS: Array[StringName] = [&"hnat_calls_01", &"hnat_calls_02"]
 const ASTRAY: StringName = &"hnat_calls_03"
 const LONG_LINE: StringName = &"myroslava_epilogue_silence_01"
-const TALK: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_03"]
+const TALK: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"]
 
 var rescue: Rescue
 ## The opening in the end wall, as it is in the scene.
@@ -138,15 +138,15 @@ func _in_reach() -> Vector3:
 	return rescue.get_place_in_water() + Vector3(-BALANCE.rescue_reach_m + 0.1, AFLOAT_Y - SURFACE_Y, 0.0)
 
 
-## From the moment he has her on: his two sentences one after the other, the silence, and the end.
+## From the moment he has her on: his sentences one after the other, the silence, and the end.
 func _assert_he_asks_and_the_level_ends() -> void:
-	assert_true(await _wait_for(QuestState.is_ended, 30.0), "the level ends")
-	assert_eq(_said().slice(-2), TALK)
-	assert_almost_eq(_when("end") - _ended_s[TALK[1]], BALANCE.rescue_silence_s, 0.1, "she does not answer")
+	assert_true(await _wait_for(QuestState.is_ended, 40.0), "the level ends")
+	assert_eq(_said().slice(-TALK.size()), TALK)
+	assert_almost_eq(_when("end") - _ended_s[TALK[-1]], BALANCE.rescue_silence_s, 0.1, "she does not answer")
 	assert_eq(_count("took"), 1)
 	assert_eq(_count("end"), 1)
 	await _wait_s(5.0)
-	assert_eq(_said().slice(-2), TALK, "nothing more is said")
+	assert_eq(_said().slice(-TALK.size()), TALK, "nothing more is said")
 
 
 # When it begins

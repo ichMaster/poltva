@@ -54,7 +54,7 @@ const BOARDS_FROM_S: float = 1.3
 @export var light: ZoneLamp
 
 ## So far one hears it break after the silence. She has opened the old sluice then and is behind the walls of
-## the settling chamber, which begin beyond this distance: she does not learn what becomes of the hut.
+## the settling chamber, which begin beyond this distance: what has become of the hut Ostap calls to her.
 @export var heard_after_silence_m: float = 12.0
 
 @export_group("Look")

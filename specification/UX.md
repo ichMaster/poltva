@@ -59,7 +59,7 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Where the harpoon will fly | Straight along the middle of the view; there is no crosshair |
 | What an enemy is doing | Whiskers rise before a blow and circles spread on the water; a guard raises his arm. A blow falls 0.7 seconds after that |
 | The player's own noise | Footsteps sound different on boards, brick and water |
-| Where to go next | The bell, light and what people say, a resident who sends her to Hnat if she has not found him, and in the old waterworks the mark «НА СУХИЙ БРІД» with an arrow; no objective markers |
+| Where to go next | The bell, light and what people say, a resident who sends her to Hnat if she has not found him, and in the old waterworks the mark «НА СУХИЙ БРІД» with an arrow and two rusty Polish plates that point to the wheel of the old sluice; no objective markers |
 | A setting changed with a key | A small display in the upper right corner for two seconds: name, bar and per cent or state, and the keys for it |
 | Which keys there are | In a new game the line «Tab – клавіші» in the lower left corner until the list has been opened, for one minute at most |
 
@@ -157,9 +157,10 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - No clock counts the 54 seconds. Ostap shouts once that the dam has broken and what the two ways are, and if she runs past him to the sluice, he calls after her to hurry and where the wheel is. Then Myroslava repeats to herself, while she runs, what the two ways out are, and twice where the handle and the wheel are. At every new try he shouts again.
 - Both are physical actions with no confirmation dialog.
 - The consequences of the choice are visible in the hall. After the truth every named character there can be asked how it ended.
-- After the silence she drops into dark water. One bright point and one voice lead her: Hnat's lantern and his call from the side of the water marks. Nothing can hurt her there, no text tells where to swim, and whoever does not find him is brought to him after a while. He pulls her out, asks what has happened, and gets no answer.
-- Over the final shots Myroslava tells in six lines, with subtitles, how it has ended. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the dark water where his hut stood, with its boards and his hat.
-- The final shots take about 45 to 50 seconds: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
+- After the silence Ostap is heard calling for help, with subtitles, from the side where his hut was. The player may go to him, finds the water there, and can still leave by both ways. No text says that nobody can save him.
+- She drops into dark water at the end of the long tunnel. One bright point and one voice lead her: Hnat's lantern and his call from the side of the water marks. Nothing can hurt her there, no text tells where to swim, and whoever does not find him is brought to him after a while. He pulls her out, says where the water has gone, asks what has happened, and gets no answer. Why she kept silent she tells over the final shots.
+- Over the final shots Myroslava tells with subtitles how it has ended, in six lines after the truth and in ten after the silence. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the dark water where his hut stood, with its boards and his hat.
+- The final shots take about 45 seconds after the truth and about 75 after the silence: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
 - Credits follow the final shot, then the main menu. They name the author and what the game was made with. The song «Тихо, Полтво» begins with them. Opened from the main menu, they let the song go on where it is.
 
 ## Menus and settings
