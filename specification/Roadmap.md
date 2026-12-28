@@ -269,7 +269,7 @@ The owner changed two of these on Dec 26, 2026, in Phase 5: in a drought feelers
 - **Release build.** The signed `.app`, from [Build](Architecture.md#build).
 - **Trial with new players** and the fixes that follow from it.
 
-**Not in this phase.** New mechanics, zones, characters or story events. From Dec 26 to 28, 2026 the owner asked for some of them while validating: they are the answers 12 to 78 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
+**Not in this phase.** New mechanics, zones, characters or story events. From Dec 26 to 28, 2026 the owner asked for some of them while validating: they are the answers 12 to 79 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
 **Settled before the start.** The voices and the music are made with ElevenLabs, music plays on the whole level, and 60 fps are checked on the M1 Pro with its stricter limit for graphics: see the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
