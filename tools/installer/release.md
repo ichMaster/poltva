@@ -2,11 +2,13 @@
 
 **Download / Завантажити:** [for Mac](https://github.com/ichMaster/poltva/releases/download/v@VERSION@/Poltva-@VERSION@-mac.dmg) · [for Windows](https://github.com/ichMaster/poltva/releases/download/v@VERSION@/Poltva-@VERSION@-windows-setup.exe)
 
-**Language:** the game is in Ukrainian: voices, subtitles and menus. An English adaptation is coming soon.
-
-**Мова:** гра українською: голоси, субтитри й меню. Англійська адаптація скоро буде.
-
 ![Myroslava looks back over her shoulder, a harpoon gun in her hand. Beside her stands an old rusty sluice with the name of the game, ПОЛТВА, in cast letters](https://raw.githubusercontent.com/ichMaster/poltva/main/tools/poster/title.jpg)
+
+> [!IMPORTANT]
+> ## 🇺🇦 The game is in Ukrainian. An English adaptation is coming soon!
+> Voices, subtitles and menus are in Ukrainian for now.
+>
+> **Гра українською мовою. Англійська адаптація скоро буде!**
 
 https://github.com/user-attachments/assets/ef47a1d2-f018-4123-9a23-2271f1b6ca34
 

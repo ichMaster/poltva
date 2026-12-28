@@ -2,11 +2,13 @@
 
 ![Myroslava looks back over her shoulder, a harpoon gun in her hand. Beside her stands an old rusty sluice with the name of the game, ПОЛТВА, in cast letters](tools/poster/title.jpg)
 
+> [!IMPORTANT]
+> ## 🇺🇦 The game is in Ukrainian. An English adaptation is coming soon!
+> Voices, subtitles and menus are in Ukrainian for now.
+
 **A story-driven first-person game about the people who live under Lviv, and about the river that can drown them.**
 
 **Download:** [for Mac](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-mac.dmg) · [for Windows](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-windows-setup.exe)
-
-**Language:** the game is in Ukrainian: voices, subtitles and menus. An English adaptation is coming soon.
 
 https://github.com/user-attachments/assets/ef47a1d2-f018-4123-9a23-2271f1b6ca34
 
