@@ -1,7 +1,7 @@
 extends GutTest
 ## What is seen of the long tunnel between the sluice hall and the main hall: the model lies on the solid
-## blocks and closes the whole way, the marks on its walls point to where they say, and only what is near is
-## drawn. Rays go through the triangles of the model. The walks are in test_way_back.gd.
+## blocks and closes the whole way, the marks and the iron plates on its walls point to where they say, and only
+## what is near is drawn. Rays go through the triangles of the model. The walks are in test_way_back.gd.
 ##
 ## The shaft at the end of the tunnel is in the corridor of zone 5, so that zone is there as well.
 
@@ -49,9 +49,43 @@ const ARROWS: Array[Array] = [
 ]
 const SHAFT_HALF_M: float = 0.04
 
+## The rusty plates that point to the wheel of the old sluice, and places of her eyes on the way there from which
+## each is read: on the last step before the tunnel, in the junction, and beside the lantern.
+const PLATES: Dictionary[String, Array] = {
+	"Plate_Junction": [Vector3(-22.05, 7.78, -78.9), Vector3(-22.9, 7.78, -79.0), Vector3(-23.6, 7.78, -79.6)],
+	"Plate_Start": [Vector3(-23.4, 7.78, -83.3), Vector3(-23.6, 7.78, -84.0), Vector3(-23.4, 7.78, -85.2)],
+}
+const WEST_WALL_X: float = -25.0
+## Letters and arrow stand out so far from the plate, and its rim, its bolts and its blisters less.
+const RAISED_M: float = 0.0105
+const RASTER_M: float = 0.005
+const PLATE_LETTER_M: float = 0.15
+## As in test_old_sluice_name.gd: letters of a thirtieth of the picture are read without effort.
+const SCREEN_PX: float = 1080.0
+const FOV_DEG: float = 72.0
+const READABLE_PX: float = SCREEN_PX / 30.0
+## As in test_old_sluice_look.gd: the letters are of the same rust as the plate and only less dark.
+const LESS_DARK: float = 1.7
+## All that may be left of the light paint: as much for its size as on the sluice.
+const MOST_PAINT_M2: float = 0.001
+## The letters of the plates in 5 by 7 fields, from their upper left corner.
+const LETTERS: Dictionary[String, String] = {
+	"A": "..#...###..#.#..#.#.######...##...#",
+	"D": "####.#...##...##...##...##...#####.",
+	"L": "#....#....#....#....#....#....#####",
+	"O": ".###.#...##...##...##...##...#.###.",
+	"R": "####.#...##...#####.#.#..#..#.#...#",
+	"S": ".###.#...##.....###.....##...#.###.",
+	"U": "#...##...##...##...##...##...#.###.",
+	"W": "#...##...##.#.##.#.##.#.##.#.#.#.#.",
+	"Y": "#...#.#.#..#.#...#....#....#....#..",
+	"Z": "#####...#....#...#...#...#....#####",
+}
+
 ## Every three points are one triangle, in global coordinates.
 static var _faces: Dictionary[String, PackedVector3Array] = {}
 static var _solids: Dictionary[String, TriangleMesh] = {}
+static var _rasters: Dictionary[String, BitMap] = {}
 
 var _way_back: WayBack
 var _zone: Zone
@@ -75,6 +109,7 @@ func before_each() -> void:
 func after_all() -> void:
 	_faces.clear()
 	_solids.clear()
+	_rasters.clear()
 
 
 func test_nothing_of_the_grey_box_is_left() -> void:
@@ -199,6 +234,154 @@ func test_the_marks_point_to_where_they_say() -> void:
 		assert_true(at_tail.x > -SHAFT_HALF_M or at_tail.y < SHAFT_HALF_M, "none at the other end: " + what)
 
 
+## The old builders wrote in Polish, as on the sluice. The plates are read here by what stands out of them, so a
+## model that has not been built again after a change of the text fails.
+func test_two_plates_say_what_the_constant_says() -> void:
+	var found: Array[String] = _names(["Plate"])
+	found.sort()
+	assert_eq(found, PLATES.keys() as Array[String], "two of them, and no third")
+	var words: PackedStringArray = WayBack.PLATE_TEXT.rsplit(" ", true, 1)
+	for plate: String in found:
+		var shapes: Array[Rect2i] = _raised_shapes(plate)
+		var arrow: Rect2i = _arrow_among(shapes)
+		shapes.erase(arrow)
+		var rows: Array[String] = ["", ""]
+		var right_end: Array[int] = [-1, -1]
+		var letters: Array[Rect2i] = shapes.filter(func(shape: Rect2i) -> bool: return shape.size.y * RASTER_M > PLATE_LETTER_M)
+		var accents: Array[Rect2i] = shapes.filter(func(shape: Rect2i) -> bool: return shape not in letters)
+		letters.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position.x < b.position.x)
+		for shape: Rect2i in letters:
+			var row: int = 1 if shape.intersects(Rect2i(0, arrow.position.y + arrow.size.y / 2, 10_000, 1)) else 0
+			if right_end[row] >= 0 and (shape.position.x - right_end[row]) * RASTER_M > 0.05:
+				rows[row] += " "
+			right_end[row] = shape.end.x
+			var letter: String = _read(plate, shape)
+			var is_marked: bool = accents.any(func(accent: Rect2i) -> bool:
+				var over: Vector2i = accent.position + accent.size / 2
+				return over.x > shape.position.x and over.x < shape.end.x and over.y < shape.position.y and over.y > shape.position.y - shape.size.y / 2)
+			rows[row] += ({"S": "Ś", "O": "Ó", "Z": "Ź"} as Dictionary).get(letter, letter + "´") if is_marked else letter
+		assert_eq(" ".join(rows), " ".join(words), plate)
+
+
+## Each is first of all a pointer: its arrow is higher than the letters, and from its place it points along the way
+## to the wheel.
+func test_the_arrow_of_each_plate_points_to_the_wheel() -> void:
+	var zone_6: Node3D = add_child_autofree(ZONE_6.instantiate())
+	var wheel: Vector3 = (zone_6.get_node("Props/OldSluice/Wheel") as Node3D).global_position
+	for plate: String in PLATES:
+		var arrow: Rect2i = _arrow_among(_raised_shapes(plate))
+		assert_gt(arrow.size.y * RASTER_M, PLATE_LETTER_M * 1.4, "%s: higher than the letters" % plate)
+		assert_gt(arrow.size.x * RASTER_M, PLATE_LETTER_M * 2.6, "%s: long" % plate)
+		var tail: float = _middle_of_ink(plate, Rect2i(arrow.position, Vector2i(arrow.size.x / 4, arrow.size.y))).y
+		var head: float = _middle_of_ink(plate, Rect2i(arrow.position + Vector2i(arrow.size.x * 7 / 8, 0), Vector2i(arrow.size.x / 8, arrow.size.y))).y
+		var high_left: int = _ink_height(plate, Rect2i(arrow.position, Vector2i(arrow.size.x / 3, arrow.size.y)))
+		var high_right: int = _ink_height(plate, Rect2i(arrow.position + Vector2i(arrow.size.x * 2 / 3, 0), Vector2i(arrow.size.x / 3, arrow.size.y)))
+		assert_gt(high_right, high_left * 3, "%s: the head is on the right" % plate)
+		# To the right on this wall is toward -Z, and rows are counted from above.
+		var points: Vector3 = Vector3(0.0, (tail - head) * RASTER_M, -arrow.size.x * RASTER_M).normalized()
+		var to_wheel: Vector3 = _bounds(plate).get_center().direction_to(wheel)
+		assert_lt(rad_to_deg(Vector2(points.x, points.z).angle_to(Vector2(to_wheel.x, to_wheel.z))), 12.0, "%s to %.1v" % [plate, wheel])
+		assert_lt(absf(rad_to_deg(asin(points.y))), 5.0, "%s: level, as the way is" % plate)
+
+
+## Nothing stands between her eyes and any letter, and the letters are large enough where she passes.
+func test_the_plates_are_read_from_the_way() -> void:
+	var all: Array[String] = _names(["Tunnel", "Junction", "Things", "Marks", "Plate"])
+	for plate: String in PLATES:
+		var places: Array[Vector3] = _raised_places(plate)
+		assert_gt(places.size(), 200, plate)
+		var middle: Vector3 = _bounds(plate).get_center()
+		for eyes: Vector3 in PLATES[plate]:
+			var where: String = "%s from %.2v" % [plate, eyes]
+			var floor_below: Dictionary = _solid_ray(eyes, eyes + Vector3.DOWN * 3.0)
+			assert_almost_eq((floor_below["position"] as Vector3).y, eyes.y - 1.58, 0.02, where + ": she stands on the way")
+			var hidden: int = 0
+			for place: Vector3 in places:
+				var hit: Dictionary = _first_hit(eyes, eyes.direction_to(place), all)
+				hidden += 1 if eyes.distance_to(hit["position"] as Vector3) < eyes.distance_to(place) - 0.03 else 0
+			assert_eq(hidden, 0, where + ": nothing is before it")
+			var far: float = eyes.distance_to(middle)
+			var high_px: float = PLATE_LETTER_M / (2.0 * far * tan(deg_to_rad(FOV_DEG / 2.0))) * SCREEN_PX
+			gut.p("%s: %.1f m, letters of %.0f px" % [where, far, high_px])
+			assert_between(far, 1.2, 4.0, where)
+			assert_gt(high_px, READABLE_PX * 0.85, where)
+			assert_gt((eyes - middle).normalized().x, 0.4, where + ": not too much from the side")
+
+
+## The one at the beginning is still in the light of the lantern.
+func test_a_plate_hangs_near_the_lantern() -> void:
+	var lamp: ZoneLamp = _way_back.find_children("*", "Light3D", true, false)[0]
+	assert_lt(lamp.global_position.distance_to(_bounds("Plate_Start").get_center()), lamp.omni_range * 0.75)
+	assert_true(_solid_ray(lamp.global_position, _bounds("Plate_Start").get_center() + Vector3.RIGHT * 0.05).is_empty())
+
+
+## They hang beside the painted words, flat on the same wall.
+func test_the_plates_leave_the_marks_free() -> void:
+	for plate: String in PLATES:
+		var box: AABB = _bounds(plate)
+		for mark: String in _names(["Marks"]):
+			assert_false(box.grow(0.04).intersects(_bounds(mark)), "%s and %s" % [plate, mark])
+		assert_between(box.position.x, WEST_WALL_X, WEST_WALL_X + 0.015, "%s hangs on the wall" % plate)
+		assert_lt(box.end.x, WEST_WALL_X + 0.06, "%s is flat" % plate)
+	var beside: float = _bounds("Marks_Junction").position.z - _bounds("Plate_Junction").end.z
+	assert_lt(beside, 0.2, "to the right of the words")
+	assert_lt(_bounds("Marks_Start").position.z - _bounds("Plate_Start").end.z, 2.0, "and behind the next rib")
+
+
+## Each has lost another corner, and other pieces of its letters.
+func test_the_plates_are_not_copies() -> void:
+	var gone: Array[Array] = []
+	for plate: String in PLATES:
+		var box: AABB = _bounds(plate)
+		var corners: Array[Vector2] = []
+		for side: Vector2 in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
+			var at: Vector3 = box.get_center() + Vector3(0.0, side.y * (box.size.y / 2.0 - 0.045), -side.x * (box.size.z / 2.0 - 0.04))
+			if _first_hit(Vector3(-24.5, at.y, at.z), Vector3.LEFT, [plate] as Array[String]).is_empty():
+				corners.append(side)
+		assert_eq(corners.size(), 1, "%s: one corner is gone" % plate)
+		gone.append(corners)
+	assert_ne(gone[0], gone[1])
+
+
+## The same iron in the same state as the name of the sluice, see test_the_name_is_eaten_by_rust in
+## test_old_sluice_look.gd.
+func test_the_plates_are_as_rusty_as_the_sluice() -> void:
+	for plate: String in PLATES:
+		var part: MeshInstance3D = _way_back.get_node("Model").find_child(plate, true, false)
+		var letters: Vector2 = Vector2.ZERO
+		var ground: Vector2 = Vector2.ZERO
+		var slots: Array[String] = []
+		var paint_m2: float = 0.0
+		for surface: int in part.mesh.get_surface_count():
+			var slot: String = part.get_active_material(surface).resource_path.get_file().get_basename()
+			slots.append(slot)
+			var arrays: Array = part.mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			if slot == "zone_7_calcite":
+				for index: int in range(0, corners.size(), 3):
+					var a: Vector3 = points[corners[index]]
+					paint_m2 += (points[corners[index + 1]] - a).cross(points[corners[index + 2]] - a).length() * 0.5
+			if slot != "old_sluice_rust":
+				continue
+			for index: int in points.size():
+				# Only the middle of the plate, inside its rim, where it is not bent.
+				var from_middle: Vector3 = part.global_transform * points[index] - _bounds(plate).get_center()
+				if absf(from_middle.y) > 0.22 or absf(from_middle.z) > 0.4:
+					continue
+				var out: float = (part.global_transform * points[index]).x - WEST_WALL_X
+				if out > 0.022 + RAISED_M:
+					letters += Vector2(colours[index].get_luminance(), 1.0)
+				elif out < 0.0235 and out > 0.0205:
+					ground += Vector2(colours[index].get_luminance(), 1.0)
+		slots.sort()
+		assert_eq(slots, ["old_sluice_rust", "zone_7_calcite", "zone_7_ochre"] as Array[String], plate)
+		assert_gt(minf(letters.y, ground.y), 300.0, plate)
+		assert_gt((letters.x / letters.y) / (ground.x / ground.y), LESS_DARK, "%s: the letters are less dark" % plate)
+		assert_between(paint_m2, 0.00001, MOST_PAINT_M2, "%s: hardly any paint is left" % plate)
+
+
 ## The remark on the way back is said by whoever looks at the first mark.
 func test_the_marker_of_the_remark_is_on_the_first_mark() -> void:
 	var marker: Marker3D = _way_back.get_node("Markers/AsideWayBack")
@@ -302,6 +485,116 @@ func _names(beginnings: Array[String]) -> Array[String]:
 	for mesh_name: String in _solids:
 		if beginnings.any(func(beginning: String) -> bool: return mesh_name.begins_with(beginning)):
 			result.append(mesh_name)
+	return result
+
+
+## What stands out of a plate, as a picture: x from the left end of the plate as the reader sees it, y from its upper
+## end, in steps of RASTER_M. One ray comes from the reader and one from the wall, so a bend does not count.
+func _raster(plate: String) -> BitMap:
+	if _rasters.has(plate):
+		return _rasters[plate]
+	var box: AABB = _bounds(plate)
+	var picture: BitMap = BitMap.new()
+	picture.create(Vector2i(ceili(box.size.z / RASTER_M), ceili(box.size.y / RASTER_M)))
+	for column: int in picture.get_size().x:
+		for row: int in picture.get_size().y:
+			var at: Vector3 = Vector3(0.0, box.end.y - (row + 0.5) * RASTER_M, box.end.z - (column + 0.5) * RASTER_M)
+			var before: Dictionary = _solids[plate].intersect_ray(at + Vector3.RIGHT * (WEST_WALL_X + 0.5), Vector3.LEFT)
+			var behind: Dictionary = _solids[plate].intersect_ray(at + Vector3.RIGHT * (WEST_WALL_X - 0.5), Vector3.RIGHT)
+			if not before.is_empty() and not behind.is_empty():
+				picture.set_bit(column, row, (before["position"] as Vector3).x - (behind["position"] as Vector3).x > RAISED_M)
+	_rasters[plate] = picture
+	return picture
+
+
+## The frames around everything that hangs together in the picture of a plate, without crumbs.
+func _raised_shapes(plate: String) -> Array[Rect2i]:
+	var picture: BitMap = _raster(plate)
+	var whole: Rect2i = Rect2i(Vector2i.ZERO, picture.get_size())
+	var seen: Dictionary[Vector2i, bool] = {}
+	var result: Array[Rect2i] = []
+	for column: int in whole.size.x:
+		for row: int in whole.size.y:
+			var waiting: Array[Vector2i] = [Vector2i(column, row)]
+			var shape: Rect2i = Rect2i(waiting[0], Vector2i.ONE)
+			var fields: int = 0
+			while not waiting.is_empty():
+				var field: Vector2i = waiting.pop_back()
+				if not whole.has_point(field) or seen.has(field) or not picture.get_bitv(field):
+					continue
+				seen[field] = true
+				fields += 1
+				shape = shape.merge(Rect2i(field, Vector2i.ONE))
+				for beside: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					waiting.append(field + beside)
+			if fields > 12:
+				result.append(shape)
+	return result
+
+
+func _arrow_among(shapes: Array[Rect2i]) -> Rect2i:
+	var result: Rect2i = Rect2i()
+	for shape: Rect2i in shapes:
+		result = shape if shape.size.x > result.size.x else result
+	return result
+
+
+## The letter that looks most like a shape.
+func _read(plate: String, shape: Rect2i) -> String:
+	var picture: BitMap = _raster(plate)
+	var fields: Array[float] = []
+	for row: int in 7:
+		for column: int in 5:
+			var from: Vector2i = shape.position + Vector2i(shape.size.x * column / 5, shape.size.y * row / 7)
+			var to: Vector2i = shape.position + Vector2i(shape.size.x * (column + 1) / 5, shape.size.y * (row + 1) / 7)
+			var ink: int = 0
+			for x: int in range(from.x, to.x):
+				for y: int in range(from.y, to.y):
+					ink += 1 if picture.get_bit(x, y) else 0
+			fields.append(ink / float((to.x - from.x) * (to.y - from.y)))
+	var best: String = "?"
+	var least: float = INF
+	for letter: String in LETTERS:
+		var apart: float = 0.0
+		for index: int in 35:
+			apart += absf(fields[index] - (0.85 if LETTERS[letter][index] == "#" else 0.05))
+		if apart < least:
+			least = apart
+			best = letter
+	return best
+
+
+func _middle_of_ink(plate: String, part: Rect2i) -> Vector2:
+	var sum: Vector2 = Vector2.ZERO
+	var count: int = 0
+	for x: int in range(part.position.x, part.end.x):
+		for y: int in range(part.position.y, part.end.y):
+			if _raster(plate).get_bit(x, y):
+				sum += Vector2(x, y)
+				count += 1
+	return sum / maxi(count, 1)
+
+
+## From the highest to the lowest field.
+func _ink_height(plate: String, part: Rect2i) -> int:
+	var rows: Vector2i = Vector2i(10_000, -1)
+	for x: int in range(part.position.x, part.end.x):
+		for y: int in range(part.position.y, part.end.y):
+			if _raster(plate).get_bit(x, y):
+				rows = Vector2i(mini(rows.x, y), maxi(rows.y, y))
+	return rows.y - rows.x + 1
+
+
+## Places on the faces of the letters and of the arrow, 2.5 cm apart.
+func _raised_places(plate: String) -> Array[Vector3]:
+	var box: AABB = _bounds(plate)
+	var picture: BitMap = _raster(plate)
+	var result: Array[Vector3] = []
+	for column: int in range(0, picture.get_size().x, 5):
+		for row: int in range(0, picture.get_size().y, 5):
+			if picture.get_bit(column, row):
+				var at: Vector3 = Vector3(WEST_WALL_X + 0.5, box.end.y - (row + 0.5) * RASTER_M, box.end.z - (column + 0.5) * RASTER_M)
+				result.append(_solids[plate].intersect_ray(at, Vector3.LEFT)["position"] as Vector3)
 	return result
 
 

@@ -11,6 +11,9 @@ const AT_WHEEL: Vector3 = Vector3(-23.9, TUNNEL_Y, -91.4)
 const TURN: Vector3 = Vector3(-23.9, TUNNEL_Y, -28.0)
 const MOUTH: Vector3 = Vector3(-9.0, 5.4, -28.0)
 const CORRIDOR: Vector3 = Vector3(-7.2, 3.1, -28.0)
+const NEAR_ENOUGH_TO_READ_M: float = 4.0
+## Without a window the picture is square, so its real shape is reckoned with here.
+const SCREEN_SHAPE: float = 16.0 / 9.0
 
 var way_back: WayBack
 
@@ -24,6 +27,35 @@ func test_she_comes_from_the_tank_to_the_wheel() -> void:
 	var result: WalkResult = await walk(DROUGHT, TANK, [WalkStep.to(JUNCTION), WalkStep.to(AT_WHEEL)])
 	assert_true(result.is_ok(), result.describe())
 	assert_gt(player.global_position.y, BALANCE.sluice_flood_full_m, "no water of the flood comes up here")
+
+
+## On that walk she looks only ahead, and has each iron plate that points to the wheel before her, whole and near
+## enough to read it, first the one in the junction.
+func test_she_passes_both_plates_on_the_way_to_the_wheel() -> void:
+	var seen_s: Dictionary[String, float] = {}
+	var first: Array[String] = []
+	var plates: Array[Node] = way_back.find_children("Plate_*", "MeshInstance3D", true, false)
+	assert_eq(plates.size(), 2)
+	var camera: Camera3D = player.get_node("Camera")
+	var look: Callable = func() -> void:
+		for plate: MeshInstance3D in plates:
+			var box: AABB = plate.global_transform * plate.mesh.get_aabb()
+			var is_whole: bool = camera.global_position.distance_to(box.get_center()) < NEAR_ENOUGH_TO_READ_M
+			for corner: int in 8:
+				var place: Vector3 = box.get_endpoint(corner)
+				is_whole = is_whole and _is_in_picture(camera, place) and _is_free(camera.global_position, place + Vector3.RIGHT * 0.02)
+			if is_whole:
+				seen_s[plate.name] = seen_s.get(plate.name, 0.0) + get_physics_process_delta_time()
+				if plate.name not in first:
+					first.append(plate.name)
+	get_tree().physics_frame.connect(look)
+	var result: WalkResult = await walk(DROUGHT, TANK, [WalkStep.to(JUNCTION), WalkStep.to(AT_WHEEL)])
+	get_tree().physics_frame.disconnect(look)
+	assert_true(result.is_ok(), result.describe())
+	gut.p(seen_s)
+	assert_eq(first, ["Plate_Junction", "Plate_Start"] as Array[String])
+	for plate: String in seen_s:
+		assert_gt(seen_s[plate], 0.4, "%s: long enough to notice it" % plate)
 
 
 func test_the_long_tunnel_leads_back_to_dry_ford() -> void:
@@ -130,6 +162,16 @@ func test_the_back_door_is_opened_from_the_porch() -> void:
 	assert_true(result.is_ok(), result.describe())
 	QuestState.checkpoint_restored.emit(5, player.global_transform)
 	assert_false(door.is_open(), "bolted again after a failure")
+
+
+func _is_in_picture(camera: Camera3D, point: Vector3) -> bool:
+	var there: Vector3 = camera.to_local(point)
+	var half: float = tan(deg_to_rad(camera.fov * 0.5)) * -there.z
+	return there.z < 0.0 and absf(there.y) < half and absf(there.x) < half * SCREEN_SHAPE
+
+
+func _is_free(from: Vector3, to: Vector3) -> bool:
+	return level.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty()
 
 
 func _floor_below(from: Vector3) -> float:

@@ -11,6 +11,11 @@ extends Node3D
 const GROUP: StringName = &"way_back"
 const NUMBER: int = 8
 const CORRIDOR_ZONE: int = 5
+## What stands on the two iron plates of the waterworks, with an arrow to the wheel of the old sluice: "to the valve
+## of the sluice" in Polish, as on the sluice itself. The last word is the lower line, beside the arrow.
+## tools/blender/tunnels/valve_plate.py casts the letters, so after a change build the model again:
+## tools/build_models.sh way_back.
+const PLATE_TEXT: String = "DO ZAWORU ŚLUZY"
 
 ## The rooms of the tunnel, in the coordinates of the level.
 @export var rooms: Array[AABB] = []

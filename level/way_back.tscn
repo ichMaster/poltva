@@ -15,7 +15,7 @@ corridor = AABB(-8.3, 2.8, -29.2, 8.1, 5.2, 6.7)
 
 [node name="Model" parent="." instance=ExtResource("tunnel")]
 script = ExtResource("model")
-without_shadow = PackedStringArray("*Vault*", "Marks_*")
+without_shadow = PackedStringArray("*Vault*", "Marks_*", "Plate_*")
 
 [node name="Floor" type="Node3D" parent="."]
 

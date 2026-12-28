@@ -27,7 +27,7 @@ from props.geo import Frame, add, lerp, mul, shade, smoothstep, tint, tube  # no
 from sluice_hall import masonry  # noqa: E402
 from sluice_hall.masonry import (  # noqa: E402
     Vaults, Wall, arched, brickwork, flat, mottled, noise, patch, quoins, rubble, segment, steps, stone)
-from tunnels import things  # noqa: E402
+from tunnels import things, valve_plate  # noqa: E402
 
 WAY = zone_blocks.read("../way_back")
 BLOCKS = WAY.blocks
@@ -1015,9 +1015,35 @@ def build_marks(model, rng):
     arrow(part, turn, MIDDLE - 0.72, MIDDLE + 0.82, 6.79, 0.046, rng, WHITEWASH, 0.17)
 
 
+# --- The plates of the waterworks -------------------------------------------------------------------
+
+# Both hang on the west wall to the right of the painted words, so the reader has the way to Dry Ford on the left and
+# the wheel of the old sluice, toward -z, on the right: the object, the place of the middle along the wall and up,
+# and what has become of it.
+PLATES = [
+    # Before whoever comes up from the tank room, between the words and the next rib. Its lower corner has broken off.
+    ("Plate_Junction", -80.505, 7.29, valve_plate.Fate(
+        seed=3, turned=-0.006, bent=(((1, 1), 0.25, 0.010),), broken=((-1, -1), 0.13, 0.11), bolts_gone=(), lost={(0, 7): (0.55, 0.95, 0.12)})),
+    # Across from the lantern near the loggia, behind the rib where the words end. A bolt is gone, it has sunk on that
+    # side, and the corner stands off.
+    ("Plate_Start", -86.14, 7.14, valve_plate.Fate(
+        seed=11, turned=0.016, bent=(((-1, 1), 0.45, 0.022), ((1, -1), 0.25, 0.008)), broken=((1, 1), 0.10, 0.10), bolts_gone=((-1, 1),),
+        lost={(0, 4): (0.08, 0.02, 0.13), (1, 4): (0.60, 1.0, 0.12)})),
+]
+
+
+def build_plates(model, rng):
+    for name, z, y, fate in PLATES:
+        def on_wall(right, up, out, z=z, y=y):
+            return WEST + out, y + up, z - right
+        valve_plate.ValvePlate(lambda material, name=name: model.part(name, material), on_wall, fate).build()
+
+
 def streaks():
     """Rust below the irons, and dark places where it comes through."""
     rng = random.Random(7707)
+    for _, z, y, _ in PLATES:
+        STREAKS.append(("west", z, y - valve_plate.HIGH / 2 + 0.05, 0.6, 0.75, RED))
     for z in (WET - 1.1, WET + 1.6, LIME - 1.3, LIME + 0.2, PLAIN - 1.2, NEAR_TURN + 0.9, -86.6, -84.1):
         STREAKS.append((rng.choice(("west", "east")), z, SPRING + 0.1, rng.uniform(0.3, 0.6), rng.uniform(0.8, 1.3), BLACK))
     for x, side in ((-14.0, "end_sluice"), (-10.4, "end_hall"), (-16.6, "end_hall")):
@@ -1058,7 +1084,7 @@ def build():
         build_shelf(model, rng_of(1))
         build_ladder(model, rng_of(2))
         for number, make in enumerate((build_tunnel_walls, build_tunnel_vault, build_ribs, build_tunnel_floor, build_start, build_junction, build_niche, build_turn, build_end,
-                                       build_pipe, build_brackets, build_side_arch, build_mason_marks, build_marks, build_things), 3):
+                                       build_pipe, build_brackets, build_side_arch, build_mason_marks, build_marks, build_things, build_plates), 3):
             make(model, rng_of(number))
     model.batch.build()
     model.vaults.lay()
