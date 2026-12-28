@@ -11,7 +11,7 @@ To change a decision, name its number and say what you want instead.
 | D3 | The dam cracks 3 s after Ostap has told everything, not at a fixed time. Whoever does not talk to him stays in stage 4 | Low | Confirmed |
 | D4 | During the 40 seconds Ostap reminds her twice, after 15 and 28 s, instead of a clock on the screen | Low | Confirmed |
 | D5 | Both choices are made with one press of E, without a question whether she is sure. The handle of the cable is at the stairs, and each of the three wheels closes all gates | Low | Confirmed |
-| D6 | Who tells the truth rings the bell three times, one ring after another | A number | Confirmed |
+| D6 | Who tells the truth rings the bell three times, one ring after another. Since Dec 28, 2026 twice: the dam then takes the cable (phase 5, D118) | A number | Changed with phase 5, Dec 28, 2026 |
 | D7 | The surge also comes after the gates are closed, as in the table of the stages: it takes the same course through the hall as any surge, and the lowest tier comes down again unharmed. After the truth the tier breaks away 2 s after the surge has reached its height | Low | Confirmed |
 | D8 | The guards of the Masons do not attack any more once the dam has cracked: they run away up the stairs. The feelers stay as they are | Low | Confirmed |
 | D9 | The final shot begins 15 s after the last talk in the hall about how it has ended (after the truth see D53), so that she can ask another person, and at the latest 90 s after she has come into the hall | Two numbers | Confirmed |
@@ -21,7 +21,7 @@ To change a decision, name its number and say what you want instead.
 | D13 | The game starts in a window, not in fullscreen. The settings change it | Low | Confirmed |
 | D14 | The low-pass filter for ears under water moves to a sound bus of its own, `Ears`, so that the volumes of voices and effects can be set apart | Low | Confirmed |
 | D15 | After the gates are closed the gangway breaks within a few seconds, while she still stands on the platform, and not when the surge has reached its height. So she sees what she has done | A number in the scene | Confirmed |
-| D16 | Between the three rings of the truth it is quiet for 5 s, so that Ostap can be understood | A number | Confirmed |
+| D16 | Between the three rings of the truth it is quiet for 5 s, so that Ostap can be understood. Since Dec 28, 2026 there are two rings (phase 5, D118) | A number | Changed with phase 5, Dec 28, 2026 |
 | D17 | 84 new lines, 250 in all, and 18 new talks. All voices are drafts from the speech synthesiser, and nobody has listened to them. The full text is in `data/lines.json` | Medium: each changed line needs its voice again | Confirmed |
 | D18 | Everybody can be asked how it ended, and each of them tells it from their own side. Ostap behind the water can still be spoken to, but that does not start the final shot | Low | Confirmed |
 | D19 | «Мулярі» stays as in the original concept. The usual plural is «муляри́»; the owner keeps «мулярі» | Low: the voices of the lines with this word again | Confirmed |

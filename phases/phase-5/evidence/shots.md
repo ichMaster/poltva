@@ -33,12 +33,14 @@ The player's lamp is on in none of these pictures. In a drought only the narrow 
 
 # The introduction and the endings
 
-Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The "truth" shows the version of the evening of Dec 26, the introduction and the rescue that of Dec 27, the "silence" and the plates that of Dec 28.
+Taken from the running game in a window, at the size that the sheets have. These parts were added at the owner's request. The introduction and the rescue show the version of Dec 27, all others that of Dec 28.
 
 | Sheet | Pictures |
 | --- | --- |
 | [Introduction](introduction.jpg) | The six shots in their order: the street grating with the ruin above it, the locked grate and the old door, the river under the vault, the second grating with the bare stones, the water wheel, the dark tunnel |
 | [After the silence](rescue.jpg) | What she sees: from the broken brickwork Hnat's light across the hall, in the water under the lowest tier towards the light, the lit marks, on the raised deck beside him, Hnat says that not everybody got away, and asks what has happened |
-| [Ending "truth"](ending_truth.jpg) | The hall without its lowest tier, the water rising to the middle tier, Hnat without his lantern, Ostap among the people, the new mark above all others, the last line |
+| [After the bell](meeting.jpg) | What she sees: the upper walkway with the shaft beside it, the boarded door from inside, Hnat with his lantern behind it, and before him with his first sentence. The water stands close under the boards |
+| [The heap after the silence](collapse.jpg) | From the landing, from the flooded stairs, from the walkway behind it, where nobody comes in play, and from the water of the hall |
+| [Ending "truth"](ending_truth.jpg) | The flooded hall with the boat beside the middle tier, the arch through which the water runs on to Stari Mlyny, from afar and near, the old highest line when the water falls below it, and the new one far above all others |
 | [Ending "silence"](ending_silence.jpg) | The people on the middle tier, the flooded hall with the boat as high as the lowest tier, the place where Ostap's hut stood with boards and his hat on the water, Hnat on the quay from afar and near, the new mark level with the old one |
 | [Plates in the long tunnel](plates.jpg) | The plate at the junction beside the painted mark, the second one on the way to the wheel, and both beside the inscription on the sluice in the light of the same lamp |
