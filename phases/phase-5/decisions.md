@@ -135,6 +135,7 @@ Added by the owner on Dec 28, 2026:
 77. **The README says how much work the game took**: the time of Claude Code, the human time and the tokens. The human time, about 30 hours, is the owner's own estimate: 6 to 7 hours a day. What the API would have cost is left out at the owner's wish.
 78. **Both READMEs begin with the last shot of the teaser** instead of the poster: Myroslava beside the old sluice with the name of the game. Direct links to the installers stand below it.
 79. **Both READMEs say that the game is in Ukrainian and that an English adaptation is coming soon.** It is Phase 6 of the [Roadmap](../../specification/Roadmap.md#phase-6-english-adaptation).
+80. **Both READMEs say that Dry Ford is only the first location of the game and that it will be continued.**
 
 On the same evening the owner declared the whole phase validated, with the criteria 5.3 and 5.8 unchecked. All decisions that were still open are confirmed with that.
 

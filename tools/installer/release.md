@@ -8,11 +8,15 @@
 > ## 🇺🇦 The game is in Ukrainian. An English adaptation is coming soon!
 > Voices, subtitles and menus are in Ukrainian for now.
 >
+> **Dry Ford is only the first location of the game. To be continued!**
+>
 > **Гра українською мовою. Англійська адаптація скоро буде!**
+>
+> **«Сухий Брід» — лише перша локація гри. Далі буде!**
 
 https://github.com/user-attachments/assets/ef47a1d2-f018-4123-9a23-2271f1b6ca34
 
-Poltva is a story-driven first-person game about the people who live in the tunnel of a real river under the city of Lviv, and about the water that can drown them. It has one level, Dry Ford, with two endings.
+Poltva is a story-driven first-person game about the people who live in the tunnel of a real river under the city of Lviv, and about the water that can drown them. This is its first location, Dry Ford, with two endings.
 
 [Українською](#українською)
 
@@ -40,7 +44,7 @@ The first time the level needs 10 to 15 seconds to load, later less.
 
 ## Українською
 
-«Полтва» — сюжетна гра від першої особи про людей, які живуть у тунелі справжньої річки під Львовом, і про воду, що може їх затопити. У грі один рівень, «Сухий Брід», і два фінали.
+«Полтва» — сюжетна гра від першої особи про людей, які живуть у тунелі справжньої річки під Львовом, і про воду, що може їх затопити. Це її перша локація, «Сухий Брід», із двома фіналами.
 
 **Mac** (процесор Apple, macOS 14 або новіша):
 

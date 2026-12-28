@@ -5,6 +5,8 @@
 > [!IMPORTANT]
 > ## 🇺🇦 The game is in Ukrainian. An English adaptation is coming soon!
 > Voices, subtitles and menus are in Ukrainian for now.
+>
+> **Dry Ford is only the first location of the game. To be continued!**
 
 **A story-driven first-person game about the people who live under Lviv, and about the river that can drown them.**
 
@@ -25,7 +27,7 @@ You play Myroslava, a tunnel walker from another settlement: young, haughty, qui
 - **Listening helps more than shooting.** You carry a lamp that has to be cranked, a harpoon gun and a wrench. What hunts in the tunnels goes by sound or by light, so every fight can be avoided.
 - **Two endings**, and you see in the hall what your choice has done.
 
-The level is meant to take 25 to 40 minutes. It runs on Macs with Apple Silicon and macOS 14 or later. There is also a build for 64-bit Windows 10 or later.
+Dry Ford is the first location of Poltva, and more will follow. It is meant to take 25 to 40 minutes. It runs on Macs with Apple Silicon and macOS 14 or later. There is also a build for 64-bit Windows 10 or later.
 
 ![The hall of Dry Ford](menu/backdrop.jpg)
 
