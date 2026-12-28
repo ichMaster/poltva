@@ -1,6 +1,6 @@
 extends GutTest
 ## No text on the screen of the game covers another one or leaves the screen: subtitles, answers,
-## captions for sounds, the prompt at a thing, the hints with keys, the number of harpoons, the
+## the hint about skipping, captions for sounds, the prompt at a thing, the hints with keys, the number of harpoons, the
 ## notes about matches, the display for a changed setting and the line about the list of keys. All of
 ## them are there at once, with their longest words, in every size of the texts, in windows of
 ## different shapes, and with every name that a key or mouse button can have. The list of keys is
@@ -40,6 +40,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	VoicePlayer.break_off()
+	VoicePlayer.offer_skip(false)
 	Settings.reset()
 	get_window().size = _usual_size
 
@@ -52,7 +53,8 @@ func test_every_name_of_a_key_fits_in_every_window_and_size() -> void:
 			Settings.text_scale = text_scale
 			Settings.save()
 			VoicePlayer.break_off()
-			VoicePlayer.play(_widest_line(text_scale), _player)
+			VoicePlayer.play(_widest_line(text_scale), _player, 0.0, true)
+			VoicePlayer.offer_skip(true)
 			VoicePlayer.ask(COLOURS)
 			_show_captions()
 			_show_longest_setting()
@@ -209,6 +211,7 @@ func _write_key(key: String) -> void:
 	(_quick.get_node("%Hint") as Label).text = QuickSettings.HINT % key
 	_quick._fit_hint()
 	(_quick.get_node("%Hint") as Label).show()
+	(VoicePlayer.get_node("Parts/SkipHint") as Label).text = VoicePlayer.HINT % key
 	var rows: Array[Node] = VoicePlayer.get_node("Parts/Answers/Rows").get_children()
 	for index: int in rows.size():
 		(rows[index] as Label).text = "%s – %s" % [key, COLOURS[index]]
@@ -242,6 +245,7 @@ func _check_all(what: String) -> void:
 	var places: Dictionary[String, Rect2] = {
 		"subtitle": (VoicePlayer.get_node("Parts/Subtitle") as Control).get_global_rect(),
 		"answers": (VoicePlayer.get_node("Parts/Answers") as Control).get_global_rect(),
+		"hint about skipping": _written_rect(VoicePlayer.get_node("Parts/SkipHint") as Label),
 		"captions": (_captions.get_node("Rows") as Control).get_global_rect(),
 		"display": (_quick.get_node("%Display") as Control).get_global_rect(),
 		"line about the list": _written_rect(_quick.get_node("%Hint") as Label),

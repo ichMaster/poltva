@@ -58,6 +58,13 @@ const HOLD_FALLING_M: float = 0.45
 const DAM: Vector3 = Vector3(0.0, 1.0, -100.7)
 ## When it cracks, the view shakes half as strongly at this distance as right beside it.
 const SHAKES_HALF_AT_M: float = 30.0
+## Whoever keeps E down skips the next line of a conversation after the first time, and then one after the other
+## in the second. The first is longer than a slow press, which skips one line.
+const SKIPS_ON_FROM_S: float = 0.4
+const SKIPS_EVERY_S: float = 0.25
+## Once nothing has sounded for so long that can be skipped, the key has to be pressed anew. The pauses between two
+## talks of one conversation are shorter.
+const SKIPS_END_AFTER_S: float = 0.5
 
 ## How far the mouse turns her view with the usual sensitivity of the settings.
 @export var mouse_degrees_per_pixel: float = 0.08
@@ -90,6 +97,11 @@ var _crouch_held_s: float = 0.0
 var _run_stays: bool = false
 var _run_was_down: bool = false
 var _interact_was_down: bool = false
+## This press of E skips lines, and the next one after so long.
+var _skips: bool = false
+var _skips_in_s: float = 0.0
+## How long nothing has sounded that can be skipped.
+var _unskippable_s: float = 0.0
 var _needless: Array[StringName] = []
 ## Her keys do nothing, for example while the picture is dark after a failure.
 var _is_held: bool = false
@@ -137,6 +149,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	MousePointer.set_caught(false)
+	VoicePlayer.offer_skip(false)
 
 
 ## What was pressed or released during a pause was meant for the menu. Only what is still held
@@ -150,7 +163,8 @@ func _physics_process(delta: float) -> void:
 	_feet = global_position
 	_water_height = WaterSystem.get_height_at(_feet)
 	var before: Vector3 = _feet
-	var interacts: bool = _read_keys(delta)
+	var presses_e: bool = _read_keys(delta)
+	var interacts: bool = presses_e and takes_keys()
 	var climbed: bool = _motion == Motion.CLIMB
 	if _is_led:
 		_be_led()
@@ -174,11 +188,18 @@ func _physics_process(delta: float) -> void:
 	_camera.follow(_feet, _eye_height(), walked_m, delta)
 	_show_to_others()
 	# Neither a ladder nor an unfolded map leaves her a free hand.
-	if _motion == Motion.CLIMB or _edge_step != null or _is_led or _map.is_unfolded() or _has_ended or QuestState.is_in_intro():
+	var can_use: bool = (takes_keys() and _motion != Motion.CLIMB and _edge_step == null
+			and not _is_led and not _map.is_unfolded())
+	if can_use:
+		_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless, _purse.get_matches())
+	else:
 		_reach.look_away()
+	# On a ladder E lets go of it.
+	var is_key_free: bool = not climbed and _motion != Motion.CLIMB and not _reach.names_key()
+	VoicePlayer.offer_skip(is_key_free)
+	if _skip_talk(presses_e, is_key_free, delta):
 		return
-	_reach.look(get_eyes(), -_camera.global_basis.z, BALANCE.reach_m, _needless, _purse.get_matches())
-	if interacts and not climbed:
+	if interacts and can_use and not climbed:
 		var thing: Interactable = _reach.get_target()
 		if thing != null and not thing.only_tells:
 			_use(thing)
@@ -320,6 +341,23 @@ func place_at(feet: Vector3, yaw: float = 0.0) -> void:
 	reset_physics_interpolation()
 
 
+## A press of E ends the line of a conversation that sounds, and as long as the key stays down the lines after it
+## too, up to a question or the end. No press that has begun with something else skips anything. This is not a thing
+## that she does with her hands: it also works while she is held. True if E skips now and does nothing else.
+func _skip_talk(presses: bool, is_key_free: bool, delta: float) -> bool:
+	_skips_in_s -= delta
+	_unskippable_s = 0.0 if VoicePlayer.is_skippable() else _unskippable_s + delta
+	if presses:
+		_skips = is_key_free and VoicePlayer.is_skippable()
+		_skips_in_s = 0.0 if VoicePlayer.can_skip() else SKIPS_ON_FROM_S
+	elif not _interact_was_down or _unskippable_s > SKIPS_END_AFTER_S:
+		_skips = false
+	if _skips and is_key_free and _skips_in_s <= 0.0 and VoicePlayer.can_skip():
+		VoicePlayer.skip()
+		_skips_in_s = SKIPS_ON_FROM_S if presses else SKIPS_EVERY_S
+	return _skips
+
+
 ## She pays before she gets something. What she cannot pay, or has no need for, she does not buy.
 func _use(thing: Interactable) -> void:
 	# A map can also cost nothing. She has no need for another one all the same.
@@ -397,13 +435,14 @@ func _on_water_level_changed(_height: float) -> void:
 
 ## What is down now goes on, but not as a new press.
 func _note_held_keys() -> void:
-	_interact_was_down = _is_down(&"interact")
+	_interact_was_down = _is_key_down(&"interact")
+	_skips = false
 	_run_was_down = _is_down(&"run")
 	# Longer than any short press.
 	_crouch_held_s = INF if _is_down(&"crouch") else 0.0
 
 
-## True in the tick in which E goes down.
+## True in the tick in which E goes down, also while she is held.
 func _read_keys(delta: float) -> bool:
 	if _is_down(&"crouch"):
 		_crouch_held_s += delta
@@ -418,10 +457,10 @@ func _read_keys(delta: float) -> bool:
 	elif run_is_down and not _run_was_down:
 		_run_stays = not _run_stays
 	_run_was_down = run_is_down
-	var interact_is_down: bool = _is_down(&"interact")
-	var interacts: bool = interact_is_down and not _interact_was_down
+	var interact_is_down: bool = _is_key_down(&"interact")
+	var presses_e: bool = interact_is_down and not _interact_was_down
 	_interact_was_down = interact_is_down
-	return interacts
+	return presses_e
 
 
 ## One press of the key lasts until she stands still, crouches, swims or climbs.
@@ -434,9 +473,14 @@ func _wants_to_run() -> bool:
 	return _run_stays if Settings.run_press == Settings.Press.TOGGLE else _is_down(&"run")
 
 
-## Also true for a key that went down and up since the last tick.
+## The key, if it does anything now.
 func _is_down(action: StringName) -> bool:
-	return takes_keys() and (Input.is_action_pressed(action) or Input.is_action_just_pressed(action))
+	return takes_keys() and _is_key_down(action)
+
+
+## Also true for a key that went down and up since the last tick.
+func _is_key_down(action: StringName) -> bool:
+	return Input.is_action_pressed(action) or Input.is_action_just_pressed(action)
 
 
 ## The direction that the keys ask for, global and level, no longer than 1.

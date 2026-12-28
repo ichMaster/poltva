@@ -7,6 +7,7 @@ const BLOCKED_BY: int = BodyProbe.GROUND_LAYERS
 const FACE_M: float = 0.02
 
 var _target: Interactable
+var _names_key: bool = false
 ## The key before the prompt, as "E – ".
 var _key: String = ""
 
@@ -21,6 +22,11 @@ func get_target() -> Interactable:
 	return _target if is_instance_valid(_target) else null
 
 
+## Whether the prompt names the key: it would do something with the thing now.
+func names_key() -> bool:
+	return visible and _names_key
+
+
 ## "needless" is what the player has no use for now, as in Interactable.gives, and "matches" is
 ## how many she can pay with.
 func look(
@@ -29,6 +35,7 @@ func look(
 	_target = _find(eyes, direction, reach_m)
 	visible = _target != null and _target.prompt != ""
 	if visible:
+		_names_key = not _target.only_tells and not _target.is_needless(needless) and matches >= _target.price
 		text = _describe(_target, needless, matches)
 
 
@@ -47,11 +54,12 @@ func _describe(thing: Interactable, needless: Array[StringName], matches: int) -
 		return thing.prompt
 	if thing.is_needless(needless):
 		return thing.prompt_without_need
+	var offer: String = (_key if _names_key else "") + thing.prompt
 	if thing.price <= 0:
-		return _key + thing.prompt
-	var offer: String = "%s – %s" % [thing.prompt, PlayerPurse.name_matches(thing.price)]
-	if matches >= thing.price:
-		return _key + offer
+		return offer
+	offer += " – " + PlayerPurse.name_matches(thing.price)
+	if _names_key:
+		return offer
 	return offer + (" (є лише %d)" % matches if matches > 0 else " (немає жодного)")
 
 

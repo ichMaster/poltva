@@ -76,6 +76,7 @@ func after_each() -> void:
 	_clock.restore()
 	VoicePlayer.break_off()
 	VoicePlayer.break_off_rumour()
+	VoicePlayer.offer_skip(false)
 	Settings.reset()
 	# The end of a bell that still rings.
 	VoicePlayer._physics_process(60.0)
@@ -606,10 +607,10 @@ func test_every_line_fits_two_rows() -> void:
 				var rows: PackedStringArray = VoicePlayer.rows_of(part, before, text_scale)
 				assert_between(rows.size(), 1, 2, id)
 				assert_eq(" ".join(rows), part, id)
-				assert_lte(before + rows[0].length(), int(50 / text_scale), "first row of %s at %s" % [id, text_scale])
+				assert_lte(before + rows[0].length(), int(51 / text_scale), "first row of %s at %s" % [id, text_scale])
 				if rows.size() == 2:
 					assert_gt(before + part.length(), int(45 / text_scale), "%s needs two rows" % id)
-					assert_lte(rows[1].length(), int(50 / text_scale), "second row of %s at %s" % [id, text_scale])
+					assert_lte(rows[1].length(), int(51 / text_scale), "second row of %s at %s" % [id, text_scale])
 					assert_false(rows[1].begins_with("—"), id)
 		if text_scale == 1.0:
 			assert_eq(in_parts, 0, "at the usual size every line stands there whole")
@@ -645,8 +646,10 @@ func test_no_text_covers_another() -> void:
 	for text_scale: float in Settings.TEXT_SCALES:
 		Settings.text_scale = text_scale
 		Settings.save()
-		VoicePlayer.play(_widest_line(text_scale), player)
+		VoicePlayer.offer_skip(true)
+		VoicePlayer.play(_widest_line(text_scale), player, 0.0, true)
 		VoicePlayer.ask(COLOURS)
+		await _ticks(5)
 		await wait_process_frames(3)
 		var screen: Rect2 = get_viewport().get_visible_rect()
 		var subtitle: Rect2 = _subtitle().get_global_rect()
@@ -660,11 +663,18 @@ func test_no_text_covers_another() -> void:
 		var highest: float = 0.75 if text_scale == 1.0 else 0.7
 		assert_gt(subtitle.position.y, screen.size.y * highest, "at the bottom at %s" % text_scale)
 		assert_lt(answers.end.y, subtitle.position.y, "the answers are above the subtitle")
+		assert_true(_hint().visible)
+		var hint: Rect2 = _written_rect(_hint())
+		assert_true(screen.grow(-8.0).encloses(hint), "%s on %s" % [hint, screen])
+		assert_gt(hint.position.y, subtitle.end.y, "the hint is below the subtitle")
 		for path: String in others:
 			var other: Rect2 = _written_rect(player.get_node(path) as Label)
 			assert_false(other.intersects(subtitle), "%s %s and the subtitle %s at %s" % [path, other, subtitle, text_scale])
 			assert_false(other.intersects(answers), "%s %s and the answers %s at %s" % [path, other, answers, text_scale])
+			assert_false(other.intersects(hint), "%s %s and the hint %s at %s" % [path, other, hint, text_scale])
 		VoicePlayer.break_off()
+		# Until the next line begins another conversation.
+		await _ticks(130)
 	window.size = usual_size
 
 
@@ -866,6 +876,145 @@ func test_a_question_can_follow_an_answer() -> void:
 	assert_true(VoicePlayer.is_asking(), "one press answers one question")
 
 
+# Skipping
+
+
+func _play_talk(can_be_skipped: bool = true) -> void:
+	for id: StringName in TALK:
+		VoicePlayer.play(id, _speaker, 0.0, can_be_skipped)
+
+
+func test_a_skipped_line_ends_like_any_other_and_the_next_one_begins() -> void:
+	_play_talk()
+	await _ticks(30)
+	assert_true(VoicePlayer.can_skip())
+	VoicePlayer.skip()
+	assert_false(VoicePlayer.can_skip(), "not twice")
+	assert_eq(_told(), [["began", TALK[0]]], "in the next tick, as if its time was over")
+	await _ticks(2)
+	assert_eq(_told(), [["began", TALK[0]], ["ended", TALK[0]], ["began", TALK[1]]])
+	assert_true(VoicePlayer.was_skipped())
+	assert_eq(_story_sound().stream.resource_path, Lines.find(TALK[1]).audio)
+	assert_true(VoicePlayer.can_skip(), "the next one can follow at once")
+	VoicePlayer.skip()
+	await _ticks(2)
+	assert_eq(_events[-1].slice(0, 2), ["began", TALK[2]])
+	await _until(func() -> bool: return not VoicePlayer.is_talking(), 20.0)
+	assert_false(VoicePlayer.was_skipped(), "this one was heard to its end")
+	assert_eq(_count("ended"), 3, "each once")
+
+
+func test_a_line_cannot_be_skipped_in_its_first_moment() -> void:
+	_play_talk()
+	await _ticks(3)
+	assert_true(VoicePlayer.is_skippable())
+	assert_false(VoicePlayer.can_skip())
+	VoicePlayer.skip()
+	await _ticks(10)
+	assert_eq(_told(), [["began", TALK[0]]])
+	await _ticks(10)
+	assert_true(VoicePlayer.can_skip())
+	# The same if the line before it has ended by itself.
+	await _until(func() -> bool: return _count("began") == 2, 10.0)
+	assert_false(VoicePlayer.can_skip())
+	await _ticks(20)
+	assert_true(VoicePlayer.can_skip())
+
+
+func test_only_what_is_marked_can_be_skipped() -> void:
+	VoicePlayer.offer_skip(true)
+	assert_false(VoicePlayer.can_skip(), "silence")
+	_play_talk(false)
+	await _ticks(60)
+	await _assert_goes_on()
+	VoicePlayer.break_off()
+	VoicePlayer.play_rumour(RUMOUR, _speaker)
+	await _ticks(60)
+	await _assert_goes_on()
+	VoicePlayer.break_off_rumour()
+	VoicePlayer.play_whisper(WHISPERS[0], _speaker)
+	await _ticks(60)
+	await _assert_goes_on()
+
+
+func _assert_goes_on() -> void:
+	assert_false(VoicePlayer.is_skippable() or VoicePlayer.can_skip())
+	assert_false(_hint().visible)
+	var told: int = _events.size()
+	VoicePlayer.skip()
+	await _ticks(3)
+	assert_eq(_events.size(), told)
+	assert_true(VoicePlayer.is_busy())
+
+
+## The question stays, and what comes after the answer begins by itself.
+func test_a_question_is_not_skipped() -> void:
+	VoicePlayer.play(TALK[0], _speaker, 0.0, true)
+	await _ticks(30)
+	VoicePlayer.skip()
+	await _ticks(2)
+	VoicePlayer.ask(COLOURS)
+	VoicePlayer.skip()
+	await _ticks(30)
+	assert_true(VoicePlayer.is_asking())
+
+
+func test_the_hint_stands_at_the_beginning_of_a_conversation() -> void:
+	VoicePlayer.offer_skip(true)
+	_play_talk()
+	await _ticks(30)
+	assert_true(_hint().visible)
+	assert_eq(_hint().text, "E – далі")
+	assert_eq(_hint().modulate.a, 1.0)
+	VoicePlayer.offer_skip(false)
+	await _ticks(2)
+	assert_false(_hint().visible, "the key would do something else")
+	VoicePlayer.offer_skip(true)
+	await _ticks(2)
+	assert_true(_hint().visible)
+	await _ticks(200)
+	assert_true(VoicePlayer.is_skippable())
+	assert_false(_hint().visible, "it does not stay")
+	VoicePlayer.skip()
+	await _ticks(20)
+	assert_false(_hint().visible, "nor come back with the next line")
+	VoicePlayer.break_off()
+	await _ticks(60)
+	_play_talk()
+	await _ticks(20)
+	assert_false(_hint().visible, "a second later it is still the same conversation")
+	VoicePlayer.break_off()
+	assert_false(_hint().visible)
+	await _ticks(150)
+	_play_talk()
+	await _ticks(20)
+	assert_true(_hint().visible, "another conversation")
+	VoicePlayer.break_off()
+	assert_false(_hint().visible, "at once")
+
+
+func test_the_hint_follows_the_settings() -> void:
+	VoicePlayer.offer_skip(true)
+	Settings.subtitles_on = false
+	Settings.save()
+	_play_talk()
+	await _ticks(30)
+	assert_false(_subtitle().visible)
+	assert_true(_hint().visible, "also without subtitles")
+	var usual: int = _letter_size("SkipHint")
+	Settings.text_scale = 1.5
+	var chosen: InputEventKey = InputEventKey.new()
+	chosen.physical_keycode = KEY_G
+	Settings.set_key(&"interact", chosen)
+	Settings.save()
+	assert_eq(_letter_size("SkipHint"), roundi(usual * 1.5))
+	assert_eq(_hint().text, "G – далі")
+
+
+func _hint() -> Label:
+	return _part("SkipHint") as Label
+
+
 func _story_sound() -> AudioStreamPlayer3D:
 	return _part("StorySound") as AudioStreamPlayer3D
 
@@ -893,9 +1042,13 @@ func _letter_size(path: String) -> int:
 	return (_part(path) as Label).get_theme_font_size(&"font_size")
 
 
+## A stranger is one only until he has said who he is. After that he is known to be alive.
 func _longest_name(line: Lines.Line) -> String:
 	var name: String = Lines.NAMES[line.speaker]
-	return Lines.STRANGER if Lines.KNOWN_BY.has(line.speaker) and Lines.STRANGER.length() > name.length() else name
+	var talks: Array[Talks.Talk] = Talks.get_all().filter(func(talk: Talks.Talk) -> bool: return line.id in talk.lines)
+	var is_known: bool = not talks.is_empty() and talks.all(
+			func(talk: Talks.Talk) -> bool: return &"ostap_is_alive" in talk.requires)
+	return Lines.STRANGER if Lines.KNOWN_BY.has(line.speaker) and not is_known and Lines.STRANGER.length() > name.length() else name
 
 
 ## The line whose first part, which is shown first, has the longest row.

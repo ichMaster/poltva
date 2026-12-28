@@ -145,7 +145,9 @@ func test_facts_come_in_the_order_of_the_file() -> void:
 	assert_eq(QuestState.get_facts(), [&"bell_rings_by_itself", &"water_is_counted", &"keeper_taken_by_water"] as Array[StringName])
 
 
-func test_e_during_a_line_does_nothing() -> void:
+## A press in the first moment of a line, in which it may still be the one that has begun the conversation, does not
+## skip it, and never begins it again. How lines are skipped: test_skip_talk.gd.
+func test_e_right_after_a_line_has_begun_does_nothing() -> void:
 	await _meet(&"teofila")
 	await tap(KEY_E)
 	assert_true(await _until_heard(&"teofila_bell_02"))

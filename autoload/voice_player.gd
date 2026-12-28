@@ -5,6 +5,11 @@ extends CanvasLayer
 ## nobody else speaks. A conversation breaks it off, and the bell makes it pause. For the whispers of
 ## the residents the same holds, but two of them may sound at once.
 ##
+## A line of a conversation can be skipped if whoever plays it allows that. It counts as said then: it ends
+## as if its time was over, and the next one begins. The player decides which press of the key does it, and
+## tells whether the key is free for it. A small hint below the subtitle names the key at the beginning of
+## each conversation.
+##
 ## The time of a line is counted in physics steps and not taken from the sound, so everything
 ## goes the same way without a sound card and in a test that runs faster than the clock.
 ##
@@ -34,6 +39,10 @@ class Turn:
 	var place: Vector3
 	## How much louder it is than people usually speak, for a call over a distance.
 	var louder_db: float = 0.0
+	var can_be_skipped: bool = false
+	## It has been skipped, or the one before it has.
+	var is_skipped: bool = false
+	var follows_skipped: bool = false
 	var length_s: float = 0.0
 	var left_s: float = 0.0
 	## Who speaks, as the subtitle says it, and the text in parts that fit the subtitle.
@@ -67,6 +76,9 @@ const PAUSE_S: float = 0.15
 const SHORTEST_S: float = 1.0
 ## How long a subtitle without a recording stands.
 const LETTERS_PER_S: float = 14.0
+## A line that has begun by itself cannot be skipped sooner. A press at that moment was meant for what was
+## there before it.
+const SKIPPED_FROM_S: float = 0.3
 
 ## The bus of all voices, without an echo. Those of the zones lead to it.
 const DRY_BUS: StringName = &"Voice"
@@ -96,6 +108,16 @@ const COMMA_COST: int = 10
 const CLAUSE_COST: int = 30
 const RUMOUR_TINT: Color = Color(1.0, 1.0, 1.0, 0.82)
 
+## What the key does while a line can be skipped. It stands below the subtitle and below the hint about the lamp.
+const HINT: String = "%s – далі"
+const HINT_LETTER_SIZE: int = 23
+## The hint stands for so long at the beginning of a conversation, and comes and goes softly.
+const HINT_S: float = 3.5
+const HINT_FADES_S: float = 0.4
+## After such a silence, or other words, another conversation begins. The pauses between the talks of one
+## conversation are shorter.
+const NEW_TALK_AFTER_S: float = 2.0
+
 var _waiting: Array[Turn] = []
 var _story: Turn
 var _rumour: Turn
@@ -103,6 +125,13 @@ var _rumour: Turn
 var _whispers: Array[Turn] = []
 var _bell_left_s: float = 0.0
 var _options: PackedStringArray = []
+## The last line of a conversation that is over was skipped.
+var _was_skipped: bool = false
+## The key would skip a line now and do nothing else.
+var _is_skip_offered: bool = false
+var _hint_left_s: float = 0.0
+## How long no line has sounded that can be skipped.
+var _since_talk_s: float = INF
 ## What the subtitle says now.
 var _written: Turn
 var _written_part: String = ""
@@ -116,6 +145,7 @@ var _first_row: Label
 var _second_row: Label
 var _answers: Control
 var _answer_rows: Array[Label] = []
+var _hint: Label
 
 
 func _ready() -> void:
@@ -133,6 +163,7 @@ func _ready() -> void:
 	_second_row = parts.get_node("Subtitle/Rows/Second")
 	_answers = parts.get_node("Answers")
 	_answer_rows.assign(parts.get_node("Answers/Rows").get_children())
+	_hint = parts.get_node("SkipHint")
 	QuestState.bell_rang.connect(_on_bell_rang)
 	Settings.changed.connect(_on_settings_changed)
 	_on_settings_changed()
@@ -161,6 +192,12 @@ func _physics_process(delta: float) -> void:
 	for turn: Turn in _sounding():
 		_follow(turn)
 	_update_subtitle()
+	if is_skippable():
+		_since_talk_s = 0.0
+		_hint_left_s -= delta if _is_skip_offered else 0.0
+	else:
+		_since_talk_s += delta
+	_update_hint()
 
 
 ## Before all other nodes that read keys, so a number does nothing else while it is an answer.
@@ -179,10 +216,12 @@ func _input(event: InputEvent) -> void:
 
 
 ## A line of a conversation. It comes from the speaker, and waits until the one before it has
-## ended. What the residents say is broken off. With louder_db it is called out.
-func play(id: StringName, speaker: Node3D, louder_db: float = 0.0) -> void:
+## ended. What the residents say is broken off. With louder_db it is called out. With can_be_skipped the
+## player can end it with a key.
+func play(id: StringName, speaker: Node3D, louder_db: float = 0.0, can_be_skipped: bool = false) -> void:
 	var turn: Turn = _prepare(id, speaker)
 	turn.louder_db = louder_db
+	turn.can_be_skipped = can_be_skipped
 	# It waits already when the rumour ends, so nobody can begin another rumour in answer.
 	_waiting.append(turn)
 	break_off_rumour()
@@ -244,6 +283,39 @@ func break_off() -> void:
 	_waiting.clear()
 	ask(PackedStringArray())
 	_end_story()
+
+
+## Whether a line sounds that can be skipped, from its first moment on.
+func is_skippable() -> bool:
+	return _story != null and _story.line != null and _story.can_be_skipped
+
+
+## Whether skip() would end the line that sounds now. If it has begun by itself, not in its first moment.
+func can_skip() -> bool:
+	return (is_skippable() and _story.left_s > 0.0
+			and (_story.follows_skipped or _story.length_s - _story.left_s >= SKIPPED_FROM_S))
+
+
+## Ends the line that sounds, if it can be skipped. That happens in the next physics tick and in the same way
+## as when its time is over, so all that waits for its end goes on, and the next line begins.
+func skip() -> void:
+	if not can_skip():
+		return
+	_story.left_s = 0.0
+	_story.is_skipped = true
+	if not _waiting.is_empty():
+		_waiting[0].follows_skipped = true
+
+
+## Whether the last line of a conversation that is over was skipped. For whoever answers to line_ended.
+func was_skipped() -> bool:
+	return _was_skipped
+
+
+## The player tells whether the key is free to skip a line, or would do something else. The hint is there only
+## in the first case.
+func offer_skip(is_offered: bool) -> void:
+	_is_skip_offered = is_offered
 
 
 ## Ends at once what the residents say: the rumour or the whispers.
@@ -338,6 +410,8 @@ func _prepare(id: StringName, speaker: Node3D) -> Turn:
 func _begin_story() -> void:
 	var turn: Turn = _waiting.pop_front()
 	_story = turn
+	if turn.can_be_skipped and _since_talk_s > NEW_TALK_AFTER_S:
+		_hint_left_s = HINT_S
 	if turn.line != null:
 		_story_sound.volume_db = turn.louder_db
 		_say(turn, _story_sound)
@@ -352,9 +426,11 @@ func _end_story() -> void:
 	if _story == null:
 		return
 	var id: StringName = _story.id
+	_was_skipped = _story.is_skipped
 	_story = null
 	_story_sound.stop()
 	_update_subtitle()
+	_update_hint()
 	line_ended.emit(id)
 
 
@@ -486,6 +562,11 @@ func _is_near(sound: AudioStreamPlayer3D) -> bool:
 	return camera == null or camera.global_position.distance_to(sound.global_position) < sound.max_distance
 
 
+func _update_hint() -> void:
+	_hint.visible = _is_skip_offered and is_skippable() and _hint_left_s > 0.0
+	_hint.modulate.a = clampf(minf(HINT_S - _hint_left_s, _hint_left_s) / HINT_FADES_S, 0.0, 1.0)
+
+
 func _on_settings_changed() -> void:
 	var larger: float = Settings.text_scale - 1.0
 	(_first_row.get_parent().get_parent() as Control).add_theme_constant_override(
@@ -497,6 +578,8 @@ func _on_settings_changed() -> void:
 	for row: Label in _answer_rows:
 		row.add_theme_font_size_override(&"font_size", mini(
 				roundi(ANSWER_LETTER_SIZE * Settings.text_scale), MOST_ANSWER_LETTER_SIZE))
+	_hint.add_theme_font_size_override(&"font_size", roundi(HINT_LETTER_SIZE * Settings.text_scale))
+	_hint.text = HINT % Settings.key_name(&"interact")
 	ask(_options)
 	for turn: Turn in _sounding():
 		_divide(turn)
