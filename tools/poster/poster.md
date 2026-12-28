@@ -77,3 +77,9 @@ A line below it, if there is to be one:
 The olive sleeve, the gloves, the harpoon gun and the lamp are those that the player sees in the game, and so is the hall. Her face, her hair and the rest of her clothes appear nowhere in the game and were chosen for the poster.
 
 For the look of the place a screenshot can be given to the generator as a reference: `phases/phase-5/evidence/working_1_arrival.jpg`.
+
+`title.jpg` is the picture at the top of the READMEs: the last shot of the teaser, with the poster beside the old sluice. It is taken from the finished film:
+
+```
+ffmpeg -ss 61 -i build/teaser/Poltva-teaser.mp4 -frames:v 1 -q:v 3 -map_metadata -1 tools/poster/title.jpg
+```
