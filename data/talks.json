@@ -1217,14 +1217,9 @@
       "ostap_made_the_drought"
     ],
     "lines": [
-      "myroslava_sluice_01",
-      "ostap_sluice_01",
       "myroslava_water_01",
       "ostap_water_01",
-      "myroslava_water_02",
-      "ostap_water_02",
-      "ostap_water_03",
-      "ostap_bell_03"
+      "ostap_water_02"
     ],
     "teaches": [
       "ostap_made_the_drought"
@@ -1246,15 +1241,10 @@
     "lines": [
       "myroslava_dam_01",
       "ostap_dam_01",
-      "ostap_dam_02",
       "myroslava_dam_02",
+      "ostap_dam_02",
       "ostap_dam_03",
-      "ostap_dam_04",
-      "ostap_dam_05",
-      "ostap_dam_06",
-      "ostap_dam_09",
-      "myroslava_dam_03",
-      "ostap_dam_07"
+      "ostap_dam_04"
     ],
     "teaches": [
       "dam_will_break"

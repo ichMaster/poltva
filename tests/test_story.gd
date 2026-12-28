@@ -577,8 +577,8 @@ func test_ostap_sends_her_out_and_the_dam_cracks_before_her_eyes() -> void:
 			ostap.begin_talk(_her)
 			assert_true(await _until(func() -> bool: return not ostap.is_talking(), 180.0))
 	assert_true(QuestState.has_heard(&"ostap_bell_02"), "about the bell")
-	assert_true(QuestState.has_heard(&"ostap_water_03"), "why he shut the water off")
-	assert_true(QuestState.has_heard(&"ostap_dam_07"), "about the dam")
+	assert_true(QuestState.has_heard(&"ostap_water_02"), "why he shut the water off")
+	assert_true(QuestState.has_heard(&"ostap_dam_04"), "about the dam")
 	for answer: StringName in [&"ostap_look", &"ostap_drought_1", &"ostap_drought_2", &"ostap_look"] as Array[StringName]:
 		await _seconds(BALANCE.dam_cracks_after_s + 5.0)
 		assert_eq(ostap.choose_talk().id, answer)

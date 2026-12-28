@@ -1097,11 +1097,11 @@
  },
  "myroslava_dam_01": {
   "made_by": "voice",
-  "text": "Чу́ю… Гуде́. Що то?",
-  "file": "7099e06e828617736e44",
-  "source": "446ece4649cdaef0dbfa",
-  "take": 8,
-  "tried": 8
+  "text": "А що то гуде́?",
+  "file": "6ef32bed5b0dd2fdf9e5",
+  "source": "2a457771d0164b47cf9c",
+  "take": 10,
+  "tried": 11
  },
  "myroslava_dam_02": {
   "made_by": "voice",
@@ -1110,14 +1110,6 @@
   "source": "b9f0fd50f9098c4b7acb",
   "take": 7,
   "tried": 7
- },
- "myroslava_dam_03": {
-  "made_by": "voice",
-  "text": "А з ва́ми що бу́де?",
-  "file": "68add955445d0c2eb304",
-  "source": "7f6299bedb84066643d1",
-  "take": 4,
-  "tried": 6
  },
  "myroslava_drought_01": {
   "made_by": "voice",
@@ -1697,14 +1689,6 @@
   "take": 8,
   "tried": 10
  },
- "myroslava_sluice_01": {
-  "made_by": "voice",
-  "text": "Тут ці́лий шлюз… А мені́ ніхто́ й сло́вом. Чого́ так?",
-  "file": "ad15257278f971460238",
-  "source": "77d5457b70960180e6ed",
-  "take": 0,
-  "tried": 2
- },
  "myroslava_story_01": {
   "made_by": "voice",
   "text": "Миросла́ва. Обхі́дниця. Зі Стари́х Млині́в.",
@@ -1841,14 +1825,6 @@
   "take": 2,
   "tried": 3
  },
- "myroslava_water_02": {
-  "made_by": "voice",
-  "text": "І ви перекри́ли.",
-  "file": "855281decf0fb116a8e9",
-  "source": "4ac51745b032093e3daa",
-  "take": 1,
-  "tried": 3
- },
  "myroslava_who_01": {
   "made_by": "voice",
   "text": "Так. І моя́ роди́на заги́нула.",
@@ -1929,14 +1905,6 @@
   "take": 8,
   "tried": 9
  },
- "ostap_bell_03": {
-  "made_by": "voice",
-  "text": "Ось, приклади́ ру́ку. До стіни́, до стіни́… Чу́єш?",
-  "file": "dee2ed6caacaa2b2a3fb",
-  "source": "90c0ad97395ab1fff2fb",
-  "take": 4,
-  "tried": 6
- },
  "ostap_calls_01": {
   "made_by": "voice",
   "text": "Ді́вчино! Ряту́й! До ме́не!",
@@ -1987,67 +1955,35 @@
  },
  "ostap_dam_01": {
   "made_by": "voice",
-  "text": "Гре́бля. Гна́това. Тако́ї води́ вона́ не вде́ржить… Цю ніч не вде́ржить.",
-  "file": "092183f0096380c79752",
-  "source": "d5c6858640c0d5f69854",
-  "take": 6,
-  "tried": 8
+  "text": "Гре́бля. Цю ніч не вде́ржить. А Гнат зна́є — і мовчи́ть.",
+  "file": "c1c0a12ae20682fd9109",
+  "source": "bd6c0207246c0494b245",
+  "take": 10,
+  "tried": 11
  },
  "ostap_dam_02": {
   "made_by": "voice",
-  "text": "А він зна́є! Зна́є — і мовчи́ть. Хід замурува́в, мене́ в ме́ртві записа́в…",
-  "file": "03b8ab2cbf306e8f76df",
-  "source": "8fe14472a6bbe9ac014a",
-  "take": 8,
-  "tried": 8
+  "text": "Тоді́ дзвін. Уда́риш — лю́ди проки́нуться, хтось та врятує́ться.",
+  "file": "d8b82badf832c89b71c9",
+  "source": "c373ac35ebb83df1de43",
+  "take": 10,
+  "tried": 11
  },
  "ostap_dam_03": {
   "made_by": "voice",
-  "text": "Тоді́… тоді́ дзвін. Бі́льше нема́ чим.",
-  "file": "55c92e8eddf67c09a0fb",
-  "source": "691a299f4e6be9218324",
-  "take": 8,
-  "tried": 9
+  "text": "Або́… стари́й шлюз. Со́тню ро́ків не відкрива́ли. Чи працю́є, чи забере́ всю во́ду — не зна́ю.",
+  "file": "36372574701c962d25bd",
+  "source": "09b3f49163fbe99476d3",
+  "take": 10,
+  "tried": 12
  },
  "ostap_dam_04": {
   "made_by": "voice",
-  "text": "У дзвін уда́риш — лю́ди проки́нуться. Хтось та врятує́ться. І про Гна́та взна́ють.",
-  "file": "e1b88a5dd6f5ea318f22",
-  "source": "9eff4665e2194cab3c9b",
-  "take": 7,
-  "tried": 7
- },
- "ostap_dam_05": {
-  "made_by": "voice",
-  "text": "Але́ зна́єш… є ще одне́. Я так ду́мав… мо́же, стари́й шлюз відкри́ти мо́жна.",
-  "file": "9eff7c96ccfaa2d915f7",
-  "source": "34220a60a66cc718aba8",
-  "take": 13,
-  "tried": 14
- },
- "ostap_dam_06": {
-  "made_by": "voice",
-  "text": "Його́ вже со́тню ро́ків не відкрива́ли. Мо́же, він і не працю́є.",
-  "file": "73eecad52a0729f019f0",
-  "source": "8ece8fc76577725e742c",
-  "take": 9,
-  "tried": 9
- },
- "ostap_dam_07": {
-  "made_by": "voice",
-  "text": "А я… я ж удо́ма. Чу́єш, як гуде́? Іди́ глянь на не́ї. Он, з містка́ ви́дно.",
-  "file": "84371d03b2b1fa9c08ea",
-  "source": "6de6884c497da3d24ff2",
-  "take": 20,
-  "tried": 21
- },
- "ostap_dam_09": {
-  "made_by": "voice",
-  "text": "Чи забере́ він усю́ во́ду? Не зна́ю, ді́вчино. Ніхто́ не зна́є.",
-  "file": "c234615e7d17bda8c5da",
-  "source": "61b347ba503e315d6dba",
-  "take": 2,
-  "tried": 2
+  "text": "Іди́ глянь на гре́блю. Он, з містка́ ви́дно.",
+  "file": "80cc5683ea6a6451b7ce",
+  "source": "6ac0d4fc6e1c9e4e2211",
+  "take": 8,
+  "tried": 10
  },
  "ostap_drought_01": {
   "made_by": "voice",
@@ -2161,14 +2097,6 @@
   "take": 9,
   "tried": 9
  },
- "ostap_sluice_01": {
-  "made_by": "voice",
-  "text": "Бо Гнат звелі́в мовча́ти. А вони́… ну, боя́ться. І со́ромно їм.",
-  "file": "ae703de8a2cfef117f1c",
-  "source": "ac3b6456d7a6a64552c5",
-  "take": 2,
-  "tried": 2
- },
  "ostap_truth_01": {
   "made_by": "voice",
   "text": "Ох, як уда́рила! Ну все… До́сить мені́ ме́ртвим бу́ти.",
@@ -2187,27 +2115,19 @@
  },
  "ostap_water_01": {
   "made_by": "voice",
-  "text": "Я… Тут маца́ки. Налі́зло їх — хма́ра! Водо́ю йшли, до люде́й.",
-  "file": "43a8d07b7ec13166f5d0",
-  "source": "feca94c5331c3c7a7c45",
-  "take": 9,
-  "tried": 9
+  "text": "Я… Мацакі́в налі́зло — хма́ра! До люде́й пливли́. То я й перекри́в, он тим черво́ним.",
+  "file": "c191b4047b40be418e41",
+  "source": "40269f7a37f935ba2e40",
+  "take": 12,
+  "tried": 12
  },
  "ostap_water_02": {
   "made_by": "voice",
-  "text": "Перекри́в, он тим черво́ним. Без води́ вони́ не попливу́ть… Ду́мав, урятува́в усі́х.",
-  "file": "da08615eff3faa0bde0f",
-  "source": "d4bf538c51c7992e5d25",
-  "take": 4,
-  "tried": 4
- },
- "ostap_water_03": {
-  "made_by": "voice",
-  "text": "А вона́ ніку́ди не ді́лася! Ти́сне, ко́лесо закли́нило. Помили́вся я… Ду́рень стари́й!",
-  "file": "a01a0a57fcf3cd5e3609",
-  "source": "74cdf5ffab4d816aac47",
-  "take": 3,
-  "tried": 5
+  "text": "А вода́ ти́сне, ко́лесо закли́нило. Помили́вся я… Ду́рень стари́й!",
+  "file": "9bac829b80f9be5c1552",
+  "source": "a2d72cecdc01af72bff2",
+  "take": 7,
+  "tried": 7
  },
  "resident_1_boat_01": {
   "made_by": "voice",

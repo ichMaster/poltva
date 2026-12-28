@@ -1782,33 +1782,11 @@
     "requires": []
   },
   {
-    "id": "myroslava_sluice_01",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "Тут цілий шлюз… А мені ніхто й словом. Чого так?",
-    "spoken_uk": "Тут ці́лий шлюз… А мені́ ніхто́ й сло́вом. Чого́ так?",
-    "audio": "audio/voice/myroslava_sluice_01.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": []
-  },
-  {
-    "id": "ostap_sluice_01",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Бо Гнат звелів мовчати. А вони… ну, бояться. І соромно їм.",
-    "spoken_uk": "Бо Гнат звелі́в мовча́ти. А вони́… ну, боя́ться. І со́ромно їм.",
-    "audio": "audio/voice/ostap_sluice_01.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": []
-  },
-  {
     "id": "ostap_water_01",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "Я… Тут мацаки. Налізло їх — хмара! Водою йшли, до людей.",
-    "spoken_uk": "Я… Тут маца́ки. Налі́зло їх — хма́ра! Водо́ю йшли, до люде́й.",
+    "text_uk": "Я… Мацаків налізло — хмара! До людей пливли. То я й перекрив, он тим червоним.",
+    "spoken_uk": "Я… Мацакі́в налі́зло — хма́ра! До люде́й пливли́. То я й перекри́в, он тим черво́ним.",
     "audio": "audio/voice/ostap_water_01.ogg",
     "stage": 4,
     "water": "any",
@@ -1818,31 +1796,9 @@
     "id": "ostap_water_02",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "Перекрив, он тим червоним. Без води вони не попливуть… Думав, урятував усіх.",
-    "spoken_uk": "Перекри́в, он тим черво́ним. Без води́ вони́ не попливу́ть… Ду́мав, урятува́в усі́х.",
+    "text_uk": "А вода тисне, колесо заклинило. Помилився я… Дурень старий!",
+    "spoken_uk": "А вода́ ти́сне, ко́лесо закли́нило. Помили́вся я… Ду́рень стари́й!",
     "audio": "audio/voice/ostap_water_02.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": []
-  },
-  {
-    "id": "ostap_water_03",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "А вона нікуди не ділася! Тисне, колесо заклинило. Помилився я… Дурень старий!",
-    "spoken_uk": "А вона́ ніку́ди не ді́лася! Ти́сне, ко́лесо закли́нило. Помили́вся я… Ду́рень стари́й!",
-    "audio": "audio/voice/ostap_water_03.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": []
-  },
-  {
-    "id": "ostap_bell_03",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Ось, приклади руку. До стіни, до стіни… Чуєш?",
-    "spoken_uk": "Ось, приклади́ ру́ку. До стіни́, до стіни́… Чу́єш?",
-    "audio": "audio/voice/ostap_bell_03.ogg",
     "stage": 4,
     "water": "any",
     "requires": []
@@ -2021,8 +1977,8 @@
     "id": "ostap_dam_01",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "Гребля. Гнатова. Такої води вона не вдержить… Цю ніч не вдержить.",
-    "spoken_uk": "Гре́бля. Гна́това. Тако́ї води́ вона́ не вде́ржить… Цю ніч не вде́ржить.",
+    "text_uk": "Гребля. Цю ніч не вдержить. А Гнат знає — і мовчить.",
+    "spoken_uk": "Гре́бля. Цю ніч не вде́ржить. А Гнат зна́є — і мовчи́ть.",
     "audio": "audio/voice/ostap_dam_01.ogg",
     "stage": 4,
     "water": "any",
@@ -2035,8 +1991,8 @@
     "id": "ostap_dam_02",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "А він знає! Знає — і мовчить. Хід замурував, мене в мертві записав…",
-    "spoken_uk": "А він зна́є! Зна́є — і мовчи́ть. Хід замурува́в, мене́ в ме́ртві записа́в…",
+    "text_uk": "Тоді дзвін. Удариш — люди прокинуться, хтось та врятується.",
+    "spoken_uk": "Тоді́ дзвін. Уда́риш — лю́ди проки́нуться, хтось та врятує́ться.",
     "audio": "audio/voice/ostap_dam_02.ogg",
     "stage": 4,
     "water": "any",
@@ -2049,8 +2005,8 @@
     "id": "ostap_dam_03",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "Тоді… тоді дзвін. Більше нема чим.",
-    "spoken_uk": "Тоді́… тоді́ дзвін. Бі́льше нема́ чим.",
+    "text_uk": "Або… старий шлюз. Сотню років не відкривали. Чи працює, чи забере всю воду — не знаю.",
+    "spoken_uk": "Або́… стари́й шлюз. Со́тню ро́ків не відкрива́ли. Чи працю́є, чи забере́ всю во́ду — не зна́ю.",
     "audio": "audio/voice/ostap_dam_03.ogg",
     "stage": 4,
     "water": "any",
@@ -2063,65 +2019,9 @@
     "id": "ostap_dam_04",
     "speaker": "ostap",
     "kind": "talk",
-    "text_uk": "У дзвін удариш — люди прокинуться. Хтось та врятується. І про Гната взнають.",
-    "spoken_uk": "У дзвін уда́риш — лю́ди проки́нуться. Хтось та врятує́ться. І про Гна́та взна́ють.",
+    "text_uk": "Іди глянь на греблю. Он, з містка видно.",
+    "spoken_uk": "Іди́ глянь на гре́блю. Он, з містка́ ви́дно.",
     "audio": "audio/voice/ostap_dam_04.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": [
-      "ostap_is_alive",
-      "ostap_rings_the_bell"
-    ]
-  },
-  {
-    "id": "ostap_dam_05",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Але знаєш… є ще одне. Я так думав… може, старий шлюз відкрити можна.",
-    "spoken_uk": "Але́ зна́єш… є ще одне́. Я так ду́мав… мо́же, стари́й шлюз відкри́ти мо́жна.",
-    "audio": "audio/voice/ostap_dam_05.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": [
-      "ostap_is_alive",
-      "ostap_rings_the_bell"
-    ]
-  },
-  {
-    "id": "ostap_dam_06",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Його вже сотню років не відкривали. Може, він і не працює.",
-    "spoken_uk": "Його́ вже со́тню ро́ків не відкрива́ли. Мо́же, він і не працю́є.",
-    "audio": "audio/voice/ostap_dam_06.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": [
-      "ostap_is_alive",
-      "ostap_rings_the_bell"
-    ]
-  },
-  {
-    "id": "ostap_dam_07",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "А я… я ж удома. Чуєш, як гуде? Іди глянь на неї. Он, з містка видно.",
-    "spoken_uk": "А я… я ж удо́ма. Чу́єш, як гуде́? Іди́ глянь на не́ї. Он, з містка́ ви́дно.",
-    "audio": "audio/voice/ostap_dam_07.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": [
-      "ostap_is_alive",
-      "ostap_rings_the_bell"
-    ]
-  },
-  {
-    "id": "ostap_dam_09",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Чи забере він усю воду? Не знаю, дівчино. Ніхто не знає.",
-    "spoken_uk": "Чи забере́ він усю́ во́ду? Не зна́ю, ді́вчино. Ніхто́ не зна́є.",
-    "audio": "audio/voice/ostap_dam_09.ogg",
     "stage": 4,
     "water": "any",
     "requires": [
@@ -2759,17 +2659,6 @@
     "text_uk": "А воду хто спинив? Теж ви?",
     "spoken_uk": "А во́ду хто спини́в? Теж ви?",
     "audio": "audio/voice/myroslava_water_01.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": []
-  },
-  {
-    "id": "myroslava_water_02",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "І ви перекрили.",
-    "spoken_uk": "І ви перекри́ли.",
-    "audio": "audio/voice/myroslava_water_02.ogg",
     "stage": 4,
     "water": "any",
     "requires": []
@@ -3981,8 +3870,8 @@
     "id": "myroslava_dam_01",
     "speaker": "myroslava",
     "kind": "talk",
-    "text_uk": "Чую… Гуде. Що то?",
-    "spoken_uk": "Чу́ю… Гуде́. Що то?",
+    "text_uk": "А що то гуде?",
+    "spoken_uk": "А що то гуде́?",
     "audio": "audio/voice/myroslava_dam_01.ogg",
     "stage": 4,
     "water": "any",
@@ -3998,20 +3887,6 @@
     "text_uk": "І що, як упаде?",
     "spoken_uk": "І що, як упаде́?",
     "audio": "audio/voice/myroslava_dam_02.ogg",
-    "stage": 4,
-    "water": "any",
-    "requires": [
-      "ostap_is_alive",
-      "ostap_rings_the_bell"
-    ]
-  },
-  {
-    "id": "myroslava_dam_03",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "А з вами що буде?",
-    "spoken_uk": "А з ва́ми що бу́де?",
-    "audio": "audio/voice/myroslava_dam_03.ogg",
     "stage": 4,
     "water": "any",
     "requires": [

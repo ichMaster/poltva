@@ -124,7 +124,7 @@ func test_he_draws_the_bolt_with_his_last_word() -> void:
 		assert_false(_door()._is_opening)
 		await get_tree().physics_frame
 	_clock.restore()
-	assert_true(QuestState.has_heard(&"ostap_dam_07"), "to the last word")
+	assert_true(QuestState.has_heard(&"ostap_dam_04"), "to the last word")
 	_now_s = 0.0
 	var bolt: Node3D = _door().get_node("Leaf/Bolt")
 	var bolted_z: float = bolt.position.z

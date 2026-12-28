@@ -76,7 +76,7 @@ const DRY_BUS: StringName = &"Voice"
 ## takes the same width and leaves the corners to other texts.
 const ROW_LETTERS: int = 45
 ## If a row had more letters than this, the text is shown in parts, one after the other.
-const MOST_ROW_LETTERS: int = 50
+const MOST_ROW_LETTERS: int = 51
 const TALK_LETTER_SIZE: int = 32
 const RUMOUR_LETTER_SIZE: int = 27
 const ANSWER_LETTER_SIZE: int = 30
