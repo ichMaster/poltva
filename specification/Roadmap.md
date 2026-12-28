@@ -17,7 +17,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
-| 5. Atmosphere | Awaiting validation | Dec 25, 2026, 22:13 | Dec 28, 2026, 22:58 | 39 h 41 min |
+| 5. Atmosphere | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 22:13 | Dec 28, 2026, 23:56 | 40 h 2 min |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
@@ -25,10 +25,13 @@ A phase moves through four statuses: Not started, In progress, Awaiting validati
 
 ### Accepted without a check
 
-The owner closed Phases 1 to 4 on Dec 25, 2026 and decided to skip the checks that were still open. All their Test and Agent criteria had passed. Not checked are:
+The owner closed Phases 1 to 4 on Dec 25, 2026 and Phase 5 on Dec 28, 2026, and decided to skip the checks that were still open. All Test and Agent criteria had passed. Not checked are:
 
-- **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 asks the same questions (5.8).
-- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and on Dec 26 all limits were kept in every zone. The builds of the evenings of Dec 27 and Dec 28 kept them too, the last one in the second of two runs over all zones ([numbers](../phases/phase-5/evidence/measurements.md)).
+- **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 was to answer the same questions, but it has not taken place either.
+- **The recordings by ear** (5.3). Programs have recognised the words of all 358 recordings and checked their language, length and loudness. Nobody has listened to all of them with the subtitles on.
+- **The trial with three new players** (5.8). How long people need who do not know the level, and whether they find their way without help, is unknown. A program that knows the way and stops nowhere needs 13 to 17 minutes.
+- **Performance on a MacBook M1.** All measurements come from an M1 Pro with its stricter limit for graphics, which the owner accepted for 5.4.
+- **Performance between Phase 3 and Phase 5.** The last measurement before Phase 5, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and on Dec 26 all limits were kept in every zone. The builds of the evenings of Dec 27 and Dec 28 kept them too, the last one in the second of two runs over all zones ([numbers](../phases/phase-5/evidence/measurements.md)). After it only the time at which the gangway falls after the bell and the icon have changed, and nothing was measured again.
 
 ## How a phase is described
 
@@ -46,7 +49,7 @@ A phase is ready for validation when all its Test and Agent criteria pass. It is
 
 The criteria restate numbers from [Design.md](Design.md) and [Architecture.md](Architecture.md). If a number changes there, it changes here in the same commit. Thresholds that appear only in this document are *(proposed)*.
 
-**How frame time is measured.** A release build at 1920 × 1080 with vertical sync on, as in the game, for 60 seconds after a 5-second warm-up. "Holds 60 fps" means two things: at each of the five viewpoints at most 1 % of the pictures stay on the screen longer than 1/60 s, and the graphics keep their limit. The times of the pictures come from macOS, and a picture counts as late above 17 ms, which leaves room for rounding. The target is a MacBook M1. The development machine is an M1 Pro, whose GPU is roughly twice as fast, so on it graphics must stay within 4.5 ms instead of 9 ms. CPU limits stay the same. A result from the M1 Pro is always reported as such. It is enough to pass the gate of Phase 0; the measurement on an M1 is required in Phase 5.
+**How frame time is measured.** A release build at 1920 × 1080 with vertical sync on, as in the game, for 60 seconds after a 5-second warm-up. "Holds 60 fps" means two things: at each of the five viewpoints at most 1 % of the pictures stay on the screen longer than 1/60 s, and the graphics keep their limit. The times of the pictures come from macOS, and a picture counts as late above 17 ms, which leaves room for rounding. The target is a MacBook M1. The development machine is an M1 Pro, whose GPU is roughly twice as fast, so on it graphics must stay within 4.5 ms instead of 9 ms. CPU limits stay the same. A result from the M1 Pro is always reported as such. It is enough to pass the gate of Phase 0; for Phase 5 the owner accepted it as well.
 
 The GPU time comes from a second run of the same length that presents nothing, because in a window macOS lowers the clock of a GPU that is partly idle and the same work then takes longer. The limit applies to the time from the start of a frame's first Metal command buffer to the end of its last, averaged over all frames of a viewpoint and then over the five viewpoints with equal weight. Frames overlap on the GPU in this run, so this time is slightly higher than the cost of a frame drawn alone. `tools/measure.sh` does both runs and compares every line with its limit. The screen must be unlocked, or macOS shows no pictures and the run does not count.
 
@@ -266,7 +269,7 @@ The owner changed two of these on Dec 26, 2026, in Phase 5: in a drought feelers
 - **Release build.** The signed `.app`, from [Build](Architecture.md#build).
 - **Trial with new players** and the fixes that follow from it.
 
-**Not in this phase.** New mechanics, zones, characters or story events. On Dec 26 and 27, 2026 the owner asked for some of them while validating: they are the answers 12 to 48 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
+**Not in this phase.** New mechanics, zones, characters or story events. From Dec 26 to 28, 2026 the owner asked for some of them while validating: they are the answers 12 to 76 in the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
 **Settled before the start.** The voices and the music are made with ElevenLabs, music plays on the whole level, and 60 fps are checked on the M1 Pro with its stricter limit for graphics: see the [decisions of Phase 5](../phases/phase-5/decisions.md#answers-before-the-start).
 
@@ -291,7 +294,7 @@ The level is done when every condition is met. The criteria that prove each one 
 - [x] Both endings are reachable, and their consequences are visible in the hall (4.2, 4.3).
 - [x] The level can be completed without a single kill (4.4).
 - [x] A water change never traps the player without an exit (1.3, 1.4).
-- [ ] The frame rate stays at 60 or above with 30 residents in the hall (5.4).
+- [x] The frame rate stays at 60 or above with 30 residents in the hall (5.4). Measured on an M1 Pro with the stricter limit for graphics.
 - [x] An automated test passes through every stage without errors (4.1).
 - [ ] Every line has a recording and a subtitle that match (5.2, 5.3).
 
