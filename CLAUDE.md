@@ -33,7 +33,7 @@ Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill
 ## Toolchain
 
 - Godot 4.7 (4.7.2 is installed at `/opt/homebrew/bin/godot`), Mobile renderer, GDScript with strict typing. The Mobile renderer lights a mesh with at most 8 omni lights.
-- Target: macOS on Apple Silicon (arm64), 60 fps at 1920 × 1080 on a MacBook M1.
+- Target: macOS on Apple Silicon (arm64), 60 fps at 1920 × 1080 on a MacBook M1. There is also a build for Windows (x86_64, Vulkan), which can only be made and not tried here.
 - Models: Python scripts run in Blender, exported to glTF. Blender 5.3.1 is installed at `/opt/homebrew/bin/blender`.
 
 ## Commands
@@ -48,6 +48,7 @@ godot --path . -- --debug-keys         # with keys for checking: F1-F3 water, F4
                                        # also together with --game, and in the build: open build/Poltva.app --args --debug-keys
 godot --path . -- --probe              # the level with a free camera and no player
 tools/build.sh                         # build/Poltva.app; opens a window to compile the shaders; --without-music in a clone that has none
+tools/make_installers.sh               # build/installers/: a disk image for macOS and an installer for Windows; --mac, --windows; needs NSIS
 tools/make_icon.sh                     # the icon of the app again, tools/icon/
 tools/make_menu_picture.sh             # the picture of the hall behind the menu again, after a change of the look
 tools/make_teaser.sh                   # the teaser, build/teaser/Poltva-teaser.mp4; --upright for TikTok and Instagram, --draft, --stills, --shot <name>, see teaser/README.md

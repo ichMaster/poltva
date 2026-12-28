@@ -56,13 +56,13 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 | Residents | 30 |
 | Enemies | 14: 11 feelers, 3 Mason guards |
 | Endings | 2 |
-| Platform | macOS on Apple Silicon |
+| Platform | macOS on Apple Silicon; an installer for Windows, which has not been tried on a PC yet |
 | Voice-over | Every line, in Ukrainian |
 
 ## Non-goals
 
 - No fluid simulation: the water is a plane whose height the game sets.
-- No platform other than Mac in this version.
+- No platform other than Mac and Windows in this version.
 - Combat is not the main source of challenge, and killing is never required.
 - Single-player only *(proposed)*.
 - One handcrafted level, no procedural content *(proposed)*.
@@ -70,5 +70,5 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 ## Decisions made
 
 - All lines are voiced.
-- This version runs on Mac only.
+- This version is made for the Mac: all measurements and checks are done there. Since December 28, 2026 there is also a build for Windows.
 - Engine: Godot 4 with GDScript. Models: Blender scripts. Development: Claude Code with Opus 5.6.

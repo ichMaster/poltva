@@ -2,7 +2,7 @@
 
 Poltva is a first-person game set in the storm drains under Lviv. It is 2091, and 63 years have passed since a nuclear war destroyed the cities. The first level, Dry Ford, is a brick hall where about two hundred people live above a canal. The water rises and falls, and at night a bell rings that nobody admits to ringing. Myroslava, who is afraid of deep water, finds out who rings it and decides whether the people learn the truth. The level takes about 25 to 40 minutes, has two endings and can be finished without a single fight.
 
-The game speaks Ukrainian: voices, subtitles and menus. It runs on Macs with Apple Silicon and macOS 14 or later.
+The game speaks Ukrainian: voices, subtitles and menus. It runs on Macs with Apple Silicon and macOS 14 or later. There is also a build for 64-bit Windows 10 or later, which nobody has tried on a PC yet.
 
 ![The hall of Dry Ford](menu/backdrop.jpg)
 
@@ -34,6 +34,8 @@ tools/test.sh           # all tests, without a window; only the one of the music
 tools/test.sh menus     # one file, tests/test_menus.gd
 ```
 
+To give the game to somebody else, `tools/make_installers.sh` makes `build/installers/Poltva-1.0.0-mac.dmg` and `build/installers/Poltva-1.0.0-windows-setup.exe`. The second needs NSIS (`brew install makensis`); `--mac` or `--windows` makes only one of them.
+
 For checking the level, the argument `--debug-keys` adds keys for the water, the zones and the bell. The game shows the list of them:
 
 ```
@@ -45,13 +47,21 @@ The design documents are in [specification](specification/), the rules for chang
 
 ## Opening the app on another Mac
 
-The build has a valid signature, but it is not notarised by Apple. The Mac that built it opens it at once. To pass it on, pack it with `ditto -c -k --keepParent build/Poltva.app Poltva.zip`. On the other Mac, macOS refuses at first:
+The build has a valid signature, but it is not notarised by Apple. The Mac that built it opens it at once. To pass it on, use the disk image from `tools/make_installers.sh`. On the other Mac, macOS refuses at first:
 
 1. Open the app once and close the message.
 2. Open System Settings, Privacy & Security, and scroll down to Security. For about an hour there is a button "Open Anyway" beside the name of the app.
 3. Click it and confirm with the password. From then on the app opens like any other.
 
 On macOS 14 it is enough to click the app with the right button, choose Open and confirm. Allow this only for a copy from somebody you trust.
+
+## Installing it on Windows
+
+1. Start `Poltva-1.0.0-windows-setup.exe`. The installer has no signature of a known publisher, so Windows may say that it protected your PC. Click "More info", then "Run anyway", and only if the file comes from somebody you trust.
+2. Follow the installer. It needs no administrator and puts the game into `%LOCALAPPDATA%\Programs\Poltva`.
+3. Start Poltva from the Start menu. The game needs a graphics card with a driver for Vulkan.
+
+The game is removed in the settings of Windows, under the installed apps. The saved games and settings stay in `%APPDATA%\Godot\app_userdata\Poltva`.
 
 ## How it was made
 

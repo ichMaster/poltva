@@ -59,6 +59,8 @@ func test_the_build_holds_what_the_game_reads_and_no_tests_or_generators() -> vo
 	unneeded.append("res://addons/gut/gut.gd")
 	for path: String in unneeded:
 		assert_true(_matches(path, left_out), "%s is left out" % path)
+	for key: String in ["export_filter", "include_filter", "exclude_filter", "script_export_mode"]:
+		assert_eq(presets.get_value("preset.1", key), presets.get_value("preset.0", key), "Windows gets the same: " + key)
 
 
 ## The project and the build name the same version, and the build has its own icon. The engine
@@ -77,6 +79,18 @@ func test_the_build_is_the_release_of_the_project() -> void:
 	assert_eq(FileAccess.get_file_as_bytes(icon).slice(0, 4).get_string_from_ascii(), "icns", icon)
 	var window_icon: Texture2D = load(str(ProjectSettings.get_setting("application/config/icon")))
 	assert_gte(window_icon.get_width(), 256)
+
+
+func test_the_build_for_windows_is_the_same_release() -> void:
+	var presets: ConfigFile = ConfigFile.new()
+	assert_eq(presets.load("res://export_presets.cfg"), OK)
+	assert_eq(presets.get_value("preset.1", "name"), "Windows", "tools/make_installers.sh asks for it by this name")
+	var version: String = str(ProjectSettings.get_setting("application/config/version")) + ".0"
+	for key: String in ["file_version", "product_version"]:
+		assert_eq(str(presets.get_value("preset.1.options", "application/" + key)), version, key)
+	assert_true(presets.get_value("preset.1.options", "shader_baker/enabled"))
+	var icon: String = presets.get_value("preset.1.options", "application/icon")
+	assert_eq(FileAccess.get_file_as_bytes(icon).slice(0, 4), PackedByteArray([0, 0, 1, 0]), icon)
 
 
 ## The window opens in the colour in which the first screen begins, without the picture of the

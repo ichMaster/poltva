@@ -1,6 +1,7 @@
 #!/bin/sh
-# Renders the icon of the app with Blender: tools/icon/icon.icns for the build, and
-# tools/icon/icon.png for the window of a game that runs from the project. It takes about a minute.
+# Renders the icon of the app with Blender: tools/icon/icon.icns for the build, tools/icon/icon.ico for
+# the one for Windows, and tools/icon/icon.png for the window of a game that runs from the project. It
+# takes about a minute and needs ffmpeg for the second.
 set -e
 cd "$(dirname "$0")/.."
 . tools/common.sh
@@ -31,5 +32,14 @@ scale large 512 512x512
 scale large 1024 512x512@2x
 iconutil --convert icns --output tools/icon/icon.icns "$FOLDER/icon.iconset"
 cp "$FOLDER/icon.iconset/icon_256x256.png" tools/icon/icon.png
+# The sizes that Windows shows. Only the largest may be packed.
+scale small 48 48x48
+scale small 64 64x64
+set --
+for SIZE in 16 32 48 64 128 256; do
+	set -- "$@" -i "$FOLDER/icon.iconset/icon_${SIZE}x$SIZE.png"
+done
+ffmpeg -hide_banner -loglevel error -y "$@" -map 0 -map 1 -map 2 -map 3 -map 4 -map 5 \
+	-c:v bmp -pix_fmt bgra -c:v:5 png -pix_fmt:v:5 rgba tools/icon/icon.ico
 import_project
-echo "Wrote tools/icon/icon.icns and tools/icon/icon.png"
+echo "Wrote tools/icon/icon.icns, tools/icon/icon.ico and tools/icon/icon.png"

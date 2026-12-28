@@ -170,7 +170,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - **Quick keys:** the keys that change settings during the game, each can be remapped.
 - **Audio:** sound on or off, master, voice, music and effects volume. While the sound is off, a note says so.
 - **Subtitles:** on or off, captions for sounds on or off, text size 100, 125 or 150 % («Звичайний», «Більший», «Найбільший»). A line that no longer fits in two rows comes in parts.
-- **Display:** fullscreen or windowed, brightness, head bob on or off.
+- **Display:** fullscreen or windowed (on Windows the game starts in fullscreen, because a window of 1920 × 1080 does not fit the usual screen there), brightness, head bob on or off.
 
 This version is played with keyboard and mouse only, without a gamepad. Myroslava keeps no journal: whoever has forgotten something can ask people again.
 

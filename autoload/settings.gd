@@ -116,7 +116,8 @@ var subtitles_on: bool = true
 var captions_on: bool = false
 ## One of TEXT_SCALES.
 var text_scale: float = 1.0
-var fullscreen: bool = false
+## A window of 1920 x 1080 is larger than what the usual screen of a PC has room for.
+var fullscreen: bool = OS.has_feature("windows")
 ## 1 is as the pictures are made.
 var brightness: float = 1.0
 var head_bob: bool = true
