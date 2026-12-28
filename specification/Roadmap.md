@@ -17,7 +17,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
-| 5. Atmosphere | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 22:13 | Dec 28, 2026, 23:56 | 40 h 2 min |
+| 5. Atmosphere | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 22:13 | Dec 29, 2026, 00:07 | 40 h 13 min |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 

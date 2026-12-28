@@ -23,6 +23,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | Dec 28, 2026, 17:21 | Dec 28, 2026, 20:35 | 3 h 14 min | The owner's wishes 68 to 72: a shorter talk with Ostap, the new end after the bell, the fallen vault after the old sluice, skipping of conversations |
 | Dec 28, 2026, 22:11 | Dec 28, 2026, 22:58 | 47 min | The owner's wish 73: the gangway goes right after the bell |
 | Dec 28, 2026, 23:35 | Dec 28, 2026, 23:56 | 21 min | The owner's wishes 74 to 76 up to the validation: the icon, the README with the poster and the teaser, all tests |
+| Dec 28, 2026, 23:56 | Dec 29, 2026, 00:07 | 11 min | After the validation: the installers and release 1.0.0 on GitHub, the numbers in the README (wish 77) |
 
 ## Answers before the start
 

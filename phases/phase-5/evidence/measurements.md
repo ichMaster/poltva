@@ -474,3 +474,5 @@ The build of the evening ran at 23:21, both ways at the same time, again with ex
 The build with Ostap's hut, commit `2ece24b`, ran on Dec 27 from 11:06 to 11:17, one way after the other, with exit code 0 and without errors or warnings. The teaser that came after it changes nothing in the app.
 
 The build with wishes 49 to 54, commit `31dd968`, ran on Dec 27 from 22:06 to 22:18, first as it is and then as the debug version, both times with exit code 0 and without errors or warnings. Tests were running beside the second one, so its times say nothing.
+
+The build of release 1.0.0, which differs from the one before only in its icon, ran on Dec 29 from 00:01 to 00:06 with exit code 0 and without errors or warnings. The debug version was not run again.
