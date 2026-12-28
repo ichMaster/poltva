@@ -130,7 +130,7 @@ func test_the_handle_goes_down_and_up_with_every_ring() -> void:
 	get_tree().physics_frame.disconnect(look)
 	QuestState.bell_rang.disconnect(begin)
 	assert_eq(drawn_m.size(), BALANCE.truth_rings, "rings")
-	assert_lt(BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s, BALANCE.dam_tears_after_truth_s, "the last one begins on a whole cable")
+	assert_lt(BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s, BALANCE.hut_goes_after_truth_s, "the last one begins on a whole cable")
 	for ring: int in drawn_m.size():
 		assert_almost_eq(drawn_m[ring], 0.3, 0.01, "metres down at ring %d" % (ring + 1))
 		assert_almost_eq(back_after_s[ring], 1.05, 0.05, "seconds until it is up again after ring %d" % (ring + 1))
@@ -258,20 +258,51 @@ func test_the_gangway_leads_from_the_room_of_the_keeper_to_the_platform() -> voi
 	assert_lt(result.seconds, 8.0)
 
 
-## Ostap has left his hut by then, and nobody has to cross it any more.
-func test_the_gangway_stands_after_the_truth_until_the_hole_tears_further_open() -> void:
+## The hole tears further open right after the bell and takes it. The cable hangs over the channel alone for as long as
+## the bell rings, and goes with the hut.
+func test_the_gangway_goes_right_after_the_truth_and_the_cable_with_the_hut() -> void:
 	QuestState.begin_stage(5)
-	QuestState.choose(TRUTH)
-	await walker.walk([WalkStep.wait(BALANCE.dam_tears_after_truth_s - 1.0)])
-	assert_false(_pull().is_torn())
-	assert_false(_gangway().is_broken())
-	assert_false(_dam().is_torn_open())
-	assert_false(_sound_of(_gangway()).playing)
 	assert_eq(_solid_places(), 13)
-	_assert_cable_whole()
-	await walker.walk([WalkStep.wait(1.0 + GANGWAY_FALLS_S)])
+	QuestState.choose(TRUTH)
+	await walker.walk([WalkStep.wait(BALANCE.dam_tears_after_truth_s + GANGWAY_FALLS_S)])
 	assert_true(_dam().is_torn_open())
+	assert_true(_gangway().is_broken())
+	assert_eq(_solid_places(), 0)
+	_assert_sounds(_gangway(), &"gangway_break")
+	assert_false(_hut().is_broken(), "Ostap has the time to get out")
+	assert_false(_pull().is_torn())
+	_assert_cable_whole()
+	await walker.walk([WalkStep.wait(BALANCE.hut_goes_after_truth_s - BALANCE.dam_tears_after_truth_s - GANGWAY_FALLS_S - 0.5)])
+	assert_false(_hut().is_broken())
+	assert_false(_pull().is_torn())
+	_assert_cable_whole()
+	await walker.walk([WalkStep.wait(0.5 + GANGWAY_FALLS_S)])
+	assert_true(_hut().is_broken())
+	assert_true(_pull().is_torn())
 	await _assert_broken()
+
+
+## She turns around with the pull and runs for the hut and the old sluice. The way is gone before she is over it.
+func test_after_the_truth_nobody_runs_back_over_the_gangway(water: WaterSystem.State = use_parameters([DROUGHT, SURGE])) -> void:
+	QuestState.begin_stage(5)
+	WaterSystem.set_state_immediately(water)
+	player.place_at(Vector3(4.6, PLATFORM_Y, -85.5))
+	await wait_physics_frames(2)
+	QuestState.choose(TRUTH)
+	var farthest_x: Array[float] = [INF]
+	var look: Callable = func() -> void:
+		if player.get_motion() == Player.Motion.WALK:
+			farthest_x[0] = minf(farthest_x[0], player.global_position.x)
+	get_tree().physics_frame.connect(look)
+	var result: WalkResult = await walker.walk([
+		WalkStep.run_to(Vector3(4.2, PLATFORM_Y, GANGWAY_Z)), WalkStep.run_to(Vector3(-4.0, PLATFORM_Y, GANGWAY_Z))])
+	get_tree().physics_frame.disconnect(look)
+	gut.p("%s, on her feet as far as x %.1f" % [result.describe(), farthest_x[0]])
+	assert_false(result.is_ok(), "she does not get over it")
+	assert_gt(farthest_x[0], 0.0, "not even to its middle")
+	result = await walker.walk(_out_from_behind_the_gates())
+	assert_true(result.is_ok(), "and gets out: " + result.describe())
+	assert_eq((player.get_node("Condition") as PlayerCondition).get_hits(), 0, "unhurt")
 
 
 ## She still stands at the wheel of the sluice then.
@@ -415,6 +446,10 @@ func _gangway() -> Gangway:
 	return level.get_node("SluiceHall/Props/Gangway")
 
 
+func _hut() -> KeeperHut:
+	return level.get_node("SluiceHall/Props/KeeperHut")
+
+
 func _pull() -> BellPull:
 	return level.get_node("SluiceHall/Props/BellPull")
 
@@ -507,7 +542,7 @@ func _assert_cable_whole() -> void:
 
 
 ## What is seen of the cable at the gangway beside the part over the far bank, which keeps its own
-## piece of it: all meshes that belong to no piece of the way. The zone and its parts are not drawn while she
+## piece of it: all meshes that belong to no piece of the way, but for the broken wood at its end. The zone and its parts are not drawn while she
 ## is where walls hide them, so everything is shown for this look, as from a place outside of all rooms.
 func _cables_over_channel() -> Array[AABB]:
 	(level.get_node("HiddenParts") as HiddenParts).look_from(Vector3.UP * 100.0)
@@ -518,7 +553,7 @@ func _cables_over_channel() -> Array[AABB]:
 	var is_drawn: bool = (zone as Zone).visible
 	(zone as Zone).show()
 	for view: MeshInstance3D in _gangway().find_children("*", "MeshInstance3D", false, false):
-		if view.is_visible_in_tree():
+		if view.is_visible_in_tree() and view.name != &"TornDeck":
 			result.append(view.global_transform * view.get_aabb())
 	(zone as Zone).visible = is_drawn
 	return result

@@ -97,8 +97,8 @@ poltva/
 | Overflow, GateLeaks | `level/` | Water that leaves the sluice hall above a lip, and water at the edges of the jammed gates | none | Overflow: `sluice_level_changed`, `checkpoint_restored`, `level_ended` |
 | SluiceRooms | `level/` | Tells WaterSystem where the sluice hall is | none | none |
 | BellPull | `level/` | The handle of the bell cable on the platform, the choice of the truth | none | `bell_rang`, `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored` |
-| Gangway | `level/` | The way from Ostap's hut to the platform, with a ladder down to the left bank. It breaks when the dam tears further open; the part over the bank stays. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
-| KeeperHut | `level/` | The wooden hut of Ostap beside the dam, which breaks when the dam tears further open; whatever belongs to it goes with it. The scene of zone 6 joins the signals | `washed_away`, `gone_changed` | `tore_open`, `checkpoint_restored` |
+| Gangway | `level/` | The way from Ostap's hut to the platform, with a ladder down to the left bank. It breaks when the dam tears further open; the part over the bank stays, and the cable of the bell goes with the hut. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `washed_away`, `checkpoint_restored` |
+| KeeperHut | `level/` | The wooden hut of Ostap beside the dam, which breaks when the dam tears further open, but after the truth only some seconds later; whatever belongs to it goes with it. The scene of zone 6 joins the signals | `washed_away`, `gone_changed` | `tore_open`, `checkpoint_restored` |
 | KeeperHutRemains | `level/` | Seven floating boards of the hut, after it has broken and in the last shot | none | none |
 | WalkwayCollapse | `level/` | The vault that comes down over the end of the landing before the upper walkway once the old sluice is open: the solid heap, the broken vault, dust and sound. It waits while somebody is below it. After a failure or in a loaded game it lies there at once | `closed_changed` | `choice_made`, `checkpoint_restored` |
 | GoesWithHut | `level/` | Lets a thing of another scene fall with the hut, so far Ostap's stool | none | `washed_away`, `gone_changed` |
@@ -162,7 +162,7 @@ poltva/
 | `player_failed(cause)` | Player | QuestState |
 | `cable_torn` | Gangway | BellPull, joined in the scene of zone 6 |
 | `tore_open` | Dam | Gangway and KeeperHut, joined in the scene of zone 6 |
-| `washed_away` | KeeperHut | Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices. Whoever is still in the hut goes with it: Ostap after the silence, and after the truth only if she has kept him there |
+| `washed_away` | KeeperHut | Gangway, for the cable of the bell, joined in the scene of zone 6; Ostap and GoesWithHut, joined in `level/dry_ford.tscn`. It comes after both choices. Whoever is still in the hut goes with it: Ostap after the silence, and after the truth only if she has kept him there |
 | `saw_her` | Rescue | Hnat and OstapCalls, joined in `level/dry_ford.tscn` |
 | `spared_her` | Rescue | PlayerRescue |
 | `took_her(how, to)` | Rescue | PlayerRescue, and Hnat, joined in `level/dry_ford.tscn` |

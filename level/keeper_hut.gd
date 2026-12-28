@@ -4,7 +4,8 @@ extends Node3D
 ## origin is the middle of its floor, 3 metres above the zero of the water.
 ##
 ## When the hole in the dam tears further open after the choice, the water takes the hut away: the scene
-## of the zone joins Dam.tore_open to break_away(). Within about two seconds it leans over, comes apart into
+## of the zone joins Dam.tore_open to give_way(). After the silence it breaks at once, and after the truth it stands
+## for some seconds yet, so that Ostap gets out. Within about two seconds it leans over, comes apart into
 ## the pieces of tools/blender/sluice_hall/hut.py, and they drift away and sink. Some boards float for a while
 ## longer. Afterwards there are stumps on the wall and on the foot, and the doorway to the porch is open. In a
 ## loaded game or after a failure after the choice it is gone at once.
@@ -17,6 +18,7 @@ signal washed_away
 ## It is gone from now on, or it is there. Also sent for a loaded game and after a failure.
 signal gone_changed(is_gone: bool)
 
+const BALANCE: Balance = preload("res://data/balance.tres")
 const GROUP: StringName = &"keeper_hut"
 const BREAK_SOUND: StringName = &"hut_break"
 const PARTS: PackedScene = preload("res://models/keeper_hut.glb")
@@ -75,6 +77,8 @@ const BOARDS_FROM_S: float = 1.3
 var _pieces: Array[Piece] = []
 var _boards: Array[Piece] = []
 var _is_broken: bool = false
+## After the truth, once the dam has torn further open: so long it still stands.
+var _stands_for_s: float = INF
 var _since_break_s: float = 0.0
 var _is_dark: bool = false
 var _glow: MeshInstance3D
@@ -132,6 +136,15 @@ func is_broken() -> bool:
 	return _is_broken
 
 
+## The dam has torn further open.
+func give_way() -> void:
+	if QuestState.get_choice() != QuestState.TRUTH:
+		break_away()
+	elif not _is_broken:
+		_stands_for_s = BALANCE.hut_goes_after_truth_s - BALANCE.dam_tears_after_truth_s
+		set_physics_process(true)
+
+
 func break_away() -> void:
 	if _is_broken:
 		return
@@ -151,8 +164,13 @@ func break_away() -> void:
 	gone_changed.emit(true)
 
 
-## Runs only until the last board is gone.
+## Runs only from the tear in the dam until the last board is gone.
 func _physics_process(delta: float) -> void:
+	if not _is_broken:
+		_stands_for_s -= delta
+		if _stands_for_s <= 0.0:
+			break_away()
+		return
 	var before_s: float = _since_break_s
 	_since_break_s += delta
 	for index: int in _splashes.size():
@@ -242,6 +260,7 @@ func _launch(board: Piece) -> void:
 ## As the choice has left it, without a movement or a sound.
 func _settle() -> void:
 	_is_broken = not QuestState.get_choice().is_empty()
+	_stands_for_s = INF
 	_sound.stop()
 	set_physics_process(false)
 	_take_solids(_is_broken)

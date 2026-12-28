@@ -5,7 +5,7 @@ extends Node3D
 ##
 ## Only once the dam has cracked a pull rings the bell (QuestState.TRUTH). Before that it makes
 ## the handle swing and nothing else. Whenever the bell rings, whoever has pulled, the handle is
-## drawn down and up again. When the gangway breaks away the cable tears: the scene of the zone
+## drawn down and up again. When the water takes Ostap's hut the cable tears: the scene of the zone
 ## joins Gangway.cable_torn to tear().
 
 const NAME_TEXT: String = "Трос дзвона"

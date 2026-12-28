@@ -351,7 +351,7 @@ func test_a_failure_after_the_silence_leaves_him_gone(after_s: float = use_param
 # The truth
 
 
-## The bell rings, he says his word and goes. When the water takes the hut and the gangway he is behind the wall that
+## The bell rings, he says his word and goes. When the water takes the hut he is behind the wall that
 ## it was built onto. She learns nothing of him after that.
 func test_after_the_truth_he_leaves_the_hut_before_it_goes() -> void:
 	const BEHIND_WALL_X: float = -10.5
@@ -364,7 +364,7 @@ func test_after_the_truth_he_leaves_the_hut_before_it_goes() -> void:
 	_said.clear()
 	var was_at: Array[Vector3] = []
 	_hut().washed_away.connect(func() -> void: was_at.append(_ostap().global_position))
-	while _now_s < BALANCE.dam_tears_after_truth_s + 2.0:
+	while _now_s < BALANCE.hut_goes_after_truth_s + 2.0:
 		await get_tree().physics_frame
 	assert_almost_eq(_said[&"ostap_truth_01"], BALANCE.bell_mask_s + (level.get_node("Story") as Story).after_ring_s, 0.1)
 	assert_eq(was_at.size(), 1)

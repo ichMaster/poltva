@@ -21,8 +21,11 @@ extends Resource
 ## as a share of its thickness: about as much water as leaves through the overflow.
 @export var dam_jet_left: float
 ## So long after the bell, and so long after the old sluice has been opened, the hole in the dam tears
-## further open and takes the gangway with it.
+## further open and takes the gangway with it. After the bell that is so soon that she cannot run back over it.
 @export var dam_tears_after_truth_s: float
+## So long after the bell the water takes Ostap's hut, and the cable of the bell with it. He has left it by then.
+## After the old sluice it goes together with the gangway.
+@export var hut_goes_after_truth_s: float
 @export var dam_tears_after_silence_s: float
 ## So long after the old sluice has been opened the vault before the upper walkway comes down.
 @export var walkway_falls_after_silence_s: float
@@ -385,7 +388,7 @@ extends Resource
 ## When she reminds herself for the first and for the second time, counted from the crack.
 @export var hurry_first_s: float
 @export var hurry_second_s: float
-## How often the bell rings, one ring after another, when she has pulled the cable. The dam takes the cable
+## How often the bell rings, one ring after another, when she has pulled the cable. The cable goes with the hut
 ## before there could be another one.
 @export var truth_rings: int
 ## Between them it is quiet for so long, so that people can be understood.

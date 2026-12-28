@@ -1042,7 +1042,7 @@ func test_after_the_truth_nobody_speaks_when_the_hut_goes() -> void:
 	await _seconds(8.0)
 	QuestState.choose(QuestState.TRUTH)
 	# She has her word after the second ring, and by then the hut is long gone.
-	await _seconds(BALANCE.dam_tears_after_truth_s + 10.0)
+	await _seconds(BALANCE.hut_goes_after_truth_s + 10.0)
 	assert_true((get_tree().get_first_node_in_group(KeeperHut.GROUP) as KeeperHut).is_broken())
 	assert_eq(_heard.slice(-2), [&"ostap_truth_01", &"myroslava_truth_01"] as Array[StringName])
 

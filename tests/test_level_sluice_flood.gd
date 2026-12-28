@@ -193,7 +193,7 @@ func _check_arrival(title: String, result: WalkResult, dive_s: float) -> void:
 	assert_lt(result.under_water_s, dive_s, title + ": under water")
 
 
-## The gangway falls, and then the water of the flood rises to so many metres at once and stays there.
+## The gangway and the hut fall, and then the water of the flood rises to so many metres at once and stays there.
 func _choose_and_fill(height_m: float, choice: StringName) -> void:
 	level.get_node("Story").free()
 	QuestState.begin_stage(5)
@@ -202,7 +202,7 @@ func _choose_and_fill(height_m: float, choice: StringName) -> void:
 	WaterSystem.set_state_immediately(SURGE)
 	WaterSystem.set_physics_process(false)
 	QuestState.choose(choice)
-	var tears_after_s: float = BALANCE.dam_tears_after_silence_s if choice == QuestState.SILENCE else BALANCE.dam_tears_after_truth_s
-	await walker.walk([WalkStep.wait(tears_after_s + 5.0)])
+	var gone_after_s: float = BALANCE.dam_tears_after_silence_s if choice == QuestState.SILENCE else BALANCE.hut_goes_after_truth_s
+	await walker.walk([WalkStep.wait(gone_after_s + 5.0)])
 	while WaterSystem.get_sluice_height() < height_m - 0.001:
 		WaterSystem.advance(1.0 / 60.0)

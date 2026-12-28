@@ -2230,7 +2230,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0.3, -82.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.7, 3, -90.4)
 
 [connection signal="tore_open" from="Props/Dam" to="Props/Gangway" method="break_away"]
-[connection signal="tore_open" from="Props/Dam" to="Props/KeeperHut" method="break_away"]
+[connection signal="tore_open" from="Props/Dam" to="Props/KeeperHut" method="give_way"]
+[connection signal="washed_away" from="Props/KeeperHut" to="Props/Gangway" method="let_cable_go"]
 [connection signal="cable_torn" from="Props/Gangway" to="Props/BellPull" method="tear"]
 
 [editable path="Props/Lanterns/OfBellPull"]

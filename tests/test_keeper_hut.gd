@@ -102,14 +102,32 @@ func test_the_boards_are_where_the_solid_walls_are() -> void:
 # Before the choice
 
 
-func test_it_is_whole_and_lit_until_the_dam_tears() -> void:
+## After the truth it stands for some seconds after the dam has torn further open: Ostap gets out meanwhile.
+func test_it_is_whole_and_lit_until_the_water_takes_it() -> void:
 	watch_signals(_hut)
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	_run(6.0)
 	_assert_whole("after the crack")
 	QuestState.choose(QuestState.TRUTH)
-	_run(BALANCE.dam_tears_after_truth_s - 0.5)
-	_assert_whole("before the tear")
+	_run(BALANCE.hut_goes_after_truth_s - 0.5)
+	assert_true(_dam.is_torn_open())
+	_assert_whole("before the water takes it")
+	assert_signal_not_emitted(_hut, "washed_away")
+	_run(1.0)
+	assert_signal_emit_count(_hut, "washed_away", 1)
+
+
+## The time that it still had is over then, and it does not break a second time.
+func test_a_failure_while_it_still_stands_after_the_truth() -> void:
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	QuestState.choose(QuestState.TRUTH)
+	_run(BALANCE.dam_tears_after_truth_s + 2.0)
+	_assert_whole("after the tear")
+	QuestState.report_failure(&"drowned")
+	await wait_physics_frames(2)
+	_assert_gone("after a failure")
+	watch_signals(_hut)
+	_run(BALANCE.hut_goes_after_truth_s)
 	assert_signal_not_emitted(_hut, "washed_away")
 
 
@@ -126,7 +144,7 @@ func test_a_stage_that_begins_anew_before_the_choice_has_it_whole() -> void:
 
 func test_the_water_takes_it_when_the_dam_tears(choice: StringName = use_parameters([QuestState.SILENCE, QuestState.TRUTH])) -> void:
 	watch_signals(_hut)
-	_choose_and_tear(choice)
+	_choose_and_let_it_go(choice)
 	assert_true(_hut.is_broken())
 	assert_signal_emit_count(_hut, "washed_away", 1)
 	assert_signal_emitted_with_parameters(_hut, "gone_changed", [true])
@@ -161,7 +179,7 @@ func test_the_water_takes_it_when_the_dam_tears(choice: StringName = use_paramet
 
 ## No board drifts through a wall, the door or the gangway while it is seen.
 func test_the_boards_stay_in_the_open_water() -> void:
-	_choose_and_tear(QuestState.TRUTH)
+	_choose_and_let_it_go(QuestState.TRUTH)
 	var free: AABB = AABB(Vector3(-10.0, 0.0, -101.5), Vector3(13.0, 7.0, 6.4))
 	for second: int in 28:
 		_run(1.0)
@@ -210,7 +228,7 @@ func test_after_a_failure_it_stays_gone(choice: StringName = use_parameters([Que
 
 
 func test_a_failure_in_the_middle_of_the_break_ends_it() -> void:
-	_choose_and_tear(QuestState.SILENCE)
+	_choose_and_let_it_go(QuestState.SILENCE)
 	_run(0.8)
 	QuestState.report_failure(&"drowned")
 	await wait_physics_frames(2)
@@ -275,14 +293,14 @@ func _load_zone() -> void:
 	await wait_physics_frames(2)
 
 
-func _choose_and_tear(choice: StringName) -> void:
+func _choose_and_let_it_go(choice: StringName) -> void:
 	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	_run(4.0)
 	watch_signals(_dam)
 	QuestState.choose(choice)
-	var longest_s: float = BALANCE.dam_tears_after_truth_s + 1.0
-	while get_signal_emit_count(_dam, "tore_open") == 0 and longest_s > 0.0:
+	var longest_s: float = BALANCE.hut_goes_after_truth_s + 1.0
+	while not _hut.is_broken() and longest_s > 0.0:
 		_run(TICK_S)
 		longest_s -= TICK_S
 	assert_signal_emitted(_dam, "tore_open")

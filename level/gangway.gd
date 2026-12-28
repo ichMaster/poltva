@@ -5,8 +5,10 @@ extends Node3D
 ## the channel, on top of the planks.
 ##
 ## When the hole in the dam tears further open after the choice, the water that comes through takes the
-## part over the channel away, and the cable with it: the scene of the zone joins Dam.tore_open to
-## break_away(). The part over the far bank stays. In a loaded game or after a failure it is broken at
+## part over the channel away: the scene of the zone joins Dam.tore_open to break_away(). The cable is made fast at
+## Ostap's hut and goes with it: KeeperHut.washed_away is joined to let_cable_go(). After the silence that is the same
+## moment. After the truth the hut stands longer, and until then the cable hangs over the channel alone, so that the
+## bell can go on ringing. The part over the far bank stays. In a loaded game or after a failure it is broken at
 ## once. Whoever falls gets out by the rungs below the end at the platform, which the planks cover
 ## before.
 ##
@@ -16,7 +18,7 @@ extends Node3D
 ##
 ## Its bodies are in the group "not_in_navigation", so enemies do not walk here.
 
-## The cable has torn, while the part over the channel falls.
+## The cable has torn.
 signal cable_torn
 
 const NOT_IN_NAVIGATION: StringName = &"not_in_navigation"
@@ -51,7 +53,7 @@ const CABLE_Z: float = -0.54
 const CABLE_END_X: float = -7.6
 const PARTS: PackedScene = preload("res://models/sluice_works_gangway.glb")
 
-## The moments of the sound gangway_break: the cable snaps, and between the other two the pieces
+## The moments of the sound gangway_break: a rope snaps, which is the cable if that goes too, and between the other two the pieces
 ## hit the water one after another, from the middle of the channel to its sides. Each piece begins
 ## to fall so much earlier as the height of the water asks for.
 const CABLE_SNAPS_S: float = 1.16
@@ -75,7 +77,9 @@ const MOST_TILT_RAD: float = 1.5
 var _pieces: Array[Piece] = []
 var _is_broken: bool = false
 var _since_break_s: float = 0.0
-## The cable over the channel holds a little longer than the planks.
+## Since what the cable is made fast to has gone, or less than zero before that. It holds a little longer.
+var _since_let_go_s: float = -1.0
+## The cable over the channel.
 var _cable: MeshInstance3D
 ## The end of the cable that hangs from the part that stays.
 var _torn_end: MeshInstance3D
@@ -119,7 +123,7 @@ func _ready() -> void:
 	add_child(_cable)
 	_torn_deck = cables["TornDeck"]
 	add_child(_torn_end)
-	_torn_end.add_child(_torn_deck)
+	add_child(_torn_deck)
 	_torn_deck.hide()
 	_at_door = _pieces[0]
 	QuestState.checkpoint_restored.connect(_on_checkpoint_restored)
@@ -146,18 +150,29 @@ func break_away() -> void:
 	set_physics_process(true)
 
 
-## Runs only until the last piece is gone.
+## The water takes the hut at whose door the cable ends.
+func let_cable_go() -> void:
+	if not _cable.visible or _since_let_go_s >= 0.0:
+		return
+	_since_let_go_s = 0.0
+	set_physics_process(true)
+
+
+## Runs only until the last piece is gone and while the cable gives way.
 func _physics_process(delta: float) -> void:
 	_since_break_s += delta
-	if _cable.visible and _since_break_s >= CABLE_SNAPS_S:
-		_show_cable(true)
-		cable_torn.emit()
-	for piece: Piece in _pieces.duplicate():
-		if _since_break_s >= piece.falls_at_s and _let_fall(piece, delta):
-			piece.body.queue_free()
-			_pieces.erase(piece)
-	_torn_deck.visible = _at_door.speed_m_s > 0.0
-	set_physics_process(not _pieces.is_empty() or _cable.visible)
+	if _since_let_go_s >= 0.0 and _cable.visible:
+		_since_let_go_s += delta
+		if _since_let_go_s >= CABLE_SNAPS_S:
+			_show_cable(true)
+			cable_torn.emit()
+	if _is_broken:
+		for piece: Piece in _pieces.duplicate():
+			if _since_break_s >= piece.falls_at_s and _let_fall(piece, delta):
+				piece.body.queue_free()
+				_pieces.erase(piece)
+		_torn_deck.visible = _at_door.speed_m_s > 0.0
+	set_physics_process((_is_broken and not _pieces.is_empty()) or (_since_let_go_s >= 0.0 and _cable.visible))
 
 
 ## True once the piece is gone.
@@ -178,6 +193,7 @@ func _let_fall(piece: Piece, delta: float) -> bool:
 ## As the choice has left it, without a movement or a sound.
 func _settle() -> void:
 	_is_broken = not QuestState.get_choice().is_empty()
+	_since_let_go_s = -1.0
 	_show_cable(_is_broken)
 	_open_rungs(_is_broken)
 	set_physics_process(false)

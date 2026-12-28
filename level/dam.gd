@@ -12,7 +12,7 @@ extends Node3D
 ## After a failure before the choice the dam is whole again, and stage_changed cracks it once
 ## more. With a choice in a loaded game it is torn open at once.
 
-## The hole tears further open, some time after the choice.
+## The hole tears further open: right after the bell, or some seconds after the old sluice has been opened.
 signal tore_open
 
 ## What moves, by its name: when it begins, how long it takes, how far it goes and how far it turns

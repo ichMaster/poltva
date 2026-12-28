@@ -11,7 +11,7 @@ To change a decision, name its number and say what you want instead.
 | D3 | The dam cracks 3 s after Ostap has told everything, not at a fixed time. Whoever does not talk to him stays in stage 4 | Low | Confirmed |
 | D4 | During the 40 seconds Ostap reminds her twice, after 15 and 28 s, instead of a clock on the screen | Low | Confirmed |
 | D5 | Both choices are made with one press of E, without a question whether she is sure. The handle of the cable is at the stairs, and each of the three wheels closes all gates | Low | Confirmed |
-| D6 | Who tells the truth rings the bell three times, one ring after another. Since Dec 28, 2026 twice: the dam then takes the cable (phase 5, D118) | A number | Changed with phase 5, Dec 28, 2026 |
+| D6 | Who tells the truth rings the bell three times, one ring after another. Since Dec 28, 2026 twice: then the cable goes with Ostap's hut (phase 5, D118, D123) | A number | Changed with phase 5, Dec 28, 2026 |
 | D7 | The surge also comes after the gates are closed, as in the table of the stages: it takes the same course through the hall as any surge, and the lowest tier comes down again unharmed. After the truth the tier breaks away 2 s after the surge has reached its height | Low | Confirmed |
 | D8 | The guards of the Masons do not attack any more once the dam has cracked: they run away up the stairs. The feelers stay as they are | Low | Confirmed |
 | D9 | The final shot begins 15 s after the last talk in the hall about how it has ended (after the truth see D53), so that she can ask another person, and at the latest 90 s after she has come into the hall | Two numbers | Confirmed |

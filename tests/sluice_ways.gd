@@ -8,8 +8,9 @@ extends RefCounted
 ##
 ## The way leads from room to room. Where it depends on the height, it is the one that is open then:
 ## several openings end below the surface when the water stands high, and others can only be reached then.
-## The gangway is part of the way from the room of Ostap as long as it stands. When the dam has torn, the water
-## has taken his hut: then that room is a place in the open water between the two parts of the far bank.
+## The gangway is part of the way from the room of Ostap as long as it stands. Once it has gone, whoever goes on from
+## his door falls into the channel. After the truth that is some seconds before the water takes his hut. Then that room
+## is a place in the open water between the two parts of the far bank.
 
 ## Every room as the space over its floor. Nothing solid but its furniture is in there.
 const ROOMS: Dictionary[StringName, AABB] = {
@@ -196,8 +197,8 @@ func leave(room: StringName) -> Escape:
 			now = next
 			tries = 0
 			continue
-		# She was on the gangway when the dam tore open, and has fallen into the channel with it.
-		if now == &"ostap" and _hut().is_broken() and ROOMS[&"channel behind the gates"].has_point(_test.player.global_position):
+		# She was on the gangway when the dam tore open, or has gone off its end since, and is in the channel.
+		if now == &"ostap" and _gangway().is_broken() and ROOMS[&"channel behind the gates"].has_point(_test.player.global_position):
 			now = &"channel behind the gates"
 			tries = 0
 			continue
@@ -425,6 +426,10 @@ func _add_leg(room: StringName, height_m: float, by_the_porch: bool, route: Arra
 ## Between the end of the gallery and the posts, to the bank under the gallery.
 func _go_on_from_hut(route: Array[WalkStep]) -> void:
 	_go(route, [Vector2(-7.95, -94.0), Vector2(-7.3, -92.9), Vector2(-6.4, -91.6)])
+
+
+func _gangway() -> Gangway:
+	return _test.level.find_child("Gangway", true, false) as Gangway
 
 
 func _hut() -> KeeperHut:
