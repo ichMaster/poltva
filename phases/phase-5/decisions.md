@@ -21,6 +21,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | Dec 28, 2026, 03:54 | Dec 28, 2026, 04:33 | 39 min | The owner's wishes 61 and 62: the game without the mantra, and the installers |
 | Dec 28, 2026, 14:43 | Dec 28, 2026, 16:07 | 1 h 24 min | The owner's wishes 63 to 67: Ostap calls for help after the old sluice, plates at its wheel, the flooded hall in the final shots, and new words after the silence |
 | Dec 28, 2026, 17:21 | Dec 28, 2026, 20:35 | 3 h 14 min | The owner's wishes 68 to 72: a shorter talk with Ostap, the new end after the bell, the fallen vault after the old sluice, skipping of conversations |
+| Dec 28, 2026, 22:11 | Dec 28, 2026, 22:58 | 47 min | The owner's wish 73: the gangway goes right after the bell |
 
 ## Answers before the start
 

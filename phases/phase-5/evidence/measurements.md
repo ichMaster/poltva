@@ -465,6 +465,8 @@ The build with wishes 63 to 67, commit `eb3be64`, ran on Dec 28 from 15:47 to 15
 
 The build with wishes 68 to 72, commit `b7c50cf`, ran on Dec 28 from 20:07 to 20:13, both ways at the same time, with exit code 0 and without errors or warnings.
 
+The build with wish 73, commit `a45ef52`, ran on Dec 28 from 22:51 to 22:57, both ways at the same time, with exit code 0 and without errors or warnings. The times of its frames were not measured again: the only change is when the gangway and the hut fall after the bell.
+
 Both ran again on Dec 26 at 14:12 with the new background story, again with exit code 0 and without errors or warnings.
 
 The build of the evening ran at 23:21, both ways at the same time, again with exit code 0 and without errors or warnings. The screen was locked: everything was drawn, but not shown.
