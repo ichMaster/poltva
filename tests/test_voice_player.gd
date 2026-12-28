@@ -482,6 +482,21 @@ func test_the_echo_of_each_zone() -> void:
 		VoicePlayer.break_off_rumour()
 
 
+## A call can be heard from nearer than the one who calls is, and that place can lie in the rock between two rooms.
+func test_the_echo_is_that_of_the_room_where_the_speaker_is() -> void:
+	add_child_autofree(LEVEL.instantiate())
+	var mouth: Node3D = Node3D.new()
+	mouth.name = "Mouth"
+	_speaker.add_child(mouth)
+	_speaker.position = Vector3(-8.0, 2.5, -93.0)
+	mouth.global_position = Vector3(-21.0, 7.0, -63.0)
+	VoicePlayer.play(TALK[1], _speaker)
+	await _ticks(2)
+	assert_almost_eq(_story_sound().global_position, mouth.global_position, Vector3.ONE * 0.001)
+	assert_eq(_story_sound().bus, &"EchoSluice")
+	assert_eq(ZoneEcho.bus_at(get_tree(), mouth.global_position), &"EchoSmall", "outside of all rooms")
+
+
 ## Over the pictures of the introduction and of the end she is heard close by, wherever the camera
 ## stands. Between them the same camera in the same place has the echo of its zone.
 func test_what_is_told_over_pictures_has_no_echo() -> void:

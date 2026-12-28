@@ -17,7 +17,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
-| 5. Atmosphere | Awaiting validation | Dec 25, 2026, 22:13 | Dec 28, 2026, 04:33 | 34 h 16 min |
+| 5. Atmosphere | Awaiting validation | Dec 25, 2026, 22:13 | Dec 28, 2026, 16:07 | 35 h 40 min |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
@@ -28,7 +28,7 @@ A phase moves through four statuses: Not started, In progress, Awaiting validati
 The owner closed Phases 1 to 4 on Dec 25, 2026 and decided to skip the checks that were still open. All their Test and Agent criteria had passed. Not checked are:
 
 - **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 asks the same questions (5.8).
-- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and on Dec 26 all limits were kept in every zone. The build of Dec 27 missed some of them on a busy Mac and has to be measured again ([numbers](../phases/phase-5/evidence/measurements.md)).
+- **Performance since Phase 3.** The last measurement, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and on Dec 26 all limits were kept in every zone. The build of the evening of Dec 27 kept them too. The build of Dec 28 was measured only in part, on a busy Mac, and has to be measured in full ([numbers](../phases/phase-5/evidence/measurements.md)).
 
 ## How a phase is described
 

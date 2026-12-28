@@ -231,6 +231,23 @@ zone 6, surge                    12.8     1509        1        18       53     0
 zone 7, surge                    12.0     1421        2        18       55     0.14     33.3   0.72     0.05   0.50        720           0  ok
 ```
 
+## The build of Dec 28, on a busy Mac
+
+Dec 28, 2026, 15:40 to 15:58, the build of commit `eb3be64` with the owner's wishes 63 to 67. Screen unlocked, no agents, builds or tests running. Other programs, among them Chrome and VS Code, were busier than on the evening of Dec 27: 58 to 67 % of the GPU before the start and 37 to 39 % while the game ran in its window, against 17 to 21 % then.
+
+`tools/measure.sh` ended with "every limit is kept": 0.07, 0.07, 0.23, 0.44 and 0.66 % late pictures at the five viewpoints of the hall, graphics 4.45 ms, crowd and enemies 0.69 ms, other logic 0.45 ms, memory 718 MB, loading 6.3 s.
+
+`tools/measure.sh --zones 3,6`, only the two zones in which something has changed, ran twice and missed a limit both times. Such a part does not count for the criterion, and the whole run over all zones was not made with this build.
+
+| Zone and water | Graphics, ms, limit 4.5 | Graphics of the game alone, ms | Late pictures, %, limit 1 |
+| --- | --- | --- | --- |
+| 3, working | 4.45, then 4.54 | 3.14, then 3.14 | 0.64, then 0.80 |
+| 3, surge | 4.73, then 4.51 | 3.40, then 3.46 | 0.26, then 0.92 |
+| 6, drought | 3.83, then 3.67 | 2.45, then 2.54 | 1.06, then 0.08 |
+| 6, surge | 3.81, then 3.69 | 2.58, then 2.61 | 0.89, then 0.17 |
+
+In the hall in the surge the game alone needed 3.52 ms on Dec 27, so it has not become slower. The full measurement has to be repeated when the other programs are closed.
+
 ## Criterion 5.4: the build of midday missed limits on a busy Mac
 
 Dec 27, 2026, 12:34 to 12:51, the build of commit `09e3219`, which holds everything that the owner asked for: the new sluice hall with its tunnels and Ostap's hut, more feelers, other models in zones 1, 5, 6 and 7. Screen unlocked, no agents, builds or tests running. **All four commands ended with exit code 2, "a limit is missed", so criterion 5.4 is not passed.** The tables of Dec 26 are of older builds and prove nothing about this one.
@@ -402,6 +419,8 @@ Criterion C-3, Dec 26, 2026, 08:00, `tools/measure.sh --soak 5` with the build a
 | The debug version | Exit code 0: the same |
 
 The build with the installers, Dec 28, 2026, 04:27, without the mantra: `tools/measure.sh --soak 5` ended with exit code 0, and no line of the log holds the word "error" or "warning". Times of frames were not measured again: that build does less in each frame than the one before.
+
+The build with wishes 63 to 67, commit `eb3be64`, ran on Dec 28 from 15:47 to 15:53, and the debug version from 15:58 to 16:04, both with exit code 0 and without errors or warnings.
 
 Both ran again on Dec 26 at 14:12 with the new background story, again with exit code 0 and without errors or warnings.
 
