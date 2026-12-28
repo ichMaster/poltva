@@ -1,7 +1,8 @@
 #!/bin/sh
 # Makes what other people install the game with, in build/installers/: a disk image for macOS and an
 # installer for Windows. Neither names an author whom Apple or Microsoft has checked, so both systems
-# warn before the first start; README.md says what to do then.
+# warn before the first start; README.md says what to do then. A README for the players lies beside them,
+# from tools/installer/release.md, which is also the text of the release on GitHub.
 #   tools/make_installers.sh                   both
 #   tools/make_installers.sh --mac             only one of them
 #   tools/make_installers.sh --windows
@@ -73,3 +74,6 @@ if [ -n "$WINDOWS" ]; then
 		tools/installer/poltva.nsi
 	echo "Made ${INSTALLER#"$PWD"/}"
 fi
+
+sed "s/@VERSION@/$VERSION/g" tools/installer/release.md >"$TO/README.md"
+echo "Made ${TO#"$PWD"/}/README.md"
