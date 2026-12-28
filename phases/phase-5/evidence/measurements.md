@@ -401,6 +401,8 @@ Criterion C-3, Dec 26, 2026, 08:00, `tools/measure.sh --soak 5` with the build a
 | The build | Exit code 0: "Soak run passed: 5 minutes without errors or warnings". No line of the log holds the word "error" or "warning" |
 | The debug version | Exit code 0: the same |
 
+The build with the installers, Dec 28, 2026, 04:27, without the mantra: `tools/measure.sh --soak 5` ended with exit code 0, and no line of the log holds the word "error" or "warning". Times of frames were not measured again: that build does less in each frame than the one before.
+
 Both ran again on Dec 26 at 14:12 with the new background story, again with exit code 0 and without errors or warnings.
 
 The build of the evening ran at 23:21, both ways at the same time, again with exit code 0 and without errors or warnings. The screen was locked: everything was drawn, but not shown.
