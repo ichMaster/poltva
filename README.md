@@ -6,6 +6,8 @@
 
 **A story-driven first-person game about the people who live under Lviv, and about the river that can drown them.**
 
+**Download:** [for Mac](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-mac.dmg) · [for Windows](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-windows-setup.exe)
+
 https://github.com/user-attachments/assets/ef47a1d2-f018-4123-9a23-2271f1b6ca34
 
 ## The game
@@ -27,12 +29,12 @@ The level is meant to take 25 to 40 minutes. The game speaks Ukrainian: voices, 
 
 ## Download
 
-Both installers are on the page of the [latest release](https://github.com/ichMaster/poltva/releases/latest):
+A click on the name of the file downloads it. Both are also on the page of the [latest release](https://github.com/ichMaster/poltva/releases/latest), at the bottom under "Assets".
 
 | System | File | Needs |
 | --- | --- | --- |
-| Mac | `Poltva-1.0.0-mac.dmg` | Apple Silicon (M1 or later), macOS 14 or later |
-| Windows | `Poltva-1.0.0-windows-setup.exe` | 64-bit Windows 10 or later, a graphics card with Vulkan |
+| Mac | [Poltva-1.0.0-mac.dmg](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-mac.dmg) | Apple Silicon (M1 or later), macOS 14 or later |
+| Windows | [Poltva-1.0.0-windows-setup.exe](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-windows-setup.exe) | 64-bit Windows 10 or later, a graphics card with Vulkan |
 
 Neither file is signed by an author whom Apple or Microsoft has checked, so both systems warn before the first start. What to do then: [on a Mac](#opening-the-app-on-another-mac), [on Windows](#installing-it-on-windows).
 
