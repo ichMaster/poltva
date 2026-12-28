@@ -3,8 +3,9 @@ extends Node3D
 ## The end of the level, after QuestState has sent level_ended: the picture goes dark, the water
 ## falls, and Myroslava tells how it has ended, while the shots show what the choice has changed:
 ## the hall, Hnat and Ostap, and the wall with the marks of the children and a new water line. After the
-## silence there is no Ostap any more, but the dark water where his hut stood, with a few of its boards and
-## his hat on it. The credits follow.
+## silence the hall is still as dark and flooded as when she dropped into it, and the water falls only behind the
+## next shot. There is no Ostap any more, but the dark water where his hut stood, with a few of its boards and
+## his hat on it, and Hnat is seen twice. The credits follow.
 ##
 ## The scene has a camera of its own and a cover for the dark. What is seen shows the consequences
 ## by itself: the tier, the crowd, the characters. Nobody but Myroslava speaks. Every shot lasts as
@@ -24,21 +25,30 @@ const LINES: Dictionary[StringName, Array] = {
 		[&"myroslava_end_truth_01", &"myroslava_end_truth_02"]],
 	QuestState.SILENCE: [
 		[&"myroslava_epilogue_silence_01", &"myroslava_epilogue_silence_02"],
-		[&"myroslava_epilogue_silence_03"],
-		[&"myroslava_epilogue_silence_04"],
+		[&"myroslava_epilogue_silence_05", &"myroslava_epilogue_silence_03"],
+		[&"myroslava_epilogue_silence_06", &"myroslava_epilogue_silence_07"],
+		[&"myroslava_epilogue_silence_08", &"myroslava_epilogue_silence_04"],
 		[&"myroslava_end_silence_01", &"myroslava_end_silence_02"]],
 }
 
+## The water in the shot of the hall. After the silence it still stands close under the boards of the lowest tier,
+## as when she dropped into it. From the next shot on it is the working one again after either choice.
+const HALL_WATER: Dictionary[StringName, WaterSystem.State] = {
+	QuestState.TRUTH: WaterSystem.State.WORKING,
+	QuestState.SILENCE: WaterSystem.State.SURGE,
+}
 ## The way of the camera in the hall: where it stands and what it looks at, at the beginning and
 ## at the end. It goes through the opening between the decks, where nothing hangs and nobody walks.
 ## After the truth it rises past the empty chains of the lowest tier to the people on the middle
-## one. After the silence it sinks past the tier, which is there as before, to the quay with the
-## market and the boat.
+## one. After the silence it sinks the other way: from the people on the middle tier past the lowest one, which
+## nobody is on, to the black water close under its boards. The quays, the market and the water wheel are under
+## it, and the boat floats as high as the tier. At its end the camera is so low that it looks in between the
+## water and the boards.
 const HALL_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
 		Vector3(0.0, 3.9, 21.4), Vector3(-0.8, 3.3, 0.0), Vector3(0.0, 6.9, 20.0), Vector3(0.0, 4.6, 0.0)],
 	QuestState.SILENCE: [
-		Vector3(0.3, 4.7, -9.4), Vector3(-0.4, 2.6, 4.0), Vector3(0.1, 1.95, -8.6), Vector3(-1.6, 1.6, 3.0)],
+		Vector3(-0.2, 6.7, 2.9), Vector3(0.3, 3.7, -9.0), Vector3(0.0, 2.8, 2.2), Vector3(2.2, 2.72, -9.0)],
 }
 ## The same for the shots of Hnat and Ostap, who stand where actors/characters/characters.tscn puts
 ## them after the choice. After the truth the camera goes over the canal along the middle tier:
@@ -46,14 +56,16 @@ const HALL_WAYS: Dictionary[StringName, Array] = {
 ## second about Ostap, and in the middle of the way both are in the picture. It rises so far that no
 ## post of the railing hides his legs. After the silence it is in the sluice hall and looks over the flood at
 ## the wall that the hut of Ostap was built onto, between the landing of the gallery and the barred arch, and
-## sinks towards his hat. Then it passes Hnat at his place on the quay, between him and the water wheel: from
-## there he is seen from the front or from the side, whichever way he has turned.
+## sinks towards his hat. Then Hnat stands at his place on the quay with the lantern at his belt: first from the
+## tunnel at the end of the hall, past the water wheel, small below the tiers, and then near, from between him and the
+## wheel. From there his face is seen from the front or from the side, whichever way he has turned.
 const PEOPLE_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
 		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 7.2, -15.0), Vector3(3.2, 6.5, -13.4)]],
 	QuestState.SILENCE: [
 		[Vector3(-4.0, 6.8, -95.9), Vector3(-9.0, 5.2, -94.8), Vector3(-5.5, 6.0, -95.6), Vector3(-8.6, 5.2, -94.85)],
-		[Vector3(-1.75, 1.9, -21.8), Vector3(-3.6, 1.3, -19.0), Vector3(-1.6, 1.8, -20.3), Vector3(-3.7, 1.3, -18.95)]],
+		[Vector3(0.7, 1.6, -24.6), Vector3(-3.1, 1.3, -19.0), Vector3(-0.4, 1.7, -22.9), Vector3(-3.3, 1.3, -19.0)],
+		[Vector3(-1.75, 1.7, -20.6), Vector3(-3.7, 1.45, -19.0), Vector3(-1.35, 1.72, -18.75), Vector3(-3.7, 1.45, -19.0)]],
 }
 ## The same before the wall. It stays above the heads of those who pass on the quay, so that nobody
 ## can hide the new line, and between the wall and the edge of the tiers.
@@ -63,14 +75,25 @@ const WALL_WAY: Array[Vector3] = [
 ## sees more above and below, and in a wider one more at the sides, so nothing is cut off.
 const HALL_VIEW_DEG: float = 97.0
 const PEOPLE_VIEW_DEG: float = 84.0
+## The same in each of the shots of PEOPLE_WAYS. The face of Hnat is seen as in a portrait, without a wide view.
+const PEOPLE_VIEWS_DEG: Dictionary[StringName, Array] = {
+	QuestState.TRUTH: [PEOPLE_VIEW_DEG],
+	QuestState.SILENCE: [PEOPLE_VIEW_DEG, PEOPLE_VIEW_DEG, 60.0],
+}
 const WALL_VIEW_DEG: float = 99.0
 const USUAL_SHAPE: float = 16.0 / 9.0
 ## The light at the camera is weak: it only makes the nearest things readable, and is stronger for
 ## the black coat of Hnat. It is a spot light, which does not count among the 8 omni lights of a mesh.
-const HALL_LIGHT: float = 1.5
-const PEOPLE_LIGHT: float = 4.0
-## Over the flood LeftBehind has a light of its own for the water around the hat, and the rest stays darker.
-const HAT_LIGHT: float = 1.6
+## In the flooded hall nearly all lamps have failed, so there it has to show everything, and the water too.
+const HALL_LIGHTS: Dictionary[StringName, float] = {QuestState.TRUTH: 1.5, QuestState.SILENCE: 8.0}
+## The group from which WaterSurface takes the one spot light that the water shows.
+const WATER_LIGHTS: StringName = &"water_lights"
+## In each of the shots of PEOPLE_WAYS. Over the flood LeftBehind has a light of its own for the water around the
+## hat, and the rest stays darker.
+const PEOPLE_LIGHTS: Dictionary[StringName, Array] = {
+	QuestState.TRUTH: [4.0],
+	QuestState.SILENCE: [1.6, 6.0, 2.0],
+}
 const WALL_LIGHT: float = 0.7
 
 ## From the last picture that the player has seen herself to the dark.
@@ -224,21 +247,40 @@ func _begin_hall() -> void:
 	_begin_shot(Part.HALL)
 	# After the silence they would hang in the water before the camera.
 	get_tree().call_group(Enemy.GROUP, &"hide")
-	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
-	_take(HALL_WAYS[_choice], _get_length(HALL_S), HALL_VIEW_DEG, HALL_LIGHT)
+	_put_water_at(HALL_WATER[_choice])
+	_shine_on_water(HALL_WATER[_choice] == WaterSystem.State.SURGE)
+	_take(HALL_WAYS[_choice], _get_length(HALL_S), HALL_VIEW_DEG, HALL_LIGHTS[_choice])
 	_camera.make_current()
 	set_process(true)
 
 
 func _begin_next() -> void:
 	_shot += 1
+	_put_water_at(WaterSystem.State.WORKING)
+	_shine_on_water(false)
 	_left_behind.visible = _shot == 1 and _choice == QuestState.SILENCE
 	var ways: Array = PEOPLE_WAYS[_choice]
 	if _shot > ways.size():
 		_begin_wall()
 		return
 	_begin_shot(Part.PEOPLE)
-	_take(ways[_shot - 1], _get_length(PEOPLE_S), PEOPLE_VIEW_DEG, HAT_LIGHT if _left_behind.visible else PEOPLE_LIGHT)
+	var index: int = _shot - 1
+	_take(ways[index], _get_length(PEOPLE_S), PEOPLE_VIEWS_DEG[_choice][index], PEOPLE_LIGHTS[_choice][index])
+
+
+## Only while the picture is dark. A surge that stands already is left alone: put there once more, it would let
+## the lamps burn again that have failed in it.
+func _put_water_at(state: WaterSystem.State) -> void:
+	if WaterSystem.get_state() != state or WaterSystem.is_moving():
+		WaterSystem.set_state_immediately(state)
+
+
+## Whether the water shows the light of the camera, as it shows the lamp of the player.
+func _shine_on_water(is_shown: bool) -> void:
+	if is_shown:
+		_light.add_to_group(WATER_LIGHTS)
+	elif _light.is_in_group(WATER_LIGHTS):
+		_light.remove_from_group(WATER_LIGHTS)
 
 
 func _begin_shot(part: Part) -> void:

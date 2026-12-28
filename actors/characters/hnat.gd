@@ -152,7 +152,7 @@ func _stay_at(place: PlaceAfterChoice) -> void:
 	super(place)
 
 
-## The final shots show the working water, and him where he always is then.
+## The final shots show him at the working water, where he always is then.
 func _go_at_once() -> void:
 	if _shines and QuestState.is_ended():
 		_last_place = null
@@ -257,6 +257,8 @@ func _shine(delta: float) -> void:
 	_settled = move_toward(_settled, 1.0 if _has_her else 0.0, delta / settles_s)
 	var soft: float = smoothstep(0.0, 1.0, _settled)
 	_beam.light_energy = _beam_energy * (1.0 - soft)
+	# The water can show only one light like this: once the cone is out, that of the final shots gets its place.
+	_beam.visible = _settled < 1.0
 	_grown = move_toward(_grown, 1.0 if _sees_her else 0.0, delta / grows_s)
 	_light.light_energy = lerpf(_energy_at_belt, raised_energy, _grown) * lerpf(1.0, near_her_share, soft)
 	_light.omni_range = lerpf(_range_at_belt, raised_range_m, _grown)
