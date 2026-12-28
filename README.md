@@ -6,6 +6,8 @@
 
 **A story-driven first-person game about the people who live under Lviv, and about the river that can drown them.**
 
+https://github.com/user-attachments/assets/ef47a1d2-f018-4123-9a23-2271f1b6ca34
+
 ## The game
 
 Lviv, 2091. A nuclear war destroyed the cities 63 years ago, and nobody remembers any more why it began. In Lviv people went down into the old tunnel of the Poltva, a real river that flows in a tunnel under the city, and stayed there. The water turns a wheel, and the wheel lights the lamps. Nobody goes up to the surface any more. Those who did never came back.
