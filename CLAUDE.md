@@ -28,7 +28,7 @@ The design lives in `specification/`, in English. These five files are the maint
 
 Development goes phase by phase through `Roadmap.md`, with the `run-phase` skill (`/run-phase 0`). It commits on its own and pushes only after the owner says the phase is validated. It splits the work among as many parallel agents as the files allow. Each phase leaves `phases/phase-N/plan.md` and `decisions.md` in English and `phases/phase-N/validation.md` in Ukrainian. The validation files are the one exception to English documents.
 
-"Phase" means a step of development, 0 to 5. "Stage" means a part of the story, 1 to 5.
+"Phase" means a step of development, 0 to 6. "Stage" means a part of the story, 1 to 5.
 
 ## Toolchain
 

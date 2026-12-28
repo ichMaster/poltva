@@ -118,7 +118,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 ## Voice and subtitles
 
-- Every line is voiced in Ukrainian. Subtitles, menus and prompts are in Ukrainian only.
+- Every line is voiced in Ukrainian. Subtitles, menus and prompts are in Ukrainian only. [Phase 6](Roadmap.md#phase-6-english-adaptation) adds English.
 - A voice comes from where the character stands and echoes more in the hall than in the narrow passages.
 - While the bell rings, residents fall silent and resume their line afterwards.
 - Two story lines never play at once.

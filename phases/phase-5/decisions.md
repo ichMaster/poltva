@@ -23,7 +23,7 @@ By the clock, from the owner's message until everything stopped. The questions b
 | Dec 28, 2026, 17:21 | Dec 28, 2026, 20:35 | 3 h 14 min | The owner's wishes 68 to 72: a shorter talk with Ostap, the new end after the bell, the fallen vault after the old sluice, skipping of conversations |
 | Dec 28, 2026, 22:11 | Dec 28, 2026, 22:58 | 47 min | The owner's wish 73: the gangway goes right after the bell |
 | Dec 28, 2026, 23:35 | Dec 28, 2026, 23:56 | 21 min | The owner's wishes 74 to 76 up to the validation: the icon, the README with the poster and the teaser, all tests |
-| Dec 28, 2026, 23:56 | Dec 29, 2026, 00:07 | 11 min | After the validation: the installers and release 1.0.0 on GitHub, the numbers in the README (wish 77) |
+| Dec 28, 2026, 23:56 | Dec 29, 2026, 00:12 | 16 min | After the validation: the installers and release 1.0.0 on GitHub, the READMEs (wishes 77 to 79), Phase 6 in the Roadmap |
 
 ## Answers before the start
 
@@ -134,7 +134,7 @@ Added by the owner on Dec 28, 2026:
 76. **The installers are offered on GitHub Releases** as version 1.0.0, with links in the README. The page of the release and a README beside the installers show the poster and the teaser and tell in English and Ukrainian how to install the game. The owner had asked whether the game should also run in a browser. It stays a program to install: in a browser Godot has only its simplest renderer, and by default no echo.
 77. **The README says how much work the game took**: the time of Claude Code, the human time and the tokens. The human time, about 30 hours, is the owner's own estimate: 6 to 7 hours a day. What the API would have cost is left out at the owner's wish.
 78. **Both READMEs begin with the last shot of the teaser** instead of the poster: Myroslava beside the old sluice with the name of the game. Direct links to the installers stand below it.
-79. **Both READMEs say that the game is in Ukrainian and that an English adaptation is coming soon.** It is not planned as a phase yet.
+79. **Both READMEs say that the game is in Ukrainian and that an English adaptation is coming soon.** It is Phase 6 of the [Roadmap](../../specification/Roadmap.md#phase-6-english-adaptation).
 
 On the same evening the owner declared the whole phase validated, with the criteria 5.3 and 5.8 unchecked. All decisions that were still open are confirmed with that.
 

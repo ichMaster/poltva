@@ -4,7 +4,7 @@ Dec 24, 2026
 
 This document sets the order of work on Dry Ford and says when each phase and the whole level are done. Each phase ends with a build that can be launched and played through. The content of each phase is described in [Design.md](Design.md), [UX.md](UX.md) and [Architecture.md](Architecture.md).
 
-A **phase** is a step of development, from 0 to 5. A **stage** is a part of the story, from 1 to 5, as in `stage_changed(stage)`.
+A **phase** is a step of development, from 0 to 6. A **stage** is a part of the story, from 1 to 5, as in `stage_changed(stage)`.
 
 Items marked *(proposed)* are new in these documents and await approval. Everything else comes from the original [level specification](concept/Poltva%20Dry%20Ford%20level%20specification.md) or was approved after it. Where they differ, this document wins.
 
@@ -17,7 +17,8 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 2. Danger | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 02:02 | Dec 25, 2026, 05:20 | 3 h 18 min |
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
-| 5. Atmosphere | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 22:13 | Dec 29, 2026, 00:07 | 40 h 13 min |
+| 5. Atmosphere | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 22:13 | Dec 29, 2026, 00:12 | 40 h 18 min |
+| 6. English adaptation | Not started | | | |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
@@ -285,6 +286,46 @@ The owner changed two of these on Dec 26, 2026, in Phase 5: in a drought feelers
 | 5.6 | Voices echo more in the hall than in the passages | Compare the reverb of the zones, then listen | Agent |
 | 5.7 | Shots from the five viewpoints match the station description | Same comparison as 0.7 | Agent |
 | 5.8 | Three people who have not seen the level finish it in 25–40 minutes without help | Watch them play | Owner |
+
+## Phase 6: English adaptation
+
+The owner asked for this phase on Dec 29, 2026. What it holds is *(proposed)*.
+
+**Goal.** Let somebody who knows no Ukrainian play the whole game, without changing the Ukrainian version.
+
+**Scope.** All text and speech of the game in English, the choice of the language, and a new release.
+
+**What gets built.**
+
+- **A choice of the language.** Ukrainian and English in the settings, in the main menu and during the game, from [Menus and settings](UX.md#menus-and-settings). It is saved with the [settings](Architecture.md#settings). At the first start the game takes the language of the system: Ukrainian where that is Ukrainian, otherwise English. A saved game does not depend on the language.
+- **Texts out of the code.** Menus, prompts, sound captions, lists of keys, prices, the credits and the texts of the map stand in some 40 scripts and scenes today. They move into one file for each language.
+- **The 358 lines in English**, in [lines.json](Architecture.md#linesjson) beside the Ukrainian ones. They are not translated word by word: everybody keeps a manner of speech of their own, as in [How people speak](Design.md#voice-over-content), with the humour, the swearing and the mistakes. A list of names and terms comes first and follows the English of `Design.md`: Dry Ford, the Counters, the Masons, feelers.
+- **English speech**, if the owner wants it (see below): 358 recordings made with ElevenLabs by `tools/make_voices.sh`, and the lengths of the conversations, the introduction and the final shots adjusted to them.
+- **What is written in the station.** The hand-drawn letters of the maps get a Latin alphabet. Painted signs, plates and the marks on the walls stay as they are, because this is Lviv, and a subtitle or a prompt says in English what they mean. That includes the Polish inscription on the old sluice, which Myroslava reads aloud and guesses at.
+- **Room for longer texts.** Subtitles, menus and prompts are checked in both languages and in every size of the subtitles.
+- **Release 1.1.0** with new installers. The help for the first start on a Mac gets an English text, and the READMEs no longer say that the adaptation is still to come.
+
+**Not in this phase.** Other languages, a new song for the menu, and any change of the level, the story or the balance.
+
+**Settle before starting.**
+
+1. Are the English voices recorded, or do the Ukrainian voices stay, with English subtitles? Recordings cost credits at ElevenLabs. Without them the station keeps its own sound, but whoever does not know Ukrainian has to read all the time.
+2. If they are recorded: do the ten voices of the game speak English themselves, with an accent, or are new ones designed?
+3. Who reads the English texts for a natural sound? The owner, or somebody whose first language is English?
+4. Do the signs in the station stay Ukrainian, as proposed above?
+
+**Acceptance criteria.**
+
+| ID | Criterion | How it is checked | By |
+| --- | --- | --- | --- |
+| 6.1 | Every text of the game exists in both languages | Compare the two files and both texts of each line; look for text left in scripts and scenes | Test |
+| 6.2 | With English chosen, no Ukrainian text appears on the screen, apart from the signs of the station | Go through all screens, prompts, captions and lines | Test |
+| 6.3 | The language can be changed in the main menu and during the game, survives a restart, and a game saved in one language goes on in the other | Change, restart, load, compare | Test |
+| 6.4 | No text is cut off or covers another one, in both languages and in every size of the subtitles | Pictures of all screens and of the longest lines | Agent |
+| 6.5 | Every English line has a recording that says exactly what its subtitle says; only if the voices are recorded | Compare `lines.json` with the recordings, and let a program recognise the words | Test |
+| 6.6 | The Ukrainian version is the same as in release 1.0.0 | Compare its texts and recordings with those of the release | Test |
+| 6.7 | The English sounds natural, and one can tell the characters apart by how they speak | Read or listen to all conversations | Owner |
+| 6.8 | Somebody who knows no Ukrainian finishes the level without help and can say afterwards how it has ended | Watch them play | Owner |
 
 ## Definition of done
 
