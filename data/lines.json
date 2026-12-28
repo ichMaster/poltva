@@ -299,17 +299,6 @@
     "requires": []
   },
   {
-    "id": "sych_truth_01",
-    "speaker": "sych",
-    "kind": "talk",
-    "text_uk": "Тепер усі кажуть! А Сич перший знав. Перший мовчав!",
-    "spoken_uk": "Тепе́р усі́ ка́жуть! А Сич пе́рший знав. Пе́рший мовча́в!",
-    "audio": "audio/voice/sych_truth_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": []
-  },
-  {
     "id": "guard_right_01",
     "speaker": "guard",
     "kind": "talk",
@@ -833,71 +822,6 @@
     "requires": []
   },
   {
-    "id": "teofila_truth_01",
-    "speaker": "teofila",
-    "kind": "talk",
-    "text_uk": "Тричі било! Йой, дитино, навіть я почула!",
-    "spoken_uk": "Три́чі би́ло! Йой, дити́но, на́віть я почу́ла!",
-    "audio": "audio/voice/teofila_truth_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "teofila_truth_02",
-    "speaker": "teofila",
-    "kind": "talk",
-    "text_uk": "Кривий? Та де там кривий! Рівненький. Тільки заріс страшно.",
-    "spoken_uk": "Криви́й? Та де там криви́й! Рівне́нький. Ті́льки зарі́с стра́шно.",
-    "audio": "audio/voice/teofila_truth_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "teofila_truth_03",
-    "speaker": "teofila",
-    "kind": "talk",
-    "text_uk": "Шістдесят років тій книзі… І вперше когось із мертвих викреслюю. Йой…",
-    "spoken_uk": "Шістдеся́т ро́ків тій кни́зі… І впе́рше ко́гось із ме́ртвих викре́слюю. Йой…",
-    "audio": "audio/voice/teofila_truth_03.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "teofila_truth_04",
-    "speaker": "teofila",
-    "kind": "talk",
-    "text_uk": "Нижній ярус вода бере, хай бере. А з людей — нікого! Так і запишу.",
-    "spoken_uk": "Ни́жній я́рус вода́ бере́, хай бере́. А з люде́й — ніко́го! Так і запишу́.",
-    "audio": "audio/voice/teofila_truth_04.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "teofila_truth_05",
-    "speaker": "teofila",
-    "kind": "talk",
-    "text_uk": "Рядків у книзі ще багато. Аби тільки без імен, дай Боже.",
-    "spoken_uk": "Рядкі́в у кни́зі ще бага́то. Аби́ ті́льки без іме́н, дай Бо́же.",
-    "audio": "audio/voice/teofila_truth_05.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
     "id": "hnat_surge_01",
     "speaker": "hnat",
     "kind": "talk",
@@ -1182,62 +1106,6 @@
     "requires": []
   },
   {
-    "id": "hnat_truth_01",
-    "speaker": "hnat",
-    "kind": "talk",
-    "text_uk": "Можете не вітатися, пані. Нема вже старшини. Забрали ключі.",
-    "spoken_uk": "Мо́жете не віта́тися, па́ні. Нема́ вже старшини́. Забра́ли ключі́.",
-    "audio": "audio/voice/hnat_truth_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "hnat_truth_02",
-    "speaker": "hnat",
-    "kind": "talk",
-    "text_uk": "І ярус. Записано на мене. Що ж… правильно записано.",
-    "spoken_uk": "І я́рус. Запи́сано на ме́не. Що ж… пра́вильно запи́сано.",
-    "audio": "audio/voice/hnat_truth_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "hnat_truth_03",
-    "speaker": "hnat",
-    "kind": "talk",
-    "text_uk": "Знав! Вона ще навесні тріщала. Думав, підмурую… Не встиг. Не встиг я!",
-    "spoken_uk": "Знав! Вона́ ще навесні́ тріща́ла. Ду́мав, підмуру́ю… Не встиг. Не встиг я!",
-    "audio": "audio/voice/hnat_truth_03.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "hnat_truth_04",
-    "speaker": "hnat",
-    "kind": "talk",
-    "text_uk": "Обережно на сходах, пані. Хоча… то вже не моя справа.",
-    "spoken_uk": "Обере́жно на схо́дах, па́ні. Хоча́… то вже не моя́ спра́ва.",
-    "audio": "audio/voice/hnat_truth_04.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
     "id": "hnat_calls_01",
     "speaker": "hnat",
     "kind": "event",
@@ -1326,6 +1194,71 @@
     "water": "any",
     "requires": [
       "gates_were_closed"
+    ]
+  },
+  {
+    "id": "hnat_meets_01",
+    "speaker": "hnat",
+    "kind": "event",
+    "text_uk": "Пані, живі! Назад не можна, греблю змило.",
+    "spoken_uk": "Па́ні, живі́! Наза́д не мо́жна, гре́блю зми́ло.",
+    "audio": "audio/voice/hnat_meets_01.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "hnat_meets_02",
+    "speaker": "hnat",
+    "kind": "event",
+    "text_uk": "Був дзвін, і люди врятувались. А вода аж під другий ярус!",
+    "spoken_uk": "Був дзвін, і лю́ди врятува́лись. А вода́ аж під дру́гий я́рус!",
+    "audio": "audio/voice/hnat_meets_02.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "hnat_meets_03",
+    "speaker": "hnat",
+    "kind": "event",
+    "text_uk": "Остап зі шлюзової вийшов. А де він тепер, ніхто не знає.",
+    "spoken_uk": "Оста́п зі шлюзово́ї ви́йшов. А де він тепе́р, ніхто́ не зна́є.",
+    "audio": "audio/voice/hnat_meets_03.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "hnat_meets_04",
+    "speaker": "hnat",
+    "kind": "event",
+    "text_uk": "І пішла вода далі, на Млини. Багато, дуже багато.",
+    "spoken_uk": "І пішла́ вода́ да́лі, на Млини́. Бага́то, ду́же бага́то.",
+    "audio": "audio/voice/hnat_meets_04.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
+    ]
+  },
+  {
+    "id": "hnat_meets_05",
+    "speaker": "hnat",
+    "kind": "event",
+    "text_uk": "Хто там почув — невідомо, пропав зв’язок.",
+    "spoken_uk": "Хто там почу́в — невідо́мо, пропа́в зв’язо́к.",
+    "audio": "audio/voice/hnat_meets_05.ogg",
+    "stage": 5,
+    "water": "any",
+    "requires": [
+      "bell_was_rung"
     ]
   },
   {
@@ -1615,76 +1548,6 @@
     "requires": []
   },
   {
-    "id": "yurchyk_truth_01",
-    "speaker": "yurchyk",
-    "kind": "talk",
-    "text_uk": "Нема ярусу! Нижнього! Хрусь — і нема! А люди всі тут, я лічив!",
-    "spoken_uk": "Нема́ я́русу! Ни́жнього! Хрусь — і нема́! А лю́ди всі тут, я лічи́в!",
-    "audio": "audio/voice/yurchyk_truth_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "yurchyk_truth_02",
-    "speaker": "yurchyk",
-    "kind": "talk",
-    "text_uk": "Дзвін як гримне! І всі як побіжать! Навіть ті, що мені винні!",
-    "spoken_uk": "Дзвін як гри́мне! І всі як побіжа́ть! На́віть ті, що мені́ ви́нні!",
-    "audio": "audio/voice/yurchyk_truth_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "yurchyk_truth_03",
-    "speaker": "yurchyk",
-    "kind": "talk",
-    "text_uk": "А Остап живий, чуєте?! А в Гната ключі забрали! При всіх, бігме!",
-    "spoken_uk": "А Оста́п живи́й, чу́єте?! А в Гна́та ключі́ забра́ли! При всіх, бігме́!",
-    "audio": "audio/voice/yurchyk_truth_03.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "yurchyk_truth_04",
-    "speaker": "yurchyk",
-    "kind": "talk",
-    "text_uk": "Вище… Та не так же я хотів.",
-    "spoken_uk": "Ви́ще… Та не так же я хоті́в.",
-    "audio": "audio/voice/yurchyk_truth_04.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
-    "id": "yurchyk_truth_05",
-    "speaker": "yurchyk",
-    "kind": "talk",
-    "text_uk": "Нову малюю. Внизу тільки ланцюги й вода. Пусто якось.",
-    "spoken_uk": "Нову́ малю́ю. Внизу́ ті́льки ланцюги́ й вода́. Пу́сто яко́сь.",
-    "audio": "audio/voice/yurchyk_truth_05.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
     "id": "ostap_guessed_01",
     "speaker": "ostap",
     "kind": "talk",
@@ -1961,19 +1824,6 @@
     ]
   },
   {
-    "id": "ostap_came_01",
-    "speaker": "ostap",
-    "kind": "event",
-    "text_uk": "Дійшов… Диви, дійшов! Ноги не мої, а дійшов.",
-    "spoken_uk": "Дійшо́в… Диви́, дійшо́в! Но́ги не мої́, а дійшо́в.",
-    "audio": "audio/voice/ostap_came_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
     "id": "ostap_dam_01",
     "speaker": "ostap",
     "kind": "talk",
@@ -2066,71 +1916,6 @@
     "water": "surge",
     "requires": [
       "dam_will_break"
-    ]
-  },
-  {
-    "id": "ostap_among_01",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Людей скільки… І всі разом говорять. Голова гуде.",
-    "spoken_uk": "Люде́й скі́льки… І всі ра́зом гово́рять. Голова́ гуде́.",
-    "audio": "audio/voice/ostap_among_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "ostap_among_02",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Питають, де був. А я їм: на роботі. Ну, бо на роботі ж!",
-    "spoken_uk": "Пита́ють, де був. А я їм: на робо́ті. Ну, бо на робо́ті ж!",
-    "audio": "audio/voice/ostap_among_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "ostap_among_03",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Ключі віддав. Він тепер мовчить, а я… я говорю. Отаке.",
-    "spoken_uk": "Ключі́ відда́в. Він тепе́р мовчи́ть, а я… я говорю́. Отаке́.",
-    "audio": "audio/voice/ostap_among_03.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "ostap_among_04",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Ярусу шкода. Ну, дошки… дошки знайдуться. А люди ось, усі.",
-    "spoken_uk": "Я́русу шко́да. Ну, до́шки… до́шки знайду́ться. А лю́ди ось, усі́.",
-    "audio": "audio/voice/ostap_among_04.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "ostap_among_05",
-    "speaker": "ostap",
-    "kind": "talk",
-    "text_uk": "Вода не зла, дівчино. Їй тепер… їй тепер є куди йти.",
-    "spoken_uk": "Вода́ не зла, ді́вчино. Їй тепе́р… їй тепе́р є куди́ йти.",
-    "audio": "audio/voice/ostap_among_05.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
     ]
   },
   {
@@ -2923,8 +2708,8 @@
     "id": "myroslava_epilogue_truth_01",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "Я вдарила. І всі вилізли, всі. Не так, як у нас на Млинах.",
-    "spoken_uk": "Я вда́рила. І всі ви́лізли, всі. Не так, як у нас на Млина́х.",
+    "text_uk": "Я вдарила в дзвін. І тут усі живі.",
+    "spoken_uk": "Я вда́рила в дзвін. І тут усі́ живі́.",
     "audio": "audio/voice/myroslava_epilogue_truth_01.ogg",
     "stage": 5,
     "water": "any",
@@ -2936,35 +2721,9 @@
     "id": "myroslava_epilogue_truth_02",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "Остап спинив воду, бо лізли мацаки. А вона як натисла… То він і дзвонив.",
-    "spoken_uk": "Оста́п спини́в во́ду, бо лі́зли маца́ки. А вона́ як нати́сла… То він і дзвони́в.",
+    "text_uk": "А вся вода пішла на Млини. До мене додому. Чужих я розбудила, а своїх — ні.",
+    "spoken_uk": "А вся вода́ пішла́ на Млини́. До ме́не додо́му. Чужи́х я розбуди́ла, а свої́х — ні.",
     "audio": "audio/voice/myroslava_epilogue_truth_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_epilogue_truth_03",
-    "speaker": "myroslava",
-    "kind": "event",
-    "text_uk": "Гнат знав, що гребля впаде. І про шлюзову всі знали… Знали й мовчали.",
-    "spoken_uk": "Гнат знав, що гре́бля впаде́. І про шлюзову́ всі зна́ли… Зна́ли й мовча́ли.",
-    "audio": "audio/voice/myroslava_epilogue_truth_03.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_epilogue_truth_04",
-    "speaker": "myroslava",
-    "kind": "event",
-    "text_uk": "Тепер ключі не в Гната. Вода йде, куди їй треба. А Остап стоїть між людьми.",
-    "spoken_uk": "Тепе́р ключі́ не в Гна́та. Вода́ йде, куди́ їй тре́ба. А Оста́п стої́ть між людьми́.",
-    "audio": "audio/voice/myroslava_epilogue_truth_04.ogg",
     "stage": 5,
     "water": "any",
     "requires": [
@@ -2988,8 +2747,8 @@
     "id": "myroslava_end_truth_02",
     "speaker": "myroslava",
     "kind": "event",
-    "text_uk": "Ярусу нема, шкода. Зате в книзі одним мертвим менше.",
-    "spoken_uk": "Я́русу нема́, шко́да. Зате́ в кни́зі одни́м ме́ртвим ме́нше.",
+    "text_uk": "Спаде вода — піду на Млини. Хтось же мав почути.",
+    "spoken_uk": "Спаде́ вода́ — піду́ на Млини́. Хтось же мав почу́ти.",
     "audio": "audio/voice/myroslava_end_truth_02.ogg",
     "stage": 5,
     "water": "any",
@@ -3895,84 +3654,6 @@
     ]
   },
   {
-    "id": "myroslava_alive_01",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "Остап живий!",
-    "spoken_uk": "Оста́п живи́й!",
-    "audio": "audio/voice/myroslava_alive_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_keys_01",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "А вода забрала греблю.",
-    "spoken_uk": "А вода́ забра́ла гре́блю.",
-    "audio": "audio/voice/myroslava_keys_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_keys_02",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "Ви ж знали.",
-    "spoken_uk": "Ви ж зна́ли.",
-    "audio": "audio/voice/myroslava_keys_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_higher_01",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "То ти тепер вище.",
-    "spoken_uk": "То ти тепе́р ви́ще.",
-    "audio": "audio/voice/myroslava_higher_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_people_01",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "Та звикнете. Я ж звикла.",
-    "spoken_uk": "Та зви́кнете. Я ж зви́кла.",
-    "audio": "audio/voice/myroslava_people_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
-    "id": "myroslava_people_02",
-    "speaker": "myroslava",
-    "kind": "talk",
-    "text_uk": "А Гнат?",
-    "spoken_uk": "А Гнат?",
-    "audio": "audio/voice/myroslava_people_02.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ]
-  },
-  {
     "id": "resident_2_sold_01",
     "speaker": "resident_2",
     "kind": "talk",
@@ -4103,20 +3784,6 @@
     ]
   },
   {
-    "id": "resident_1_neighbours_01",
-    "speaker": "resident_1",
-    "kind": "rumour",
-    "text_uk": "Нема нашого ярусу… Та живі всі, живі! Сусіди потіснилися, дай їм Боже.",
-    "spoken_uk": "Нема́ на́шого я́русу… Та живі́ всі, живі́! Сусі́ди потісни́лися, дай їм Бо́же.",
-    "audio": "audio/voice/resident_1_neighbours_01.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
     "id": "resident_2_wet_gun_01",
     "speaker": "resident_2",
     "kind": "rumour",
@@ -4187,19 +3854,6 @@
     ],
     "unless": [
       "bell_was_rung",
-      "gates_were_closed"
-    ]
-  },
-  {
-    "id": "resident_2_walled_01",
-    "speaker": "resident_2",
-    "kind": "rumour",
-    "text_uk": "Чого не дзвонили?! Там унизу ще люди були!",
-    "spoken_uk": "Чого́ не дзвони́ли?! Там унизу́ ще лю́ди були́!",
-    "audio": "audio/voice/resident_2_walled_01.ogg",
-    "stage": 5,
-    "water": "surge",
-    "requires": [
       "gates_were_closed"
     ]
   },
@@ -4288,20 +3942,6 @@
     ]
   },
   {
-    "id": "resident_3_keeper_01",
-    "speaker": "resident_3",
-    "kind": "rumour",
-    "text_uk": "А я казав! Казав! Сам не б’є! То Остап. А Гнат знав і мовчав, холера!",
-    "spoken_uk": "А я каза́в! Каза́в! Сам не б’є! То Оста́п. А Гнат знав і мовча́в, холе́ра!",
-    "audio": "audio/voice/resident_3_keeper_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ]
-  },
-  {
     "id": "resident_4_bell_01",
     "speaker": "resident_4",
     "kind": "rumour",
@@ -4383,19 +4023,6 @@
     "water": "any",
     "requires": [
       "maps_get_old"
-    ]
-  },
-  {
-    "id": "resident_4_quiet_01",
-    "speaker": "resident_4",
-    "kind": "rumour",
-    "text_uk": "Дзвін замовк. А як же ми тепер… ну, взнаємо? Коли тікати?",
-    "spoken_uk": "Дзвін замо́вк. А як же ми тепе́р… ну, взна́ємо? Коли́ тіка́ти?",
-    "audio": "audio/voice/resident_4_quiet_01.ogg",
-    "stage": 5,
-    "water": "any",
-    "requires": [
-      "gates_were_closed"
     ]
   },
   {

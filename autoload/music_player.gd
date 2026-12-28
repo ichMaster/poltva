@@ -33,8 +33,8 @@ const DROUGHT: Array[StringName] = [&"drought_1", &"drought_2"]
 const PASSAGE: Array[StringName] = [&"passage"]
 const SLUICE: Array[StringName] = [&"sluice"]
 const SURGE: Array[StringName] = [&"surge"]
-const AFTER_TRUTH: Array[StringName] = [&"truth"]
-const AFTER_SILENCE: Array[StringName] = [&"silence"]
+## Both ends are sad ones.
+const AFTER_CHOICE: Array[StringName] = [&"silence"]
 const NOTHING: Array[StringName] = []
 
 ## The numbers of the zones.
@@ -214,7 +214,7 @@ static func pieces_in_level(
 	stage: int, choice: StringName, is_back: bool, is_ended: bool, water: WaterSystem.State, zone: int,
 ) -> Array[StringName]:
 	if not choice.is_empty() and (is_back or is_ended):
-		return AFTER_TRUTH if choice == QuestState.TRUTH else AFTER_SILENCE
+		return AFTER_CHOICE
 	if stage == QuestState.LAST_STAGE or water == WaterSystem.State.SURGE:
 		return SURGE
 	if zone == ENTRANCE_ZONE:

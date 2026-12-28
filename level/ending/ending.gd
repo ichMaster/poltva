@@ -1,27 +1,32 @@
 class_name Ending
 extends Node3D
-## The end of the level, after QuestState has sent level_ended: the picture goes dark, the water
-## falls, and Myroslava tells how it has ended, while the shots show what the choice has changed:
-## the hall, Hnat and Ostap, and the wall with the marks of the children and a new water line. After the
-## silence the hall is still as dark and flooded as when she dropped into it, and the water falls only behind the
-## next shot. There is no Ostap any more, but the dark water where his hut stood, with a few of its boards and
-## his hat on it, and Hnat is seen twice. The credits follow.
+## The end of the level, after QuestState has sent level_ended: the picture goes dark, and Myroslava
+## tells how it has ended, while the shots show what the choice has changed. First comes the flooded hall, last
+## the wall with the marks of the children and a new water line. The credits follow.
+##
+## After the truth the water stands in the hall under the boards of the middle tier. Then it runs away through
+## the outlet of the canal to Stari Mlyny, and the new line lies far above all others. In these shots the water falls.
+##
+## After the silence it stands under the lowest tier, and falls to the working level behind the next shot. That
+## shows the dark water where the hut of Ostap stood, with a few of its boards and his hat on it. Then Hnat is seen
+## twice.
 ##
 ## The scene has a camera of its own and a cover for the dark. What is seen shows the consequences
-## by itself: the tier, the crowd, the characters. Nobody but Myroslava speaks. Every shot lasts as
+## by itself: the water, the crowd, the characters. Nobody but Myroslava speaks. Every shot lasts as
 ## long as her words, so a new recording changes nothing here.
 ##
 ## The time is counted in physics steps, so that everything goes the same way in a test that runs
 ## faster than the clock.
 
-enum Part { WAITING, GOING_DARK, HALL, PEOPLE, WALL, LEAVING, OVER }
+## BETWEEN is every shot between the one of the hall and the one of the wall.
+enum Part { WAITING, GOING_DARK, HALL, BETWEEN, WALL, LEAVING, OVER }
 
-## What she says in each shot, in this order: the hall, those of PEOPLE_WAYS and the wall. A line
+## What she says in each shot, in this order: the hall, those of BETWEEN_WAYS and the wall. A line
 ## that is not in data/lines.json is left out.
 const LINES: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
-		[&"myroslava_epilogue_truth_01", &"myroslava_epilogue_truth_02"],
-		[&"myroslava_epilogue_truth_03", &"myroslava_epilogue_truth_04"],
+		[&"myroslava_epilogue_truth_01"],
+		[&"myroslava_epilogue_truth_02"],
 		[&"myroslava_end_truth_01", &"myroslava_end_truth_02"]],
 	QuestState.SILENCE: [
 		[&"myroslava_epilogue_silence_01", &"myroslava_epilogue_silence_02"],
@@ -31,70 +36,74 @@ const LINES: Dictionary[StringName, Array] = {
 		[&"myroslava_end_silence_01", &"myroslava_end_silence_02"]],
 }
 
-## The water in the shot of the hall. After the silence it still stands close under the boards of the lowest tier,
-## as when she dropped into it. From the next shot on it is the working one again after either choice.
-const HALL_WATER: Dictionary[StringName, WaterSystem.State] = {
-	QuestState.TRUTH: WaterSystem.State.WORKING,
-	QuestState.SILENCE: WaterSystem.State.SURGE,
-}
+## After the truth the water falls in every shot but that of the hall: from these heights, where it is while the
+## picture is still dark. In the outlet it first covers nearly the whole arch, and then shows more and more of it. At
+## the wall the highest old line comes out of it as the picture opens, only its letters are seen before. While she
+## says where she will go when the water is down, it still stands on the quay.
+const FALLS_FROM_M: Array[float] = [1.9, 2.75]
 ## The way of the camera in the hall: where it stands and what it looks at, at the beginning and
-## at the end. It goes through the opening between the decks, where nothing hangs and nobody walks.
-## After the truth it rises past the empty chains of the lowest tier to the people on the middle
-## one. After the silence it sinks the other way: from the people on the middle tier past the lowest one, which
-## nobody is on, to the black water close under its boards. The quays, the market and the water wheel are under
-## it, and the boat floats as high as the tier. At its end the camera is so low that it looks in between the
-## water and the boards.
+## at the end. It goes through the opening between the decks, where nothing hangs and nobody walks. It sinks from
+## the people on the middle tier to the black water, on which the boat floats as high as the boards.
+## After the truth these are the boards on which the people stand: the lowest tier is gone, and all below is under
+## water. After the silence the water is close under the lowest tier, which nobody is on. The quays, the market and
+## the water wheel are under it. At its end the camera is so low that it looks in between the water and the boards.
 const HALL_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
-		Vector3(0.0, 3.9, 21.4), Vector3(-0.8, 3.3, 0.0), Vector3(0.0, 6.9, 20.0), Vector3(0.0, 4.6, 0.0)],
+		Vector3(-0.3, 7.2, 3.6), Vector3(0.6, 4.6, -4.0), Vector3(0.0, 5.8, 2.4), Vector3(1.6, 5.5, -9.0)],
 	QuestState.SILENCE: [
 		Vector3(-0.2, 6.7, 2.9), Vector3(0.3, 3.7, -9.0), Vector3(0.0, 2.8, 2.2), Vector3(2.2, 2.72, -9.0)],
 }
-## The same for the shots of Hnat and Ostap, who stand where actors/characters/characters.tscn puts
-## them after the choice. After the truth the camera goes over the canal along the middle tier:
-## from Hnat, who stands apart, to Ostap among the people. The first line is about Hnat and the
-## second about Ostap, and in the middle of the way both are in the picture. It rises so far that no
-## post of the railing hides his legs. After the silence it is in the sluice hall and looks over the flood at
+## The same for the shots between the hall and the wall. After the truth the camera is in the chamber of the
+## footbridge. The water goes past it to the arch in the side wall, and the camera follows down to the bars, behind
+## which the drain bends away into the dark. After the silence it is in the sluice hall and looks over the flood at
 ## the wall that the hut of Ostap was built onto, between the landing of the gallery and the barred arch, and
 ## sinks towards his hat. Then Hnat stands at his place on the quay with the lantern at his belt: first from the
 ## tunnel at the end of the hall, past the water wheel, small below the tiers, and then near, from between him and the
 ## wheel. From there his face is seen from the front or from the side, whichever way he has turned.
-const PEOPLE_WAYS: Dictionary[StringName, Array] = {
+const BETWEEN_WAYS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [
-		[Vector3(0.0, 6.9, -20.6), Vector3(3.2, 6.45, -17.95), Vector3(-1.25, 7.2, -15.0), Vector3(3.2, 6.5, -13.4)]],
+		[Vector3(1.6, 2.9, 31.2), Vector3(-3.2, 1.4, 33.6), Vector3(-1.9, 1.5, 33.6), Vector3(-4.4, 1.05, 33.9)]],
 	QuestState.SILENCE: [
 		[Vector3(-4.0, 6.8, -95.9), Vector3(-9.0, 5.2, -94.8), Vector3(-5.5, 6.0, -95.6), Vector3(-8.6, 5.2, -94.85)],
 		[Vector3(0.7, 1.6, -24.6), Vector3(-3.1, 1.3, -19.0), Vector3(-0.4, 1.7, -22.9), Vector3(-3.3, 1.3, -19.0)],
 		[Vector3(-1.75, 1.7, -20.6), Vector3(-3.7, 1.45, -19.0), Vector3(-1.35, 1.72, -18.75), Vector3(-3.7, 1.45, -19.0)]],
 }
-## The same before the wall. It stays above the heads of those who pass on the quay, so that nobody
-## can hide the new line, and between the wall and the edge of the tiers.
-const WALL_WAY: Array[Vector3] = [
-	Vector3(6.95, 2.3, -17.6), Vector3(9.0, 1.9, -14.4), Vector3(6.95, 2.35, -14.5), Vector3(9.0, 2.2, -14.5)]
+## The same before the wall. After the truth it begins at the old marks and goes back and up, until the highest old
+## line and the new one far above it are in one picture. There is room for that where the lowest tier was. After
+## the silence it stays above the heads of those who pass on the quay, so that nobody can hide the new line, and
+## between the wall and the edge of the tiers.
+const WALL_WAYS: Dictionary[StringName, Array] = {
+	QuestState.TRUTH: [
+		Vector3(6.9, 3.15, -15.2), Vector3(9.0, 2.6, -14.6), Vector3(4.6, 3.3, -14.5), Vector3(9.0, 3.3, -14.5)],
+	QuestState.SILENCE: [
+		Vector3(6.95, 2.3, -17.6), Vector3(9.0, 1.9, -14.4), Vector3(6.95, 2.35, -14.5), Vector3(9.0, 2.2, -14.5)],
+}
 ## How wide the camera sees from side to side in a window of the usual shape. In a narrower one it
 ## sees more above and below, and in a wider one more at the sides, so nothing is cut off.
 const HALL_VIEW_DEG: float = 97.0
-const PEOPLE_VIEW_DEG: float = 84.0
-## The same in each of the shots of PEOPLE_WAYS. The face of Hnat is seen as in a portrait, without a wide view.
-const PEOPLE_VIEWS_DEG: Dictionary[StringName, Array] = {
-	QuestState.TRUTH: [PEOPLE_VIEW_DEG],
-	QuestState.SILENCE: [PEOPLE_VIEW_DEG, PEOPLE_VIEW_DEG, 60.0],
+const BETWEEN_VIEW_DEG: float = 84.0
+## The same in each of the shots of BETWEEN_WAYS. The face of Hnat is seen as in a portrait, without a wide view.
+const BETWEEN_VIEWS_DEG: Dictionary[StringName, Array] = {
+	QuestState.TRUTH: [BETWEEN_VIEW_DEG],
+	QuestState.SILENCE: [BETWEEN_VIEW_DEG, BETWEEN_VIEW_DEG, 60.0],
 }
 const WALL_VIEW_DEG: float = 99.0
 const USUAL_SHAPE: float = 16.0 / 9.0
 ## The light at the camera is weak: it only makes the nearest things readable, and is stronger for
 ## the black coat of Hnat. It is a spot light, which does not count among the 8 omni lights of a mesh.
 ## In the flooded hall nearly all lamps have failed, so there it has to show everything, and the water too.
-const HALL_LIGHTS: Dictionary[StringName, float] = {QuestState.TRUTH: 1.5, QuestState.SILENCE: 8.0}
+const HALL_LIGHT: float = 8.0
 ## The group from which WaterSurface takes the one spot light that the water shows.
 const WATER_LIGHTS: StringName = &"water_lights"
-## In each of the shots of PEOPLE_WAYS. Over the flood LeftBehind has a light of its own for the water around the
-## hat, and the rest stays darker.
-const PEOPLE_LIGHTS: Dictionary[StringName, Array] = {
+## In each of the shots of BETWEEN_WAYS. No lamp shines into the outlet. Over the flood LeftBehind has a light of
+## its own for the water around the hat, and the rest stays darker.
+const BETWEEN_LIGHTS: Dictionary[StringName, Array] = {
 	QuestState.TRUTH: [4.0],
 	QuestState.SILENCE: [1.6, 6.0, 2.0],
 }
-const WALL_LIGHT: float = 0.7
+## After the truth the camera is farther away in the end, and the lamp on the wall has failed in the surge: it burns
+## again only when the water has fallen for some seconds.
+const WALL_LIGHTS: Dictionary[StringName, float] = {QuestState.TRUTH: 5.0, QuestState.SILENCE: 0.7}
 
 ## From the last picture that the player has seen herself to the dark.
 const GOES_DARK_S: float = 1.5
@@ -108,7 +117,7 @@ const CUTS_S: float = 0.8
 ## at least so long. The way of the camera takes as long as the shot.
 const SPEAKS_AFTER_S: float = DARK_S
 const HALL_S: float = 10.5
-const PEOPLE_S: float = 6.0
+const BETWEEN_S: float = 6.0
 ## The camera stands still after this time, however long Myroslava speaks.
 const WALL_MOVES_S: float = 7.5
 ## When the hand begins to draw the line: the camera has come so far that the whole line is in the
@@ -188,8 +197,8 @@ func _physics_process(delta: float) -> void:
 				_begin_hall()
 		Part.HALL:
 			_tell(HALL_S)
-		Part.PEOPLE:
-			_tell(PEOPLE_S)
+		Part.BETWEEN:
+			_tell(BETWEEN_S)
 		Part.WALL:
 			_set_darkness(_opening())
 			_draw()
@@ -245,27 +254,30 @@ func _begin(part: Part) -> void:
 func _begin_hall() -> void:
 	_shot = 0
 	_begin_shot(Part.HALL)
-	# After the silence they would hang in the water before the camera.
+	# They would hang in the water before the camera.
 	get_tree().call_group(Enemy.GROUP, &"hide")
-	_put_water_at(HALL_WATER[_choice])
-	_shine_on_water(HALL_WATER[_choice] == WaterSystem.State.SURGE)
-	_take(HALL_WAYS[_choice], _get_length(HALL_S), HALL_VIEW_DEG, HALL_LIGHTS[_choice])
+	_put_water_at(WaterSystem.State.SURGE)
+	_shine_on_water(true)
+	_take(HALL_WAYS[_choice], _get_length(HALL_S), HALL_VIEW_DEG, HALL_LIGHT)
 	_camera.make_current()
 	set_process(true)
 
 
 func _begin_next() -> void:
 	_shot += 1
-	_put_water_at(WaterSystem.State.WORKING)
-	_shine_on_water(false)
+	if _choice == QuestState.TRUTH:
+		WaterSystem.let_fall_from(FALLS_FROM_M[_shot - 1])
+	else:
+		_put_water_at(WaterSystem.State.WORKING)
+	_shine_on_water(_choice == QuestState.TRUTH)
 	_left_behind.visible = _shot == 1 and _choice == QuestState.SILENCE
-	var ways: Array = PEOPLE_WAYS[_choice]
+	var ways: Array = BETWEEN_WAYS[_choice]
 	if _shot > ways.size():
 		_begin_wall()
 		return
-	_begin_shot(Part.PEOPLE)
+	_begin_shot(Part.BETWEEN)
 	var index: int = _shot - 1
-	_take(ways[index], _get_length(PEOPLE_S), PEOPLE_VIEWS_DEG[_choice][index], PEOPLE_LIGHTS[_choice][index])
+	_take(ways[index], _get_length(BETWEEN_S), BETWEEN_VIEWS_DEG[_choice][index], BETWEEN_LIGHTS[_choice][index])
 
 
 ## Only while the picture is dark. A surge that stands already is left alone: put there once more, it would let
@@ -324,7 +336,7 @@ func _begin_wall() -> void:
 	_begin_shot(Part.WALL)
 	_hush()
 	_line.prepare(_choice)
-	_take(WALL_WAY, WALL_MOVES_S, WALL_VIEW_DEG, WALL_LIGHT)
+	_take(WALL_WAYS[_choice], WALL_MOVES_S, WALL_VIEW_DEG, WALL_LIGHTS[_choice])
 
 
 func _leave(closes_in_s: float) -> void:

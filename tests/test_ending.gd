@@ -20,9 +20,10 @@ const STEP_S: float = WalkClock.STEP_S
 ## Longer than the scene may take.
 const PATIENCE_S: float = 120.0
 ## How long it all takes after each choice, and how much of that without her words: the dark, the pauses, and the
-## time in which the line is drawn. After the silence there are two shots more.
-const ALL_S: Dictionary[StringName, Vector2] = {TRUTH: Vector2(40.0, 60.0), SILENCE: Vector2(65.0, 85.0)}
-const WITHOUT_WORDS_S: Dictionary[StringName, Vector2] = {TRUTH: Vector2(13.0, 20.0), SILENCE: Vector2(15.0, 23.0)}
+## time in which the line is drawn. After the silence there are two shots more. After the truth one short line is
+## not enough for the shot of the hall, so more of that is without words.
+const ALL_S: Dictionary[StringName, Vector2] = {TRUTH: Vector2(35.0, 50.0), SILENCE: Vector2(65.0, 85.0)}
+const WITHOUT_WORDS_S: Dictionary[StringName, Vector2] = {TRUTH: Vector2(13.0, 26.0), SILENCE: Vector2(15.0, 23.0)}
 ## A camera that moves so far in one step has not moved: this is another shot.
 const CUT_M: float = 0.5
 ## The share of a shot for which the camera can stand still. It sets off and arrives softly.
@@ -39,8 +40,8 @@ const CHALK: StringName = &"chalk_line"
 ## What Myroslava says in each shot, from the hall to the wall. Each ending has words of its own.
 const WORDS: Dictionary[StringName, Array] = {
 	TRUTH: [
-		[&"myroslava_epilogue_truth_01", &"myroslava_epilogue_truth_02"],
-		[&"myroslava_epilogue_truth_03", &"myroslava_epilogue_truth_04"],
+		[&"myroslava_epilogue_truth_01"],
+		[&"myroslava_epilogue_truth_02"],
 		[&"myroslava_end_truth_01", &"myroslava_end_truth_02"]],
 	SILENCE: [
 		[&"myroslava_epilogue_silence_01", &"myroslava_epilogue_silence_02"],
@@ -51,15 +52,23 @@ const WORDS: Dictionary[StringName, Array] = {
 }
 ## The parts of the scene in which the picture is seen, for the same shots.
 const SHOTS: Dictionary[StringName, Array] = {
-	TRUTH: [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL],
-	SILENCE: [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.PEOPLE, Ending.Part.PEOPLE, Ending.Part.WALL],
+	TRUTH: [Ending.Part.HALL, Ending.Part.BETWEEN, Ending.Part.WALL],
+	SILENCE: [Ending.Part.HALL, Ending.Part.BETWEEN, Ending.Part.BETWEEN, Ending.Part.BETWEEN, Ending.Part.WALL],
 }
 ## Of whom she speaks in a line. They are in the picture then.
 const SPOKEN_OF: Dictionary[StringName, String] = {
-	&"myroslava_epilogue_truth_03": "Hnat", &"myroslava_epilogue_truth_04": "Ostap",
 	&"myroslava_epilogue_silence_06": "Hnat", &"myroslava_epilogue_silence_08": "Hnat",
 	&"myroslava_epilogue_silence_04": "Hnat",
 }
+## The shot after the truth that shows the outlet of the canal: the opening in the side wall of the chamber of the
+## footbridge, as tools/blender/zone_2.py makes it. It ends above in half a circle.
+const OUTLET_SHOT: int = 1
+const OUTLET_WALL_X: float = -3.0
+const OUTLET_Z: float = 33.7
+const OUTLET_HALF_M: float = 1.1
+const OUTLET_TOP_Y: float = 2.15
+## The water that rises or falls by itself goes less far in one step.
+const JUMP_M: float = 0.01
 ## The shots after the silence that show the hat of Ostap, Hnat from afar and Hnat from near.
 const HAT_SHOT: int = 1
 const FAR_SHOT: int = 2
@@ -133,6 +142,7 @@ func after_each() -> void:
 	QuestState.save_file = ""
 	if FileAccess.file_exists(_save_file):
 		DirAccess.remove_absolute(_save_file)
+	WaterSystem.set_physics_process(true)
 	WaterSystem.set_state_immediately(WORKING)
 	QuestState.start_level(Transform3D.IDENTITY)
 	level = null
@@ -162,7 +172,7 @@ func test_the_shots_with_the_dark_around_them_lead_to_the_credits(choice: String
 	var eye: Vector3 = before.global_position
 	var cuts: int = 0
 	var water_m: float = WaterSystem.get_height()
-	var falls: int = 0
+	var jumps: int = 0
 	while _opened == 0 and seconds < PATIENCE_S:
 		await get_tree().physics_frame
 		seconds += STEP_S
@@ -175,8 +185,8 @@ func test_the_shots_with_the_dark_around_them_lead_to_the_credits(choice: String
 			cuts += 1
 			assert_eq(_darkness(), 1.0, "a cut can only be made in the dark")
 		eye = eye_now
-		if WaterSystem.get_height() != water_m:
-			falls += 1
+		if absf(WaterSystem.get_height() - water_m) > JUMP_M:
+			jumps += 1
 			assert_eq(_darkness(), 1.0, "nobody sees the water jump")
 		water_m = WaterSystem.get_height()
 		brightest[part] = maxf(brightest.get(part, 0.0), 1.0 - _darkness())
@@ -184,18 +194,23 @@ func test_the_shots_with_the_dark_around_them_lead_to_the_credits(choice: String
 			assert_eq(WaterSystem.get_state(), SURGE, "she still sees the surge")
 			assert_same(get_viewport().get_camera_3d(), before)
 		elif part != Ending.Part.OVER:
-			var is_flooded: bool = choice == SILENCE and part == Ending.Part.HALL
-			assert_eq(WaterSystem.get_state(), SURGE if is_flooded else WORKING, Ending.Part.keys()[part])
-			assert_eq(water_m, WaterSystem.level_of(SURGE if is_flooded else WORKING))
-			assert_false(WaterSystem.is_moving())
+			assert_eq(WaterSystem.get_state(), SURGE if part == Ending.Part.HALL else WORKING, Ending.Part.keys()[part])
+			if part == Ending.Part.HALL:
+				assert_eq(water_m, BALANCE.sluice_flood_full_m if choice == TRUTH else WaterSystem.level_of(SURGE))
+				assert_false(WaterSystem.is_moving())
+			elif choice == SILENCE:
+				assert_eq(water_m, WaterSystem.level_of(WORKING))
+				assert_false(WaterSystem.is_moving())
+			else:
+				assert_between(water_m, WaterSystem.level_of(WORKING), Ending.FALLS_FROM_M[ending._shot - 1], "it falls")
 			assert_same(get_viewport().get_camera_3d(), _camera())
 	assert_eq(parts, [
-		Ending.Part.GOING_DARK, Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL,
+		Ending.Part.GOING_DARK, Ending.Part.HALL, Ending.Part.BETWEEN, Ending.Part.WALL,
 		Ending.Part.LEAVING, Ending.Part.OVER] as Array[Ending.Part])
 	assert_eq(cuts, SHOTS[choice].size())
-	assert_eq(falls, 1, "the water falls once")
+	assert_eq(jumps, 3 if choice == TRUTH else 1, "the water is put to its height")
 	assert_almost_eq(began_at_s[Ending.Part.HALL], 1.5, 0.1, "the time in which it goes dark")
-	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL]:
+	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.BETWEEN, Ending.Part.WALL]:
 		assert_eq(brightest[part], 1.0, "without any dark in between")
 	assert_eq(_darkness(), 1.0, "the credits begin in the dark")
 	assert_between(seconds - _length_of_words(choice), WITHOUT_WORDS_S[choice].x, WITHOUT_WORDS_S[choice].y)
@@ -214,6 +229,24 @@ func test_after_the_silence_the_hall_is_flooded_whatever_the_water_did_before(ri
 	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
 	assert_eq(_darkness(), 1.0)
 	assert_eq(WaterSystem.get_height(), WaterSystem.level_of(SURGE))
+	assert_false(WaterSystem.is_moving())
+
+
+## After the truth too, and then it stands far higher: under the boards of the middle tier.
+func test_after_the_truth_the_hall_is_full_whatever_the_water_did_before(state: WaterSystem.State = use_parameters([SURGE, WORKING])) -> void:
+	WaterSystem.set_state_immediately(WORKING)
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	QuestState.choose(TRUTH)
+	await _wait(1.0)
+	WaterSystem.request_state(state)
+	assert_true(WaterSystem.is_moving())
+	assert_lt(WaterSystem.get_height(), 1.0)
+	_add_ending()
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
+	assert_eq(_darkness(), 1.0)
+	assert_eq(WaterSystem.get_state(), SURGE)
+	assert_eq(WaterSystem.get_height(), BALANCE.sluice_flood_full_m)
 	assert_false(WaterSystem.is_moving())
 
 
@@ -238,7 +271,7 @@ func test_the_camera_brings_its_light_to_every_shot(choice: StringName = use_par
 		var ticks: Dictionary[Ending.Part, int] = lit_ticks if is_lit else dark_ticks
 		ticks[part] = ticks.get(part, 0) + 1
 	assert_eq(lit_ticks.get(Ending.Part.GOING_DARK, 0), 0, "she still sees her own surroundings")
-	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.PEOPLE, Ending.Part.WALL, Ending.Part.LEAVING]:
+	for part: Ending.Part in [Ending.Part.HALL, Ending.Part.BETWEEN, Ending.Part.WALL, Ending.Part.LEAVING]:
 		assert_gt(lit_ticks.get(part, 0), 0, "lit in %s" % Ending.Part.keys()[part])
 		assert_eq(dark_ticks.get(part, 0), 0, "all the time in %s" % Ending.Part.keys()[part])
 
@@ -278,14 +311,14 @@ func test_before_the_wall_she_waits_for_the_line(choice: StringName = use_parame
 
 
 ## Other recordings can be longer. Here each shot has a line that takes 13 seconds.
-func test_every_shot_waits_as_long_as_she_speaks() -> void:
-	for lines: Array in WORDS[SILENCE]:
+func test_every_shot_waits_as_long_as_she_speaks(choice: StringName = use_parameters(CHOICES)) -> void:
+	for lines: Array in WORDS[choice]:
 		_add_line(lines[-1] as StringName, TEXT.repeat(4))
 	_add_ending()
-	var shots: Array[Shot] = await _watch_shots(SILENCE)
-	assert_eq(shots.size(), WORDS[SILENCE].size())
+	var shots: Array[Shot] = await _watch_shots(choice)
+	assert_eq(shots.size(), WORDS[choice].size())
 	for index: int in shots.size():
-		assert_eq(shots[index].told, Array(WORDS[SILENCE][index], TYPE_STRING_NAME, &"", null), "shot %d" % index)
+		assert_eq(shots[index].told, Array(WORDS[choice][index], TYPE_STRING_NAME, &"", null), "shot %d" % index)
 		assert_gt(shots[index].lasted_s, 13.0, "shot %d" % index)
 		assert_eq(shots[index].problems, PackedStringArray(), "shot %d" % index)
 		if shots[index].part != Ending.Part.WALL:
@@ -359,7 +392,7 @@ func test_the_saved_game_is_deleted_only_at_the_end() -> void:
 
 
 func test_a_held_key_goes_on_to_the_credits(in_shot: Array = use_parameters([
-		[KEY_E, Ending.Part.HALL], [KEY_ESCAPE, Ending.Part.PEOPLE], [KEY_E, Ending.Part.WALL]])) -> void:
+		[KEY_E, Ending.Part.HALL], [KEY_ESCAPE, Ending.Part.BETWEEN], [KEY_E, Ending.Part.WALL]])) -> void:
 	var key: Key = in_shot[0]
 	var part: Ending.Part = in_shot[1]
 	QuestState.save_file = _save_file
@@ -503,17 +536,18 @@ func test_after_the_truth_the_line_is_above_all_others_and_after_the_silence_on_
 	var children: AABB = _box_of(level.find_child("MarksWallChildren", true, false) as MeshInstance3D)
 	assert_almost_eq(line.position.z, highest.position.z, 0.05, "as long as the old one")
 	assert_almost_eq(line.end.z, highest.end.z, 0.05)
-	assert_lt(line.end.x, others.position.x, "over the old paint")
 	if choice == TRUTH:
-		assert_gt(line.position.y, others.end.y, "above all marks with their letters")
-		assert_gt(line.get_center().y - highest.get_center().y, 0.4)
+		assert_almost_eq(line.get_center().y, BALANCE.sluice_flood_full_m, 0.015, "where the water has stood")
+		assert_gt(line.position.y, others.end.y + 2.0, "far above all marks with their letters")
 	else:
+		assert_lt(line.end.x, others.position.x, "over the old paint")
 		assert_almost_eq(line.get_center().y, highest.get_center().y, 0.015)
 		assert_gt(line.position.y, children.end.y, "above every child")
 	var date: AABB = _box_of(_date_mark())
 	assert_between(date.position.y - line.end.y, 0.0, 0.1, "the date stands on its line")
 	assert_true(date.position.z > line.position.z and date.end.z < line.end.z)
-	assert_lt(date.end.x, others.position.x)
+	if choice == SILENCE:
+		assert_lt(date.end.x, others.position.x)
 	assert_false(_overlap_on_wall(date, _glyphs_of(highest, others)), "it covers no old letters")
 
 
@@ -525,6 +559,81 @@ func test_the_date_on_the_wall_is_29_x(choice: StringName = use_parameters(CHOIC
 	mark.draw_date_up_to(1.0)
 	var picture: Array[String] = _picture_of(_date_mark(), DATE_PICTURE.size())
 	assert_eq(picture, DATE_PICTURE, "it reads:\n%s\n" % "\n".join(picture))
+
+
+## How much higher the water has come after the truth is seen at once: when the hand has drawn the line and its date,
+## the highest old line with its letters is in the same picture, over the subtitles and far below, in windows of
+## every shape, and stays there until the end.
+func test_after_the_truth_the_old_line_and_the_new_one_are_in_one_picture() -> void:
+	await _add_level(TRUTH)
+	var old: AABB = _box_of(level.find_child("MarksWallHighest", true, false) as MeshInstance3D)
+	var others: AABB = _box_of(level.find_child("MarksWall", true, false) as MeshInstance3D)
+	var letters: Array[Rect2] = _glyphs_of(old, others)
+	await _go_to_the_words()
+	var date: AABB = _box_of(_date_mark())
+	var line: AABB = _box_of(_line_mark())
+	var points: PackedVector3Array = [
+		Vector3(old.position.x, old.get_center().y, old.position.z + 0.05), Vector3(old.position.x, old.get_center().y, old.end.z - 0.05),
+		date.position, Vector3(date.position.x, date.end.y, date.end.z)]
+	for letter: Rect2 in letters:
+		points.append(Vector3(others.position.x, letter.end.y, letter.end.x))
+	var looks: int = 0
+	while ending.get_part() == Ending.Part.WALL:
+		var named: String = "%.1f s" % ending._time_s
+		looks += 1
+		assert_eq(_seen(points).size(), points.size(), "%s: nothing hides them" % named)
+		assert_lt(_row_of(old.position), 0.67, "%s: the subtitles are below it" % named)
+		assert_gt(_row_of(old.get_center()) - _row_of(line.get_center()), 0.4, "%s: nearly half the picture lies between them" % named)
+		assert_gt((_row_of(date.position) - _row_of(date.end)) * 1080.0, 40.0, "%s: rows for the date" % named)
+		assert_lt(WaterSystem.get_height(), old.position.y - 0.5, "%s: the water is far below the old line" % named)
+		for shape: Vector2i in SHAPES:
+			ending._look_as_wide_as(Ending.WALL_VIEW_DEG, shape)
+			for point: Vector3 in points:
+				assert_true(_is_in_picture(point, shape), "%s: %.2v in a window of %s" % [named, point, shape])
+		ending._look_as_wide_as(Ending.WALL_VIEW_DEG, SHAPES[0])
+		await _wait(0.5)
+	assert_gt(looks, 10)
+
+
+## Before that the camera is at the old marks. Their highest letters stand over the water from the first moment, and the
+## line below them comes out of it at once.
+func test_after_the_truth_the_last_shot_begins_at_the_old_line() -> void:
+	await _add_level(TRUTH)
+	var old: AABB = _box_of(level.find_child("MarksWallHighest", true, false) as MeshInstance3D)
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.WALL and _darkness() < 1.0))
+	var others: AABB = _box_of(level.find_child("MarksWall", true, false) as MeshInstance3D)
+	assert_between(WaterSystem.get_height(), old.position.y, others.end.y - 0.15, "the letters are half out of it")
+	assert_true(await _until(func() -> bool: return WaterSystem.get_height() < old.position.y - 0.05))
+	assert_lt(ending._time_s, 3.0, "the line is out of it")
+	_find_solids()
+	var points: PackedVector3Array = [
+		Vector3(old.position.x, old.end.y, old.position.z), Vector3(old.position.x, old.end.y, old.end.z)]
+	assert_eq(_seen(points).size(), points.size())
+	for shape: Vector2i in SHAPES:
+		ending._look_as_wide_as(Ending.WALL_VIEW_DEG, shape)
+		for point: Vector3 in points:
+			assert_true(_is_in_picture(point, shape), "%.2v in a window of %s" % [point, shape])
+		var water: Vector3 = Vector3(old.position.x, WaterSystem.get_height(), old.get_center().z)
+		assert_true(_is_in_picture(water, shape), "the water in a window of %s" % shape)
+		assert_false(_is_in_picture(Vector3(old.position.x, BALANCE.sluice_flood_full_m, old.get_center().z), shape),
+				"not yet where the new line will be")
+	assert_eq(_share_of(_line_mark()), 0.0)
+
+
+## Her last words are about the day on which the water will be down, so it still stands on the quay when she begins.
+func test_after_the_truth_the_quay_is_under_water_when_she_speaks_of_going() -> void:
+	await _add_level(TRUTH)
+	var said_at_m: Array[float] = []
+	var note: Callable = func(id: StringName) -> void:
+		if id == WORDS[TRUTH][-1][-1]:
+			said_at_m.append(WaterSystem.get_height())
+	VoicePlayer.line_began.connect(note)
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.LEAVING))
+	VoicePlayer.line_began.disconnect(note)
+	assert_eq(said_at_m.size(), 1)
+	assert_gt(said_at_m[0], float(HallLayout.section("hall")["quay_y"]) + 0.2)
 
 
 ## Each point of the line is painted on the masonry and seen from the camera, with nothing
@@ -540,6 +649,10 @@ func test_the_whole_line_is_on_the_wall_and_in_the_picture(choice: StringName = 
 		points.append(Vector3(line.position.x, line.get_center().y, lerpf(line.position.z, line.end.z, index / 20.0)))
 	for corner: Vector2 in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 0), Vector2(1, 1)]:
 		points.append(Vector3(date.position.x, lerpf(date.position.y, date.end.y, corner.x), lerpf(date.position.z, date.end.z, corner.y)))
+	# The marks lie in one plane, which follows the wall.
+	var paint: Node3D = ending.get_node("NewWaterLine")
+	for index: int in points.size():
+		points[index] = Plane(paint.global_basis.z, paint.global_position).intersects_ray(points[index] + Vector3.LEFT, Vector3.RIGHT)
 	for point: Vector3 in points:
 		assert_almost_eq(_way_to_solid(point, Vector3.RIGHT, 0.5), 0.02, 0.02, "the wall behind %.2v" % point)
 	assert_eq(_seen(points).size(), points.size(), "nothing hides it")
@@ -570,32 +683,96 @@ func test_the_beginning_of_the_line_and_the_children_are_seen_while_it_is_drawn(
 	assert_gt(SMALLEST_LETTER_M / picture_m * 1080.0, 20.0)
 
 
-## Whoever passes on the quay is lower than the camera and the line.
+## Whoever passes on the quay after the silence is lower than the camera and the line.
 func test_nobody_who_passes_hides_the_line() -> void:
 	var crowd: CrowdDirector = autofree(CROWD.instantiate())
 	var head_y: float = float(HallLayout.section("hall")["quay_y"]) + crowd.tallest_m
-	for eye: Vector3 in [Ending.WALL_WAY[0], Ending.WALL_WAY[2]]:
+	for eye: Vector3 in [Ending.WALL_WAYS[SILENCE][0], Ending.WALL_WAYS[SILENCE][2]]:
 		assert_gt(eye.y, head_y + 0.1)
 		assert_gt(NewWaterLine.get_height(SILENCE), eye.y)
+
+
+## After the truth everybody lives on the two upper tiers. The camera and the line stay below their floor.
+func test_after_the_truth_everybody_is_above_the_camera_at_the_wall() -> void:
+	await _add_level(TRUTH)
+	var middle_y: float = HallLayout.section("tiers")["deck_y"][1]
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.WALL and _darkness() < 1.0))
+	while ending.get_part() == Ending.Part.WALL:
+		assert_lt(_camera().global_position.y, middle_y - 1.0)
+		for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
+			assert_gt(resident.walker.position.y, middle_y - 0.1, "nobody has come down")
+		await _wait(1.0)
 
 
 # The hall
 
 
-## What is lost and where people live now: the chains under the middle tier and its floor.
-func test_after_the_truth_the_chains_and_the_middle_tier_are_seen() -> void:
+## The water stands under the feet of the people: they are on the middle tier, the boat floats beside its boards, and
+## the lowest tier, the quays and the wheel are under water.
+func test_after_the_truth_the_people_the_boat_and_the_lamps_are_seen_over_the_flood() -> void:
 	await _add_level(TRUTH)
-	var chains: PackedVector3Array = _ends_of_chains()
-	var people: PackedVector3Array = _places_of("tier_2")
-	var seen_chains: Dictionary[Vector3, bool] = {}
-	var seen_people: Dictionary[Vector3, bool] = {}
+	var flood_m: float = BALANCE.sluice_flood_full_m
+	for floor_name: String in ["quay", "tier_1"]:
+		for place: Vector3 in _places_of(floor_name):
+			assert_lt(place.y, flood_m, "%s is under water" % floor_name)
+	var boat: Node3D = level.find_child("Boat", true, false)
+	var things: Dictionary[String, PackedVector3Array] = {
+		"middle tier": _places_of("tier_2"),
+		"boat": [boat.global_position + Vector3.UP * 0.35],
+		"lamps": PackedVector3Array(HallLayout.lamp_positions()),
+	}
+	var seen: Dictionary[String, Dictionary] = {"middle tier": {}, "boat": {}, "lamps": {}}
+	var residents: Array[Resident] = (level.get_node("CrowdDirector") as CrowdDirector).get_residents()
+	var middle_y: float = HallLayout.section("tiers")["deck_y"][1]
+	var met: Dictionary[Resident, bool] = {}
 	await _watch_hall(func() -> void:
-			for chain: Vector3 in _seen(chains):
-				seen_chains[chain] = true
-			for person: Vector3 in _seen(people):
-				seen_people[person] = true)
-	assert_gte(seen_chains.size(), 6, "chains of the lowest tier")
-	assert_gte(seen_people.size(), 8, "places of people on the middle tier")
+			assert_almost_eq(boat.global_position.y, flood_m, 0.1, "the boat floats")
+			for thing: String in things:
+				for point: Vector3 in _seen(things[thing]):
+					seen[thing][point] = true
+			for resident: Resident in residents:
+				var feet: Vector3 = resident.walker.position
+				assert_gt(feet.y, middle_y - 0.1, "nobody is in the water")
+				if not resident.is_hidden and not _seen([feet + Vector3.UP * 1.2]).is_empty():
+					met[resident] = true)
+	assert_gte(seen["middle tier"].size(), 8)
+	assert_eq(seen["boat"].size(), 1)
+	assert_gte(seen["lamps"].size(), 4)
+	assert_gte(met.size(), 3, "residents")
+
+
+## How high it is can be seen at once: at the end of the shot the camera is just above the water, and hardly anything
+## is left between it and the beams of the middle tier.
+func test_after_the_truth_the_water_is_seen_right_under_the_boards_of_the_middle_tier() -> void:
+	await _add_level(TRUTH)
+	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
+	var flood_m: float = BALANCE.sluice_flood_full_m
+	while ending._time_s < ending._way_s - 2.0:
+		assert_eq(WaterSystem.get_height(), flood_m, "in the whole shot")
+		assert_eq((level.get_node("WaterSurface") as Node3D).global_position.y, flood_m)
+		await get_tree().physics_frame
+	assert_eq(ending.get_part(), Ending.Part.HALL)
+	assert_eq(_darkness(), 0.0)
+	_find_solids()
+	var deck_y: float = HallLayout.section("tiers")["deck_y"][1]
+	var inner_x: float = HallLayout.section("tiers")["inner_x"]
+	assert_between(deck_y - flood_m, 0.2, 0.45, "metres between the water and the boards")
+	assert_between(_camera().global_position.y - flood_m, 0.4, 0.9, "the camera is close above the water")
+	# On the right side. On the left one the boat lies before the edge.
+	var seen: int = 0
+	for step: int in 16:
+		var water: Vector3 = Vector3(inner_x - 0.05, flood_m, -0.5 * step - 0.5)
+		var edge: Vector3 = Vector3(water.x, deck_y, water.z)
+		if _seen([edge, water]).size() < 2:
+			continue
+		seen += 1
+		for shape: Vector2i in SHAPES:
+			ending._look_as_wide_as(Ending.HALL_VIEW_DEG, shape)
+			assert_true(_is_in_picture(edge, shape) and _is_in_picture(water, shape), "%.2v in a window of %s" % [edge, shape])
+		ending._look_as_wide_as(Ending.HALL_VIEW_DEG, SHAPES[0])
+	assert_gte(seen, 12, "six metres of the edge of the tier, and the water below them")
 
 
 ## The hall is as she has seen it from the water: the people are up on the tiers, nobody is on the lowest one any
@@ -690,7 +867,7 @@ func test_after_the_silence_the_light_of_the_camera_falls_on_the_flood() -> void
 	QuestState.end_level()
 	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL and _darkness() < 0.1))
 	assert_same(_light_on_water(), light)
-	assert_gt(light.light_energy, Ending.HALL_LIGHTS[TRUTH] * 3.0)
+	assert_gt(light.light_energy, 5.0)
 	while ending.get_part() == Ending.Part.HALL:
 		assert_lt(_light_of_lamps(), lit * 1.5, "the lamps that have failed stay dark")
 		await _wait(0.5)
@@ -700,11 +877,13 @@ func test_after_the_silence_the_light_of_the_camera_falls_on_the_flood() -> void
 	assert_gt(_light_of_lamps(), lit * 3.0, "which burn again")
 
 
-func test_after_the_truth_the_light_of_the_camera_does_not_fall_on_the_water() -> void:
+## The water is what every shot after the truth is about, so it shows the light of the camera in all of them.
+func test_after_the_truth_the_light_of_the_camera_falls_on_the_water_in_every_shot() -> void:
 	await _add_level(TRUTH)
 	QuestState.end_level()
+	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
 	while ending.is_going_on():
-		assert_null(_light_on_water())
+		assert_same(_light_on_water(), _camera().get_node("Light"))
 		await _wait(1.0)
 
 
@@ -749,31 +928,112 @@ func test_after_the_silence_everything_has_settled_before_the_next_picture() -> 
 	assert_eq(hnat.global_position, place)
 
 
-func test_after_the_truth_the_water_is_the_working_one_from_the_first_shot_on() -> void:
+## After the truth it goes on falling from shot to shot while she looks at it, and ends at the working level.
+func test_after_the_truth_the_water_falls_after_the_shot_of_the_hall() -> void:
 	await _add_level(TRUTH)
 	QuestState.end_level()
-	assert_true(await _until(func() -> bool: return ending.get_part() == Ending.Part.HALL))
-	assert_eq(_darkness(), 1.0)
-	while ending.is_going_on():
-		assert_eq(WaterSystem.get_state(), WORKING)
-		assert_eq(WaterSystem.get_height(), WaterSystem.level_of(WORKING))
-		assert_eq((level.get_node("WaterSurface") as Node3D).global_position.y, WaterSystem.level_of(WORKING))
+	for shot: int in [1, 2] as Array[int]:
+		assert_true(await _until(func() -> bool: return ending._shot == shot))
+		assert_eq(_darkness(), 1.0)
+		var before_m: float = WaterSystem.get_height()
+		assert_almost_eq(before_m, Ending.FALLS_FROM_M[shot - 1], JUMP_M)
+		await get_tree().physics_frame
+		while ending._shot == shot and not ending.get_part() in [Ending.Part.LEAVING, Ending.Part.OVER]:
+			var now_m: float = WaterSystem.get_height()
+			assert_true(now_m < before_m or now_m == WaterSystem.level_of(WORKING), "it falls at %.1f s" % ending._time_s)
+			assert_almost_eq((level.get_node("WaterSurface") as Node3D).global_position.y, now_m, 0.0001)
+			before_m = now_m
+			await get_tree().physics_frame
+
+
+# The outlet
+
+
+## Where the water has gone: it runs through the arch in the side wall into the drain. The opening is seen in the whole
+## shot, in windows of every shape, and its crown until the camera is near. At first it is nearly under water, and
+## then it opens more and more.
+func test_after_the_truth_the_water_is_seen_running_into_the_outlet() -> void:
+	await _add_level(TRUTH)
+	await _go_to_the_outlet()
+	var open_m: PackedFloat32Array = []
+	while _is_outlet_shown():
+		var named: String = "%.1f s" % ending._time_s
+		var water_m: float = WaterSystem.get_height()
+		open_m.append(OUTLET_TOP_Y - water_m)
+		assert_gt(water_m, 0.3, "%s: the footbridge is still under water" % named)
+		# Just before the face of the wall.
+		var points: PackedVector3Array = [
+			Vector3(OUTLET_WALL_X + 0.1, water_m, OUTLET_Z), Vector3(OUTLET_WALL_X + 0.1, water_m + 0.2, OUTLET_Z)]
+		if ending._time_s < ending._way_s * 0.7:
+			points.append(Vector3(OUTLET_WALL_X + 0.1, OUTLET_TOP_Y - 0.1, OUTLET_Z))
+		assert_eq(_seen(points).size(), points.size(), "%s: nothing hides it" % named)
+		for shape: Vector2i in SHAPES:
+			ending._look_as_wide_as(Ending.BETWEEN_VIEW_DEG, shape)
+			for point: Vector3 in points:
+				assert_true(_is_in_picture(point, shape), "%s: %.2v in a window of %s" % [named, point, shape])
+		ending._look_as_wide_as(Ending.BETWEEN_VIEW_DEG, SHAPES[0])
+		await _wait(0.4)
+	assert_gt(open_m.size(), 15)
+	assert_between(open_m[0], 0.25, 0.6, "metres of the arch over the water at first")
+	assert_gt(open_m[-1], 1.0, "and in the end")
+
+
+## The camera ends close before the bars and looks through them into the drain, which nothing lights.
+func test_after_the_truth_the_shot_of_the_outlet_ends_before_the_dark_drain() -> void:
+	await _add_level(TRUTH)
+	await _go_to_the_outlet()
+	assert_true(await _until(func() -> bool: return ending._time_s >= ending._way_s - 1.0))
+	var eye: Vector3 = _camera().global_position
+	assert_between(eye.x - OUTLET_WALL_X, 0.6, 1.6, "metres before the wall")
+	assert_almost_eq(eye.z, OUTLET_Z, OUTLET_HALF_M * 0.5)
+	var ahead: Vector3 = -_camera().global_basis.z
+	var at_wall: Vector3 = eye + ahead * ((OUTLET_WALL_X - eye.x) / ahead.x)
+	assert_almost_eq(at_wall.z, OUTLET_Z, OUTLET_HALF_M * 0.5, "it looks into the opening")
+	assert_between(at_wall.y, WaterSystem.get_height(), OUTLET_TOP_Y)
+	for lamp: Node in level.find_children("*", "Light3D", true, false):
+		var light: Light3D = lamp as Light3D
+		if light.is_visible_in_tree() and light != _camera().get_node("Light"):
+			assert_gt(light.global_position.distance_to(Vector3(OUTLET_WALL_X - 1.5, 1.0, OUTLET_Z + 0.5)), 2.0, "%s is not in the drain" % light.get_path())
+
+
+## Not even the guard of the footbridge, who waits in the entrance tunnel during a surge.
+func test_after_the_truth_nobody_is_at_the_outlet() -> void:
+	await _add_level(TRUTH)
+	await _go_to_the_outlet()
+	var people: Array[Node3D] = []
+	for person: Node in get_tree().get_nodes_in_group(Character.GROUP):
+		people.append(person as Node3D)
+	for resident: Resident in (level.get_node("CrowdDirector") as CrowdDirector).get_residents():
+		people.append(resident.figure)
+	assert_gt(people.size(), 30)
+	while _is_outlet_shown():
+		for person: Node3D in people:
+			if person.is_visible_in_tree():
+				var chest: Vector3 = person.global_position + Vector3.UP * 1.3
+				assert_true(_seen([chest]).is_empty(), "%s at %.1f s" % [person.name, ending._time_s])
 		await _wait(0.5)
 
 
+# The camera
+
+
 ## The camera moves slowly, without jolts, and never comes near anything. It stays clearly above the water, which
-## stands high in the hall and in the sluice hall after the silence: no part of the picture dips into the waves,
-## whatever shape the window has.
+## stands high in the hall, and in the sluice hall after the silence, and falls in the other shots after the truth: no
+## part of the picture dips into the waves, whatever shape the window has.
 func test_the_camera_goes_softly_through_free_space(choice: StringName = use_parameters(CHOICES)) -> void:
 	await _add_level(choice)
 	ending._choice = choice
 	var ways: Array[Array] = [Ending.HALL_WAYS[choice]]
-	ways.append_array(Ending.PEOPLE_WAYS[choice])
-	ways.append(Ending.WALL_WAY)
+	ways.append_array(Ending.BETWEEN_WAYS[choice])
+	ways.append(Ending.WALL_WAYS[choice])
+	WaterSystem.set_physics_process(false)
 	for index: int in ways.size():
 		var named: String = "shot %d after %s" % [index, choice]
 		ending._shot = index
-		WaterSystem.set_state_immediately(SURGE if choice == SILENCE and index == 0 else WORKING)
+		if choice == TRUTH and index > 0:
+			WaterSystem.let_fall_from(Ending.FALLS_FROM_M[index - 1])
+		else:
+			WaterSystem.set_state_immediately(SURGE if index == 0 else WORKING)
 		_find_solids()
 		var way_s: float = Ending.WALL_MOVES_S if index == ways.size() - 1 else ending._get_length(0.0)
 		ending._take(ways[index], way_s, 90.0, 0.0)
@@ -787,6 +1047,7 @@ func test_the_camera_goes_softly_through_free_space(choice: StringName = use_par
 		var lowest_m: float = INF
 		for tick: int in range(1, ceili(way_s / STEP_S) + 30):
 			ending._place_camera(tick * STEP_S)
+			WaterSystem.advance(STEP_S)
 			var now: Transform3D = _camera().global_transform
 			var way_m: float = before.origin.distance_to(now.origin)
 			length_m += way_m
@@ -810,22 +1071,14 @@ func test_the_camera_goes_softly_through_free_space(choice: StringName = use_par
 # Hnat, Ostap and his hat
 
 
-## Whoever she speaks of can be known by figure and clothes: near enough, and with nothing before
-## head and chest, at three moments of their life and of that of the residents. They do by turns what their
-## "rest" says, and turn round for it. After the truth one shot shows both, one after the other, so
-## there it is tried with other lengths of the two lines too.
-func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_parameters([
-		[TRUTH, 0, 30.0], [TRUTH, 1, 200.0], [TRUTH, 2, 400.0],
-		[TRUTH, 0, 100.0, 1.2, 0.8], [TRUTH, 1, 300.0, 0.8, 1.2],
-		[SILENCE, 0, 30.0], [SILENCE, 1, 200.0], [SILENCE, 2, 400.0]])) -> void:
-	var choice: StringName = when[0]
-	if when.size() > 3:
-		_change_length(WORDS[choice][1][0] as StringName, when[3] as float)
-		_change_length(WORDS[choice][1][1] as StringName, when[4] as float)
-	await _add_level(choice)
-	(level.get_node("CrowdDirector") as CrowdDirector).set_time_s(when[2] as float)
+## Of whom she speaks can be known by figure and clothes: near enough, and with nothing before
+## head and chest, at three moments of his life and of that of the residents. He does by turns what his
+## "rest" says, and turns round for it. After the truth she speaks of nobody.
+func test_hnat_is_seen_while_she_speaks_of_him(when: Array = use_parameters([[0, 30.0], [1, 200.0], [2, 400.0]])) -> void:
+	await _add_level(SILENCE)
+	(level.get_node("CrowdDirector") as CrowdDirector).set_time_s(when[1] as float)
 	for character: Node in get_tree().get_nodes_in_group(Character.GROUP):
-		(character as Character)._rest = when[1]
+		(character as Character)._rest = when[0]
 	var line: Array[StringName] = [&""]
 	var note: Callable = func(id: StringName) -> void: line[0] = id
 	VoicePlayer.line_began.connect(note)
@@ -856,11 +1109,10 @@ func test_hnat_and_ostap_are_seen_while_she_speaks_of_them(when: Array = use_par
 			hidden_looks[line[0]] = hidden_looks.get(line[0], 0) + 1
 	VoicePlayer.line_began.disconnect(note)
 	for id: StringName in SPOKEN_OF:
-		if String(id).contains("_%s_" % choice):
-			assert_gt(looks.get(id, 0), 8, id)
-			assert_gt(largest.get(id, 0.0), 0.25, "%s, as a share of the height of the picture" % SPOKEN_OF[id])
-			assert_lte(covered_looks.get(id, 0), 1, "a post of the railing passes the legs of %s once" % SPOKEN_OF[id])
-			assert_lt(float(hidden_looks.get(id, 0)), looks.get(id, 0) * 0.3, "people pass before %s" % SPOKEN_OF[id])
+		assert_gt(looks.get(id, 0), 8, id)
+		assert_gt(largest.get(id, 0.0), 0.25, "%s, as a share of the height of the picture" % SPOKEN_OF[id])
+		assert_lte(covered_looks.get(id, 0), 1, "something passes the legs of %s once" % SPOKEN_OF[id])
+		assert_lt(float(hidden_looks.get(id, 0)), looks.get(id, 0) * 0.3, "people pass before %s" % SPOKEN_OF[id])
 
 
 ## After the silence there are two pictures of him: first small, with the quay around him, and then so near that one
@@ -873,10 +1125,10 @@ func test_after_the_silence_hnat_is_seen_from_afar_and_then_his_face(rest: int =
 	var heights: Dictionary[int, Vector2] = {FAR_SHOT: Vector2(INF, 0.0), NEAR_SHOT: Vector2(INF, 0.0)}
 	var least_turned: float = INF
 	var energy: Dictionary[int, float] = {}
-	while ending.get_part() == Ending.Part.PEOPLE:
+	while ending.get_part() == Ending.Part.BETWEEN:
 		hnat._rest = rest
 		await _wait(0.3)
-		if ending._shot == HAT_SHOT or ending.get_part() != Ending.Part.PEOPLE or _darkness() > 0.2:
+		if ending._shot == HAT_SHOT or ending.get_part() != Ending.Part.BETWEEN or _darkness() > 0.2:
 			continue
 		var height: float = _height_in_picture(hnat)
 		heights[ending._shot] = Vector2(minf(heights[ending._shot].x, height), maxf(heights[ending._shot].y, height))
@@ -886,10 +1138,10 @@ func test_after_the_silence_hnat_is_seen_from_afar_and_then_his_face(rest: int =
 		var face: Vector3 = hnat.global_position + Vector3.UP * FigureModel.HEIGHTS_M[hnat.build] * 0.92
 		var lantern: Vector3 = (hnat.get_node("Figure/Lantern") as Node3D).global_position
 		for shape: Vector2i in SHAPES:
-			ending._look_as_wide_as(Ending.PEOPLE_VIEWS_DEG[SILENCE][NEAR_SHOT - 1], shape)
+			ending._look_as_wide_as(Ending.BETWEEN_VIEWS_DEG[SILENCE][NEAR_SHOT - 1], shape)
 			assert_true(_is_in_picture(face, shape), "his face at %.1f s in a window of %s" % [ending._time_s, shape])
 			assert_true(_is_in_picture(lantern, shape), "the lantern at %.1f s in a window of %s" % [ending._time_s, shape])
-		ending._look_as_wide_as(Ending.PEOPLE_VIEWS_DEG[SILENCE][NEAR_SHOT - 1], SHAPES[0])
+		ending._look_as_wide_as(Ending.BETWEEN_VIEWS_DEG[SILENCE][NEAR_SHOT - 1], SHAPES[0])
 		var ahead: Vector3 = Vector3(-sin(hnat._heading), 0.0, -cos(hnat._heading))
 		var turned: float = rad_to_deg(ahead.angle_to((_camera().global_position - face).slide(Vector3.UP)))
 		assert_lt(turned, 110.0, "one never sees his back")
@@ -1189,6 +1441,17 @@ func _is_hat_shown() -> bool:
 	return ending._shot == HAT_SHOT and _darkness() < 0.2
 
 
+## To the moment at which the shot of the outlet has opened.
+func _go_to_the_outlet() -> void:
+	QuestState.end_level()
+	assert_true(await _until(_is_outlet_shown))
+	_find_solids()
+
+
+func _is_outlet_shown() -> bool:
+	return ending._choice == TRUTH and ending._shot == OUTLET_SHOT and _darkness() < 0.2
+
+
 ## Calls "look" about three times in a second while the hall can be seen well.
 func _watch_hall(look: Callable) -> void:
 	QuestState.end_level()
@@ -1242,13 +1505,6 @@ func _add_line(id: StringName, text: String) -> void:
 	Lines._lines[id] = line
 
 
-## As if the recording took so many times as long. Without one a text takes 1 s and 1 s more for
-## every VoicePlayer.LETTERS_PER_S letters.
-func _change_length(id: StringName, times: float) -> void:
-	var seconds: float = (load(Lines.find(id).audio) as AudioStream).get_length() * times
-	_add_line(id, TEXT.repeat(5).left(roundi((seconds - 1.0) * VoicePlayer.LETTERS_PER_S)))
-
-
 func _make_sound(seconds: float) -> AudioStreamWAV:
 	var sound: AudioStreamWAV = AudioStreamWAV.new()
 	sound.mix_rate = 8000
@@ -1299,16 +1555,16 @@ func _share_of(mark: DrawnMark) -> float:
 ## A mark as somebody who faces the wall reads it, in squares of which so many rows make its height:
 ## "#" where there is paint in the middle of the square.
 func _picture_of(mark: DrawnMark, rows: int) -> Array[String]:
-	var box: AABB = _box_of(mark)
+	var box: AABB = mark.get_aabb()
 	var square_m: float = box.size.y / rows
 	var corners: PackedVector2Array = []
 	for corner: Vector3 in mark.mesh.get_faces():
-		var at: Vector3 = mark.global_transform * corner - box.position
-		corners.append(Vector2(at.z, box.size.y - at.y) / square_m)
+		var at: Vector3 = corner - box.position
+		corners.append(Vector2(at.x, box.size.y - at.y) / square_m)
 	var picture: Array[String] = []
 	for row: int in rows:
 		var squares: String = ""
-		for column: int in ceili(box.size.z / square_m):
+		for column: int in ceili(box.size.x / square_m):
 			var middle: Vector2 = Vector2(column + 0.5, row + 0.5)
 			var is_painted: bool = false
 			for index: int in range(0, corners.size(), 3):
@@ -1348,25 +1604,6 @@ func _overlap_on_wall(box: AABB, letters: Array[Rect2]) -> bool:
 	return letters.any(func(letter: Rect2) -> bool: return letter.intersects(own))
 
 
-## Where the chains of the lowest tier end, a little above the ground of the tier: seen from the
-## side they hang free there as soon as the tier is gone.
-func _ends_of_chains() -> PackedVector3Array:
-	var tier_y: float = HallLayout.section("tiers")["deck_y"][0]
-	var ends: PackedVector3Array = []
-	for view: MeshInstance3D in level.find_children("Chains_*", "MeshInstance3D", true, false):
-		for corner: Vector3 in view.mesh.get_faces():
-			var point: Vector3 = view.global_transform * corner
-			if absf(point.y - tier_y - 1.0) > 0.1:
-				continue
-			var is_new: bool = true
-			for end: Vector3 in ends:
-				is_new = is_new and end.distance_to(point) > 0.4
-			if is_new:
-				ends.append(point)
-	assert_gt(ends.size(), 10, "the model has chains")
-	return ends
-
-
 ## Where people stand on a floor, by data/crowd.json, at the height of a chest.
 func _places_of(floor_name: String) -> PackedVector3Array:
 	var floors: Dictionary[String, float] = {
@@ -1387,7 +1624,7 @@ func _places_of(floor_name: String) -> PackedVector3Array:
 func _find_solids() -> void:
 	_solids.clear()
 	_bounds.clear()
-	for root: String in ["MainHall", "LightGrid", "SluiceHall"]:
+	for root: String in ["GuardFootbridge", "MainHall", "LightGrid", "SluiceHall"]:
 		for view: MeshInstance3D in level.get_node(root).find_children("*", "MeshInstance3D", true, false):
 			if view.is_visible_in_tree() and view.mesh != null:
 				_solids.append(view)
@@ -1426,7 +1663,7 @@ func _way_to_anything(from: Vector3, most_m: float) -> float:
 ## it, in a window of the most unfavourable shape.
 func _height_over_water() -> float:
 	var lowest: float = INF
-	var view_deg: float = Ending.HALL_VIEW_DEG if ending._shot == 0 else Ending.PEOPLE_VIEW_DEG
+	var view_deg: float = Ending.HALL_VIEW_DEG if ending._shot == 0 else Ending.BETWEEN_VIEW_DEG
 	for shape: Vector2i in SHAPES:
 		ending._look_as_wide_as(view_deg, shape)
 		var is_as_wide: bool = _camera().keep_aspect == Camera3D.KEEP_WIDTH
@@ -1478,7 +1715,7 @@ func _outline_of(thing: Node3D) -> PackedVector2Array:
 ## How many metres the picture is wide at the distance of a place, in a window of the usual shape.
 func _width_of_picture_at(place: Vector3) -> float:
 	var away_m: float = -(_camera().global_transform.affine_inverse() * place).z
-	return 2.0 * away_m * tan(deg_to_rad(Ending.PEOPLE_VIEW_DEG) * 0.5)
+	return 2.0 * away_m * tan(deg_to_rad(Ending.BETWEEN_VIEW_DEG) * 0.5)
 
 
 ## Places of a body from the shins to the face.
@@ -1512,6 +1749,13 @@ func _is_behind_somebody(person: Character) -> bool:
 		if nearest[0].distance_to(nearest[1]) < HALF_WIDTH_M:
 			return true
 	return false
+
+
+## How far down in the picture of a window of the usual shape a point is: 0 at the upper edge, 1 at the lower one.
+func _row_of(point: Vector3) -> float:
+	var local: Vector3 = _camera().global_transform.affine_inverse() * point
+	var half: float = tan(deg_to_rad(_camera().fov) * 0.5) / Ending.USUAL_SHAPE
+	return 0.5 + 0.5 * (local.y / local.z) / half
 
 
 ## Whether the camera of the ending would show this point in a window of this shape, at least 2 %

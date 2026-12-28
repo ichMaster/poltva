@@ -268,7 +268,7 @@ func get_water_speed() -> float:
 		return rise_m / (BALANCE.sluice_flood_full_s - BALANCE.sluice_flood_deck_s) / fastest
 	if not WaterSystem.is_moving():
 		return 0.0
-	var way: float = WaterSystem.level_of(WaterSystem.get_state()) - WaterSystem.get_height()
+	var way: float = WaterSystem.get_goal() - WaterSystem.get_height()
 	return way / maxf(WaterSystem.get_time_left(), 0.01) / fastest
 
 

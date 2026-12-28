@@ -134,7 +134,7 @@ func _pressure_now() -> float:
 		return 0.0
 	var top_y: float = leaves[0].global_position.y + leaves[0].size.y * 0.5
 	var above_water: float = inverse_lerp(top_y, BALANCE.water_level_surge_m, WaterSystem.get_height_at(global_position))
-	var left: float = maxf(WaterSystem.get_time_left() / BALANCE.water_transition_s,
+	var left: float = maxf(minf(WaterSystem.get_time_left() / BALANCE.water_transition_s, 1.0),
 			_filling * flood_presses * clampf(above_water, 0.0, 1.0))
 	return smoothstep(0.0, 1.0, (_pressed_s - pressed_after_s) / pressed_in_s) * sqrt(left)
 

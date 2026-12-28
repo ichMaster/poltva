@@ -104,9 +104,11 @@ func start() -> void:
 	set_physics_process(true)
 
 
-## Everything is as it is long after the break, without a movement or a sound.
-func skip() -> void:
-	_sound.stop()
+## Everything is as it is long after the break, without a movement. A sound that has begun can go on to its end, for
+## whoever hears it from afar.
+func skip(is_silent: bool) -> void:
+	if is_silent:
+		_sound.stop()
 	_let_go()
 	_vanish()
 	_time_s = FALLS_AT_S + SWINGS_S

@@ -467,7 +467,8 @@ func test_the_choice_stays_after_a_failure() -> void:
 		_rings.clear()
 		assert_eq(_failure(), [LAST, _place(LAST)])
 		assert_eq(_told, ["restored 5, surge"] as Array[String])
-		assert_eq(WaterSystem.get_height(), WaterSystem.level_of(SURGE))
+		assert_eq(WaterSystem.get_height(), WaterSystem.get_goal())
+		assert_eq(WaterSystem.get_goal(), {TRUTH: BALANCE.sluice_flood_full_m, SILENCE: WaterSystem.level_of(SURGE)}[choice])
 		assert_eq(QuestState.get_choice(), choice)
 		assert_false(QuestState.can_choose())
 		await _seconds(BALANCE.choice_time_s + 1.0)
@@ -526,7 +527,7 @@ func test_nobody_is_too_late_in_an_earlier_stage() -> void:
 
 ## Each ring drowns out everything for its time, and then it is quiet, so that Ostap can be
 ## understood before the next one.
-func test_the_truth_rings_three_times_with_a_pause_after_each_ring() -> void:
+func test_the_truth_rings_again_with_a_pause_after_each_ring() -> void:
 	_go_to_stage(LAST)
 	QuestState.ring_bell()
 	_rings.clear()

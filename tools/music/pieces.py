@@ -300,30 +300,6 @@ PIECES = {
                 ], without=["lyrics", "solo singer", "slow drone", "fade out"]),
         ],
     },
-    "truth": {
-        "seed": 1243749092,
-        "made": "2026-12-25",
-        "frame": CHAMBER,
-        "chunks": [
-            chunk(
-                "After", 45, "low strings begin at once with a slow chorale, relief after danger", [
-                    "string chorale, cellos and violas, slow warm chords", "key of D minor, 60 BPM",
-                    "chords D minor, B flat major, F major, C major", "relief and loss, humane",
-                    "warm middle register",
-                ]),
-            chunk(
-                "Motif", 60, "the dulcimer plays the four notes D F E A over the chorale, the harmony turns to D major", [
-                    "solo hammered dulcimer (tsymbaly) with soft mallets, a slow tender melody from the notes D F E A",
-                    "string chorale, warm", "chords B flat major, C major, D major", "60 BPM",
-                    "open, tender, hopeful",
-                ], adherence="medium"),
-            chunk(
-                "Outro", 40, "single dulcimer notes over a quiet D major chord that fades to silence", [
-                    "solo hammered dulcimer (tsymbaly) with soft mallets, single notes",
-                    "strings hold a quiet D major chord", "at peace", "slow fade to silence",
-                ], adherence="medium"),
-        ],
-    },
     "silence": {
         "seed": 1506169842,
         "made": "2026-12-25",

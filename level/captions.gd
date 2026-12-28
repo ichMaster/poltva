@@ -327,7 +327,7 @@ func _watch_water() -> void:
 		_hear(&"water_rises")
 	if not WaterSystem.is_moving():
 		return
-	var rises: bool = WaterSystem.level_of(WaterSystem.get_state()) > WaterSystem.get_height()
+	var rises: bool = WaterSystem.get_goal() > WaterSystem.get_height()
 	_hear(&"water_rises" if rises else &"water_falls")
 
 

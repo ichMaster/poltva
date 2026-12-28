@@ -30,8 +30,10 @@ func has_enemies() -> bool:
 	return true
 
 
+## How the level ends for her is not looked at here: Hnat would take her wherever she is in the hall.
 func before_each() -> void:
 	super()
+	level.get_node("Rescue").free()
 	clock.speed_up()
 	hits_on_her = 0
 	threats.clear()
@@ -82,11 +84,33 @@ func check_flight(guard: MasonGuard, from: Vector3) -> void:
 	check_that_he_got_out(flight, title, 25.0 if from == END_OF_PASSAGE else 0.0)
 
 
+## After the truth the water rushes up while she is on the walkway, and comes to rest while he still runs before her.
+func test_he_runs_on_when_the_flood_has_rushed_up() -> void:
+	for guard: MasonGuard in guards():
+		await begin_stage_4()
+		put(guard, Vector3(4.1, PLATFORM_Y, -78.6))
+		await ticks(40)
+		crack()
+		var stood_at: Array[Vector3] = []
+		var note: Callable = func(_state: WaterSystem.State) -> void:
+			if not WaterSystem.is_moving():
+				stood_at.append(guard.global_position)
+		WaterSystem.water_state_changed.connect(note)
+		var flight: Flight = await follow(guard, true)
+		WaterSystem.water_state_changed.disconnect(note)
+		assert_eq(stood_at.size(), 1, "%s: the water has come to rest" % guard.name)
+		assert_between(stood_at[0].z if stood_at.size() == 1 else 0.0, -64.0, -28.0, "%s: while he was on the walkway" % guard.name)
+		assert_eq(WaterSystem.get_height(), BALANCE.sluice_flood_full_m)
+		check_that_he_got_out(flight, String(guard.name))
+
+
 ## She is on his heels all the way and sees him, so he has to go the whole way.
-func follow(guard: MasonGuard) -> Flight:
+func follow(guard: MasonGuard, lets_flood_rush: bool = false) -> Flight:
 	var flight: Flight = Flight.new(guard)
 	for tick: int in roundi(FLIGHT_S / TICK_S):
 		player.place_at(guard.global_position + guard.global_basis.z * 0.9)
+		if lets_flood_rush and Zone.number_at(get_tree(), player.global_position) == 7:
+			WaterSystem.let_flood_rush()
 		await get_tree().physics_frame
 		if guard.is_gone():
 			break
@@ -368,6 +392,7 @@ func load_game(choice: StringName) -> void:
 	WaterSystem.set_state_immediately(WORKING)
 	QuestState._to_load = save
 	level = add_child_autofree(LEVEL.instantiate())
+	level.get_node("Rescue").free()
 	player = add_child_autofree(PLAYER.instantiate())
 	walker = add_child_autofree(ScriptedWalker.new(player))
 	threats.clear()

@@ -45,11 +45,11 @@ A word that is read wrongly all the same is written in phonetic letters in `cast
 How a line is said stands in `cast.py`, in English. `DIRECTIONS` holds how it begins, and `TURNS` the words before which the feeling changes and how it goes on:
 
 ```
-"yurchyk_truth_02": "breathless, excited"
-"yurchyk_truth_02": (("І всі", "starts laughing, shouting"), ("Навіть", "laughs harder")),
+"yurchyk_surge_01": "shouting over rushing water"
+"yurchyk_surge_01": (("Я мокрий", "starts laughing, shivering"), ("а мапи", "laughs harder")),
 ```
 
-The model gets `[breathless, excited] Дзвін як гримне! [starts laughing, shouting] І всі як побіжать! [laughs harder] Навіть ті, що мені винні!`. A new line without a direction has the usual mood of its speaker. Laughter, sighs, coughs and the like have no subtitle, and the listener does not count them as a fault: the words for them are listed in `HEARD`. The line before it in the talk is sent as context, but never the one after it: with that the model leaves out the end of the last word.
+The model gets `[shouting over rushing water] Мапи сухі! [starts laughing, shivering] Я мокрий, як щур, [laughs harder] а мапи сухі!`. A new line without a direction has the usual mood of its speaker. Laughter, sighs, coughs and the like have no subtitle, and the listener does not count them as a fault: the words for them are listed in `HEARD`. The line before it in the talk is sent as context, but never the one after it: with that the model leaves out the end of the last word.
 
 What was tried, with what it brought:
 

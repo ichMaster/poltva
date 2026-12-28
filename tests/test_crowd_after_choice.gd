@@ -22,6 +22,12 @@ const BELOW_Y: float = 2.0
 ## So many people are below at the busy moments, or more.
 const MANY: int = 6
 const AT_PLACE_M: float = 0.35
+## Her way after the bell: from the stairs of the sluice hall along the upper walkway to its door, and a place
+## behind it among the people.
+const AT_THE_STAIRS: Vector3 = Vector3(2.7, 5.6, -67.5)
+const AT_THE_DOOR: Vector3 = Vector3(2.7, 5.6, -24.0)
+const ON_THE_GALLERY: Vector3 = Vector3(2.7, 5.6, 0.0)
+const WALKS_M_S: float = 1.5
 
 var _clock: WalkClock = WalkClock.new()
 var _director: CrowdDirector
@@ -113,8 +119,8 @@ func _check_everybody_is_in_place(when: String) -> void:
 
 ## Of 48 moments of the cycle that were tried, two at which people meet at a narrow place, before the
 ## fish shelves and before a ladder, and the one at which the last one is up latest after a drought.
-## The bell rings three times, at once or while the water comes to a stand. It keeps nobody below,
-## and whoever is up looks at the water as long as it rings.
+## The bell rings twice, at once or while the water comes to the height of a surge, where the tier breaks and
+## over which it goes on rising. It keeps nobody below, and whoever is up looks at the water as long as it rings.
 func test_everybody_is_up_before_the_tier_breaks(
 		choice: Array = use_parameters([[143.0, 1.0], [333.0, 39.5], [423.0, 39.5]])) -> void:
 	add_child_autofree(CHARACTERS.instantiate())
@@ -129,9 +135,12 @@ func test_everybody_is_up_before_the_tier_breaks(
 				last_s[0] = last_s[1]
 	await _run_for(choice[1], watch_step)
 	assert_true(QuestState.choose(QuestState.TRUTH))
-	var breaks_at_s: float = BALANCE.water_transition_s + BALANCE.tier_breaks_after_s
-	await _run_for(breaks_at_s - last_s[1], watch_step)
-	assert_false(WaterSystem.is_moving())
+	assert_true(await _run_until(func() -> bool:
+			watch_step.call()
+			return WaterSystem.get_height() >= BALANCE.water_level_surge_m, BALANCE.water_transition_s))
+	var breaks_at_s: float = last_s[1] + BALANCE.tier_breaks_after_s
+	await _run_for(BALANCE.tier_breaks_after_s, watch_step)
+	assert_true(WaterSystem.is_moving(), "the flood goes on over it")
 	gut.p("the last one is up %.1f s after the crack, and the tier breaks at %.1f s" % [last_s[0], breaks_at_s])
 	assert_eq(_count_lower_than(MIDDLE_TIER_Y), 0, "people below the middle tier when the lowest one breaks away")
 	var rings_until_s: float = choice[1] + BALANCE.truth_rings * BALANCE.bell_mask_s \
@@ -142,10 +151,9 @@ func test_everybody_is_up_before_the_tier_breaks(
 		for resident: Resident in _director.get_residents():
 			if resident.is_hidden or resident.behind_curtain > 0.0 or resident.walker.is_on_stairs():
 				continue
-			assert_eq(resident.mood, Resident.Mood.WATCHING, "resident %d looks at the water" % resident.index)
 			var to_water: Vector3 = CrowdRoom.way_to_water(resident.figure.global_position)
 			looking += int(to_water.dot(-resident.figure.global_basis.z.normalized()) > 0.9)
-		assert_gt(looking, RESIDENTS / 2, "people who look at the water at the third ring")
+		assert_gt(looking, RESIDENTS / 2, "people who look at the water at the last ring")
 	await _run_for(10.0, watch_step)
 	assert_lt(last_s[0], breaks_at_s, "nobody goes down again")
 
@@ -157,7 +165,8 @@ func test_nobody_goes_below_the_middle_tier_any_more() -> void:
 	# In the next minutes most people would go to the quays.
 	await _crack_the_dam(100.0)
 	assert_true(QuestState.choose(QuestState.TRUTH))
-	await _run_for(BALANCE.water_transition_s + BALANCE.tier_breaks_after_s)
+	await _run_for(BALANCE.sluice_flood_full_s + 1.0)
+	assert_false(WaterSystem.is_moving())
 	var residents: Array[Resident] = _director.get_residents()
 	var steps_below: Array[int] = [0]
 	var lived_at: Dictionary[StringName, bool] = {}
@@ -173,7 +182,7 @@ func test_nobody_goes_below_the_middle_tier_any_more() -> void:
 	for state: WaterSystem.State in [SURGE, DROUGHT, WORKING]:
 		WaterSystem.request_state(state)
 		await _run_for(BALANCE.water_transition_s + 45.0, watch_step)
-		assert_almost_eq(WaterSystem.get_height(), WaterSystem.level_of(state), 0.001)
+		assert_almost_eq(WaterSystem.get_height(), WaterSystem.get_goal(), 0.001)
 		assert_eq(steps_below[0], 0, "steps with somebody below the middle tier, up to state %d" % state)
 	var movers: int = arrivals.filter(func(places: Dictionary) -> bool: return places.size() > 1).size()
 	gut.p("%d places used, %d people went from one to another" % [lived_at.size(), movers])
@@ -226,7 +235,7 @@ func test_whoever_is_still_below_leaves_at_once(rises: bool = use_parameters([fa
 	# For how many steps on end each of them moves on without moving the legs, and the most.
 	var glides_for: Dictionary[Resident, int] = {}
 	var longest: Array[int] = [0]
-	await _run_for(BALANCE.water_transition_s if rises else 20.0, func() -> void:
+	await _run_for(BALANCE.sluice_flood_full_s if rises else 20.0, func() -> void:
 			for resident: Resident in were_below:
 				var glides: bool = resident.walker.speed > 1.0 and resident.figure.get_clip() == &"idle"
 				glides_for[resident] = glides_for.get(resident, 0) + 1 if glides else 0
@@ -236,33 +245,29 @@ func test_whoever_is_still_below_leaves_at_once(rises: bool = use_parameters([fa
 	assert_true(_director.get_residents().all(func(resident: Resident) -> bool: return resident.mood == Resident.Mood.ROUTINE))
 
 
-## She comes in by the door of the upper walkway and walks along the gallery. What she hears first
-## is how it has ended, long before the final shot.
-func test_she_soon_hears_how_it_has_ended() -> void:
+## After the bell only Hnat says how it has ended. As soon as she is in the hall Rescue lets nobody else notice
+## her, and before that, on the walkway and at its door, everybody is too far away to tell her a rumour.
+func test_nobody_tells_her_a_rumour_before_she_is_in_the_hall() -> void:
 	_add_crowd()
 	var player: Target = Target.new()
 	player.is_player = true
 	add_child_autofree(player)
-	player.global_position = Vector3(2.7, 5.6, -60.0)
+	player.global_position = AT_THE_STAIRS
 	await _crack_the_dam(100.0)
 	assert_true(QuestState.choose(QuestState.TRUTH))
-	await _run_for(BALANCE.water_transition_s + 20.0)
 	var told: Array[StringName] = []
 	var remember: Callable = func(id: StringName) -> void: told.append(id)
 	VoicePlayer.line_began.connect(remember)
-	player.global_position = Vector3(2.7, 5.6, -22.0)
-	# Lambdas share only what is in an array.
-	var walked_s: Array[float] = [0.0]
-	var is_told: bool = await _run_until(func() -> bool:
-			walked_s[0] += TICK_S
-			player.global_position.z = minf(player.global_position.z + 1.5 * TICK_S, 10.0)
-			player.eyes = player.global_position + Vector3.UP * 1.6
-			return not told.is_empty(), 20.0)
+	await _run_for(BALANCE.water_transition_s + 2.0 * BALANCE.rumour_longest_pause_s, func() -> void:
+			player.global_position = player.global_position.move_toward(AT_THE_DOOR, WALKS_M_S * TICK_S)
+			player.eyes = player.global_position + Vector3.UP * 1.6)
+	assert_eq(player.global_position, AT_THE_DOOR)
+	assert_eq(told, [] as Array[StringName], "on the walkway and at the door")
+	# Without Rescue somebody in the hall would speak to her, so the silence before it is no accident.
+	player.global_position = ON_THE_GALLERY
+	player.eyes = player.global_position + Vector3.UP * 1.6
+	assert_true(await _run_until(func() -> bool: return not told.is_empty(), 60.0), "in the hall they do speak")
 	VoicePlayer.line_began.disconnect(remember)
-	assert_true(is_told, "somebody speaks")
-	if is_told:
-		gut.p("%s, %.1f s after she has come in" % [told[0], walked_s[0]])
-		assert_true(QuestState.CHOICE_FACTS[QuestState.TRUTH] in Lines.find(told[0]).requires, "%s is about the outcome" % told[0])
 
 
 # --- A loaded game and a failure -------------------------------------------------------------
@@ -345,8 +350,8 @@ func test_after_the_silence_the_old_life_comes_back(jumps: bool = use_parameters
 	assert_gt(_count_lower_than(MIDDLE_TIER_Y), _count_lower_than(BELOW_Y), "and on the lowest tier")
 
 
-## While Hnat calls her out of the water nobody notices her, so nobody tells her anything. If she comes by the
-## upper door instead she hears the people on the gallery, who ask why no bell has rung.
+## While Hnat calls her out of the water nobody notices her, so nobody tells her anything. If they noticed her the
+## people on the gallery would.
 func test_after_the_silence_nobody_talks_into_the_calls_of_hnat() -> void:
 	_add_crowd()
 	var player: Target = Target.new()

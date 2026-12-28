@@ -129,6 +129,8 @@ var _current: float = 1.0
 ## Seconds since the water stood still at the surge level, or -1.
 var _standing_s: float = -1.0
 var _water_was_moving: bool = false
+## The state in which the lamps know the water.
+var _state: WaterSystem.State = WaterSystem.State.WORKING
 var _snap: bool = true
 var _time_s: float = 0.0
 var _pulse_phase: float = 0.0
@@ -159,7 +161,8 @@ func _ready() -> void:
 	WaterSystem.water_level_changed.connect(_on_water_level_changed)
 	WaterSystem.sluice_level_changed.connect(func(_height: float) -> void: _find_flooded())
 	_water_was_moving = WaterSystem.is_moving()
-	if WaterSystem.get_state() == WaterSystem.State.SURGE and not _water_was_moving:
+	_state = WaterSystem.get_state()
+	if _state == WaterSystem.State.SURGE and not _water_was_moving:
 		_standing_s = 0.0
 	_follow_water(WaterSystem.get_height())
 	advance(0.0)
@@ -312,6 +315,10 @@ func _choose_survivors(random: RandomNumberGenerator) -> void:
 
 
 func _on_water_state_changed(state: WaterSystem.State) -> void:
+	# The flood that has rushed up says at its end that it stands. The lamps have seen that by its height already.
+	if state == _state and not _water_was_moving and not WaterSystem.is_moving():
+		return
+	_state = state
 	_water_was_moving = WaterSystem.is_moving()
 	if not _water_was_moving:
 		_restart_surge()

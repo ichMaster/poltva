@@ -124,6 +124,10 @@ const WINDOW_HELD_FROM_M: float = 3.22
 const WINDOW_HELD_TO_M: float = 3.95
 const BEFORE_WINDOW: Vector2 = Vector2(-16.8, -82.7)
 const WAYS_BY_WINDOW: Array[StringName] = [&"machine", &"store", &"drain"]
+## Up to the first of these heights of the flood the doorway of the porch has air, and from the second one on she
+## gets out of the water onto the gallery.
+const PORCH_TO_M: float = 4.7
+const ONTO_GALLERY_M: float = 5.1
 
 ## An opening that the rising water has just closed opens again when it covers her eyes: then she can dive
 ## through. So whoever does not get on tries again, but not for ever.
@@ -210,6 +214,34 @@ func count_first_steps(room: StringName, height_m: float, by_the_porch: bool = f
 	var route: Array[WalkStep] = []
 	_add_leg(room, height_m, by_the_porch, route)
 	return route.size()
+
+
+## The way back from the landing after the silence, when the vault has come down before the walkway: down the stairs
+## into the water, across the hall, and up to the gallery. It leads through the place where the hut stood and the
+## porch behind it as long as that has air, or straight out of the water as soon as that is high enough. From the
+## gallery it goes past the tank up to the long tunnel.
+func landing_to_junction(height_m: float, by_the_porch: bool) -> Array[WalkStep]:
+	var route: Array[WalkStep] = []
+	_go(route, [Vector2(4.1, -78.0), Vector2(5.6, -82.0), Vector2(4.4, -88.2)])
+	if height_m <= RUNGS_TO_M:
+		route.append(WalkStep.climb_down(_test.rungs(PLATFORM_RUNGS)))
+	_go(route, [Vector2(-0.1, -87.4)])
+	if not by_the_porch:
+		_go(route, [Vector2(-7.0, -86.7)])
+		route.append(WalkStep.wait_until(func() -> bool: return WaterSystem.get_sluice_height() >= ONTO_GALLERY_M - 0.001,
+			LevelWalkTest.BALANCE.sluice_flood_full_s).named("float before the gallery"))
+		_go(route, [Vector2(-9.1, -86.7)])
+	else:
+		if height_m < CROSS_DOOR_TOP_M - AIR_M:
+			_go(route, [Vector2(-6.0, -87.4), Vector2(-6.0, -90.4)])
+		else:
+			_go(route, [Vector2(-0.1, -90.4)])
+		_go(route, [Vector2(-6.4, -91.6), Vector2(-7.3, -92.9), Vector2(-7.95, -94.0), WHERE_THE_HUT_STOOD,
+			Vector2(-9.4, GANGWAY_Z), Vector2(-11.0, GANGWAY_Z), Vector2(-11.0, -96.9),
+			Vector2(-12.55, -97.25), Vector2(-13.3, -97.2), Vector2(-13.3, -92.8), Vector2(-11.0, -92.8), Vector2(-9.55, -92.5)])
+	for place: Vector3 in LastWays.TO_WHEEL.slice(LastWays.UP_TO_GALLERY, -1):
+		route.append(WalkStep.to(place))
+	return route
 
 
 ## The rooms that this way leads through, from the given one on. Whoever has walked it needs no second

@@ -444,5 +444,3 @@ func _stay_at(place: PlaceAfterChoice) -> void:
 	rest_clips = place.clips
 	rest_turns_deg = place.turns_deg
 	place.show()
-	if _lantern != null and place.without_lantern:
-		_lantern.hide()

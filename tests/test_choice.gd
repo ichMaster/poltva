@@ -129,7 +129,8 @@ func test_the_handle_goes_down_and_up_with_every_ring() -> void:
 	await walker.walk([WalkStep.wait((BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s) * BALANCE.truth_rings)])
 	get_tree().physics_frame.disconnect(look)
 	QuestState.bell_rang.disconnect(begin)
-	assert_eq(drawn_m.size(), 3, "rings")
+	assert_eq(drawn_m.size(), BALANCE.truth_rings, "rings")
+	assert_lt(BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s, BALANCE.dam_tears_after_truth_s, "the last one begins on a whole cable")
 	for ring: int in drawn_m.size():
 		assert_almost_eq(drawn_m[ring], 0.3, 0.01, "metres down at ring %d" % (ring + 1))
 		assert_almost_eq(back_after_s[ring], 1.05, 0.05, "seconds until it is up again after ring %d" % (ring + 1))
@@ -257,7 +258,7 @@ func test_the_gangway_leads_from_the_room_of_the_keeper_to_the_platform() -> voi
 	assert_lt(result.seconds, 8.0)
 
 
-## He crosses it before the hole tears further open.
+## Ostap has left his hut by then, and nobody has to cross it any more.
 func test_the_gangway_stands_after_the_truth_until_the_hole_tears_further_open() -> void:
 	QuestState.begin_stage(5)
 	QuestState.choose(TRUTH)

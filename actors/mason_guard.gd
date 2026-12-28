@@ -473,7 +473,7 @@ func _find_height(from_y: float, to_y: float, otherwise: float) -> float:
 
 ## The height above which he is safe for as long as the water state stays.
 func _get_coming_water() -> float:
-	return maxf(WaterSystem.get_height(), WaterSystem.level_of(WaterSystem.get_state()))
+	return maxf(WaterSystem.get_height(), WaterSystem.get_goal())
 
 
 func _will_flood(place: Vector3) -> bool:
@@ -491,7 +491,11 @@ func _on_water_state_changed(state: WaterSystem.State) -> void:
 	_water_falls = WaterSystem.level_of(state) < WaterSystem.get_height()
 	if not WaterSystem.is_moving():
 		_mesh_is_new = true
-		_take_place_at_once()
+		if _flees:
+			# The flood has rushed up behind the door while he runs before her: he runs on.
+			_find_way_again()
+		else:
+			_take_place_at_once()
 	elif not _water_falls:
 		_leave_if_it_floods()
 		_find_way_again()

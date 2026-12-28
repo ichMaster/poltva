@@ -568,6 +568,14 @@ func test_the_deep_water_after_the_silence() -> void:
 	assert_eq(await hear(1.0), line_of(&"bitten"), "pain still makes her cry out")
 
 
+## Hnat has her: Rescue lets nobody notice her any more, and only he speaks until the level ends.
+func test_with_hnat_before_her_she_says_nothing(choice: StringName = use_parameters(QuestState.CHOICE_FACTS.keys())) -> void:
+	await _begin_in_deep_water(Asides.SLUICE, choice)
+	player.get_target_body().is_active = false
+	hit_her_from(add_enemy(FEELER, player.global_position + Vector3.RIGHT))
+	assert_eq(await hear(LONG_S), &"")
+
+
 ## She says something else first. Then she need not wait long.
 func test_the_deep_water_waits_for_what_is_said() -> void:
 	await _begin_in_deep_water(Asides.SLUICE, QuestState.SILENCE, &"myroslava_silence_01")

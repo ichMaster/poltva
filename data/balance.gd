@@ -32,6 +32,11 @@ extends Resource
 @export var sluice_flood_full_s: float
 ## It rises no faster than this if the passage out of the hall has held it up.
 @export var sluice_flood_m_s: float
+## After the bell the whole level fills to the same height. While she is on the upper walkway it rises so fast that
+## it stands there before she can be at the door to the hall.
+@export var flood_rush_m_s: float
+## But not so fast that it comes over the floor of Ostap's hut earlier than this after the bell: he has to get out.
+@export var flood_over_deck_from_s: float
 
 ## How long the door of the upper walkway and the gate of the footbridge open.
 @export var door_open_s: float
@@ -378,7 +383,8 @@ extends Resource
 ## When she reminds herself for the first and for the second time, counted from the crack.
 @export var hurry_first_s: float
 @export var hurry_second_s: float
-## How often the bell rings, one ring after another, when she has pulled the cable.
+## How often the bell rings, one ring after another, when she has pulled the cable. The dam takes the cable
+## before there could be another one.
 @export var truth_rings: int
 ## Between them it is quiet for so long, so that people can be understood.
 @export var truth_ring_pause_s: float
@@ -388,13 +394,6 @@ extends Resource
 @export var ostap_leaves_m_s: float
 ## The lowest tier breaks away so long after the surge has reached its height.
 @export var tier_breaks_after_s: float
-## The final shot begins so long after somebody in the hall has told her how it has ended, and in
-## any case so long after she has come into the hall.
-@export var ending_after_talk_s: float
-## After the truth it waits so long instead once Ostap has come to the hall, until she has talked
-## to him.
-@export var ending_waits_for_ostap_s: float
-@export var ending_latest_s: float
 ## After the silence Ostap calls for help from the flood: so long after the last word, and so much louder than
 ## people speak.
 @export var ostap_calls_pause_s: float
@@ -409,10 +408,11 @@ extends Resource
 @export var rescue_call_louder_db: float
 @export var rescue_astray_m: float
 ## If she has not come to him so long after she has come into the hall, or if she comes no nearer to him for
-## so long on the middle tier or higher, she stands beside him after a short dark.
+## so long on the middle tier or higher, she stands beside him after a short dark. After the truth he meets her
+## behind the door, and whoever is in the hall and not there stands before him after the second of these times.
 @export var rescue_latest_s: float
 @export var rescue_from_above_s: float
-## He has asked what has happened, and she says nothing for so long. Then the level ends.
+## He has said everything, and she says nothing for so long. Then the level ends, after either choice.
 @export var rescue_silence_s: float
 
 @export_group("Asides")

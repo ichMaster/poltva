@@ -748,7 +748,7 @@ static func _is_high_water_at(place: Vector3) -> bool:
 ## The height of the water here, or the one that it has at the end if it falls now.
 static func _get_lasting_level(place: Vector3) -> float:
 	var height: float = WaterSystem.get_height_at(place)
-	return height if _is_in_flood(place) else minf(height, WaterSystem.level_of(WaterSystem.get_state()))
+	return height if _is_in_flood(place) else minf(height, WaterSystem.get_goal())
 
 
 ## Goes up or down to the height at which it hangs in the water or lies on the bed.

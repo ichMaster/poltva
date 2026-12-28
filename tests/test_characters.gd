@@ -33,6 +33,7 @@ func before_each() -> void:
 func after_each() -> void:
 	VoicePlayer.line_began.disconnect(_on_line_began)
 	VoicePlayer.break_off()
+	WaterSystem.set_physics_process(true)
 	super()
 	QuestState.start_level(Transform3D.IDENTITY)
 
@@ -617,13 +618,15 @@ func test_nobody_talks_once_the_final_shot_has_begun() -> void:
 	assert_eq(_heard, [] as Array[StringName])
 
 
-## The way out in a small place, toward +z: a deck as narrow as the gangway with rails on both
-## sides, up to z 12, then a wall with a door at z 15 that opens from his side only.
+## The way out in a small place, toward +z: a deck as narrow as the porch behind his hut with rails on both
+## sides, up to z 12. Behind it the way turns round the end of a wall and goes on behind that, to x 9.
 const DECK_HALF_M: float = 0.45
 const DECK_END_Z: float = 12.0
-const DOOR_Z: float = 15.0
-
-var _door: OneWayDoor
+const WALL_Z: float = 13.2
+const BEHIND_WALL_Z: float = 14.2
+const LAST_PART: Vector2 = Vector2(4.0, 9.0)
+## From here she sees everything behind the wall.
+const LOOKS_BEHIND_WALL: Vector3 = Vector3(-1.5, 0.0, 14.6)
 
 
 func _marker(place: Vector3) -> Marker3D:
@@ -637,82 +640,164 @@ func _marker(place: Vector3) -> Marker3D:
 func _add_ostap_on_the_deck(her_feet: Vector3, her_yaw: float) -> Ostap:
 	for side: float in [-1.0, 1.0]:
 		add_block(Vector3(side * (DECK_HALF_M + 0.03), 1.1, DECK_END_Z * 0.5), Vector3(0.06, 1.1, DECK_END_Z))
-		add_block(Vector3(side * 5.7, 2.6, DOOR_Z), Vector3(10.0, 2.6, 0.3))
-	_door = (load("res://level/one_way_door.tscn") as PackedScene).instantiate()
-	_door.position = Vector3(0.0, 0.0, DOOR_Z)
-	add_child_autofree(_door)
+	add_block(Vector3(6.5, 3.0, WALL_Z), Vector3(11.0, 3.0, 0.3))
 	await start_at(her_feet, her_yaw)
+	# This deck is no higher than the water, which would catch him.
+	WaterSystem.set_physics_process(false)
 	var ostap: Ostap = (load(FOLDER % SCENES[&"ostap"]) as PackedScene).instantiate()
 	ostap.up_in = 7
 	ostap.way = [_marker(Vector3.ZERO)]
 	ostap.position = Vector3(-3.0, 0.0, 0.0)
-	var place: PlaceAfterChoice = PlaceAfterChoice.new()
-	place.position = Vector3(1.5, 0.0, 22.0)
-	add_child_autofree(place)
-	ostap.after_truth = place
-	ostap.before_door = _marker(Vector3(0.0, 0.0, DOOR_Z - 0.95))
-	ostap.way_out = [_marker(Vector3(0.0, 0.0, DECK_END_Z)), ostap.before_door, _marker(Vector3(0.0, 0.0, DOOR_Z + 2.0))]
-	ostap.way_out_rooms_m = [0.28, 0.4, 0.15, 0.6]
+	ostap.way_out = [
+		_marker(Vector3(0.0, 0.0, DECK_END_Z)), _marker(Vector3(0.0, 0.0, BEHIND_WALL_Z)),
+		_marker(Vector3(LAST_PART.x, 0.0, BEHIND_WALL_Z)), _marker(Vector3(LAST_PART.y, 0.0, BEHIND_WALL_Z))]
+	ostap.way_out_rooms_m = [0.28, 0.4, 0.4, 0.4]
+	ostap.out_of_hut = ostap.way_out[0]
+	ostap.out_of_hall = ostap.way_out[2]
 	add_child_autofree(ostap)
 	await ticks(2)
 	return ostap
 
 
-## The bell drowns out what he says at first. Story lets him say it when the ring is over.
-func test_ostap_leaves_with_what_he_says_and_opens_the_door() -> void:
+func _assert_ostap_is_gone(ostap: Ostap) -> void:
+	assert_true(ostap.is_gone())
+	assert_false(ostap.is_visible_in_tree())
+	assert_false(ostap.is_in_group(Character.GROUP))
+	assert_false((ostap.get_node("Interactable") as Interactable).enabled)
+	assert_false((ostap.get_node("Target") as Target).is_active)
+
+
+## The bell drowns out what he says at first. Story lets him say it when the ring is over. She stays where she is,
+## and he goes behind the wall and is gone.
+func test_ostap_leaves_with_what_he_says_and_is_gone_behind_the_wall() -> void:
 	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(1.4, 0.0, 0.0), PI * 0.5)
 	assert_eq(_prompt(), "E – Поговорити")
 	_choose(QuestState.TRUTH)
 	await ticks(360)
 	assert_almost_eq(ostap.global_position, Vector3.ZERO, Vector3.ONE * 0.01, "he waits")
-	assert_eq(_prompt(), "", "but talks to her only when he is there")
+	assert_eq(_prompt(), "", "but talks to her no more")
+	assert_false((ostap.get_node("Figure/Lantern") as Node3D).is_visible_in_tree())
 	VoicePlayer.play(&"ostap_truth_01", ostap)
 	await ticks(3)
 	assert_true(ostap.is_on_the_way(), "he goes while he speaks")
+	var lit: int = 0
 	var talks: int = 0
-	var touches: int = 0
 	var stood: int = 0
-	while ostap.is_on_the_way():
-		talks += int(ostap.can_talk())
-		var z: float = ostap.global_position.z
-		if absf(z - DOOR_Z) < 1.0:
-			touches += int(_is_in_something_solid(ostap.global_position, 0.25))
+	var was_at: Vector3 = ostap.global_position
+	for tick: int in 60 * 30:
 		await ticks(1)
-		if ostap.global_position.z == z and z < DOOR_Z:
-			stood += 1
+		if ostap.is_gone():
+			break
+		talks += int(ostap.can_talk())
+		stood += int(ostap.global_position == was_at)
+		lit += int((ostap.get_node("Figure/Lantern") as Node3D).is_visible_in_tree())
+		was_at = ostap.global_position
 	assert_eq(talks, 0, "nobody can talk to him on the way")
-	assert_between(stood * TICK_S, 0.5, BALANCE.door_open_s + 0.2, "he waits before the leaf")
-	assert_true(_door.is_open(), "which he has opened")
-	assert_eq(touches, 0, "and goes through nothing solid")
+	assert_gt(lit, 60, "with his lantern")
+	assert_eq(stood, 0, "he does not stop")
 	assert_true(&"ostap_truth_01" in _heard and not VoicePlayer.is_talking(), "the line has come to its end")
-	assert_almost_eq(ostap.global_position, Vector3(1.5, 0.0, 22.0), Vector3.ONE * 0.01)
-	player.place_at(Vector3(1.5, 0.0, 20.6), PI)
-	await ticks(3)
-	assert_eq(_prompt(), "E – Поговорити")
-	await tap(KEY_E)
-	assert_eq(_heard[-1], Talks.find(&"ostap_truth").lines[0])
+	assert_gt(was_at.x, LAST_PART.x - 1.0, "behind the wall")
+	_assert_ostap_is_gone(ostap)
 
 
 ## She is too far away to hear him, so Story leaves the line out.
 func test_ostap_leaves_also_without_a_word() -> void:
 	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, 29.0), 0.0)
-	_door.open()
 	_choose(QuestState.TRUTH)
-	assert_true(await until(ostap.is_on_the_way, 15.0))
-	assert_true(await until(func() -> bool: return not ostap.is_on_the_way(), 30.0))
-	assert_almost_eq(ostap.global_position, Vector3(1.5, 0.0, 22.0), Vector3.ONE * 0.01)
+	await ticks(int(BALANCE.ostap_leaves_after_s / TICK_S) - 5)
+	assert_almost_eq(ostap.global_position, Vector3.ZERO, Vector3.ONE * 0.01)
+	await ticks(10)
+	assert_gt(ostap.global_position.z, 0.0)
 	assert_eq(_heard, [] as Array[StringName])
 
 
-func _is_in_something_solid(place: Vector3, radius: float) -> bool:
-	var shape: CapsuleShape3D = CapsuleShape3D.new()
-	shape.radius = radius
-	shape.height = 1.4
-	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	query.collision_mask = BodyProbe.GROUND_LAYERS
-	query.transform.origin = place + Vector3.UP * 1.0
-	return not player.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+## Behind the wall he goes to and fro as long as she sees him, and does not stand still. When she turns away from
+## him he is gone, but not at once.
+func test_ostap_does_not_vanish_as_long_as_she_sees_him() -> void:
+	const LOOKS_ALONG: float = -PI * 0.5
+	var ostap: Ostap = await _add_ostap_on_the_deck(LOOKS_BEHIND_WALL, LOOKS_ALONG)
+	await _set_out(ostap)
+	assert_true(await until(func() -> bool: return ostap.global_position.x > LAST_PART.y - 0.1, 20.0), "he comes to the end")
+	var least: float = INF
+	var turns: int = 0
+	var was_x: float = ostap.global_position.x
+	var way: float = 1.0
+	for tick: int in 60 * 20:
+		await ticks(1)
+		var x: float = ostap.global_position.x
+		assert_ne(x, was_x, "he goes on")
+		if signf(x - was_x) != way:
+			way = signf(x - was_x)
+			turns += 1
+		was_x = x
+		least = minf(least, x)
+	assert_gt(turns, 3, "to and fro")
+	assert_gt(least, LAST_PART.x - 0.1, "only at the end of the way")
+	assert_false(ostap.is_gone())
+	player.turn_to(-LOOKS_ALONG)
+	await ticks(roundi(Ostap.UNSEEN_S / TICK_S) - 5)
+	assert_false(ostap.is_gone())
+	await ticks(10)
+	_assert_ostap_is_gone(ostap)
+
+
+## The end of the way is where she stands and waits for him.
+func test_ostap_turns_back_before_whoever_stands_at_the_end_of_his_way() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(LAST_PART.y, 0.0, BEHIND_WALL_Z), PI * 0.5)
+	await _set_out(ostap)
+	assert_true(await until(func() -> bool: return ostap.global_position.x > LAST_PART.y - 1.2, 20.0), "he comes to her")
+	var nearest: float = INF
+	var stood: int = 0
+	var longest: int = 0
+	var was_x: float = ostap.global_position.x
+	for tick: int in 60 * 20:
+		await ticks(1)
+		nearest = minf(nearest, feet().distance_to(ostap.global_position))
+		stood = stood + 1 if ostap.global_position.x == was_x else 0
+		longest = maxi(longest, stood)
+		was_x = ostap.global_position.x
+	assert_false(ostap.is_gone())
+	assert_gt(nearest, 0.6, "he does not walk into her")
+	assert_lt(longest * TICK_S, Ostap.TURNS_BACK_AFTER_S + 0.1, "and does not stand there for good")
+
+
+## The water comes to rest before he sets out, while he is on his way, and when he is gone. Everybody else is put in
+## place by that, but he goes on foot, and does not come back.
+func test_ostap_is_put_nowhere_when_the_water_comes_to_rest() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(LOOKS_BEHIND_WALL, 0.0)
+	_choose(QuestState.TRUTH)
+	await ticks(60)
+	_let_the_water_rest(WaterSystem.State.SURGE)
+	await ticks(1)
+	assert_false(ostap.is_gone())
+	assert_almost_eq(ostap.global_position, Vector3.ZERO, Vector3.ONE * 0.01, "he waits for the bell")
+	VoicePlayer.play(&"ostap_truth_01", ostap)
+	assert_true(await until(func() -> bool: return ostap.global_position.z > 1.5, 5.0))
+	var was_at: Vector3 = ostap.global_position
+	_let_the_water_rest(WaterSystem.State.WORKING)
+	assert_eq(ostap.global_position, was_at)
+	await ticks(30)
+	assert_false(ostap.is_gone())
+	assert_between(ostap.global_position.distance_to(was_at), 0.8, 1.2, "he goes on from there")
+	assert_true(await until(ostap.is_gone, 30.0))
+	_let_the_water_rest(WaterSystem.State.SURGE)
+	await ticks(30)
+	_assert_ostap_is_gone(ostap)
+
+
+func _let_the_water_rest(state: WaterSystem.State) -> void:
+	watch_signals(WaterSystem)
+	WaterSystem.set_state_immediately(state)
+	assert_signal_emitted(WaterSystem, "water_state_changed")
+	assert_false(WaterSystem.is_moving())
+
+
+## The water takes the hut while she stands in his way.
+func test_ostap_is_gone_with_the_hut_if_he_is_still_in_it() -> void:
+	var ostap: Ostap = await _add_ostap_on_the_deck(LOOKS_BEHIND_WALL, 0.0)
+	await _set_out(ostap)
+	ostap._on_hut_washed_away()
+	_assert_ostap_is_gone(ostap)
 
 
 func _set_out(ostap: Ostap) -> void:
@@ -733,7 +818,7 @@ func _nearest_until(ostap: Ostap, condition: Callable) -> float:
 	return nearest
 
 
-func test_she_can_overtake_ostap_on_the_gangway() -> void:
+func test_she_can_overtake_ostap_on_a_narrow_way() -> void:
 	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, -3.0), PI)
 	await _set_out(ostap)
 	player.place_at(Vector3(0.0, 0.0, 0.4), PI)
@@ -744,7 +829,7 @@ func test_she_can_overtake_ostap_on_the_gangway() -> void:
 	assert_gt(nearest, 0.3, "not through him")
 
 
-func test_ostap_and_she_can_pass_each_other_on_the_gangway() -> void:
+func test_ostap_and_she_can_pass_each_other_on_a_narrow_way() -> void:
 	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, -3.0), 0.0)
 	await _set_out(ostap)
 	player.place_at(Vector3(0.0, 0.0, 9.0), 0.0)
@@ -755,7 +840,7 @@ func test_ostap_and_she_can_pass_each_other_on_the_gangway() -> void:
 
 
 ## She stands still in the middle of the deck. He gives her time to make room and squeezes past.
-func test_ostap_gets_past_whoever_stands_on_the_gangway() -> void:
+func test_ostap_gets_past_whoever_stands_on_a_narrow_way() -> void:
 	var ostap: Ostap = await _add_ostap_on_the_deck(Vector3(0.0, 0.0, -3.0), 0.0)
 	await _set_out(ostap)
 	player.place_at(Vector3(0.1, 0.0, 6.0), 0.0)

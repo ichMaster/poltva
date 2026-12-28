@@ -1,8 +1,8 @@
 extends LevelWalkTest
 ## The loss of the lowest tier in the real level, once the player has told the truth: when it
 ## breaks away, what goes with it, what hangs empty afterwards, that it never comes back, and
-## that the player gets out of the water in every state. Story and Ending are taken out of the
-## level, because they would begin the final shot in the middle of a test.
+## that the player gets out of the water in every state. Rescue and Ending are taken out of the
+## level, because they would begin the final shots in the middle of a test.
 
 const SIDES: Array[float] = [-1.0, 1.0]
 const SOUND: StringName = &"tier_break"
@@ -30,6 +30,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	WaterSystem.set_physics_process(true)
 	Sounds._streams = _streams
 	QuestState.start_level(Transform3D.IDENTITY)
 	super()
@@ -37,7 +38,7 @@ func after_each() -> void:
 
 func _enter_level() -> void:
 	super.before_each()
-	for name: String in ["Story", "Ending"]:
+	for name: String in ["Rescue", "Story", "Ending"]:
 		level.get_node(name).free()
 	_tier = level.find_children("*", "LowestTier", true, false)[0] as LowestTier
 	_break = _tier.get_node("Break") as TierBreak
@@ -55,12 +56,12 @@ func test_it_breaks_away_after_the_surge_has_reached_its_height() -> void:
 	_tier.lost.connect(func() -> void: solid.append(_is_there_a_deck(LOWEST_TIER_Y + BALANCE.lowest_tier_lift_m)))
 	QuestState.begin_stage(5)
 	assert_true(QuestState.choose(QuestState.TRUTH))
-	await _wait_until(func() -> bool: return not WaterSystem.is_moving())
-	assert_eq(WaterSystem.get_state(), SURGE)
-	assert_false(_break.is_physics_processing(), "it does not break before the surge stands")
+	await _wait_until(func() -> bool: return WaterSystem.get_height() >= BALANCE.water_level_surge_m)
+	assert_true(WaterSystem.is_moving(), "the flood goes on over it")
+	assert_false(_break.is_physics_processing(), "it does not break before the water is as high as in any surge")
 	assert_true(_is_there_a_deck(LOWEST_TIER_Y + BALANCE.lowest_tier_lift_m), "it has risen as in any surge")
 	var waited: float = await _wait_until(_break.is_physics_processing)
-	assert_almost_eq(waited, BALANCE.tier_breaks_after_s, 0.1, "seconds after the surge stands")
+	assert_almost_eq(waited, BALANCE.tier_breaks_after_s, 0.1, "seconds after the water has come so high")
 	assert_same(_sound().stream, Sounds.of(SOUND))
 	assert_true(_sound().playing, "it is heard, though she is far away")
 	assert_eq(_sound().bus, &"World")
@@ -108,6 +109,9 @@ func test_the_pieces_tilt_sink_and_are_gone_under_water() -> void:
 			meshes.append(mesh)
 	assert_gt(meshes.size(), 40)
 	await _begin_the_break()
+	# The sound was made for the water of a surge that stands.
+	WaterSystem.set_physics_process(false)
+	WaterSystem._height = BALANCE.water_level_surge_m
 	var clock: WalkClock = WalkClock.new()
 	clock.speed_up()
 	var top_before: float = _top_of(meshes)
@@ -239,17 +243,35 @@ func test_a_failure_while_it_falls_ends_the_fall() -> void:
 	_assert_gone_at_once()
 
 
-## The final shot puts the water to the working level at once. She can be so fast that the surge
-## has not reached its height by then.
-func test_the_final_shot_shows_the_hall_without_it() -> void:
+## She is on the walkway and hears it, and when the water stands the hall is as it will be, without a movement.
+func test_when_the_flood_has_rushed_it_is_gone_and_still_heard() -> void:
 	QuestState.begin_stage(5)
 	QuestState.choose(QuestState.TRUTH)
-	await _let_pass(30.0)
+	await _let_pass(6.0)
+	WaterSystem.let_flood_rush()
+	await _wait_until(_break.is_physics_processing)
+	assert_true(_sound().playing)
+	await _wait_until(func() -> bool: return not WaterSystem.is_moving())
+	assert_false(_break.is_physics_processing())
+	assert_true(_sound().playing, "nothing cuts the sound off")
+	_assert_gone("behind the door")
+	QuestState.report_failure(&"drowned")
+	_assert_gone_at_once()
+
+
+## The final shots put the water somewhere at once.
+func test_the_final_shots_show_the_hall_without_it() -> void:
+	QuestState.begin_stage(5)
+	QuestState.choose(QuestState.TRUTH)
+	await _let_pass(15.0)
 	assert_false(_tier.is_lost())
-	WaterSystem.set_state_immediately(WORKING)
+	WaterSystem.set_state_immediately(SURGE)
 	_assert_gone_at_once()
 	await _let_pass(0.1)
-	_assert_gone("in the final shot")
+	_assert_gone("under the water")
+	WaterSystem.let_fall_from(2.0)
+	await _let_pass(0.1)
+	_assert_gone("while the water falls")
 
 
 # --- For good -----------------------------------------------------------------------------

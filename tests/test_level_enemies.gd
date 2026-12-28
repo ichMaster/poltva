@@ -655,10 +655,10 @@ func test_no_wall_behind_the_brickwork_gets_more_lamps_than_the_renderer_can_sho
 			await ticks(60)
 			count_lamps(walls, most)
 	assert_eq(most, {} as Dictionary[String, int], "meshes with more than 8")
-	# When the dam has cracked, all three run up the stairs, one behind the other, and she sees it.
+	# When the dam has cracked, all three run up the stairs, one behind the other, and she sees it. She has rung the
+	# bell as early as she can, and Ostap goes out with his lantern as well.
 	await set_water(DROUGHT)
 	QuestState.begin_stage(5)
-	QuestState.choose(QuestState.TRUTH)
 	for index: int in 3:
 		guards()[index].global_position = Vector3(4.1, PLATFORM_Y, -80.0 - index)
 	var last: MasonGuard = guards()[2]
@@ -668,9 +668,17 @@ func test_no_wall_behind_the_brickwork_gets_more_lamps_than_the_renderer_can_sho
 			player.place_at(last.global_position + last.global_basis.z)
 			await get_tree().physics_frame
 		way_m += BALANCE.guard_run_m_s * 15.0 * TICK_S
+		if QuestState.get_choice().is_empty() and way_m >= BALANCE.guard_run_m_s * RINGS_EARLIEST_S:
+			QuestState.choose(QuestState.TRUTH)
+		# The water takes the walls of the hut.
+		walls.assign(walls.filter(func(wall: Variant) -> bool: return is_instance_valid(wall)))
 		count_lamps(walls, most)
 	assert_between(way_m, 40.0, 70.0, "they ran along the whole walkway")
 	assert_eq(most, {} as Dictionary[String, int], "meshes with more than 8 while they flee")
+
+
+## So long after the crack somebody who runs from the gangway can have her hand at the handle.
+const RINGS_EARLIEST_S: float = 4.0
 
 
 ## Notes the walls that more than 8 lamps reach now, and how many it are at most.

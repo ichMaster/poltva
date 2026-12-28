@@ -11,7 +11,7 @@ const CURRENT_FILE: String = "res://level/outlet_current.json"
 const LAMP_GROUP: StringName = &"station_lamps"
 ## The shader has room for one spot light: the player's lamp, which is the only one in the first group, or
 ## one of the second, which lights the water and leaves drops and dust in the dark. LeftBehind has it, and in
-## the shot of the flooded hall the camera of Ending.
+## the shots of the flood the camera of Ending.
 const SPOT_GROUPS: Array[StringName] = [&"shadow_lights", &"water_lights"]
 const PLAYER_GROUP: StringName = &"player"
 ## The lamp array in the shader has room for so many station lamps, and after them for so many
@@ -150,7 +150,7 @@ func _on_water_level_changed(height: float) -> void:
 	_drought = clampf(inverse_lerp(working, WaterSystem.level_of(WaterSystem.State.DROUGHT), height), 0.0, 1.0)
 	_unrest = 0.0
 	if WaterSystem.is_moving():
-		var way: float = absf(WaterSystem.level_of(WaterSystem.get_state()) - height)
+		var way: float = absf(WaterSystem.get_goal() - height)
 		_unrest = clampf(way / maxf(WaterSystem.get_time_left(), 0.001) / full_unrest_m_s, 0.0, 1.0)
 	_on_sluice_level_changed(WaterSystem.get_sluice_height())
 

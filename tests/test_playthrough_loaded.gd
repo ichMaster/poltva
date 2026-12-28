@@ -66,7 +66,7 @@ func test_the_story_goes_on_from_every_file() -> void:
 	await ring_the_bell()
 	_close_and_open(AFTER_TRUTH)
 	await go_on_from_the_landing()
-	await ask_how_it_ended("Hnat", Vector3(2.5, MIDDLE_TIER_Y, -18.6))
+	await listen_to_hnat()
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [TRUTH] as Array[StringName])
 	assert_eq(credits, 1)
@@ -80,17 +80,6 @@ func test_the_story_goes_on_from_every_file() -> void:
 	_close_and_open(AFTER_SILENCE)
 	await leave_by_the_tunnel()
 	await swim_to_hnat()
-	await watch_the_end()
-	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
-	assert_eq(credits, 1)
-
-	# And once more, by the stairs. No way leads down to Hnat from there: she comes to him all the same.
-	DirAccess.copy_absolute(_file_of_5, QuestState.save_file)
-	_close_and_open("stage 5")
-	await run_to_the_wheel()
-	await open_the_old_sluice()
-	await leave_by_the_stairs()
-	await go_on_from_the_landing()
 	await watch_the_end()
 	assert_eq(play_log.ended_with, [SILENCE] as Array[StringName])
 	assert_eq(credits, 1)
@@ -164,7 +153,6 @@ func _close_and_open(when: String) -> void:
 	if when == AFTER_TRUTH:
 		# The surge stands in a game that is loaded after the choice, and has taken the tier already.
 		assert_true((level.find_children("*", "LowestTier", true, false)[0] as LowestTier).is_lost())
-		(_saved[when]["facts known"] as Array).append(LowestTier.LOST_FACT)
 	for field: String in now:
 		assert_eq(now[field], _saved[when][field], "%s, loaded: %s" % [when, field])
 	for node: Node in level.get_node("Checkpoints").get_children():

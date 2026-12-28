@@ -31,8 +31,7 @@ func test_the_story_without_an_attack() -> void:
 	sneaker.never_stops = true
 	await walk_to_the_handle_and_ring()
 	await go_back_to_the_hall()
-	await see_the_tier_break_away()
-	await ask_how_it_ended("Hnat", Vector3(2.5, MIDDLE_TIER_Y, -18.6))
+	await listen_to_hnat()
 	await watch_the_end()
 	gut.p("attacks %s\nalarms %s\nhits %d, failures %s, stopped for %.0f s" % [
 		sneaker.attacks, sneaker.alarms, play_log.hits, play_log.failures, sneaker.stopped_s])

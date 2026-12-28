@@ -2,7 +2,7 @@ extends CharactersLevelTest
 ## Ostap at the end of stage 4 and in the last one, in the whole level with its story: he sends her out onto the
 ## gangway and draws the bolt of his door, and the dam cracks before her eyes. He shouts from his hut, stays in it,
 ## and calls after her if she runs past him to the old sluice. If she opens that the water takes the hut with him in
-## it, and she does not learn it. If she rings the bell he has left by then.
+## it, and she does not learn it. If she rings the bell he has left by then, see test_characters_after_choice.gd.
 
 const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
@@ -351,28 +351,51 @@ func test_a_failure_after_the_silence_leaves_him_gone(after_s: float = use_param
 # The truth
 
 
-## He is on the other bank when the gangway and his hut go.
+## The bell rings, he says his word and goes. When the water takes the hut and the gangway he is behind the wall that
+## it was built onto. She learns nothing of him after that.
 func test_after_the_truth_he_leaves_the_hut_before_it_goes() -> void:
+	const BEHIND_WALL_X: float = -10.5
 	player.place_at(AT_HANDLE)
 	_clock.speed_up()
 	await _crack()
 	await _ticks(5.0)
 	QuestState.choose(TRUTH)
 	_now_s = 0.0
+	_said.clear()
 	var was_at: Array[Vector3] = []
 	_hut().washed_away.connect(func() -> void: was_at.append(_ostap().global_position))
 	while _now_s < BALANCE.dam_tears_after_truth_s + 2.0:
 		await get_tree().physics_frame
+	assert_almost_eq(_said[&"ostap_truth_01"], BALANCE.bell_mask_s + (level.get_node("Story") as Story).after_ring_s, 0.1)
 	assert_eq(was_at.size(), 1)
-	assert_gt(was_at[0].x, Gangway.CHANNEL_HALF_M, "over the channel")
-	assert_false(_ostap().is_gone())
-	assert_does_not_have(_said, &"myroslava_silence_01")
-	for tick: int in 60 * 90:
-		await get_tree().physics_frame
-		if _ostap().global_position == _ostap().after_truth.global_position:
-			break
+	assert_lt(was_at[0].x, BEHIND_WALL_X, "at %.1v" % was_at[0])
+	await _ticks(30.0)
 	_clock.restore()
-	assert_almost_eq(_ostap().global_position, _ostap().after_truth.global_position, Vector3.ONE * 0.01, "he comes to the hall")
+	assert_does_not_have(_said, &"myroslava_silence_01")
+	assert_does_not_have(_said, &"ostap_calls_01")
+	_assert_gone("and he stays gone")
+
+
+## She stands before him in the hut, and makes room only for a moment each time before he would squeeze past. When the
+## water comes he is gone with the hut, and does not stand in the air.
+func test_after_the_truth_he_goes_with_the_hut_if_she_does_not_let_him_out() -> void:
+	const IN_HIS_WAY: Vector3 = Vector3(-8.87, PLATFORM_Y, -94.0)
+	await _crack()
+	_clock.speed_up()
+	await _ticks(5.0)
+	QuestState.choose(TRUTH)
+	var breaks: Array[bool] = [false]
+	_hut().washed_away.connect(func() -> void: breaks[0] = true)
+	_now_s = 0.0
+	while not breaks[0] and _now_s < 60.0:
+		assert_false(_ostap().is_gone())
+		var makes_room: bool = fmod(_now_s, CharacterWay.PATIENCE_S - 0.5) < TICK_S
+		player.place_at(LastWays.BESIDE_OSTAP + Vector3.RIGHT if makes_room else IN_HIS_WAY)
+		await get_tree().physics_frame
+	assert_true(breaks[0])
+	assert_lt(_level_distance(_ostap().global_position, AT_HOME), 0.6, "he has not come far")
+	_assert_gone("with the hut")
+	_clock.restore()
 
 
 # Before the choice

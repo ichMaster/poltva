@@ -302,20 +302,6 @@
     "turns": true
   },
   {
-    "id": "sych_truth",
-    "with": "sych",
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ],
-    "unless": [],
-    "lines": [
-      "sych_truth_01"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
     "id": "sych_surge",
     "with": "sych",
     "water": "surge",
@@ -398,42 +384,6 @@
     "unless": [],
     "lines": [
       "sych_short_02"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "teofila_truth",
-    "with": "teofila",
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ],
-    "unless": [
-      "teofila_told_the_end"
-    ],
-    "lines": [
-      "teofila_truth_01",
-      "myroslava_alive_01",
-      "teofila_truth_02",
-      "teofila_truth_03",
-      "teofila_truth_04"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "teofila_told_the_end"
-    ]
-  },
-  {
-    "id": "teofila_truth_again",
-    "with": "teofila",
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ],
-    "unless": [],
-    "lines": [
-      "teofila_truth_05"
     ],
     "teaches": [],
     "turns": true
@@ -626,44 +576,6 @@
     "unless": [],
     "lines": [
       "teofila_short_03"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "hnat_truth",
-    "with": "hnat",
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ],
-    "unless": [
-      "hnat_told_the_end"
-    ],
-    "lines": [
-      "hnat_truth_01",
-      "myroslava_keys_01",
-      "hnat_truth_02",
-      "myroslava_keys_02",
-      "hnat_truth_03"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "hnat_told_the_end"
-    ]
-  },
-  {
-    "id": "hnat_truth_again",
-    "with": "hnat",
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ],
-    "unless": [],
-    "lines": [
-      "hnat_truth_04"
     ],
     "teaches": [],
     "turns": true
@@ -891,44 +803,6 @@
     "turns": true
   },
   {
-    "id": "yurchyk_truth",
-    "with": "yurchyk",
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ],
-    "unless": [
-      "yurchyk_told_the_end"
-    ],
-    "lines": [
-      "yurchyk_truth_01",
-      "yurchyk_truth_02",
-      "yurchyk_truth_03",
-      "myroslava_higher_01",
-      "yurchyk_truth_04"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "yurchyk_told_the_end"
-    ]
-  },
-  {
-    "id": "yurchyk_truth_again",
-    "with": "yurchyk",
-    "water": "any",
-    "requires": [
-      "bell_was_rung",
-      "tier_is_lost"
-    ],
-    "unless": [],
-    "lines": [
-      "yurchyk_truth_05"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
     "id": "yurchyk_surge_1",
     "with": "yurchyk",
     "water": "surge",
@@ -1091,43 +965,6 @@
     "unless": [],
     "lines": [
       "yurchyk_short_03"
-    ],
-    "teaches": [],
-    "turns": true
-  },
-  {
-    "id": "ostap_truth",
-    "with": "ostap",
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ],
-    "unless": [
-      "ostap_told_the_end"
-    ],
-    "lines": [
-      "ostap_among_01",
-      "myroslava_people_01",
-      "ostap_among_02",
-      "myroslava_people_02",
-      "ostap_among_03",
-      "ostap_among_04"
-    ],
-    "teaches": [
-      "told_how_it_ended",
-      "ostap_told_the_end"
-    ]
-  },
-  {
-    "id": "ostap_truth_again",
-    "with": "ostap",
-    "water": "any",
-    "requires": [
-      "bell_was_rung"
-    ],
-    "unless": [],
-    "lines": [
-      "ostap_among_05"
     ],
     "teaches": [],
     "turns": true

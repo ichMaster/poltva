@@ -1,6 +1,6 @@
 extends GutTest
-## The flood after the choice: only the sluice hall fills further, over its platform and Ostap's room, and
-## the rest of the level keeps the height of the surge. When it is where, that no height jumps, that a
+## The flood after the choice: the sluice hall fills further, over its platform and Ostap's room. After the silence
+## the rest of the level keeps the height of the surge, and after the truth it fills to the same height. When it is where, that no height jumps, that a
 ## failure and a loaded game have the hall full at once, and that everybody who can be there asks
 ## WaterSystem for the height at a place.
 
@@ -11,6 +11,9 @@ const WORKING: WaterSystem.State = WaterSystem.State.WORKING
 const SURGE: WaterSystem.State = WaterSystem.State.SURGE
 const TICK_S: float = 1.0 / 60.0
 const CHOICES: Array[StringName] = [QuestState.TRUTH, QuestState.SILENCE]
+## How high the rest of the level stands in the end.
+const LEVELS_M: Dictionary[StringName, float] = {
+	QuestState.TRUTH: BALANCE.sluice_flood_full_m, QuestState.SILENCE: BALANCE.water_level_surge_m}
 ## Places in the sluice hall, global: over the channel, on the platform, in Ostap's room, on the ramp of the
 ## stairs and on their landing.
 const INSIDE: Array[Vector3] = [
@@ -35,7 +38,7 @@ const MEANS_THE_LEVEL: Dictionary[String, int] = {
 	# second plane in the settling chamber, lies at its height too: the shader lifts both by the difference.
 	"ambience.gd": 4, "captions.gd": 2, "debug_keys.gd": 1, "ferry.gd": 1, "hall.gd": 1, "hall_atmosphere.gd": 1,
 	"hall_ground.gd": 1,
-	"level_navigation.gd": 4, "light_grid.gd": 2, "lowest_tier.gd": 2, "lowest_tier_break.gd": 1, "outlet_sound.gd": 1,
+	"level_navigation.gd": 4, "light_grid.gd": 2, "lowest_tier.gd": 3, "lowest_tier_break.gd": 1, "outlet_sound.gd": 1,
 	"side_water.gd": 2, "thin_brickwork.gd": 4, "water_surface.gd": 2, "wet_walls.gd": 1, "zone_air.gd": 1,
 }
 
@@ -71,15 +74,15 @@ func test_without_a_choice_there_is_one_height_everywhere() -> void:
 		get_signal_emit_count(WaterSystem, "water_level_changed"), "it moves as the rest does")
 
 
-func test_after_the_choice_only_the_sluice_hall_fills() -> void:
+func test_after_the_choice_the_sluice_hall_fills_and_after_the_truth_everything() -> void:
 	for choice: StringName in CHOICES:
 		_crack_and_choose(choice, 20.0)
 		_let_pass(BALANCE.sluice_flood_full_s + 1.0)
-		assert_almost_eq(WaterSystem.get_height(), BALANCE.water_level_surge_m, 0.001, "the station keeps the surge")
+		assert_almost_eq(WaterSystem.get_height(), LEVELS_M[choice], 0.001, "the station after the %s" % choice)
 		for place: Vector3 in INSIDE + _middles_of_rooms():
 			assert_almost_eq(WaterSystem.get_height_at(place), BALANCE.sluice_flood_full_m, 0.001, "%s, %.1v" % [choice, place])
 		for place: Vector3 in OUTSIDE:
-			assert_almost_eq(WaterSystem.get_height_at(place), BALANCE.water_level_surge_m, 0.001, "%s, %.1v" % [choice, place])
+			assert_almost_eq(WaterSystem.get_height_at(place), LEVELS_M[choice], 0.001, "%s, %.1v" % [choice, place])
 		assert_false(WaterSystem.is_sluice_filling(), "it stands")
 
 
@@ -127,7 +130,7 @@ func test_it_reaches_the_platform_and_the_end_in_time() -> void:
 		assert_gt(apart_from_m, _mouth_top_m() - 0.001, "as long as the mouth of the passage is open both are one")
 
 
-func test_no_height_jumps_and_both_are_known_before_anybody_hears() -> void:
+func test_no_height_jumps_and_both_are_known_before_anybody_hears(choice: StringName = use_parameters(CHOICES)) -> void:
 	QuestState.begin_stage(QuestState.LAST_STAGE)
 	var wrong: Array[String] = []
 	var seen: Array[float] = [WaterSystem.get_sluice_height()]
@@ -141,7 +144,7 @@ func test_no_height_jumps_and_both_are_known_before_anybody_hears() -> void:
 	WaterSystem.water_level_changed.connect(look)
 	WaterSystem.sluice_level_changed.connect(look)
 	_let_pass(12.0)
-	QuestState.choose(QuestState.TRUTH)
+	QuestState.choose(choice)
 	_let_pass(70.0)
 	WaterSystem.water_level_changed.disconnect(look)
 	WaterSystem.sluice_level_changed.disconnect(look)
@@ -156,9 +159,9 @@ func test_after_a_failure_the_hall_is_full_at_once() -> void:
 		_crack_and_choose(choice, 5.0)
 		_let_pass(6.0)
 		QuestState.report_failure(&"drowned")
-		_assert_full("%s, after a failure" % choice)
+		_assert_full(choice, "after a failure")
 		_let_pass(5.0)
-		_assert_full("%s, later" % choice)
+		_assert_full(choice, "later")
 
 
 func test_a_loaded_game_after_the_choice_has_the_hall_full() -> void:
@@ -170,7 +173,7 @@ func test_a_loaded_game_after_the_choice_has_the_hall_full() -> void:
 		QuestState._to_load = save
 		QuestState.start_level(Transform3D.IDENTITY)
 		assert_eq(QuestState.get_choice(), choice)
-		_assert_full("%s, loaded" % choice)
+		_assert_full(choice, "loaded")
 
 
 ## The hall stays full, while the water of the station goes down in the dark.
@@ -180,6 +183,9 @@ func test_the_hall_is_still_full_in_the_final_shot() -> void:
 	QuestState.end_level()
 	WaterSystem.set_state_immediately(WORKING)
 	assert_eq(WaterSystem.get_height(), BALANCE.water_level_working_m)
+	assert_eq(WaterSystem.get_height_at(INSIDE[1]), BALANCE.sluice_flood_full_m)
+	WaterSystem.let_fall_from(2.0)
+	assert_almost_eq(WaterSystem.get_height(), 2.0, 0.001)
 	assert_eq(WaterSystem.get_height_at(INSIDE[1]), BALANCE.sluice_flood_full_m)
 
 
@@ -266,9 +272,10 @@ func _crack_and_choose(choice: StringName, after_s: float) -> void:
 	assert_true(QuestState.choose(choice))
 
 
-func _assert_full(when: String) -> void:
+func _assert_full(choice: StringName, time: String) -> void:
+	var when: String = "%s, %s" % [choice, time]
 	assert_eq(WaterSystem.get_state(), SURGE, when)
-	assert_eq(WaterSystem.get_height(), BALANCE.water_level_surge_m, when)
+	assert_eq(WaterSystem.get_height(), LEVELS_M[choice], when)
 	assert_eq(WaterSystem.get_height_at(INSIDE[1]), BALANCE.sluice_flood_full_m, when)
 	assert_false(WaterSystem.is_sluice_filling(), when)
 

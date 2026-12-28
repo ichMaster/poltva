@@ -109,7 +109,9 @@ func test_the_full_hall_ends_on_the_stairs() -> void:
 	var result: WalkResult = await walker.walk([WalkStep.to(Vector3(4.1, 0.0, -78.6)).at_any_height()])
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(player.get_motion(), Player.Motion.SWIM)
-	result = await walker.walk(_from_platform_to_landing() + platform_to_hall().slice(2))
+	# With her first steps in the hall Hnat has her, and her keys do nothing any more.
+	result = await walker.walk(_from_platform_to_landing() + platform_to_hall().slice(2, -1) + ([
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -22.0)).near(0.45)] as Array[WalkStep]))
 	assert_true(result.is_ok(), result.describe())
 	assert_eq(result.zones[-1], 3)
 

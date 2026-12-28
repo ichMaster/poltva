@@ -355,6 +355,11 @@ func hold_bell() -> void:
 	_until_ring_s = BALANCE.bell_interval_s
 
 
+## A ring that sounds goes on to its end, but no other one follows it: somebody has something to say to her.
+func end_ringing() -> void:
+	_rings_left = 0
+
+
 func _go_on_ringing(delta: float) -> void:
 	if _rings_left > 0:
 		_until_next_ring_s -= delta

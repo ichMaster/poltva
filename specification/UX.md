@@ -62,6 +62,7 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | Where to go next | The bell, light and what people say, a resident who sends her to Hnat if she has not found him, and in the old waterworks the mark «НА СУХИЙ БРІД» with an arrow and two rusty Polish plates that point to the wheel of the old sluice; no objective markers |
 | A setting changed with a key | A small display in the upper right corner for two seconds: name, bar and per cent or state, and the keys for it |
 | Which keys there are | In a new game the line «Tab – клавіші» in the lower left corner until the list has been opened, for one minute at most |
+| That a line can be skipped | «E – далі» below the subtitle for the first 3.5 seconds of each conversation |
 
 ## Controls
 
@@ -69,7 +70,7 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | --- | --- |
 | Move and look | WASD and mouse |
 | Run, crouch | Shift, C |
-| Interact | E |
+| Interact, skip a line of a conversation | E |
 | Lamp, crank | F, hold R |
 | Shoot, wrench strike | Left button, right button |
 | Holster weapon | Q |
@@ -93,7 +94,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - A short press of C keeps Myroslava crouched until the next one; a longer press crouches only while the key is held.
 - She takes hold of rungs by walking against them or stepping off the edge above them, and climbs out of the water by swimming against a low edge. Neither needs a key. E lets go of the rungs.
 - With a wet harpoon gun in her hands and nothing within reach that E would use, it wipes it dry with an oiled rag, if she has one.
-- A map unfolds by itself as soon as she has got it, whichever it is. It covers about nine tenths of the height of the view while the game goes on. M puts it away, or takes out the other one first if she has two: folded, Sych's, Yurchyk's, folded. Drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded.
+- A map unfolds by itself as soon as she has got it, whichever it is. It covers about nine tenths of the height of the view while the game goes on. M puts it away, or takes out the other one first if she has two: folded, Sych's, Yurchyk's, folded. Drawing a weapon puts it away, and unfolding it puts the gun away. She holds it with both hands, so E does nothing until it is folded, except that it goes on in a conversation.
 - Esc opens the pause menu. It also opens when the window loses the focus. During the introduction and the final shots Esc belongs to them, and only a lost focus stops the game. The game holds the mouse while it is played and gives it back in every menu.
 - Started with `--debug-keys`, the app has keys for checking the level: F1, F2 and F3 for the drought, the working level and the surge, the same with Shift for a change without the 40 seconds, Shift with 1 to 7 for the zones, which are then also the place to return to after a failure (from 3 on the guard's question counts as answered), B for the bell, F4 for the crack of the dam, H for the text about all this.
 
@@ -102,6 +103,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 - E talks, trades and picks up. The thin brickwork has no prompt and does not answer to E: it falls under blows of the wrench, as in a fight. At the wheel of the old sluice it is held for about 3 seconds.
 - A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
+- **Skipping.** Whoever has heard a conversation before need not wait for it. A press of E ends the line that sounds, and the next one begins; as long as E stays down, one line after the other ends, up to a question or to the end of the talk. A skipped line counts as said: the player knows what it tells, and the story goes on. This holds for every conversation with a named character, so for the guard, Hnat and Ostap too, and for what Hnat says at both ends of the level. Calls, shouts of the story, rumours, what she says to herself and what the guard says to a drawn weapon cannot be skipped. If something with E in its prompt is in reach, E uses that. A small line «E – далі» below the subtitle names the key for the first seconds of each conversation.
 - Nobody talks or trades while she holds a weapon. Beside a named character, the board and the crate with the maps a text without a key asks her to put it away; at Yurchyk's board it is «Сховайте зброю, щоб узяти мапу». The guard of the footbridge says it himself.
 - One character speaks first: Sych calls her from a dark corner behind the footbridge, twice at most. No lamp lights him, so she finds him by his voice and with her own lamp. Five matches at the beginning let her buy a map from him at once and learn how trade works.
 - Where an answer is required, as at the guard's question, a few short options appear. There are no dialogue trees: the player's story decisions are actions, such as pulling the bell cable or opening the old sluice.
@@ -151,15 +153,15 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 ## The choice and the ending
 
 - The player rings the bell to tell the truth, or silently opens the old sluice. There is time for only one.
-- Before the dam cracks, Ostap says plainly that one excludes the other: the bell wakes the people, and somebody will be saved; the old sluice comes to his mind only afterwards and with doubt, because nobody has opened it for a hundred years, it may not even work, and nobody knows whether it takes all the water. He also says where its wheel is and that a tunnel leads from there back to Dry Ford. Then he tells her to listen how the dam hums, opens the door to the gangway and sends her out to look at it. So the player chooses knowingly, but not with certainty.
+- Before the dam cracks, Ostap says in a few words what can be done: the bell wakes the people, and somebody will be saved; the old sluice comes to his mind only afterwards and with doubt, because nobody has opened it for a hundred years, and he does not know whether it works and takes all the water. With his last words he opens the door to the gangway and sends her out to look at the dam. That there is time for only one of the two, and where the wheel is, he shouts when the dam breaks. So the player chooses knowingly, but not with certainty.
 - Both ways begin on the gangway before his hut: the bell over the gangway, by the stairs; the sluice back through the hut and up behind the tank, where the lantern at its wheel is seen from the top of the steps. No marker is shown on the screen for either.
 - The wheel to turn is told by its look and by his words: the old one is large and rusty and stands alone on a balcony above the sluice, the red one is jammed.
 - No clock counts the 54 seconds. Ostap shouts once that the dam has broken and what the two ways are, and if she runs past him to the sluice, he calls after her to hurry and where the wheel is. Then Myroslava repeats to herself, while she runs, what the two ways out are, and twice where the handle and the wheel are. At every new try he shouts again.
 - Both are physical actions with no confirmation dialog.
-- The consequences of the choice are visible in the hall. After the truth every named character there can be asked how it ended.
-- After the silence Ostap is heard calling for help, with subtitles, from the side where his hut was. The player may go to him, finds the water there, and can still leave by both ways. No text says that nobody can save him.
+- After the bell the way leads up the stairs and along the upper walkway, and beside it the player sees the water rush up. Behind the door Hnat stands with his lantern: a few steps, and she stops before him. He tells in five short sentences what has become of the people, of Ostap and of Stari Mlyny. The water is seen close below the boards on which they stand. Nobody else can be asked, and nothing has to be looked for: with his last word the level ends.
+- After the silence Ostap is heard calling for help, with subtitles, from the side where his hut was. The player may go to him, finds the water there, and has to turn back to the long tunnel. No text says that nobody can save him.
 - She drops into dark water at the end of the long tunnel. One bright point and one voice lead her: Hnat's lantern and his call from the side of the water marks. Nothing can hurt her there, no text tells where to swim, and whoever does not find him is brought to him after a while. He pulls her out, says where the water has gone, asks what has happened, and gets no answer. Why she kept silent she tells over the final shots.
-- Over the final shots Myroslava tells with subtitles how it has ended, in six lines after the truth and in ten after the silence. They show the hall, then Hnat and Ostap while she speaks of them, and last the wall with the children's marks and a new water line on it. After the silence the place of Ostap is the dark water where his hut stood, with its boards and his hat.
+- Over the final shots Myroslava tells with subtitles how it has ended, in four lines after the truth and in ten after the silence. After the truth they show the flooded hall, the arch through which the water runs on to Stari Mlyny, and the wall with the children's marks and a new line far above the old ones. After the silence they show the hall, the place of Ostap, Hnat, and the wall. The place of Ostap is the dark water where his hut stood, with its boards and his hat.
 - The final shots take about 45 seconds after the truth and about 75 after the silence: each lasts as long as her words. E or Esc held for a second goes on to the credits from the first moment.
 - Credits follow the final shot, then the main menu. They name the author and what the game was made with. The song «Тихо, Полтво» begins with them. Opened from the main menu, they let the song go on where it is.
 

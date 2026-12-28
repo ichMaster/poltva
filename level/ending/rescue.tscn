@@ -5,12 +5,16 @@
 [node name="Rescue" type="Node3D"]
 script = ExtResource("script")
 opening = AABB(-8.2, 2.9, -22.95, 1.6, 2.2, 0.75)
+corridor = AABB(-8.3, 2.8, -29.2, 8.1, 5.2, 6.7)
 
 [node name="InWater" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.5, -20.1)
 
 [node name="BesideHim" type="Marker3D" parent="."]
 transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, 6.17, 3.1, -20.35)
+
+[node name="BehindDoor" type="Marker3D" parent="."]
+transform = Transform3D(-0.9932, 0, -0.1168, 0, 1, 0, 0.1168, 0, -0.9932, 2.75, 5.6, -20.3)
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 2

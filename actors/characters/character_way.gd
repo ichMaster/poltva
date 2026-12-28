@@ -59,10 +59,9 @@ func append(point: Vector3, room_beside_m: float) -> void:
 	_rooms_m.append(room_beside_m)
 
 
-## Something at the point with this number keeps them from going on upward, until open() is called. Without a
-## number it is the last one.
-func shut(at: int = -1) -> void:
-	_shut_at = at if at >= 0 else _points.size() - 1
+## Something at the point with this number keeps them from going on upward, until open() is called.
+func shut(at: int) -> void:
+	_shut_at = at
 
 
 func open() -> void:
@@ -72,11 +71,6 @@ func open() -> void:
 ## Whether they stand where the way is shut.
 func is_before_shut() -> bool:
 	return _shut_at >= 0 and _passed_m >= _until[_shut_at]
-
-
-## Where the way goes on from the point at which it is shut.
-func get_point_beyond_shut() -> Vector3:
-	return _points[mini(_shut_at + 1, _points.size() - 1)]
 
 
 ## Whether this end is reached: the upper one, or the one of every day.

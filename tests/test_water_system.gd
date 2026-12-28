@@ -5,6 +5,7 @@ extends GutTest
 ## about them use that one.
 
 const WaterSystemScript: GDScript = preload("res://autoload/water_system.gd")
+const BALANCE: Balance = preload("res://data/balance.tres")
 const TICK_S: float = 1.0 / 60.0
 
 var _water: Node
@@ -215,6 +216,140 @@ func test_a_new_game_begins_with_still_water() -> void:
 	assert_eq(WaterSystem.get_state(), WaterSystem.State.WORKING)
 	assert_eq(WaterSystem.get_height(), 0.0)
 	assert_false(WaterSystem.is_moving())
+
+
+# The flood after the choice. How the sluice hall fills is in test_sluice_flood.gd.
+
+
+func test_after_the_truth_the_surge_goes_on_to_the_middle_tier() -> void:
+	for after_s: float in [8.0, 39.0, 45.0] as Array[float]:
+		_choose(QuestState.TRUTH, after_s)
+		assert_true(_water.is_moving(), "also if the surge stood already")
+		assert_eq(_water.get_goal(), BALANCE.sluice_flood_full_m)
+		assert_almost_eq(_water.get_time_left(), BALANCE.sluice_flood_full_s, 0.05)
+		var fastest_m_s: float = 0.0
+		var ticks: int = 0
+		while _water.is_moving() and ticks < 6000:
+			var before_m: float = _water.get_height()
+			_water.advance(TICK_S)
+			ticks += 1
+			fastest_m_s = maxf(fastest_m_s, (_water.get_height() - before_m) / TICK_S)
+			assert_true(_water.get_height() >= before_m, "it never falls")
+		assert_almost_eq(ticks * TICK_S, BALANCE.sluice_flood_full_s, 0.05, "chosen after %.0f s" % after_s)
+		assert_lt(fastest_m_s, BALANCE.sluice_flood_m_s + 0.001, "it does not jump")
+		assert_eq(_water.get_height(), BALANCE.sluice_flood_full_m)
+		assert_eq(_water.get_sluice_height(), BALANCE.sluice_flood_full_m, "one height in the whole level")
+		assert_eq(_water.get_state(), WaterSystem.State.SURGE)
+		assert_eq(_water.get_time_left(), 0.0)
+
+
+## Before the passage is full the flood is no higher than a surge, however early she has chosen. Then it catches up.
+func test_the_flood_begins_when_the_passage_is_full() -> void:
+	const MOUTH_TOP_M: float = 1.6
+	_water.set_sluice([] as Array[AABB], MOUTH_TOP_M)
+	_choose(QuestState.TRUTH, 4.0)
+	var ticks: int = 0
+	var surge_m_s: float = (BALANCE.water_level_surge_m - BALANCE.water_level_drought_m) / BALANCE.water_transition_s
+	while _water.is_moving() and ticks < 6000:
+		var before_m: float = _water.get_height()
+		_water.advance(TICK_S)
+		ticks += 1
+		var fastest_m_s: float = surge_m_s if before_m < MOUTH_TOP_M else BALANCE.sluice_flood_m_s
+		assert_lt((_water.get_height() - before_m) / TICK_S, fastest_m_s + 0.001, "at %.2f m" % before_m)
+	assert_almost_eq(ticks * TICK_S, BALANCE.sluice_flood_full_s, 0.05)
+	_water.set_sluice([] as Array[AABB], -INF)
+
+
+func test_after_the_silence_the_surge_ends_at_its_level() -> void:
+	_choose(QuestState.SILENCE, 8.0)
+	assert_eq(_water.get_goal(), BALANCE.water_level_surge_m)
+	assert_almost_eq(_run_until_still(), BALANCE.water_transition_s - 8.0, 0.05)
+	assert_eq(_water.get_height(), BALANCE.water_level_surge_m)
+
+
+## While she is on the walkway: it rises without a jump, and at its end those who listen hear of it as of water that
+## was put there at once.
+func test_the_flood_can_rush() -> void:
+	_choose(QuestState.TRUTH, 8.0)
+	_water.advance(BALANCE.flood_over_deck_from_s)
+	var from_m: float = _water.get_height()
+	watch_signals(_water)
+	var moved: Array[bool] = []
+	_water.water_state_changed.connect(func(_state: WaterSystem.State) -> void: moved.append(_water.is_moving()))
+	for time: int in 3:
+		_water.let_flood_rush()
+	var takes_s: float = (BALANCE.sluice_flood_full_m - from_m) / BALANCE.flood_rush_m_s
+	assert_almost_eq(_water.get_time_left(), takes_s, 0.001)
+	_water.advance(TICK_S)
+	assert_almost_eq(_water.get_height() - from_m, BALANCE.flood_rush_m_s * TICK_S, 0.0001)
+	assert_signal_not_emitted(_water, "water_state_changed")
+	assert_almost_eq(_run_until_still(), takes_s, 0.05)
+	assert_eq(_water.get_height(), BALANCE.sluice_flood_full_m)
+	assert_eq(moved, [false] as Array[bool], "told once, when it stands")
+	_water.let_flood_rush()
+	_water.advance(1.0)
+	assert_eq(moved, [false] as Array[bool], "standing water does not rush")
+
+
+## The surge stood already when she rang the bell, and she has run to the walkway at once. Ostap has to get out of his hut
+## before the water is over its floor. Then it rises without another stop.
+func test_the_rush_leaves_the_keeper_time_to_get_out() -> void:
+	_choose(QuestState.TRUTH, 45.0)
+	_water.advance(4.0)
+	_water.let_flood_rush()
+	var left_s: float = _water.get_time_left()
+	var since_choice_s: float = 4.0
+	var over_deck_at_s: float = INF
+	var fast_ticks: int = 0
+	while _water.is_moving() and since_choice_s < 30.0:
+		var before_m: float = _water.get_height()
+		_water.advance(TICK_S)
+		since_choice_s += TICK_S
+		if (_water.get_height() - before_m) / TICK_S > BALANCE.flood_rush_m_s - 0.01:
+			fast_ticks += 1
+		elif _water.is_moving():
+			assert_eq(fast_ticks, 0, "no stop at %.2f m" % before_m)
+		if is_inf(over_deck_at_s) and _water.get_height() > BALANCE.sluice_flood_deck_m:
+			over_deck_at_s = since_choice_s
+	assert_almost_eq(over_deck_at_s, BALANCE.flood_over_deck_from_s, 0.05)
+	assert_eq(_water.get_height(), BALANCE.sluice_flood_full_m)
+	assert_almost_eq(since_choice_s - 4.0, left_s, 0.5, "it has said so")
+
+
+func test_no_other_water_rushes() -> void:
+	for choice: StringName in [&"", QuestState.SILENCE] as Array[StringName]:
+		_choose(choice, 8.0)
+		var from_m: float = _water.get_height()
+		_water.let_flood_rush()
+		_water.advance(1.0)
+		assert_almost_eq(_water.get_height() - from_m, 0.1, 0.001, "choice \"%s\"" % choice)
+
+
+## For the final shots.
+func test_it_falls_from_any_height_to_the_working_level() -> void:
+	_choose(QuestState.TRUTH, 45.0)
+	_run_until_still()
+	watch_signals(_water)
+	for height_m: float in [4.0, 2.2] as Array[float]:
+		_water.let_fall_from(height_m)
+		assert_signal_emitted_with_parameters(_water, "water_state_changed", [WaterSystem.State.WORKING])
+		assert_almost_eq(_water.get_height(), height_m, 0.001)
+		assert_true(_water.is_moving())
+		_water.advance(1.0)
+		assert_almost_eq(height_m - _water.get_height(), BALANCE.sluice_flood_full_m / BALANCE.water_transition_s, 0.001, "metres in a second")
+	_run_until_still()
+	assert_eq(_water.get_height(), BALANCE.water_level_working_m)
+
+
+## The dam cracks at the level of the drought, and she chooses so long after it.
+func _choose(choice: StringName, after_s: float) -> void:
+	QuestState.start_level(Transform3D.IDENTITY)
+	_water.set_state_immediately(WaterSystem.State.DROUGHT)
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	for tick: int in roundi(after_s / TICK_S):
+		_water.advance(TICK_S)
+	if not choice.is_empty():
+		assert_true(QuestState.choose(choice))
 
 
 func _run_until_still() -> float:

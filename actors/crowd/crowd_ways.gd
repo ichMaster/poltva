@@ -747,7 +747,7 @@ func _foresee_flood(hurries: bool) -> Flood:
 	if not hurries or not WaterSystem.is_moving():
 		return flood
 	var state: WaterSystem.State = WaterSystem.get_state()
-	flood.rise_m_s = (WaterSystem.level_of(state) - WaterSystem.get_height()) / WaterSystem.get_time_left()
+	flood.rise_m_s = (WaterSystem.get_goal() - WaterSystem.get_height()) / WaterSystem.get_time_left()
 	if flood.rise_m_s <= 0.0:
 		return flood
 	for level: int in levels.size():

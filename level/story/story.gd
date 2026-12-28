@@ -1,9 +1,9 @@
 class_name Story
 extends Node
 ## Lets the story happen in the level: decides when stages 3 and 5 begin, when the bell rings by
-## itself, when the drought comes back, and when the final shot begins. It watches where the
+## itself, and when the drought comes back. It watches where the
 ## player is and what she knows, and asks QuestState and WaterSystem for the rest. Nothing
-## happens without a player, for example in the probe scene.
+## happens without a player, for example in the probe scene. How the level ends is decided by Rescue.
 ##
 ## It also plays the lines that belong to events and not to a conversation. It hands them to
 ## VoicePlayer one by one, and only while nobody else speaks. So what still waits can be dropped
@@ -21,7 +21,6 @@ const BALANCE: Balance = preload("res://data/balance.tres")
 
 ## The numbers of the zones.
 const ENTRANCE: Array[int] = [1, 2]
-const HALL: int = 3
 const BELL_ROOM: int = 4
 const SLUICE: int = 6
 
@@ -32,8 +31,6 @@ const OFFER: StringName = &"hnat_pays_for_the_answer"
 ## The people of the station have whispered that the water leaves: see Whispers.
 const STATION_SAW_IT: StringName = &"station_saw_water_leave"
 const DAM_WILL_BREAK: StringName = &"dam_will_break"
-const TOLD_HOW_IT_ENDED: StringName = &"told_how_it_ended"
-const OSTAP_TOLD: StringName = &"ostap_told_the_end"
 
 const HEROINE: StringName = &"myroslava"
 const OSTAP: StringName = &"ostap"
@@ -50,7 +47,6 @@ const SECOND_HURRY: StringName = &"myroslava_hurry_02"
 const TRUTH_LINES: Array[StringName] = [&"ostap_truth_01", &"myroslava_truth_01"]
 ## The leaf of the old sluice is up. She does not know what has become of Ostap.
 const SILENCE_LINES: Array[StringName] = [&"myroslava_silence_01"]
-const OSTAP_CAME_LINES: Array[StringName] = [&"ostap_came_01"]
 ## She sends herself up the stairs with it, which makes no sense when she has left the gates.
 const ONLY_AT_GATES: StringName = &"myroslava_truth_01"
 
@@ -130,13 +126,6 @@ var _hurries: int = 0
 var _comes_from: Place = Place.UNKNOWN
 var _has_sent_her: bool = false
 
-## After the choice: she has come into the hall, and how long ago.
-var _is_back: bool = false
-var _back_s: float = 0.0
-## How long she has been back and has known how it has ended, while nobody talked and the water
-## stood still.
-var _settled_s: float = 0.0
-
 @onready var _brickwork: Marker3D = $Brickwork
 @onready var _dam: Marker3D = $Dam
 @onready var _hum: AudioStreamPlayer3D = $Dam/Hum
@@ -178,7 +167,7 @@ func _physics_process(delta: float) -> void:
 		4:
 			_go_on_with_sluice(her, delta)
 		_:
-			_go_on_with_surge(her, delta)
+			_go_on_with_surge(her)
 	_go_on_speaking(her, delta)
 
 
@@ -216,9 +205,6 @@ func _begin_anew() -> void:
 	_has_sent_her = false
 	_hum.playing = _stage == 4
 	_hum.volume_db = 0.0 if QuestState.knows(DAM_WILL_BREAK) else -hums_quieter_db
-	_is_back = false
-	_back_s = 0.0
-	_settled_s = 0.0
 
 
 func _somebody_talks() -> bool:
@@ -353,7 +339,7 @@ func _is_beside(character: Character, her: Target) -> bool:
 # Stage 5: great surge
 
 
-func _go_on_with_surge(her: Target, delta: float) -> void:
+func _go_on_with_surge(her: Target) -> void:
 	if _is_beginning:
 		match QuestState.get_choice():
 			QuestState.TRUTH:
@@ -365,9 +351,7 @@ func _go_on_with_surge(her: Target, delta: float) -> void:
 				_say_again(CRACK_LINES[0], crack_is_loud_s)
 			_:
 				_say(CRACK_LINES, crack_is_loud_s)
-	if QuestState.get_choice() == QuestState.TRUTH:
-		_go_on_to_the_end(her, delta)
-	elif QuestState.can_choose():
+	if QuestState.can_choose():
 		_send_her_on(her)
 		if not QuestState.is_choosing() and not _somebody_talks():
 			_remind_her(BALANCE.choice_time_s - QuestState.get_choice_left_s())
@@ -398,36 +382,6 @@ func _remind_her(since_crack_s: float) -> void:
 	elif since_crack_s >= BALANCE.hurry_first_s and _hurries < 1:
 		_hurries = 1
 		_say_again(FIRST_HURRY)
-
-
-## After the truth. After the last word she has a moment to look at the hall, and the water has to have done
-## its work there before the picture goes dark. Ostap needs a minute for the way to the hall. Until she has
-## talked to him the end waits for him, and then a while for her. After the silence the end is not decided
-## here: see Rescue.
-func _go_on_to_the_end(her: Target, delta: float) -> void:
-	_is_back = _is_back or _zone == HALL
-	if not _is_back:
-		return
-	_back_s += delta
-	var is_settled: bool = (QuestState.knows(TOLD_HOW_IT_ENDED) and not _somebody_talks()
-			and not WaterSystem.is_moving())
-	var enough_s: float = BALANCE.ending_after_talk_s
-	var ostap: Character = _find_character(OSTAP)
-	if ostap != null and not QuestState.knows(OSTAP_TOLD):
-		enough_s = BALANCE.ending_waits_for_ostap_s
-		if not _has_come(ostap):
-			is_settled = false
-		elif not _somebody_talks() and not VoicePlayer.is_busy() and _can_be_heard(ostap, her):
-			_say(OSTAP_CAME_LINES)
-	_settled_s = _settled_s + delta if is_settled else 0.0
-	var is_time: bool = _settled_s >= enough_s or _back_s >= BALANCE.ending_latest_s
-	# Nor in the middle of a rumour.
-	if is_time and not _somebody_talks() and not VoicePlayer.is_busy():
-		QuestState.end_level()
-
-
-func _has_come(ostap: Character) -> bool:
-	return not ostap.is_on_the_way() and Zone.number_at(get_tree(), ostap.global_position) == HALL
 
 
 # Lines

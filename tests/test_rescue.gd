@@ -1,11 +1,13 @@
 extends GutTest
-## The end of the silence with Rescue alone and a stand-in for the player: when Hnat calls and what he
-## says, when he takes her and how, and that she comes to him in any case. What happens to the real player
-## in the level is in test_rescue_in_level.gd.
+## The end of the story in the hall with Rescue alone and a stand-in for the player: after the silence when Hnat
+## calls and what he says, when he takes her and how, and that she comes to him in any case; after the truth that
+## he meets her behind the door, and that the water rushes up while she is on the walkway. What happens to the
+## real player in the level is in test_rescue_in_level.gd.
 
 const RESCUE: PackedScene = preload("res://level/ending/rescue.tscn")
 const BALANCE: Balance = preload("res://data/balance.tres")
 const SILENCE: StringName = QuestState.SILENCE
+const TRUTH: StringName = QuestState.TRUTH
 ## Steps by hand would not move VoicePlayer, so the simulation runs faster than the clock.
 const TICK_S: float = 1.0 / 60.0
 const SURFACE_Y: float = 2.5
@@ -16,6 +18,10 @@ const CALLS: Array[StringName] = [&"hnat_calls_01", &"hnat_calls_02"]
 const ASTRAY: StringName = &"hnat_calls_03"
 const LONG_LINE: StringName = &"myroslava_epilogue_silence_01"
 const TALK: Array[StringName] = [&"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"]
+const TALK_AFTER_TRUTH: Array[StringName] = [
+	&"hnat_meets_01", &"hnat_meets_02", &"hnat_meets_03", &"hnat_meets_04", &"hnat_meets_05"]
+## In the doorway between the walkway and the hall.
+const DOOR_Z: float = -22.5
 
 var rescue: Rescue
 ## The opening in the end wall, as it is in the scene.
@@ -139,22 +145,20 @@ func _in_reach() -> Vector3:
 
 
 ## From the moment he has her on: his sentences one after the other, the silence, and the end.
-func _assert_he_asks_and_the_level_ends() -> void:
-	assert_true(await _wait_for(QuestState.is_ended, 40.0), "the level ends")
-	assert_eq(_said().slice(-TALK.size()), TALK)
-	assert_almost_eq(_when("end") - _ended_s[TALK[-1]], BALANCE.rescue_silence_s, 0.1, "she does not answer")
+func _assert_he_asks_and_the_level_ends(talk: Array[StringName] = TALK) -> void:
+	assert_true(await _wait_for(QuestState.is_ended, 50.0), "the level ends")
+	assert_eq(_said().slice(-talk.size()), talk)
+	assert_almost_eq(_when("end") - _ended_s[talk[-1]], BALANCE.rescue_silence_s, 0.1, "she does not answer")
 	assert_eq(_count("took"), 1)
 	assert_eq(_count("end"), 1)
 	await _wait_s(5.0)
-	assert_eq(_said().slice(-TALK.size()), TALK, "nothing more is said")
+	assert_eq(_said().slice(-talk.size()), talk, "nothing more is said")
 
 
 # When it begins
 
 
-func test_it_does_nothing_without_the_silence(choice: StringName = use_parameters([&"", QuestState.TRUTH])) -> void:
-	if not choice.is_empty():
-		_choose(choice)
+func test_it_does_nothing_without_a_choice() -> void:
 	await _wait_s(BALANCE.rescue_call_pause_s * 2.0)
 	_swim(_in_reach())
 	await _wait_s(BALANCE.rescue_latest_s + 5.0)
@@ -290,6 +294,101 @@ func test_up_on_the_tiers_nobody_is_cut_off() -> void:
 	assert_eq(_count("took"), 0)
 	assert_true(await _wait_for(func() -> bool: return _count("took") == 1, 8.0), "but after it she comes to him")
 	assert_eq(_said().slice(0, 5).count(LONG_LINE), 5, "and he does not call into it")
+
+
+# After the truth
+
+
+## Hall and walkway, as Zone knows them, with the middle tier and the walkway at the same height.
+func _build_zones() -> void:
+	for entry: Array in [[Rescue.HALL, DOOR_Z, 45.0], [Rescue.WALKWAY, DOOR_Z - 42.0, 41.5]]:
+		var zone: Zone = Zone.new()
+		zone.number = entry[0]
+		zone._floor_bounds = AABB(Vector3(-9.0, -2.0, entry[1] as float), Vector3(18.0, 2.0, entry[2] as float))
+		add_child_autofree(zone)
+
+
+## Three steps lead from the walkway to him, and he begins to speak at once.
+func test_after_the_truth_he_meets_her_behind_the_door() -> void:
+	_build_zones()
+	_stand(Vector3(2.7, MIDDLE_TIER_Y, DOOR_Z - 1.0))
+	_choose(TRUTH)
+	await _wait_s(BALANCE.rescue_latest_s + 5.0)
+	assert_eq(_signals, [] as Array[Array], "she may stay on the walkway as long as she likes")
+	assert_eq(_began, [] as Array[Array], "and nobody calls her")
+	_stand(Vector3(2.7, MIDDLE_TIER_Y, DOOR_Z + 0.1))
+	await _wait_s(0.1)
+	assert_eq(_signals.map(func(entry: Array) -> String: return entry[0]), ["saw", "spared", "took"], "with her first step")
+	assert_eq(_how(), Rescue.How.ON_FOOT)
+	assert_eq(_signals[-1][3], (rescue.get_node("BehindDoor") as Marker3D).global_transform)
+	assert_true(await _wait_for(func() -> bool: return not _began.is_empty(), 3.0))
+	assert_almost_eq(_began[0][1] as float - _when("took"), Rescue.STOPS_S + Rescue.BREATH_S, 0.1, "he speaks when she stands")
+	await _assert_he_asks_and_the_level_ends(TALK_AFTER_TRUTH)
+	assert_eq(_said(), TALK_AFTER_TRUTH, "nothing else is said")
+	assert_false((rescue.get_node("Screen") as CanvasLayer).visible)
+
+
+## Whoever runs is there before the bell has rung for the last time.
+func test_he_waits_until_the_bell_is_silent_and_it_rings_no_more() -> void:
+	_build_zones()
+	_stand(Vector3(4.1, 3.0, -80.0))
+	var rings: Array[float] = []
+	var note: Callable = func(_duration: float) -> void: rings.append(_now_s)
+	QuestState.bell_rang.connect(note)
+	_choose(TRUTH)
+	await _wait_s(BALANCE.bell_mask_s + BALANCE.truth_ring_pause_s + 1.0)
+	assert_eq(rings.size(), 2, "it rings while she comes")
+	_stand(Vector3(2.7, MIDDLE_TIER_Y, DOOR_Z + 0.1))
+	await _wait_s(Rescue.STOPS_S + Rescue.BREATH_S + 0.5)
+	assert_eq(_count("took"), 1)
+	assert_eq(_began, [] as Array[Array], "nobody could understand him")
+	await _assert_he_asks_and_the_level_ends(TALK_AFTER_TRUTH)
+	QuestState.bell_rang.disconnect(note)
+	assert_almost_eq(_began[0][1] as float - rings[1], BALANCE.bell_mask_s, 0.1, "as soon as the bell is silent")
+	assert_eq(rings.size(), 2)
+
+
+## With the keys for checking, or through the long tunnel. The water has to stand first where he says that it does.
+func test_after_the_truth_whoever_is_elsewhere_in_the_hall_stands_before_him_soon() -> void:
+	_build_zones()
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	_swim(Vector3(0.0, 4.0, 10.0))
+	_choose(TRUTH)
+	assert_true(await _wait_for(func() -> bool: return _count("took") == 1, BALANCE.rescue_from_above_s + 8.0))
+	assert_between(_when("took") - _when("saw"), BALANCE.rescue_from_above_s, BALANCE.rescue_from_above_s + 5.0)
+	assert_eq(WaterSystem.get_height(), BALANCE.sluice_flood_full_m)
+	assert_eq(_how(), Rescue.How.IN_THE_DARK)
+	assert_eq(_signals[-1][3], (rescue.get_node("BehindDoor") as Marker3D).global_transform)
+	assert_eq(_began, [] as Array[Array], "nobody has called")
+	await _assert_he_asks_and_the_level_ends(TALK_AFTER_TRUTH)
+
+
+## The hall is behind the shut door then.
+func test_the_water_rushes_up_while_she_is_on_the_walkway() -> void:
+	_build_zones()
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	_stand(Vector3(4.1, 3.0, -80.0))
+	_choose(TRUTH)
+	await _wait_s(2.0)
+	assert_gt(WaterSystem.get_time_left(), 30.0, "in the sluice hall it takes its time")
+	_stand(Vector3(2.7, MIDDLE_TIER_Y, DOOR_Z - 40.0))
+	await _wait_s(0.2)
+	assert_lt(WaterSystem.get_time_left(), BALANCE.sluice_flood_full_m / BALANCE.flood_rush_m_s + BALANCE.flood_over_deck_from_s)
+	assert_true(await _wait_for(func() -> bool: return not WaterSystem.is_moving(), 8.0 + BALANCE.flood_over_deck_from_s))
+	assert_eq(WaterSystem.get_height(), BALANCE.sluice_flood_full_m)
+	assert_eq(_signals, [] as Array[Array])
+
+
+func test_after_the_silence_no_water_rushes() -> void:
+	_build_zones()
+	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
+	_stand(Vector3(2.7, MIDDLE_TIER_Y, DOOR_Z - 40.0))
+	_choose(SILENCE)
+	await _wait_s(1.0)
+	assert_gt(WaterSystem.get_time_left(), 38.0)
+
+
+# Back to the checkpoint
 
 
 func test_after_the_way_back_to_the_checkpoint_it_begins_again() -> void:

@@ -289,7 +289,7 @@ func advance(delta: float) -> void:
 	_look_for_weapon()
 	_let_somebody_glance(delta)
 	_starts_left = STARTS_PER_STEP
-	var is_rising: bool = WaterSystem.is_moving() and WaterSystem.level_of(WaterSystem.get_state()) > WaterSystem.get_height()
+	var is_rising: bool = WaterSystem.is_moving() and WaterSystem.get_goal() > WaterSystem.get_height()
 	for resident: Resident in _order if _is_alarm else _residents:
 		resident.wait_s = maxf(resident.wait_s - delta, 0.0)
 		match resident.mood:
@@ -1037,7 +1037,7 @@ func _holds_other(resident: Resident) -> bool:
 
 func _stays_dry(feet: Vector3) -> bool:
 	var left_s: float = WaterSystem.get_time_left()
-	var rise: float = WaterSystem.level_of(WaterSystem.get_state()) - WaterSystem.get_height()
+	var rise: float = WaterSystem.get_goal() - WaterSystem.get_height()
 	return feet.y > WaterSystem.get_height() + rise * minf(HELP_DRY_S / maxf(left_s, 0.01), 1.0)
 
 

@@ -136,6 +136,29 @@ func test_after_the_silence_one_lamp_does_not_glow_on() -> void:
 	QuestState.start_level(Transform3D.IDENTITY)
 
 
+## She has rung the bell when the surge had stood for a while. The water rushes up to its highest and says at its end that
+## it stands: no lamp that has gone out burns again by that.
+func test_after_the_bell_the_rushing_flood_lights_no_lamp_again() -> void:
+	_add_grid()
+	WaterSystem.set_state_immediately(WaterSystem.State.SURGE)
+	_run(BALANCE.surge_bright_s + BALANCE.surge_failing_s + 1.0)
+	_assert_failed_look()
+	var lit: Array[bool] = []
+	for light: OmniLight3D in _lights():
+		lit.append(light.visible)
+	QuestState.start_level(Transform3D.IDENTITY)
+	QuestState.begin_stage(QuestState.LAST_STAGE)
+	assert_true(QuestState.choose(QuestState.TRUTH))
+	assert_true(WaterSystem.is_moving())
+	WaterSystem.let_flood_rush()
+	for part: int in 40:
+		_run(0.5)
+		for index: int in lit.size():
+			assert_true(lit[index] or not _lights()[index].visible, "lamp %d after %.1f s" % [index, 0.5 * (part + 1)])
+	assert_false(WaterSystem.is_moving())
+	QuestState.start_level(Transform3D.IDENTITY)
+
+
 func test_a_surge_that_turns_back_early_puts_no_lamp_out() -> void:
 	_add_grid()
 	WaterSystem.request_state(WaterSystem.State.SURGE)

@@ -23,7 +23,7 @@ tools/make_music.sh --check [<piece> ...]                          # measures th
 An inhabited storm drain at night: dark, sparse, slow and humane. People live here, so the station is warm, and everything outside it is not. The music accompanies. The bell, the water, voices and the feelers come first, and the music steps back for them.
 
 - **Instruments.** A hammered dulcimer, the tsymbaly of Galicia, for the people. Bass clarinet and duduk for single persons. Felt piano and plucked cello for what is dry and bare. Violas, cellos and basses below all of it. A wordless low choir only in the surge.
-- **Key.** Everything rests on D, because the bell does: its strike note is a D, with F and A among its partials (`tools/sounds/places.py`). The station has D minor and D dorian. Under the station the ground sinks: the first piece of the drought has the notes of D dorian over an E, and the second one, the passage and the sluice have the notes of D phrygian over a G. After the truth D minor turns to D major. After the silence it stays minor.
+- **Key.** Everything rests on D, because the bell does: its strike note is a D, with F and A among its partials (`tools/sounds/places.py`). The station has D minor and D dorian. Under the station the ground sinks: the first piece of the drought has the notes of D dorian over an E, and the second one, the passage and the sluice have the notes of D phrygian over a G. After the choice it is D minor again.
 - **Tempo.** 60 beats a minute or no beat at all. The surge alone has a pulse, twice as fast.
 - **No** drum kit, no sung or spoken words except in the song «Тихо, Полтво», and no bells, water, steps or creaking: these are sounds of the game, and a player must be able to trust them.
 - **Motifs.** Myroslava's is D, F, E, A, slowly, on the tsymbaly. That of the bell is the falling fifth from A to D. The words of the pieces ask for them, but the service does not follow single notes reliably.
@@ -41,7 +41,7 @@ An inhabited storm drain at night: dark, sparse, slow and humane. People live he
 | `passage` | Zone 5 | Low held strings that swell and sink |
 | `sluice` | Zones 6 and 7 | Piano and bass clarinet, waiting |
 | `surge` | The surge, wherever she is | A restless figure of the strings, the choir swells above it. It has no end |
-| `truth`, `silence` | The hall after the choice, and the final shots | A chorale in D major; a lone viola, then a piano |
+| `silence` | The hall after the choice, and the final shots, whichever way she has chosen | A lone viola, then a piano |
 | `credits` | Credits, after the song | Broken chords on the tsymbaly |
 
 ## Takes
@@ -61,11 +61,10 @@ Made on December 25, 2026 with the model `music_v2_5`, as composition plans, in 
 | `passage` | 1187268136 | 145 s |
 | `sluice` | 305454892 | 140 s |
 | `surge` | 408811729 | 150 s |
-| `truth` | 1243749092 | 145 s |
 | `silence` | 1506169842 | 145 s |
 | `credits` | 1670689994 | 140 s |
 
-In all 45 minutes and 15 seconds were generated for them, with six takes that were not used: four that hardly left their first note, one with a steady beat, and one in another key.
+In all 45 minutes and 15 seconds were generated for them, with seven takes that are not used: four that hardly left their first note, one with a steady beat, one in another key, and one that is finished but fits no scene any more. That is a chorale in D major for the end after the bell, which was a hopeful one until December 28, 2026 (seed 1243749092). It lies as `truth.ogg` in this folder in the working copy of the owner.
 
 ## Finishing
 

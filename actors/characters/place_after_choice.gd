@@ -6,8 +6,6 @@ extends Marker3D
 ## What they do here by turns, and how far they turn aside for each, in degrees to the left.
 @export var clips: Array[StringName] = [&"idle"]
 @export var turns_deg: Array[float] = [0.0]
-## Whoever wears a lantern at the belt has none here.
-@export var without_lantern: bool = false
 
 
 func _ready() -> void:

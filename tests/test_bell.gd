@@ -165,7 +165,7 @@ func test_it_swings_and_hangs_still_again() -> void:
 	assert_almost_eq(Vector2(body.rotation.x, clapper.rotation.x), rest, Vector2.ONE * 0.0001)
 
 
-## The three rings of the truth follow each other before the bell has come to rest, and at the
+## The rings of the truth follow each other before the bell has come to rest, and at the
 ## end of the hall a player can ring whenever they like.
 func test_a_ring_while_it_still_swings_goes_on_from_there() -> void:
 	for pause_s: float in [0.1, 0.4, 0.75, 1.5, 2.2, 5.3, 11.0, 17.5]:

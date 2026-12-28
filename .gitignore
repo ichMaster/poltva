@@ -9,3 +9,5 @@ audio/music/*.ogg
 audio/music/*.ogg.import
 # The song as it came from Suno. It has the name of an account in it.
 tools/music/*.mp3
+# A finished piece that the game does not use.
+tools/music/*.ogg

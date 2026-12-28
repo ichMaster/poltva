@@ -1,12 +1,12 @@
 extends PlaythroughTest
 ## Whoever plays the story of phase 4 in an unusual way comes to its end as well: she talks to
-## nobody in the station but Hnat, and to him only when a resident sends her there, she runs back to the
-## platform after the silence, she lets the time for the choice run out, she drowns after it.
+## nobody in the station but Hnat, and to him only when a resident sends her there, she goes back to
+## the platform and the stairs after the silence, she lets the time for the choice run out, she drowns after it.
 
 
 ## The drought waits for the offer of Hnat. She has seen nothing but the quays, so it comes at the
-## latest time after it, and so does the final shot. After the silence she leaves by the platform and the
-## stairs, and cannot ring the bell any more.
+## latest time after it. After the silence she goes back to the platform and up the stairs. She cannot ring the bell
+## any more, and the walkway behind the stairs is blocked, so that she has to go all the way back to the long tunnel.
 func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> void:
 	await come_to_the_guard_and_answer()
 	var passed_at_s: float = QuestState.get_played_s()
@@ -31,7 +31,7 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 	var rings_before: int = play_log.rings
 	await open_the_old_sluice()
 	var said_before: int = play_log.lines.size()
-	await leave_by_the_stairs()
+	await go_back_to_the_landing()
 	var said: Array[StringName] = play_log.lines.slice(said_before)
 	gut.p("heard on the way to him: %s" % [said])
 	assert_has(said, OstapCalls.CALLS[1], "he calls again and again")
@@ -44,10 +44,11 @@ func test_whoever_talks_only_to_hnat_and_late_sees_the_end_all_the_same() -> voi
 	await go([
 		WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0)).at_any_height(), WalkStep.to(Vector3(4.1, PLATFORM_Y, -77.6)).at_any_height(),
 		WalkStep.to(SluiceWays.LANDING)])
-	await go_on_from_the_landing()
-	await go(find_way(Vector3(2.7, MIDDLE_TIER_Y, -11.0)))
-	await go([WalkStep.wait_until(QuestState.is_ended, BALANCE.ending_latest_s + 5.0).named("wait for the final shot")])
-	assert_false(QuestState.knows(&"told_how_it_ended"))
+	var to_the_door: WalkResult = await walker.walk([WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -61.0))])
+	assert_false(to_the_door.is_ok(), "the vault has come down before the walkway")
+	await go([WalkStep.to(SluiceWays.LANDING)])
+	await leave_the_landing_by_the_tunnel()
+	await swim_to_hnat()
 	await watch_the_end()
 	assert_whole_story(SILENCE)
 	assert_eq(play_log.failures, [] as Array[int])
@@ -73,7 +74,7 @@ func test_whoever_comes_too_late_goes_on_from_the_gangway_and_whoever_drowns_fro
 	assert_eq(QuestState.get_choice(), TRUTH, "the choice stays")
 	assert_gt(player.global_position.y, WaterSystem.get_height_at(player.global_position), "on the landing over the full hall")
 	await go_on_from_the_landing()
-	await ask_how_it_ended("Teofila", Vector3(2.5, MIDDLE_TIER_Y, -15.0))
+	await listen_to_hnat()
 	await watch_the_end()
 	gut.p(play_log.describe())
 	assert_eq(play_log.causes, [&"too_late", &"drowned"] as Array[StringName])

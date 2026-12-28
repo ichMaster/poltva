@@ -66,7 +66,7 @@ const LINES: Dictionary[StringName, StringName] = {
 	&"ostap_wait_01": &"ostap",
 	&"ostap_crack_01": &"ostap", &"myroslava_crack_01": &"myroslava",
 	&"myroslava_hurry_01": &"myroslava", &"myroslava_hurry_02": &"myroslava",
-	&"ostap_truth_01": &"ostap", &"myroslava_truth_01": &"myroslava", &"ostap_came_01": &"ostap",
+	&"ostap_truth_01": &"ostap", &"myroslava_truth_01": &"myroslava",
 	&"ostap_run_01": &"ostap", &"myroslava_silence_01": &"myroslava",
 }
 const OFFER: StringName = &"hnat_pays_for_the_answer"
@@ -1041,144 +1041,35 @@ func test_after_the_truth_nobody_speaks_when_the_hut_goes() -> void:
 	_enter(5)
 	await _seconds(8.0)
 	QuestState.choose(QuestState.TRUTH)
-	await _seconds(BALANCE.dam_tears_after_truth_s + 5.0)
+	# She has her word after the second ring, and by then the hut is long gone.
+	await _seconds(BALANCE.dam_tears_after_truth_s + 10.0)
 	assert_true((get_tree().get_first_node_in_group(KeeperHut.GROUP) as KeeperHut).is_broken())
 	assert_eq(_heard.slice(-2), [&"ostap_truth_01", &"myroslava_truth_01"] as Array[StringName])
-	assert_not_null(_character(&"ostap"))
 
 
-## What follows then is decided by Rescue, which is not here. Wherever she goes, whatever she learns.
-func test_after_the_silence_the_story_does_not_end_the_level() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.SILENCE)
+## How the level ends is decided by Rescue, which is not here. Wherever she goes, whatever she learns.
+func test_the_story_does_not_end_the_level(choice: StringName = use_parameters([QuestState.TRUTH, QuestState.SILENCE])) -> void:
+	await _choose_and_wait_for_the_surge(choice)
 	_heard.clear()
 	_her.global_position = IN_THE_HALL
-	QuestState.learn(&"told_how_it_ended")
-	await _seconds(BALANCE.ending_latest_s + 5.0)
+	for fact: StringName in FACTS_OF_THE_STATION:
+		QuestState.learn(fact)
+	await _seconds(120.0)
 	assert_eq(_ends_at, [] as Array[float])
 	assert_eq(_heard, [] as Array[StringName])
-
-
-func test_the_final_shot_follows_the_last_word_in_the_hall() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
-	_her.global_position = IN_THE_HALL
-	QuestState.learn(&"ostap_told_the_end")
-	await _seconds(10.0)
-	assert_eq(_ends_at, [] as Array[float], "nobody has told her")
-	QuestState.learn(&"told_how_it_ended")
-	var told_at: float = _now()
-	await _seconds(BALANCE.ending_after_talk_s - 1.0)
-	VoicePlayer.play(&"myroslava_arrival_01", _her)
-	assert_true(await _until(func() -> bool: return not VoicePlayer.is_talking() and _now() > told_at + 5.0, 30.0))
-	var silent_at: float = _now()
-	assert_eq(_ends_at, [] as Array[float], "not in the middle of a line")
-	await _seconds(BALANCE.ending_after_talk_s + 1.0)
-	_assert_times(_ends_at, [silent_at + BALANCE.ending_after_talk_s])
-	await _seconds(BALANCE.ending_latest_s)
-	assert_eq(_ends_at.size(), 1, "once")
-
-
-func test_the_final_shot_comes_at_the_latest_time_in_any_case() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
-	_her.global_position = WALKWAY
-	await _seconds(BALANCE.ending_latest_s)
-	assert_eq(_ends_at, [] as Array[float], "she is not back yet")
-	_her.global_position = IN_THE_HALL
-	var came_at: float = _now()
-	await _seconds(BALANCE.ending_latest_s + 1.0)
-	_assert_times(_ends_at, [came_at + BALANCE.ending_latest_s])
-
-
-## The one who tells her is a character of the level, and he has the last word.
-func test_the_final_shot_follows_a_conversation_about_what_has_happened() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
-	QuestState.learn(&"ostap_told_the_end")
-	assert_true(await _until(QuestState.knows.bind(LowestTier.LOST_FACT), 30.0), "he speaks of the tier")
-	var yurchyk: Character = _character(&"yurchyk")
-	_her.global_position = yurchyk.global_position + Vector3.RIGHT
-	yurchyk.begin_talk(_her)
-	assert_true(await _until(func() -> bool: return not yurchyk.is_talking(), 90.0))
-	var ended_at: float = _now()
-	await _seconds(BALANCE.ending_after_talk_s + 1.0)
-	_assert_times(_ends_at, [ended_at + BALANCE.ending_after_talk_s])
-
-
-## After the truth Ostap comes on foot. What it was worth to him is a talk of its own, so the end
-## waits for him, whoever has told her before how it has ended.
-func test_after_the_truth_the_end_waits_for_ostap(she_talks: bool = use_parameters([true, false])) -> void:
-	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
-	_her.global_position = IN_THE_HALL
-	QuestState.learn(&"told_how_it_ended")
-	var ostap: Character = _character(&"ostap")
-	assert_true(await _until(func() -> bool: return &"ostap_came_01" in _heard, 60.0), "he calls to her")
-	assert_eq(_speakers[-1], ostap)
-	assert_false(ostap.is_on_the_way())
-	assert_eq(Zone.number_at(get_tree(), ostap.global_position), 3)
-	assert_eq(_ends_at, [] as Array[float])
-	assert_true(await _until(func() -> bool: return not VoicePlayer.is_talking(), 10.0))
-	var called_at: float = _now()
-	if she_talks:
-		await _seconds(BALANCE.ending_waits_for_ostap_s - 5.0)
-		_her.global_position = ostap.global_position + Vector3.RIGHT
-		assert_eq(ostap.choose_talk().id, &"ostap_truth")
-		ostap.begin_talk(_her)
-		assert_true(await _until(func() -> bool: return not ostap.is_talking(), 90.0))
-		assert_eq(_ends_at, [] as Array[float])
-		called_at = _now()
-	await _seconds(BALANCE.ending_waits_for_ostap_s + 1.0)
-	_assert_times(_ends_at, [called_at + (BALANCE.ending_after_talk_s if she_talks else BALANCE.ending_waits_for_ostap_s)])
-
-
-## The player is switched off at the end, so a conversation would break off in the middle of a word.
-func test_the_latest_time_does_not_interrupt_a_conversation() -> void:
-	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
-	var yurchyk: Character = _character(&"yurchyk")
-	_her.global_position = yurchyk.global_position + Vector3.RIGHT
-	await _seconds(BALANCE.ending_latest_s - 3.0)
-	yurchyk.begin_talk(_her)
-	await _seconds(6.0)
-	assert_true(yurchyk.is_talking())
-	assert_true(await _until(func() -> bool: return not yurchyk.is_talking(), 90.0))
-	assert_true(QuestState.has_heard(&"yurchyk_truth_04"), "to the last word")
-	var ended_at: float = _now()
-	await _seconds(1.0)
-	_assert_times(_ends_at, [ended_at])
-
-
-func test_the_final_shot_waits_until_the_surge_stands() -> void:
-	_her.global_position = PLATFORM
-	_enter(5)
-	await _seconds(1.0)
-	QuestState.choose(QuestState.TRUTH)
-	_her.global_position = IN_THE_HALL
-	await _seconds(8.0)
-	QuestState.learn(&"told_how_it_ended")
-	QuestState.learn(&"ostap_told_the_end")
-	assert_true(await _until(func() -> bool: return not WaterSystem.is_moving(), BALANCE.water_transition_s))
-	var stands_at: float = _now()
-	assert_eq(_ends_at, [] as Array[float])
-	await _seconds(BALANCE.ending_after_talk_s + 1.0)
-	_assert_times(_ends_at, [stands_at + BALANCE.ending_after_talk_s])
-	assert_gt(BALANCE.ending_after_talk_s, BALANCE.tier_breaks_after_s, "she sees the tier break away")
 
 
 ## She drowns on the way back, and the choice stays.
 func test_a_failure_after_the_choice_loses_nothing() -> void:
 	await _choose_and_wait_for_the_surge(QuestState.TRUTH)
-	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.ending_latest_s - 5.0)
+	_her.global_position = WALKWAY
+	await _seconds(5.0)
 	var said: int = _heard.size()
 	QuestState.report_failure(&"drowned")
 	_her.global_position = PLATFORM
 	await _seconds(20.0)
 	assert_eq(_heard.size(), said, "nothing is said again")
-	assert_eq(_ends_at, [] as Array[float], "she has to come back once more")
-	_her.global_position = IN_THE_HALL
-	await _seconds(1.0)
-	QuestState.learn(&"told_how_it_ended")
-	QuestState.learn(&"ostap_told_the_end")
-	var told_at: float = _now()
-	await _seconds(BALANCE.ending_after_talk_s + 1.0)
-	_assert_times(_ends_at, [told_at + BALANCE.ending_after_talk_s])
+	assert_eq(QuestState.get_choice(), QuestState.TRUTH)
 
 
 # A saved game
@@ -1218,10 +1109,9 @@ func test_a_loaded_game_goes_on_in_every_stage() -> void:
 	assert_eq(_heard, [&"ostap_crack_01", &"myroslava_crack_01", &"myroslava_hurry_01"] as Array[StringName], "stage 5")
 
 	await _load(5, QuestState.TRUTH)
-	_her.global_position = IN_THE_HALL
-	await _seconds(BALANCE.ending_latest_s + 1.0)
-	assert_eq(_ends_at.size(), 1, "after the choice: the final shot")
-	assert_does_not_have(_heard, &"ostap_crack_01")
+	_her.global_position = PLATFORM
+	await _seconds(BALANCE.choice_time_s)
+	assert_does_not_have(_heard, &"ostap_crack_01", "after the choice")
 	assert_does_not_have(_heard, &"myroslava_hurry_01")
 
 
@@ -1268,7 +1158,7 @@ func test_every_line_of_the_story_is_in_the_data() -> void:
 			assert_eq(line.speaker, LINES[id], id)
 	for list: Array[StringName] in [Story.ARRIVAL_LINES, Story.ALONE_LINES, Story.DROUGHT_LINES,
 			Story.BRICKS_LINES, Story.WAIT_LINES, Story.CRACK_LINES, Story.TRUTH_LINES,
-			Story.SILENCE_LINES, Story.OSTAP_CAME_LINES, [Story.RUN_LINE] as Array[StringName]]:
+			Story.SILENCE_LINES, [Story.RUN_LINE] as Array[StringName]]:
 		for id: StringName in list:
 			assert_has(LINES, id)
 
@@ -1292,7 +1182,7 @@ func test_a_line_that_is_missing_does_not_stop_the_story() -> void:
 	Lines._lines.merge(taken)
 	assert_eq(_heard, [&"myroslava_crack_01"] as Array[StringName], "the one that is there is said")
 	for id: StringName in taken:
-		if not id in [&"ostap_wait_01", &"ostap_came_01", &"ostap_run_01", &"myroslava_silence_01",
+		if not id in [&"ostap_wait_01", &"ostap_run_01", &"myroslava_silence_01",
 				&"myroslava_drought_01", &"myroslava_bricks_01"]:
 			assert_push_error("\"%s\"" % id)
 
@@ -1340,7 +1230,7 @@ func _choose_and_wait_for_the_surge(choice: StringName) -> void:
 	await _seconds(1.0)
 	assert_true(QuestState.choose(choice))
 	assert_true(await _until(
-			func() -> bool: return not WaterSystem.is_moving() and not VoicePlayer.is_talking(), 60.0))
+			func() -> bool: return not WaterSystem.is_moving() and not VoicePlayer.is_talking(), BALANCE.sluice_flood_full_s + 5.0))
 
 
 ## What the app does with a saved game, without the file. The level is a new one then, so

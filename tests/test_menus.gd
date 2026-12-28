@@ -664,7 +664,6 @@ func test_every_field_of_the_file_is_there_in_the_running_game(moment: Array = u
 
 
 ## The water of stage 2 is up to the file: it is the one in which she came to the checkpoint.
-## After the truth the hall adds the fact that the tier is lost while it loads.
 func _file_with_everything(stage: int, choice: StringName) -> Dictionary:
 	var file: Dictionary = {
 		"version": 1,
@@ -688,7 +687,7 @@ func _file_with_everything(stage: int, choice: StringName) -> Dictionary:
 	if not choice.is_empty():
 		file["choice"] = String(choice)
 	if choice == &"truth":
-		(file["facts_known"] as Array).append_array(["bell_was_rung", "tier_is_lost"])
+		(file["facts_known"] as Array).append("bell_was_rung")
 	elif choice == &"silence":
 		(file["facts_known"] as Array).append("gates_were_closed")
 	return file

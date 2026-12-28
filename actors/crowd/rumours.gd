@@ -6,9 +6,8 @@ extends Node
 ## Each rumour is told once before any is told again. A new one that waited for a water state or
 ## for something the player has learned comes first, because it answers to what has happened.
 ##
-## How her choice has ended goes before everything else: until she has heard each of these lines
-## once, nobody tells anything else. Another rumour first would put it off by a whole pause, and
-## she has little time left in the hall.
+## No rumour is about how her choice has ended. That she hears from Hnat, and as soon as she is back in
+## the hall nobody else notices her, see Rescue.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 ## If nobody could speak when the pause was over, the next look round comes after this time.
@@ -132,26 +131,16 @@ func _is_seen(resident: Resident) -> bool:
 	return camera.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
-## The rumours that are due, of all voices: allowed now, and not told for the most rounds. As long
-## as there is news, nothing else is due.
+## The rumours that are due, of all voices: allowed now, and not told for the most rounds.
 func _find_next() -> Array[Lines.Line]:
 	var allowed: Array[Lines.Line] = _rumours.filter(func(line: Lines.Line) -> bool:
 			return line.id != _last and _is_allowed(line))
-	if not QuestState.get_choice().is_empty():
-		var news: Array[Lines.Line] = allowed.filter(_is_news)
-		if not news.is_empty():
-			return news
 	var least: int = _round
 	for line: Lines.Line in allowed:
 		least = mini(least, _told_in.get(line.id, 0))
 	# When all of them have been told in this round, the next one begins.
 	_round = maxi(_round, least + 1)
 	return allowed.filter(func(line: Lines.Line) -> bool: return _told_in.get(line.id, 0) == least)
-
-
-## How it has ended, and she has not heard it yet. The saved game remembers what she has heard.
-func _is_news(line: Lines.Line) -> bool:
-	return not QuestState.has_heard(line.id) and QuestState.CHOICE_FACTS[QuestState.get_choice()] in line.requires
 
 
 func _has_conditions(line: Lines.Line) -> bool:

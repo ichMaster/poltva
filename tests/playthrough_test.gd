@@ -21,6 +21,8 @@ const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
 const GANGWAY_Z: float = -94.85
 const GANGWAY_END: Vector3 = Vector3(5.0, PLATFORM_Y, GANGWAY_Z)
 const TALK_LIMIT_S: float = 150.0
+## What Hnat says after the truth.
+const MEETS: Array[StringName] = [&"hnat_meets_01", &"hnat_meets_02", &"hnat_meets_03", &"hnat_meets_04", &"hnat_meets_05"]
 ## The feet of the stairs and the ladder by which she goes from the bell room over all tiers.
 const TOP_STAIR: Vector3 = Vector3(-4.875, MIDDLE_TIER_Y, 19.4)
 const LOWEST_STAIR: Vector3 = Vector3(4.875, LOWEST_TIER_Y, 19.4)
@@ -328,6 +330,7 @@ func open_the_old_sluice() -> void:
 		WalkStep.hold(old_wheel(), is_open, BALANCE.old_wheel_turn_s + 2.0).named("open the old sluice")])
 
 
+## After the truth.
 func go_back_to_the_hall() -> void:
 	await go([WalkStep.to(Vector3(5.2, PLATFORM_Y, -84.0))] as Array[WalkStep] + platform_to_hall().slice(0, 2))
 	await go_on_from_the_landing()
@@ -344,9 +347,9 @@ func leave_by_the_tunnel() -> void:
 	await go(corridor_to_hall().slice(1))
 
 
-## The other way out after the silence, for whoever is quick: back to the room of Ostap, through the
-## channel, because the gangway is broken, onto the platform and up the stairs.
-func leave_by_the_stairs() -> void:
+## After the silence somebody goes back to look for Ostap: to the room where he was, through the channel, because the
+## gangway is broken, onto the platform and up the stairs. The vault before the walkway has come down there.
+func go_back_to_the_landing() -> void:
 	await go(LastWays.back_to_ostap(WalkStep.Gait.RUN))
 	if is_lost:
 		return
@@ -355,29 +358,34 @@ func leave_by_the_stairs() -> void:
 	is_lost = not escape.is_out
 
 
-## By the upper walkway. The door may be open already, if Ostap was there before her.
+## From there no way leads on but back through the water, up to the gallery and through the long tunnel.
+func leave_the_landing_by_the_tunnel() -> void:
+	await go(SluiceWays.new(self).landing_to_junction(WaterSystem.get_sluice_height(), false))
+	await leave_by_the_tunnel()
+
+
+## After the truth by the upper walkway. While she is on it the water rushes up, and right behind the door Hnat meets
+## her. The door may be open already in a loaded game.
 func go_on_from_the_landing() -> void:
 	var way: Array[WalkStep] = platform_to_hall()
 	await go(way.slice(2, 4))
+	assert_false(WaterSystem.is_moving(), "the water stands before she is at the door")
+	assert_eq(WaterSystem.get_height(), BALANCE.sluice_flood_full_m)
 	if not door().is_open():
 		await go(way.slice(4, 6))
-	await go([WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -21.4))])
-
-
-## After the truth Hnat and Yurchyk speak of it only when it has happened.
-func see_the_tier_break_away() -> void:
-	await go([WalkStep.wait_until(QuestState.knows.bind(LowestTier.LOST_FACT), 60.0).named("wait for the tier to break away")])
-
-
-## After the truth he comes on foot and calls to her.
-func meet_ostap_in_the_hall() -> void:
 	await go([
-		WalkStep.wait_until(QuestState.has_heard.bind(&"ostap_came_01"), BALANCE.ending_latest_s).named("wait for Ostap"),
-		silence()])
-	var ostap: Character = level.get_node("Characters/Ostap")
-	await go(find_way(ostap.global_position - ostap.global_basis.z * 1.1))
-	await go([talk_to("Ostap"), silence()])
-	assert_true(QuestState.knows(&"ostap_told_the_end"))
+		WalkStep.to(Vector3(2.7, MIDDLE_TIER_Y, -22.0)).near(0.45),
+		WalkStep.wait_until(func() -> bool: return MEETS[0] in play_log.lines, 3.0).named("meet Hnat")])
+	assert_false(player.takes_keys())
+
+
+## He says that the bell has saved the people, that nobody knows where Ostap is, and where the water has gone.
+## Nothing else is said, and with that the level ends.
+func listen_to_hnat() -> void:
+	await go([WalkStep.wait_until(QuestState.is_ended, 50.0).named("listen to Hnat")])
+	assert_eq(play_log.lines.slice(-MEETS.size()), MEETS)
+	for line: StringName in play_log.lines:
+		assert_false(line.begins_with("hnat_calls") or line.begins_with("hnat_rescue"), "nobody calls her: %s" % line)
 
 
 ## After the silence: along the end wall to the lantern of Hnat. He pulls her out of the water, says that not
@@ -391,12 +399,6 @@ func swim_to_hnat() -> void:
 	await go([WalkStep.wait_until(QuestState.is_ended, 35.0).named("listen to Hnat")])
 	assert_eq(play_log.lines.slice(-4), [&"hnat_rescue_01", &"hnat_rescue_02", &"hnat_rescue_04", &"hnat_rescue_03"] as Array[StringName])
 	assert_has(play_log.lines, &"hnat_calls_01")
-	assert_false(QuestState.knows(&"told_how_it_ended"), "nobody knows what has happened")
-
-
-func ask_how_it_ended(character_name: String, from: Vector3) -> void:
-	await go([WalkStep.to(from), silence(), talk_to(character_name), silence()])
-	assert_true(QuestState.knows(&"told_how_it_ended"))
 
 
 func watch_the_end() -> void:

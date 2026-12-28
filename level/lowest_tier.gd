@@ -7,18 +7,16 @@ extends Node
 ## still nothing is touched, because a mesh that moves near a lamp makes the engine draw the
 ## shadow map of that lamp again.
 ##
-## Once the player has told the truth, the surge takes the tier: tier_breaks_after_s after the
-## water has reached its full height it breaks away, together with the homes on it and the
-## ladders from the quay. It never comes back, and the lids over its stairs stay shut. If the
-## water is put somewhere at once after the choice, as after a failure, in a loaded game and in
-## the final shot, the tier is gone at once too.
+## Once the player has rung the bell, the surge takes the tier: tier_breaks_after_s after the
+## water has reached the height of a surge it breaks away, together with the homes on it and the
+## ladders from the quay, and the water goes on rising over it. It never comes back, and the lids over its
+## stairs stay shut. If the water is put somewhere at once after the choice, as after a failure, in a loaded
+## game and in the final shots, the tier is gone at once too.
 
 ## The tier holds nobody any more. Its pieces are still seen for a few seconds.
 signal lost
 
 const BALANCE: Balance = preload("res://data/balance.tres")
-## What she knows from then on: only now people talk of it.
-const LOST_FACT: StringName = &"tier_is_lost"
 ## The nodes in the models of the hall that hold the rising meshes.
 const PARTS: String = "LowestTier"
 ## The ropes hang from sheaves under the middle tier; their origin is at the sheave.
@@ -39,7 +37,7 @@ var _goes_up: bool = false
 ## The time of the movement as a share: 0 at rest, 1 lifted.
 var _progress: float = 0.0
 var _lids_shut: bool = false
-## The choice is made and the surge stands: the tier breaks away when the time is over.
+## The choice is made and the surge is there: the tier breaks away when the time is over.
 var _is_doomed: bool = false
 var _until_break_s: float = BALANCE.tier_breaks_after_s
 var _is_lost: bool = false
@@ -107,7 +105,8 @@ func _on_water_state_changed(state: WaterSystem.State) -> void:
 	if not is_inside_tree():
 		return
 	if QuestState.get_choice() == QuestState.TRUTH and not WaterSystem.is_moving():
-		_lose_at_once()
+		# At the end of a flood that has rushed, see WaterSystem, she may hear from the walkway how it breaks.
+		_lose_at_once(false)
 	elif _is_doomed:
 		return
 	elif state == WaterSystem.State.SURGE:
@@ -184,22 +183,23 @@ func _on_choice_made(_choice: StringName) -> void:
 ## After a failure and in a loaded game. The water stands already.
 func _on_checkpoint_restored(_stage: int, _place: Transform3D) -> void:
 	if is_inside_tree() and QuestState.get_choice() == QuestState.TRUTH:
-		_lose_at_once()
+		_lose_at_once(true)
 
 
 func _begin_to_count() -> void:
-	var surge_stands: bool = WaterSystem.get_state() == WaterSystem.State.SURGE and not WaterSystem.is_moving()
-	if surge_stands and QuestState.get_choice() == QuestState.TRUTH and not _is_doomed:
+	var surge: WaterSystem.State = WaterSystem.State.SURGE
+	var is_surge_there: bool = WaterSystem.get_state() == surge and WaterSystem.get_height() >= WaterSystem.level_of(surge)
+	if is_surge_there and QuestState.get_choice() == QuestState.TRUTH and not _is_doomed:
 		_is_doomed = true
 		set_physics_process(true)
 
 
-func _lose_at_once() -> void:
+func _lose_at_once(is_silent: bool) -> void:
 	_is_doomed = true
 	_goes_up = true
 	_progress = 1.0
 	_take_place()
-	_break.skip()
+	_break.skip(is_silent)
 
 
 func _on_let_go() -> void:
@@ -210,5 +210,4 @@ func _on_let_go() -> void:
 		for ladder: CollisionObject3D in body.get_parent().find_children(LADDER_BODIES, "CollisionObject3D", false, false):
 			ladder.collision_layer = 0
 	_shut_lids(true)
-	QuestState.learn(LOST_FACT)
 	lost.emit()

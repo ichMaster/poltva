@@ -42,10 +42,10 @@ const MOMENTS: Array[Array] = [
 	[5, &"", false, false, SURGE, 6, ["surge"]],
 	# The way back over the walkway.
 	[5, TRUTH, false, false, SURGE, 7, ["surge"]],
-	[5, TRUTH, true, false, SURGE, 3, ["truth"]],
+	[5, TRUTH, true, false, SURGE, 3, ["silence"]],
 	[5, SILENCE, true, false, SURGE, 3, ["silence"]],
-	# The final shot puts the water back.
-	[5, TRUTH, true, true, WORKING, 3, ["truth"]],
+	# The final shots.
+	[5, TRUTH, true, true, SURGE, 3, ["silence"]],
 	[5, SILENCE, false, true, WORKING, 7, ["silence"]],
 ]
 ## Zones and the pieces that belong to them in the drought.
@@ -425,9 +425,9 @@ func test_the_surge_comes_at_once_and_has_no_end() -> void:
 	assert_between(_music._now.at_s, PIECES.goes_on_from[&"surge"], PIECES.seconds[&"surge"])
 
 
-func test_after_the_choice_the_hall_has_another_piece_until_the_end() -> void:
+func test_after_the_choice_the_hall_has_another_piece_until_the_end(choice: StringName = use_parameters([TRUTH, SILENCE])) -> void:
 	QuestState._stage = 5
-	QuestState._choice = SILENCE
+	QuestState._choice = choice
 	WaterSystem.set_state_immediately(SURGE)
 	_music.zone = 7
 	_let_pass(5.0)
@@ -453,25 +453,25 @@ func test_the_music_lasts_until_the_credits(left_s: float = use_parameters([15.0
 	QuestState._stage = 5
 	QuestState._choice = TRUTH
 	_let_pass(5.0)
-	assert_eq(_music.get_piece(), &"truth")
-	_music._now.at_s = PIECES.seconds[&"truth"] - left_s
+	assert_eq(_music.get_piece(), &"silence")
+	_music._now.at_s = PIECES.seconds[&"silence"] - left_s
 	QuestState._is_ended = true
 	QuestState.level_ended.emit(TRUTH)
 	_let_pass(1.0)
 	var is_new: bool = left_s < _music.ending_lasts_s
 	assert_eq(_music._now.at_s < 2.0, is_new)
-	assert_eq(_music._before.piece, &"truth" if is_new else &"")
+	assert_eq(_music._before.piece, &"silence" if is_new else &"")
 	for step: int in roundi(55.0 / STEP_S):
 		_step(STEP_S)
-		if _music.get_piece() != &"truth":
+		if _music.get_piece() != &"silence":
 			break
-	assert_eq(_music.get_piece(), &"truth", "without a pause")
+	assert_eq(_music.get_piece(), &"silence", "without a pause")
 	assert_eq(_music._now.at_s < 60.0, is_new, "it has begun only once")
 	_music.scene = App.CREDITS
 	_let_pass(1.0)
 	assert_eq(_music.get_piece(), &"song")
 	assert_lt(_music._now.at_s, 1.1, "from its beginning")
-	assert_eq(_music._before.piece, &"truth", "they overlap")
+	assert_eq(_music._before.piece, &"silence", "they overlap")
 
 
 ## Then whoever has only some of the files still has the others.
