@@ -131,6 +131,7 @@ Added by the owner on Dec 28, 2026:
 74. **The icon shows Myroslava from the poster** (D29).
 75. **The README shows the poster, describes the game** (D31) **and plays the teaser.** The film is a copy of 9.3 MB in 1280 × 720, uploaded to GitHub as an attachment. It is not in git, because it holds the song.
 76. **The installers are offered on GitHub Releases** as version 1.0.0, with links in the README. The page of the release and a README beside the installers show the poster and the teaser and tell in English and Ukrainian how to install the game. The owner had asked whether the game should also run in a browser. It stays a program to install: in a browser Godot has only its simplest renderer, and by default no echo.
+77. **The README says how much work the game took**: the time of Claude Code, the human time and the tokens. The human time is an estimate from the times of the owner's messages; with other limits for a pause it is 8 to 12 hours.
 
 On the same evening the owner declared the whole phase validated, with the criteria 5.3 and 5.8 unchecked. All decisions that were still open are confirmed with that.
 

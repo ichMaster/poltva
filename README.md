@@ -103,6 +103,18 @@ The game is removed in the settings of Windows, under the installed apps. The sa
 
 There are no models, textures or sounds from third parties.
 
+### In numbers
+
+The game was made with Claude Code and Claude Opus 5.6 from December 24 to 28, 2026.
+
+| | |
+| --- | --- |
+| Claude Code time | About 65 hours by the clock, with up to several agents at work at once |
+| Human time | About 10 hours |
+| Tokens | About 3.7 billion: 30 million written by the model, 160 million of new context, the rest context read again from the cache |
+
+The time of Claude Code is the sum of the [Roadmap](specification/Roadmap.md#status), without the pauses in which the work waited for the owner. Nobody measured the human time. It is an estimate from the times of 261 messages of the owner, in which pauses of more than 20 minutes do not count. The tokens come from the logs of Claude Code, without ElevenLabs, Suno and the image generator.
+
 ## Licence
 
 The repository has no licence file. Unless it says otherwise, all rights are reserved to the author. The licences of Godot and its parts can be read in the credits of the game.
