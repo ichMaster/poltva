@@ -110,10 +110,10 @@ The game was made with Claude Code and Claude Opus 5.6 from December 24 to 28, 2
 | | |
 | --- | --- |
 | Claude Code time | About 65 hours by the clock, with up to several agents at work at once |
-| Human time | About 10 hours |
+| Human time | About 30 hours, 6 to 7 hours a day |
 | Tokens | About 3.7 billion: 30 million written by the model, 160 million of new context, the rest context read again from the cache |
 
-The time of Claude Code is the sum of the [Roadmap](specification/Roadmap.md#status), without the pauses in which the work waited for the owner. Nobody measured the human time. It is an estimate from the times of 261 messages of the owner, in which pauses of more than 20 minutes do not count. The tokens come from the logs of Claude Code, without ElevenLabs, Suno and the image generator.
+The time of Claude Code is the sum of the [Roadmap](specification/Roadmap.md#status), without the pauses in which the work waited for the owner. The human time is the owner's own estimate. The tokens come from the logs of Claude Code, without ElevenLabs, Suno and the image generator.
 
 ## Licence
 
