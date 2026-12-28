@@ -66,9 +66,9 @@ The game is removed in the settings of Windows, under the installed apps. The sa
 ## How it was made
 
 - The engine is Godot, with the Mobile renderer and GDScript.
-- The models are built by Python scripts in Blender ([tools/blender](tools/blender/)), and so is the icon. The surfaces of brick, wood, iron and water are computed by shaders and scripts.
+- The models are built by Python scripts in Blender ([tools/blender](tools/blender/)). The surfaces of brick, wood, iron and water are computed by shaders and scripts.
 - The sounds are computed by scripts ([tools/sounds](tools/sounds/)).
-- The voices and the music were made with ElevenLabs on a paid plan. No actor was recorded. The recordings of the music are not in this repository ([why](audio/music/README.md)); without them the game runs without music. The song of the main menu was made with Suno on a paid plan, and the picture beside it with OpenAI's image generator.
+- The voices and the music were made with ElevenLabs on a paid plan. No actor was recorded. The recordings of the music are not in this repository ([why](audio/music/README.md)); without them the game runs without music. The song of the main menu was made with Suno on a paid plan, and the picture beside it, from which the icon is cut as well, with OpenAI's image generator.
 - The tests use GUT, which is included in `addons/gut` with its own licence.
 
 There are no models, textures or sounds from third parties.
