@@ -428,6 +428,39 @@ def bricks_sink(rng, _variant):
     return out.data
 
 
+# When the first blocks of the vault meet the floor of the landing.
+VAULT_LANDS = 0.42
+
+
+def walkway_collapse(rng, _variant):
+    """The shaking of the old sluice brings down the vault over the landing: it cracks, a load of earth and
+    masonry comes down in several masses, and bricks and stones roll down the heap until it lies still."""
+    length = 3.6
+    out = Track(length)
+    out.add(unit(_break(rng, 0.8, _above(STONE, 75.0), 0.0018, 0.10, 280.0, 1700.0)), 0.004, 0.55)
+    out.add(unit(_break(rng, 0.6, _above(STONE, 90.0), 0.0014, 0.14, 320.0, 1900.0)), 0.21, 0.38)
+    # The ground shakes under it: most of this lies between 90 and 500 Hz, because small speakers play nothing below.
+    ground = [(31.0, 0.8, 0.8), (44.0, 0.7, 1.0), (63.0, 0.55, 0.9), (92.0, 0.42, 0.8), (137.0, 0.3, 0.6), (205.0, 0.2, 0.4)]
+    left = length - VAULT_LANDS
+    fall_down = Track(left)
+    for at, strength in ((0.0, 1.0), (0.17, 0.7), (0.36, 0.9), (0.62, 0.55), (0.95, 0.35)):
+        fall_down.add(unit(ringing(knock(spread(rng, 0.016, 0.25)), varied(rng, ground, 0.12), 1.3)), at, 0.75 * strength)
+        fall_down.add(unit(ringing(rough(rng, 0.0026), varied(rng, _above(STONE, 95.0), 0.1), 0.6)), at + 0.01, 0.55 * strength)
+    mass = moving_band(rng, left, shape(left, (0.0, 260.0), (0.4, 420.0), (1.3, 240.0), (left, 170.0)), 1.6)
+    mass *= np.maximum(0.75 + 0.5 * wander(rng, left, 14.0), 0.0) * shape(left, (0.0, 0.0), (0.05, 1.0), (0.6, 0.8), (1.5, 0.22), (2.6, 0.0), (left, 0.0))
+    fall_down.add(unit(mass), 0.0, 0.85)
+    out.add(np.tanh(2.0 * unit(fall_down.data)), VAULT_LANDS, 1.0)
+    # Single bricks and blocks, many at first, and the last ones far apart.
+    moments = np.concatenate([np.sort(np.abs(rng.normal(0.25, 0.35, 34))) + VAULT_LANDS, rng.uniform(1.5, 2.3, 7), [2.52, 2.71, 3.02]])
+    strengths = np.concatenate([rng.uniform(0.3, 1.0, 34), rng.uniform(0.12, 0.4, 7), [0.26, 0.12, 0.09]])
+    out.add(unit(_bricks(rng, length, moments, strengths, 0.0010).data), 0.0, 0.30)
+    for at, strength in ((1.42, 0.8), (1.78, 0.5), (2.15, 0.6), (2.60, 0.3)):
+        out.add(unit(ringing(knock(0.0040), varied(rng, _above(STONE, 80.0), 0.1), 0.5)), at, 0.24 * strength)
+    earth = shape(length, (0.0, 0.0), (0.15, 90.0), (VAULT_LANDS + 0.1, 420.0), (1.5, 210.0), (2.5, 60.0), (3.4, 0.0), (length, 0.0))
+    out.add(unit(grains(rng, length, earth, 380.0, 2300.0, 0.014)), 0.0, 0.16)
+    return np.tanh(1.2 * unit(out.data)) * shape(length, (0.0, 1.0), (length - 0.5, 1.0), (length, 0.0))
+
+
 def cable_pull(rng, _variant):
     """She hangs her weight on the cable: rope runs over a wheel, tightens and creaks."""
     length = 1.05

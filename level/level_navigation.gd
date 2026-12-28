@@ -7,6 +7,9 @@ extends Node3D
 ## The data in level/navigation/ is baked by tools/bake_navigation.sh, again after every
 ## change of the level. All of it is loaded from the start, but only the part of the active
 ## state is on the navigation map of the world, so NavigationAgent3D works with it as well.
+##
+## Something that falls during the game and closes a way for good is not in that data. Its signal is joined to
+## set_blocked(), with the space that it fills. The same call opens the way again for a new try.
 
 const BALANCE: Balance = preload("res://data/balance.tres")
 
@@ -35,6 +38,8 @@ const START_REACH_UP_M: float = 2.0
 ## The mesh for feelers lies this far below the surface. At the same height as the mesh for swimmers a
 ## link that leads into the water could join either of them, and rounding would decide which one.
 const DEEP_LOWER_M: float = 0.02
+## A corner of a polygon that lies nearer than this to the side of a blocked space lies on it.
+const CUT_M: float = 0.01
 
 ## One per water state.
 @export var data: Array[NavigationData] = []
@@ -43,6 +48,8 @@ var _map: RID
 var _parts: Dictionary[WaterSystem.State, Part] = {}
 var _doors: Array[Door] = []
 var _active: WaterSystem.State = WaterSystem.State.WORKING
+## The spaces that something has filled during the game.
+var _blocked: Array[AABB] = []
 ## The map has changed since the last update that is known to have included everything.
 var _map_changed: bool = false
 
@@ -50,7 +57,11 @@ var _map_changed: bool = false
 ## The regions and links of one water state.
 class Part:
 	var regions: Array[RID] = []
+	## The mesh of each region as it was baked.
+	var meshes: Array[NavigationMesh] = []
+	## In the order of the data that they come from.
 	var links: Array[RID] = []
+	var data: NavigationData
 
 
 ## A door that opens during the game, and its links in the states in which it can be reached.
@@ -118,12 +129,37 @@ func can_reach(from: Vector3, to: Vector3, layers: int = EVERYTHING) -> bool:
 	return not find_path(from, to, layers).is_empty()
 
 
+## Closes a space for everybody, in every state of the water: the floors and the water in it are cut out of
+## the meshes, and no link begins or ends there any more. Opened again, everything is as it was baked.
+func set_blocked(space: AABB, is_blocked: bool) -> void:
+	if is_blocked == (space in _blocked):
+		return
+	if is_blocked:
+		_blocked.append(space)
+	else:
+		_blocked.erase(space)
+	for part: Part in _parts.values():
+		for index: int in part.regions.size():
+			var mesh: NavigationMesh = part.meshes[index]
+			for filled: AABB in _blocked:
+				mesh = _without(mesh, filled)
+			NavigationServer3D.region_set_navigation_mesh(part.regions[index], mesh)
+		for index: int in part.links.size():
+			var from: Vector3 = part.data.link_from[index]
+			var to: Vector3 = part.data.link_to[index]
+			var is_open: bool = not _blocked.any(func(filled: AABB) -> bool:
+				return filled.has_point(from) or filled.has_point(to))
+			NavigationServer3D.link_set_enabled(part.links[index], is_open)
+	_map_changed = true
+
+
 func _create_part(item: NavigationData) -> Part:
 	var part: Part = Part.new()
-	part.regions.append_array(_create_floors(item.walk, WaterSystem.level_of(item.state)))
-	part.regions.append(_create_region(item.swim, SWIM))
+	part.data = item
+	_create_floors(part, item.walk, WaterSystem.level_of(item.state))
+	_create_region(part, item.swim, SWIM)
 	if item.deep != null and item.deep.get_polygon_count() > 0:
-		part.regions.append(_create_region(item.deep, DEEP))
+		_create_region(part, item.deep, DEEP)
 	for index: int in item.link_from.size():
 		var link: RID = NavigationServer3D.link_create()
 		NavigationServer3D.link_set_start_position(link, item.link_from[index])
@@ -138,7 +174,7 @@ func _create_part(item: NavigationData) -> Part:
 
 ## The floors that one wades through are a region of their own. A metre there counts as much as the way that
 ## one could run meanwhile, so nobody goes through a pool if a dry way round it is quicker.
-func _create_floors(mesh: NavigationMesh, water_y: float) -> Array[RID]:
+func _create_floors(part: Part, mesh: NavigationMesh, water_y: float) -> void:
 	var dry: NavigationMesh = mesh.duplicate()
 	var wet: NavigationMesh = mesh.duplicate()
 	dry.clear_polygons()
@@ -150,14 +186,13 @@ func _create_floors(mesh: NavigationMesh, water_y: float) -> Array[RID]:
 		for corner: int in polygon:
 			height += corners[corner].y / polygon.size()
 		(wet if water_y - height > BALANCE.wade_from_m else dry).add_polygon(polygon)
-	var regions: Array[RID] = [_create_region(dry, WALK)]
+	_create_region(part, dry, WALK)
 	if wet.get_polygon_count() > 0:
-		regions.append(_create_region(wet, WALK))
-		NavigationServer3D.region_set_travel_cost(regions[-1], BALANCE.run_speed_m_s / BALANCE.wade_speed_m_s)
-	return regions
+		var region: RID = _create_region(part, wet, WALK)
+		NavigationServer3D.region_set_travel_cost(region, BALANCE.run_speed_m_s / BALANCE.wade_speed_m_s)
 
 
-func _create_region(mesh: NavigationMesh, layers: int) -> RID:
+func _create_region(part: Part, mesh: NavigationMesh, layers: int) -> RID:
 	var region: RID = NavigationServer3D.region_create()
 	NavigationServer3D.region_set_use_async_iterations(region, false)
 	# Floor and water are joined only by links, and the water of feelers not at all.
@@ -166,7 +201,103 @@ func _create_region(mesh: NavigationMesh, layers: int) -> RID:
 	NavigationServer3D.region_set_navigation_mesh(region, mesh)
 	if layers == DEEP:
 		NavigationServer3D.region_set_transform(region, Transform3D(Basis.IDENTITY, Vector3.DOWN * DEEP_LOWER_M))
+	part.regions.append(region)
+	part.meshes.append(mesh)
 	return region
+
+
+## The mesh with a hole where the space is, or the mesh itself if it does not come near it. Only the polygons
+## that reach into the space are divided, along its four sides. The server joins two polygons only by an edge
+## that both have, so a neighbour gets the new corners in its own edge.
+static func _without(mesh: NavigationMesh, space: AABB) -> NavigationMesh:
+	var corners: PackedVector3Array = mesh.get_vertices()
+	var pieces: Array[PackedInt32Array] = []
+	var others: Array[PackedInt32Array] = []
+	var boxes: Array[AABB] = []
+	var reach: AABB = space
+	for index: int in mesh.get_polygon_count():
+		var polygon: PackedInt32Array = mesh.get_polygon(index)
+		var box: AABB = _box_around(polygon, corners)
+		if space.intersects(box):
+			pieces.append(polygon)
+			reach = reach.merge(box)
+		else:
+			others.append(polygon)
+			boxes.append(box)
+	if pieces.is_empty():
+		return mesh
+	reach = reach.grow(CUT_M)
+	for side: Plane in [Plane(Vector3.RIGHT, space.position.x), Plane(Vector3.RIGHT, space.end.x),
+			Plane(Vector3.BACK, space.position.z), Plane(Vector3.BACK, space.end.z)] as Array[Plane]:
+		# The new corner on each edge that the side crosses.
+		var crossings: Dictionary[Vector2i, int] = {}
+		var halves: Array[PackedInt32Array] = []
+		for piece: PackedInt32Array in pieces:
+			var with_crossings: PackedInt32Array = _cross(piece, side, corners, crossings)
+			for sign_of_half: float in [-1.0, 1.0]:
+				var half: PackedInt32Array = []
+				for corner: int in with_crossings:
+					if sign_of_half * side.distance_to(corners[corner]) > -CUT_M:
+						half.append(corner)
+				if half.size() > 2 and _is_beyond(half, side, sign_of_half, corners):
+					halves.append(half)
+		pieces = halves
+		for index: int in others.size():
+			if reach.intersects(boxes[index]):
+				others[index] = _with_corners(others[index], crossings)
+	var result: NavigationMesh = mesh.duplicate()
+	result.clear_polygons()
+	result.set_vertices(corners)
+	for polygon: PackedInt32Array in others:
+		result.add_polygon(polygon)
+	for piece: PackedInt32Array in pieces:
+		if not space.has_point(_box_around(piece, corners).get_center()):
+			result.add_polygon(piece)
+	return result
+
+
+static func _box_around(polygon: PackedInt32Array, corners: PackedVector3Array) -> AABB:
+	var box: AABB = AABB(corners[polygon[0]], Vector3.ZERO)
+	for corner: int in polygon:
+		box = box.expand(corners[corner])
+	return box
+
+
+## The polygon with a corner more on each of its edges that the side crosses.
+static func _cross(polygon: PackedInt32Array, side: Plane, corners: PackedVector3Array,
+		crossings: Dictionary[Vector2i, int]) -> PackedInt32Array:
+	for index: int in polygon.size():
+		var edge: Vector2i = _edge_of(polygon, index)
+		var from: float = side.distance_to(corners[edge.x])
+		var to: float = side.distance_to(corners[edge.y])
+		if not crossings.has(edge) and minf(from, to) < -CUT_M and maxf(from, to) > CUT_M:
+			crossings[edge] = corners.size()
+			corners.append(corners[edge.x].lerp(corners[edge.y], from / (from - to)))
+	return _with_corners(polygon, crossings)
+
+
+static func _with_corners(polygon: PackedInt32Array, crossings: Dictionary[Vector2i, int]) -> PackedInt32Array:
+	var result: PackedInt32Array = []
+	for index: int in polygon.size():
+		result.append(polygon[index])
+		var edge: Vector2i = _edge_of(polygon, index)
+		if crossings.has(edge):
+			result.append(crossings[edge])
+	return result
+
+
+## The edge behind a corner of a polygon. It is the same for both polygons that it lies between.
+static func _edge_of(polygon: PackedInt32Array, index: int) -> Vector2i:
+	var next: int = polygon[(index + 1) % polygon.size()]
+	return Vector2i(mini(polygon[index], next), maxi(polygon[index], next))
+
+
+## Whether any corner lies beyond the side and not only on it.
+static func _is_beyond(polygon: PackedInt32Array, side: Plane, sign_of_half: float, corners: PackedVector3Array) -> bool:
+	for corner: int in polygon:
+		if sign_of_half * side.distance_to(corners[corner]) > CUT_M:
+			return true
+	return false
 
 
 func _activate(state: WaterSystem.State) -> void:

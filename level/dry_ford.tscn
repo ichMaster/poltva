@@ -107,6 +107,7 @@ thing = NodePath("../Characters/StoolOfOstap")
 [connection signal="gone_changed" from="SluiceHall/Props/KeeperHut" to="StoolGoesWithHut" method="set_gone"]
 [connection signal="washed_away" from="SluiceHall/Props/KeeperHut" to="StoolGoesWithHut" method="fall"]
 [connection signal="washed_away" from="SluiceHall/Props/KeeperHut" to="Characters/Ostap" method="_on_hut_washed_away"]
+[connection signal="closed_changed" from="SluiceHall/Props/WalkwayCollapse" to="LevelNavigation" method="set_blocked"]
 [connection signal="saw_her" from="Rescue" to="Characters/Hnat" method="_on_saw_her"]
 [connection signal="took_her" from="Rescue" to="Characters/Hnat" method="_on_took_her"]
 [connection signal="saw_her" from="Rescue" to="OstapCalls" method="fall_silent"]

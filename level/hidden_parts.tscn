@@ -70,7 +70,7 @@ unseen_from = Array[StringName]([&"store", &"settling", &"pipes", &"lamp_room", 
 
 [sub_resource type="Resource" id="hall"]
 script = ExtResource("part")
-nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Building"), NodePath("../SluiceHall/Props/Works"), NodePath("../SluiceHall/Props/Gates"), NodePath("../SluiceHall/Props/Controls"), NodePath("../SluiceHall/Props/Dam"), NodePath("../SluiceHall/Props/BellPull"), NodePath("../SluiceHall/Props/Gangway"), NodePath("../SluiceHall/Props/KeeperHut"), NodePath("../HangingLoads/SluicePool"), NodePath("../HangingLoads/SluiceGates")])
+nodes = Array[NodePath]([NodePath("../SluiceHall/Model/Building"), NodePath("../SluiceHall/Props/Works"), NodePath("../SluiceHall/Props/Gates"), NodePath("../SluiceHall/Props/Controls"), NodePath("../SluiceHall/Props/Dam"), NodePath("../SluiceHall/Props/BellPull"), NodePath("../SluiceHall/Props/Gangway"), NodePath("../SluiceHall/Props/KeeperHut"), NodePath("../SluiceHall/Props/WalkwayCollapse"), NodePath("../HangingLoads/SluicePool"), NodePath("../HangingLoads/SluiceGates")])
 unseen_from = Array[StringName]([&"store", &"settling", &"keepers", &"pipes", &"lamp_room", &"valves", &"machine_back", &"tank_back", &"loggia", &"junction", &"way", &"way_long", &"way_turn", &"way_end"])
 
 [sub_resource type="Resource" id="pool"]

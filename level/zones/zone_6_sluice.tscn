@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://level/side_water.gd" id="side_water"]
 [ext_resource type="PackedScene" path="res://models/oil_lantern.glb" id="oil_lantern"]
 [ext_resource type="PackedScene" path="res://level/keeper_hut.tscn" id="keeper_hut"]
+[ext_resource type="PackedScene" path="res://level/walkway_collapse.tscn" id="walkway_collapse"]
 
 [sub_resource type="PlaneMesh" id="side_plane"]
 size = Vector2(16.5, 26)
@@ -1487,6 +1488,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 4.4, -84)
 [node name="Gangway" parent="Props" node_paths=PackedStringArray("rungs") instance=ExtResource("gangway")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -94.85)
 rungs = NodePath("../../Connections/RungsBehindGates")
+
+[node name="WalkwayCollapse" parent="Props" node_paths=PackedStringArray("whole_vault") instance=ExtResource("walkway_collapse")]
+whole_vault = NodePath("../../Model/Building/LandingVault")
 
 [node name="WayUp" type="Node3D" parent="Props"]
 

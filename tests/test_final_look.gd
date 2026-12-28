@@ -38,6 +38,7 @@ const LEAST_TRIANGLES: Dictionary[int, int] = {
 ## the other one: it is gone after the truth, see _is_of_the_lost_tier().
 const HIDDEN_PARTS: Dictionary[String, String] = {
 	"Hall/Props/MooringRopes_2": "the ferry lies at the first berth, and only the ropes there are tied",
+	"Model/Building/LandingVault": "after the silence it has come down, and WalkwayCollapse shows what is left of it",
 }
 
 ## Where finished materials are kept: those of the surfaces, and those of the figures.

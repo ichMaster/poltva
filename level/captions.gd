@@ -53,6 +53,7 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"water_rises": ["вода прибуває", 0.0],
 	&"sluice_turns": ["старий шлюз підіймається", -28.0],
 	&"sluice_groans": ["старий шлюз стогне", -28.0],
+	&"vault_falls": ["склепіння обвалюється", -28.0],
 	&"hut_breaks": ["хатина ламається", -28.0],
 	&"gangway_breaks": ["місток ламається", -28.0],
 	&"tier_breaks": ["нижній ярус ламається", -28.0],
@@ -88,7 +89,7 @@ const SOUNDS: Dictionary[StringName, Dictionary] = {
 	},
 	&"zones": {
 		&"dam_crack": &"dam_cracks", &"sluice_turn": &"sluice_turns", &"sluice_groan": &"sluice_groans", &"gangway_break": &"gangway_breaks",
-		&"tier_break": &"tier_breaks", &"hut_break": &"hut_breaks",
+		&"tier_break": &"tier_breaks", &"hut_break": &"hut_breaks", &"walkway_collapse": &"vault_falls",
 	},
 	&"level_sounds": {
 		&"lamp_crackle": &"lamps_fail",

@@ -95,6 +95,7 @@ SOUNDS = {
     "brickwork_break": Sound(story.brickwork_break, 3, -19.0),
     "bricks_land": Sound(story.bricks_land, 3, -20.0),
     "bricks_sink": Sound(story.bricks_sink, 2, -21.0),
+    "walkway_collapse": Sound(story.walkway_collapse, 1, -14.5),
     "cable_pull": Sound(story.cable_pull, 1, -26.5),
     "menu_move": Sound(story.menu_move, 1, -37.0),
     "menu_choose": Sound(story.menu_choose, 1, -34.0),

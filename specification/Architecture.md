@@ -100,6 +100,7 @@ poltva/
 | Gangway | `level/` | The way from Ostap's hut to the platform, with a ladder down to the left bank. It breaks when the dam tears further open; the part over the bank stays. The scene of zone 6 joins the signals | `cable_torn` | `tore_open`, `checkpoint_restored` |
 | KeeperHut | `level/` | The wooden hut of Ostap beside the dam, which breaks when the dam tears further open; whatever belongs to it goes with it. The scene of zone 6 joins the signals | `washed_away`, `gone_changed` | `tore_open`, `checkpoint_restored` |
 | KeeperHutRemains | `level/` | Seven floating boards of the hut, after it has broken and in the last shot | none | none |
+| WalkwayCollapse | `level/` | The vault that comes down over the end of the landing before the upper walkway once the old sluice is open: the solid heap, the broken vault, dust and sound. It waits while somebody is below it. After a failure or in a loaded game it lies there at once | `closed_changed` | `choice_made`, `checkpoint_restored` |
 | GoesWithHut | `level/` | Lets a thing of another scene fall with the hut, so far Ostap's stool | none | `washed_away`, `gone_changed` |
 | Dam | `level/` | The dam of the Masons: cracks, lets the water through and tears further open after the choice | `tore_open` | `stage_changed`, `choice_made`, `checkpoint_restored`, `sluice_level_changed`, `level_ended` |
 | OneWayDoor | `level/` | The door from zone 7 to the hall, boarded over and barred from inside on the side of the hall. It opens from the walkway side only | `opened` | `saving`, `loaded` |
@@ -166,6 +167,7 @@ poltva/
 | `spared_her` | Rescue | PlayerRescue |
 | `took_her(how, to)` | Rescue | PlayerRescue, and Hnat, joined in `level/dry_ford.tscn` |
 | `gone_changed(is_gone)` | KeeperHut | the stove of the hut and GoesWithHut, joined in `level/dry_ford.tscn`. Also after a failure and in a loaded game |
+| `closed_changed(space, is_closed)` | WalkwayCollapse | LevelNavigation, joined in `level/dry_ford.tscn` |
 | `lost` | LowestTier | none so far |
 | `line_began(id)`, `line_ended(id)` | VoicePlayer | Character, CrowdDirector, RagOffer, MusicPlayer; Ending `line_began`, Story and Asides `line_ended` |
 | `state_changed(state)` | EnemyAI | MusicPlayer |
@@ -294,6 +296,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 - What is seen of a feeler is in `actors/feeler_body.gd`. It works out the points of the spine and four places of each whisker, and `shaders/feeler.gdshader` bends the model along them; the model has no bones. No whisker reaches farther than `feeler_reach_m`, plus `feeler_leap_m` during a leap, and they come down when the blow falls.
 - Paths are built through NavigationServer3D. Each water state has its own navigation mesh, baked in advance by `tools/bake_navigation.sh`. After any change of colliders, rungs, links or markers all three must be baked again; a test fails if they are older than the level.
 - Navigation layers: 1 for ground, 2 for deep water, 3 for links over rungs, holes, doors and drops, 4 for the water of zones 5 and 6 in which feelers swim. A character asks only for the layers it can use. Water shallower than `swim_from_m` counts as ground. Ground under more than `wade_from_m` of water is a region of its own in which a way counts as many times as long as running is faster than wading, so everybody goes round a pool if that is quicker.
+- What fills a space during the game and closes a way is not in the baked meshes. `LevelNavigation.set_blocked(space, is_blocked)` cuts the space out of them and switches off the links that begin or end in it, and gives all of it back for a new try. The files stay as they are.
 - Links between floor and water lead both ways where the floor is at most `climb_out_m` above the water, and only into the water from floors up to 1.0 metre. Parts of the mesh that nothing reaches are left out.
 - When the water rises, characters switch to the mesh of the new state at the start of the transition; when it falls, at its end. A guard who is below when the water begins to rise goes to the high ground that the level gives him. A feeler goes to its refuge, a pool that stays deep, when the water begins to fall.
 

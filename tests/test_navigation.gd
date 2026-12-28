@@ -39,6 +39,10 @@ const ROOF: Vector3 = Vector3(5.0, 2.6, -14.0)
 const CANAL: Vector3 = Vector3(0.0, 0.0, -8.0)
 const BOAT: Vector3 = Vector3(0.0, 0.0, -1.5)
 const POOL: Vector3 = Vector3(0.0, 0.0, 7.0)
+## From the canal to the wall, before the doorway of the room.
+const ACROSS_QUAY: AABB = AABB(Vector3(1.5, 0.0, -9.4), Vector3(7.0, 1.2, 1.4))
+## Round the foot of the rungs to the gallery.
+const AT_RUNGS: AABB = AABB(Vector3(5.3, 0.0, -7.5), Vector3(1.2, 1.0, 1.0))
 
 # The real level, in the coordinates of phases/phase-1/plan.md.
 const BRICKWORK_Z: float = -26.75
@@ -313,6 +317,103 @@ func test_the_signal_of_the_door_changes_the_map() -> void:
 	await wait_physics_frames(5)
 	assert_true(_is_straight(_ask_server(GALLERY_BEHIND_DOOR, GALLERY_BEFORE_DOOR), GALLERY_BEFORE_DOOR))
 	route.one_way = true
+
+
+# What falls during the game
+
+
+## The space reaches from wall to wall across the quay, before the doorway of the room.
+func test_a_filled_space_closes_the_floor_in_every_state() -> void:
+	var before_doorway: Vector3 = Vector3(5.0, 0.3, -9.7)
+	_navigation.set_blocked(ACROSS_QUAY, true)
+	for state: WaterSystem.State in STATES:
+		WaterSystem.set_state_immediately(state)
+		for layers: int in [WALK, ON_LAND]:
+			assert_false(_navigation.can_reach(QUAY, before_doorway, layers), "state %d: past it" % state)
+			assert_false(_navigation.can_reach(before_doorway, QUAY, layers), "state %d: back" % state)
+		assert_false(_navigation.can_reach(QUAY, ACROSS_QUAY.get_center(), EVERYTHING), "state %d: into it" % state)
+		assert_eq(_navigation.can_reach(before_doorway, ROOM, WALK), state != SURGE, "state %d: behind it as before" % state)
+	WaterSystem.set_state_immediately(WORKING)
+	assert_true(_navigation.can_reach(QUAY, WADING, WALK), "before it as before")
+
+
+func test_a_way_leads_round_a_filled_space_that_leaves_room() -> void:
+	var pile: AABB = AABB(Vector3(4.0, 0.0, -8.0), Vector3(2.0, 1.0, 2.0))
+	var behind: Vector3 = Vector3(5.0, 0.3, -9.2)
+	var straight: float = _length_of(_navigation.find_path(QUAY, behind, WALK))
+	_navigation.set_blocked(pile, true)
+	for state: WaterSystem.State in [DROUGHT, WORKING]:
+		WaterSystem.set_state_immediately(state)
+		for ends: Array in [[QUAY, behind], [behind, QUAY], [Vector3(2.8, 0.3, -7.0), Vector3(7.2, 0.3, -7.0)]]:
+			var path: PackedVector3Array = _navigation.find_path(ends[0], ends[1], WALK)
+			assert_gt(path.size(), 2, "state %d: from %.1v to %.1v" % [state, ends[0], ends[1]])
+			for index: int in range(1, path.size()):
+				assert_null(pile.grow(-0.02).intersects_segment(path[index - 1], path[index]), "state %d: beside it" % state)
+	assert_between(_length_of(_navigation.find_path(QUAY, behind, WALK)), straight + 0.1, straight + 3.0, "by the shorter side")
+
+
+## The first change comes before the server has taken over anything of the level, as in a loaded game.
+func test_a_filled_space_closes_the_water() -> void:
+	# Over the banks as well, which a surge covers.
+	var across: AABB = AABB(Vector3(-8.5, -2.0, 1.0), Vector3(17.0, 5.0, 1.0))
+	for state: WaterSystem.State in [WORKING, SURGE]:
+		_navigation.set_blocked(across, true)
+		WaterSystem.set_state_immediately(state)
+		assert_false(_can_swim(CANAL, POOL), "state %d" % state)
+		_navigation.set_blocked(across, false)
+		assert_true(_can_swim(CANAL, POOL), "state %d, opened again" % state)
+
+
+func test_no_link_begins_or_ends_in_a_filled_space() -> void:
+	assert_true(_leads_straight(GALLERY_BEFORE_DOOR, GALLERY_BEHIND_DOOR, ON_LAND))
+	assert_true(_navigation.can_reach(QUAY, GALLERY_BEFORE_DOOR, ON_LAND), "by the rungs")
+	var before_door: AABB = AABB(Vector3(5.9, 2.5, -6.1), Vector3(2.2, 1.0, 1.0))
+	_navigation.set_blocked(before_door, true)
+	for state: WaterSystem.State in STATES:
+		WaterSystem.set_state_immediately(state)
+		assert_false(_leads_straight(GALLERY_BEFORE_DOOR, GALLERY_BEHIND_DOOR, ON_LAND), "state %d: the door" % state)
+	_navigation.set_blocked(before_door, false)
+	_navigation.set_blocked(AT_RUNGS, true)
+	for state: WaterSystem.State in STATES:
+		WaterSystem.set_state_immediately(state)
+		assert_false(_navigation.can_reach(QUAY, GALLERY_BEFORE_DOOR, ON_LAND), "state %d: the foot of the rungs" % state)
+		assert_true(_leads_straight(GALLERY_BEFORE_DOOR, GALLERY_BEHIND_DOOR, ON_LAND), "state %d: the door again" % state)
+
+
+## Not one point of any way is another one than before.
+func test_what_is_opened_again_is_as_it_was() -> void:
+	var before: Array[PackedVector3Array] = _ways_everywhere()
+	_navigation.set_blocked(ACROSS_QUAY, false)
+	assert_eq(_ways_everywhere(), before, "opened without having been filled")
+	_navigation.set_blocked(ACROSS_QUAY, true)
+	var filled: Array[PackedVector3Array] = _ways_everywhere()
+	assert_ne(filled, before)
+	_navigation.set_blocked(ACROSS_QUAY, true)
+	assert_eq(_ways_everywhere(), filled, "filled twice")
+	_navigation.set_blocked(ACROSS_QUAY, false)
+	assert_eq(_ways_everywhere(), before, "opened once")
+	_navigation.set_blocked(ACROSS_QUAY, false)
+	assert_eq(_ways_everywhere(), before, "opened twice")
+
+
+## Two spaces do not know of each other.
+func test_one_of_two_filled_spaces_is_opened() -> void:
+	_navigation.set_blocked(AT_RUNGS, true)
+	var only_rungs: Array[PackedVector3Array] = _ways_everywhere()
+	assert_false(_navigation.can_reach(QUAY, GALLERY_BEFORE_DOOR, ON_LAND), "before the server knows the links")
+	_navigation.set_blocked(ACROSS_QUAY, true)
+	_navigation.set_blocked(ACROSS_QUAY, false)
+	assert_eq(_ways_everywhere(), only_rungs)
+
+
+## Characters ask NavigationServer3D themselves.
+func test_the_server_knows_of_a_filled_space_after_a_few_frames() -> void:
+	await wait_physics_frames(5)
+	var before_doorway: Vector3 = Vector3(5.0, 0.3, -9.7)
+	assert_true(_is_straight(_ask_server(QUAY, before_doorway), before_doorway))
+	_navigation.set_blocked(ACROSS_QUAY, true)
+	await wait_physics_frames(5)
+	assert_false(_is_straight(_ask_server(QUAY, before_doorway), before_doorway))
 
 
 func test_each_state_has_a_mesh_of_its_own() -> void:
@@ -934,10 +1035,28 @@ func _leads_straight(from: Vector3, to: Vector3, layers: int) -> bool:
 
 
 func _is_straight(path: PackedVector3Array, to: Vector3) -> bool:
+	return not path.is_empty() and path[-1].distance_to(to) < 0.5 and _length_of(path) < path[0].distance_to(to) * 1.5
+
+
+func _length_of(path: PackedVector3Array) -> float:
 	var length: float = 0.0
 	for index: int in range(1, path.size()):
 		length += path[index - 1].distance_to(path[index])
-	return not path.is_empty() and path[-1].distance_to(to) < 0.5 and length < path[0].distance_to(to) * 1.5
+	return length
+
+
+## The ways between many places of the small level in every state, on foot and swimming.
+func _ways_everywhere() -> Array[PackedVector3Array]:
+	var ways: Array[PackedVector3Array] = []
+	for state: WaterSystem.State in STATES:
+		WaterSystem.set_state_immediately(state)
+		var places: Array[Vector3] = [QUAY, BANK, WADING, GALLERY_BEFORE_DOOR, GALLERY_BEHIND_DOOR, ROOM, ROOM_BEHIND_GAP,
+			_on_water(CANAL), _on_water(POOL)]
+		for from: Vector3 in places:
+			for to: Vector3 in places:
+				if from != to:
+					ways.append(_navigation.find_path(from, to))
+	return ways
 
 
 ## The middle of every polygon, and points between it and the corners.

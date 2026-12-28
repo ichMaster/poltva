@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/walkway_collapse.gd" id="collapse"]
+[ext_resource type="Script" path="res://level/zones/zone_model.gd" id="model"]
+[ext_resource type="Script" path="res://level/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://models/walkway_collapse.glb" id="glb"]
+[ext_resource type="Material" path="res://materials/zone_5_brick_dust.tres" id="dust"]
+
+[sub_resource type="Gradient" id="fades"]
+offsets = PackedFloat32Array(0, 0.012, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.3, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="widens"]
+_data = [Vector2(0, 0.35), 0.0, 15.0, 0, 0, Vector2(1, 1), 0.1, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="QuadMesh" id="dust_quad"]
+material = ExtResource("dust")
+size = Vector2(1.7, 1.7)
+
+[node name="WalkwayCollapse" type="Node3D"]
+script = ExtResource("collapse")
+
+[node name="Solids" type="Node3D" parent="."]
+process_mode = 4
+
+[node name="Core" type="StaticBody3D" parent="Solids" groups=["not_in_navigation"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 6.95, -66.8)
+script = ExtResource("block")
+size = Vector3(3.6, 3.3, 1.6)
+kind = 6
+heard_as = 1
+
+[node name="Front" type="StaticBody3D" parent="Solids" groups=["not_in_navigation"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 6.825, -68.5)
+script = ExtResource("block")
+size = Vector3(3.6, 2.45, 1.8)
+form = 1
+kind = 6
+heard_as = 1
+
+[node name="Back" type="StaticBody3D" parent="Solids" groups=["not_in_navigation"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 6.825, -65.1)
+script = ExtResource("block")
+size = Vector3(3.6, 2.45, 1.8)
+form = 1
+kind = 6
+heard_as = 1
+
+[node name="Model" type="Node3D" parent="."]
+visible = false
+script = ExtResource("model")
+without_shadow = PackedStringArray("Vault", "Cavity")
+
+[node name="WalkwayCollapse" parent="Model" instance=ExtResource("glb")]
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 6.7, -70.6)
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 80.0
+one_shot = true
+explosiveness = 0.96
+mesh = SubResource("dust_quad")
+emission_shape = 3
+emission_box_extents = Vector3(1.2, 0.7, 1.6)
+direction = Vector3(0, 0.1, -1)
+spread = 60.0
+gravity = Vector3(0, -0.004, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 1.6
+damping_min = 0.5
+damping_max = 0.9
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("widens")
+color_ramp = SubResource("fades")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 7, -69)
+unit_size = 24.0
+max_db = 0.0
+max_distance = 120.0
+bus = &"World"
