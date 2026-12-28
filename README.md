@@ -1,8 +1,25 @@
 # Poltva
 
-Poltva is a first-person game set in the storm drains under Lviv. It is 2091, and 63 years have passed since a nuclear war destroyed the cities. The first level, Dry Ford, is a brick hall where about two hundred people live above a canal. The water rises and falls, and at night a bell rings that nobody admits to ringing. Myroslava, who is afraid of deep water, finds out who rings it and decides whether the people learn the truth. The level takes about 25 to 40 minutes, has two endings and can be finished without a single fight.
+<p align="center">
+  <img src="tools/poster/%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B2%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%20%D0%B3%D0%B5%D1%80%D0%BE%D1%97%D0%BD%D1%8F%20%D0%B2%20%D0%BF%D1%96%D0%B4%D0%B7%D0%B5%D0%BC%D0%BD%D0%BE%D0%BC%D1%83%20%D1%82%D1%83%D0%BD%D0%B5%D0%BB%D1%96.png" alt="The poster: Myroslava looks back over her shoulder, a harpoon gun in her hand. Behind her lies the flooded hall of Dry Ford" width="480">
+</p>
 
-The game speaks Ukrainian: voices, subtitles and menus. It runs on Macs with Apple Silicon and macOS 14 or later. There is also a build for 64-bit Windows 10 or later, which nobody has tried on a PC yet.
+**A story-driven first-person game about the people who live under Lviv, and about the river that can drown them.**
+
+## The game
+
+Lviv, 2091. A nuclear war destroyed the cities 63 years ago, and nobody remembers any more why it began. In Lviv people went down into the old tunnel of the Poltva, a real river that flows in a tunnel under the city, and stayed there. The water turns a wheel, and the wheel lights the lamps. Nobody goes up to the surface any more. Those who did never came back.
+
+Dry Ford is one of these settlements: a brick hall with wooden decks above a canal, where about two hundred people live, trade and quarrel. They pay with dry matches and mark on the wall how high the water has come. Lately it has behaved strangely, people whisper that something lives in it, and at night a bell rings that nobody admits to ringing.
+
+You play Myroslava, a tunnel walker from another settlement: young, haughty, quick with her tongue, and afraid of deep water. She has to find out who rings the bell and why the water has changed. In the end she has to choose, and the choice has its price.
+
+- **The water decides where you can go.** It falls, rises and floods. Each time some ways open and others close, and the lamps burn brighter or go out.
+- **The hall is alive.** Thirty residents work, eat, trade and sleep. They look at the water when the bell rings and fall silent when you draw a weapon.
+- **Listening helps more than shooting.** You carry a lamp that has to be cranked, a harpoon gun and a wrench. What hunts in the tunnels goes by sound or by light, so every fight can be avoided.
+- **Two endings**, and you see in the hall what your choice has done.
+
+The level is meant to take 25 to 40 minutes. The game speaks Ukrainian: voices, subtitles and menus. It runs on Macs with Apple Silicon and macOS 14 or later. There is also a build for 64-bit Windows 10 or later.
 
 ![The hall of Dry Ford](menu/backdrop.jpg)
 

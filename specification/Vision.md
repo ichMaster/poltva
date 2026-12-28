@@ -56,7 +56,7 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 | Residents | 30 |
 | Enemies | 14: 11 feelers, 3 Mason guards |
 | Endings | 2 |
-| Platform | macOS on Apple Silicon; an installer for Windows, which has not been tried on a PC yet |
+| Platform | macOS on Apple Silicon; an installer for 64-bit Windows, whose frame rate nobody has measured |
 | Voice-over | Every line, in Ukrainian |
 
 ## Non-goals
