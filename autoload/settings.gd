@@ -35,7 +35,8 @@ const SPARE_KEYS: Array[Key] = [
 ]
 ## The languages of the texts and of the voices. Each has its file in texts/ and its fields in data/lines.json.
 const LANGUAGES: Array[String] = ["uk", "en"]
-## The language in which the game was made, and the only one before version 1.1.0.
+## The language in which the game was made, and the only one before version 1.1.0. The game speaks it until the
+## player chooses another, whatever the system speaks.
 const FIRST_LANGUAGE: String = "uk"
 ## What each language is called in itself. These names are the same whichever language is chosen, so
 ## that everybody finds the own one.
@@ -128,8 +129,7 @@ var fullscreen: bool = OS.has_feature("windows")
 ## 1 is as the pictures are made.
 var brightness: float = 1.0
 var head_bob: bool = true
-## One of LANGUAGES. Tests and tools have the first one. The app takes the one of the system when it starts
-## for the first time, see load_file().
+## One of LANGUAGES.
 var language: String = FIRST_LANGUAGE
 
 ## What the project has: the values above, the keys, and the loudness of the buses.
@@ -157,16 +157,10 @@ func _ready() -> void:
 	TranslationServer.set_locale(language)
 
 
-## Reads the file and applies everything. A missing or broken file leaves the usual values. Without a
-## file this is the first start: the language is that of the system, and the file is written. A file that
-## names no language comes from version 1.0.0, which spoke only the first one. That version wrote the file only
-## when a setting was changed, so without a file somebody who has a saved game comes from there too.
-func load_file(has_saved_game: bool = false) -> void:
+## Reads the file and applies everything. A missing or broken file leaves the usual values.
+func load_file() -> void:
 	_put_usual_back()
 	_language_for_now = ""
-	var is_first_start: bool = not file.is_empty() and not FileAccess.file_exists(file)
-	if is_first_start and not has_saved_game:
-		language = language_for(OS.get_locale_language())
 	var content: ConfigFile = _read_file()
 	for value: StringName in VALUES:
 		if content.has_section_key(VALUES_SECTION, value):
@@ -183,8 +177,6 @@ func load_file(has_saved_game: bool = false) -> void:
 		if not content.has_section_key(KEYS_SECTION, action):
 			_keep_off_old_keys(action)
 	_apply()
-	if is_first_start:
-		_write_file()
 	changed.emit()
 
 
@@ -229,11 +221,6 @@ func reset() -> void:
 	language = spoken
 	_apply()
 	changed.emit()
-
-
-## The language for a system that has this one: its own if the game knows it, and otherwise English.
-static func language_for(system_language: String) -> String:
-	return system_language if system_language in LANGUAGES else "en"
 
 
 ## The key or button of an action as the player reads it: "E", "Shift", "ліва кнопка миші".

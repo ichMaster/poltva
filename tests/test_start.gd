@@ -225,10 +225,10 @@ func test_the_game_speaks_english_if_it_is_asked_for() -> void:
 	assert_string_contains(_look_at_files([]), "LANGUAGE uk uk", "which it leaves as they were, although they were saved")
 
 
-## Somebody has played version 1.0.0 and never changed a setting. The Mac of this test speaks another language.
-func test_a_saved_game_without_settings_goes_on_in_ukrainian() -> void:
+## The second start is that of somebody who has a saved game but never changed a setting.
+func test_the_app_speaks_ukrainian_on_an_english_mac_without_settings() -> void:
 	const ON_AN_ENGLISH_MAC: PackedStringArray = ["-AppleLanguages", "(en-US)"]
-	assert_string_contains(_look_at_files(ON_AN_ENGLISH_MAC), "LANGUAGE en en", "a first start")
+	assert_string_contains(_look_at_files(ON_AN_ENGLISH_MAC), "LANGUAGE uk uk", "a first start")
 	assert_eq(DirAccess.remove_absolute(_user_folder() + "/settings.cfg"), OK)
 	assert_true(FileAccess.file_exists(_user_folder() + "/save.json"))
 	assert_string_contains(_look_at_files(ON_AN_ENGLISH_MAC), "LANGUAGE uk uk")

@@ -7,7 +7,7 @@ To change a decision, name its number and say what you want instead.
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
 | D1 | All texts of the screen stand in two translation files, `texts/uk.po` and `texts/en.po`, under the same keys | Medium | Open |
-| D2 | The first start takes the language of the system: Ukrainian if that is Ukrainian, otherwise English. Whoever has settings or a saved game from version 1.0.0 stays with Ukrainian | Low | Open |
+| D2 | The game starts in Ukrainian on every computer, whatever the system speaks, until the player chooses English | Low | Changed on Dec 29, 2026 |
 | D3 | The language is changed with one press in the main menu, and in the settings on the page of the subtitles. One setting for texts and voices together | Low | Open |
 | D4 | «Українська» stands in Ukrainian on the English screen, as the name of the language in the menus | Low | Open |
 | D5 | «Reset all» in the settings keeps the language | Low | Open |
@@ -61,6 +61,8 @@ The lines with new words were recorded again. The text about the accent (7) stay
 
 11. **Those who talk at length have no accent** (Dec 29, 2026): «не має бути акцентів у Мирослави, Гната, Остапа і Теофіли, там де довгі розмови. може ще хтось?», and a little later «ще охоронця на вході». See [D14](#d14-how-the-accent-is-made). This replaces the answers 1 and 2 for these five, and what the wish 8 says about Myroslava in the station.
 
+12. **Ukrainian is the language of the first start** (Dec 29, 2026): «по замовченю зроби укр версію і заапдейть істалятори». See [D2](#d2-the-language-at-the-first-start). This replaces what the Roadmap said about the language of the system.
+
 ## Decisions
 
 ### D1. Two translation files with keys
@@ -74,12 +76,15 @@ The lines with new words were recorded again. The text about the accent (7) stay
 
 ### D2. The language at the first start
 
-- **Chosen:** Without a file of settings the language of the system counts. A file of settings that names no language comes from version 1.0.0, which spoke only Ukrainian, so the game goes on in Ukrainian. That version wrote the file only when a setting was changed, so a saved game without a file means Ukrainian too. The first start of 1.1.0 writes the file.
-- **Why:** The Roadmap settles the first half. The second half keeps the game of those who play it already.
-- **Alternatives:** Always English, or a question at the first start.
+- **Status:** Changed on Dec 29, 2026, by the owner's wish 12.
+- **Chosen:** The game speaks Ukrainian until the player chooses English, in the main menu or in the settings. The language of the system does not count. The file of the settings is written only when something has been changed, as in version 1.0.0, and one that names no language means Ukrainian.
+- **Before:** Without a file of settings the language of the system counted: Ukrainian if that was Ukrainian, otherwise English. Whoever had settings or a saved game from version 1.0.0 stayed with Ukrainian, and the first start wrote the file.
+- **What does not change:** The installer for Windows still speaks the language of Windows, and English where that is neither of the two. It has no button for another language, and whoever cannot read it cannot install the game.
+- **Why:** The owner's wish. Whoever wants English finds the button «English» in the main menu; the README and the page of the release name it.
+- **Alternatives:** The language of the system as before, or a question at the first start.
 - **Cost to change:** Low.
 - **Where:** `autoload/settings.gd`.
-- **Departs from the documents:** No. The owner's Mac speaks English, so a first start there without settings begins in English.
+- **Departs from the documents:** Yes, from the first text of Phase 6 in the Roadmap, which has been changed.
 
 ### D3. Where the language is chosen
 

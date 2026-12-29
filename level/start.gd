@@ -27,7 +27,7 @@ func _ready() -> void:
 		# Only the app itself reads and writes the files of the player, no tool and no test.
 		QuestState.save_file = QuestState.SAVE_FILE
 		Settings.file = Settings.SETTINGS_FILE
-		Settings.load_file(QuestState.has_save())
+		Settings.load_file()
 	elif scene == GAME:
 		QuestState.prepare_new_game(true)
 	if ENGLISH_ARGUMENT in arguments:

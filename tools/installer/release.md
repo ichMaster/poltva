@@ -6,17 +6,17 @@
 
 > [!IMPORTANT]
 > ## 🇺🇦 🇬🇧 The game is in Ukrainian and in English
-> From version 1.1.0 on, voices, subtitles and menus are in both languages. Choose yours in the main menu or in the settings. At the first start the game takes the language of the system: Ukrainian if the system is in Ukrainian, otherwise English.
+> From version 1.1.0 on, voices, subtitles and menus are in both languages. The game starts in Ukrainian. To play in English, click "English" in the main menu; the game remembers it.
 >
-> The English voices have a Ukrainian accent on purpose, because the story takes place in Lviv.
+> Some of the English voices have a Ukrainian accent on purpose, because the story takes place in Lviv.
 >
 > **Dry Ford is only the first location of the game. To be continued!**
 >
 > **Гра українською та англійською**
 >
-> Від версії 1.1.0 озвучення, субтитри й меню є обома мовами. Мову можна вибрати в головному меню або в налаштуваннях. Під час першого запуску гра бере мову системи: українську, якщо система українською, інакше англійську.
+> Від версії 1.1.0 озвучення, субтитри й меню є обома мовами. Гра запускається українською. Щоб грати англійською, натисніть «English» у головному меню; гра це запам'ятає.
 >
-> Англійські голоси навмисно мають український акцент, бо дія відбувається у Львові.
+> Деякі англійські голоси навмисно мають український акцент, бо дія відбувається у Львові.
 >
 > **«Сухий Брід» — лише перша локація гри. Далі буде!**
 

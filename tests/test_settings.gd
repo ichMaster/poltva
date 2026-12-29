@@ -76,7 +76,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var settings: Node = root.get_node("Settings")
 	settings.file = OS.get_cmdline_user_args()[0]
-	settings.load_file("saved" in OS.get_cmdline_user_args())
+	settings.load_file()
 	print("SYSTEM ", OS.get_locale_language(), " GAME ", settings.language, " ", TranslationServer.get_locale(), " ", settings.key_name(&"shoot"))
 	quit()
 """
@@ -349,28 +349,11 @@ func test_every_language_has_its_name_and_its_texts() -> void:
 		assert_has(TranslationServer.get_loaded_locales(), language)
 
 
-func test_a_system_gets_its_own_language_or_english() -> void:
-	var languages: Dictionary[String, String] = {
-		"uk": "uk", "en": "en", "de": "en", "pl": "en", "ru": "en", "be": "en", "zh": "en", "": "en",
-	}
-	for system: String in languages:
-		assert_eq(Settings.language_for(system), languages[system], "a system that speaks \"%s\"" % system)
-
-
-## The app itself, each time as a new process, on systems that speak different languages.
-func test_the_first_start_speaks_the_language_of_the_system() -> void:
-	for system: String in ["uk-UA", "uk", "en-US", "pl-PL"]:
-		var start: String = UKRAINIAN_START if system.begins_with("uk") else ENGLISH_START
-		assert_string_contains(_start_on(system), "SYSTEM %s %s" % [system.left(2), start])
-		assert_string_contains(_start_on("en-US" if system.begins_with("uk") else "uk-UA"), start, "it is kept from then on")
-		DirAccess.remove_absolute(_file)
-
-
-## Version 1.0.0 wrote no file before a setting was changed. Whoever has played it goes on in Ukrainian.
-func test_somebody_with_a_saved_game_and_no_file_goes_on_in_ukrainian() -> void:
-	var said: String = _start_on("en-US", "saved")
-	assert_string_contains(said, "SYSTEM en " + UKRAINIAN_START)
-	assert_string_contains(_start_on("en-US"), "SYSTEM en " + UKRAINIAN_START, "also after that")
+## The owner's wish. Each time it is a new process, on systems that speak different languages.
+func test_the_first_start_is_ukrainian_whatever_the_system_speaks() -> void:
+	for system: String in ["uk-UA", "en-US", "pl-PL"]:
+		assert_string_contains(_start_on(system), "SYSTEM %s %s" % [system.left(2), UKRAINIAN_START])
+		assert_false(FileAccess.file_exists(_file), "nothing has been chosen, so nothing is written")
 
 
 ## The argument --english is for one run.
@@ -451,7 +434,7 @@ func test_a_missing_file_leaves_the_usual_values() -> void:
 	Settings.subtitles_on = false
 	Settings.set_key(&"interact", _key(KEY_G))
 	Settings.load_file()
-	_assert_usual("missing", "uk" if OS.get_locale_language() == "uk" else "en")
+	_assert_usual("missing")
 
 
 func test_nonsense_leaves_the_usual_values() -> void:
@@ -806,8 +789,8 @@ func _speak(language: String) -> void:
 
 ## Starts the game once more, with the file of this test, on a system that speaks this language. macOS takes
 ## its language from this argument, for this one process.
-func _start_on(system_language: String, has_played: String = "") -> String:
-	return _start_again(START_ON_A_SYSTEM, [_file, "-AppleLanguages", "(%s)" % system_language, has_played])
+func _start_on(system_language: String) -> String:
+	return _start_again(START_ON_A_SYSTEM, [_file, "-AppleLanguages", "(%s)" % system_language])
 
 
 ## What a second process of the game writes when it runs this script.

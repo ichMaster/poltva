@@ -430,7 +430,7 @@ A file with an unknown `version` is treated as corrupted.
 ## Settings
 
 - `user://settings.cfg` holds what differs from the project: values in `[values]`, keys in `[keys]` as physical key codes, so that they work with every layout. A wrong value in the file is left out without a message; only lines of a strict form are read at all, because a `ConfigFile` can contain objects.
-- `language` is `uk` or `en`. At the first start the game is Ukrainian if the system is, and English otherwise, and the file is written. Whoever has played version 1.0.0 goes on in Ukrainian: their file names no language, or they have a saved game and no file. The button for the default values keeps the language. `--english` starts in English for one run and leaves the language in the file as it was; tests and `--game` begin in Ukrainian.
+- `language` is `uk` or `en`. The game is Ukrainian until the player chooses English, whatever the system speaks. A file from version 1.0.0 names no language, so that game stays Ukrainian too. The button for the default values keeps the language. `--english` starts in English for one run and leaves the language in the file as it was; tests and `--game` begin in Ukrainian.
 - Whoever changes a value calls `Settings.save()` afterwards, which writes the file and sends `changed`. Texts that name a key ask `Settings.key_name()`.
 - `Settings.apply()` applies a value and sends `changed` without writing the file. It serves a held key; `save()` follows when the key is let go.
 - `PLAY_ACTIONS` are the actions of the game, `QUICK_ACTIONS` those that change settings, and `ACTIONS` is both. If a file does not know a quick action and has given its key away, the action gets the first free key of `SPARE_KEYS`.
