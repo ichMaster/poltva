@@ -77,7 +77,8 @@ if [ -n "$WINDOWS" ]; then
 	import_project
 	export_release Windows build/windows/Poltva.exe build/windows/Poltva.pck vulkan "$WORK/log"
 	rm -f "$INSTALLER"
-	makensis -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=$VERSION" "-DFROM=$PWD/build/windows" "-DTO=$INSTALLER" \
+	# Without a language with UTF-8 in the shell makensis ends with std::bad_alloc.
+	LC_ALL=en_US.UTF-8 makensis -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=$VERSION" "-DFROM=$PWD/build/windows" "-DTO=$INSTALLER" \
 		tools/installer/poltva.nsi
 	echo "Made ${INSTALLER#"$PWD"/}"
 fi
