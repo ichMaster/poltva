@@ -646,7 +646,7 @@ func test_only_a_new_game_in_english_tells_of_the_accent() -> void:
 	var accent: Label = scene().get_node("%Accent")
 	assert_true(accent.is_visible_in_tree())
 	assert_eq(read(accent),
-			"Everyone here speaks English with a Ukrainian accent.\nThis is intentional: the story takes place in Lviv.")
+			"Some people here speak English with a Ukrainian accent.\nThis is intentional: the story takes place in Lviv.")
 	speak("uk")
 	assert_false(accent.visible, "the Ukrainian version has no such text")
 	App.open_menu(get_tree())
@@ -705,7 +705,7 @@ func test_the_credits_speak_the_chosen_language_and_fit(language: String = use_p
 	assert_eq(accent.visible, language == "en", "only the English voices have an accent")
 	if language == "en":
 		assert_eq(texts[texts.find(read(credits.get_node("%Roll/Voices") as Label)) + 1],
-				"The Ukrainian accent of the English voices is intentional.", "after what is said of the voices")
+				"The Ukrainian accent of some English voices is intentional.", "after what is said of the voices")
 	assert_has(texts, "Дякуємо за гру" if language == "uk" else "Thank you for playing")
 	for shape: Vector2i in SHAPES:
 		get_tree().root.size = shape
@@ -791,13 +791,13 @@ func _is_anything_heard() -> bool:
 	return false
 
 
-## A fast Mac loads the level sooner than anybody can read why the voices have an accent.
+## A fast Mac loads the level sooner than anybody can read why some voices have an accent.
 func test_the_text_about_the_accent_stands_long_enough() -> void:
 	speak("en")
 	App.open_new_game(get_tree())
 	await until_scene(LoadingScreen)
 	var curtain: LoadingCurtain = scene().get_node("%Curtain")
-	assert_gte(curtain.reading_s, 5.0, "for 17 words")
+	assert_gte(curtain.reading_s, 5.0, "for 18 words")
 	assert_false(curtain.is_read())
 	while scene() is LoadingScreen and (scene() as LoadingScreen).get_step() < LoadingScreen.Step.DRAWING:
 		await get_tree().process_frame

@@ -136,7 +136,7 @@ const HEARD_DIFFERENTLY: Dictionary[String, Array] = {
 	"uk": [&"guard_wrong_01", &"myroslava_aside_bricked_01", &"myroslava_mark_01", &"myroslava_ostap_04",
 			&"myroslava_tunnels_08", &"resident_1_whisper_01", &"resident_1_whisper_03", &"resident_2_poor_01",
 			&"resident_2_whisper_01", &"sych_sold_01", &"teofila_food_03", &"yurchyk_drought_01"],
-	ENGLISH: [&"hnat_rescue_04", &"myroslava_aside_wayback_01", &"myroslava_story_01", &"ostap_now_02"],
+	ENGLISH: [],
 }
 ## The beginning of the ids of the introduction, and how far the voice may move in it: the range of its
 ## notes in semitones and half that of its strength in decibels. The lines before had 21 on average.

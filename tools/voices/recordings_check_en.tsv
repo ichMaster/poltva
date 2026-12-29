@@ -1,144 +1,144 @@
 id	file	agreement	tries	liveliness	seconds	letters_a_second	remarks	text	transcript
-guard_drought_01	f742a4ccb6d2f7ff1b07	1.00	3	30.7	6.83	10.8		Water’s run off, and I’m still stuck standing here. What for? Nobody says.	Waters run off, and I'm still stuck standing here. [sighs] What for? Nobody says.
-guard_drought_02	06cd6bfe1922a51351f3	1.00	3	39.4	1.79	8.4		Ask me another.	Ask me another.
-guard_drought_03	aadd6a42a8de3daa2ac0	1.00	3	16.6	3.79	11.9		Lamps are barely going. I’d look after yours.	Lamps are barely going. I'd look after yours.
-guard_mark_01	a637f41e1f245c82542d	1.00	3	28.5	6.65	10.8		Hold it! This is Dry Ford. What’s the water mark today? Colour, come on!	Hold it. This is dry ford. What's the watermark today? Color, come on.
-guard_mark_02	6bf00a91af02e7b5462a	1.00	3	23.5	3.56	11.5		Not my problem. It’s painted on the wall.	Not my problem. It's painted on the wall.
-guard_mark_03	1ed60d36251184f9d845	1.00	3	29.7	4.19	9.3		Oh, you again. Go on then, what colour?	Oh, you again. Go on then. What color?
-guard_reminds_01	2bf30aa54b65b3d5cd98	1.00	3	30.6	7.04	11.4		What, forgotten already? Teofila, by the bell, up on the right. Hnat, left bank.	What? Forgotten already? Teofila, by the bell, up on the right. Hnat, left bank.
-guard_right_01	12d0d9b614aa68fc1584	1.00	3	28.8	3.66	10.9		Huh. Orange it is. And who might you be?	Huh. Orange it is. And who might you be?
-guard_short_01	79778ae6905f2d70236a	1.00	3	34.2	3.74	8.0		Yeah, yeah, go on. I know you.	Yeah, yeah. Go on. [laughs] I know you.
-guard_short_02	14b72a3923019a787527	1.00	6	33.0	7.77	6.8		My feet are soaked. All morning! Bah! Some job, this.	[yawns] My feet are soaked all morning. [spits] Bah, some job this.
-guard_short_03	beb6b8b375292c523e08	1.00	8	30.9	6.00	14.3	hardly rolls its r, 3.9 dB	Heard the bell, yeah. Who’s ringing it… Didn’t see a thing, all right? Leave me alone!	Heard the bell, yeah. Who's ringing it? Didn't see a thing, all right? Leave me alone.
-guard_story_01	27f402d2a7aaa6b90818	1.00	3	27.4	6.22	10.9		Every single night. Who’s ringing it? God knows. So go and find out.	Every single night. Who's ringing it? God knows. So go and find out.
-guard_story_04	65562fb4b81774794840	1.00	3	30.0	5.22	13.0		Bell’s up on the right. Middle tier. Teofila’s right there, ask her.	Bells up on the right, middle tier. Theophila's right there. Ask her.
-guard_story_05	19e814a3410954cd18e2	1.00	3	28.0	6.82	13.0		Next, go to Hnat, Head of the Masons. Left bank. Bring him an answer, he’ll even pay you.	Next, go to Hnat, head of the masons, left bank. Bring him an answer. He'll even pay you.
-guard_story_06	19b30ff7c44855d6810e	1.00	3	29.5	4.39	14.1		Right, off you go. Put that gun away, there’s people in there.	Right, off you go. Put that gun away. There's people in there.
-guard_surge_01	b4928fa132d6c0c2abb2	1.00	3	23.7	4.03	15.6		Where are you off to? Footbridge is under water, are you blind?	Where are you off to? Footbridge is underwater. Are you blind?
-guard_surge_02	2b71197d19902d54f2b5	1.00	3	27.5	4.35	12.2		Stay in the dry. Water goes down, then you can cross.	Stay in the dry. Water goes down, then you can cross.
-guard_tunnels_01	a74390bf09fa07190f4e	1.00	3	33.2	4.76	9.5		What? Oh, those… Abandoned. Nothing in there.	What? Oh, those. Abandoned. Nothing in there.
-guard_tunnels_02	2e596d6a547f220caa97	1.00	3	39.0	3.52	11.4		Who’s sweating?! Right, on your way, go!	Who's sweating? Right, on your way. Go.
-guard_weapon_01	889897b4134fd675d605	1.00	3	24.4	3.94	12.4		Whoa, whoa! Put that thing away, then we’ll talk.	Whoa, whoa. Put that thing away, then we'll talk.
-guard_who_01	a03664a86c7312088803	1.00	6	27.2	4.19	12.4		Mlyny…? What, where all those people died last year?	Mlini? What, where all those people died last year?
-guard_who_02	136739be919bf5d24ea3	1.00	5	36.9	2.91	5.8		Oh… Right… sorry.	Oh, right. Sorry.
-guard_wrong_01	69b0665e3aa688ab412e	1.00	4	29.2	6.17	12.6		Nah. Back you go, there’s a shaft off to the side. It’s all there on the wall.	Nah, back you go. There's a shaft off to the side. [sighing] It's all there on the wall.
-guard_wrong_02	4d0c4aff3aabd96660d0	1.00	3	33.4	5.39	12.6		Wrong again! Shine your lamp on it or something. It’s dark in there.	Wrong again. Shine your lamp on it or something. It's dark in there.
-hnat_calls_01	62e8587f23c780b8d404	1.00	3	26.7	4.88	8.4		Hey! Madam! Over here! Swim to the light!	Hey, madam, over here. Swim to the light.
-hnat_calls_02	2ff5aa3ac94f0da07228	1.00	3	28.0	4.81	12.1		This way, madam, to the water marks! I can reach you here!	This way, madam, to the watermarks. I can reach you here.
-hnat_calls_03	4d923c13b4c1a6d285d1	1.00	3	30.4	4.46	10.5		Not that way! Look at the lantern! The lantern!	Not that way. Look at the lantern. The lantern.
-hnat_canal_01	f90315e946b126e9ee03	1.00	3	21.5	7.95	7.9		We shall wall up the canal. Dry, quiet, warm. In a word, order.	We shall wall up the canal. Dry, quiet, warm. In a word, order.
-hnat_canal_02	1b7397e81f78a6cc3aef	1.00	3	29.1	2.55	13.7		It will go where it is told, madam.	It will go where it is told, madam.
-hnat_canal_03	c6b72d5834ace0d8fc13	1.00	3	34.5	6.86	8.2		The Counters! Let them count. We build walls. Full stop.	[laughs] The counters, let them count. We build walls, full stop.
-hnat_drought_01	1d50564c1b342787f37b	1.00	5	29.6	5.44	13.8		Nothing like a drought for bricklaying, madam! Do not obstruct! Move along!	Nothing like a drought for bricklaying, madam. Do not obstruct. Move along.
-hnat_drought_02	7166030d0e20a6137f82	1.00	3	28.4	6.29	13.4		No water, and still that bell rings! So what has water got to do with it, I ask you?	No water, and still that bell rings. So what has water got to do with it, I ask you?
-hnat_known_01	0e81ed1543b1415a2f0b	1.00	3	29.7	4.67	11.3		You know who it is. I can see it in your eyes, madam!	You know who it is. I can see it in your eyes, madam.
-hnat_known_02	9697c47f7aa01d68fbde	1.00	3	39.9	5.94	9.8		Kindly step into the light, madam. Into the light. Closer.	Kindly step into the light, madam. Into the light. Closer.
-hnat_known_03	9c2e8a97459fc4efa497	1.00	3	33.9	6.40	11.2		I am a patient man, madam. Up to a point! One name, and we part friends.	I am a patient man, madam, up to a point. One name and we part friends.
-hnat_meets_01	122c78f88c18b9711fb6	1.00	3	28.0	5.86	9.7		Madam, you’re alive! There’s no way back. The dam’s gone.	Madam, you're alive. There's no way back. The dam's gone.
-hnat_meets_02	819dae6eb338e1883136	1.00	3	25.0	6.13	12.7		The bell rang, and people got out. But the water’s just below the middle tier!	The bell rang, and people got out, but the water's just below the middle tier.
-hnat_meets_03	3a79c5b8581479e873c1	1.00	7	21.0	5.11	12.3		Ostap got out of the sluice hall. Nobody knows where he is now.	Ostap got out of the sluice hall. Nobody knows where he is now.
-hnat_meets_04	3b49fd0e97373f96742d	1.00	3	17.9	6.04	9.9		And the water’s gone on to Mlyny. A lot of it. An awful lot.	And the water's gone on to Mlyny, a lot of it, an awful lot.
-hnat_meets_05	9592f27c7fe347add1b6	1.00	3	18.3	4.70	12.6		We don’t know if anyone there heard it. We’ve lost contact.	We don't know if anyone there heard it. We've lost contact.
-hnat_offer_01	6c113fa5edc27be956cf	1.00	3	32.2	7.64	10.6		The walker, madam, I take it? Hnat Tseholka, Head of the Masons. And of all this.	The Walker, madam, I take it? Hnat Tseholka, head of the Masons [laughs] and of all this.
-hnat_offer_02	eaba26a028c94d95587f	1.00	3	33.5	7.89	11.3		Disturbance of the peace, madam! That bell, every night! Bring me a name and I shall pay.	Disturbance of the peace, madam. That bell every night. Bring me a name, and I shall pay.
-hnat_offer_03	192a1d7a0f0578b25ba8	1.00	3	34.7	7.52	10.5		Matches, madam. Dry ones! Five tubes, sealed. All in accordance with procedure.	Matches, madam. Dry ones, five tubes, sealed. All in accordance with procedure.
-hnat_offer_04	7e89d53eed01c1dd8a67	1.00	3	32.4	7.54	6.9		By itself? Madam, not even a nail goes in by itself!	By itself? [laughs] Madam, not even a nail [laughs] goes in by itself.
-hnat_rescue_01	11f87f3e1eb3a038ce53	1.00	3	31.6	5.19	9.6		Your hand! Give me your hand, madam! I’ve got you…	Your hand. Give me your hand, madam. I've got you.
-hnat_rescue_02	ea95b0bdf420e238fb74	1.00	3	25.2	5.72	10.3		Not everyone got out. No bell, madam! Nobody rang the bell…	Not everyone got out. No bell, madam. Nobody rang the bell.
-hnat_rescue_03	5f875a8b23c2da899e2d	1.00	3	27.6	6.42	10.0		What happened in there? Where did all this water come from? Why?	What happened in there? Where did all this water come from? Why?
-hnat_rescue_04	f1fd2649853d3d5ba6ea	0.99	8	20.8	7.72	11.0		The water’s gone on, down the tunnel. To Stari Mlyny. God knows who’ll survive there.	The water's gone on down the tunnel to Staryi Mlyn. God knows who'll survive there.
-hnat_short_01	e4c82bef07e0a92e519c	1.00	3	29.9	4.44	12.2		A good wall is one nobody asks about. Write that down.	A good wall is one nobody asks about. Write that down.
-hnat_short_02	b0330523bb78f91344ad	1.00	3	26.0	4.66	12.7		Mind the stairs, madam. There is no provision for a doctor.	Mind the stairs, madam. There is no provision for a doctor.
-hnat_short_03	0adae5a827589fbbff68	1.00	6	32.1	6.29	10.2		Complaints before supper, one at a time! You are today’s… ninth.	Complaints before supper, one at a time. [sighing] You are today's ninth.
-hnat_surge_01	8c99bd3571096e30155c	1.00	3	24.9	6.70	11.5		Remain calm! Perfectly ordinary high water! All in accordance with procedure!	Remain calm. Perfectly ordinary high water. All in accordance with procedure.
-hnat_surge_02	d6c8245ed9bc45c683bd	1.00	3	30.8	4.50	10.0		We shall build another! Up you go, madam, up!	We shall build another. Up you go, madam, up.
-hnat_surge_03	2378a8c6b9e780b71b0b	1.00	3	28.7	4.64	9.3		Later, madam, later! Up you go! Up, I said!	Later, madam, later. Up you go. Up, I said.
-hnat_tunnels_01	fdb1cbd365c989787c96	1.00	5	31.5	6.22	11.1		Caved in, madam. Years ago. The boy draws any old thing he dreams up.	Caved in, madam, years ago. [laughs] The boy draws any old thing he dreams up.
-hnat_tunnels_02	e180f09060c0083271a4	1.00	3	22.0	6.25	8.3		Cables, madam, go where they are told. So do people.	Cables, madam, go where they are told. So do people.
-hnat_wall_01	39d7f838abb144d1145b	1.00	3	34.2	4.62	13.4		No standing here, madam! That wall is new, it could come down.	No standing here, madam. That wall is new. It could come down.
-hnat_wall_02	05cf18093a6b5ac29101	1.00	3	30.4	7.88	10.3		Water, madam. There is water behind every wall here. Such is the lie of the land.	Water, madam. [sighs] There is water behind every wall here. Such is the lie of the land.
-hnat_wall_03	b3a53ad2a39864a26569	1.00	3	31.5	5.50	12.4		Madam! I am wanted elsewhere. That is quite enough, good day to you!	Madam, I am wanted elsewhere. That is quite enough. Good day to you.
-myroslava_alone_01	da2e853246148d0613dc	1.00	3	22.5	8.48	10.6		Ringing… and nobody’s there. And the cable goes straight into the wall. Great. Just great.	Ringing and nobody's there, and the cable goes straight into the wall. Great, just great.
-myroslava_arrival_01	4d22c960f10d973a46a8	1.00	3	11.6	2.50	12.4		Third night running, that bell.	Third night running, that bell.
-myroslava_aside_again_01	a8e7ca65809a9d8a2028	1.00	3	24.6	2.89	8.0		Right. Nobody saw that.	Right. Nobody saw that.
-myroslava_aside_again_02	413262f822fa08150c73	1.00	3	19.5	1.90	10.0		I meant to do that.	I meant to do that.
-myroslava_aside_again_03	5d2074460ede53ad191b	1.00	3	23.0	3.79	10.8		One more go. And use your head this time.	One more go, and use your head this time.
-myroslava_aside_bed_01	e4bcf101329f11474bae	1.00	6	30.9	4.98	11.2		Mama always told me to stay out of puddles. Sorry, Mama.	Mama always told me to stay out of puddles. Sorry, Mama.
-myroslava_aside_bell_01	1f2a735de57007589fe4	1.00	7	26.3	4.69	11.3		All right, I can hear you! I’m not deaf, unlike some.	All right, I can hear you. I'm not deaf, unlike some.
-myroslava_aside_bitten_01	e0ac2777a1026c2a1ac3	1.00	3	34.3	3.12	7.7		Ow! Damn it! Get off me!	Ow! Damn it. Get off me.
-myroslava_aside_bitten_02	999cb5e667ac39e1c53b	1.00	3	19.6	2.29	11.4		You filthy whiskery brute!	You filthy, whiskery brute!
-myroslava_aside_bitten_03	3a6e421718bae43d9940	1.00	3	21.5	2.59	13.1		I hope your whiskers all drop off!	I hope your whiskers all drop off.
-myroslava_aside_boat_01	c849cce88e4404cb66c6	1.00	3	21.4	3.57	9.5		A cruise. With a view of the fish.	A cruise with a view of the fish.
-myroslava_aside_bricked_01	6cb442e9c11055f20d0e	1.00	3	22.1	4.18	11.5		Oh, damn you all to hell! They’ve bricked it up!	Oh, damn you all to hell. They've bricked it up.
-myroslava_aside_bricked_02	73c105b71a916405d600	1.00	3	23.7	3.96	8.6		Fresh brickwork… And it’s so thin.	Fresh brickwork, and it's so thin.
-myroslava_aside_crank_01	80ac5e9fe13e77190ef0	1.00	3	26.1	5.20	11.7		Crank, crank, crank… I’ll end up with arms like a blacksmith.	Crank, crank, crank. I'll end up with arms like a blacksmith.
-myroslava_aside_dark_01	5659e0d606642c4c95f2	1.00	3	20.1	3.47	9.8		Not one lamp. Such a warm welcome.	Not one lamp. Such a warm welcome.
-myroslava_aside_deep_01	20568d0b19aa6737fa61	1.00	8	45.9	3.61	7.5	7.5 letters a second	It’s deep here… I’m scared.	It's deep here. I'm scared.
-myroslava_aside_door_01	557edb45e4648281b5ba	1.00	3	23.8	4.87	12.9		Locked from the inside. So what are the boards for, decoration?	Locked from the inside. So what are the boards for? Decoration?
-myroslava_aside_empty_01	dd0d87a38091d41b35c8	1.00	3	21.4	4.83	9.1		Empty. Lovely. I’ll just bark at them, then.	Empty. Lovely. [sighs] I'll just bark at them then.
-myroslava_aside_feeler_01	33fba9fe067d606a91e5	1.00	8	24.3	5.91	7.1	7.1 letters a second	What… Are those whiskers?! No. No, no, no.	What? Are those whiskers? No. No, no, no.
-myroslava_aside_flees_01	2f85f7e4fdbc6a381e91	1.00	3	25.8	3.90	7.4		Go on, run! Run home to Mama!	Go on, run. [laughs] Run home to mama.
-myroslava_aside_gate_01	a509fd9cc702733dc965	1.00	3	22.5	6.24	11.2		Eighteen eighty-nine. Wow. That’s older than anything I’ve ever eaten.	eighteen eighty-nine. Wow, that's older than anything I've ever eaten.
-myroslava_aside_guard_01	26e848d9a1cf727be075	1.00	3	21.3	4.03	10.7		What a charmer. Forgot the flowers, though.	What a charmer. Forgot the flowers, though.
-myroslava_aside_hall_01	88bf4d11cb05d0225f54	1.00	3	27.0	6.28	10.0		Oh, wow. All right, it’s pretty. Stinks a bit, but it’s pretty.	Oh, wow. All right. It's pretty. Stinks a bit, but it's pretty.
-myroslava_aside_hall_02	8e82c2f30123938c19f0	1.00	3	22.5	6.85	11.1		Two hundred people on planks over water. Genius. Whose bright idea was that?	Two hundred people on planks over water? Genius. Whose bright idea was that?
-myroslava_aside_hide_01	45bbfc67aed6c2f79c82	1.00	3	23.7	5.68	10.9		Funny town. Mention the tunnels, and suddenly everyone’s deaf.	Funny town. Mention the tunnels, and suddenly everyone's deaf.
-myroslava_aside_hide_02	d779dd44fdcc83682ba8	1.00	3	24.2	4.64	12.1		And they can’t even lie properly. It’s almost insulting.	And they can't even lie properly. It's almost insulting.
-myroslava_aside_hiding_01	65af3281446e4b700551	1.00	3	36.4	3.78	8.2		I’m a rock. A very pretty rock.	I'm a rock, a very pretty rock.
-myroslava_aside_hnat_01	475f6ffc6464db880a57	1.00	3	22.5	5.59	9.7		Ooh, how grand. I bet he sleeps with his rubber stamp.	Ooh, how grand. [laughing] I bet he sleeps with his rubber stamp.
-myroslava_aside_idle_01	df4dd2aad6e6d64db0f0	1.00	3	22.0	4.80	7.1		Thinking… Thinking… Nope, nothing.	Thinking, thinking. Nope, nothing.
-myroslava_aside_idle_02	d85b9e853d951d9f6b60	1.00	3	23.1	3.54	11.9		Well? Are we going, or putting down roots?	Well, are we going or putting down roots?
-myroslava_aside_killed_01	50ea1214b830f754f6ad	1.00	3	24.3	3.49	10.3		There. Not so whiskery now, are you?	There. Not so whiskery now, are you?
-myroslava_aside_killed_02	071dcfb6435cb92a3e05	1.00	3	26.2	3.17	8.8		Anyone else? No? Thought so.	Anyone else? No? Thought so.
-myroslava_aside_ladder_01	2b663ef3df04d1137b5c	1.00	3	21.4	8.35	7.9		Ladder. Another ladder. They say people used to have lifts. Liars.	Ladder. Ugh, another ladder. They say people used to have lifts. [laughs] Liars.
-myroslava_aside_lamp_01	b3b445ab123f0f5b2992	1.00	3	22.5	4.27	8.9		No, no, no. Not now, you rotten thing!	No, no, no. Not now, you rotten thing.
-myroslava_aside_last_01	88faf5628e3749aecc21	1.00	3	21.1	4.58	11.6		Last harpoon. Come on, sweetheart, don’t let me down.	Last harpoon. Come on, sweetheart, don't let me down.
-myroslava_aside_lost_01	81c5c502c09a90e4fee3	1.00	8	21.7	6.22	7.4	7.4 letters a second	Left… been there. Right… been there too. Damn.	Left, been there. Right, been there too. Damn.
-myroslava_aside_lost_02	f409b2883f4bdd261a9b	1.00	3	28.0	4.91	5.9		Who built this? A drunk mole?	Who built this? [laughs] A drunk mole?
-myroslava_aside_map_01	fa5c16b0a4d82ee3fe98	1.00	3	28.0	7.26	8.8		Right, a map. Which way’s up? Who taught him to draw, a chicken?	Right, a map. Which way is up? [laughing] Who taught him to draw a chicken?
-myroslava_aside_maps_differ_01	14d9102b51a929e1bf8d	1.00	3	24.2	4.60	12.8		Hang on. Where are the tunnels? They were on the other map.	Hang on, where are the tunnels? They were on the other map.
-myroslava_aside_maps_differ_02	08c248f862e09042ab09	1.00	3	19.2	5.70	10.9		Ooh, tunnels! Funny, the boy’s map hasn’t got any. Well, well.	Ooh, tunnels? Funny, the boy's map hasn't got any. Well, well.
-myroslava_aside_mason_01	e5fd76a6a070ee46bb2f	1.00	3	25.9	5.49	10.4		Look, can’t we talk about this? No? Suit yourself, idiot.	Look, can't we talk about this? No? Suit yourself, idiot.
-myroslava_aside_matches_01	8b8667707cc605c09fa2	1.00	3	25.0	4.32	10.2		Matches! I’m rich. Well, by their standards.	Matches. I'm rich. Well, by their standards.
-myroslava_aside_misfire_01	18a19e52692c6e4200f5	1.00	3	20.8	2.61	6.9		Click. Ooh, scary.	Click. Ooh, scary.
-myroslava_aside_miss_01	1d127ef34b4cead94298	1.00	4	22.0	4.43	9.7		Got it! The wall. It’s terrified of me now.	Got it. The wall, it's terrified of me now.
-myroslava_aside_miss_02	f1076edf3de1ad2fa280	1.00	3	22.2	3.56	10.7		One of us is crooked, and it’s not me!	One of us is crooked, and it's not me.
-myroslava_aside_passage_01	fc0e4fa2fb57074dbb1d	1.00	3	25.3	4.91	9.6		Dark, cramped and stinking. Ah, just like home.	Dark, cramped, and stinking. Ah, just like home.
-myroslava_aside_pool_01	8b005fbed1ace8a7c9b1	1.00	3	22.6	5.82	8.8		Be clever, Myroslava. Don’t go in… And in she goes.	Be clever, Miroslava. Don't go in. [sighs] And in she goes.
-myroslava_aside_sluice_01	a74ba07ca3d045641f43	1.00	3	23.9	2.04	12.3		Wait, what does that say?	Wait, what does that say?
-myroslava_aside_sluice_02	d4ba350cdeb856348708	1.00	8	19.4	3.01	4.3		Shlu… Shluza.	Schlu... Schluza.
-myroslava_aside_sluice_03	07c7c65a3fabede72fc7	1.00	8	23.0	4.02	8.7		Sluice, maybe? Something like that.	Sluice, maybe? Something like that.
-myroslava_aside_sluice_04	c1046891eb821fd38aab	1.00	3	21.7	5.53	13.9		All the old stuff here has writing like that. Dug by some Poles, so they say.	All the old stuff here has writing like that, dug by some Poles, so they say.
-myroslava_aside_sluice_05	31a8445997d2e195c1b9	1.00	3	23.5	3.66	13.9		So where do you open it? Better have a look around.	So where do you open it? Better have a look around.
-myroslava_aside_stove_01	e85cfc0774980044042b	1.00	6	21.9	4.49	9.8		Time to dry off, my friend. You and me both.	Time to dry off, my friend. [laughs] You and me both.
-myroslava_aside_struck_01	40f6716689c12834f70b	1.00	3	24.9	3.76	8.8		Ow! Hitting a woman? What a hero!	Ow. Hitting a woman? What a hero.
-myroslava_aside_struck_02	f6986695f96e90ecf3d1	1.00	5	21.2	3.56	5.6		Damn you! That hurt!	Damn you. [panting] That hurt.
-myroslava_aside_swarm_01	0661cb13b612f85b7a4c	1.00	3	16.5	4.34	9.7		Oh, Mama… There’s a whole village of them.	Oh, mama. There's a whole village of them.
-myroslava_aside_swim_01	06eca5b5ee54fce64ae8	1.00	3	25.1	4.95	9.9		Don’t look down. Don’t look down… Damn, I looked.	Don't look down. Don't look down. Damn, I looked.
-myroslava_aside_sych_01	6fbd0cd1fca2964a8621	1.00	3	22.8	7.46	11.5		Perfectly normal town. One mumbles, the next one hisses from a corner. I love it here.	Perfectly normal town. One mumbles, the next one hisses from a corner. [laughs] I love it here.
-myroslava_aside_teofila_01	708ab9865905ff68df2d	1.00	3	20.7	4.18	11.5		Lovely chat. Shame she didn’t hear a word of it.	Lovely chat. [sighs] Shame she didn't hear a word of it.
-myroslava_aside_tunnel_01	8b79ff260850a06da192	1.00	3	19.7	7.49	11.1		Two days in these pipes. Two! Knee-deep in God knows what. And I’d rather not know.	Two days in these pipes. Two! Knee-deep in God knows what, and I'd rather not know.
-myroslava_aside_tunnel_02	8d1c1ab065ddd2ba3b60	1.00	3	26.9	8.35	8.6		Well, who else would they send? Petro? Petro would get lost in a bucket.	Well, who else would they send? Pfft, Petro? [laughs] Petro would get lost [laughs] in a bucket.
-myroslava_aside_tunnel_03	fb81bc90b49cc468b8f4	1.00	3	21.3	7.37	11.5		You go, Myroslava, you’re the clever one. Ha. The clever one would’ve stayed at home.	You go, Miroslava. You're the clever one. Ha. [sighs] The clever one would have stayed at home.
-myroslava_aside_wade_01	841fa72086160db09ed9	1.00	3	30.0	4.61	6.1		Cold! Oh, hell, that’s cold…	Cold. Oh, hell, that's cold.
-myroslava_aside_wait_01	37e098bc4978a1f28100	1.00	3	21.5	6.60	8.3		Standing around, listening, smelling fish. What a life.	Standing around, listening, smelling fish. [sighs] What a life.
-myroslava_aside_wait_02	3c2d44f2cace60d90410	1.00	3	21.3	4.42	14.9		If that bell goes one more time, I’m giving it a piece of my mind.	If that bell goes one more time, I'm giving it a piece of my mind.
-myroslava_aside_water_01	a384f9c35e34f43bd69f	1.00	3	22.8	6.17	8.9		Please don’t be water… Of course it’s water. What else?	Please don't be water. Ugh, of course it's water. What else?
-myroslava_aside_wayback_01	921a869a32d4c105b1e7	0.97	8	22.6	4.75	9.3		“To Dry Ford.” Aha. So this is the way back.	To dry fort. Uh-huh. So this is the way back.
-myroslava_aside_weapon_01	0ee704f91ddc2fde84f5	1.00	3	26.4	3.50	9.7		Relax, I hardly ever shoot anyone.	Relax. I hardly ever shoot anyone.
-myroslava_aside_yurchyk_01	f3634658698af85854b6	1.00	3	22.9	4.82	9.5		That young, and already a crook. He’ll go far.	That young and already a crook. [laughs] He'll go far.
-myroslava_bell_01	fc16211b9d0420db4504	1.00	7	24.9	1.62	17.3		Who’s doing all the ringing?	Who's doing all the ringing?
-myroslava_bell_02	8a61d885942ba23da647	1.00	6	24.5	3.39	10.3		The bell, I said! Who’s ringing it?	The bell, I said. Who's ringing it?
-myroslava_bricks_01	3837cbc5c703965bc0cc	1.00	5	22.2	5.92	11.8		Brand new bricks. And they left a hole. Real professionals, damn them.	Brand new bricks, and they left a hole. Real professionals, damn them.
-myroslava_cable_01	50c3fdc18212736308b5	1.00	3	23.9	2.40	10.0		So the bell, that’s you.	So the bell, that's you.
-myroslava_cable_02	2fbeefe1c2b361e8cb1f	1.00	3	25.7	5.39	12.8		And you couldn’t just go and tell them? You’ve got legs. And a mouth.	And you couldn't just go and tell them? You've got legs and a mouth.
-myroslava_calls_01	5d95edae884018138c7a	1.00	3	25.1	3.08	6.8		Ostap! Where are you?	Ostap! Where are you?
-myroslava_calls_02	9e484ff984aa4c0cbf9c	1.00	3	15.0	4.28	12.1		He’s gone quiet… Nobody could be alive in there now.	He's gone quiet. Nobody could be alive in there now.
-myroslava_canal_01	2103a2e0c31e0f1f215b	1.00	3	25.1	3.88	12.1		But you do it so nicely. Where’s it run off to?	But you do it so nicely. Where's it run off to?
-myroslava_crack_01	5d467ef9c55ef7ba9326	1.00	3	19.9	5.97	12.2		Ring the bell, and people wake up… Or the sluice. One or the other. Move!	Ring the bell and people wake up, or the sluice. One or the other. Move!
-myroslava_dam_01	be04797de0c56190e658	1.00	3	21.5	1.48	13.5		What’s that humming?	What's that humming?
-myroslava_dam_02	82aacc32821455fe1e41	1.00	3	21.7	1.56	9.6		And if it goes?	And if it goes?
-myroslava_drought_01	89d227c15a9ebab7ac9f	1.00	3	21.2	4.87	12.3		The water’s going. And the lights with it… What’s happening?	The water's going, and the lights with it. What's happening?
+guard_drought_01	c94a87ec04150d5c1bd8	1.00	6	26.0	6.96	10.6		Water’s run off, and I’m still stuck standing here. What for? Nobody says.	Water's run off, and I'm still stuck standing here. What for? Nobody says.
+guard_drought_02	df8534b2f6429d4525e6	1.00	3	15.2	1.37	10.9		Ask me another.	Ask me another.
+guard_drought_03	94c52737d60d31b00279	1.00	3	18.3	3.45	13.0		Lamps are barely going. I’d look after yours.	Lamps are barely going. I'd look after yours.
+guard_mark_01	feee5ee12baec715cfca	1.00	3	35.4	6.52	11.0		Hold it! This is Dry Ford. What’s the water mark today? Colour, come on!	Hold it. This is Dry Ford. What's the watermark today? Color, come on.
+guard_mark_02	247b4be086dc6bc49ea3	1.00	3	15.3	3.20	12.8		Not my problem. It’s painted on the wall.	Not my problem. It's painted on the wall.
+guard_mark_03	d7e11bee08ed68f28fb8	1.00	3	26.6	3.90	10.0		Oh, you again. Go on then, what colour?	Oh, you again. Go on then, what color?
+guard_reminds_01	da95e34537308ace5fc0	1.00	4	25.2	6.62	12.1		What, forgotten already? Teofila, by the bell, up on the right. Hnat, left bank.	What? Forgotten already? Tofila, by the bell, up on the right. Hnat, left bank.
+guard_right_01	631007c62c549ff6fd7e	1.00	3	33.6	3.91	10.2		Huh. Orange it is. And who might you be?	Huh. Orange it is. And who might you be?
+guard_short_01	62f1624669373a391b2a	1.00	3	26.7	3.56	8.4		Yeah, yeah, go on. I know you.	Yeah, yeah. Go on. [laughing] I know you.
+guard_short_02	6e371e4739b919e436b0	1.00	3	30.8	6.69	7.9		My feet are soaked. All morning! Bah! Some job, this.	[sighing] My feet are soaked all morning. [spitting] Bah! Some job this.
+guard_short_03	7f82ca95008db6b6ebc7	1.00	3	30.8	6.18	13.9		Heard the bell, yeah. Who’s ringing it… Didn’t see a thing, all right? Leave me alone!	Heard the bell, yeah. Who's ringing it? Didn't see a thing, all right? Leave me alone.
+guard_story_01	14524333013bc7f5b37c	1.00	3	27.9	6.04	11.3		Every single night. Who’s ringing it? God knows. So go and find out.	Every single night. Who's ringing it? God knows. So go and find out.
+guard_story_04	aa13f8779bb1f1635cb2	1.00	8	29.5	4.56	14.9		Bell’s up on the right. Middle tier. Teofila’s right there, ask her.	Belle's up on the right, middle tier. Theophila's right there. Ask her.
+guard_story_05	e6ac4686aebbe366bdf5	1.00	7	25.0	6.75	13.2		Next, go to Hnat, Head of the Masons. Left bank. Bring him an answer, he’ll even pay you.	Next, go to Hnat, head of the Masons, Left Bank. Bring him an answer, he'll even pay you.
+guard_story_06	380e2883664e3e34a571	1.00	3	28.5	4.27	14.5		Right, off you go. Put that gun away, there’s people in there.	Right, off you go. Put that gun away. There's people in there.
+guard_surge_01	518185202e94c2ce498f	1.00	3	22.7	3.95	15.9		Where are you off to? Footbridge is under water, are you blind?	Where are you off to? Footbridge is underwater. Are you blind?
+guard_surge_02	1a6f94196a309804f002	1.00	3	26.9	4.31	12.3		Stay in the dry. Water goes down, then you can cross.	Stay in the dry. Water goes down, then you can cross.
+guard_tunnels_01	9ed9f24a118f1dec22c4	1.00	3	30.8	4.04	11.1		What? Oh, those… Abandoned. Nothing in there.	What? Oh, those. Abandoned. Nothing in there.
+guard_tunnels_02	b24a8ffaf26bbc5a8156	1.00	3	37.9	3.45	11.6		Who’s sweating?! Right, on your way, go!	Who's sweating? Right, on your way. Go.
+guard_weapon_01	95db2dbb8135168393b5	1.00	3	29.7	3.93	12.5		Whoa, whoa! Put that thing away, then we’ll talk.	Whoa, whoa. Put that thing away, then we'll talk.
+guard_who_01	b9a46dba8cd3923184b8	1.00	3	24.6	4.18	12.4		Mlyny…? What, where all those people died last year?	Mullany? What-- where all those people died last year?
+guard_who_02	2f34136ce97fb4801082	1.00	3	42.7	3.09	5.5		Oh… Right… sorry.	Oh, right. Sorry.
+guard_wrong_01	af3527cbb5f9b1c855ee	1.00	4	25.4	6.17	12.6		Nah. Back you go, there’s a shaft off to the side. It’s all there on the wall.	Nah, back you go. There's a shaft off to the side. [sighing] It's all there on the wall.
+guard_wrong_02	24985fc75894ceb8a9fa	1.00	3	37.7	4.62	14.7		Wrong again! Shine your lamp on it or something. It’s dark in there.	Wrong again. Shine your lamp on it or something. It's dark in there.
+hnat_calls_01	1f21f92997e91333758e	1.00	3	25.1	4.51	9.1		Hey! Madam! Over here! Swim to the light!	Hey, madam, over here. Swim to the light.
+hnat_calls_02	6ae36c1cae2eee13e865	1.00	3	24.2	4.44	13.1		This way, madam, to the water marks! I can reach you here!	This way, madam, to the watermarks. I can reach you here.
+hnat_calls_03	8a994b124843bc5fbd3e	1.00	3	29.9	4.37	10.8		Not that way! Look at the lantern! The lantern!	Not that way. Look at the lantern. The lantern.
+hnat_canal_01	81e248db8c63bad77e9d	1.00	8	24.5	7.69	8.2	rolls its r, 10.4 dB	We shall wall up the canal. Dry, quiet, warm. In a word, order.	We shall wall up the canal. Dry, quiet, warm. In a word, order.
+hnat_canal_02	fbdf63a4fd9a73d5e274	1.00	3	26.7	2.60	13.5		It will go where it is told, madam.	It will go where it is told, madam.
+hnat_canal_03	405be26bce9bb30ba7e5	1.00	3	32.7	5.97	9.4		The Counters! Let them count. We build walls. Full stop.	[laughs] The counters. Let them count. We build walls, full stop.
+hnat_drought_01	7fbfa2360751e8c22fb2	1.00	5	25.4	5.32	14.1		Nothing like a drought for bricklaying, madam! Do not obstruct! Move along!	Nothing like a drought for bricklaying, madam. Do not obstruct. Move along.
+hnat_drought_02	57ae7ab2bb7cf8d3a3cc	1.00	8	30.7	6.16	13.6	rolls its r, 9.4 dB	No water, and still that bell rings! So what has water got to do with it, I ask you?	No water, and still that bell rings. So what has water got to do with it, I ask you?
+hnat_known_01	4046fa2830ca273a54aa	1.00	3	32.0	4.34	12.2		You know who it is. I can see it in your eyes, madam!	You know who it is. I can see it in your eyes, madam.
+hnat_known_02	b233220dc5fb2d0694c2	1.00	3	39.6	5.74	10.1		Kindly step into the light, madam. Into the light. Closer.	Kindly step into the light, madam. Into the light. Closer.
+hnat_known_03	011c91f328f9f026d804	1.00	6	32.8	6.32	11.4		I am a patient man, madam. Up to a point! One name, and we part friends.	I am a patient man, madam, up to a point. One name and we part friends.
+hnat_meets_01	fee76d24fd71892a8147	1.00	3	29.9	4.95	11.5		Madam, you’re alive! There’s no way back. The dam’s gone.	Madam, you're alive. There's no way back. The dam's gone.
+hnat_meets_02	aafc22d6da0ce0f8311b	1.00	3	22.7	5.69	13.7		The bell rang, and people got out. But the water’s just below the middle tier!	The bell rang, and people got out, but the water's just below the middle tier.
+hnat_meets_03	a47b16aaba72d6feb068	1.00	5	18.5	4.47	14.1		Ostap got out of the sluice hall. Nobody knows where he is now.	Ostap got out of the sluice hall. Nobody knows where he is now.
+hnat_meets_04	3e3b6933eaa03cea3490	1.00	3	29.0	5.48	10.9		And the water’s gone on to Mlyny. A lot of it. An awful lot.	And the water's gone on to Melinae, a lot of it, an awful lot.
+hnat_meets_05	5f74661e1a9b97e57790	1.00	8	27.6	4.08	14.5		We don’t know if anyone there heard it. We’ve lost contact.	We don't know if anyone there heard it. We've lost contact.
+hnat_offer_01	84ddd0117eb2fed06e98	1.00	3	30.1	7.32	11.1		The walker, madam, I take it? Hnat Tseholka, Head of the Masons. And of all this.	The Walker, madam, I take it? Hnat Tseholka, head of the masons [laughs] and of all this.
+hnat_offer_02	670b83cb9bcd54563cf1	1.00	8	34.9	7.66	11.6	rolls its r, 10.5 dB	Disturbance of the peace, madam! That bell, every night! Bring me a name and I shall pay.	Disturbance of the peace, madam. That bell, every night. Bring me a name, and I shall pay.
+hnat_offer_03	1482204ac5f4967f4cea	1.00	3	32.6	7.05	11.2		Matches, madam. Dry ones! Five tubes, sealed. All in accordance with procedure.	Matches, madam. Dry ones, five tubes, sealed, all in accordance with procedure.
+hnat_offer_04	053f69b8939d74581044	1.00	3	33.5	6.84	7.6		By itself? Madam, not even a nail goes in by itself!	By itself? [laughs] Madam, not even a nail [laughs] goes in by itself.
+hnat_rescue_01	51bae097db7f9af3bfb0	1.00	3	27.4	5.87	8.5		Your hand! Give me your hand, madam! I’ve got you…	Your hand. Give me your hand, madam. [groans] I've got you.
+hnat_rescue_02	5e86d497b852f0a4253a	1.00	5	29.6	6.34	9.3		Not everyone got out. No bell, madam! Nobody rang the bell…	[sighs] Not everyone got out. No bell, madam. Nobody rang the bell.
+hnat_rescue_03	ef10f0e2351a1fd9b860	1.00	3	29.2	5.78	11.1		What happened in there? Where did all this water come from? Why?	What happened in there? Where did all this water come from? Why?
+hnat_rescue_04	e7f64248cbf76cec2ba0	1.00	3	18.0	7.38	11.5		The water’s gone on, down the tunnel. To Stari Mlyny. God knows who’ll survive there.	The water's gone on down the tunnel to Staré Mlýny. God knows who'll survive there.
+hnat_short_01	ec6d012a21e99402e6ed	1.00	3	27.9	4.46	12.1		A good wall is one nobody asks about. Write that down.	A good wall is one nobody asks about. Write that down.
+hnat_short_02	61352a1e19d6aa2d7c36	1.00	4	25.9	4.03	14.6		Mind the stairs, madam. There is no provision for a doctor.	Mind the stairs, madam. There is no provision for a doctor.
+hnat_short_03	b57ba4eaab754d938329	1.00	3	29.2	6.07	10.5		Complaints before supper, one at a time! You are today’s… ninth.	Complaints before supper, one at a time. [sighs] You are today's ninth.
+hnat_surge_01	4a9093c53ca8c4d46f8e	1.00	4	26.1	6.22	12.4		Remain calm! Perfectly ordinary high water! All in accordance with procedure!	Remain calm. Perfectly ordinary high water, all in accordance with procedure.
+hnat_surge_02	ca8a1e22824337de6b83	1.00	3	26.2	4.02	11.2		We shall build another! Up you go, madam, up!	We shall build another. Up you go, madam, up.
+hnat_surge_03	4cb904412521081b4891	1.00	3	32.2	4.26	10.1		Later, madam, later! Up you go! Up, I said!	Later, madam, later. Up you go. Up, I said.
+hnat_tunnels_01	c0bfa589aad8103895f9	1.00	3	28.1	4.86	14.2		Caved in, madam. Years ago. The boy draws any old thing he dreams up.	Caved in, madam, years ago. [laughs] The boy draws any old thing he dreams up.
+hnat_tunnels_02	a15bea8d40fe3b48e471	1.00	3	20.2	5.73	9.1		Cables, madam, go where they are told. So do people.	Cables, madam, go where they are told. So do people.
+hnat_wall_01	c07c93dc20b78f57e0ad	1.00	3	28.6	4.39	14.1		No standing here, madam! That wall is new, it could come down.	No standing here, madam. That wall is new. It could come down.
+hnat_wall_02	13e3c5fdde1c9a3e73c3	1.00	8	28.1	7.11	11.4	rolls its r, 9.8 dB	Water, madam. There is water behind every wall here. Such is the lie of the land.	Water, madam. [sighs] There is water behind every wall here. Such is the lie of the land.
+hnat_wall_03	49b5806d0180d780a4d0	1.00	3	34.9	6.05	11.2		Madam! I am wanted elsewhere. That is quite enough, good day to you!	Madam, I am wanted elsewhere. That is quite enough. Good day to you.
+myroslava_alone_01	29aa0effb0949eecfafb	1.00	3	21.4	7.94	11.3		Ringing… and nobody’s there. And the cable goes straight into the wall. Great. Just great.	Ringing and nobody's there, and the cable goes straight into the wall. Great, just great.
+myroslava_arrival_01	63b97841e92cdca6ac4e	1.00	5	24.5	2.60	11.9		Third night running, that bell.	Third night running, that bell.
+myroslava_aside_again_01	0273a2f5725325ff62c2	1.00	3	44.7	2.86	8.0		Right. Nobody saw that.	Right. Nobody saw that.
+myroslava_aside_again_02	f7f7babc85bc04a566f1	1.00	3	25.9	1.72	11.0		I meant to do that.	I meant to do that.
+myroslava_aside_again_03	2d586f33e37bae5d6eef	1.00	3	25.2	3.29	12.5		One more go. And use your head this time.	One more go, and use your head this time.
+myroslava_aside_bed_01	bd3e1cd830a498af9653	1.00	3	29.3	4.36	12.8		Mama always told me to stay out of puddles. Sorry, Mama.	Mama always told me to stay out of puddles. Sorry, Mama.
+myroslava_aside_bell_01	04ba96e81fbd3ac17fcd	1.00	3	28.1	4.54	11.7		All right, I can hear you! I’m not deaf, unlike some.	All right, I can hear you. I'm not deaf, unlike some.
+myroslava_aside_bitten_01	6c3af6115e2f4a4ba746	1.00	3	30.5	3.06	7.8		Ow! Damn it! Get off me!	Ow! Damn it! Get off me!
+myroslava_aside_bitten_02	a0622c0aaa8a50ce0c85	1.00	3	21.4	2.49	10.4		You filthy whiskery brute!	You filthy, whiskery brute.
+myroslava_aside_bitten_03	f49d0ac41299c70f871c	1.00	3	21.0	2.40	14.2		I hope your whiskers all drop off!	I hope your whiskers all drop off.
+myroslava_aside_boat_01	cf38e240bfa19d270fe3	1.00	3	30.8	3.54	9.6		A cruise. With a view of the fish.	A cruise with a view of the fish.
+myroslava_aside_bricked_01	275cf442b3f14bd7d888	1.00	3	33.0	3.85	12.5		Oh, damn you all to hell! They’ve bricked it up!	Oh, damn you all to hell. They've bricked it up.
+myroslava_aside_bricked_02	8ffeda843b2b98e6936f	1.00	3	38.2	3.68	9.2		Fresh brickwork… And it’s so thin.	Fresh brickwork, and it's so thin.
+myroslava_aside_crank_01	ccfb9c61be6d70acc887	1.00	3	30.5	4.98	12.2		Crank, crank, crank… I’ll end up with arms like a blacksmith.	Crank, crank, crank. I'll end up with arms like a blacksmith.
+myroslava_aside_dark_01	3ea2bc7883216ed319d7	1.00	3	19.5	3.69	9.2		Not one lamp. Such a warm welcome.	Not one lamp. Such a warm welcome.
+myroslava_aside_deep_01	54a427525138eeb2dbf9	1.00	3	44.5	3.13	8.6		It’s deep here… I’m scared.	It's deep here. I'm scared.
+myroslava_aside_door_01	8c6e76f1769b18db26ec	1.00	3	27.5	4.54	13.9		Locked from the inside. So what are the boards for, decoration?	Locked from the inside. So what are the boards for? Decoration?
+myroslava_aside_empty_01	ccf3a654c8b568f7512d	1.00	3	24.0	4.50	9.8		Empty. Lovely. I’ll just bark at them, then.	Empty. Lovely. [sighs] I'll just bark at them then.
+myroslava_aside_feeler_01	5478bbcaa464d5fc58bc	1.00	3	27.2	5.14	8.2		What… Are those whiskers?! No. No, no, no.	What? Are those whiskers? No. No, no, no.
+myroslava_aside_flees_01	5c17502c43e7b027483d	1.00	3	24.2	3.82	7.6		Go on, run! Run home to Mama!	Go on, run. [laughs] Run home to mama.
+myroslava_aside_gate_01	11dc6c79b5f462a62e7e	1.00	3	19.1	5.54	12.6		Eighteen eighty-nine. Wow. That’s older than anything I’ve ever eaten.	eighteen eighty-nine. Wow, that's older than anything I've ever eaten.
+myroslava_aside_guard_01	e4ef7a1b9c21acecea36	1.00	3	22.1	3.56	12.1		What a charmer. Forgot the flowers, though.	What a charmer. Forgot the flowers, though.
+myroslava_aside_hall_01	a46221fdb0df7168aa0f	1.00	3	25.1	6.20	10.2		Oh, wow. All right, it’s pretty. Stinks a bit, but it’s pretty.	Oh, wow. All right. It's pretty. Stinks a bit, but it's pretty.
+myroslava_aside_hall_02	f1dd6deb52c3ea274efe	1.00	3	24.6	6.47	11.7		Two hundred people on planks over water. Genius. Whose bright idea was that?	Two hundred people on planks over water. Genius. Whose bright idea was that?
+myroslava_aside_hide_01	683b0086a570984c5672	1.00	3	23.8	4.76	13.0		Funny town. Mention the tunnels, and suddenly everyone’s deaf.	Funny town. Mention the tunnels and suddenly everyone's deaf.
+myroslava_aside_hide_02	eef466cccace0a86d7ff	1.00	3	25.7	4.08	13.7		And they can’t even lie properly. It’s almost insulting.	And they can't even lie properly. It's almost insulting.
+myroslava_aside_hiding_01	9385bd22653bace4095a	1.00	3	43.6	3.19	9.7		I’m a rock. A very pretty rock.	I'm a rock, a very pretty rock.
+myroslava_aside_hnat_01	a1467486af64b73823e5	1.00	3	26.0	5.03	10.7		Ooh, how grand. I bet he sleeps with his rubber stamp.	Ooh, how grand. [laughs] I bet he sleeps with his rubber stamp.
+myroslava_aside_idle_01	90807cc660e159154337	1.00	3	26.2	4.92	6.9		Thinking… Thinking… Nope, nothing.	Thinking, thinking. [sighing] Nope, nothing.
+myroslava_aside_idle_02	551a4fe1635d9b87bffb	1.00	3	23.1	3.36	12.5		Well? Are we going, or putting down roots?	Well, are we going or putting down roots?
+myroslava_aside_killed_01	a5e0ed92e4f6adbf5f51	1.00	3	22.7	2.96	12.2		There. Not so whiskery now, are you?	There. Not so whiskery now, are you?
+myroslava_aside_killed_02	864caf8578e12a77081a	1.00	3	27.7	3.10	9.0		Anyone else? No? Thought so.	Anyone else? No? Thought so.
+myroslava_aside_ladder_01	d32793a898902e6298ae	1.00	3	27.7	7.23	9.1		Ladder. Another ladder. They say people used to have lifts. Liars.	Ladder. Ugh, another ladder. They say people used to have lifts. Pfft, liars.
+myroslava_aside_lamp_01	d2c628fa5cd7f324bd22	1.00	3	22.7	4.17	9.1		No, no, no. Not now, you rotten thing!	No, no, no. Not now, you rotten thing.
+myroslava_aside_last_01	31c821f912bad4ed034c	1.00	3	27.1	4.57	11.6		Last harpoon. Come on, sweetheart, don’t let me down.	Last harpoon. Come on, sweetheart, don't let me down.
+myroslava_aside_lost_01	b482673f07149b3e1125	1.00	3	32.9	5.43	8.5		Left… been there. Right… been there too. Damn.	Left, been there. Right, been there too. Damn.
+myroslava_aside_lost_02	5e7f36eac926ca4e6356	1.00	3	24.3	4.14	7.0		Who built this? A drunk mole?	Who built this? [laughs] A drunk mole?
+myroslava_aside_map_01	69a1fa3b264fd712a1e7	1.00	3	28.6	7.63	8.4		Right, a map. Which way’s up? Who taught him to draw, a chicken?	Right, a map. Which way is up? [laughs] Who taught him to draw? A chicken?
+myroslava_aside_maps_differ_01	efd87bc44d99e7e53526	1.00	3	25.6	4.21	14.0		Hang on. Where are the tunnels? They were on the other map.	Hang on, where are the tunnels? They were on the other map.
+myroslava_aside_maps_differ_02	85c31b8c200af1cefe73	1.00	3	22.9	5.47	11.3		Ooh, tunnels! Funny, the boy’s map hasn’t got any. Well, well.	Ooh, tunnels. Funny, the boys' map hasn't got any. Well, well.
+myroslava_aside_mason_01	ad57ec951cee6875838e	1.00	3	24.9	5.23	10.9		Look, can’t we talk about this? No? Suit yourself, idiot.	Look, can't we talk about this? No? Suit yourself, idiot.
+myroslava_aside_matches_01	cf714adedcfbebb406bf	1.00	3	26.8	4.38	10.0		Matches! I’m rich. Well, by their standards.	Matches. I'm rich. Well, by their standards.
+myroslava_aside_misfire_01	d164f4512acf4a090145	1.00	3	26.8	2.84	6.3		Click. Ooh, scary.	Click. Ooh, scary.
+myroslava_aside_miss_01	4f27d9155e357fd3828e	1.00	3	25.0	4.32	10.0		Got it! The wall. It’s terrified of me now.	Got it. The wall, it's terrified of me now.
+myroslava_aside_miss_02	9b7729f21eb396149a97	1.00	3	25.0	3.06	12.4		One of us is crooked, and it’s not me!	One of us is crooked, and it's not me.
+myroslava_aside_passage_01	7f3df25ad314bbbf86ba	1.00	3	21.5	4.61	10.2		Dark, cramped and stinking. Ah, just like home.	Dark, cramped, and stinking. Ah, just like home.
+myroslava_aside_pool_01	8ce1680ad0a76f5d35f7	1.00	3	24.4	5.19	9.8		Be clever, Myroslava. Don’t go in… And in she goes.	Be clever, Miroslava. Don't go in. And in she goes.
+myroslava_aside_sluice_01	821c7e3a86749f110734	1.00	3	35.7	1.73	14.5		Wait, what does that say?	Wait, what does that say?
+myroslava_aside_sluice_02	266ff2638a7bd5cba8ef	1.00	3	22.0	2.91	4.5		Shlu… Shluza.	Schlu... Schluza.
+myroslava_aside_sluice_03	c1d1d4439b0140cb9cb4	1.00	3	29.2	3.38	10.4		Sluice, maybe? Something like that.	Sluice, maybe? Something like that.
+myroslava_aside_sluice_04	737f8e53e323d56416ca	1.00	3	18.4	5.16	14.9		All the old stuff here has writing like that. Dug by some Poles, so they say.	All the old stuff here has writing like that. Dug by some Poles, so they say.
+myroslava_aside_sluice_05	6928713e31e7585df3c8	1.00	3	23.6	3.82	13.4		So where do you open it? Better have a look around.	So where do you open it? Better have a look around.
+myroslava_aside_stove_01	0ec8e12412e3f8b103c5	1.00	3	16.5	3.82	11.5		Time to dry off, my friend. You and me both.	Time to dry off, my friend. [laughs] You and me both.
+myroslava_aside_struck_01	cef2927d02c28cee37a5	1.00	3	27.7	3.46	9.5		Ow! Hitting a woman? What a hero!	Ow. Hitting a woman? What a hero.
+myroslava_aside_struck_02	9b264bae1e0641e17813	1.00	3	25.9	2.77	7.2		Damn you! That hurt!	Damn you. That hurt.
+myroslava_aside_swarm_01	64040f9d393032270937	1.00	3	21.9	4.21	10.0		Oh, Mama… There’s a whole village of them.	Oh, mama. There's a whole village of them.
+myroslava_aside_swim_01	93aad3d7f04d0b2809e4	1.00	3	24.6	4.34	11.3		Don’t look down. Don’t look down… Damn, I looked.	Don't look down. Don't look down. Damn, I looked.
+myroslava_aside_sych_01	e82a77eddd8a5b1050c2	1.00	3	20.6	7.08	12.1		Perfectly normal town. One mumbles, the next one hisses from a corner. I love it here.	Perfectly normal town. One mumbles, the next one hisses from a corner. [laughs] I love it here.
+myroslava_aside_teofila_01	8b058d5171339563f052	1.00	8	20.3	3.96	12.1	rolls its r, 9.9 dB	Lovely chat. Shame she didn’t hear a word of it.	Lovely chat. Shame she didn't hear a word of it.
+myroslava_aside_tunnel_01	a020772a632567873d86	1.00	3	23.3	7.56	11.0		Two days in these pipes. Two! Knee-deep in God knows what. And I’d rather not know.	Two days in these pipes. Two! Knee-deep in God knows what, and I'd rather not know.
+myroslava_aside_tunnel_02	d6e0ca226b1a47354b51	1.00	3	30.8	7.53	9.6		Well, who else would they send? Petro? Petro would get lost in a bucket.	Well, who else would they send? Petro? [laughs] Petro would get lost in a bucket.
+myroslava_aside_tunnel_03	60be317d6579abd5d712	1.00	3	20.5	7.21	11.8		You go, Myroslava, you’re the clever one. Ha. The clever one would’ve stayed at home.	You go, Miroslava. You're the clever one. Ha! The clever one would have stayed at home.
+myroslava_aside_wade_01	6d33ae0e3df28a56e597	1.00	3	34.0	3.77	7.4		Cold! Oh, hell, that’s cold…	[gasps] Cold! Oh, hell, that's cold.
+myroslava_aside_wait_01	0c63534be94a52bcd36b	1.00	3	27.9	6.01	9.2		Standing around, listening, smelling fish. What a life.	Standing around, listening, smelling fish. [sighs] What a life.
+myroslava_aside_wait_02	a4b73950b645acee50b8	1.00	3	23.2	4.30	15.3		If that bell goes one more time, I’m giving it a piece of my mind.	If that bell goes one more time, I'm giving it a piece of my mind.
+myroslava_aside_water_01	805524c86d3b04c7eb7b	1.00	3	31.4	5.65	9.7		Please don’t be water… Of course it’s water. What else?	Please don't be water. Ugh, of course it's water. What else?
+myroslava_aside_wayback_01	d29e7a8d105fb03c478e	1.00	3	20.2	4.17	10.6		“To Dry Ford.” Aha. So this is the way back.	To Dry Ford. Uh-huh, so this is the way back.
+myroslava_aside_weapon_01	8d763ad19202a96a72c0	1.00	3	26.0	3.58	9.5		Relax, I hardly ever shoot anyone.	Relax. I hardly ever shoot anyone.
+myroslava_aside_yurchyk_01	66b1d7b652061727f218	1.00	3	22.2	4.37	10.5		That young, and already a crook. He’ll go far.	That young and already a crook. [laughs] He'll go far.
+myroslava_bell_01	e36f9cba467c0892d101	1.00	4	27.6	1.61	17.4		Who’s doing all the ringing?	Who's doing all the ringing?
+myroslava_bell_02	3b6e8a1e4bc7d886a564	1.00	3	25.1	2.84	12.3		The bell, I said! Who’s ringing it?	The bell, I said. Who's ringing it?
+myroslava_bricks_01	6aeb0a66f6fac2fcbe3d	1.00	3	22.5	5.46	12.8		Brand new bricks. And they left a hole. Real professionals, damn them.	Brand new bricks, and they left a hole. Real professionals, damn them.
+myroslava_cable_01	0907a65689ea4ee5dfce	1.00	3	22.7	2.63	9.1		So the bell, that’s you.	So the bell, that's you.
+myroslava_cable_02	3a8fbc84b13c9e306359	1.00	3	23.8	4.66	14.8		And you couldn’t just go and tell them? You’ve got legs. And a mouth.	And you couldn't just go and tell them? You've got legs and a mouth.
+myroslava_calls_01	f57c4281035224a59edb	1.00	3	24.3	3.00	7.0		Ostap! Where are you?	Oh, stop. Where are you?
+myroslava_calls_02	85f4e6f35583e7452efc	1.00	3	15.8	4.06	12.8		He’s gone quiet… Nobody could be alive in there now.	He's gone quiet. Nobody could be alive in there now.
+myroslava_canal_01	bfd7ef02c296a51d9a1c	1.00	3	38.3	3.80	12.4		But you do it so nicely. Where’s it run off to?	But you do it so nicely. Where's it run off to?
+myroslava_crack_01	2854780ece73714aed18	1.00	4	23.5	5.18	14.1		Ring the bell, and people wake up… Or the sluice. One or the other. Move!	Ring the bell and people wake up, or the sluice, one or the other. Move.
+myroslava_dam_01	f715aaa7fec7b65724b2	1.00	3	35.6	1.52	13.2		What’s that humming?	What's that humming?
+myroslava_dam_02	e8b2fb21cfca5d16d372	1.00	3	16.7	1.60	9.4		And if it goes?	And if it goes?
+myroslava_drought_01	1929763a51c46edb1925	1.00	3	23.4	4.60	13.0		The water’s going. And the lights with it… What’s happening?	The water's going, and the light's with it. What's happening?
 myroslava_end_silence_01	fe3cf356e45f123918c8	1.00	3	30.5	5.11	14.1		The new mark is level with the old one. As if nothing had ever happened.	The new mark is level with the old one, as if nothing had ever happened.
 myroslava_end_silence_02	3d472d8241ffe5dedeff	1.00	3	24.8	3.77	11.4		And the water went on to Mlyny. To my home.	And the water went on to Meline, to my home.
 myroslava_end_truth_01	5af7b4a241f93cdc024e	1.00	3	14.3	4.89	11.9		There’s a new mark. Look, it’s higher than all the others.	There's a new mark. Look, it's higher than all the others.
@@ -153,10 +153,10 @@ myroslava_epilogue_silence_07	b9b0949a37c7404b0aa6	1.00	3	19.8	3.82	15.7		But if
 myroslava_epilogue_silence_08	6232778bbb6b97cf16ab	1.00	3	23.0	6.44	13.4		And who was I supposed to tell? Hnat is a lying monster. I’m lucky he didn’t drown me.	And who was I supposed to tell? Hnat is a lying monster. I'm lucky he didn't drown me.
 myroslava_epilogue_truth_01	1a891a9f00c697076792	1.00	3	21.5	4.08	10.8		I rang the bell. And everyone here is alive.	I rang the bell, and everyone here is alive.
 myroslava_epilogue_truth_02	3281cc3776e8da007edf	1.00	3	22.5	7.28	12.1		But all the water went on to Mlyny. To my home. I woke strangers, but not my own people.	But all the water went on to Mlenne, to my home. I woke strangers, but not my own people.
-myroslava_food_01	caa024ea6d0eef85aee6	1.00	3	24.5	2.71	12.5		Three of you. And four soup bowls.	Three of you, and for soup bowls.
-myroslava_food_02	15899f0f2e16806e557c	1.00	3	26.9	4.41	10.9		Nobody! Bowls, I said! Your soup’s getting cold!	Nobody. Bowls, I said. Your soup's getting cold.
-myroslava_hurry_01	f8e54714a15307927720	1.00	6	22.3	5.08	14.6		The red wheel’s jammed. The rusty one’s up top, in the tunnel to Dry Ford!	The red wheel's jammed. The rusty one's up top, in the tunnel to Dry Ford.
-myroslava_hurry_02	57158f194755d39fa87a	1.00	4	22.6	5.44	14.5		The bell’s over the gangway, by the stairs. The wheel’s in the tunnel. Come on!	The bell's over the gangway, by the stairs. The wheel's in the tunnel. Come on.
+myroslava_food_01	e561ed7e8c10536204b8	1.00	3	33.8	3.51	9.7		Three of you. And four soup bowls.	Three of you and four soup bowls.
+myroslava_food_02	3e2dfc4eb19fedb1606b	1.00	3	27.3	4.37	11.0		Nobody! Bowls, I said! Your soup’s getting cold!	Nobody. Bowls, I said. Your soup's getting cold.
+myroslava_hurry_01	b2eceb8bd7da20633e8d	1.00	3	22.2	4.70	15.7		The red wheel’s jammed. The rusty one’s up top, in the tunnel to Dry Ford!	The red wheel's jammed. The rusty one's up top, in the tunnel to Dryford.
+myroslava_hurry_02	bb958ecde44d941aaf62	1.00	8	23.0	5.44	14.5	rolls its r, 15.4 dB	The bell’s over the gangway, by the stairs. The wheel’s in the tunnel. Come on!	The bell's over the gangway, by the stairs. The wheel's in the tunnel. Come on.
 myroslava_intro_01	0216a77c81fbda43fc13	1.00	4	12.7	5.79	11.1		In twenty twenty-eight, war broke out in Ukraine. A nuclear war.	In twenty twenty-eight, war broke out in Ukraine, a nuclear war.
 myroslava_intro_02	ebfa0f548b4d304a69d9	1.00	4	11.0	4.14	10.4		And then the cities were gone. Simply gone.	And then the cities were gone, simply gone.
 myroslava_intro_03	1d4a10d9b39736ed7d8c	1.00	4	11.0	5.95	11.1		Why it began, who struck first… There’s no one left who could say.	Why it began, who struck first, there's no one left who could say.
@@ -168,90 +168,90 @@ myroslava_intro_08	80e7144809d421d58c20	1.00	4	10.7	5.25	11.2		It’s dark up th
 myroslava_intro_09	543e07f8ae31cdc2a782	1.00	4	13.8	8.05	10.8		Down here, water turns a wheel, and a lamp burns. While there is water, there is light.	Down here, water turns a wheel, and a lamp burns. While there is water, there is light.
 myroslava_intro_11	80d32b9e5ac648c290db	1.00	4	13.6	8.82	10.2		My name is Myroslava. I’m a tunnel walker. I go from settlement to settlement in the dark.	My name is Miroslava. I'm a tunnel walker. I go from settlement to settlement in the dark.
 myroslava_intro_12	93a7e0337a4d16b0ec87	1.00	4	10.4	2.89	10.0		And I’m afraid of deep water.	And I'm afraid of deep water.
-myroslava_known_01	d0b5ef15f98e173c4aeb	1.00	3	24.3	3.95	8.6		My eyes? Yes, lovely, aren’t they?	My eyes? Yes, lovely, aren't they?
-myroslava_known_02	8905f1790ee2bea03c1b	1.00	3	24.9	3.32	12.0		Don’t shout at me. Two can play at that.	Don't shout at me. Two can play at that.
-myroslava_ledger_01	0076ae6596c11514404b	1.00	3	27.4	2.78	12.2		And all these names, who are they?	And all these names, who are they?
-myroslava_ledger_02	5ab4a45c0d45b671f26a	1.00	3	17.8	1.04	8.7		And when?	And when?
-myroslava_light_01	49b773e32998eb4cf307	1.00	4	20.2	2.89	10.0		Yes, yes, let there be light.	Yes, yes, let there be light.
-myroslava_map_01	ff2162613ab9158adabc	1.00	3	13.8	1.65	9.7		So why the dark?	So why the dark?
-myroslava_map_02	18be256e1904171e1beb	1.00	3	22.8	4.23	11.3		Fine, hand over your scribble. I’ve got matches.	Fine. Hand over your scribble. I've got matches.
-myroslava_maps_01	af055b4933ceeca89026	1.00	3	23.2	3.03	14.2		The water was different yesterday, maestro.	The water was different yesterday, Maestro.
-myroslava_maps_02	7ff596d813b1cd007ef8	1.00	3	22.7	3.42	6.1		Oh. Honest, at least.	[chuckles] Oh, honest, at least.
-myroslava_mark_01	f97881c6a4ffda709a7e	1.00	3	27.8	4.62	13.0		What am I, your decorator? I’ve never even been here before.	What am I, your decorator? I've never even been here before.
-myroslava_mark_02	23ed5653d86b823c6773	1.00	3	21.5	0.88	8.0		Orange.	Orange.
-myroslava_mark_03	830c8464d2a71132b90a	1.00	3	24.2	3.54	8.2		White. Pure as my conscience.	White. [laughs] Pure as my conscience.
-myroslava_mark_04	239bb80751a0ad87ecf4	1.00	3	25.6	3.06	6.2		Blue. Well… bluish.	Blue. Well, bluish.
-myroslava_mark_05	2560889a00939ab1a029	1.00	3	29.2	5.09	9.0		Ooh, aren’t we strict. Fine, I’ll go and look.	Ooh, aren't we strict? Fine, I'll go and look.
-myroslava_market_01	7a8481f5d2f1e69af0f5	1.00	3	21.7	3.04	15.1		And there goes your perfectly ordinary market.	And there goes your perfectly ordinary market.
-myroslava_masons_01	1a10a7ad7172b6b83f3b	1.00	3	26.3	3.79	11.3		So where will the water go? In your pocket?	So where will the water go? [laughs] In your pocket?
-myroslava_masons_02	05d0ccf31795588b1104	1.00	3	22.8	2.59	15.4		And the Counters are thrilled, I’m sure.	And the counters are thrilled, I'm sure.
-myroslava_offer_01	a79eddc1671981270def	1.00	4	25.9	3.02	9.6		Oh, you’re paying? What with?	Oh, you're paying? What with?
-myroslava_offer_02	e2eb88d2077dab8d9495	1.00	3	24.5	4.34	12.2		And what if it rings by itself? Out of sheer boredom.	And what if it rings by itself, out of sheer boredom?
-myroslava_ostap_01	31fb06fc839b792ba735	1.00	3	28.1	3.82	9.9		Evening… Ostap. It is Ostap, isn’t it?	Evening, Ostap. It is Ostap, isn't it?
-myroslava_ostap_02	641f3a8c91591f77409c	1.00	3	14.6	2.12	10.8		Water doesn’t eat soup.	Water doesn't eat soup.
-myroslava_ostap_03	32232bb4f172a0a3efbc	1.00	3	19.3	3.47	13.3		She didn’t say a word. So I counted the bowls.	She didn't say a word, so I counted the bowls.
-myroslava_ostap_04	82f5af4df6ea03cb6b77	1.00	3	22.8	5.46	10.6		No, I’m on my own. Hnat wouldn’t have me. And who are you?	No, I'm on my own. Hnat wouldn't have me. And who are you?
-myroslava_ostap_05	129b80ba7bd9e089d0c5	1.00	3	23.4	2.51	12.0		Well, somebody got that wrong.	Well, somebody got that wrong.
-myroslava_passage_01	449cbf683bee22ae27c4	1.00	3	25.2	2.02	10.9		What do you mean, was?	What do you mean? Was?
-myroslava_passage_02	05c5fa8229814cb6e655	1.00	3	21.0	1.60	13.8		And who bricked it up?	And who bricked it up?
-myroslava_quarrel_01	7677f9bdcf8fef9e5d4d	1.00	3	22.1	4.25	12.7		The fish? Your screeching’s already finished them off!	The fish? Your screeching's already finished them off.
-myroslava_quarrel_02	a065b86beae95d1e017a	1.00	3	26.5	4.23	8.7		Stranger or not… your fish is rotten.	Stranger or not, your fish is rotten.
-myroslava_quiet_01	f081e6ff1a09231f32af	1.00	4	25.4	2.01	10.0		I never said a word.	I never said a word.
-myroslava_quiet_02	db1e7efa5c0ff4aebe80	1.00	3	19.3	1.81	10.5		You’re sure, right?	You're sure, right?
-myroslava_reminds_01	a1bdaa969cd7e38d3f20	1.00	3	21.1	3.79	9.8		No. Just checking you’re still awake.	No, just checking you're still awake.
-myroslava_secret_01	a455baae5b5e1ff6db2b	1.00	3	20.3	2.87	12.5		The soup got there. Still warm, too.	The soup got there, still warm too.
-myroslava_secret_02	edd35619550dcc21d2f0	1.00	3	22.4	2.42	11.2		Oh, so now you can hear me.	Oh, so now you can hear me.
-myroslava_secret_03	fed161a06b4f92cae332	1.00	3	28.8	2.25	8.9		Not a soul. For now.	Not a soul, for now.
-myroslava_silence_01	ffc72b7e8ddf6fa4beba	1.00	3	24.2	6.71	10.0		It opened… It actually opened! So I’ve saved them all. I must have.	It opened. It actually opened. So I've saved them all. I must have.
-myroslava_story_01	08d8803f6049e6c8853f	0.99	8	23.9	3.67	11.7		Myroslava. Tunnel walker. From Stari Mlyny.	Miroslava, Tunnel Walker from Stary Mlyn.
-myroslava_top_01	ef565c8027e8fd76ca6b	1.00	3	23.8	2.08	13.9		And what’s so great up there?	And what's so great up there?
-myroslava_top_02	a852e4a7fb712faf9107	1.00	8	18.5	4.03	9.4	hardly rolls its r, 3.7 dB	So they say. I’ve only ever seen rain.	So they say. I've only ever seen rain.
-myroslava_truth_01	636011224103a42d5580	1.00	3	22.5	5.05	12.7		Right, that’s that. Too late for the sluice. Up the stairs, run!	Right, that's that. Too late for the sluice. Up the stairs, run.
-myroslava_tunnels_01	9087f0ead5f09b04c265	1.00	6	23.9	3.47	13.5		It says “Abandoned tunnels”. What’s that about?	"It says, ""Abandoned tunnels."" What's that about?"
-myroslava_tunnels_02	dc6e3dce894c5bdd1daa	1.00	3	24.4	2.91	14.8		So why did you put them on the map, genius?	So why did you put them on the map, genius?
-myroslava_tunnels_03	a105dd9a90cfc52f067f	1.00	3	21.3	3.71	13.2		So what was in those tunnels? The abandoned ones?	So what was in those tunnels, the abandoned ones?
-myroslava_tunnels_04	df565319931ccd713579	1.00	3	25.2	2.49	11.6		The tunnels! Behind the wall!	The tunnels, behind the wall.
-myroslava_tunnels_05	d82652a41b0f80f9b0d3	1.00	3	25.4	4.69	13.0		Abandoned tunnels, the map says. What’s down there, treasure?	Abandoned tunnels, the map says. What's down there? Treasure?
-myroslava_tunnels_06	b997713db7037d48fe9a	1.00	3	27.8	4.36	12.2		Sure. And the bell cable just happens to go in there.	Sure, and the bell cable just happens to go in there.
-myroslava_tunnels_07	4a573f10f819f09dfd77	1.00	4	24.7	4.00	11.8		How come you left out the tunnels? Sych didn’t.	How come you left out the tunnels? [scoffs] Sitch didn't.
-myroslava_tunnels_08	c39405c7b873f21ab994	1.00	3	20.5	4.03	8.7		A blot that can spell. Clever blot.	A blot that can spell. [laughs] Clever blot.
-myroslava_tunnels_09	64305d7e395ee80dfbb7	1.00	3	20.0	3.42	13.2		So what’s behind that wall of yours? Tunnels?	So what's behind that wall of yours? Tunnels?
-myroslava_tunnels_10	c51500eda0be26ce9580	1.00	3	19.0	2.07	12.6		Then why are you sweating?	Then why are you sweating?
-myroslava_wall_01	d4cde339136a09b27003	1.00	3	24.4	1.72	12.2		And what’s behind it?	And what's behind it?
-myroslava_wall_02	445f9d252bcde79d429e	1.00	7	20.4	2.94	9.2		Water. In a drought. Right.	Water in a drought, right?
-myroslava_water_01	fc0ff872a68f0de3e951	1.00	3	22.9	2.99	12.4		And who cut off the water? You again?	And who cut off the water? You again?
-myroslava_who_01	63315430cf3775fd9618	1.00	3	21.6	2.53	7.5		Yes. My family too.	Yes, my family too.
-myroslava_who_03	64d7008a951010627ccd	1.00	3	21.3	5.19	14.1		Forget it. I hear your bell won’t shut up. I’ve been sent to take a look.	Forget it. I hear your bell won't shut up. I've been sent to take a look.
-ostap_alive_01	09f2c09f790b09426033	1.00	3	27.2	8.57	8.9		Alive… I’m alive. Strange, that. Said it out loud and… gave myself a fright.	Alive. I'm alive. [laughs] Strange that. Said it out loud and gave myself a fright.
-ostap_bell_01	7cd8cea3c7824cbf43dd	1.00	4	30.2	8.13	9.0		I… well, yes. That cable, there. Water pushes, I pull. It pushes, I pull.	I... Well, yes. That cable there. Water pushes, I pull. [laughs] It pushes, I pull.
-ostap_bell_02	0f51b6a5297e196a5c84	1.00	3	19.4	5.80	12.9		To them I’m dead. And if I walk in alive… Hnat won’t let me get a word out.	To them, I'm dead. And if I walk in alive, Hnat won't let me get a word out.
-ostap_calls_01	5ef141378e1e57d9a318	1.00	8	26.8	6.88	6.1	6.1 letters a second; hardly rolls its r, 3.2 dB	Help! Help me, girl! Over here! Over here!	Help! Help me, girl! Over here! Over here!
-ostap_calls_02	7721298e9e6677880bb6	1.00	3	27.7	7.28	6.2		Here! Here! The water’s taken my house! Help!	Here! Here! [coughing] The water's taken my house. Help!
-ostap_calls_03	00795557446a670e7a34	1.00	3	23.8	6.09	8.0		Over here… I’m still holding on! Can you hear me?	Over here. I'm still holding on. Can you hear me?
-ostap_calls_04	7bb9e47004a35dcd7bc7	1.00	7	22.7	2.97	4.7		Help me… Girl…	Help me, girl.
-ostap_crack_01	15d857a74c9ae9ff70c9	1.00	3	24.4	5.94	10.1		The dam’s burst! It’s the bell or the old sluice! Run, girl!	The dam's burst. It's the bell or the old sluice. Run, girl.
-ostap_dam_01	dd956f88e88bcec78761	1.00	3	31.8	6.70	10.7		The dam. Won’t last the night. And Hnat knows. He knows, and not a word.	The dam won't last the night, and Hnat knows. He knows and not a word.
-ostap_dam_02	bb341d926b325b4248ae	1.00	3	26.1	6.94	9.7		Then the bell. You ring it, people wake up, and some… some get out.	Then the bell. You ring it, people wake up, and some, some get out.
-ostap_dam_03	975143824b6f751e0742	1.00	3	22.6	9.75	9.0		Or… the old sluice. Hundred years shut. Might work, might take all the water… might not.	Or the old sluice, hundred years shut. Might work, might take all the water, might not.
-ostap_dam_04	826ee013767d39d3231f	1.00	3	23.0	4.29	11.2		Go and look at the dam. There, from the gangway.	Go and look at the dam, there from the gangway.
-ostap_drought_01	1b03d2532e63e58d6732	1.00	3	29.3	7.95	11.3		I keep it steady, so you can count. While it rings, the whiskery ones… well, they go deaf.	I keep it steady so you can count. While it rings, the whiskery ones, [laughs] well, they go deaf.
-ostap_drought_02	ff842ba9d74e29807807	1.00	3	32.3	6.42	10.3		Stove’s warm. Dry your gun off. Wet, it… well, it won’t fire, wet.	Stove's warm. Dry your gun off. Wet it... Well, it won't fire wet.
-ostap_first_01	3b55f362243e8f0ccf03	1.00	3	32.5	6.69	8.5		Quiet… quiet. Hnat sent you? No… His lot make more noise.	Quiet, quiet. Knut sent you? No, his lot make more noise.
-ostap_first_02	7feb7f68b6857f4b5c13	1.00	5	24.5	8.52	8.9		Me? Ostap. I mind the sluice. The ledger… the ledger says the water took me.	Me? Ostap, I mind the sluice. The ledger, the ledger says the water took me.
-ostap_first_03	2dec6054e8889e0c696d	1.00	3	30.8	6.80	8.2		Somebody was in a hurry. And me… well, here I am. Alive.	Somebody was in a hurry. And me, well, here I am, [coughs] alive.
-ostap_guessed_01	c7a027edf7f497992389	1.00	3	30.4	6.30	10.3		What… what did you call me? I’m… but I’m gone. The water took me.	What, what did you call me? I'm... but I'm gone. The water took me.
-ostap_guessed_02	b40d336bbda8a207e1ee	1.00	3	31.8	8.66	5.8		Oh, Teofila… I told her… bring the smaller basket!	"Oh, Teofila. [laughs] I told her, [laughs] ""Bring the smaller basket."""
-ostap_look_01	114cfd27ea2b2faf0f30	1.00	3	25.1	6.17	13.5		I’ve got the door open. Go and look at the dam, from the gangway… Listen to it hum!	I've got the door open. Go and look at the dam from the gangway. Listen to it hum.
-ostap_now_01	ce95c6d2eb1d4eded10e	1.00	8	27.2	4.34	6.7	6.7 letters a second	Don’t ask! Don’t ask me… Run!	Don't ask. Don't ask me. Run.
-ostap_now_02	e57425678df67d06034c	0.98	8	27.8	4.80	13.3		The bell’s over the gangway! The wheel’s in the Dry Ford tunnel!	The bell's over the gangway. The wheel's in the dry fort tunnel.
-ostap_run_01	aacb0529d3241f2645da	1.00	3	25.4	5.61	13.5		The sluice? Hurry, the water’s coming up! Wheel’s in the tunnel to Dry Ford!	The sluice? Hurry, the water's coming up. Wheels in the tunnel to dry ford.
-ostap_short_01	c705bf4fb8f6a836cb95	1.00	3	24.4	4.85	12.8		There’s no harm in the water. It just… it’s got nowhere to go.	There's no harm in the water. It just... It's got nowhere to go.
-ostap_short_02	4e391e7bae3167e20982	1.00	3	30.1	7.36	9.4		Don’t… don’t mind me. Words, I… lose them. Had nobody to say them to.	Don't, don't mind me. Words, I lose them. [sighs] Had nobody to say them to.
-ostap_short_03	0cae77bf71642b9c4304	1.00	5	28.0	7.18	10.7		Three bolts, three neighbours. They creak at me, and I… I say something back.	Three bolts, three neighbors. They creak at me, [laughs] and I, [laughs] I say something back.
-ostap_truth_01	5d2141db37f02a5d70a8	1.00	3	30.3	7.40	9.1		Oh, you rang it, all right! Well, then… I’ve been dead long enough.	Oh, you rang it, all right. [sighing] Well then, [laughing] I've been dead long enough.
-ostap_wait_01	326ace4f01ab67d8e4b8	1.00	8	32.9	4.34	12.0	hardly rolls its r, 3.0 dB	Wait! Wait, girl… You haven’t heard the worst of it.	Wait, wait, girl. You haven't heard the worst of it.
-ostap_water_01	9553d9bd46dd333771cd	1.00	8	27.0	7.66	11.0		I… Feelers, a whole swarm! Heading for the people. So I shut it off. That red wheel.	Aye, feelers, a whole swarm, heading for the people. So I shut it off, that red wheel.
-ostap_water_02	d19e3e8750e6eb144dd0	1.00	3	26.8	6.94	11.2		But the water keeps pushing, and the wheel’s jammed. I got it wrong… Old fool!	But the water keeps pushing, and the wheel's jammed. I got it wrong. Old fool!
+myroslava_known_01	e9009c3b0cacf311a415	1.00	3	22.5	3.72	9.1		My eyes? Yes, lovely, aren’t they?	My eyes? Yes, lovely, aren't they?
+myroslava_known_02	38cc9ad108257d0cbb41	1.00	3	27.9	3.15	12.7		Don’t shout at me. Two can play at that.	Don't shout at me. Two can play at that.
+myroslava_ledger_01	2d6c86a4d4e0d63930dc	1.00	3	24.6	2.94	11.6		And all these names, who are they?	And all these names, who are they?
+myroslava_ledger_02	afd4f986b93502e50d0b	1.00	3	17.9	1.70	5.3		And when?	And when?
+myroslava_light_01	0c2fcb071491a19c7b9b	1.00	3	18.6	2.43	11.9		Yes, yes, let there be light.	Yes, yes, let there be light.
+myroslava_map_01	1c2a8cf0eb9462bc2889	1.00	3	21.1	2.32	6.9		So why the dark?	So why the dark?
+myroslava_map_02	8d2b68921704a6f00add	1.00	3	17.7	4.41	10.9		Fine, hand over your scribble. I’ve got matches.	[sighs] Fine. Hand over your scribble. I've got matches.
+myroslava_maps_01	e4eb289300eeeca90eb4	1.00	5	24.2	3.02	14.2		The water was different yesterday, maestro.	The water was different yesterday, Maestro.
+myroslava_maps_02	5c0fc11955f313b658b4	1.00	3	31.1	2.67	7.9		Oh. Honest, at least.	[laughs] Oh, honest at least.
+myroslava_mark_01	5c48c517368d5a4ecf36	1.00	3	27.9	4.17	14.4		What am I, your decorator? I’ve never even been here before.	What am I, your decorator? I've never even been here before.
+myroslava_mark_02	ef6fd835ed410e27b3e2	1.00	3	22.2	1.19	5.9		Orange.	Orange.
+myroslava_mark_03	c9afe424c052f602c786	1.00	3	23.2	3.45	8.4		White. Pure as my conscience.	White. [laughs] Pure as my conscience.
+myroslava_mark_04	6d17b177655c6cb1b819	1.00	3	27.5	3.30	5.8		Blue. Well… bluish.	Blue. Well, bluish.
+myroslava_mark_05	e716c9b3920365a07b1f	1.00	3	22.3	5.34	8.6		Ooh, aren’t we strict. Fine, I’ll go and look.	Ooh, aren't we strict? [sighs] Fine, I'll go and look.
+myroslava_market_01	bf8c7ad1ee49c10d2634	1.00	3	16.9	3.25	14.2		And there goes your perfectly ordinary market.	And there goes your perfectly ordinary market.
+myroslava_masons_01	95a80044d5a5617d5704	1.00	3	25.2	3.78	11.4		So where will the water go? In your pocket?	So where will the water go? [laughs] In your pocket?
+myroslava_masons_02	f6047dd8aecb1fd55276	1.00	3	21.9	2.99	13.4		And the Counters are thrilled, I’m sure.	And the counters are thrilled, I'm sure.
+myroslava_offer_01	ff21a3d13cba009b288a	1.00	3	26.7	2.70	10.7		Oh, you’re paying? What with?	Oh, you're paying? What with?
+myroslava_offer_02	545f88feb4e060dcece0	1.00	3	25.3	4.26	12.4		And what if it rings by itself? Out of sheer boredom.	And what if it rings by itself, out of sheer boredom?
+myroslava_ostap_01	4cbc0e705f6ab658fd51	1.00	3	24.9	4.23	9.0		Evening… Ostap. It is Ostap, isn’t it?	Evening, Ostap. It is Ostap, isn't it?
+myroslava_ostap_02	2ad35ab604cedab8450d	1.00	3	26.6	2.36	9.7		Water doesn’t eat soup.	Water doesn't eat soup.
+myroslava_ostap_03	f99a6a40a2c55e3b728f	1.00	3	20.6	3.67	12.5		She didn’t say a word. So I counted the bowls.	She didn't say a word, so I counted the bowls.
+myroslava_ostap_04	29968db77f5bf2328c41	1.00	3	21.4	4.99	11.6		No, I’m on my own. Hnat wouldn’t have me. And who are you?	No, I'm on my own. Anat wouldn't have me. And who are you?
+myroslava_ostap_05	16bc40b587c3a68139cc	1.00	3	18.6	2.42	12.4		Well, somebody got that wrong.	Well, somebody got that wrong.
+myroslava_passage_01	7a97dd5dfe556fbf89bd	1.00	3	30.6	1.82	12.1		What do you mean, was?	What do you mean, was?
+myroslava_passage_02	016d8d83bc5691b35b0a	1.00	3	44.1	1.57	14.0		And who bricked it up?	And who bricked it up?
+myroslava_quarrel_01	0d2695e9468cbacaad4e	1.00	5	20.6	3.96	13.6		The fish? Your screeching’s already finished them off!	The fish? [laughs] Your screeching's already finished them off.
+myroslava_quarrel_02	8c32a7a5d125dd7ebb87	1.00	3	25.2	3.97	9.3		Stranger or not… your fish is rotten.	Stranger or not, your fish is rotten.
+myroslava_quiet_01	e15e6d8456b5bac218ba	1.00	3	41.7	1.93	10.4		I never said a word.	I never said a word.
+myroslava_quiet_02	1edd8f0fd6736205384a	1.00	3	21.4	1.81	10.5		You’re sure, right?	You're sure, right?
+myroslava_reminds_01	2e1f571e1999655578f3	1.00	8	29.2	3.69	10.0	besides speech: laughs	No. Just checking you’re still awake.	No, just checking [laughs] you're still awake.
+myroslava_secret_01	4bbdd92c07257cb98ddb	1.00	3	26.2	2.81	12.8		The soup got there. Still warm, too.	The soup got there, still warm too.
+myroslava_secret_02	29bf43da185db7ef3bdf	1.00	3	24.6	2.48	10.9		Oh, so now you can hear me.	Oh, so now you can hear me.
+myroslava_secret_03	866e13721fb9cf6256aa	1.00	3	23.4	2.36	8.5		Not a soul. For now.	Not a soul, for now.
+myroslava_silence_01	0ce3b7e3e70c1b30fe7a	1.00	3	26.1	7.29	9.2		It opened… It actually opened! So I’ve saved them all. I must have.	[panting] It opened. It actually opened. So I've saved them all. I must have.
+myroslava_story_01	6b2e88fea589b6ec8956	1.00	4	22.5	3.67	11.7		Myroslava. Tunnel walker. From Stari Mlyny.	Miroslava, Tunnel Walker from Staré Mlyny.
+myroslava_top_01	b3aa64e66aca78f600b7	1.00	5	24.3	1.94	14.9		And what’s so great up there?	And what's so great up there?
+myroslava_top_02	a18299b984c0c686364c	1.00	3	17.7	3.49	10.9		So they say. I’ve only ever seen rain.	So they say. I've only ever seen rain.
+myroslava_truth_01	dfb3d658b22dbcd6dcc1	1.00	3	27.0	5.54	11.6		Right, that’s that. Too late for the sluice. Up the stairs, run!	[sighing] Right, that's that. Too late for the sluice. Up the stairs, run.
+myroslava_tunnels_01	8bf94855d19750448f26	1.00	4	22.6	3.24	14.5		It says “Abandoned tunnels”. What’s that about?	"It says, ""Abandoned tunnels."" What's that about?"
+myroslava_tunnels_02	643a62d15a060d03f3ff	1.00	3	24.8	3.02	14.2		So why did you put them on the map, genius?	So why did you put them on the map, genius?
+myroslava_tunnels_03	5e8189d1f7a353c820d6	1.00	3	20.5	3.24	15.1		So what was in those tunnels? The abandoned ones?	So what was in those tunnels, the abandoned ones?
+myroslava_tunnels_04	271883e5d3dad93b6b0f	1.00	3	25.3	2.50	11.6		The tunnels! Behind the wall!	The tunnels behind the wall.
+myroslava_tunnels_05	77fc43bcef8eda825fae	1.00	3	22.7	4.38	13.9		Abandoned tunnels, the map says. What’s down there, treasure?	Abandoned tunnels, the map says. What's down there? Treasure?
+myroslava_tunnels_06	5f87ab32db0ce7189bdc	1.00	3	23.6	4.54	11.7		Sure. And the bell cable just happens to go in there.	Sure. And the bell cable just happens to go in there.
+myroslava_tunnels_07	29ba0545a3cb8d9b41b2	1.00	3	27.5	3.66	12.8		How come you left out the tunnels? Sych didn’t.	How come you left out the tunnels? [laughs] Sitch didn't.
+myroslava_tunnels_08	85a6930084cbef5c18d5	1.00	3	20.5	3.68	9.5		A blot that can spell. Clever blot.	A blot that can spell. [laughs] Clever blot.
+myroslava_tunnels_09	20bfab319e32242b8a1f	1.00	3	22.5	3.32	13.6		So what’s behind that wall of yours? Tunnels?	So what's behind that wall of yours? Tunnels?
+myroslava_tunnels_10	62523821b7f9b9f9b193	1.00	3	18.3	2.25	11.6		Then why are you sweating?	Then why are you sweating?
+myroslava_wall_01	84936e1c8b8bad62bf8d	1.00	3	24.4	1.90	11.1		And what’s behind it?	And what's behind it?
+myroslava_wall_02	c3f6023da43e3c31f481	1.00	8	18.2	3.23	8.4	rolls its r, 10.1 dB	Water. In a drought. Right.	Water in a drought, right.
+myroslava_water_01	68494041f375fad47a00	1.00	3	22.3	2.99	12.4		And who cut off the water? You again?	And who cut off the water? You again?
+myroslava_who_01	5293c91529747331d74d	1.00	3	23.0	2.61	7.3		Yes. My family too.	Yes, my family too.
+myroslava_who_03	62ca5d0b4e7cec042470	1.00	4	31.0	5.21	14.0		Forget it. I hear your bell won’t shut up. I’ve been sent to take a look.	Forget it. I hear your bell won't shut up. I've been sent to take a look.
+ostap_alive_01	91967c5dd6d8eee7cc13	1.00	3	27.5	7.71	9.9		Alive… I’m alive. Strange, that. Said it out loud and… gave myself a fright.	Alive. I'm alive. [laughs] Strange that. Said it out loud and gave myself a fright.
+ostap_bell_01	367769b3a821a5a5d77a	1.00	3	33.0	8.74	8.4		I… well, yes. That cable, there. Water pushes, I pull. It pushes, I pull.	I... Well, yes. That cable there. Water pushes, I pull. [laughs] It pushes, I pull.
+ostap_bell_02	56371a454f18dfb6a93f	1.00	3	23.8	5.79	13.0		To them I’m dead. And if I walk in alive… Hnat won’t let me get a word out.	To them, I'm dead. And if I walk in alive, Hnat won't let me get a word out.
+ostap_calls_01	c04fc4227a0c1c7c384a	1.00	8	23.3	6.31	6.7	6.7 letters a second	Help! Help me, girl! Over here! Over here!	Help! Help me, girl! Over here! Over here!
+ostap_calls_02	b5dea0ea7a48a9e82cc4	1.00	3	30.4	6.14	7.3		Here! Here! The water’s taken my house! Help!	Here! Here! [coughing] The water's taken my house! Help!
+ostap_calls_03	41a22f944ae244d0fb16	1.00	3	23.4	5.50	8.9		Over here… I’m still holding on! Can you hear me?	Over here. I'm still holding on. Can you hear me?
+ostap_calls_04	ec4ae3c92e7dab7403e8	1.00	3	24.3	3.08	4.5		Help me… Girl…	Help me, girl.
+ostap_crack_01	0964046ac3b4e67f1808	1.00	3	30.0	5.19	11.6		The dam’s burst! It’s the bell or the old sluice! Run, girl!	The dam's burst. It's the bell or the old sluice. Run, girl.
+ostap_dam_01	02b84c01fce2ac1a64f3	1.00	3	33.8	6.21	11.6		The dam. Won’t last the night. And Hnat knows. He knows, and not a word.	The dam won't last the night, and Hnat knows. He knows, and not a word.
+ostap_dam_02	eec41b15146df4a1e45e	1.00	3	24.4	5.65	11.9		Then the bell. You ring it, people wake up, and some… some get out.	Then the bell. You ring it, people wake up, and some, some get out.
+ostap_dam_03	a86c1ef90462d2007100	1.00	3	21.9	8.70	10.1		Or… the old sluice. Hundred years shut. Might work, might take all the water… might not.	Or the old sluice, hundred years shut. Might work, might take all the water, might not.
+ostap_dam_04	d99a93827754ac214ab0	1.00	3	21.0	3.32	14.5		Go and look at the dam. There, from the gangway.	Go and look at the dam. There, from the gangway.
+ostap_drought_01	fbf20423065b8a7cf8bd	1.00	3	28.4	6.99	12.9		I keep it steady, so you can count. While it rings, the whiskery ones… well, they go deaf.	I keep it steady so you can count. While it rings, the whiskery ones, [chuckling] well, they go deaf.
+ostap_drought_02	255941a71a4fea5bf9fc	1.00	3	29.5	5.85	11.3		Stove’s warm. Dry your gun off. Wet, it… well, it won’t fire, wet.	Stove's warm. Dry your gun off. Wet, it, well, it won't fire wet.
+ostap_first_01	c0bbd31f1ba1bf369464	1.00	3	39.5	6.03	9.5		Quiet… quiet. Hnat sent you? No… His lot make more noise.	Quiet, quiet. Knut sent you? No, his lot make more noise.
+ostap_first_02	e05e23f6e16c95803555	1.00	3	30.0	8.13	9.3		Me? Ostap. I mind the sluice. The ledger… the ledger says the water took me.	Me? Ostap, I mind the sluice. The ledger, the ledger says the water took me.
+ostap_first_03	2e302e6209188066f70e	1.00	3	28.1	6.53	8.6		Somebody was in a hurry. And me… well, here I am. Alive.	Somebody was in a hurry. And me, well, here I am, [coughs] alive.
+ostap_guessed_01	aa07ce39b4a411eba84f	1.00	3	28.5	5.55	11.7		What… what did you call me? I’m… but I’m gone. The water took me.	What? What did you call me? I'm... But I'm gone. The water took me.
+ostap_guessed_02	39d25ea7916025cc8daa	1.00	3	36.7	7.72	6.5		Oh, Teofila… I told her… bring the smaller basket!	"[sighs] Oh, Teofila. [laughs] I told her, [laughs] ""Bring the smaller basket."""
+ostap_look_01	002ebd9178336e1916c2	1.00	3	19.7	6.19	13.4		I’ve got the door open. Go and look at the dam, from the gangway… Listen to it hum!	I've got the door open. Go and look at the dam from the gangway. Listen to it hum.
+ostap_now_01	81b84d1444ea372eae93	1.00	3	25.3	3.48	8.3		Don’t ask! Don’t ask me… Run!	Don't ask. Don't ask me. Run!
+ostap_now_02	3aabf66532bf306ae56a	1.00	3	21.9	3.92	16.3		The bell’s over the gangway! The wheel’s in the Dry Ford tunnel!	The bell's over the gangway. The wheel's in the dry ford tunnel.
+ostap_run_01	8da344fe856fb4c19273	1.00	3	22.9	4.84	15.7		The sluice? Hurry, the water’s coming up! Wheel’s in the tunnel to Dry Ford!	The sluice? Hurry, the water's coming up. Wheels in the tunnel to dry ford.
+ostap_short_01	5ba43fe3a7019a762d37	1.00	3	20.7	4.78	13.0		There’s no harm in the water. It just… it’s got nowhere to go.	There's no harm in the water. It just... It's got nowhere to go.
+ostap_short_02	631e9bcec2a66663e38c	1.00	3	23.3	6.89	10.0		Don’t… don’t mind me. Words, I… lose them. Had nobody to say them to.	Don't, don't mind me. Words, I lose them. Had nobody to say them to.
+ostap_short_03	7ef61d5e18e89fc07a85	1.00	3	25.0	7.12	10.8		Three bolts, three neighbours. They creak at me, and I… I say something back.	Three bolts, three neighbors. They creak at me, [laughs] and I, I say something back.
+ostap_truth_01	2bae8a2d5103e4274e2e	1.00	3	28.2	7.74	8.7		Oh, you rang it, all right! Well, then… I’ve been dead long enough.	Oh, you rang it all right. Well then, [laughs] I've been dead long enough.
+ostap_wait_01	a3eabc405b730c879b6c	1.00	3	32.5	3.88	13.4		Wait! Wait, girl… You haven’t heard the worst of it.	Wait, wait, girl. You haven't heard the worst of it.
+ostap_water_01	835546f34e519644ae34	1.00	8	26.5	7.92	10.6	rolls its r, 9.4 dB	I… Feelers, a whole swarm! Heading for the people. So I shut it off. That red wheel.	I... Feelers, a whole swarm, heading for the people, so I shut it off, that red wheel.
+ostap_water_02	c4ba7c3a1a1e71307f2e	1.00	3	26.7	6.91	11.3		But the water keeps pushing, and the wheel’s jammed. I got it wrong… Old fool!	But the water keeps pushing, and the wheel's jammed. I got it wrong. Old fool.
 resident_1_boat_01	761418b9f15eaa42dc32	1.00	3	23.7	6.26	12.8		Boat only runs when the water’s normal, see. But fish won’t wait! Fish goes off!	Boat only runs when the water's normal, see? But fish won't wait. Fish goes off.
 resident_1_bricks_01	80334a87ada5b307adb8	1.00	3	24.2	6.99	12.3		They’ve gone and built a wall behind my fish cages! Brand new! Did anyone ask me?! No!	They've gone and built a wall behind my fish cages, brand new. Did anyone ask me? No.
 resident_1_calls_01	a373fa600d21b600af0c	1.00	4	24.7	5.22	13.2		Hey, hang on! Head of the Masons is after you! Over there, left bank!	Hey, hang on. Head of the Masons is after you. Over there, left bank.
@@ -309,30 +309,30 @@ sych_sold_02	44329d58ac146767f91b	1.00	3	27.2	5.66	11.8		Another? Take it, take 
 sych_surge_01	e24f50959ceb2f5cb3c3	1.00	3	31.7	4.94	8.7		All wet, all wet… Don’t shine that on Sych!	All wet, all wet. Don't shine that on Sitch.
 sych_tunnels_01	4b6d367a9a17c11ab1fe	1.00	3	32.0	6.24	10.3		Shh, shh! Everybody knows, nobody tells. And Sych’s not telling!	Shh, shh. Everybody knows, nobody tells. And Sitch is not telling.
 sych_tunnels_02	92d7a18db805366bd642	1.00	4	38.0	6.69	10.9		Paper’s not scared. But Sych wants to live a bit longer… Off you go, off!	[sighs] Paper's not scared, but Sitch wants to live a bit longer. Off you go. Off.
-teofila_alone_01	8a231d29ab45e1aaec10	1.00	3	26.2	6.01	10.8		It’s only the wind, child. The wind! It’s always blowing in here…	It's only the wind, child. The wind. [laughing] It's always blowing in here.
-teofila_bell_01	c916daefa76dbceb6d3f	1.00	3	29.9	7.09	10.6		Ah, the bell… It’s old, that’s all. Old things talk to themselves. So do I.	Ah, the bell. It's old, that's all. [laughs] Old things talk to themselves. So do I.
-teofila_bell_02	e972aa8cbdc96ee4fe29	1.00	4	23.8	6.54	12.1		Bringing? No need to bring a thing, child! In you come, in you come, it’s cold!	Bringing? No need to bring a thing, child. In you come, in you come. It's cold.
-teofila_bell_03	aa931a70751eeb9c953a	1.00	3	22.0	5.94	12.6		Don’t you go poking into that, will you? Please, dearie. I’ll sleep better.	Don't you go poking into that, will you? Please, dearie. [sighs] I'll sleep better.
-teofila_drought_01	37cd4465592733fc72df	1.00	3	25.8	6.04	12.1		Give me a bit of light, child. The letters are crawling off like beetles.	Give me a bit of light, child. [laughs] The letters are crawling off like beetles.
-teofila_drought_02	3ad7788aabe1d0ae2f02	1.00	3	25.3	4.07	11.5		Ah, that’s better. Low water gets its line too.	Ah, that's better. Low water gets its line too.
-teofila_drought_03	858438c36e1d6f26bb02	1.00	3	21.6	7.30	11.1		When the water’s loud, I sleep like a baby. But this quiet… yoi, I don’t like it.	When the water's loud, I sleep like a baby. But this quiet, oy, I don't like it.
-teofila_food_01	50ea9af105509ccb2a1e	1.00	3	26.8	4.97	13.9		Just dishing up supper. Me and my two neighbours. That’s three of us.	Just dishing up supper, me and my two neighbors. That's three of us.
-teofila_food_02	9cdee907848a7e0d7299	1.00	3	28.5	5.40	13.1		Walls? I’ve never taken a thing behind those walls! Who told you that?!	Walls? I've never taken a thing behind those walls. Who told you that?
-teofila_food_03	a5bba3b16532ccd7e16b	1.00	3	24.1	5.40	9.8		Oh… Well, let it. Off you go now, dearie, off you go.	Oh, well, let it. Off you go now, dearie. Off you go.
-teofila_ledger_01	884557506720768f5c4c	1.00	3	24.1	6.53	11.3		This is the high-water ledger. Sixty years we’ve kept it, day in, day out!	This is the Highwater ledger. Sixty years we've kept it, day in, day out.
-teofila_ledger_02	51488ff605f249580193	1.00	3	24.8	7.44	11.0		Once a year it used to come, and that was plenty. Six times this year! Six, child!	Once a year it used to come, and that was plenty. Six times this year. Six, child!
-teofila_ledger_03	0697cf02a5f7aa05ce20	1.00	3	19.6	8.86	9.1		Everyone the water took. Ostap was the last. Such a good man, he was… Yoi, Ostap.	Everyone the water took. Ostap was the last. Such a good man he was. [sighs] Yoy, Ostap.
-teofila_ledger_04	8d3b286ffc2efb62bd56	1.00	3	25.9	6.06	11.2		A pen? This is my only one, dearie. I’ve gone and lost all the rest!	A pen? This is my only one, dearie. [laughs] I've gone and lost all the rest.
-teofila_secret_01	1bf438c16f5db4778305	1.00	8	30.0	4.74	9.7	hardly rolls its r, 4.5 dB	Hush, child! Quiet! Walls have ears down here!	Hush, child. Quiet. Walls have ears down here.
-teofila_secret_02	69964a7a201797795ee7	1.00	3	27.1	5.42	12.4		I hear when I need to. You won’t tell a soul, will you? Not a soul?	I hear when I need to. You won't tell a soul, will you? Not a soul?
-teofila_short_01	b70b65c59c3b7d612851	1.00	3	28.6	5.88	11.9		Don’t mumble, child! Everybody mumbles nowadays. It’s all the fashion!	Don't mumble, child. Everybody mumbles nowadays. It's all the fashion.
-teofila_short_02	b34477f0fcd1f6306dea	1.00	3	25.9	4.68	11.5		When that bell goes, you watch the water. I always do.	When that bell goes, you watch the water. I always do.
-teofila_short_03	098598146f9aa17a6cf0	1.00	3	28.4	4.71	10.0		One line a day. That’s all she asks, the water.	One line a day. [laughs] That's all she asks, the water.
-teofila_surge_01	59decd69276bb5031d79	1.00	3	29.0	6.34	11.8		Hear that hum? That’s the water talking. Hush now, don’t you interrupt her.	Hear that hum? That's the water talking. Hush now, don't you interrupt her.
-teofila_surge_02	061381cd488ed00e3a8e	1.00	3	24.4	4.22	15.2		You sit yourself down here, child. The water won’t get you here.	You sit yourself down here, child. The water won't get you here.
-teofila_surge_03	f8acef2b35e5434a1ae1	1.00	3	27.0	5.37	10.2		Tight? So it’s a bit tight, so what! At least it’s dry!	Tight? So it's a bit tight. So what? [laughs] At least it's dry.
-teofila_tunnels_01	5d9a11569b27ddaf95a4	1.00	3	27.4	4.69	11.3		A bandage? Who needs a bandage? Nobody’s hurt, child!	A bandage? Who needs a bandage? Nobody's hurt, child.
-teofila_tunnels_02	4e08733127fa18998cef	1.00	3	21.7	6.04	13.1		Hush, hush! Nothing in there! And don’t you go asking, you hear…? Drop of soup?	Hush, hush. Nothing in there. And don't you go asking, you hear? Drop of soup?
+teofila_alone_01	b59b0cc6997a9d9a2b29	1.00	3	26.6	5.07	12.8		It’s only the wind, child. The wind! It’s always blowing in here…	It's only the wind, child. The wind. [laughs] It's always blowing in here.
+teofila_bell_01	00a8e2ad897916ad778c	1.00	3	34.0	6.58	11.4		Ah, the bell… It’s old, that’s all. Old things talk to themselves. So do I.	Ah, the bell. It's old, that's all. [laughs] Old things talk to themselves. So do I.
+teofila_bell_02	8ddc26c65439ab147908	1.00	3	24.5	5.85	13.5		Bringing? No need to bring a thing, child! In you come, in you come, it’s cold!	Bringing? No need to bring a thing, child. In you come, in you come. It's cold.
+teofila_bell_03	fe27905a268c1af034a9	1.00	3	32.2	5.52	13.6		Don’t you go poking into that, will you? Please, dearie. I’ll sleep better.	Don't you go poking into that, will you? Please, dearie. I'll sleep better.
+teofila_drought_01	6f3f5ed58a5229f8d860	1.00	5	28.5	5.53	13.2		Give me a bit of light, child. The letters are crawling off like beetles.	Give me a bit of light, child. [laughs] The letters are crawling off like beetles.
+teofila_drought_02	843b5d206b976aabd3be	1.00	3	21.9	4.91	9.6		Ah, that’s better. Low water gets its line too.	Ah, that's better. Low water gets its line too.
+teofila_drought_03	5573d5d08c89be7ead21	1.00	3	24.3	7.50	10.8		When the water’s loud, I sleep like a baby. But this quiet… yoi, I don’t like it.	When the water's loud, I sleep like a baby. But this quiet, joy, I don't like it.
+teofila_food_01	2dfa82e173ba72bf08e8	1.00	8	27.7	5.44	12.7		Just dishing up supper. Me and my two neighbours. That’s three of us.	[clears throat] Just dishing up supper, me and my two neighbors. That's three of us.
+teofila_food_02	a5871516863086cfe922	1.00	3	24.0	5.05	14.1		Walls? I’ve never taken a thing behind those walls! Who told you that?!	Walls? I've never taken a thing behind those walls. Who told you that?
+teofila_food_03	19f90d6096074675251e	1.00	3	20.7	5.19	10.2		Oh… Well, let it. Off you go now, dearie, off you go.	Oh, well, let it. Off you go now, dearie. Off you go.
+teofila_ledger_01	e08c6ec2405d290b981f	1.00	3	26.2	6.01	12.3		This is the high-water ledger. Sixty years we’ve kept it, day in, day out!	This is the High Water Ledger. Sixty years we've kept it, day in, day out.
+teofila_ledger_02	aa44055da2cdc9fe36fb	1.00	3	31.8	6.66	12.3		Once a year it used to come, and that was plenty. Six times this year! Six, child!	Once a year it used to come, and that was plenty. Six times this year. Six, child.
+teofila_ledger_03	4a2e18e714c24898e2ce	1.00	3	33.2	8.93	9.1		Everyone the water took. Ostap was the last. Such a good man, he was… Yoi, Ostap.	Everyone the water took. Ostap was the last. Such a good man he was. Joy, Ostap.
+teofila_ledger_04	cb01ccc4d86ee996529e	1.00	3	25.8	5.71	11.9		A pen? This is my only one, dearie. I’ve gone and lost all the rest!	A pen? This is my only one, dearie. [laughs] I've gone and lost all the rest.
+teofila_secret_01	bc17c99089288d117ee8	1.00	3	43.5	4.39	10.5		Hush, child! Quiet! Walls have ears down here!	Hush, child. Quiet. Walls have ears down here.
+teofila_secret_02	8c016e6d06b5af236be3	1.00	3	31.8	5.19	12.9		I hear when I need to. You won’t tell a soul, will you? Not a soul?	I hear when I need to. You won't tell a soul, will you? Not a soul?
+teofila_short_01	2b69c5b1f16bfcedbaf6	1.00	3	28.4	5.43	12.9		Don’t mumble, child! Everybody mumbles nowadays. It’s all the fashion!	Don't mumble, child. Everybody mumbles nowadays. It's all the fashion.
+teofila_short_02	39cf5f043ec3a0528398	1.00	3	27.3	4.32	12.5		When that bell goes, you watch the water. I always do.	When that bell goes, you watch the water. I always do.
+teofila_short_03	5df38d4d0eb88a78a08b	1.00	3	28.1	4.59	10.2		One line a day. That’s all she asks, the water.	One line a day, [laughs] that's all she asks, the water.
+teofila_surge_01	7a715ce320594cdd56d8	1.00	3	36.3	5.66	13.3		Hear that hum? That’s the water talking. Hush now, don’t you interrupt her.	Hear that hum? That's the water talking. Hush now, don't you interrupt her.
+teofila_surge_02	921e3b61effa6e329989	1.00	3	24.2	4.14	15.5		You sit yourself down here, child. The water won’t get you here.	You sit yourself down here, child. The water won't get you here.
+teofila_surge_03	d650b3b1ccc7fa3fecbb	1.00	3	27.6	4.97	11.1		Tight? So it’s a bit tight, so what! At least it’s dry!	Tight? So it's a bit tight. So what? [laughs] At least it's dry.
+teofila_tunnels_01	c86d2e1a5e7a84bec5c5	1.00	3	28.8	4.56	11.6		A bandage? Who needs a bandage? Nobody’s hurt, child!	A bandage? Who needs a bandage? Nobody's hurt, child.
+teofila_tunnels_02	1c673ec8c38770d97ca5	1.00	3	26.6	5.62	14.1		Hush, hush! Nothing in there! And don’t you go asking, you hear…? Drop of soup?	Hush, hush. Nothing in there. And don't you go asking, you hear? Drop of soup?
 yurchyk_drought_01	d0b4e1cd992bae2ae244	1.00	3	22.7	6.25	12.5		Ha, the water’s gone! So my maps… Oh no, I’ve got to draw the whole lot again!	Ha, the water's gone. So my maps. Oh, no. I've got to draw the whole lot again.
 yurchyk_drought_02	041811475434de4f8feb	1.00	3	30.1	4.61	13.7		So quiet, my ears are ringing! I don’t feel much like laughing.	So quiet, my ears are ringing. I don't feel much like laughing.
 yurchyk_maps_01	afe987b1595e5d8fe860	1.00	7	25.8	7.00	11.0		Maps, maps, get your fresh maps! Free, honest to God! Only drew it yesterday!	Maps, maps. Get your fresh maps. Free, honest to God. Only drew it yesterday.

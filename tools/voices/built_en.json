@@ -2,1122 +2,1122 @@
  "guard_drought_01": {
   "made_by": "voice",
   "text": "Water’s run off, and I’m still stuck standing here. What for? Nobody says.",
-  "file": "f742a4ccb6d2f7ff1b07",
-  "source": "31037ba977ef2fecb522",
-  "take": 4,
-  "tried": 5
+  "file": "c94a87ec04150d5c1bd8",
+  "source": "2d80383a2811b297ba04",
+  "take": 11,
+  "tried": 11
  },
  "guard_drought_02": {
   "made_by": "voice",
   "text": "Ask me another.",
-  "file": "06cd6bfe1922a51351f3",
-  "source": "81c714c057c09fb711b5",
-  "take": 4,
-  "tried": 5
+  "file": "df8534b2f6429d4525e6",
+  "source": "f2d9018fef5c265b5da5",
+  "take": 8,
+  "tried": 8
  },
  "guard_drought_03": {
   "made_by": "voice",
   "text": "Lamps are barely going. I’d look after yours.",
-  "file": "aadd6a42a8de3daa2ac0",
-  "source": "fbdfb90334de2685404e",
-  "take": 4,
-  "tried": 5
+  "file": "94c52737d60d31b00279",
+  "source": "59c696b5240446cb1bfc",
+  "take": 7,
+  "tried": 8
  },
  "guard_mark_01": {
   "made_by": "voice",
   "text": "Hold it! This is Dry Ford. What’s the water mark today? Colour, come on!",
-  "file": "a637f41e1f245c82542d",
-  "source": "d5ac1d15b35f19eff20d",
-  "take": 3,
-  "tried": 5
+  "file": "feee5ee12baec715cfca",
+  "source": "618eb0a31a39592fd162",
+  "take": 8,
+  "tried": 8
  },
  "guard_mark_02": {
   "made_by": "voice",
   "text": "Not my problem. It’s painted on the wall.",
-  "file": "6bf00a91af02e7b5462a",
-  "source": "b3eb44e19fd5040d582c",
-  "take": 4,
-  "tried": 5
+  "file": "247b4be086dc6bc49ea3",
+  "source": "4678ba21f2cd9a7e4f39",
+  "take": 7,
+  "tried": 8
  },
  "guard_mark_03": {
   "made_by": "voice",
   "text": "Oh, you again. Go on then, what colour?",
-  "file": "1ed60d36251184f9d845",
-  "source": "9599019ca3203931a4fb",
-  "take": 4,
-  "tried": 5
+  "file": "d7e11bee08ed68f28fb8",
+  "source": "fdbd42677669f658f413",
+  "take": 7,
+  "tried": 8
  },
  "guard_reminds_01": {
   "made_by": "voice",
   "text": "What, forgotten already? Teofila, by the bell, up on the right. Hnat, left bank.",
-  "file": "2bf30aa54b65b3d5cd98",
-  "source": "654c0a73670e352a3508",
-  "take": 4,
-  "tried": 5
+  "file": "da95e34537308ace5fc0",
+  "source": "170e13c0edd6b20335d1",
+  "take": 9,
+  "tried": 9
  },
  "guard_right_01": {
   "made_by": "voice",
   "text": "Huh. Orange it is. And who might you be?",
-  "file": "12d0d9b614aa68fc1584",
-  "source": "768d2123521e68905de4",
-  "take": 5,
-  "tried": 5
+  "file": "631007c62c549ff6fd7e",
+  "source": "f581feb814a3453180ae",
+  "take": 6,
+  "tried": 8
  },
  "guard_short_01": {
   "made_by": "voice",
   "text": "Yeah, yeah, go on. I know you.",
-  "file": "79778ae6905f2d70236a",
-  "source": "154fcd85016613464717",
-  "take": 3,
-  "tried": 5
+  "file": "62f1624669373a391b2a",
+  "source": "a0ff3312907bda2afd9a",
+  "take": 6,
+  "tried": 8
  },
  "guard_short_02": {
   "made_by": "voice",
   "text": "My feet are soaked. All morning! Bah! Some job, this.",
-  "file": "14b72a3923019a787527",
-  "source": "797048a196a719bf7834",
-  "take": 17,
-  "tried": 17
+  "file": "6e371e4739b919e436b0",
+  "source": "2c2eeddc6fdf679cf7be",
+  "take": 18,
+  "tried": 20
  },
  "guard_short_03": {
   "made_by": "voice",
   "text": "Heard the bell, yeah. Who’s ringing it… Didn’t see a thing, all right? Leave me alone!",
-  "file": "beb6b8b375292c523e08",
-  "source": "d91f01e0927deb077479",
-  "take": 29,
-  "tried": 31
+  "file": "7f82ca95008db6b6ebc7",
+  "source": "f3796ede06669eaf4648",
+  "take": 32,
+  "tried": 34
  },
  "guard_story_01": {
   "made_by": "voice",
   "text": "Every single night. Who’s ringing it? God knows. So go and find out.",
-  "file": "27f402d2a7aaa6b90818",
-  "source": "c03616fd6b7047cb07ef",
-  "take": 5,
-  "tried": 5
+  "file": "14524333013bc7f5b37c",
+  "source": "e33bbf93fe2d4ebb625f",
+  "take": 8,
+  "tried": 8
  },
  "guard_story_04": {
   "made_by": "voice",
   "text": "Bell’s up on the right. Middle tier. Teofila’s right there, ask her.",
-  "file": "65562fb4b81774794840",
-  "source": "836ce7ef316d3e23fdc3",
-  "take": 32,
-  "tried": 33
+  "file": "aa13f8779bb1f1635cb2",
+  "source": "089f92602c7913cf8e6d",
+  "take": 49,
+  "tried": 49
  },
  "guard_story_05": {
   "made_by": "voice",
   "text": "Next, go to Hnat, Head of the Masons. Left bank. Bring him an answer, he’ll even pay you.",
-  "file": "19e814a3410954cd18e2",
-  "source": "55e13a0ef6c73ef5fc91",
-  "take": 17,
-  "tried": 18
+  "file": "e6ac4686aebbe366bdf5",
+  "source": "2fdd6843a9db9f8afe83",
+  "take": 33,
+  "tried": 33
  },
  "guard_story_06": {
   "made_by": "voice",
   "text": "Right, off you go. Put that gun away, there’s people in there.",
-  "file": "19b30ff7c44855d6810e",
-  "source": "c5b8a115140a8d768f81",
-  "take": 3,
-  "tried": 5
+  "file": "380e2883664e3e34a571",
+  "source": "85741a15808f728dce3c",
+  "take": 6,
+  "tried": 8
  },
  "guard_surge_01": {
   "made_by": "voice",
   "text": "Where are you off to? Footbridge is under water, are you blind?",
-  "file": "b4928fa132d6c0c2abb2",
-  "source": "e1d01823da21f5430265",
-  "take": 6,
-  "tried": 6
+  "file": "518185202e94c2ce498f",
+  "source": "980949dd2913336c9a3e",
+  "take": 9,
+  "tried": 9
  },
  "guard_surge_02": {
   "made_by": "voice",
   "text": "Stay in the dry. Water goes down, then you can cross.",
-  "file": "2b71197d19902d54f2b5",
-  "source": "eafe1b7e960698e151cc",
-  "take": 3,
-  "tried": 5
+  "file": "1a6f94196a309804f002",
+  "source": "2ad76ab686aaa2663ca4",
+  "take": 6,
+  "tried": 8
  },
  "guard_tunnels_01": {
   "made_by": "voice",
   "text": "What? Oh, those… Abandoned. Nothing in there.",
-  "file": "a74390bf09fa07190f4e",
-  "source": "4212171eaec82e1f3fba",
-  "take": 5,
-  "tried": 5
+  "file": "9ed9f24a118f1dec22c4",
+  "source": "13776643e0b4014adf17",
+  "take": 6,
+  "tried": 8
  },
  "guard_tunnels_02": {
   "made_by": "voice",
   "text": "Who’s sweating?! Right, on your way, go!",
-  "file": "2e596d6a547f220caa97",
-  "source": "867d0fc7f5161e200267",
-  "take": 3,
-  "tried": 5
+  "file": "b24a8ffaf26bbc5a8156",
+  "source": "7213bd9ae250bf20228c",
+  "take": 8,
+  "tried": 8
  },
  "guard_weapon_01": {
   "made_by": "voice",
   "text": "Whoa, whoa! Put that thing away, then we’ll talk.",
-  "file": "889897b4134fd675d605",
-  "source": "c14dbd7cd19246a744e4",
-  "take": 5,
-  "tried": 5
+  "file": "95db2dbb8135168393b5",
+  "source": "7bb6d7639bb072d7e7b8",
+  "take": 7,
+  "tried": 8
  },
  "guard_who_01": {
   "made_by": "voice",
   "text": "Mlyný…? What, where all those people died last year?",
-  "file": "a03664a86c7312088803",
-  "source": "8a1953c3b27ffe874bda",
-  "take": 21,
-  "tried": 21
+  "file": "b9a46dba8cd3923184b8",
+  "source": "873df6e521fceb48ddf5",
+  "take": 23,
+  "tried": 24
  },
  "guard_who_02": {
   "made_by": "voice",
   "text": "Oh… Right… sorry.",
-  "file": "136739be919bf5d24ea3",
-  "source": "d3100b1ba61a61778c6a",
-  "take": 7,
-  "tried": 7
+  "file": "2f34136ce97fb4801082",
+  "source": "33a3f5747c6997ac9d6e",
+  "take": 8,
+  "tried": 10
  },
  "guard_wrong_01": {
   "made_by": "voice",
   "text": "Nah. Back you go, there’s a shaft off to the side. It’s all there on the wall.",
-  "file": "69b0665e3aa688ab412e",
-  "source": "13f7883a71910062567d",
-  "take": 11,
-  "tried": 11
+  "file": "af3527cbb5f9b1c855ee",
+  "source": "217d9dbbacd26f63a009",
+  "take": 15,
+  "tried": 15
  },
  "guard_wrong_02": {
   "made_by": "voice",
   "text": "Wrong again! Shine your lamp on it or something. It’s dark in there.",
-  "file": "4d0c4aff3aabd96660d0",
-  "source": "0ab4867dd0b4dc598c99",
-  "take": 1,
-  "tried": 2
+  "file": "24985fc75894ceb8a9fa",
+  "source": "8adafa315000523f1e67",
+  "take": 4,
+  "tried": 5
  },
  "hnat_calls_01": {
   "made_by": "voice",
   "text": "Hey! Madam! Over here! Swim to the light!",
-  "file": "62e8587f23c780b8d404",
-  "source": "0d4ff44f9f1d34060bed",
-  "take": 0,
-  "tried": 2
+  "file": "1f21f92997e91333758e",
+  "source": "8db85902e0e4da133cec",
+  "take": 5,
+  "tried": 5
  },
  "hnat_calls_02": {
   "made_by": "voice",
   "text": "This way, madam, to the water marks! I can reach you here!",
-  "file": "2ff5aa3ac94f0da07228",
-  "source": "c10e4053a51bb6679316",
-  "take": 0,
-  "tried": 2
+  "file": "6ae36c1cae2eee13e865",
+  "source": "ff594ba38e5d556f9300",
+  "take": 3,
+  "tried": 5
  },
  "hnat_calls_03": {
   "made_by": "voice",
   "text": "Not that way! Look at the lantern! The lantern!",
-  "file": "4d923c13b4c1a6d285d1",
-  "source": "91ffec30b0f305cb4f5d",
-  "take": 0,
-  "tried": 2
+  "file": "8a994b124843bc5fbd3e",
+  "source": "f578dca1eb65529126e9",
+  "take": 5,
+  "tried": 5
  },
  "hnat_canal_01": {
   "made_by": "voice",
   "text": "We shall wall up the canal. Dry, quiet, warm. In a word, order.",
-  "file": "f90315e946b126e9ee03",
-  "source": "97276b89e65fd18dfe8e",
-  "take": 20,
-  "tried": 22
+  "file": "81e248db8c63bad77e9d",
+  "source": "75002ddd303c023afe49",
+  "take": 27,
+  "tried": 38
  },
  "hnat_canal_02": {
   "made_by": "voice",
   "text": "It will go where it is told, madam.",
-  "file": "1b7397e81f78a6cc3aef",
-  "source": "12d3babb00b3f500e638",
-  "take": 3,
-  "tried": 5
+  "file": "fbdf63a4fd9a73d5e274",
+  "source": "8a5453f148b8b7a934ae",
+  "take": 6,
+  "tried": 8
  },
  "hnat_canal_03": {
   "made_by": "voice",
   "text": "The Counters! Let them count. We build walls. Full stop.",
-  "file": "c6b72d5834ace0d8fc13",
-  "source": "291ccb4a242a5808b295",
-  "take": 1,
-  "tried": 2
+  "file": "405be26bce9bb30ba7e5",
+  "source": "ff939b64e289bd07c0a2",
+  "take": 5,
+  "tried": 5
  },
  "hnat_drought_01": {
   "made_by": "voice",
   "text": "Nothing like a drought for bricklaying, madam! Do not obstruct! Move along!",
-  "file": "1d50564c1b342787f37b",
-  "source": "9a37046ca9d3ea3e372d",
-  "take": 7,
-  "tried": 7
+  "file": "7fbfa2360751e8c22fb2",
+  "source": "c7d5960a5ae017e18f82",
+  "take": 12,
+  "tried": 12
  },
  "hnat_drought_02": {
   "made_by": "voice",
   "text": "No water, and still that bell rings! So what has water got to do with it, I ask you?",
-  "file": "7166030d0e20a6137f82",
-  "source": "10e0de379a445156ecc2",
-  "take": 3,
-  "tried": 5
+  "file": "57ae7ab2bb7cf8d3a3cc",
+  "source": "6f396858bb12d95f2243",
+  "take": 20,
+  "tried": 21
  },
  "hnat_known_01": {
   "made_by": "voice",
   "text": "You know who it is. I can see it in your eyes, madam!",
-  "file": "0e81ed1543b1415a2f0b",
-  "source": "9be1e0296d1bb7d4dd18",
-  "take": 3,
-  "tried": 5
+  "file": "4046fa2830ca273a54aa",
+  "source": "dac15dc3d4bedbdc9b45",
+  "take": 8,
+  "tried": 8
  },
  "hnat_known_02": {
   "made_by": "voice",
   "text": "Kindly step into the light, madam. Into the light. Closer.",
-  "file": "9697c47f7aa01d68fbde",
-  "source": "12059dc7b6f5d38555cb",
-  "take": 3,
-  "tried": 5
+  "file": "b233220dc5fb2d0694c2",
+  "source": "c127580cc0c3cd92bbdc",
+  "take": 8,
+  "tried": 8
  },
  "hnat_known_03": {
   "made_by": "voice",
   "text": "I am a patient man, madam. Up to a point! One name, and we part friends.",
-  "file": "9c2e8a97459fc4efa497",
-  "source": "8e283a5991a3fad9b6d5",
-  "take": 3,
-  "tried": 5
+  "file": "011c91f328f9f026d804",
+  "source": "4a16c7d02b57d5b72298",
+  "take": 11,
+  "tried": 11
  },
  "hnat_meets_01": {
   "made_by": "voice",
   "text": "Madam, you’re alive! There’s no way back. The dam’s gone.",
-  "file": "122c78f88c18b9711fb6",
-  "source": "f0eb60a11c09855fff25",
-  "take": 5,
-  "tried": 5
+  "file": "fee76d24fd71892a8147",
+  "source": "5b08fd9640d7d87e55e5",
+  "take": 8,
+  "tried": 8
  },
  "hnat_meets_02": {
   "made_by": "voice",
   "text": "The bell rang, and people got out. But the water’s just below the middle tier!",
-  "file": "819dae6eb338e1883136",
-  "source": "52765ab7b60be90a276f",
-  "take": 3,
-  "tried": 5
+  "file": "aafc22d6da0ce0f8311b",
+  "source": "4946ba7900ab1573da43",
+  "take": 8,
+  "tried": 8
  },
  "hnat_meets_03": {
   "made_by": "voice",
   "text": "Ostáp got out of the sluice hall. Nobody knows where he is now.",
-  "file": "3a79c5b8581479e873c1",
-  "source": "9591070db534c6d441e4",
-  "take": 25,
-  "tried": 25
+  "file": "a47b16aaba72d6feb068",
+  "source": "e2cd52ef8fc7027fbc2c",
+  "take": 38,
+  "tried": 38
  },
  "hnat_meets_04": {
   "made_by": "voice",
   "text": "And the water’s gone on to Mlyný. A lot of it. An awful lot.",
-  "file": "3b49fd0e97373f96742d",
-  "source": "4710065657c6b87e8024",
-  "take": 3,
-  "tried": 5
+  "file": "3e3b6933eaa03cea3490",
+  "source": "3db73261e16cffcf5e2e",
+  "take": 8,
+  "tried": 8
  },
  "hnat_meets_05": {
   "made_by": "voice",
   "text": "We don’t know if anyone there heard it. We’ve lost contact.",
-  "file": "9592f27c7fe347add1b6",
-  "source": "05f83d901b2402ebc392",
-  "take": 7,
-  "tried": 8
+  "file": "5f74661e1a9b97e57790",
+  "source": "4e478014af472894d85d",
+  "take": 24,
+  "tried": 24
  },
  "hnat_offer_01": {
   "made_by": "voice",
   "text": "The walker, madam, I take it? Hnat Tseholka, Head of the Masons. And of all this.",
-  "file": "6c113fa5edc27be956cf",
-  "source": "30236fe795b2e54d00fe",
-  "take": 8,
-  "tried": 10
+  "file": "84ddd0117eb2fed06e98",
+  "source": "112b6cd2225b92f19306",
+  "take": 11,
+  "tried": 13
  },
  "hnat_offer_02": {
   "made_by": "voice",
   "text": "Disturbance of the peace, madam! That bell, every night! Bring me a name and I shall pay.",
-  "file": "eaba26a028c94d95587f",
-  "source": "f7f100d0abbaf3f08821",
-  "take": 3,
-  "tried": 5
+  "file": "670b83cb9bcd54563cf1",
+  "source": "c74ae5041a0dd5633a3a",
+  "take": 6,
+  "tried": 21
  },
  "hnat_offer_03": {
   "made_by": "voice",
   "text": "Matches, madam. Dry ones! Five tubes, sealed. All in accordance with procedure.",
-  "file": "192a1d7a0f0578b25ba8",
-  "source": "100ff3284ae322d453ec",
-  "take": 4,
-  "tried": 5
+  "file": "1482204ac5f4967f4cea",
+  "source": "340ecd6ab8484f869d4f",
+  "take": 6,
+  "tried": 8
  },
  "hnat_offer_04": {
   "made_by": "voice",
   "text": "By itself? Madam, not even a nail goes in by itself!",
-  "file": "7e89d53eed01c1dd8a67",
-  "source": "ec1249f89ac9b2760302",
-  "take": 3,
-  "tried": 5
+  "file": "053f69b8939d74581044",
+  "source": "3f9e868fece04d768ebf",
+  "take": 8,
+  "tried": 8
  },
  "hnat_rescue_01": {
   "made_by": "voice",
   "text": "Your hand! Give me your hand, madam! I’ve got you…",
-  "file": "11f87f3e1eb3a038ce53",
-  "source": "93cfcdbf8050a308e505",
-  "take": 2,
-  "tried": 2
+  "file": "51bae097db7f9af3bfb0",
+  "source": "9bc3963e3e0f14c1d4ee",
+  "take": 4,
+  "tried": 5
  },
  "hnat_rescue_02": {
   "made_by": "voice",
   "text": "Not everyone got out. No bell, madam! Nobody rang the bell…",
-  "file": "ea95b0bdf420e238fb74",
-  "source": "3f78d300d94f1107c0e1",
-  "take": 5,
-  "tried": 5
+  "file": "5e86d497b852f0a4253a",
+  "source": "0692e1a6acc704e612b1",
+  "take": 10,
+  "tried": 10
  },
  "hnat_rescue_03": {
   "made_by": "voice",
   "text": "What happened in there? Where did all this water come from? Why?",
-  "file": "5f875a8b23c2da899e2d",
-  "source": "3c1ca3d9753f83e59189",
-  "take": 2,
-  "tried": 2
+  "file": "ef10f0e2351a1fd9b860",
+  "source": "f4695ab22258aff11099",
+  "take": 4,
+  "tried": 5
  },
  "hnat_rescue_04": {
   "made_by": "voice",
   "text": "The water’s gone on, down the tunnel. To Starí Mlyný. God knows who’ll survive there.",
-  "file": "f1fd2649853d3d5ba6ea",
-  "source": "ae9622d5d2fc62cb64b9",
-  "take": 9,
-  "tried": 10
+  "file": "e7f64248cbf76cec2ba0",
+  "source": "152415e351a2a19dbcdd",
+  "take": 13,
+  "tried": 13
  },
  "hnat_short_01": {
   "made_by": "voice",
   "text": "A good wall is one nobody asks about. Write that down.",
-  "file": "e4c82bef07e0a92e519c",
-  "source": "90506616387b8840a065",
-  "take": 4,
-  "tried": 5
+  "file": "ec6d012a21e99402e6ed",
+  "source": "9ca73a3f274da62299ce",
+  "take": 6,
+  "tried": 8
  },
  "hnat_short_02": {
   "made_by": "voice",
   "text": "Mind the stairs, madam. There is no provision for a doctor.",
-  "file": "b0330523bb78f91344ad",
-  "source": "6f458c9b1455445efcfd",
-  "take": 4,
-  "tried": 5
+  "file": "61352a1e19d6aa2d7c36",
+  "source": "d2c152ab178c7943cfd7",
+  "take": 9,
+  "tried": 9
  },
  "hnat_short_03": {
   "made_by": "voice",
   "text": "Complaints before supper, one at a time! You are today’s… ninth.",
-  "file": "0adae5a827589fbbff68",
-  "source": "400850334004cdee471e",
-  "take": 8,
-  "tried": 8
+  "file": "b57ba4eaab754d938329",
+  "source": "37aa512e6c02beef1aed",
+  "take": 11,
+  "tried": 11
  },
  "hnat_surge_01": {
   "made_by": "voice",
   "text": "Remain calm! Perfectly ordinary high water! All in accordance with procedure!",
-  "file": "8c99bd3571096e30155c",
-  "source": "f1dbedbff3528409bd24",
-  "take": 3,
-  "tried": 5
+  "file": "4a9093c53ca8c4d46f8e",
+  "source": "ca4f2e88cc5d00865383",
+  "take": 9,
+  "tried": 9
  },
  "hnat_surge_02": {
   "made_by": "voice",
   "text": "We shall build another! Up you go, madam, up!",
-  "file": "d6c8245ed9bc45c683bd",
-  "source": "0724e37b80e2efe5c084",
-  "take": 5,
-  "tried": 5
+  "file": "ca8a1e22824337de6b83",
+  "source": "f4c7a2aceff724feb7ab",
+  "take": 8,
+  "tried": 8
  },
  "hnat_surge_03": {
   "made_by": "voice",
   "text": "Later, madam, later! Up you go! Up, I said!",
-  "file": "2378a8c6b9e780b71b0b",
-  "source": "4d2e7fb2cc6527507a81",
-  "take": 5,
-  "tried": 5
+  "file": "4cb904412521081b4891",
+  "source": "ef3897c4ea62b4278bf0",
+  "take": 6,
+  "tried": 8
  },
  "hnat_tunnels_01": {
   "made_by": "voice",
   "text": "Caved in, madam. Years ago. The boy draws any old thing he dreams up.",
-  "file": "fdb1cbd365c989787c96",
-  "source": "644d851e95160c8b0960",
-  "take": 7,
-  "tried": 7
+  "file": "c0bfa589aad8103895f9",
+  "source": "d0d45b4da4553f62afd4",
+  "take": 8,
+  "tried": 10
  },
  "hnat_tunnels_02": {
   "made_by": "voice",
   "text": "Cables, madam, go where they are told. So do people.",
-  "file": "e180f09060c0083271a4",
-  "source": "3ad9711476aaeba54c75",
-  "take": 0,
-  "tried": 2
+  "file": "a15bea8d40fe3b48e471",
+  "source": "c2e93dc17034d884659d",
+  "take": 3,
+  "tried": 5
  },
  "hnat_wall_01": {
   "made_by": "voice",
   "text": "No standing here, madam! That wall is new, it could come down.",
-  "file": "39d7f838abb144d1145b",
-  "source": "6d742212d3a5da876f96",
-  "take": 5,
-  "tried": 5
+  "file": "c07c93dc20b78f57e0ad",
+  "source": "08fc9a9c7fc0b2000c8e",
+  "take": 7,
+  "tried": 8
  },
  "hnat_wall_02": {
   "made_by": "voice",
   "text": "Water, madam. There is water behind every wall here. Such is the lie of the land.",
-  "file": "05cf18093a6b5ac29101",
-  "source": "f100c91c00264550ba2a",
-  "take": 4,
-  "tried": 5
+  "file": "13e3c5fdde1c9a3e73c3",
+  "source": "9ea44e94e52971450fcc",
+  "take": 21,
+  "tried": 21
  },
  "hnat_wall_03": {
   "made_by": "voice",
   "text": "Madam! I am wanted elsewhere. That is quite enough, good day to you!",
-  "file": "b3a53ad2a39864a26569",
-  "source": "ab31d62a9bf9331bdeea",
-  "take": 5,
-  "tried": 5
+  "file": "49b5806d0180d780a4d0",
+  "source": "28440b5dd1d8e93d9f44",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_alone_01": {
   "made_by": "voice",
   "text": "Ringing… and nobody’s there. And the cable goes straight into the wall. Great. Just great.",
-  "file": "da2e853246148d0613dc",
-  "source": "7d8cc8e70213b5f0faa1",
-  "take": 12,
-  "tried": 13
+  "file": "29aa0effb0949eecfafb",
+  "source": "f157d37c494ba25c397a",
+  "take": 16,
+  "tried": 16
  },
  "myroslava_arrival_01": {
   "made_by": "voice",
   "text": "Third night running, that bell.",
-  "file": "4d22c960f10d973a46a8",
-  "source": "0c99f87698f5dd7badfe",
-  "take": 5,
-  "tried": 5
+  "file": "63b97841e92cdca6ac4e",
+  "source": "8b7dfbdbee3d573f7fb7",
+  "take": 10,
+  "tried": 10
  },
  "myroslava_aside_again_01": {
   "made_by": "voice",
   "text": "Right. Nobody saw that.",
-  "file": "a8e7ca65809a9d8a2028",
-  "source": "17b5fec04dcab661c32d",
-  "take": 2,
-  "tried": 2
+  "file": "0273a2f5725325ff62c2",
+  "source": "c206ef674eadfb1aaad8",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_aside_again_02": {
   "made_by": "voice",
   "text": "I meant to do that.",
-  "file": "413262f822fa08150c73",
-  "source": "d651db6ea03ffdd10c9c",
-  "take": 0,
-  "tried": 2
+  "file": "f7f7babc85bc04a566f1",
+  "source": "0b6ed0eaa9f169b098f5",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_aside_again_03": {
   "made_by": "voice",
   "text": "One more go. And use your head this time.",
-  "file": "5d2074460ede53ad191b",
-  "source": "d7c8255b89c15844eea5",
-  "take": 4,
-  "tried": 5
+  "file": "2d586f33e37bae5d6eef",
+  "source": "f9fdd5275a90e5f936d4",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_bed_01": {
   "made_by": "voice",
   "text": "Mama always told me to stay out of puddles. Sorry, Mama.",
-  "file": "e4bcf101329f11474bae",
-  "source": "090f1c4a6234c3392e63",
-  "take": 21,
-  "tried": 21
+  "file": "bd3e1cd830a498af9653",
+  "source": "714d5e6426f522e180b9",
+  "take": 24,
+  "tried": 24
  },
  "myroslava_aside_bell_01": {
   "made_by": "voice",
   "text": "All right, I can hear you! I’m not deaf, unlike some.",
-  "file": "1f2a735de57007589fe4",
-  "source": "da2e54708da665434808",
-  "take": 14,
-  "tried": 14
+  "file": "04ba96e81fbd3ac17fcd",
+  "source": "2c0dafef4183f154a0f2",
+  "take": 15,
+  "tried": 17
  },
  "myroslava_aside_bitten_01": {
   "made_by": "voice",
   "text": "Ow! Damn it! Get off me!",
-  "file": "e0ac2777a1026c2a1ac3",
-  "source": "1545fc1ea65bd73f8764",
-  "take": 2,
-  "tried": 2
+  "file": "6c3af6115e2f4a4ba746",
+  "source": "724f296fdf8cb48991ff",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_bitten_02": {
   "made_by": "voice",
   "text": "You filthy whiskery brute!",
-  "file": "999cb5e667ac39e1c53b",
-  "source": "3ea7256bee3d2c411d74",
-  "take": 3,
-  "tried": 5
+  "file": "a0622c0aaa8a50ce0c85",
+  "source": "8bfb1aefc389924c4d30",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_bitten_03": {
   "made_by": "voice",
   "text": "I hope your whiskers all drop off!",
-  "file": "3a6e421718bae43d9940",
-  "source": "6c9e557492613eec2208",
-  "take": 5,
-  "tried": 5
+  "file": "f49d0ac41299c70f871c",
+  "source": "2d8e1d3599c820d3f5fe",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_boat_01": {
   "made_by": "voice",
   "text": "A cruise. With a view of the fish.",
-  "file": "c849cce88e4404cb66c6",
-  "source": "2ed2c6b201172dcfe045",
-  "take": 0,
-  "tried": 2
+  "file": "cf38e240bfa19d270fe3",
+  "source": "8daa4a9a729f56e4794e",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_aside_bricked_01": {
   "made_by": "voice",
   "text": "Oh, damn you all to hell! They’ve bricked it up!",
-  "file": "6cb442e9c11055f20d0e",
-  "source": "29995d2257650fb2a91f",
-  "take": 2,
-  "tried": 2
+  "file": "275cf442b3f14bd7d888",
+  "source": "c2b6ff3e7399f899b85e",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_bricked_02": {
   "made_by": "voice",
   "text": "Fresh brickwork… And it’s so thin.",
-  "file": "73c105b71a916405d600",
-  "source": "3f9647e51942992b4d77",
-  "take": 13,
-  "tried": 14
+  "file": "8ffeda843b2b98e6936f",
+  "source": "d94ebf860b2b5ad27902",
+  "take": 15,
+  "tried": 17
  },
  "myroslava_aside_crank_01": {
   "made_by": "voice",
   "text": "Crank, crank, crank… I’ll end up with arms like a blacksmith.",
-  "file": "80ac5e9fe13e77190ef0",
-  "source": "118c2d3dd4d330b16bbc",
-  "take": 5,
-  "tried": 5
+  "file": "ccfb9c61be6d70acc887",
+  "source": "d16173a84c9b445c1e41",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_aside_dark_01": {
   "made_by": "voice",
   "text": "Not one lamp. Such a warm welcome.",
-  "file": "5659e0d606642c4c95f2",
-  "source": "8acfdae6dcff4cdcaa29",
-  "take": 3,
-  "tried": 5
+  "file": "3ea2bc7883216ed319d7",
+  "source": "88c1afe52054f3a9e67f",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_deep_01": {
   "made_by": "voice",
   "text": "It’s deep here… I’m scared.",
-  "file": "20568d0b19aa6737fa61",
-  "source": "4dec17b9750a9ae57110",
-  "take": 7,
-  "tried": 7
+  "file": "54a427525138eeb2dbf9",
+  "source": "e225ff082abe1342b8bf",
+  "take": 8,
+  "tried": 10
  },
  "myroslava_aside_door_01": {
   "made_by": "voice",
   "text": "Locked from the inside. So what are the boards for, decoration?",
-  "file": "557edb45e4648281b5ba",
-  "source": "1131dd79eaac239e3ca5",
-  "take": 0,
-  "tried": 2
+  "file": "8c6e76f1769b18db26ec",
+  "source": "87ed1d496e8264831c86",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_aside_empty_01": {
   "made_by": "voice",
   "text": "Empty. Lovely. I’ll just bark at them, then.",
-  "file": "dd0d87a38091d41b35c8",
-  "source": "110624f9b9e3a9418bcf",
-  "take": 7,
-  "tried": 8
+  "file": "ccf3a654c8b568f7512d",
+  "source": "d140a95d1c19a713038a",
+  "take": 11,
+  "tried": 11
  },
  "myroslava_aside_feeler_01": {
   "made_by": "voice",
   "text": "What… Are those whiskers?! No. No, no, no.",
-  "file": "33fba9fe067d606a91e5",
-  "source": "a7df244c09e197725ea9",
-  "take": 0,
-  "tried": 7
+  "file": "5478bbcaa464d5fc58bc",
+  "source": "651982d9c0a9a0bfa106",
+  "take": 10,
+  "tried": 10
  },
  "myroslava_aside_flees_01": {
   "made_by": "voice",
   "text": "Go on, run! Run home to Mama!",
-  "file": "2f85f7e4fdbc6a381e91",
-  "source": "a9ecbf48c91dae2c3a93",
-  "take": 3,
-  "tried": 5
+  "file": "5c17502c43e7b027483d",
+  "source": "671d3c0f9efdd94da99f",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_gate_01": {
   "made_by": "voice",
   "text": "Eighteen eighty-nine. Wow. That’s older than anything I’ve ever eaten.",
-  "file": "a509fd9cc702733dc965",
-  "source": "0afd3d5352490f6625d5",
-  "take": 2,
-  "tried": 2
+  "file": "11dc6c79b5f462a62e7e",
+  "source": "387f90b664f4f9f055a6",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_aside_guard_01": {
   "made_by": "voice",
   "text": "What a charmer. Forgot the flowers, though.",
-  "file": "26e848d9a1cf727be075",
-  "source": "8aa003cbfa75f7d0a67e",
-  "take": 25,
-  "tried": 26
+  "file": "e4ef7a1b9c21acecea36",
+  "source": "e1591a07a1127478388c",
+  "take": 36,
+  "tried": 37
  },
  "myroslava_aside_hall_01": {
   "made_by": "voice",
   "text": "Oh, wow. All right, it’s pretty. Stinks a bit, but it’s pretty.",
-  "file": "88bf4d11cb05d0225f54",
-  "source": "56b2ec502110ac29c6b3",
-  "take": 2,
-  "tried": 2
+  "file": "a46221fdb0df7168aa0f",
+  "source": "587067f21bebfd93de17",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_hall_02": {
   "made_by": "voice",
   "text": "Two hundred people on planks over water. Genius. Whose bright idea was that?",
-  "file": "8e82c2f30123938c19f0",
-  "source": "1dd7a07e373213b5c920",
-  "take": 5,
-  "tried": 5
+  "file": "f1dd6deb52c3ea274efe",
+  "source": "c889f68c8d1e52c4ba98",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_hide_01": {
   "made_by": "voice",
   "text": "Funny town. Mention the tunnels, and suddenly everyone’s deaf.",
-  "file": "45bbfc67aed6c2f79c82",
-  "source": "ba3d4e6b6a97375c016f",
-  "take": 4,
-  "tried": 5
+  "file": "683b0086a570984c5672",
+  "source": "8bf99dcbf2e7bba51812",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_aside_hide_02": {
   "made_by": "voice",
   "text": "And they can’t even lie properly. It’s almost insulting.",
-  "file": "d779dd44fdcc83682ba8",
-  "source": "3a62e3de01f3fedde540",
-  "take": 4,
-  "tried": 5
+  "file": "eef466cccace0a86d7ff",
+  "source": "7a994a145df6dd6bed99",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_hiding_01": {
   "made_by": "voice",
   "text": "I’m a rock. A very pretty rock.",
-  "file": "65af3281446e4b700551",
-  "source": "ee35c05b819d22421b62",
-  "take": 1,
-  "tried": 2
+  "file": "9385bd22653bace4095a",
+  "source": "d4ee6f6a124286680f60",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_aside_hnat_01": {
   "made_by": "voice",
   "text": "Ooh, how grand. I bet he sleeps with his rubber stamp.",
-  "file": "475f6ffc6464db880a57",
-  "source": "efb03928eed5508abeab",
-  "take": 24,
-  "tried": 25
+  "file": "a1467486af64b73823e5",
+  "source": "29f925639263cec2062c",
+  "take": 27,
+  "tried": 28
  },
  "myroslava_aside_idle_01": {
   "made_by": "voice",
   "text": "Thinking… Thinking… Nope, nothing.",
-  "file": "df4dd2aad6e6d64db0f0",
-  "source": "4bdb4882468a79a4479e",
-  "take": 13,
-  "tried": 13
+  "file": "90807cc660e159154337",
+  "source": "fa1b6d16bf5332742a71",
+  "take": 14,
+  "tried": 16
  },
  "myroslava_aside_idle_02": {
   "made_by": "voice",
   "text": "Well? Are we going, or putting down roots?",
-  "file": "d85b9e853d951d9f6b60",
-  "source": "1ddbdbe7eac53fd44aed",
-  "take": 5,
-  "tried": 5
+  "file": "551a4fe1635d9b87bffb",
+  "source": "e02cb57419c75469c656",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_killed_01": {
   "made_by": "voice",
   "text": "There. Not so whiskery now, are you?",
-  "file": "50ea1214b830f754f6ad",
-  "source": "be2534a7893af98b2c78",
-  "take": 3,
-  "tried": 5
+  "file": "a5e0ed92e4f6adbf5f51",
+  "source": "bd78d06bdfe7c61a9b02",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_aside_killed_02": {
   "made_by": "voice",
   "text": "Anyone else? No? Thought so.",
-  "file": "071dcfb6435cb92a3e05",
-  "source": "131177ca0a0f56337c53",
-  "take": 3,
-  "tried": 5
+  "file": "864caf8578e12a77081a",
+  "source": "b895f0a79ec46a715ccd",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_ladder_01": {
   "made_by": "voice",
   "text": "Ladder. Another ladder. They say people used to have lifts. Liars.",
-  "file": "2b663ef3df04d1137b5c",
-  "source": "574450230095e4ecc0d7",
-  "take": 5,
-  "tried": 5
+  "file": "d32793a898902e6298ae",
+  "source": "8b950ae14959de81f833",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_lamp_01": {
   "made_by": "voice",
   "text": "No, no, no. Not now, you rotten thing!",
-  "file": "b3b445ab123f0f5b2992",
-  "source": "69c8a2ef142d0873a25e",
-  "take": 2,
-  "tried": 2
+  "file": "d2c628fa5cd7f324bd22",
+  "source": "719eb5670948953b9abc",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_last_01": {
   "made_by": "voice",
   "text": "Last harpoon. Come on, sweetheart, don’t let me down.",
-  "file": "88faf5628e3749aecc21",
-  "source": "91ce0b7d807330aa9657",
-  "take": 10,
-  "tried": 10
+  "file": "31c821f912bad4ed034c",
+  "source": "5d61db9423d16090bf52",
+  "take": 12,
+  "tried": 13
  },
  "myroslava_aside_lost_01": {
   "made_by": "voice",
   "text": "Left… been there. Right… been there too. Damn.",
-  "file": "81c5c502c09a90e4fee3",
-  "source": "a67047f939778a399275",
-  "take": 15,
-  "tried": 18
+  "file": "b482673f07149b3e1125",
+  "source": "b0bc94f8ea470ca56379",
+  "take": 20,
+  "tried": 21
  },
  "myroslava_aside_lost_02": {
   "made_by": "voice",
   "text": "Who built this? A drunk mole?",
-  "file": "f409b2883f4bdd261a9b",
-  "source": "7d3b18d8daedeb4f9e71",
-  "take": 1,
-  "tried": 2
+  "file": "5e7f36eac926ca4e6356",
+  "source": "3c94cd7740ef7daa794f",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_map_01": {
   "made_by": "voice",
   "text": "Right, a map. Which way’s up? Who taught him to draw, a chicken?",
-  "file": "fa5c16b0a4d82ee3fe98",
-  "source": "d6a52eb1398d62541f65",
-  "take": 1,
-  "tried": 2
+  "file": "69a1fa3b264fd712a1e7",
+  "source": "abf0dad01ba422ea9c8a",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_maps_differ_01": {
   "made_by": "voice",
   "text": "Hang on. Where are the tunnels? They were on the other map.",
-  "file": "14d9102b51a929e1bf8d",
-  "source": "902be2e30cda80d5c23e",
-  "take": 26,
-  "tried": 26
+  "file": "efd87bc44d99e7e53526",
+  "source": "0801896bd94bd3734e0d",
+  "take": 27,
+  "tried": 29
  },
  "myroslava_aside_maps_differ_02": {
   "made_by": "voice",
   "text": "Ooh, tunnels! Funny, the boy’s map hasn’t got any. Well, well.",
-  "file": "08c248f862e09042ab09",
-  "source": "0b97ddcf33e90a702d3d",
-  "take": 3,
-  "tried": 5
+  "file": "85c31b8c200af1cefe73",
+  "source": "6b50ebed375af11b803b",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_mason_01": {
   "made_by": "voice",
   "text": "Look, can’t we talk about this? No? Suit yourself, idiot.",
-  "file": "e5fd76a6a070ee46bb2f",
-  "source": "480ae638688d68bf6107",
-  "take": 5,
-  "tried": 5
+  "file": "ad57ec951cee6875838e",
+  "source": "70bfcbc3ab5031750f51",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_matches_01": {
   "made_by": "voice",
   "text": "Matches! I’m rich. Well, by their standards.",
-  "file": "8b8667707cc605c09fa2",
-  "source": "8a48f73381bc26e63e22",
-  "take": 0,
-  "tried": 2
+  "file": "cf714adedcfbebb406bf",
+  "source": "a8f5ccb6feb1eabf194a",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_aside_misfire_01": {
   "made_by": "voice",
   "text": "Click. Ooh, scary.",
-  "file": "18a19e52692c6e4200f5",
-  "source": "bbd64d628e595d4fe386",
-  "take": 10,
-  "tried": 10
+  "file": "d164f4512acf4a090145",
+  "source": "affa3de30061666e6fca",
+  "take": 11,
+  "tried": 13
  },
  "myroslava_aside_miss_01": {
   "made_by": "voice",
   "text": "Got it! The wall. It’s terrified of me now.",
-  "file": "1d127ef34b4cead94298",
-  "source": "b9df596a4a8b6a41eb16",
-  "take": 14,
-  "tried": 14
+  "file": "4f27d9155e357fd3828e",
+  "source": "fbeaec6fb40ce096f006",
+  "take": 17,
+  "tried": 17
  },
  "myroslava_aside_miss_02": {
   "made_by": "voice",
   "text": "One of us is crooked, and it’s not me!",
-  "file": "f1076edf3de1ad2fa280",
-  "source": "8a79417266d8f89171fe",
-  "take": 1,
-  "tried": 2
+  "file": "9b7729f21eb396149a97",
+  "source": "c9ec3568897ea0af75d0",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_aside_passage_01": {
   "made_by": "voice",
   "text": "Dark, cramped and stinking. Ah, just like home.",
-  "file": "fc0e4fa2fb57074dbb1d",
-  "source": "fac42e346f8d2a3b89a3",
-  "take": 4,
-  "tried": 5
+  "file": "7f3df25ad314bbbf86ba",
+  "source": "9785cb470181d1584008",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_pool_01": {
   "made_by": "voice",
   "text": "Be clever, Myroslava. Don’t go in… And in she goes.",
-  "file": "8b005fbed1ace8a7c9b1",
-  "source": "df21b28b885c2c82c5b2",
-  "take": 5,
-  "tried": 5
+  "file": "8ce1680ad0a76f5d35f7",
+  "source": "431802628cea19b1c3fa",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_sluice_01": {
   "made_by": "voice",
   "text": "Wait, what does that say?",
-  "file": "a74ba07ca3d045641f43",
-  "source": "9db83bb5a29e288b2f28",
-  "take": 0,
-  "tried": 2
+  "file": "821c7e3a86749f110734",
+  "source": "4f14385e1dc91a716d3f",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_aside_sluice_02": {
   "made_by": "voice",
   "text": "Shlu… Shluza.",
-  "file": "d4ba350cdeb856348708",
-  "source": "2d32b6e1049a2d758f7c",
-  "take": 7,
-  "tried": 7
+  "file": "266ff2638a7bd5cba8ef",
+  "source": "3666aad9109a5397b2d1",
+  "take": 8,
+  "tried": 10
  },
  "myroslava_aside_sluice_03": {
   "made_by": "voice",
   "text": "Sluice, maybe? Something like that.",
-  "file": "07c7c65a3fabede72fc7",
-  "source": "8cdfe01e9dc9c59a1fe0",
-  "take": 10,
-  "tried": 10
+  "file": "c1d1d4439b0140cb9cb4",
+  "source": "4f4133524e8d04b58651",
+  "take": 13,
+  "tried": 13
  },
  "myroslava_aside_sluice_04": {
   "made_by": "voice",
   "text": "All the old stuff here has writing like that. Dug by some Poles, so they say.",
-  "file": "c1046891eb821fd38aab",
-  "source": "10152df3acda2747eeb1",
-  "take": 4,
-  "tried": 5
+  "file": "737f8e53e323d56416ca",
+  "source": "e05a84dbd06f012e6c3f",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_aside_sluice_05": {
   "made_by": "voice",
   "text": "So where do you open it? Better have a look around.",
-  "file": "31a8445997d2e195c1b9",
-  "source": "0126a83201f4779fbba1",
-  "take": 13,
-  "tried": 13
+  "file": "6928713e31e7585df3c8",
+  "source": "0a419d6533d48e595f6f",
+  "take": 16,
+  "tried": 16
  },
  "myroslava_aside_stove_01": {
   "made_by": "voice",
   "text": "Time to dry off, my friend. You and me both.",
-  "file": "e85cfc0774980044042b",
-  "source": "0e7f80c1a3682db46034",
-  "take": 5,
-  "tried": 5
+  "file": "0ec8e12412e3f8b103c5",
+  "source": "a03ab4e36c58e699d19b",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_struck_01": {
   "made_by": "voice",
   "text": "Ow! Hitting a woman? What a hero!",
-  "file": "40f6716689c12834f70b",
-  "source": "def0759cbbcce83fc20a",
-  "take": 8,
-  "tried": 10
+  "file": "cef2927d02c28cee37a5",
+  "source": "b58550bb1f9d2081f6d4",
+  "take": 12,
+  "tried": 13
  },
  "myroslava_aside_struck_02": {
   "made_by": "voice",
   "text": "Damn you! That hurt!",
-  "file": "f6986695f96e90ecf3d1",
-  "source": "ddfe4ff8e2298b39f367",
-  "take": 15,
-  "tried": 15
+  "file": "9b264bae1e0641e17813",
+  "source": "835d08ee66892c343c51",
+  "take": 17,
+  "tried": 18
  },
  "myroslava_aside_swarm_01": {
   "made_by": "voice",
   "text": "Oh, Mama… There’s a whole village of them.",
-  "file": "0661cb13b612f85b7a4c",
-  "source": "ba8fc76ff7c0a3d33675",
-  "take": 1,
-  "tried": 2
+  "file": "64040f9d393032270937",
+  "source": "b6c816d9adbc54423130",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_swim_01": {
   "made_by": "voice",
   "text": "Don’t look down. Don’t look down… Damn, I looked.",
-  "file": "06eca5b5ee54fce64ae8",
-  "source": "475da758f907a5a538eb",
-  "take": 4,
-  "tried": 5
+  "file": "93aad3d7f04d0b2809e4",
+  "source": "cb37b8ee1a9f6f88c052",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_sych_01": {
   "made_by": "voice",
   "text": "Perfectly normal town. One mumbles, the next one hisses from a corner. I love it here.",
-  "file": "6fbd0cd1fca2964a8621",
-  "source": "1f48d949ca689a89fe45",
-  "take": 19,
-  "tried": 21
+  "file": "e82a77eddd8a5b1050c2",
+  "source": "1f01911e36d49bf0c793",
+  "take": 24,
+  "tried": 24
  },
  "myroslava_aside_teofila_01": {
   "made_by": "voice",
   "text": "Lovely chat. Shame she didn’t hear a word of it.",
-  "file": "708ab9865905ff68df2d",
-  "source": "eddcf6494c5f16562089",
-  "take": 5,
-  "tried": 5
+  "file": "8b058d5171339563f052",
+  "source": "b8437e140fb58e84976d",
+  "take": 18,
+  "tried": 21
  },
  "myroslava_aside_tunnel_01": {
   "made_by": "voice",
   "text": "Two days in these pipes. Two! Knee-deep in God knows what. And I’d rather not know.",
-  "file": "8b79ff260850a06da192",
-  "source": "8c37be96534c80640fdf",
-  "take": 4,
-  "tried": 5
+  "file": "a020772a632567873d86",
+  "source": "d42637be0df974daed2e",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_tunnel_02": {
   "made_by": "voice",
   "text": "Well, who else would they send? Petró? Petró would get lost in a bucket.",
-  "file": "8d1c1ab065ddd2ba3b60",
-  "source": "54a32c731cdb39029871",
-  "take": 3,
-  "tried": 5
+  "file": "d6e0ca226b1a47354b51",
+  "source": "9b048e6d5f8b3a7e9165",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_aside_tunnel_03": {
   "made_by": "voice",
   "text": "You go, Myroslava, you’re the clever one. Ha. The clever one would’ve stayed at home.",
-  "file": "fb81bc90b49cc468b8f4",
-  "source": "0b5e0e48dc395cd6022e",
-  "take": 4,
-  "tried": 6
+  "file": "60be317d6579abd5d712",
+  "source": "962219e886410b8e6947",
+  "take": 7,
+  "tried": 9
  },
  "myroslava_aside_wade_01": {
   "made_by": "voice",
   "text": "Cold! Oh, hell, that’s cold…",
-  "file": "841fa72086160db09ed9",
-  "source": "041a733282e9cca16084",
-  "take": 1,
-  "tried": 2
+  "file": "6d33ae0e3df28a56e597",
+  "source": "2a60221d51732d82be13",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_aside_wait_01": {
   "made_by": "voice",
   "text": "Standing around, listening, smelling fish. What a life.",
-  "file": "37e098bc4978a1f28100",
-  "source": "fc91fa029a119a92bc3a",
-  "take": 3,
-  "tried": 5
+  "file": "0c63534be94a52bcd36b",
+  "source": "d63b4d51d07313115db1",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_wait_02": {
   "made_by": "voice",
   "text": "If that bell goes one more time, I’m giving it a piece of my mind.",
-  "file": "3c2d44f2cace60d90410",
-  "source": "5ce8707f0f20d50304c4",
-  "take": 3,
-  "tried": 5
+  "file": "a4b73950b645acee50b8",
+  "source": "d40eff4f58cebc03ae02",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_water_01": {
   "made_by": "voice",
   "text": "Please don’t be water… Of course it’s water. What else?",
-  "file": "a384f9c35e34f43bd69f",
-  "source": "4f635979b1c04033d8a7",
-  "take": 4,
-  "tried": 5
+  "file": "805524c86d3b04c7eb7b",
+  "source": "4e3024998282a6750279",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_aside_wayback_01": {
   "made_by": "voice",
   "text": "“To Dry Ford.” Aha. So this is the way back.",
-  "file": "921a869a32d4c105b1e7",
-  "source": "b70cf06bec8d731ab2c4",
-  "take": 27,
-  "tried": 31
+  "file": "d29e7a8d105fb03c478e",
+  "source": "02af91923945016c520e",
+  "take": 34,
+  "tried": 34
  },
  "myroslava_aside_weapon_01": {
   "made_by": "voice",
   "text": "Relax, I hardly ever shoot anyone.",
-  "file": "0ee704f91ddc2fde84f5",
-  "source": "b001bfe0c160e8465a94",
-  "take": 13,
-  "tried": 13
+  "file": "8d763ad19202a96a72c0",
+  "source": "4acc8755f29284bb0170",
+  "take": 14,
+  "tried": 16
  },
  "myroslava_aside_yurchyk_01": {
   "made_by": "voice",
   "text": "That young, and already a crook. He’ll go far.",
-  "file": "f3634658698af85854b6",
-  "source": "53d7c84217beca1efd8f",
-  "take": 3,
-  "tried": 5
+  "file": "66b1d7b652061727f218",
+  "source": "48b7a9f171f9122a8e6a",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_bell_01": {
   "made_by": "voice",
   "text": "Who’s doing all the ringing?",
-  "file": "fc16211b9d0420db4504",
-  "source": "38290d19ba8baeea1e33",
-  "take": 9,
-  "tried": 9
+  "file": "e36f9cba467c0892d101",
+  "source": "b92bf2424aecb7253fe1",
+  "take": 13,
+  "tried": 13
  },
  "myroslava_bell_02": {
   "made_by": "voice",
   "text": "The bell, I said! Who’s ringing it?",
-  "file": "8a61d885942ba23da647",
-  "source": "49977f08fcbe3904d442",
-  "take": 10,
-  "tried": 10
+  "file": "3b6e8a1e4bc7d886a564",
+  "source": "8cd15436aba3596edcbc",
+  "take": 11,
+  "tried": 13
  },
  "myroslava_bricks_01": {
   "made_by": "voice",
   "text": "Brand new bricks. And they left a hole. Real professionals, damn them.",
-  "file": "3837cbc5c703965bc0cc",
-  "source": "0c9f998e0668118adc58",
-  "take": 7,
-  "tried": 7
+  "file": "6aeb0a66f6fac2fcbe3d",
+  "source": "e263d7e8fb711163e187",
+  "take": 8,
+  "tried": 10
  },
  "myroslava_cable_01": {
   "made_by": "voice",
   "text": "So the bell, that’s you.",
-  "file": "50c3fdc18212736308b5",
-  "source": "4ff5c542698135f54e4b",
-  "take": 4,
-  "tried": 5
+  "file": "0907a65689ea4ee5dfce",
+  "source": "c38baedf91d409b62989",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_cable_02": {
   "made_by": "voice",
   "text": "And you couldn’t just go and tell them? You’ve got legs. And a mouth.",
-  "file": "2fbeefe1c2b361e8cb1f",
-  "source": "1cd8d0e97e95d7777bd1",
-  "take": 3,
-  "tried": 5
+  "file": "3a8fbc84b13c9e306359",
+  "source": "3316fc4160e4c584ff7a",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_calls_01": {
   "made_by": "voice",
   "text": "Ostáp! Where are you?",
-  "file": "5d95edae884018138c7a",
-  "source": "fe2fde41d51c417c607e",
-  "take": 1,
-  "tried": 2
+  "file": "f57c4281035224a59edb",
+  "source": "fdb9cc3dba261511d933",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_calls_02": {
   "made_by": "voice",
   "text": "He’s gone quiet… Nobody could be alive in there now.",
-  "file": "9e484ff984aa4c0cbf9c",
-  "source": "1e406b4767b14e179bfa",
-  "take": 17,
-  "tried": 18
+  "file": "85f4e6f35583e7452efc",
+  "source": "fb81b2e8970bba2f36a4",
+  "take": 19,
+  "tried": 21
  },
  "myroslava_canal_01": {
   "made_by": "voice",
   "text": "But you do it so nicely. Where’s it run off to?",
-  "file": "2103a2e0c31e0f1f215b",
-  "source": "bbb0f1e689052a54e991",
-  "take": 9,
-  "tried": 10
+  "file": "bfd7ef02c296a51d9a1c",
+  "source": "d839cfbcff5c851a12a4",
+  "take": 12,
+  "tried": 13
  },
  "myroslava_crack_01": {
   "made_by": "voice",
   "text": "Ring the bell, and people wake up… Or the sluice. One or the other. Move!",
-  "file": "5d467ef9c55ef7ba9326",
-  "source": "21268f695279fd965dda",
-  "take": 3,
-  "tried": 5
+  "file": "2854780ece73714aed18",
+  "source": "5c28e91304e6c23daa13",
+  "take": 9,
+  "tried": 9
  },
  "myroslava_dam_01": {
   "made_by": "voice",
   "text": "What’s that humming?",
-  "file": "be04797de0c56190e658",
-  "source": "76af11549e14bb45bca3",
-  "take": 2,
-  "tried": 2
+  "file": "f715aaa7fec7b65724b2",
+  "source": "31112a90d581fa287f99",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_dam_02": {
   "made_by": "voice",
   "text": "And if it goes?",
-  "file": "82aacc32821455fe1e41",
-  "source": "bbcd4a8701bd42bca547",
-  "take": 4,
-  "tried": 5
+  "file": "e8b2fb21cfca5d16d372",
+  "source": "162beaf5c1ebec79e15d",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_drought_01": {
   "made_by": "voice",
   "text": "The water’s going. And the lights with it… What’s happening?",
-  "file": "89d227c15a9ebab7ac9f",
-  "source": "41e01ddc3672ba067beb",
-  "take": 5,
-  "tried": 5
+  "file": "1929763a51c46edb1925",
+  "source": "d43d6b55fcb966d52fac",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_end_silence_01": {
   "made_by": "voice",
@@ -1234,34 +1234,34 @@
  "myroslava_food_01": {
   "made_by": "voice",
   "text": "Three of you. And four soup bowls.",
-  "file": "caa024ea6d0eef85aee6",
-  "source": "a55358d8c61ec8df5fff",
-  "take": 18,
-  "tried": 18
+  "file": "e561ed7e8c10536204b8",
+  "source": "505b0022c91f24d58ee3",
+  "take": 21,
+  "tried": 21
  },
  "myroslava_food_02": {
   "made_by": "voice",
   "text": "Nobody! Bowls, I said! Your soup’s getting cold!",
-  "file": "15899f0f2e16806e557c",
-  "source": "f9cc00a923937f87d117",
-  "take": 2,
-  "tried": 2
+  "file": "3e2dfc4eb19fedb1606b",
+  "source": "71fb3200568a671297ab",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_hurry_01": {
   "made_by": "voice",
   "text": "The red wheel’s jammed. The rusty one’s up top, in the tunnel to Dry Ford!",
-  "file": "f8e54714a15307927720",
-  "source": "da4b38dbb0844144db7f",
-  "take": 12,
-  "tried": 12
+  "file": "b2eceb8bd7da20633e8d",
+  "source": "0aba9554ab9a4185c249",
+  "take": 15,
+  "tried": 15
  },
  "myroslava_hurry_02": {
   "made_by": "voice",
   "text": "The bell’s over the gangway, by the stairs. The wheel’s in the tunnel. Come on!",
-  "file": "57158f194755d39fa87a",
-  "source": "a2bc7da7c9cf0bc6a011",
-  "take": 6,
-  "tried": 6
+  "file": "bb958ecde44d941aaf62",
+  "source": "638ffaeeffeac2b237a9",
+  "take": 26,
+  "tried": 30
  },
  "myroslava_intro_01": {
   "made_by": "voice",
@@ -1354,674 +1354,674 @@
  "myroslava_known_01": {
   "made_by": "voice",
   "text": "My eyes? Yes, lovely, aren’t they?",
-  "file": "d0b5ef15f98e173c4aeb",
-  "source": "0bbbccfa2b91ec2eca53",
-  "take": 5,
-  "tried": 5
+  "file": "e9009c3b0cacf311a415",
+  "source": "82028ed5c2401d0f7459",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_known_02": {
   "made_by": "voice",
   "text": "Don’t shout at me. Two can play at that.",
-  "file": "8905f1790ee2bea03c1b",
-  "source": "a9427ec0018e2dac62e1",
-  "take": 4,
-  "tried": 5
+  "file": "38cc9ad108257d0cbb41",
+  "source": "09a2ebb1d2c5306d8970",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_ledger_01": {
   "made_by": "voice",
   "text": "And all these names, who are they?",
-  "file": "0076ae6596c11514404b",
-  "source": "49685ca837c516b626cb",
-  "take": 3,
-  "tried": 5
+  "file": "2d6c86a4d4e0d63930dc",
+  "source": "a6085d600ff8a38be991",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_ledger_02": {
   "made_by": "voice",
   "text": "And when?",
-  "file": "5ab4a45c0d45b671f26a",
-  "source": "e488cfa9141e866aaabd",
-  "take": 2,
-  "tried": 2
+  "file": "afd4f986b93502e50d0b",
+  "source": "85b6fe2ee062d4ed8501",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_light_01": {
   "made_by": "voice",
   "text": "Yes, yes, let there be light.",
-  "file": "49b773e32998eb4cf307",
-  "source": "ac5979a9e06ddcc92df3",
-  "take": 6,
-  "tried": 6
+  "file": "0c2fcb071491a19c7b9b",
+  "source": "34e28ce9971f09c43c90",
+  "take": 8,
+  "tried": 9
  },
  "myroslava_map_01": {
   "made_by": "voice",
   "text": "So why the dark?",
-  "file": "ff2162613ab9158adabc",
-  "source": "7bf4856c89810e98a377",
-  "take": 0,
-  "tried": 2
+  "file": "1c2a8cf0eb9462bc2889",
+  "source": "e8367b45143dc7e0746b",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_map_02": {
   "made_by": "voice",
   "text": "Fine, hand over your scribble. I’ve got matches.",
-  "file": "18be256e1904171e1beb",
-  "source": "ccb5b574722c19ecb8b7",
-  "take": 0,
-  "tried": 2
+  "file": "8d2b68921704a6f00add",
+  "source": "459f08e55af084808116",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_maps_01": {
   "made_by": "voice",
   "text": "The water was different yesterday, maestro.",
-  "file": "af055b4933ceeca89026",
-  "source": "48b2344a9f7327264b2c",
-  "take": 4,
-  "tried": 6
+  "file": "e4eb289300eeeca90eb4",
+  "source": "6a93169d17581557c00f",
+  "take": 11,
+  "tried": 11
  },
  "myroslava_maps_02": {
   "made_by": "voice",
   "text": "Oh. Honest, at least.",
-  "file": "7ff596d813b1cd007ef8",
-  "source": "95fb5157f42e7dda6bf4",
-  "take": 2,
-  "tried": 2
+  "file": "5c0fc11955f313b658b4",
+  "source": "15317d5e319a1d075542",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_mark_01": {
   "made_by": "voice",
   "text": "What am I, your decorator? I’ve never even been here before.",
-  "file": "f97881c6a4ffda709a7e",
-  "source": "bd6146dbdb42ae76257f",
-  "take": 16,
-  "tried": 18
+  "file": "5c48c517368d5a4ecf36",
+  "source": "4a16f4c0719a39f08ba0",
+  "take": 20,
+  "tried": 21
  },
  "myroslava_mark_02": {
   "made_by": "voice",
   "text": "Orange.",
-  "file": "23ed5653d86b823c6773",
-  "source": "920bb88fe9637d580933",
-  "take": 1,
-  "tried": 2
+  "file": "ef6fd835ed410e27b3e2",
+  "source": "f615a1ea60139ab8185a",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_mark_03": {
   "made_by": "voice",
   "text": "White. Pure as my conscience.",
-  "file": "830c8464d2a71132b90a",
-  "source": "7fcf12a74da9d82be602",
-  "take": 5,
-  "tried": 5
+  "file": "c9afe424c052f602c786",
+  "source": "281e71dea70e936c72f5",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_mark_04": {
   "made_by": "voice",
   "text": "Blue. Well… bluish.",
-  "file": "239bb80751a0ad87ecf4",
-  "source": "29c1e866029cc87690b4",
-  "take": 3,
-  "tried": 5
+  "file": "6d17b177655c6cb1b819",
+  "source": "15d6c8a7ec77f86c2262",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_mark_05": {
   "made_by": "voice",
   "text": "Ooh, aren’t we strict. Fine, I’ll go and look.",
-  "file": "2560889a00939ab1a029",
-  "source": "0346754558e6e9da7df9",
-  "take": 5,
-  "tried": 5
+  "file": "e716c9b3920365a07b1f",
+  "source": "9c8213c31c557497235a",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_market_01": {
   "made_by": "voice",
   "text": "And there goes your perfectly ordinary market.",
-  "file": "7a8481f5d2f1e69af0f5",
-  "source": "5ae3d0730e1fcc2499db",
-  "take": 3,
-  "tried": 5
+  "file": "bf8c7ad1ee49c10d2634",
+  "source": "2c9f18f102c3ff764141",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_masons_01": {
   "made_by": "voice",
   "text": "So where will the water go? In your pocket?",
-  "file": "1a10a7ad7172b6b83f3b",
-  "source": "97f403d8d959d2a68f43",
-  "take": 5,
-  "tried": 5
+  "file": "95a80044d5a5617d5704",
+  "source": "30e4dced6e89a73675ec",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_masons_02": {
   "made_by": "voice",
   "text": "And the Counters are thrilled, I’m sure.",
-  "file": "05d0ccf31795588b1104",
-  "source": "a5856e2285f7fec97da0",
-  "take": 3,
-  "tried": 5
+  "file": "f6047dd8aecb1fd55276",
+  "source": "807afa7f1ed118241946",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_offer_01": {
   "made_by": "voice",
   "text": "Oh, you’re paying? What with?",
-  "file": "a79eddc1671981270def",
-  "source": "3f611f28d974a2daf33e",
-  "take": 14,
-  "tried": 14
+  "file": "ff21a3d13cba009b288a",
+  "source": "32d4bbfa935b5e571851",
+  "take": 16,
+  "tried": 17
  },
  "myroslava_offer_02": {
   "made_by": "voice",
   "text": "And what if it rings by itself? Out of sheer boredom.",
-  "file": "e2eb88d2077dab8d9495",
-  "source": "b5a1227f357ef8f20b6d",
-  "take": 5,
-  "tried": 5
+  "file": "545f88feb4e060dcece0",
+  "source": "54b49122941e3a36e49d",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_ostap_01": {
   "made_by": "voice",
   "text": "Evening… Ostáp. It is Ostáp, isn’t it?",
-  "file": "31fb06fc839b792ba735",
-  "source": "875ed32ebde19a188485",
-  "take": 3,
-  "tried": 5
+  "file": "4cbc0e705f6ab658fd51",
+  "source": "fd1a19a02d4dcfce5fcd",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_ostap_02": {
   "made_by": "voice",
   "text": "Water doesn’t eat soup.",
-  "file": "641f3a8c91591f77409c",
-  "source": "abc33db210deca13045d",
-  "take": 9,
-  "tried": 10
+  "file": "2ad35ab604cedab8450d",
+  "source": "f75ffbeb837d160551fd",
+  "take": 11,
+  "tried": 13
  },
  "myroslava_ostap_03": {
   "made_by": "voice",
   "text": "She didn’t say a word. So I counted the bowls.",
-  "file": "32232bb4f172a0a3efbc",
-  "source": "2fd0844a3c1b08485b4d",
-  "take": 18,
-  "tried": 18
+  "file": "f99a6a40a2c55e3b728f",
+  "source": "a20e74844107edf9d083",
+  "take": 20,
+  "tried": 21
  },
  "myroslava_ostap_04": {
   "made_by": "voice",
   "text": "No, I’m on my own. Hnat wouldn’t have me. And who are you?",
-  "file": "82f5af4df6ea03cb6b77",
-  "source": "643339254dd574c535d8",
-  "take": 13,
-  "tried": 13
+  "file": "29968db77f5bf2328c41",
+  "source": "c48d5d8e22c0865ac162",
+  "take": 14,
+  "tried": 16
  },
  "myroslava_ostap_05": {
   "made_by": "voice",
   "text": "Well, somebody got that wrong.",
-  "file": "129b80ba7bd9e089d0c5",
-  "source": "23207e51320a9288562b",
-  "take": 5,
-  "tried": 5
+  "file": "16bc40b587c3a68139cc",
+  "source": "4984517a2c0b530ba4aa",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_passage_01": {
   "made_by": "voice",
   "text": "What do you mean, *was?",
-  "file": "449cbf683bee22ae27c4",
-  "source": "4dc38ba65c9ef11a2e9d",
-  "take": 2,
-  "tried": 2
+  "file": "7a97dd5dfe556fbf89bd",
+  "source": "6733839c4f4add2385e0",
+  "take": 4,
+  "tried": 5
  },
  "myroslava_passage_02": {
   "made_by": "voice",
   "text": "And who bricked it up?",
-  "file": "05c5fa8229814cb6e655",
-  "source": "8cbf80f3dca78a81f71e",
-  "take": 19,
-  "tried": 21
+  "file": "016d8d83bc5691b35b0a",
+  "source": "d4c508facf51338ad27f",
+  "take": 24,
+  "tried": 24
  },
  "myroslava_quarrel_01": {
   "made_by": "voice",
   "text": "The fish? Your screeching’s already finished them off!",
-  "file": "7677f9bdcf8fef9e5d4d",
-  "source": "fce599338bf4bc884d81",
-  "take": 4,
-  "tried": 5
+  "file": "0d2695e9468cbacaad4e",
+  "source": "b04778d967cba44b06aa",
+  "take": 10,
+  "tried": 10
  },
  "myroslava_quarrel_02": {
   "made_by": "voice",
   "text": "Stranger or not… your fish is rotten.",
-  "file": "a065b86beae95d1e017a",
-  "source": "4fea9d795337ea369ae4",
-  "take": 4,
-  "tried": 5
+  "file": "8c32a7a5d125dd7ebb87",
+  "source": "6d89084582c1d5a52b4a",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_quiet_01": {
   "made_by": "voice",
   "text": "I never said a word.",
-  "file": "f081e6ff1a09231f32af",
-  "source": "9b011328c15ff1251512",
-  "take": 6,
-  "tried": 6
+  "file": "e15e6d8456b5bac218ba",
+  "source": "63cdf15e2a5b7176ea38",
+  "take": 8,
+  "tried": 9
  },
  "myroslava_quiet_02": {
   "made_by": "voice",
   "text": "You’re sure, right?",
-  "file": "db1e7efa5c0ff4aebe80",
-  "source": "6b0ded358a8334620140",
-  "take": 4,
-  "tried": 5
+  "file": "1edd8f0fd6736205384a",
+  "source": "c2b1f37142770289dd78",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_reminds_01": {
   "made_by": "voice",
   "text": "No. Just checking you’re still awake.",
-  "file": "a1bdaa969cd7e38d3f20",
-  "source": "e8adcea536358674c618",
-  "take": 5,
-  "tried": 5
+  "file": "2e1f571e1999655578f3",
+  "source": "727c149f2f89487e0e07",
+  "take": 13,
+  "tried": 21
  },
  "myroslava_secret_01": {
   "made_by": "voice",
   "text": "The soup got there. Still warm, too.",
-  "file": "a455baae5b5e1ff6db2b",
-  "source": "1402eccfdefc5571ee43",
-  "take": 11,
-  "tried": 13
+  "file": "4bbdd92c07257cb98ddb",
+  "source": "491b1ab78f64758543e5",
+  "take": 15,
+  "tried": 16
  },
  "myroslava_secret_02": {
   "made_by": "voice",
   "text": "Oh, so now you can hear me.",
-  "file": "edd35619550dcc21d2f0",
-  "source": "bf60c8e180900d55e225",
-  "take": 2,
-  "tried": 2
+  "file": "29bf43da185db7ef3bdf",
+  "source": "902214ef5ffcf353e2a3",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_secret_03": {
   "made_by": "voice",
   "text": "Not a soul. For now.",
-  "file": "fed161a06b4f92cae332",
-  "source": "e288f52d7f9a555955be",
-  "take": 0,
-  "tried": 2
+  "file": "866e13721fb9cf6256aa",
+  "source": "991d5409ed707c46ee85",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_silence_01": {
   "made_by": "voice",
   "text": "It opened… It actually opened! So I’ve saved them all. I must have.",
-  "file": "ffc72b7e8ddf6fa4beba",
-  "source": "afb0674e80d7eab10f18",
-  "take": 3,
-  "tried": 5
+  "file": "0ce3b7e3e70c1b30fe7a",
+  "source": "4ed352a6d60b269b0740",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_story_01": {
   "made_by": "voice",
   "text": "Myroslava. Tunnel walker. From Starí Mlyný.",
-  "file": "08d8803f6049e6c8853f",
-  "source": "9db5c071c890d27cfe52",
-  "take": 16,
-  "tried": 23
+  "file": "6b2e88fea589b6ec8956",
+  "source": "f75fdf25897593d0ec1f",
+  "take": 35,
+  "tried": 35
  },
  "myroslava_top_01": {
   "made_by": "voice",
   "text": "And what’s so great up there?",
-  "file": "ef565c8027e8fd76ca6b",
-  "source": "7375cededc0fb7cd14a4",
-  "take": 4,
-  "tried": 5
+  "file": "b3aa64e66aca78f600b7",
+  "source": "d5ce8347dcdc138110d5",
+  "take": 10,
+  "tried": 10
  },
  "myroslava_top_02": {
   "made_by": "voice",
   "text": "So they say. I’ve only ever seen rain.",
-  "file": "a852e4a7fb712faf9107",
-  "source": "336a46b0fb1ea0bdd9fb",
-  "take": 3,
-  "tried": 7
+  "file": "a18299b984c0c686364c",
+  "source": "6f644cf660b5d6ab18de",
+  "take": 9,
+  "tried": 10
  },
  "myroslava_truth_01": {
   "made_by": "voice",
   "text": "Right, that’s that. Too late for the sluice. Up the stairs, run!",
-  "file": "636011224103a42d5580",
-  "source": "af5c2bdcd4311bd2f71b",
-  "take": 4,
-  "tried": 5
+  "file": "dfb3d658b22dbcd6dcc1",
+  "source": "9f39886d5257eb642697",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_tunnels_01": {
   "made_by": "voice",
   "text": "It says “Abandoned tunnels”. What’s that about?",
-  "file": "9087f0ead5f09b04c265",
-  "source": "6add911926f9a797da9b",
-  "take": 8,
-  "tried": 8
+  "file": "8bf94855d19750448f26",
+  "source": "89a296169da6d1beb3a0",
+  "take": 12,
+  "tried": 12
  },
  "myroslava_tunnels_02": {
   "made_by": "voice",
   "text": "So why did you put them on the map, genius?",
-  "file": "dc6e3dce894c5bdd1daa",
-  "source": "462e8d47fa0c50dc1448",
-  "take": 3,
-  "tried": 5
+  "file": "643a62d15a060d03f3ff",
+  "source": "eda0998589c80bb10847",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_tunnels_03": {
   "made_by": "voice",
   "text": "So what was in those tunnels? The abandoned ones?",
-  "file": "a105dd9a90cfc52f067f",
-  "source": "2e0c45647dbef2176181",
-  "take": 5,
-  "tried": 5
+  "file": "5e8189d1f7a353c820d6",
+  "source": "309bf229636b65e2ddf7",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_tunnels_04": {
   "made_by": "voice",
   "text": "The tunnels! Behind the wall!",
-  "file": "df565319931ccd713579",
-  "source": "fb48a2e816ebde746ef9",
-  "take": 0,
-  "tried": 2
+  "file": "271883e5d3dad93b6b0f",
+  "source": "ba33e8511a057a75aa6d",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_tunnels_05": {
   "made_by": "voice",
   "text": "Abandoned tunnels, the map says. What’s down there, treasure?",
-  "file": "d82652a41b0f80f9b0d3",
-  "source": "8516195ebb270bfbe1b8",
-  "take": 5,
-  "tried": 5
+  "file": "77fc43bcef8eda825fae",
+  "source": "242ccaa1143494d72c77",
+  "take": 6,
+  "tried": 8
  },
  "myroslava_tunnels_06": {
   "made_by": "voice",
   "text": "Sure. And the bell cable just happens to go in there.",
-  "file": "b997713db7037d48fe9a",
-  "source": "cf4f02e244ededbc1b3e",
-  "take": 4,
-  "tried": 5
+  "file": "5f87ab32db0ce7189bdc",
+  "source": "259fd94e064cdccea2e3",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_tunnels_07": {
   "made_by": "voice",
   "text": "How come you left out the tunnels? Sych didn’t.",
-  "file": "4a573f10f819f09dfd77",
-  "source": "8cce0ace620b2033a8bf",
-  "take": 22,
-  "tried": 22
+  "file": "29ba0545a3cb8d9b41b2",
+  "source": "e74ef02e8f8ac48bf018",
+  "take": 24,
+  "tried": 25
  },
  "myroslava_tunnels_08": {
   "made_by": "voice",
   "text": "A blot that can spell. Clever blot.",
-  "file": "c39405c7b873f21ab994",
-  "source": "9dda0ef09e1d6dc759e3",
-  "take": 4,
-  "tried": 5
+  "file": "85a6930084cbef5c18d5",
+  "source": "1c25220e8c16aecc5731",
+  "take": 7,
+  "tried": 8
  },
  "myroslava_tunnels_09": {
   "made_by": "voice",
   "text": "So what’s behind that wall of yours? Tunnels?",
-  "file": "64305d7e395ee80dfbb7",
-  "source": "b429d03417b69a548d08",
-  "take": 4,
-  "tried": 5
+  "file": "20bfab319e32242b8a1f",
+  "source": "8304cefbf340f53a1e83",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_tunnels_10": {
   "made_by": "voice",
   "text": "Then why are you sweating?",
-  "file": "c51500eda0be26ce9580",
-  "source": "73ac24b4ef2f81e50b82",
-  "take": 0,
-  "tried": 2
+  "file": "62523821b7f9b9f9b193",
+  "source": "d2fb7aa315aeb38a0074",
+  "take": 5,
+  "tried": 5
  },
  "myroslava_wall_01": {
   "made_by": "voice",
   "text": "And what’s behind it?",
-  "file": "d4cde339136a09b27003",
-  "source": "04797f6a509a5b74de23",
-  "take": 0,
-  "tried": 2
+  "file": "84936e1c8b8bad62bf8d",
+  "source": "02a5e99d401f2930873d",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_wall_02": {
   "made_by": "voice",
   "text": "Water. In a drought. Right.",
-  "file": "445f9d252bcde79d429e",
-  "source": "c62f903c9b4b3441457e",
-  "take": 9,
-  "tried": 9
+  "file": "c3f6023da43e3c31f481",
+  "source": "4ab668878683245a6415",
+  "take": 24,
+  "tried": 25
  },
  "myroslava_water_01": {
   "made_by": "voice",
   "text": "And who cut off the water? You again?",
-  "file": "fc0ff872a68f0de3e951",
-  "source": "91578ee384e439e5e841",
-  "take": 5,
-  "tried": 5
+  "file": "68494041f375fad47a00",
+  "source": "ff506b8924b4d0e12722",
+  "take": 8,
+  "tried": 8
  },
  "myroslava_who_01": {
   "made_by": "voice",
   "text": "Yes. My family too.",
-  "file": "63315430cf3775fd9618",
-  "source": "d8fe61ce4508460e1831",
-  "take": 2,
-  "tried": 2
+  "file": "5293c91529747331d74d",
+  "source": "24a5efb2f30085e75846",
+  "take": 3,
+  "tried": 5
  },
  "myroslava_who_03": {
   "made_by": "voice",
   "text": "Forget it. I hear your bell won’t shut up. I’ve been sent to take a look.",
-  "file": "64d7008a951010627ccd",
-  "source": "e7d6662311fa4bc4c914",
-  "take": 5,
-  "tried": 5
+  "file": "62ca5d0b4e7cec042470",
+  "source": "064c85e0423d22907b05",
+  "take": 9,
+  "tried": 9
  },
  "ostap_alive_01": {
   "made_by": "voice",
   "text": "Alive… I’m alive. Strange, that. Said it out loud and… gave myself a fright.",
-  "file": "09f2c09f790b09426033",
-  "source": "109ceac20392698b8eba",
-  "take": 9,
-  "tried": 9
+  "file": "91967c5dd6d8eee7cc13",
+  "source": "db5facbea431cd7d4184",
+  "take": 19,
+  "tried": 20
  },
  "ostap_bell_01": {
   "made_by": "voice",
   "text": "I… well, yes. That cable, there. Water pushes, I pull. It pushes, I pull.",
-  "file": "7cd8cea3c7824cbf43dd",
-  "source": "df8d8c494cfaa6dc2d31",
-  "take": 11,
-  "tried": 11
+  "file": "367769b3a821a5a5d77a",
+  "source": "14286c46cb3f1af92bd9",
+  "take": 12,
+  "tried": 14
  },
  "ostap_bell_02": {
   "made_by": "voice",
   "text": "To them I’m dead. And if I walk in alive… Hnat won’t let me get a word out.",
-  "file": "0f51b6a5297e196a5c84",
-  "source": "7e7f269f5a80a9c2b1b9",
-  "take": 3,
-  "tried": 5
+  "file": "56371a454f18dfb6a93f",
+  "source": "a686d775a1ec1babda4a",
+  "take": 7,
+  "tried": 8
  },
  "ostap_calls_01": {
   "made_by": "voice",
   "text": "Help! Help me, girl! Over here! Over here!",
-  "file": "5ef141378e1e57d9a318",
-  "source": "ccc28bb7d753c021807c",
-  "take": 21,
-  "tried": 23
+  "file": "c04fc4227a0c1c7c384a",
+  "source": "f84762a523c3e84ca161",
+  "take": 26,
+  "tried": 31
  },
  "ostap_calls_02": {
   "made_by": "voice",
   "text": "Here! Here! The water’s taken my house! Help!",
-  "file": "7721298e9e6677880bb6",
-  "source": "82b279cb1d4b93f3f672",
-  "take": 36,
-  "tried": 37
+  "file": "b5dea0ea7a48a9e82cc4",
+  "source": "6e365cd5a0c4349c3103",
+  "take": 38,
+  "tried": 40
  },
  "ostap_calls_03": {
   "made_by": "voice",
   "text": "Over here… I’m still holding on! Can you hear me?",
-  "file": "00795557446a670e7a34",
-  "source": "c015ad628d0ac8e78cb6",
-  "take": 0,
-  "tried": 2
+  "file": "41a22f944ae244d0fb16",
+  "source": "a6249735b0bb835c934d",
+  "take": 3,
+  "tried": 5
  },
  "ostap_calls_04": {
   "made_by": "voice",
   "text": "Help me… Girl…",
-  "file": "7bb9e47004a35dcd7bc7",
-  "source": "3c1051bfefb3ff9d2a67",
-  "take": 6,
-  "tried": 6
+  "file": "ec4ae3c92e7dab7403e8",
+  "source": "cd11ccb883c4110e7cfc",
+  "take": 7,
+  "tried": 9
  },
  "ostap_crack_01": {
   "made_by": "voice",
   "text": "The dam’s burst! It’s the bell or the old sluice! Run, girl!",
-  "file": "15d857a74c9ae9ff70c9",
-  "source": "67bfbcd82ac6b34a33b7",
-  "take": 4,
-  "tried": 5
+  "file": "0964046ac3b4e67f1808",
+  "source": "1e87f2b505cb9e912985",
+  "take": 7,
+  "tried": 8
  },
  "ostap_dam_01": {
   "made_by": "voice",
   "text": "The dam. Won’t last the night. And Hnat knows. He knows, and not a word.",
-  "file": "dd956f88e88bcec78761",
-  "source": "0f4174b36f5210947c19",
-  "take": 3,
-  "tried": 5
+  "file": "02b84c01fce2ac1a64f3",
+  "source": "1adc80a0e1fd171ad2c6",
+  "take": 8,
+  "tried": 8
  },
  "ostap_dam_02": {
   "made_by": "voice",
   "text": "Then the bell. You ring it, people wake up, and some… some get out.",
-  "file": "bb341d926b325b4248ae",
-  "source": "d480130c5adac0404922",
-  "take": 5,
-  "tried": 5
+  "file": "eec41b15146df4a1e45e",
+  "source": "2e45d81c7572f149d6b4",
+  "take": 7,
+  "tried": 8
  },
  "ostap_dam_03": {
   "made_by": "voice",
   "text": "Or… the old sluice. Hundred years shut. Might work, might take all the water… might not.",
-  "file": "975143824b6f751e0742",
-  "source": "07836cab6af40be3f2c6",
-  "take": 3,
-  "tried": 5
+  "file": "a86c1ef90462d2007100",
+  "source": "5ca7255c936187097133",
+  "take": 8,
+  "tried": 8
  },
  "ostap_dam_04": {
   "made_by": "voice",
   "text": "Go and look at the dam. There, from the gangway.",
-  "file": "826ee013767d39d3231f",
-  "source": "acecb85a0dfcda4f45a4",
-  "take": 4,
-  "tried": 5
+  "file": "d99a93827754ac214ab0",
+  "source": "f9a56a3fc9db6d982302",
+  "take": 6,
+  "tried": 8
  },
  "ostap_drought_01": {
   "made_by": "voice",
   "text": "I keep it steady, so you can count. While it rings, the whiskery ones… well, they go deaf.",
-  "file": "1b03d2532e63e58d6732",
-  "source": "d2317b57824b813a122b",
-  "take": 3,
-  "tried": 5
+  "file": "fbf20423065b8a7cf8bd",
+  "source": "7ab0518370f6e78da2bb",
+  "take": 8,
+  "tried": 8
  },
  "ostap_drought_02": {
   "made_by": "voice",
   "text": "Stove’s warm. Dry your gun off. Wet, it… well, it won’t fire, wet.",
-  "file": "ff842ba9d74e29807807",
-  "source": "424008b05a38ade49d53",
-  "take": 5,
-  "tried": 5
+  "file": "255941a71a4fea5bf9fc",
+  "source": "d2053e7537ee0f4e8a45",
+  "take": 8,
+  "tried": 8
  },
  "ostap_first_01": {
   "made_by": "voice",
   "text": "Quiet… quiet. Hnat sent you? No… His lot make more noise.",
-  "file": "3b55f362243e8f0ccf03",
-  "source": "7c8646319ce69e1a7b1d",
-  "take": 21,
-  "tried": 21
+  "file": "c0bbd31f1ba1bf369464",
+  "source": "172ee9d9adcffce7b9f4",
+  "take": 23,
+  "tried": 24
  },
  "ostap_first_02": {
   "made_by": "voice",
   "text": "Me? Ostáp. I mind the sluice. The ledger… the ledger says the water took me.",
-  "file": "7feb7f68b6857f4b5c13",
-  "source": "3fcb0abc9caa7b6f423a",
-  "take": 7,
-  "tried": 7
+  "file": "e05e23f6e16c95803555",
+  "source": "0bd67d7b5e42284fb1d8",
+  "take": 10,
+  "tried": 10
  },
  "ostap_first_03": {
   "made_by": "voice",
   "text": "Somebody was in a hurry. And me… well, here I am. Alive.",
-  "file": "2dec6054e8889e0c696d",
-  "source": "fb0f96e52e0ded3cc677",
-  "take": 3,
-  "tried": 5
+  "file": "2e302e6209188066f70e",
+  "source": "f717ae76bcc5e895286c",
+  "take": 7,
+  "tried": 8
  },
  "ostap_guessed_01": {
   "made_by": "voice",
   "text": "What… what did you call me? I’m… but I’m gone. The water took me.",
-  "file": "c7a027edf7f497992389",
-  "source": "76d59f4361cf5d3f517e",
-  "take": 5,
-  "tried": 5
+  "file": "aa07ce39b4a411eba84f",
+  "source": "02f2b34e74ab6503446a",
+  "take": 7,
+  "tried": 8
  },
  "ostap_guessed_02": {
   "made_by": "voice",
   "text": "Oh, Teofila… I told her… bring the smaller basket!",
-  "file": "b40d336bbda8a207e1ee",
-  "source": "e72bdfbe9dca1f9868e3",
-  "take": 3,
-  "tried": 5
+  "file": "39d25ea7916025cc8daa",
+  "source": "efdd485b0ea6808e8bee",
+  "take": 7,
+  "tried": 8
  },
  "ostap_look_01": {
   "made_by": "voice",
   "text": "I’ve got the door open. Go and look at the dam, from the gangway… Listen to it hum!",
-  "file": "114cfd27ea2b2faf0f30",
-  "source": "ba649e9eaf69a022e340",
-  "take": 4,
-  "tried": 5
+  "file": "002ebd9178336e1916c2",
+  "source": "be92ae028a71285365ad",
+  "take": 6,
+  "tried": 8
  },
  "ostap_now_01": {
   "made_by": "voice",
   "text": "Don’t ask! Don’t ask me… Run!",
-  "file": "ce95c6d2eb1d4eded10e",
-  "source": "cd5b872c794f47dfe182",
-  "take": 9,
-  "tried": 15
+  "file": "81b84d1444ea372eae93",
+  "source": "582f1c4aff57f2fce490",
+  "take": 18,
+  "tried": 18
  },
  "ostap_now_02": {
   "made_by": "voice",
   "text": "The bell’s over the gangway! The wheel’s in the Dry Ford tunnel!",
-  "file": "e57425678df67d06034c",
-  "source": "1b69ceca95a40101ede8",
-  "take": 70,
-  "tried": 71
+  "file": "3aabf66532bf306ae56a",
+  "source": "d3d26560c41f8ad7ff64",
+  "take": 72,
+  "tried": 74
  },
  "ostap_run_01": {
   "made_by": "voice",
   "text": "The sluice? Hurry, the water’s coming up! Wheel’s in the tunnel to Dry Ford!",
-  "file": "aacb0529d3241f2645da",
-  "source": "fa2b985d28541936a6ee",
-  "take": 7,
-  "tried": 8
+  "file": "8da344fe856fb4c19273",
+  "source": "a689751f8cd57a9e50f6",
+  "take": 11,
+  "tried": 11
  },
  "ostap_short_01": {
   "made_by": "voice",
   "text": "There’s no harm in the water. It just… it’s got nowhere to go.",
-  "file": "c705bf4fb8f6a836cb95",
-  "source": "968c603f5e39706f0092",
-  "take": 5,
-  "tried": 5
+  "file": "5ba43fe3a7019a762d37",
+  "source": "fe334a59fe6367f2ddaf",
+  "take": 8,
+  "tried": 8
  },
  "ostap_short_02": {
   "made_by": "voice",
   "text": "Don’t… don’t mind me. Words, I… lose them. Had nobody to say them to.",
-  "file": "4e391e7bae3167e20982",
-  "source": "d529b57aab0a17b06ae6",
-  "take": 5,
-  "tried": 5
+  "file": "631e9bcec2a66663e38c",
+  "source": "b46a6128fb7376e47d4b",
+  "take": 7,
+  "tried": 8
  },
  "ostap_short_03": {
   "made_by": "voice",
   "text": "Three bolts, three neighbours. They creak at me, and I… I say something back.",
-  "file": "0cae77bf71642b9c4304",
-  "source": "039196c145b51be03dc7",
-  "take": 7,
-  "tried": 7
+  "file": "7ef61d5e18e89fc07a85",
+  "source": "381fddc92b185a167803",
+  "take": 8,
+  "tried": 10
  },
  "ostap_truth_01": {
   "made_by": "voice",
   "text": "Oh, you rang it, all right! Well, then… I’ve been dead long enough.",
-  "file": "5d2141db37f02a5d70a8",
-  "source": "c11e8f928c8e14a802ed",
-  "take": 4,
-  "tried": 5
+  "file": "2bae8a2d5103e4274e2e",
+  "source": "ab0259bc36f4d59cab7e",
+  "take": 6,
+  "tried": 8
  },
  "ostap_wait_01": {
   "made_by": "voice",
   "text": "Wait! Wait, girl… You haven’t heard the worst of it.",
-  "file": "326ace4f01ab67d8e4b8",
-  "source": "07421314fddbce2b5a54",
-  "take": 18,
-  "tried": 23
+  "file": "a3eabc405b730c879b6c",
+  "source": "ecf6ef3a51085519d67a",
+  "take": 24,
+  "tried": 26
  },
  "ostap_water_01": {
   "made_by": "voice",
   "text": "I… Feelers, a whole swarm! Heading for the people. So I shut it off. That red wheel.",
-  "file": "9553d9bd46dd333771cd",
-  "source": "a2c9a0814be7dea845e4",
-  "take": 27,
-  "tried": 31
+  "file": "835546f34e519644ae34",
+  "source": "9e11afdf680cdf6c2801",
+  "take": 34,
+  "tried": 47
  },
  "ostap_water_02": {
   "made_by": "voice",
   "text": "But the water keeps pushing, and the wheel’s jammed. I got it wrong… Old fool!",
-  "file": "d19e3e8750e6eb144dd0",
-  "source": "20eeb47427331ef10c51",
-  "take": 3,
-  "tried": 5
+  "file": "c4ba7c3a1a1e71307f2e",
+  "source": "d28e79c7fc5705f15f91",
+  "take": 8,
+  "tried": 8
  },
  "resident_1_boat_01": {
   "made_by": "voice",
@@ -2482,194 +2482,194 @@
  "teofila_alone_01": {
   "made_by": "voice",
   "text": "It’s only the wind, child. The wind! It’s always blowing in here…",
-  "file": "8a231d29ab45e1aaec10",
-  "source": "d5feabd0df0fcb8a7fed",
-  "take": 12,
-  "tried": 13
+  "file": "b59b0cc6997a9d9a2b29",
+  "source": "7dcfd27cec53b4b47590",
+  "take": 16,
+  "tried": 16
  },
  "teofila_bell_01": {
   "made_by": "voice",
   "text": "Ah, the bell… It’s old, that’s all. Old things talk to themselves. So do I.",
-  "file": "c916daefa76dbceb6d3f",
-  "source": "308243194e2b7df42fca",
-  "take": 5,
-  "tried": 5
+  "file": "00a8e2ad897916ad778c",
+  "source": "99307dc19ee860eeb845",
+  "take": 7,
+  "tried": 8
  },
  "teofila_bell_02": {
   "made_by": "voice",
   "text": "Bringing? No need to bring a thing, child! In you come, in you come, it’s cold!",
-  "file": "e972aa8cbdc96ee4fe29",
-  "source": "2bc68ca71eaee383d759",
-  "take": 6,
-  "tried": 6
+  "file": "8ddc26c65439ab147908",
+  "source": "a75011fc5bf2c77703ac",
+  "take": 8,
+  "tried": 9
  },
  "teofila_bell_03": {
   "made_by": "voice",
   "text": "Don’t you go poking into that, will you? Please, dearie. I’ll sleep better.",
-  "file": "aa931a70751eeb9c953a",
-  "source": "5db0da7f7c35749f2940",
-  "take": 3,
-  "tried": 5
+  "file": "fe27905a268c1af034a9",
+  "source": "0c8d123299f62b3f7a9d",
+  "take": 7,
+  "tried": 8
  },
  "teofila_drought_01": {
   "made_by": "voice",
   "text": "Give me a bit of light, child. The letters are crawling off like beetles.",
-  "file": "37cd4465592733fc72df",
-  "source": "0fdc08bce04b07ee1da1",
-  "take": 4,
-  "tried": 5
+  "file": "6f3f5ed58a5229f8d860",
+  "source": "b077e046b50d005f5326",
+  "take": 18,
+  "tried": 18
  },
  "teofila_drought_02": {
   "made_by": "voice",
   "text": "Ah, that’s better. Low water gets its line too.",
-  "file": "3ad7788aabe1d0ae2f02",
-  "source": "9f64d0b31d79162aae1c",
-  "take": 4,
-  "tried": 5
+  "file": "843b5d206b976aabd3be",
+  "source": "82928839ad2ecb79e828",
+  "take": 6,
+  "tried": 8
  },
  "teofila_drought_03": {
   "made_by": "voice",
   "text": "When the water’s loud, I sleep like a baby. But this quiet… yoi, I don’t like it.",
-  "file": "858438c36e1d6f26bb02",
-  "source": "ef7a1bcde206b2212837",
-  "take": 4,
-  "tried": 5
+  "file": "5573d5d08c89be7ead21",
+  "source": "ae761901c98b01640d68",
+  "take": 8,
+  "tried": 8
  },
  "teofila_food_01": {
   "made_by": "voice",
   "text": "Just dishing up supper. Me and my two neighbours. That’s three of us.",
-  "file": "50ea9af105509ccb2a1e",
-  "source": "b9f9abe960af37429458",
-  "take": 8,
-  "tried": 10
+  "file": "2dfa82e173ba72bf08e8",
+  "source": "65d34ee3f6d9b7ea4969",
+  "take": 26,
+  "tried": 26
  },
  "teofila_food_02": {
   "made_by": "voice",
   "text": "Walls? I’ve never taken a thing behind those walls! Who told you that?!",
-  "file": "9cdee907848a7e0d7299",
-  "source": "92fdcf08748ece817ab6",
-  "take": 8,
-  "tried": 8
+  "file": "a5871516863086cfe922",
+  "source": "923786b4a8e3dd3ee5e0",
+  "take": 9,
+  "tried": 11
  },
  "teofila_food_03": {
   "made_by": "voice",
   "text": "Oh… Well, let it. Off you go now, dearie, off you go.",
-  "file": "a5bba3b16532ccd7e16b",
-  "source": "c7fc2774e3d4e64cb9d2",
-  "take": 3,
-  "tried": 5
+  "file": "19f90d6096074675251e",
+  "source": "50ef2cbc4538a0855e4c",
+  "take": 7,
+  "tried": 8
  },
  "teofila_ledger_01": {
   "made_by": "voice",
   "text": "This is the high-water ledger. Sixty years we’ve kept it, day in, day out!",
-  "file": "884557506720768f5c4c",
-  "source": "32748d7c6ddc85585374",
-  "take": 5,
-  "tried": 5
+  "file": "e08c6ec2405d290b981f",
+  "source": "c52ece6be657635b455f",
+  "take": 7,
+  "tried": 8
  },
  "teofila_ledger_02": {
   "made_by": "voice",
   "text": "Once a year it used to come, and that was plenty. Six times this year! Six, child!",
-  "file": "51488ff605f249580193",
-  "source": "20d7497edc53e7788d5d",
-  "take": 5,
-  "tried": 5
+  "file": "aa44055da2cdc9fe36fb",
+  "source": "fa0ddbc004140eaa264f",
+  "take": 8,
+  "tried": 8
  },
  "teofila_ledger_03": {
   "made_by": "voice",
   "text": "Everyone the water took. Ostáp was the last. Such a good man, he was… Yoi, Ostáp.",
-  "file": "0697cf02a5f7aa05ce20",
-  "source": "225efc2e7e0dba50613b",
-  "take": 4,
-  "tried": 5
+  "file": "4a2e18e714c24898e2ce",
+  "source": "99740cd377d30b749d7b",
+  "take": 6,
+  "tried": 8
  },
  "teofila_ledger_04": {
   "made_by": "voice",
   "text": "A pen? This is my only one, dearie. I’ve gone and lost all the rest!",
-  "file": "8d3b286ffc2efb62bd56",
-  "source": "54b77c4f11cd4f9a9b3a",
-  "take": 5,
-  "tried": 5
+  "file": "cb01ccc4d86ee996529e",
+  "source": "60e4f2fce49fd16f79c8",
+  "take": 8,
+  "tried": 8
  },
  "teofila_secret_01": {
   "made_by": "voice",
   "text": "Hush, child! Quiet! Walls have ears down here!",
-  "file": "1bf438c16f5db4778305",
-  "source": "b35fda14bb13fb78a306",
-  "take": 21,
-  "tried": 23
+  "file": "bc17c99089288d117ee8",
+  "source": "c0ccc71b5f1e1d299931",
+  "take": 49,
+  "tried": 50
  },
  "teofila_secret_02": {
   "made_by": "voice",
   "text": "I hear when I need to. You won’t tell a soul, will you? Not a soul?",
-  "file": "69964a7a201797795ee7",
-  "source": "25221760e31fced2699a",
-  "take": 3,
-  "tried": 5
+  "file": "8c016e6d06b5af236be3",
+  "source": "800f23cb49b38214a32c",
+  "take": 6,
+  "tried": 8
  },
  "teofila_short_01": {
   "made_by": "voice",
   "text": "Don’t mumble, child! Everybody mumbles nowadays. It’s all the fashion!",
-  "file": "b70b65c59c3b7d612851",
-  "source": "488c8f241dc304528301",
-  "take": 5,
-  "tried": 5
+  "file": "2b69c5b1f16bfcedbaf6",
+  "source": "207bd6ee315b668b3db5",
+  "take": 8,
+  "tried": 8
  },
  "teofila_short_02": {
   "made_by": "voice",
   "text": "When that bell goes, you watch the water. I always do.",
-  "file": "b34477f0fcd1f6306dea",
-  "source": "644a034b605ced0fef01",
-  "take": 3,
-  "tried": 5
+  "file": "39cf5f043ec3a0528398",
+  "source": "241fce25532c6d0164c7",
+  "take": 7,
+  "tried": 8
  },
  "teofila_short_03": {
   "made_by": "voice",
   "text": "One line a day. That’s all she asks, the water.",
-  "file": "098598146f9aa17a6cf0",
-  "source": "775a9b73a665c767f9b1",
-  "take": 3,
-  "tried": 5
+  "file": "5df38d4d0eb88a78a08b",
+  "source": "74a80e4bcab028dd0e06",
+  "take": 6,
+  "tried": 8
  },
  "teofila_surge_01": {
   "made_by": "voice",
   "text": "Hear that hum? That’s the water talking. Hush now, don’t you interrupt her.",
-  "file": "59decd69276bb5031d79",
-  "source": "7a596029c26dbf45bc04",
-  "take": 4,
-  "tried": 5
+  "file": "7a715ce320594cdd56d8",
+  "source": "4e7073a7d288c8c91da4",
+  "take": 7,
+  "tried": 8
  },
  "teofila_surge_02": {
   "made_by": "voice",
   "text": "You sit yourself down here, child. The water won’t get you here.",
-  "file": "061381cd488ed00e3a8e",
-  "source": "ce4a6c1a46a673bbd8c0",
-  "take": 5,
-  "tried": 5
+  "file": "921e3b61effa6e329989",
+  "source": "b4880630230d84b9ccd4",
+  "take": 6,
+  "tried": 8
  },
  "teofila_surge_03": {
   "made_by": "voice",
   "text": "Tight? So it’s a bit tight, so what! At least it’s dry!",
-  "file": "f8acef2b35e5434a1ae1",
-  "source": "5d6bdb36785b405ab508",
-  "take": 3,
-  "tried": 5
+  "file": "d650b3b1ccc7fa3fecbb",
+  "source": "2943e4bd2a21a294d021",
+  "take": 8,
+  "tried": 8
  },
  "teofila_tunnels_01": {
   "made_by": "voice",
   "text": "A bandage? Who needs a bandage? Nobody’s hurt, child!",
-  "file": "5d9a11569b27ddaf95a4",
-  "source": "094364f77a49f89b6cf7",
-  "take": 3,
-  "tried": 5
+  "file": "c86d2e1a5e7a84bec5c5",
+  "source": "7272b5b23142c0307886",
+  "take": 8,
+  "tried": 8
  },
  "teofila_tunnels_02": {
   "made_by": "voice",
   "text": "Hush, hush! Nothing in there! And don’t you go asking, you hear…? Drop of soup?",
-  "file": "4e08733127fa18998cef",
-  "source": "905d9da19e52039f0f82",
-  "take": 17,
-  "tried": 18
+  "file": "1c673ec8c38770d97ca5",
+  "source": "d6473e2e3d874942c628",
+  "take": 19,
+  "tried": 21
  },
  "yurchyk_drought_01": {
   "made_by": "voice",

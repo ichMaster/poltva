@@ -6,7 +6,7 @@
 > ## 🇺🇦 🇬🇧 The game is in Ukrainian and in English
 > From version 1.1.0 on, voices, subtitles and menus are in both languages. Choose yours in the main menu or in the settings. At the first start the game takes the language of the system: Ukrainian if the system is in Ukrainian, otherwise English.
 >
-> The English voices have a Ukrainian accent on purpose, because the story takes place in Lviv.
+> Some of the English voices have a Ukrainian accent on purpose, because the story takes place in Lviv.
 >
 > **Dry Ford is only the first location of the game. To be continued!**
 

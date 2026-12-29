@@ -894,7 +894,7 @@ Answer: Помаранчева — Orange
 | `MENU_YES` | Так | Yes |
 | `MENU_BACK` | Назад | Back |
 | `MENU_LOADING` | Завантаження… | Loading… |
-| `MENU_ACCENT` | Тут усі говорять англійською з українським акцентом. Так задумано: дія відбувається у Львові. | Everyone here speaks English with a Ukrainian accent. This is intentional: the story takes place in Lviv. |
+| `MENU_ACCENT` | Дехто тут говорить англійською з українським акцентом. Так задумано: дія відбувається у Львові. | Some people here speak English with a Ukrainian accent. This is intentional: the story takes place in Lviv. |
 | `MENU_SAVE_UNREADABLE` | Збережену гру не вдалося прочитати | The saved game could not be read |
 | `MENU_SAVE_BROKEN_TEXT` | Файл пошкоджено, або його записала інша версія гри. Продовжити не вдасться, але можна почати рівень спочатку. | The file is damaged or comes from another version of the game. You cannot continue it, but you can start the level from the beginning. |
 | `MENU_SAVE_BROKEN_YES` | Почати рівень спочатку | Start the level from the beginning |
@@ -1059,7 +1059,7 @@ Answer: Помаранчева — Orange
 | `CREDITS_TESTS` | Автоматичні перевірки | Automatic tests |
 | `CREDITS_VOICES` | Голоси й музика | Voices and music |
 | `CREDITS_VOICES_TEXT` | Голоси персонажів синтезовано, а музику згенеровано в ElevenLabs. Пісню «Тихо, Полтво» створено в Suno. | The voices were synthesised and the music was generated with ElevenLabs. The song “Tykho, Poltvo” was made with Suno. |
-| `CREDITS_ACCENT` | Український акцент англійських голосів – навмисний. | The Ukrainian accent of the English voices is intentional. |
+| `CREDITS_ACCENT` | Український акцент деяких англійських голосів – навмисний. | The Ukrainian accent of some English voices is intentional. |
 | `CREDITS_MATERIAL` | Моделі, текстури й звуки | Models, textures and sounds |
 | `CREDITS_MATERIAL_TEXT` | Усе інше, що видно й чути, створили скрипти цього проєкту. Чужих моделей, текстур і записів у грі немає. Картинку головного меню згенеровано за описом. | Everything else that can be seen and heard was made by the scripts of this project. There are no models, textures or recordings by others in the game. The picture of the main menu was generated from a description. |
 | `CREDITS_GODOT_LICENCE` | Ліцензія Godot Engine | Licence of the Godot Engine |

@@ -380,7 +380,7 @@ msgid "MENU_LOADING"
 msgstr "Loading…"
 
 msgid "MENU_ACCENT"
-msgstr "Everyone here speaks English with a Ukrainian accent.\nThis is intentional: the story takes place in Lviv."
+msgstr "Some people here speak English with a Ukrainian accent.\nThis is intentional: the story takes place in Lviv."
 
 msgid "MENU_SAVE_UNREADABLE"
 msgstr "The saved game could not be read"
@@ -881,7 +881,7 @@ msgid "CREDITS_VOICES_TEXT"
 msgstr "The voices were synthesised and the music was generated with ElevenLabs. The song “Tykho, Poltvo” was made with Suno."
 
 msgid "CREDITS_ACCENT"
-msgstr "The Ukrainian accent of the English voices is intentional."
+msgstr "The Ukrainian accent of some English voices is intentional."
 
 msgid "CREDITS_MATERIAL"
 msgstr "Models, textures and sounds"

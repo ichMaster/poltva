@@ -120,7 +120,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 ## Voice and subtitles
 
 - The game has two languages, Ukrainian and English. The choice holds for everything at once: voices, subtitles, captions, prompts, menus, the maps, the introduction and the ending. There are no English subtitles over Ukrainian voices.
-- In the English game everybody speaks English with a Ukrainian accent that is easy to understand, with the same eleven voices. The introduction and Myroslava's last monologue have no accent. So that nobody takes it for a fault, a sentence on the loading screen of a new game and in the credits says that it is intended, only in the English game.
+- In the English game the same eleven voices speak English. Those with the long conversations, Myroslava, Hnat, Ostap, Teofila and the guard of the footbridge, have no accent in any line. Yurchyk, Sych and the residents have a Ukrainian accent that is easy to understand. So that nobody takes it for a fault, a sentence on the loading screen of a new game and in the credits says that it is intended, only in the English game.
 - Inscriptions of the station stay Ukrainian or Polish in both languages, because they are a part of the place. In the English game the screen shows the meaning of the important ones when the player looks at them from near. Myroslava's song stays Ukrainian, without a translation.
 - A voice comes from where the character stands and echoes more in the hall than in the narrow passages.
 - While the bell rings, residents fall silent and resume their line afterwards.

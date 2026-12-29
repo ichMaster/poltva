@@ -41,6 +41,7 @@ SAME = (
     ("You can’t. I won’t.", "You cannot. I will not."),
     ("I’d have gone.", "I would have gone."),
     ("Four fish!", "For fish."),
+    ("Bell’s up on the right.", "Belle's up on the right."),
     ("Nooo! Don’t!", "No! Do not."),
     ("Petro would get lost.", "Pfft, Petro [laughs] would get lost."),
 )
@@ -141,35 +142,42 @@ class Writing(unittest.TestCase):
 
     def test_the_sounds_that_ukrainian_does_not_have_are_replaced(self):
         for word in english.KNOWN:
-            said = english.script(word, line_of("hnat_test_01", word))
+            said = english.script(word, line_of("yurchyk_test_01", word))
             self.assertFalse(set(said) & set("ŋwæðθh"), f"{word}: {said}")
 
     def test_the_accent_stands_in_every_direction(self):
-        line = line_of("hnat_test_01", "Stop! This is *Dry Ford.")
+        line = line_of("yurchyk_test_01", "Stop! This is *Dry Ford.")
         said = english.script("[gruff] Stop! [proud] This is *Dry Ford.", line)
         accent, strongest = english.NAMED, "draɪ".upper()
         self.assertEqual(said, f"[{accent}, gruff] stɔp! [{accent}, proud] zɪs ɪz {strongest} fɔrd.")
 
     def test_the_signs_for_the_stress_are_left_out(self):
         english.turns = dict
-        plain, marked = (line_of("hnat_test_01", text) for text in ("Ostap’s hut.", "Osta\u0301p’s hut."))
+        plain, marked = (line_of("yurchyk_test_01", text) for text in ("Ostap’s hut.", "Osta\u0301p’s hut."))
         self.assertEqual(english.unknown_words(marked), [])
         self.assertEqual(record.script(marked), record.script(plain))
 
-    def test_the_story_before_and_after_the_game_has_no_accent(self):
-        for name in ("myroslava_intro_01", "myroslava_epilogue_truth_01", "myroslava_end_silence_02"):
-            line = line_of(name, "The water took Ostap.")
+    def test_those_who_talk_at_length_have_no_accent(self):
+        for speaker in ("myroslava", "hnat", "ostap", "teofila", "guard"):
+            line = line_of(f"{speaker}_test_01", "The water took Ostap.")
             self.assertEqual(english.script("[sad] The water took Ostap.", line), "[sad] The water took ɔsˈtap.")
-        self.assertIn(english.NAMED, english.script("[sad] It is dark.", line_of("myroslava_silence_01", "")))
 
-    def test_there_only_the_names_need_sounds(self):
-        line = line_of("myroslava_intro_01", "The xylophone is Hnat’s.")
+    def test_all_others_have_one(self):
+        speakers = {line["speaker"] for line in record.read_lines(record.ENGLISH).values()}
+        self.assertLess(set(english.WITHOUT_ACCENT), speakers)
+        for speaker in speakers - set(english.WITHOUT_ACCENT):
+            line = line_of("yurchyk_test_01", "") | {"speaker": speaker}
+            self.assertIn(english.NAMED, english.script("[sad] It is dark.", line), speaker)
+
+    def test_there_only_ukrainian_words_need_sounds(self):
+        line = line_of("myroslava_test_01", "The xylophone is Hnat’s.")
         self.assertEqual(english.unknown_words(line), [])
-        for name in english.NAMES:
-            self.assertTrue(english.sounds_of(name), name)
+        self.assertEqual(english.script("[sad] Shluza. Yoi, a xylophone!", line), "[sad] ˈʃluza. jɔɪ, a xylophone!")
+        for word in (*english.NAMES, *english.UKRAINIAN):
+            self.assertTrue(english.sounds_of(word), word)
 
     def test_a_whisper_is_said_fast(self):
-        line = line_of("hnat_test_01", "", kind="whisper")
+        line = line_of("yurchyk_test_01", "", kind="whisper")
         self.assertIn(f"[{english.NAMED}, {english.HURRIED}, afraid]", english.script("[afraid] Stop!", line))
 
     def test_the_turns_fit_the_lines(self):
@@ -198,22 +206,22 @@ class Refusing(unittest.TestCase):
 
     def setUp(self):
         self.turns = english.turns
-        english.turns = lambda: {"hnat_test_02": (("the lamp", "sad"),)}
+        english.turns = lambda: {"yurchyk_test_02": (("the lamp", "sad"),)}
 
     def tearDown(self):
         english.turns = self.turns
 
     def test_a_word_without_sounds(self):
-        self.assertIn("xylophone", self.refused(line_of("hnat_test_01", "The xylophone.")))
+        self.assertIn("xylophone", self.refused(line_of("yurchyk_test_01", "The xylophone.")))
 
     def test_a_line_without_a_text(self):
-        self.assertIn(record.NO_TEXT, self.refused(line_of("hnat_test_01", "")))
+        self.assertIn(record.NO_TEXT, self.refused(line_of("yurchyk_test_01", "")))
 
     def test_a_turn_before_words_that_the_line_does_not_hold(self):
-        self.assertIn("the lamp", self.refused(line_of("hnat_test_02", "The bell.")))
+        self.assertIn("the lamp", self.refused(line_of("yurchyk_test_02", "The bell.")))
 
     def test_a_line_without_a_turn_is_fine(self):
-        record.refuse_what_cannot_be_said([line_of("hnat_test_01", "The bell.")])
+        record.refuse_what_cannot_be_said([line_of("yurchyk_test_01", "The bell.")])
 
     def test_a_mistyped_option(self):
         for options in (["--englisch"], ["--english", "--chek"], ["--english", "--by-hand"]):
@@ -232,35 +240,40 @@ class Choosing(unittest.TestCase):
     def test_each_language_is_named_to_the_service(self):
         for language in (record.UKRAINIAN, record.ENGLISH):
             service = Service(2.4, dips=(0.5, 1.0))
-            service.record(line_of("hnat_test_01", TEXT, language))
+            service.record(line_of("yurchyk_test_01", TEXT, language))
             self.assertEqual({asked for _, asked in service.asked}, {language.code})
 
     def test_a_take_that_is_too_long_is_made_again(self):
         service = Service(3.0, 3.0, 3.0, 2.2, dips=(0.5, 1.0))
-        found = service.record(line_of("hnat_test_01", TEXT), 2.5)
+        found = service.record(line_of("yurchyk_test_01", TEXT), 2.5)
         self.assertEqual((found["tries"], found["take"], found["remarks"]), (4, 3, []))
 
     def test_after_a_take_that_is_too_long_the_voice_is_asked_to_speak_fast(self):
         service = Service(3.0, 3.0, 2.2, dips=(0.5, 1.0))
-        service.record(line_of("hnat_test_01", TEXT), 2.5)
-        service.record(line_of("hnat_test_01", TEXT), 2.5)
+        service.record(line_of("yurchyk_test_01", TEXT), 2.5)
+        service.record(line_of("yurchyk_test_01", TEXT), 2.5)
         self.assertEqual([english.HURRIED in text for text, _ in service.asked], [False, True, True] + 3 * [False])
 
     def test_if_all_are_too_long_the_shortest_is_kept(self):
         service = Service(3.4, 2.7, 3.2, 3.3, dips=(0.5, 1.0))
-        found = service.record(line_of("hnat_test_01", TEXT), 2.5)
+        found = service.record(line_of("yurchyk_test_01", TEXT), 2.5)
         self.assertEqual((found["tries"], found["take"]), (record.TRIES, 1))
         self.assertIn("the game leaves it 2.50 s", found["remarks"][0])
 
     def test_an_r_that_is_not_rolled_is_a_fault(self):
-        found = Service(2.4).record(line_of("hnat_test_01", TEXT))
+        found = Service(2.4).record(line_of("yurchyk_test_01", TEXT))
         self.assertIn("hardly rolls its r", " ".join(found["remarks"]))
-        self.assertEqual(Service(2.4, dips=(0.5, 1.0)).record(line_of("hnat_test_01", TEXT))["remarks"], [])
+        self.assertEqual(Service(2.4, dips=(0.5, 1.0)).record(line_of("yurchyk_test_01", TEXT))["remarks"], [])
 
     def test_without_an_accent_a_rolled_r_is_one(self):
         line = line_of("myroslava_end_truth_01", TEXT)
         self.assertIn("rolls its r", " ".join(Service(2.4, dips=(0.5, 1.0)).record(line)["remarks"]))
         self.assertEqual(Service(2.4).record(line)["remarks"], [])
+
+    def test_in_a_ukrainian_name_it_is_none(self):
+        line = line_of("myroslava_test_01", "From Stari Mlyny to the river.")
+        found = Service(2.4, dips=(0.5, 1.0), text=line["text"]).record(line)
+        self.assertEqual(found["remarks"], [])
 
     def test_no_line_gets_more_time_than_the_game_leaves_it(self):
         lines = record.read_lines(record.ENGLISH)

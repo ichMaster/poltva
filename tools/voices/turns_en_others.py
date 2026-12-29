@@ -38,7 +38,7 @@ TURNS = {
     "myroslava_bricks_01": (("And they", "amused, sly"), ("Real professionals", "mocking")),
     "myroslava_crack_01": (("One or", "deciding"), ("Move", "shouting")),
     "myroslava_hurry_01": (("The rusty", "urgent, sure"),),
-    "myroslava_hurry_02": (("Come on!", "desperate"),),
+    "myroslava_hurry_02": (("The wheel", "slower, short of breath"), ("Come on!", "desperate")),
     "myroslava_truth_01": (("Up the", "shouting, urgent"),),
     "myroslava_silence_01": (("It actually", "amazed, relieved"), ("So I’ve", "almost laughing with relief")),
     "myroslava_calls_01": (("Where", "drawing the words out, alarmed"),),

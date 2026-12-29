@@ -1,10 +1,11 @@
 """How the voices speak English, and how what was heard is compared with the text.
 
-They have a Ukrainian accent, at the owner's wish of Dec 29, 2026. The voices were designed from Ukrainian
+Some of them have a Ukrainian accent, at the owner's wish of Dec 29, 2026. The voices were designed from Ukrainian
 speech, but the model speaks English with them like somebody who was born to it, and a direction that asks for
 an accent changes little (see README.md). So the words are not sent in English letters but in those of the
 International Phonetic Alphabet, as a Ukrainian says them: sounds_en.txt holds the sounds of every word, and
 ACCENT what becomes of those that Ukrainian does not have. Besides, every direction names the accent.
+Those who talk at length have none: WITHOUT_ACCENT names them.
 """
 
 import difflib
@@ -22,32 +23,16 @@ WORDS = FOLDER / "sounds_en.txt"
 # With fewer rows the accent is weaker. A change makes every recording out of date that holds one of the sounds.
 ACCENT = (("ŋk", "nk"), ("ŋɡ", "nɡ"), ("ŋ", "nɡ"), ("w", "v"), ("æ", "ɛ"), ("ð", "z"), ("θ", "t"), ("h", "ɦ"))
 NAMED = "strong Ukrainian accent"
-# But the story before the game and the one after it have none, at the owner's wish of the same day. Their words
-# are sent in English letters, and no direction says a word about an accent: in a trial with six lines
-# "native English speaker" did not help, and "no accent" brought some of it back. Only the names keep their
-# sounds, because nobody can read "Hnat" or "Mlyny" from English letters.
-WITHOUT_ACCENT = ("myroslava_intro_", "myroslava_epilogue_", "myroslava_end_")
+# But those with the long conversations have none, at the owner's wish of the same day. Their words are sent in
+# English letters, and no direction says a word about an accent: in a trial with six lines "native English speaker"
+# did not help, and "no accent" brought some of it back.
+WITHOUT_ACCENT = ("myroslava", "hnat", "ostap", "teofila", "guard")
 # Words that have other sounds in one line than in all others, such as "wind" for what one does with a clock:
-# "id": {"wind": "waɪnd"}. In these lines the listener took a word for another one, "eat" for "it" or "hut" for
-# "hat", because the accent makes them alike. Here such a word is said more as in English.
+# "id": {"wind": "waɪnd"}. In these lines the listener took a word for another one, "feet" for
+# "fit", because the accent makes them alike. Here such a word is said more as in English.
 SOUNDS = {
-    "guard_short_02": {"feet": "fiːt"},
-    "hnat_canal_01": {"canal": "kaˈnal"},
-    "myroslava_aside_bed_01": {"puddles": "ˈpʌdəlz"},
-    "myroslava_aside_hnat_01": {"sleeps": "sliːps"},
-    "myroslava_aside_idle_01": {"nothing": "ˈnʌsɪŋ"},
-    "myroslava_aside_lost_01": {"been": "biːn"},
-    "myroslava_aside_miss_01": {"wall": "wɔːl"},
-    "myroslava_aside_weapon_01": {"shoot": "ʃuːt"},
-    "myroslava_food_01": {"soup": "suːp"},
-    "myroslava_ostap_02": {"eat": "iːt", "soup": "suːp"},
-    "myroslava_ostap_03": {"the": "ðə"},
-    "myroslava_secret_01": {"soup": "suːp"},
-    "myroslava_story_01": {"tunnel": "ˈtanl"},
-    "ostap_water_01": {"feelers": "ˈfiːlərz"},
     "resident_1_ladders_01": {"ladder": "ˈlaːdɛr"},
     "resident_4_wheel_01": {"wheel’s": "wiːlz"},
-    "teofila_alone_01": {"here": "hiːr"},
     "yurchyk_sold_02": {"feet": "fiːt"},
     "yurchyk_tunnels_02": {"nothing": "ˈnʌsɪŋ"},
 }
@@ -107,7 +92,9 @@ SPELLED = {
     "yeah": r"y+[aeu]+h*",
     "oops": r"[ou]+p+s+",
 }
+# These keep their sounds also where there is no accent, because nobody can read "Hnat" or "Mlyny" from English letters.
 NAMES = ("myroslava teofila hnat tseholka yurchyk ostap sych petro poltva lviv stari mlyny").split()
+UKRAINIAN = ("shluza", "shlu", "yoi")
 # A groan or a sigh that the listener writes as if it were a word.
 GROANS = ("ugh", "argh", "pfft", "phew", "hmph")
 # The spelling of the listener is American, and a drawn-out "I…" it takes for an "Aye".
@@ -149,18 +136,18 @@ def _unmarked(text):
 
 
 def has_accent(line):
-    return not line["id"].startswith(WITHOUT_ACCENT)
+    return line["speaker"] not in WITHOUT_ACCENT
 
 
-def is_name(word):
-    """Of a person, a place or the river."""
-    return word.removesuffix("’s") in NAMES
+def is_ukrainian(word):
+    """The name of a person, a place or the river, or a word that is not English."""
+    return word.removesuffix("’s") in (*NAMES, *UKRAINIAN)
 
 
 def unknown_words(line):
     """The words of a line that are sent in their sounds and have none. A number in digits is one too."""
     own, words = SOUNDS.get(line["id"], {}), map(_small, re.findall(WORD, _unmarked(line["spoken"])))
-    return [word for word in words if (has_accent(line) or is_name(word)) and not (own.get(word) or sounds_of(word))]
+    return [word for word in words if (has_accent(line) or is_ukrainian(word)) and not (own.get(word) or sounds_of(word))]
 
 
 def script(directed, line, hurried=False):
@@ -174,7 +161,7 @@ def script(directed, line, hurried=False):
         star, word = found.groups()
         if not word:
             return found.group()
-        if has_accent(line) or is_name(_small(word)):
+        if has_accent(line) or is_ukrainian(_small(word)):
             sounds = own.get(_small(word)) or sounds_of(_small(word))
             for english, ukrainian in ACCENT:
                 sounds = sounds.replace(english, ukrainian)
@@ -206,6 +193,8 @@ def wrong_accent(line, rolled, count):
         return []
     if has_accent(line):
         return [f"hardly rolls its r, {rolled:.1f} dB"] if rolled < ROLLED else []
+    if any("r" in word and is_ukrainian(word) for word in map(_small, re.findall(WORD, _unmarked(line["spoken"])))):
+        return []  # "Stari Mlyny" has a rolled r in every mouth
     return [f"rolls its r, {rolled:.1f} dB"] if rolled >= SURELY_ROLLED else []
 
 

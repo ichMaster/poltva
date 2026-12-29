@@ -19,7 +19,7 @@ To change a decision, name its number and say what you want instead.
 | D11 | Teofila mishears English words in English: "ringing / Bringing?", "right / Tight?", "abandoned / A bandage?". The jokes are new, what she says beside them stays | Medium | Open |
 | D12 | The loading screen of a new game stands at least 5 seconds in English, so that the text about the accent can be read. In Ukrainian and for a saved game nothing waits | Low | Open |
 | D13 | The word «Завантаження…» on the loading screen no longer loses its last two letters while its dots move. This is a small change of the Ukrainian version | Low | Open |
-| D14 | The accent is made with phonetic letters: "th" is said as "z" or "t", "w" as "v", and every "r" is rolled. The monologues get English letters and have no accent | High: about 100,000 credits for all lines again | Open |
+| D14 | The accent is made with phonetic letters: "th" is said as "z" or "t", "w" as "v", and every "r" is rolled. Only Yurchyk, Sych and the four residents have it. Myroslava, Hnat, Ostap, Teofila and the guard get English letters and have none | Medium: some thousand credits for each speaker, most for Myroslava | Changed on Dec 29, 2026 |
 | D15 | An English recording may be at most 40 % longer than the Ukrainian one, because the scenes stay as they were cut | Medium | Open |
 | D16 | Ten signs have a translation. It appears only while she is near, looks at the sign and lamp light falls on it | Low | Open |
 | D17 | On the English maps some places have shorter or other words: BRIDGE, WATER WHEEL, HNAT, THE HEAD, NO WAY THROUGH | Low | Open |
@@ -33,6 +33,7 @@ By the clock, from the owner's message until everything stopped.
 | Start | End | Time | What |
 | --- | --- | --- | --- |
 | Dec 29, 2026, 04:55 | Dec 29, 2026, 08:40 | 3 h 45 min | The phase, up to its commit |
+| Dec 29, 2026, 15:24 | Dec 29, 2026, 15:59 | 35 min | Five speakers without an accent |
 
 ## Answers before the start
 
@@ -55,6 +56,10 @@ All three came on Dec 29, 2026, when all English lines had been recorded once.
 10. **Living speech.** «також додай розмовні слова щоб мова була жива». The new words are those people say aloud: contractions, half sentences, "nah", "yeah", "hang on", "suit yourself", "ask me another". What still counts is that everybody keeps a manner of speech of their own, and that no word belongs to one English place only.
 
 The lines with new words were recorded again. The text about the accent (7) stays as the owner approved it, although the introduction that follows it has none.
+
+## The owner's changes after the phase
+
+11. **Those who talk at length have no accent** (Dec 29, 2026): «не має бути акцентів у Мирослави, Гната, Остапа і Теофіли, там де довгі розмови. може ще хтось?», and a little later «ще охоронця на вході». See [D14](#d14-how-the-accent-is-made). This replaces the answers 1 and 2 for these five, and what the wish 8 says about Myroslava in the station.
 
 ## Decisions
 
@@ -151,7 +156,7 @@ The lines with new words were recorded again. The text about the accent (7) stay
 ### D12. Time to read about the accent
 
 - **Chosen:** The loading screen of a new English game gives way to the game after 5 seconds at the earliest (`reading_s` of `LoadingCurtain`).
-- **Why:** The text has 17 words, and a later start takes only 2 to 3 seconds.
+- **Why:** The text has 17 words (18 since the change of D14), and a later start takes only 2 to 3 seconds.
 - **Alternatives:** To keep the text over the first dark seconds of the introduction, or to accept that some do not finish it.
 - **Cost to change:** Low.
 - **Where:** `menu/loading_curtain.gd`, `menu/loading.gd`.
@@ -168,9 +173,12 @@ The lines with new words were recorded again. The text about the accent (7) stay
 
 - **Chosen:** The voices do not get English letters but the sounds of the words in phonetic letters, as a Ukrainian says them, and every direction begins with "strong Ukrainian accent". `sounds_en.txt` holds the sounds of every word.
 - **Why:** The owner asked for an accent that is heard in every line and leaves the words easy to understand. Asked for with words alone, the voices spoke nearly like somebody born to English. In a trial with twelve lines and all eleven voices the chosen way came closest to how the same voices sound in Ukrainian: 88 % of the "r" were rolled, 96 % in their Ukrainian recordings, and 50 % or less with English letters. A program that writes down what it hears has to understand every word, or the line is made again.
-- **The monologues** (`WITHOUT_ACCENT` in `english.py`) are sent in English letters, and nothing is said about an accent. In a trial with 36 takes of six lines that gave the least of it: to ask for a "native English speaker" did not help, and to forbid the accent brought some of it back. Only names keep their phonetic letters. All 25 recordings are heard word for word, and none rolls its "r".
+- **Changed on Dec 29, 2026.** At first everybody had the accent except Myroslava in her monologues. Now Myroslava, Hnat, Ostap, Teofila and the guard have none, at the owner's wish (11). It was taken to hold for all their lines and not only for those in the long conversations: a person who has an accent in a shout and none in the talk after it would sound like two people. So 252 lines were recorded again for about 47,000 credits, second attempts included, and the 25 of the monologues stayed as they were.
+- **Yurchyk keeps his accent**, because the owner did not name him, although his conversations are as long as those of Hnat and Teofila (61 of his words in the longest, 56 and 62 in theirs).
+- **What follows from it.** The text about the accent (7) said "Everyone here", which was no longer true. It now says "Some people here speak English with a Ukrainian accent", and the credits and the README speak of some of the voices. D12 stays: the text is one word longer.
+- **The monologues**, and since the change all lines of the five (`WITHOUT_ACCENT` in `english.py`), are sent in English letters, and nothing is said about an accent. In a trial with 36 takes of six lines that gave the least of it: to ask for a "native English speaker" did not help, and to forbid the accent brought some of it back. Only names and the words "Shluza" and "yoi" keep their phonetic letters.
 - **Alternatives:** The same with a weaker accent (69 % of the "r" rolled), or English letters with the accent only named.
-- **Cost to change:** High. Fewer rows of `ACCENT` in `tools/voices/english.py` make the accent weaker, but then nearly all lines are recorded again for about 100,000 credits. The cost was expected to be half of that before the trial.
+- **Cost to change:** Medium. A speaker more or less in `WITHOUT_ACCENT` means that all lines of this speaker are recorded again. Fewer rows of `ACCENT` in `tools/voices/english.py` make the accent weaker, and then nearly all lines with an accent are recorded again.
 - **Where:** `tools/voices/english.py`, `sounds_en.txt`; [README of the voices](../../tools/voices/README.md#the-english-voices).
 - **Departs from the documents:** No.
 

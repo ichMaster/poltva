@@ -52,7 +52,7 @@ TURNS = {
     "teofila_food_01": (("That’s", "cheerful"),),
     "teofila_food_02": (("Who told", "shrill"),),
     "teofila_food_03": (("Off you", "offended, muttering"),),
-    "teofila_secret_01": (("Quiet", "hissing"), ("Walls", "whispering")),
+    "teofila_secret_01": (("Quiet", "sharp, under her breath"), ("Walls", "whispering")),
     "teofila_secret_02": (("You won’t", "anxious"), ("Not a", "pleading")),
     "teofila_tunnels_01": (("Who needs", "alarmed"), ("Nobody’s", "innocent, a little too innocent")),
     "teofila_tunnels_02": (

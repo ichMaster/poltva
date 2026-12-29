@@ -1,6 +1,6 @@
 # Voices
 
-Every line in `data/lines.json` has a Ukrainian recording in `audio/voice/` and an English one in `audio/voice/en/`, made with ElevenLabs. Eleven voices were designed for this game from written descriptions. No real person was recorded or imitated. They speak Ukrainian without an accent: every description begins with a sentence that says so, every request names the language, and `tests/test_lines.gd` checks both. The same voices speak English with a Ukrainian accent, see [The English voices](#the-english-voices).
+Every line in `data/lines.json` has a Ukrainian recording in `audio/voice/` and an English one in `audio/voice/en/`, made with ElevenLabs. Eleven voices were designed for this game from written descriptions. No real person was recorded or imitated. They speak Ukrainian without an accent: every description begins with a sentence that says so, every request names the language, and `tests/test_lines.gd` checks both. In English six of the eleven have a Ukrainian accent, see [The English voices](#the-english-voices).
 
 ```
 tools/make_voices.sh                      # every line whose recording is missing or out of date, and the import
@@ -19,7 +19,7 @@ The scripts run in the Python of Blender, which has numpy and can write OGG Vorb
 
 Recording needs a key of an ElevenLabs account that has the voices, in a plan that allows sound with 48 kHz (Pro or higher). The script takes it from the environment variable `ELEVENLABS_API_KEY`. If that is not set, it reads a YAML file: `ELEVENLABS_KEY_FILE` is its path and `ELEVENLABS_KEY_FIELD` the name of the field, `elevenlabs_api_key` if not set. The key is never printed and belongs in no file of this repository.
 
-Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four. All 358 lines together cost about 50,000 credits in Ukrainian and about 100,000 in English: the accent is sent with every direction. Writing the recordings down again is included in that.
+Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four. All 358 lines together cost about 50,000 credits in Ukrainian and about 70,000 in English, where a line with an accent costs more, because the accent is sent with every direction. Writing the recordings down again is included in that.
 
 ## What is where
 
@@ -27,7 +27,7 @@ Only the texts of the lines, the directions and the finished recordings are sent
 | --- | --- |
 | `cast.py` | The eleven voices with their ids and descriptions, how each line is said and where it changes, and how loud it is |
 | `record.py` | Finds what is out of date, records it, compares it with the text |
-| `english.py` | The accent of the English lines, which of them have none, and the comparison of English words by their sound |
+| `english.py` | The accent of the English lines, who has none, and the comparison of English words by their sound |
 | `sounds_en.txt` | The sounds of every English word in the lines |
 | `turns_en_talks.py`, `turns_en_others.py` | Where the feeling changes in the English lines, like `TURNS` in `cast.py` |
 | `eleven.py` | The three requests: the key, speaking, writing down what was said |
@@ -70,22 +70,22 @@ A change of the text, the direction or the voice makes the recording out of date
 
 ## The English voices
 
-At the owner's wish of Dec 29, 2026 the voices have a Ukrainian accent in English: noticeable in every line, and every word easy to understand. Only the introduction and Myroslava's last monologue have none. The English text is `text_en`, or `spoken_en` where a line has it. The directions of `cast.py` hold for both languages.
+At the owner's wish of Dec 29, 2026 Yurchyk, Sych and the four residents have a Ukrainian accent in English: noticeable in every line, and every word easy to understand. The five others, who talk at length, have none. At first all eleven had it, and only the introduction and Myroslava's last monologue did not. The English text is `text_en`, or `spoken_en` where a line has it. The directions of `cast.py` hold for both languages.
 
 **How the accent is made.** The model does not get English letters but the sounds of the words in the International Phonetic Alphabet, as a Ukrainian says them, and every direction begins with `strong Ukrainian accent`:
 
 ```
-Stop! This is Dry Ford.
-[strong Ukrainian accent, gruff, stern, speaking firmly] stɔp! [strong Ukrainian accent, proud, gruff] zɪs ɪz draɪ fɔrd.
+Because out in the light, everybody lies.
+[strong Ukrainian accent, whispering, dead serious] bɪˈkɔz aʊt ɪn zɛ laɪt, [strong Ukrainian accent, giggles] ˈɛvribɔdi laɪz.
 ```
 
-- `sounds_en.txt` holds the sounds of each word, with Ukrainian vowels, none of them swallowed, and with every r. The endings of "lamps" and "Ostap’s" follow by rule. If a text has a word that is not there, `--check` names it, and nothing is recorded or paid for until it has a row. Numbers are written in words. The names have rows of their own (`sych`, `sɪtʃ`), so that nothing in `spoken_en` needs to be spelled for the voice. The stress stands in this file too, and signs for it in the text are left out.
+- `sounds_en.txt` holds the sounds of each word of these lines, with Ukrainian vowels, none of them swallowed, and with every r. The endings of "lamps" and "Ostap’s" follow by rule. If a text has a word that is not there, `--check` names it, and nothing is recorded or paid for until it has a row. Numbers are written in words. The names have rows of their own (`sych`, `sɪtʃ`), so that nothing in `spoken_en` needs to be spelled for the voice. The stress stands in this file too, and signs for it in the text are left out.
 - `ACCENT` in `english.py` holds what becomes of the sounds that Ukrainian does not have: th becomes z or t, w becomes v, the a of "map" an e, ng gets its g, and h has a voice. **With fewer rows the accent is weaker.** A change makes the recordings out of date that hold one of the sounds.
-- `SOUNDS` in `english.py` is for a word that sounds different in one line, such as "wind" for what one does with a clock. At present it holds words that the accent made too much like others, "sleeps" like "slips": in these lines they are said more as in English.
+- `SOUNDS` in `english.py` is for a word that sounds different in one line, such as "wind" for what one does with a clock. At present it holds words that the accent made too much like others, "feet" like "fit": in these lines they are said more as in English.
 - A starred word goes in capitals of the phonetic letters. In a trial with two takes that made it the strongest, a longer vowel did not.
 - What the accent makes too much like another word the listener writes down as that word: "walk" as "work", "Ford" at the end as "fort". Often another wording helps more than another sound.
 
-**Lines without an accent.** `WITHOUT_ACCENT` in `english.py` holds the beginnings of their ids: the introduction and what Myroslava tells at the end. They are sent in English letters, and no direction says a word about an accent. Only the names in them have their sounds, because nobody can read "Hnat" or "Mlyny" from English letters. In a trial of 36 takes of six lines the r fell by 4.8 dB on average when nothing was said about an accent, by 5.1 dB with `native English speaker` and by 6.6 dB with `no accent` in the direction. Such a take is made again if its r falls by 8 dB or more, and the one that rolls it least is preferred.
+**Who has no accent.** `WITHOUT_ACCENT` in `english.py` names the speakers with the long conversations: Myroslava, Hnat, Ostap, Teofila and the guard. It holds for all their lines, also for the shouts and for what Myroslava says to herself, so that nobody has an accent in one line and none in the next. Their lines are sent in English letters, and no direction says a word about an accent. Only the names in them, and "Shluza" and "yoi", have their sounds, because nobody can read "Hnat" or "Mlyny" from English letters. In a trial of 36 takes of six lines the r fell by 4.8 dB on average when nothing was said about an accent, by 5.1 dB with `native English speaker` and by 6.6 dB with `no accent` in the direction. Such a take is made again if its r falls by 8 dB or more, unless the line has a Ukrainian word with an r, and the one that rolls it least is preferred.
 
 **What is required of a take**, besides what holds for Ukrainian:
 
