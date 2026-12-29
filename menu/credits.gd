@@ -18,6 +18,7 @@ extends Control
 
 @onready var _picture: CanvasItem = $Backdrop/Picture
 @onready var _roll: Control = %Roll
+@onready var _accent: Label = %Accent
 @onready var _licence: Label = %Licence
 @onready var _bar: Control = %Bar
 @onready var _to_licences: Button = %ToLicences
@@ -31,6 +32,8 @@ func _ready() -> void:
 	MousePointer.set_caught(false)
 	(_picture.material as ShaderMaterial).set_shader_parameter(&"dark_until", dark_until)
 	_licence.text = Engine.get_license_text().strip_edges()
+	Settings.changed.connect(_show_accent)
+	_show_accent()
 	_roll.position.y = size.y
 	_to_licences.pressed.connect(_open_licences)
 	_to_menu.pressed.connect(_leave)
@@ -83,6 +86,11 @@ static func describe_licences() -> String:
 	for title: String in licences:
 		rows.append_array(["", title, "", str(licences[title]), ""])
 	return "\n".join(rows)
+
+
+## Only the English voices have an accent.
+func _show_accent() -> void:
+	_accent.visible = Settings.language == "en"
 
 
 ## Not beyond the beginning: the first line then stands at the lower edge.

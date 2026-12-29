@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://level/debug_keys.tscn" id="keys"]
 [ext_resource type="PackedScene" path="res://menu/pause_menu.tscn" id="pause"]
 [ext_resource type="PackedScene" path="res://level/captions.tscn" id="captions"]
+[ext_resource type="PackedScene" path="res://level/signs/signs.tscn" id="signs"]
 [ext_resource type="PackedScene" path="res://level/intro/intro.tscn" id="intro"]
 [ext_resource type="PackedScene" path="res://menu/quick_settings.tscn" id="quick"]
 
@@ -18,6 +19,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 95)
 [node name="DebugKeys" parent="." instance=ExtResource("keys")]
 
 [node name="Captions" parent="." instance=ExtResource("captions")]
+
+[node name="Signs" parent="." instance=ExtResource("signs")]
 
 [node name="Intro" parent="." instance=ExtResource("intro")]
 

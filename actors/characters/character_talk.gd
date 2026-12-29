@@ -54,6 +54,7 @@ func _ready() -> void:
 	VoicePlayer.line_began.connect(_on_line_began)
 	VoicePlayer.line_ended.connect(_on_line_ended)
 	VoicePlayer.answered.connect(_on_answered)
+	Settings.changed.connect(_on_settings_changed)
 	QuestState.checkpoint_restored.connect(
 		func(_stage: int, _place: Transform3D) -> void: break_off())
 
@@ -179,8 +180,13 @@ func _come_to_the_end() -> void:
 			_end()
 		return
 	_is_asking = true
+	_ask()
+
+
+## In the language of this moment.
+func _ask() -> void:
 	var options: PackedStringArray = []
-	for answer: Talks.Answer in talk.answers:
+	for answer: Talks.Answer in _talk.answers:
 		options.append(answer.text)
 	VoicePlayer.ask(options)
 
@@ -237,6 +243,12 @@ func _on_line_ended(id: StringName) -> void:
 		_was_skipped = VoicePlayer.was_skipped()
 		if not _left.is_empty() and VoicePlayer.is_talking():
 			_learn_with(id)
+
+
+## The language can have changed. If something else has taken the answers away, they do not come back.
+func _on_settings_changed() -> void:
+	if _is_asking and VoicePlayer.is_asking():
+		_ask()
 
 
 func _on_answered(option: int) -> void:

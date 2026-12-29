@@ -161,7 +161,7 @@ moves = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.3)
 script = ExtResource("interactable")
 size = Vector3(1.7, 1.2, 0.4)
-prompt = "Вентиль. Приржавів"
+prompt = "PROMPT_SLUICE_REST"
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Wheel"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0.3)

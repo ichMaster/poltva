@@ -1,0 +1,20 @@
+Poltva
+
+How to install
+
+1. Drag Poltva onto the Applications folder beside it.
+2. Open the game from the Applications folder.
+
+If macOS refuses to open it
+
+Apple has not checked this game, so you have to allow the first start yourself.
+
+1. Open the game once and close the message.
+2. Open System Settings, choose Privacy & Security, and scroll down to Security.
+3. Click “Open Anyway” beside the name Poltva and confirm with your password. The button is there for about an hour after you have tried to open the game.
+
+From then on the game opens like any other. On macOS 14 it is enough to click the game with the right button, choose Open and confirm.
+
+What you need
+
+A Mac with an Apple processor (M1 or later) and macOS 14 or later.

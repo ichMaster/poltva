@@ -176,8 +176,8 @@ var _row_next: int = 0
 ## When each line was said last, counted in lines.
 var _said: Dictionary[StringName, int] = {}
 var _said_count: int = 0
-## How long the lines take that she has had to weigh against the next ring.
-var _lengths_s: Dictionary[StringName, float] = {}
+## How long the recordings take that she has had to weigh against the next ring, by their files.
+var _lengths_s: Dictionary[String, float] = {}
 var _since_words_s: float = INF
 var _since_shout_s: float = INF
 ## How long nobody has talked and the bell has been silent.
@@ -798,12 +798,12 @@ func _bell_rings_within(seconds: float) -> bool:
 
 
 func _length_of(line: StringName) -> float:
-	if not _lengths_s.has(line):
-		var entry: Lines.Line = Lines.find(line)
-		_lengths_s[line] = entry.text.length() / VoicePlayer.LETTERS_PER_S
+	var entry: Lines.Line = Lines.find(line)
+	if not _lengths_s.has(entry.audio):
+		_lengths_s[entry.audio] = entry.text.length() / VoicePlayer.LETTERS_PER_S
 		if ResourceLoader.exists(entry.audio):
-			_lengths_s[line] = (load(entry.audio) as AudioStream).get_length()
-	return _lengths_s[line]
+			_lengths_s[entry.audio] = (load(entry.audio) as AudioStream).get_length()
+	return _lengths_s[entry.audio]
 
 
 # What the others tell

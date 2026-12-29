@@ -46,6 +46,18 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.02, 0.018, 1)
 
+[node name="Accent" type="Label" parent="Curtain/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 0.6
+anchor_bottom = 0.6
+offset_left = 200.0
+offset_top = -170.0
+offset_bottom = -80.0
+theme_override_font_sizes/font_size = 30
+text = "MENU_ACCENT"
+vertical_alignment = 2
+
 [node name="Word" type="Label" parent="Curtain/Picture"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -55,5 +67,5 @@ offset_left = 200.0
 offset_top = -30.0
 offset_bottom = 30.0
 theme_override_font_sizes/font_size = 38
-text = "Завантаження…"
+text = "MENU_LOADING"
 visible_characters_behavior = 1

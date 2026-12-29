@@ -40,6 +40,7 @@ class CountingLoadingScreen:
 const MAIN_MENU: PackedScene = preload("res://menu/main_menu.tscn")
 const PAUSE_MENU: PackedScene = preload("res://menu/pause_menu.tscn")
 const LOADING: PackedScene = preload("res://menu/loading.tscn")
+const CREDITS: PackedScene = preload("res://menu/credits.tscn")
 const LINE: StringName = &"teofila_bell_01"
 const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
@@ -48,6 +49,27 @@ const BROKEN_FILES: Array[String] = ["cut off", "no JSON", "unknown version", "n
 const SHAPES: Array[Vector2i] = [
 	Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(1000, 1000), Vector2i(2560, 1080),
 ]
+## What the questions of the menus say in each language: the title, the text, and the button that does it.
+const QUESTIONS: Dictionary[String, Array] = {
+	"uk": [
+		["Почати нову гру?", "Етап 3 з 5: «Посуха», зіграно 12 хв. Цю збережену гру буде втрачено.", "Почати нову гру"],
+		["Збережену гру не вдалося прочитати",
+			"Файл пошкоджено, або його записала інша версія гри. Продовжити не вдасться, але можна почати рівень спочатку.",
+			"Почати рівень спочатку"],
+		["Повернутися до контрольної точки?", "Шлях, пройдений після неї, доведеться пройти ще раз.", "Повернутися"],
+		["Вийти до головного меню?", "Гра продовжиться з останньої контрольної точки.", "Вийти"],
+		["Вийти до головного меню?", "Цю гру не збережено, тож продовжити її не вдасться.", "Вийти"],
+	],
+	"en": [
+		["Start a new game?", "Stage 3 of 5: “Drought”, played for 12 min. This saved game will be lost.", "Start a new game"],
+		["The saved game could not be read",
+			"The file is damaged or comes from another version of the game. You cannot continue it, but you can start the level from the beginning.",
+			"Start the level from the beginning"],
+		["Restart from the last checkpoint?", "You will have to replay everything since then.", "Restart"],
+		["Quit to the main menu?", "The game will continue from the last checkpoint.", "Quit"],
+		["Quit to the main menu?", "This game is not saved, so you cannot continue it.", "Quit"],
+	],
+}
 ## When a game is saved after its beginning: the stage, the choice, what the main menu calls the
 ## stage, and where she stands in the loaded game.
 const SAVED_MOMENTS: Array[Array] = [
@@ -101,8 +123,11 @@ func after_each() -> void:
 	if ResourceLoader.load_threaded_get_status(App.GAME) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		ResourceLoader.load_threaded_get(App.GAME)
 	VoicePlayer.break_off()
+	if not Settings.file.is_empty():
+		DirAccess.remove_absolute(Settings.file)
+		Settings.file = ""
 	Settings.reset()
-	Settings.save()
+	speak("uk")
 	QuestState.delete_save()
 	QuestState.save_file = ""
 	QuestState.prepare_new_game()
@@ -116,6 +141,44 @@ func after_each() -> void:
 
 func scene() -> Node:
 	return get_tree().current_scene
+
+
+func speak(language: String) -> void:
+	Settings.language = language
+	Settings.save()
+
+
+## What can be read on the labels and buttons that are seen, from the top to the bottom. The list of
+## all keys in the pause menu has tests of its own.
+func texts_of(menu: Node) -> PackedStringArray:
+	var texts: PackedStringArray = PackedStringArray()
+	for node: Node in menu.find_children("*", "", true, false):
+		var control: Control = node as Control
+		if (control is Label or control is Button) and control.is_visible_in_tree() and not _is_in_key_list(control):
+			texts.append(read(control))
+	return texts
+
+
+func _is_in_key_list(control: Control) -> bool:
+	var parent: Node = control.get_parent()
+	while parent != null and not parent is KeyList:
+		parent = parent.get_parent()
+	return parent != null
+
+
+## A label or button can hold the key of a text. The engine shows the text in the language of the moment.
+func read(control: Control) -> String:
+	return control.atr(control.get("text") as String)
+
+
+func assert_all_in_language(texts: PackedStringArray, language: String, message: String) -> void:
+	assert_gt(texts.size(), 1, message)
+	var ukrainian: RegEx = RegEx.create_from_string("[А-Яа-яІіЇїЄєҐґ]")
+	var a_key: RegEx = RegEx.create_from_string("^[A-Z]+(_[A-Z0-9]+)+$")
+	for text: String in texts:
+		assert_null(a_key.search(text), "%s: \"%s\" is no text" % [message, text])
+		if language == "en":
+			assert_null(ukrainian.search(text), "%s: \"%s\" is English" % [message, text])
 
 
 ## Waits until a scene of this class runs.
@@ -259,12 +322,12 @@ func test_without_a_saved_game_a_new_one_comes_first() -> void:
 	assert_false(entry(scene(), "Continue").visible)
 	assert_false((scene().get_node("%SaveNote") as Label).visible)
 	var way: Array[String] = []
-	for step: int in 5:
+	for step: int in 6:
 		way.append(focused())
 		strike(KEY_DOWN)
-	assert_eq(way, ["NewGame", "Settings", "Credits", "Quit", "NewGame"] as Array[String], "round with the arrow")
-	strike(KEY_UP)
-	strike(KEY_UP)
+	assert_eq(way, ["NewGame", "Settings", "Credits", "Quit", "Language", "NewGame"] as Array[String], "round with the arrow")
+	for step: int in 3:
+		strike(KEY_UP)
 	assert_eq(focused(), "Quit", "and back")
 
 
@@ -283,7 +346,7 @@ func test_a_saved_game_comes_first_and_says_how_far_it_is() -> void:
 
 func test_every_entry_works_with_the_mouse() -> void:
 	var menu: MenuWithSave = await menu_with(saved(1, 0.0))
-	for unique_name: String in ["Continue", "NewGame", "Settings", "Credits", "Quit"]:
+	for unique_name: String in ["Continue", "NewGame", "Settings", "Credits", "Quit", "Language"]:
 		point_at(entry(menu, unique_name))
 		assert_eq(focused(), unique_name, "the entry under the mouse is the chosen one")
 	await click_on(entry(menu, "Continue"))
@@ -328,11 +391,11 @@ func test_a_broken_file_leads_to_the_offer_to_begin_anew(way: String = use_param
 	App.open_menu(get_tree())
 	await until_scene(MainMenu)
 	assert_eq(focused(), "Continue")
-	assert_string_contains((scene().get_node("%SaveNote") as Label).text, "не вдалося прочитати")
+	assert_string_contains(read(scene().get_node("%SaveNote") as Label), "не вдалося прочитати")
 	strike(KEY_ENTER)
 	var question: MenuQuestion = scene().get_node("%Question")
 	assert_true(question.visible)
-	assert_eq((question.get_node("Entries/Yes") as Button).text, "Почати рівень спочатку")
+	assert_eq(read(question.get_node("Entries/Yes") as Button), "Почати рівень спочатку")
 	strike(KEY_ESCAPE)
 	assert_true((scene() as MainMenu).shows_entries())
 	assert_eq(FileAccess.get_file_as_bytes(QuestState.save_file), bytes, "the file is still there")
@@ -367,7 +430,8 @@ func test_the_settings_open_and_close_in_the_main_menu() -> void:
 
 
 ## The size of the picture is at least 1920 x 1080 in the units of the menus, in every window.
-func test_everything_fits_into_windows_of_every_shape() -> void:
+func test_everything_fits_into_windows_of_every_shape(language: String = use_parameters(Settings.LANGUAGES)) -> void:
+	speak(language)
 	for shape: Vector2i in SHAPES:
 		get_tree().root.size = shape
 		var menu: MenuWithSave = await menu_with(saved(5, 1199.0))
@@ -388,7 +452,8 @@ func test_everything_fits_into_windows_of_every_shape() -> void:
 
 
 ## Myroslava stands at the right, whole from the hair to the boots. The title and the entries stay beside her.
-func test_the_poster_stands_beside_the_entries_in_every_window() -> void:
+func test_the_poster_stands_beside_the_entries_in_every_window(language: String = use_parameters(Settings.LANGUAGES)) -> void:
+	speak(language)
 	for shape: Vector2i in SHAPES:
 		get_tree().root.size = shape
 		var menu: MenuWithSave = await menu_with(saved(5, 1199.0))
@@ -401,11 +466,15 @@ func test_the_poster_stands_beside_the_entries_in_every_window() -> void:
 		assert_almost_eq(seen.size.x / seen.size.y, picture.x / picture.y, 0.01, "not stretched in %s" % shape)
 		# Her body and the harpoon gun begin at a quarter of the width.
 		var her_left: float = seen.position.x + 0.25 * seen.size.x
-		for node: Node in menu.find_children("*", "Label", true, false) + menu.find_children("*", "Button", true, false):
-			var control: Control = node as Control
-			if control.is_visible_in_tree():
-				assert_lt(control.get_global_rect().end.x, her_left, "%s in %s" % [control.name, shape])
-		assert_eq((menu.get_node("Column/Title") as Label).text, "Полтва")
+		for stage: int in range(1, MainMenu.STAGE_NAMES.size() + 1):
+			for played_s: float in [0.0, 5999.0]:
+				(menu.get_node("%SaveNote") as Label).text = MainMenu.describe(saved(stage, played_s))
+				await get_tree().process_frame
+				for node: Node in menu.find_children("*", "Label", true, false) + menu.find_children("*", "Button", true, false):
+					var control: Control = node as Control
+					if control.is_visible_in_tree():
+						assert_lt(control.get_global_rect().end.x, her_left, "%s in %s" % [control.name, shape])
+		assert_eq(read(menu.get_node("Column/Title") as Label), "Полтва" if language == "uk" else "Poltva")
 		menu.free()
 
 
@@ -420,6 +489,243 @@ func _assert_all_in_view(menu: Node, shape: Vector2i) -> void:
 				assert_true(view.encloses(control.get_global_rect()), "%s in %s" % [control.name, shape])
 				assert_true(control.size.x >= control.get_minimum_size().x, "%s has room in %s" % [control.name, shape])
 	assert_gt(seen, 3, "there is something to see in %s" % shape)
+
+
+# The language
+
+
+## With the keyboard to English, and with the mouse back.
+func test_one_press_in_the_main_menu_changes_the_language_at_once() -> void:
+	var menu: MenuWithSave = await menu_with(saved(3, 754.0))
+	var ukrainian: PackedStringArray = [
+		"Полтва", "Сухий Брід", "Продовжити", "Етап 3 з 5: «Посуха», зіграно 12 хв", "Нова гра", "Налаштування",
+		"Титри", "Вийти", "English",
+	]
+	assert_eq(texts_of(menu), ukrainian)
+	strike(KEY_UP)
+	assert_eq(focused(), "Language")
+	strike(KEY_ENTER)
+	assert_eq(Settings.language, "en")
+	assert_eq(texts_of(menu), PackedStringArray([
+		"Poltva", "Dry Ford", "Continue", "Stage 3 of 5: “Drought”, played for 12 min", "New game", "Settings",
+		"Credits", "Quit", "Українська",
+	]))
+	assert_eq(focused(), "Language", "another press leads back")
+	assert_true(menu.shows_entries())
+	await click_on(entry(menu, "Language"))
+	assert_eq(Settings.language, "uk")
+	assert_eq(texts_of(menu), ukrainian)
+	assert_eq([menu.continued, menu.begun, menu.quits], [0, 0, 0])
+
+
+func test_the_state_of_the_saved_game_is_told_in_the_chosen_language() -> void:
+	speak("en")
+	var told: Array[String] = []
+	for stage: int in range(1, 6):
+		told.append(MainMenu.describe(saved(stage, 60.0 * stage)))
+	assert_eq(told, [
+		"Stage 1 of 5: “Entrance”, played for 1 min", "Stage 2 of 5: “Station”, played for 2 min",
+		"Stage 3 of 5: “Drought”, played for 3 min", "Stage 4 of 5: “Abandoned tunnels”, played for 4 min",
+		"Stage 5 of 5: “Great surge”, played for 5 min",
+	] as Array[String])
+	assert_eq(MainMenu.describe(saved(1, 59.0)), "Stage 1 of 5: “Entrance”, played for less than a minute")
+	var menu: MenuWithSave = await menu_with(null)
+	assert_eq(read(menu.get_node("%SaveNote") as Label), "The saved game could not be read")
+
+
+func test_every_question_is_asked_in_the_chosen_language(language: String = use_parameters(Settings.LANGUAGES)) -> void:
+	speak(language)
+	var asked: Array[Array] = []
+	for save: SaveGame in [saved(3, 754.0), null]:
+		var menu: MenuWithSave = await menu_with(save)
+		entry(menu, "NewGame" if save != null else "Continue").pressed.emit()
+		asked.append(_question_in(menu, language))
+		menu.free()
+	await play()
+	strike(KEY_ESCAPE)
+	var texts: PackedStringArray = texts_of(pause)
+	assert_all_in_language(texts, language, "the pause menu")
+	assert_has(texts, "Tab – клавіші під час гри" if language == "uk" else "Tab – controls during the game")
+	entry(pause, "Restart").pressed.emit()
+	asked.append(_question_in(pause, language))
+	strike(KEY_ESCAPE)
+	entry(pause, "Leave").pressed.emit()
+	asked.append(_question_in(pause, language))
+	strike(KEY_ESCAPE)
+	QuestState.delete_save()
+	entry(pause, "Leave").pressed.emit()
+	asked.append(_question_in(pause, language))
+	assert_eq(asked, QUESTIONS[language])
+
+
+## The title, the text and the button that does it.
+func _question_in(menu: Node, language: String) -> Array:
+	var texts: PackedStringArray = texts_of(menu.get_node("%Question"))
+	assert_all_in_language(texts, language, "the question")
+	assert_eq(texts[3], "Назад" if language == "uk" else "Back")
+	return Array(texts.slice(0, 3))
+
+
+## The settings can change the language too, and the hint is put together by the menu.
+func test_the_pause_menu_follows_the_language_at_once() -> void:
+	await play()
+	strike(KEY_ESCAPE)
+	assert_eq(texts_of(pause), PackedStringArray([
+		"Пауза", "Продовжити", "Повернутися до контрольної точки", "Налаштування", "Вийти до головного меню",
+		"Tab – клавіші під час гри",
+	]))
+	speak("en")
+	assert_eq(texts_of(pause), PackedStringArray([
+		"Paused", "Continue", "Restart from checkpoint", "Settings", "Quit to the main menu", "Tab – controls during the game",
+	]))
+
+
+## What a second start of the app does: it has the values of the project and reads the file.
+## test_start does the same with two processes.
+func test_the_choice_of_the_main_menu_survives_a_restart() -> void:
+	Settings.file = ScratchFiles.path_of("menus.cfg")
+	for language: String in ["en", "uk"]:
+		var menu: MenuWithSave = await menu_with(saved(2, 200.0))
+		entry(menu, "Language").pressed.emit()
+		menu.free()
+		Settings.language = "uk" if language == "en" else "en"
+		Settings.apply()
+		Settings.load_file()
+		assert_eq(Settings.language, language)
+		menu = await menu_with(saved(2, 200.0))
+		assert_eq(read(entry(menu, "NewGame")), "New game" if language == "en" else "Нова гра")
+		menu.free()
+
+
+## The file is the same in both languages, and the game that was saved in one of them goes on in the other
+## with everything that the file holds.
+func test_a_saved_game_goes_on_in_the_other_language(from: String = use_parameters(Settings.LANGUAGES)) -> void:
+	var to: String = "en" if from == "uk" else "uk"
+	speak(from)
+	write_save(JSON.stringify(_file_with_everything(3, &"")).to_utf8_buffer())
+	App.open_menu(get_tree())
+	await until_scene(MainMenu)
+	strike(KEY_ENTER)
+	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game runs")
+	await ticks(5)
+	strike(KEY_ESCAPE)
+	assert_true(get_tree().paused, "no time passes between the two files")
+	QuestState.save_game()
+	var before: String = FileAccess.get_file_as_string(QuestState.save_file)
+	assert_string_contains(before, "guard_mark_01", "it names lines and does not quote them")
+	speak(to)
+	QuestState.save_game()
+	assert_eq(FileAccess.get_file_as_string(QuestState.save_file), before, "the file does not depend on the language")
+	speak(from)
+	App.open_menu(get_tree())
+	await until_scene(MainMenu)
+	entry(scene(), "Language").pressed.emit()
+	assert_eq(Settings.language, to)
+	assert_string_starts_with(read(scene().get_node("%SaveNote") as Label),
+			"Stage 3 of 5: “Drought”" if to == "en" else "Етап 3 з 5: «Посуха»")
+	entry(scene(), "Continue").pressed.emit()
+	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game runs again")
+	assert_eq(Settings.language, to)
+	assert_eq(QuestState.get_stage(), 3)
+	assert_eq(WaterSystem.get_state(), DROUGHT)
+	QuestState.save_game()
+	var after: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(QuestState.save_file))
+	var expected: Dictionary = JSON.parse_string(before)
+	assert_between(float(after["played_s"]), float(expected["played_s"]), float(expected["played_s"]) + 10.0)
+	after["played_s"] = expected["played_s"]
+	for list: String in ["things_taken", "lines_heard", "facts_known"]:
+		(after[list] as Array).sort()
+		(expected[list] as Array).sort()
+	assert_eq_deep(after, expected)
+
+
+func test_only_a_new_game_in_english_tells_of_the_accent() -> void:
+	speak("en")
+	App.open_new_game(get_tree())
+	await until_scene(LoadingScreen)
+	var accent: Label = scene().get_node("%Accent")
+	assert_true(accent.is_visible_in_tree())
+	assert_eq(read(accent),
+			"Everyone here speaks English with a Ukrainian accent.\nThis is intentional: the story takes place in Lviv.")
+	speak("uk")
+	assert_false(accent.visible, "the Ukrainian version has no such text")
+	App.open_menu(get_tree())
+	await until_scene(MainMenu)
+	speak("en")
+	saved(3, 754.0).write_to(QuestState.save_file)
+	assert_true(App.open_saved_game(get_tree()))
+	await until_scene(LoadingScreen)
+	assert_false((scene().get_node("%Accent") as Label).visible, "whoever goes on has heard the voices")
+	App.open_menu(get_tree())
+	await until_scene(MainMenu)
+	App.open_new_game(get_tree())
+	await until_scene(LoadingScreen)
+	assert_true((scene().get_node("%Accent") as Label).visible)
+
+
+## The word stands whole, and only its dots come and go. The text about the accent stands above it, and
+## the water never comes as high as the word.
+func test_the_texts_of_the_loading_screen_cover_nothing(language: String = use_parameters(Settings.LANGUAGES)) -> void:
+	speak(language)
+	App.is_new_game = true
+	var screen: Control = LOADING.instantiate()
+	screen.set_script(CountingLoadingScreen)
+	add_child_autofree(screen)
+	screen.set_process(false)
+	var word: Label = screen.get_node("%Word")
+	var accent: Label = screen.get_node("%Accent")
+	# The second number is the share of the height where the surface stands when all is loaded.
+	var water: Shader = ((screen.get_node("%Water") as ColorRect).material as ShaderMaterial).shader
+	var highest: float = float(RegEx.create_from_string("surface_at = vec2\\([0-9.]+, ([0-9.]+)\\)").search(water.code).get_string(1))
+	assert_between(highest, 0.6, 1.0)
+	for shape: Vector2i in SHAPES:
+		get_tree().root.size = shape
+		await ticks(2)
+		var view: Rect2 = get_viewport().get_visible_rect()
+		assert_true(view.encloses(word.get_global_rect()), "the word in %s" % shape)
+		assert_lt(word.get_global_rect().end.y, view.size.y * highest, "over the water in %s" % shape)
+		assert_eq(accent.visible, language == "en")
+		if accent.visible:
+			assert_true(view.encloses(accent.get_global_rect()), "the text about the accent in %s" % shape)
+			assert_lt(accent.get_global_rect().end.y, word.get_global_rect().position.y, "above the word in %s" % shape)
+	pictures_often()
+	for picture: int in 60:
+		assert_string_starts_with(word.text.left(word.visible_characters), "Завантаження" if language == "uk" else "Loading")
+		await get_tree().process_frame
+
+
+func test_the_credits_speak_the_chosen_language_and_fit(language: String = use_parameters(Settings.LANGUAGES)) -> void:
+	speak(language)
+	var credits: Control = CREDITS.instantiate()
+	add_child_autofree(credits)
+	credits.set_process(false)
+	var texts: PackedStringArray = texts_of(credits)
+	assert_all_in_language(texts, language, "the credits")
+	var accent: Label = credits.get_node("%Accent")
+	assert_eq(accent.visible, language == "en", "only the English voices have an accent")
+	if language == "en":
+		assert_eq(texts[texts.find(read(credits.get_node("%Roll/Voices") as Label)) + 1],
+				"The Ukrainian accent of the English voices is intentional.", "after what is said of the voices")
+	assert_has(texts, "Дякуємо за гру" if language == "uk" else "Thank you for playing")
+	for shape: Vector2i in SHAPES:
+		get_tree().root.size = shape
+		await ticks(2)
+		var view: Rect2 = get_viewport().get_visible_rect()
+		for node: Node in credits.get_node("%Roll").find_children("*", "Label", true, false):
+			var seen: Rect2 = (node as Label).get_global_rect()
+			assert_between(seen.end.x, 0.0, view.end.x, "%s in %s" % [node.name, shape])
+		var hint: Label = credits.get_node("Bar/Row/Hint")
+		assert_gte(hint.size.x, hint.get_minimum_size().x, "the keys have room in %s" % shape)
+		assert_true(view.encloses((credits.get_node("%Bar") as Control).get_global_rect()), "the bar in %s" % shape)
+	entry(credits, "ToLicences").pressed.emit()
+	assert_all_in_language(texts_of(credits.get_node("%Page")), language, "the page of the licences")
+	for shape: Vector2i in SHAPES:
+		get_tree().root.size = shape
+		await ticks(2)
+		assert_true(get_viewport().get_visible_rect().encloses((credits.get_node("%Page") as Control).get_global_rect()),
+				"the page in %s" % shape)
+	speak("uk" if language == "en" else "en")
+	assert_eq(accent.visible, language == "uk", "it follows at once")
 
 
 func test_the_mouse_is_free_in_the_main_menu_and_in_the_credits() -> void:
@@ -483,6 +789,26 @@ func _is_anything_heard() -> bool:
 				if node.get("playing") and not node.get("stream_paused") and node.can_process():
 					return true
 	return false
+
+
+## A fast Mac loads the level sooner than anybody can read why the voices have an accent.
+func test_the_text_about_the_accent_stands_long_enough() -> void:
+	speak("en")
+	App.open_new_game(get_tree())
+	await until_scene(LoadingScreen)
+	var curtain: LoadingCurtain = scene().get_node("%Curtain")
+	assert_gte(curtain.reading_s, 5.0, "for 17 words")
+	assert_false(curtain.is_read())
+	while scene() is LoadingScreen and (scene() as LoadingScreen).get_step() < LoadingScreen.Step.DRAWING:
+		await get_tree().process_frame
+	# So long that the level is ready before it, however busy this machine is.
+	curtain.reading_s = 1000000.0
+	await pictures_for(LoadingScreen.LONGEST_DRAWING_S * 4.0)
+	assert_true(scene() is LoadingScreen, "it waits for the reader")
+	assert_true(get_tree().paused, "and the game with it")
+	speak("uk")
+	assert_true(curtain.is_read(), "there is nothing to read")
+	assert_true(await until(func() -> bool: return _runs(App.GAME), 900.0), "the game is there")
 
 
 ## The window can lose the focus while the level already stands behind the picture.
@@ -1010,12 +1336,12 @@ func test_leaving_says_what_becomes_of_the_game() -> void:
 	var text: Label = pause.get_node("%Question/Text")
 	strike(KEY_ESCAPE)
 	await click_on(entry(pause, "Leave"))
-	assert_string_contains(text.text, "з останньої контрольної точки")
+	assert_string_contains(read(text), "з останньої контрольної точки")
 	strike(KEY_ESCAPE)
 	QuestState.delete_save()
 	QuestState.save_file = ""
 	strike(KEY_ENTER)
-	assert_string_contains(text.text, "не збережено", "a game with --game cannot go on")
+	assert_string_contains(read(text), "не збережено", "a game with --game cannot go on")
 
 
 func test_the_settings_open_and_close_in_the_pause() -> void:
@@ -1058,8 +1384,8 @@ func test_the_credits_run_by_themselves_and_lead_to_the_menu() -> void:
 	key(KEY_DOWN, false)
 	assert_gt(fast, slow * 4.0, "with the arrow")
 	assert_eq((roll.get_node("%Author") as Label).text, "Vitalii Bondarenko")
-	assert_string_contains((roll.get_node("MakerHeading") as Label).text, "Claude Code")
-	assert_string_contains((roll.get_node("%Maker") as Label).text, "Opus 5.6")
+	assert_string_contains(read(roll.get_node("MakerHeading") as Label), "Claude Code")
+	assert_string_contains(read(roll.get_node("%Maker") as Label), "Opus 5.6")
 	assert_string_contains((roll.get_node("%Licence") as Label).text, "Permission is hereby granted")
 	await until_scene(MainMenu, 120.0)
 

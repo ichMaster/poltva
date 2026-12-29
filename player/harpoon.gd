@@ -40,8 +40,9 @@ const LOST_BELOW_M: float = -30.0
 @export var joins_aim_after_m: float = 6.0
 ## Half the thickness of the shaft, for one that lies on the ground.
 @export var lies_above_m: float = 0.012
-@export var prompt_in_wall: String = "Витягти гарпун"
-@export var prompt_on_ground: String = "Підняти гарпун"
+## Keys in texts/ for the Interactable.
+@export var prompt_in_wall: String = "PROMPT_PULL_HARPOON"
+@export var prompt_on_ground: String = "PROMPT_LIFT_HARPOON"
 
 var _motion: Motion = Motion.NONE
 var _from: Vector3

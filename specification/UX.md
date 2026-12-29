@@ -54,6 +54,7 @@ The game keeps on-screen interface to a minimum and tells the player things thro
 | A wet harpoon gun | Water drips from the gun, and a misfire makes a wet click |
 | Matches and rags | A short line at the edge of the screen for two seconds when the number changes. After the first rag it also names its key, E, for six seconds. After the first map it says «M – скласти» as long as she holds it, and then «M – мапа» for six seconds. With two maps the note names what the key does next, «M – мапа Юрчика» and then «M – скласти», as long as she looks at one. While a map is open the note stands below its legend. A free map shows no number of matches |
 | Which ways are open and what stands where | The map, for the water state in which she got it |
+| What a sign of the station means, only in the English game | A short text on a dark plate above the middle of the view, while she stands before a sign that lies in the light and looks at it |
 | Damage taken | The screen edge darkens after a hit and clears slowly |
 | Air under water | Sound becomes muffled, the view narrows, Myroslava's breathing becomes strained |
 | Where the harpoon will fly | Straight along the middle of the view; there is no crosshair |
@@ -101,7 +102,7 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 ## Interaction and conversation
 
 - E talks, trades and picks up. The thin brickwork has no prompt and does not answer to E: it falls under blows of the wrench, as in a fight. At the wheel of the old sluice it is held for about 3 seconds.
-- A short prompt appears next to an object within reach: the key and what it does, in Ukrainian. Where a key would do nothing, as at the shut door from the hall, only the text appears.
+- A short prompt appears next to an object within reach: the key and what it does, in the chosen language. Where a key would do nothing, as at the shut door from the hall, only the text appears.
 - Conversations play in the world without pausing the game, and the player can walk away.
 - **Skipping.** Whoever has heard a conversation before need not wait for it. A press of E ends the line that sounds, and the next one begins; as long as E stays down, one line after the other ends, up to a question or to the end of the talk. A skipped line counts as said: the player knows what it tells, and the story goes on. This holds for every conversation with a named character, so for the guard, Hnat and Ostap too, and for what Hnat says at both ends of the level. Calls, shouts of the story, rumours, what she says to herself and what the guard says to a drawn weapon cannot be skipped. If something with E in its prompt is in reach, E uses that. A small line «E – далі» below the subtitle names the key for the first seconds of each conversation.
 - Nobody talks or trades while she holds a weapon. Beside a named character, the board and the crate with the maps a text without a key asks her to put it away; at Yurchyk's board it is «Сховайте зброю, щоб узяти мапу». The guard of the footbridge says it himself.
@@ -118,7 +119,9 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 ## Voice and subtitles
 
-- Every line is voiced in Ukrainian. Subtitles, menus and prompts are in Ukrainian only. [Phase 6](Roadmap.md#phase-6-english-adaptation) adds English.
+- The game has two languages, Ukrainian and English. The choice holds for everything at once: voices, subtitles, captions, prompts, menus, the maps, the introduction and the ending. There are no English subtitles over Ukrainian voices.
+- In the English game everybody speaks English with a Ukrainian accent that is easy to understand, with the same eleven voices. The introduction and Myroslava's last monologue have no accent. So that nobody takes it for a fault, a sentence on the loading screen of a new game and in the credits says that it is intended, only in the English game.
+- Inscriptions of the station stay Ukrainian or Polish in both languages, because they are a part of the place. In the English game the screen shows the meaning of the important ones when the player looks at them from near. Myroslava's song stays Ukrainian, without a translation.
 - A voice comes from where the character stands and echoes more in the hall than in the narrow passages.
 - While the bell rings, residents fall silent and resume their line afterwards.
 - Two story lines never play at once.
@@ -168,12 +171,12 @@ All keys can be remapped in the settings. A key that is taken already swaps plac
 
 ## Menus and settings
 
-- **Main menu:** Continue, New game, Settings, Credits, Quit. At the right stands the poster: Myroslava from behind, who looks back over her shoulder, before the hall with its moving water. The title «Полтва» is as large as on a poster. Her song «Тихо, Полтво» is sung there; whoever stays longer hears a piece without words after it. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost.
-- **Pause menu (Esc):** Resume, Restart from checkpoint, Settings, Quit to main menu. All keys stand beside the entries.
+- **Main menu:** Continue, New game, Settings, Credits, Quit, and a button that changes the language, named in the other one. At the right stands the poster: Myroslava from behind, who looks back over her shoulder, before the hall with its moving water. The title «Полтва» is as large as on a poster. Her song «Тихо, Полтво» is sung there; whoever stays longer hears a piece without words after it. Continue tells the stage and the minutes played, and New game asks first if a saved game would be lost.
+- **Pause menu (Esc):** Continue, Restart from checkpoint, Settings, Quit to the main menu. All keys stand beside the entries.
 - **Controls:** key remapping, mouse sensitivity, invert Y, hold or toggle for run and crouch.
 - **Quick keys:** the keys that change settings during the game, each can be remapped.
 - **Audio:** sound on or off, master, voice, music and effects volume. While the sound is off, a note says so.
-- **Subtitles:** on or off, captions for sounds on or off, text size 100, 125 or 150 % («Звичайний», «Більший», «Найбільший»). A line that no longer fits in two rows comes in parts.
+- **Subtitles:** the language of texts and voices together, which counts at once and which «Reset all» keeps; on or off, captions for sounds on or off, text size 100, 125 or 150 % («Звичайний», «Більший», «Найбільший»). A line that no longer fits in two rows comes in parts.
 - **Display:** fullscreen or windowed (on Windows the game starts in fullscreen, because a window of 1920 × 1080 does not fit the usual screen there), brightness, head bob on or off.
 
 This version is played with keyboard and mouse only, without a gamepad. Myroslava keeps no journal: whoever has forgotten something can ask people again.

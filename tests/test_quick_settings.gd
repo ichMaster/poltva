@@ -1,6 +1,7 @@
 extends GutTest
 ## The keys that change a setting while the game goes on, the display that tells what has changed,
-## and the list of all keys. The keys are real events, and the file is one of the tests.
+## and the list of all keys. The keys are real events, and the file is one of the tests. Criterion 6.3:
+## all of it follows the language, also when that is changed during the game.
 
 const QUICK: PackedScene = preload("res://menu/quick_settings.tscn")
 const PAUSE_MENU: PackedScene = preload("res://menu/pause_menu.tscn")
@@ -17,12 +18,39 @@ const DIALS: Dictionary[StringName, Array] = {
 	&"brightness": [KEY_9, KEY_0, 0.1, "Яскравість", ["9", "темніше", "0", "світліше"]],
 	&"mouse_sensitivity": [KEY_COMMA, KEY_PERIOD, 0.1, "Чутливість миші", ["кома", "повільніше", "крапка", "швидше"]],
 }
+const ENGLISH_DIALS: Dictionary[StringName, Array] = {
+	&"volume_master": ["Volume", ["minus", "quieter", "=", "louder"]],
+	&"volume_music": ["Music", ["[", "quieter", "]", "louder"]],
+	&"volume_voice": ["Voices", ["semicolon", "quieter", "apostrophe", "louder"]],
+	&"brightness": ["Brightness", ["9", "darker", "0", "brighter"]],
+	&"mouse_sensitivity": ["Mouse sensitivity", ["comma", "slower", "full stop", "faster"]],
+}
 ## The same for what is on or off: the key, the title, and what is said when it is on and off.
 const SWITCHES: Dictionary[StringName, Array] = {
 	&"subtitles_on": [KEY_T, "Субтитри", ["увімкнено", "T", "вимкнути"], ["вимкнено", "T", "увімкнути"]],
 	&"captions_on": [KEY_Y, "Підписи до звуків", ["увімкнено", "Y", "вимкнути"], ["вимкнено", "Y", "увімкнути"]],
 	&"fullscreen": [KEY_U, "Гра", ["на весь екран", "U", "у вікно"], ["у вікні", "U", "на весь екран"]],
 }
+const ENGLISH_SWITCHES: Dictionary[StringName, Array] = {
+	&"subtitles_on": ["Subtitles", ["on", "T", "turn off"], ["off", "T", "turn on"]],
+	&"captions_on": ["Sound captions", ["on", "Y", "turn off"], ["off", "Y", "turn on"]],
+	&"fullscreen": ["Display mode", ["full screen", "U", "window"], ["windowed", "U", "full screen"]],
+}
+## What the list says, from top to bottom: the titles of its groups, and the rows.
+const LISTED: PackedStringArray = [
+	"Гра", "Іти", "Бігти", "Присісти", "Говорити, брати, відчиняти", "Лампа", "Крутити ручку (тримати)",
+	"Стріляти", "Ударити ключем", "Дістати чи сховати зброю", "Мапа", "Відповіді в розмові", "Пауза",
+	"Налаштування", "Гучність", "Музика", "Голоси", "Яскравість", "Чутливість миші",
+	"Вимкнути чи увімкнути звук", "Субтитри", "Підписи до звуків", "На весь екран чи у вікні", "Цей список",
+]
+const ENGLISH_LISTED: PackedStringArray = [
+	"Game", "Walk", "Run", "Crouch", "Talk, take, open", "Lamp", "Turn the crank (hold)",
+	"Shoot", "Strike with the wrench", "Draw or put away the weapon", "Map", "Answers in a conversation", "Pause",
+	"Settings", "Volume", "Music", "Voices", "Brightness", "Mouse sensitivity",
+	"Turn the sound off or on", "Subtitles", "Sound captions", "Full screen or window", "This list",
+]
+## As long as a line may be, see phases/phase-6/glossary.md.
+const LONGEST_ENGLISH_LINE: String = "Would you believe it, dearie, the bell rang all night long and nobody came to look at it."
 ## The keys for whoever checks the level, see DebugKeys: alone, and with Shift.
 const DEBUG_KEYS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_B, KEY_H]
 const DEBUG_KEYS_WITH_SHIFT: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7]
@@ -31,6 +59,8 @@ var quick: QuickSettings
 var _file: String = ScratchFiles.path_of("quick_settings.cfg")
 var _clock: WalkClock = WalkClock.new()
 var _held: Array[Key] = []
+## The English words of the line, which a test replaces.
+var _line_text: String = Lines.find(LINE).texts["en"]
 
 
 func before_each() -> void:
@@ -47,7 +77,9 @@ func after_each() -> void:
 	for key: Key in _held.duplicate():
 		_send(key, false)
 	VoicePlayer.break_off()
+	Lines.find(LINE).texts["en"] = _line_text
 	Settings.file = ""
+	Settings.language = Settings.FIRST_LANGUAGE
 	Settings.reset()
 	Settings._window = get_window()
 	if FileAccess.file_exists(_file):
@@ -253,8 +285,27 @@ func test_the_display_says_what_has_changed_and_with_which_keys() -> void:
 		assert_almost_eq(_bar().ratio, inverse_lerp(limits[0], limits[1], Settings.get(setting)), 0.011, setting)
 
 
+func test_the_display_speaks_english() -> void:
+	_speak("en")
+	_add_quick()
+	for setting: StringName in DIALS:
+		await _strike(DIALS[setting][0] as Key)
+		assert_eq([_title(), _keys_of_display()], ENGLISH_DIALS[setting])
+	for setting: StringName in SWITCHES:
+		for time: int in 2:
+			await _strike(SWITCHES[setting][0] as Key)
+			var said: Array = ENGLISH_SWITCHES[setting][1 if Settings.get(setting) else 2]
+			assert_eq([_title(), _value()], [ENGLISH_SWITCHES[setting][0], said[0]])
+			assert_eq(_keys_of_display(), said.slice(1), setting)
+	await _strike(KEY_N)
+	assert_eq([_title(), _value(), _keys_of_display()], ["Sound", "off", ["N", "turn on"]])
+	await _strike(KEY_BRACKETLEFT)
+	assert_eq(_keys_of_display(), ["N", "turn the sound on"])
+
+
 ## Otherwise it would jump about with every other key, and reach the captions in the middle.
-func test_the_display_is_equally_wide_for_all_settings_and_keys() -> void:
+func test_the_display_is_equally_wide_for_all_settings_and_keys(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
 	_add_quick()
 	for text_scale: float in Settings.TEXT_SCALES:
 		Settings.text_scale = text_scale
@@ -374,7 +425,7 @@ func test_every_action_is_in_the_list_with_its_key_and_what_it_does() -> void:
 	for action: StringName in wanted:
 		assert_has(listed, action)
 	var rows: Dictionary[String, Array] = _rows_of(_list())
-	assert_eq(KeyList.GROUPS.keys(), ["Гра", "Налаштування"])
+	assert_eq(_words_of(_list()), LISTED)
 	assert_eq(rows["Іти"], ["W", "A", "S", "D"])
 	assert_eq(rows["Стріляти"], ["ліва кнопка миші"])
 	assert_eq(rows["Відповіді в розмові"], ["1", "2", "3"])
@@ -405,9 +456,66 @@ func test_the_lists_name_the_keys_of_the_moment() -> void:
 	assert_false(quick.is_list_open())
 
 
+## In the settings, which the pause menu opens. Both lists and everything else follow at once, and the open
+## list has the size that the new words need.
+func test_the_language_can_be_changed_during_the_game() -> void:
+	_add_quick()
+	var pause: PauseMenu = add_child_autofree(PAUSE_MENU.instantiate())
+	await _strike(KEY_TAB)
+	await _strike(KEY_MINUS)
+	assert_eq([_title(), _keys_of_display()], ["Гучність", DIALS[&"volume_master"][4]])
+	var ukrainian: Vector2 = _plate().size
+	pause.open()
+	(pause.get_node("%Screen") as MenuScreen).open_settings()
+	await _frames(2)
+	var menu: SettingsMenu = pause.find_children("*", "SettingsMenu", true, false)[0]
+	var choices: Array[Node] = menu.find_child("language", true, false).get_children()
+	(choices[1] as Button).pressed.emit()
+	assert_eq([Settings.language, _saved(&"language")], ["en", "en"])
+	menu.closed.emit()
+	pause.close()
+	await _until(func() -> bool: return not get_tree().paused)
+	await _frames(2)
+	for list: KeyList in [_list(), pause.get_node("%KeyList")]:
+		assert_eq(_words_of(list), ENGLISH_LISTED)
+		assert_eq(_rows_of(list)["Shoot"], ["left mouse button"])
+		assert_eq(_rows_of(list)["Volume"], ["minus", "="])
+	assert_eq(_hint().text, "Tab – controls")
+	assert_eq([_title(), _keys_of_display()], ENGLISH_DIALS[&"volume_master"], "the display too")
+	assert_true(quick.is_list_open())
+	assert_eq(_plate().size, _plate().get_combined_minimum_size())
+	assert_ne(_plate().size, ukrainian)
+	_speak("uk")
+	await _frames(2)
+	assert_eq(_words_of(_list()), LISTED)
+	assert_eq(_plate().size, ukrainian, "and back")
+
+
+## Then no name of a key changes, but the words beside them do.
+func test_the_list_follows_the_language_when_all_keys_are_letters() -> void:
+	_add_quick()
+	var code: int = KEY_A
+	for action: StringName in Settings.ACTIONS:
+		Settings.set_key(action, _event((code if code <= KEY_Z else code - KEY_Z - 1 + KEY_0) as Key))
+		code += 1
+	quick._switch_list()
+	await _frames(2)
+	var ukrainian: Vector2 = _plate().size
+	watch_signals(_list())
+	_speak("en")
+	await _frames(2)
+	assert_signal_emit_count(_list(), "names_changed", 1, "the plate and the pause menu hear of the new size")
+	assert_eq(_plate().size, _plate().get_combined_minimum_size())
+	assert_ne(_plate().size, ukrainian)
+	Settings.apply()
+	assert_signal_emit_count(_list(), "names_changed", 1, "another change of the settings is none for the list")
+
+
 ## It leaves the middle of the view free, has room for names of any length, and at the usual size it
 ## ends above the subtitles.
-func test_the_list_stays_at_its_side_in_every_size() -> void:
+func test_the_list_stays_at_its_side_in_every_size(language: String = use_parameters(["uk", "en"])) -> void:
+	Lines.find(LINE).texts["en"] = LONGEST_ENGLISH_LINE
+	_speak(language)
 	_add_quick()
 	var speaker: Node3D = add_child_autofree(Node3D.new())
 	var window: Vector2i = get_window().size
@@ -427,7 +535,7 @@ func test_the_list_stays_at_its_side_in_every_size() -> void:
 				await _frames(3)
 				var what: String = "%s at %s, mouse: %s" % [screen, text_scale, with_mouse]
 				var area: Rect2 = get_viewport().get_visible_rect()
-				var plate: Rect2 = (quick.get_node("%ListPlate") as Control).get_global_rect()
+				var plate: Rect2 = _plate().get_global_rect()
 				assert_true(area.grow(-20.0).encloses(plate), "%s: %s on %s" % [what, plate, area])
 				assert_lt(plate.end.x, area.size.x * 0.5, what)
 				if text_scale == 1.0:
@@ -462,7 +570,7 @@ func test_the_open_list_keeps_its_room_in_another_window() -> void:
 	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1280, 960)]:
 		get_window().size = screen
 		await _frames(3)
-		var plate: Rect2 = (quick.get_node("%ListPlate") as Control).get_global_rect()
+		var plate: Rect2 = _plate().get_global_rect()
 		assert_true(get_viewport().get_visible_rect().grow(-20.0).encloses(plate), "%s in %s" % [plate, screen])
 	assert_eq(_list().letter_size, before)
 	get_window().size = window
@@ -476,6 +584,11 @@ func test_a_new_game_tells_of_the_list_until_it_has_been_opened() -> void:
 	assert_false(_hint().visible)
 	await _wait(quick.hint_after_s + 0.2)
 	assert_true(_hint().is_visible_in_tree())
+	assert_eq(_hint().text, "Tab – клавіші")
+	_speak("en")
+	assert_eq(_hint().text, "Tab – controls")
+	assert_true(_hint().visible)
+	_speak("uk")
 	assert_eq(_hint().text, "Tab – клавіші")
 	await _strike(KEY_MINUS)
 	assert_true(_hint().visible, "another key does not count")
@@ -629,6 +742,7 @@ func test_the_keys_work_while_she_runs() -> void:
 func test_every_sign_can_be_written() -> void:
 	_add_quick()
 	var font: Font = _hint().get_theme_font(&"font")
+	# Most of them are keys of texts/.
 	var texts: PackedStringArray = [QuickSettings.HINT, PauseMenu.KEY_HINT, QuickSettings.TURN_SOUND_ON, "100 %"]
 	for title: String in KeyList.GROUPS:
 		texts.append(title)
@@ -640,11 +754,13 @@ func test_every_sign_can_be_written() -> void:
 		texts.append_array([switch.title, switch.on_text, switch.off_text, switch.turn_on_text, switch.turn_off_text])
 	texts.append_array(Settings.KEY_NAMES.values())
 	texts.append_array(Settings.MOUSE_NAMES.values())
-	for text: String in texts:
-		for letter: String in text:
-			# The engine takes these from a font of the system, as it does in the settings menu.
-			if not letter in "↑↓←→":
-				assert_true(font.has_char(letter.unicode_at(0)), "%s in \"%s\"" % [letter, text])
+	for language: String in Settings.LANGUAGES:
+		_speak(language)
+		for text: String in texts:
+			for letter: String in tr(text):
+				# The engine takes these from a font of the system, as it does in the settings menu.
+				if not letter in "↑↓←→":
+					assert_true(font.has_char(letter.unicode_at(0)), "%s in \"%s\"" % [letter, tr(text)])
 
 
 # Helpers
@@ -703,6 +819,17 @@ func _list() -> KeyList:
 	return quick.get_node("%KeyList")
 
 
+## What the list stands on.
+func _plate() -> Control:
+	return quick.get_node("%ListPlate")
+
+
+## Chooses a language as the menu does.
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.save()
+
+
 ## The keys that the display names, each with what it does.
 func _keys_of_display() -> Array:
 	var said: Array = []
@@ -722,8 +849,22 @@ func _rows_of(list: KeyList) -> Dictionary[String, Array]:
 			var keys: Array = []
 			for cap: Node in cells[index].find_children("*", "Label", true, false):
 				keys.append((cap as Label).text)
-			rows[(cells[index + 1] as Label).text] = keys
+			rows[_read(cells[index + 1])] = keys
 	return rows
+
+
+## All words of the list as the player reads them, without the keys.
+func _words_of(list: KeyList) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for cell: Node in list.get_children():
+		if cell is Label:
+			words.append(_read(cell))
+	return words
+
+
+## Most labels hold a key of texts/ and translate it.
+func _read(label: Node) -> String:
+	return label.atr((label as Label).text)
 
 
 func _saved(setting: StringName) -> Variant:

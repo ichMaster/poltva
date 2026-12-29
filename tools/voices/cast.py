@@ -826,9 +826,9 @@ def is_calm(line):
     return line["id"].startswith(CALM)
 
 
-def sounds_besides(line):
-    """How many times something else than speech is heard in a line."""
-    said = [DIRECTIONS.get(line["id"], "")] + [how for _, how in TURNS.get(line["id"], ())]
+def sounds_besides(line, turns):
+    """How many times something else than speech is heard in a line with these turns."""
+    said = [DIRECTIONS.get(line["id"], "")] + [how for _, how in turns]
     return sum(any(word in how for word in HEARD) for how in said)
 
 

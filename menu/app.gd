@@ -8,9 +8,13 @@ const LOADING: String = "res://menu/loading.tscn"
 const GAME: String = "res://level/game.tscn"
 const CREDITS: String = "res://menu/credits.tscn"
 
+## Whether the level that is loading or running began in the main menu as a new game.
+static var is_new_game: bool = false
+
 
 ## Starts the level from the beginning, with the introduction.
 static func open_new_game(tree: SceneTree) -> void:
+	is_new_game = true
 	_go_to(tree, LOADING)
 	QuestState.prepare_new_game(true)
 
@@ -19,6 +23,7 @@ static func open_new_game(tree: SceneTree) -> void:
 static func open_saved_game(tree: SceneTree) -> bool:
 	if not QuestState.prepare_saved_game():
 		return false
+	is_new_game = false
 	_go_to(tree, LOADING)
 	return true
 

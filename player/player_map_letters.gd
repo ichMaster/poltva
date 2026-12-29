@@ -1,7 +1,8 @@
 class_name MapLetters
 extends RefCounted
-## The capital letters of a boy who writes with a pencil, as strokes. Only the letters and signs
-## that the map needs; a test tells when one is missing.
+## The capital letters of a boy who writes with a pencil, as strokes: the Cyrillic ones that the map needs, and
+## the whole Latin alphabet. Letters that look alike in both are written alike, but the Latin O is rounder, or it
+## would look like a D. A test tells when one is missing.
 ##
 ## A stroke is a row of points, a letter has one or more strokes with "|" between them. Each
 ## point is two hexadecimal digits: x from the left, and y from the top. Capitals reach from
@@ -44,7 +45,45 @@ const STROKES: Dictionary[String, String] = {
 	"?": "03 12 32 43 44 26 27|29 2a",
 	"–": "06 46",
 	"-": "06 36",
-	",": "0a 0c",
+	",": "19 1a 0c",
+	"'": "12 04",
+	"’": "12 04",
+	"A": "0a 32 6a|17 57",
+	"B": "06 36 45 43 32 02 0a 4a 59 57 46 36",
+	"C": "53 42 22 04 08 2a 4a 59",
+	"D": "02 0a 3a 58 54 32 02",
+	"E": "52 02 0a 5a|06 46",
+	"F": "52 02 0a|06 46",
+	"G": "53 42 22 04 08 2a 4a 59 56 36",
+	"H": "02 0a|52 5a|06 56",
+	"I": "12 1a",
+	"J": "42 48 3a 1a 08",
+	"K": "02 0a|52 06 5a",
+	"L": "02 0a 4a",
+	"M": "0a 02 37 62 6a",
+	"N": "0a 02 5a 52",
+	"O": "32 22 04 08 2a 3a 58 54 32",
+	"P": "0a 02 42 53 55 46 06",
+	"Q": "32 22 04 08 2a 3a 58 54 32|38 5b",
+	"R": "0a 02 42 53 55 46 06|26 5a",
+	"S": "53 42 12 03 05 16 46 57 59 4a 1a 09",
+	"T": "02 62|32 3a",
+	"U": "02 08 1a 4a 58 52",
+	"V": "02 3a 62",
+	"W": "02 1a 34 5a 62",
+	"X": "02 5a|52 0a",
+	"Y": "02 36 62|36 3a",
+	"Z": "02 52 0a 5a",
+	"0": "12 04 08 1a 3a 48 44 32 12",
+	"1": "04 22 2a",
+	"2": "04 12 32 44 45 0a 4a",
+	"3": "02 42 25 35 47 48 3a 1a 09",
+	"4": "3a 32 08 48",
+	"5": "42 02 05 35 47 48 3a 1a 09",
+	"6": "43 32 12 04 08 1a 3a 48 47 36 06",
+	"7": "02 42 1a",
+	"8": "16 05 03 12 32 43 45 36 16 07 09 1a 3a 49 47 36",
+	"9": "46 16 05 03 12 32 43 48 3a 1a 09",
 }
 const CAPITAL_HEIGHT: float = 8.0
 const LINE_TOP: float = 2.0

@@ -8,8 +8,11 @@ const FILE: String = "res://data/talks.json"
 
 ## An answer that the player can choose at the end of a talk.
 class Answer:
-	## The short text of the option.
-	var text: String = ""
+	## The short text of the option in each of Settings.LANGUAGES, and in the language of this moment.
+	var texts: Dictionary[String, String] = {}
+	var text: String:
+		get:
+			return texts[Settings.language]
 	## What Myroslava says then.
 	var line: StringName = &""
 	## The talk that follows.
@@ -104,7 +107,7 @@ static func _read(entry: Dictionary) -> Talk:
 	talk.takes_turns = entry.get("turns", false)
 	for each: Dictionary in entry.get("answers", []):
 		var answer: Answer = Answer.new()
-		answer.text = each["text_uk"]
+		answer.texts = {"uk": each["text_uk"], "en": each["text_en"]}
 		answer.line = StringName(each["line"] as String)
 		answer.then = StringName(each["then"] as String)
 		talk.answers.append(answer)

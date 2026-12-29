@@ -1,6 +1,7 @@
 extends GutTest
 ## Criterion 4.7: every key can be remapped, subtitles can be turned off, and both survive a
-## restart. Besides that, what a broken file does, the names of the keys, and the volumes.
+## restart. Criterion 6.3: so does the language. Besides that, what a broken file does, the names of the
+## keys, and the volumes.
 ## Keys and mouse buttons are real events. GUT lets a test fail for every error in the log, so
 ## these tests also show that a broken file is no reason for one.
 
@@ -16,6 +17,11 @@ const USUAL_NAMES: PackedStringArray = [
 	"W", "S", "A", "D", "Shift", "C", "E", "F", "R", "ліва кнопка миші", "права кнопка миші",
 	"Q", "M", "1", "2", "3",
 	"мінус", "=", "[", "]", "крапка з комою", "апостроф", "9", "0", "кома", "крапка", "N", "U", "T", "Y", "Tab",
+]
+const USUAL_ENGLISH_NAMES: PackedStringArray = [
+	"W", "S", "A", "D", "Shift", "C", "E", "F", "R", "left mouse button", "right mouse button",
+	"Q", "M", "1", "2", "3",
+	"minus", "=", "[", "]", "semicolon", "apostrophe", "9", "0", "comma", "full stop", "N", "U", "T", "Y", "Tab",
 ]
 ## Their places on the keyboard, and those of the mouse buttons as 0.
 const USUAL_KEYS: Array[Key] = [
@@ -63,6 +69,19 @@ func _run() -> void:
 	print("FOUND ", " ".join(said))
 	quit()
 """
+## The same for the language, on a system that speaks the one that follows the file.
+const START_ON_A_SYSTEM: String = """extends SceneTree
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	var settings: Node = root.get_node("Settings")
+	settings.file = OS.get_cmdline_user_args()[0]
+	settings.load_file("saved" in OS.get_cmdline_user_args())
+	print("SYSTEM ", OS.get_locale_language(), " GAME ", settings.language, " ", TranslationServer.get_locale(), " ", settings.key_name(&"shoot"))
+	quit()
+"""
+const UKRAINIAN_START: String = "GAME uk uk ліва кнопка миші"
+const ENGLISH_START: String = "GAME en en left mouse button"
 
 var _file: String = ScratchFiles.path_of("settings.cfg")
 
@@ -74,6 +93,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Settings.file = ""
+	Settings.language = Settings.FIRST_LANGUAGE
 	Settings.reset()
 	Settings._window = get_window()
 	if FileAccess.file_exists(_file):
@@ -214,8 +234,40 @@ func test_names_are_what_a_ukrainian_player_reads() -> void:
 		assert_eq(Settings.key_name(&"interact"), names[key])
 
 
+func test_names_are_what_an_english_player_reads() -> void:
+	_speak("en")
+	var names: Dictionary[Key, String] = {
+		KEY_SPACE: "Space", KEY_UP: "↑", KEY_CTRL: "Ctrl", KEY_ALT: "Option", KEY_META: "Command", KEY_TAB: "Tab",
+		KEY_KP_5: "Num 5", KEY_COMMA: "comma", KEY_PERIOD: "full stop", KEY_MINUS: "minus", KEY_F5: "F5", KEY_G: "G",
+	}
+	for key: Key in names:
+		Settings.set_key(&"interact", _key(key))
+		assert_eq(Settings.key_name(&"interact"), names[key])
+	for button: MouseButton in Settings.MOUSE_NAMES:
+		assert_string_contains(Settings.name_of(_mouse(button)), "mouse button")
+
+
+## Whoever shows a key asks for its name when "changed" comes, and must not get the old one.
+func test_the_names_change_with_the_language() -> void:
+	var heard: Array[String] = []
+	var listen: Callable = func() -> void: heard.append(Settings.key_name(&"shoot"))
+	assert_eq(Settings.key_name(&"shoot"), "ліва кнопка миші")
+	Settings.changed.connect(listen)
+	_speak("en")
+	for index: int in ACTIONS.size():
+		assert_eq(Settings.key_name(ACTIONS[index]), USUAL_ENGLISH_NAMES[index], ACTIONS[index])
+	Settings.language = "uk"
+	Settings.apply()
+	Settings.changed.disconnect(listen)
+	assert_eq(heard, ["left mouse button", "ліва кнопка миші"] as Array[String], "after save() and after apply()")
+	for index: int in ACTIONS.size():
+		assert_eq(Settings.key_name(ACTIONS[index]), USUAL_NAMES[index], ACTIONS[index])
+
+
 ## Hints are written "E – Взяти", so a key without a name would be a riddle.
-func test_every_key_that_can_be_chosen_has_a_name_of_its_own() -> void:
+func test_every_key_that_can_be_chosen_has_a_name_of_its_own(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
+	var ukrainian: RegEx = RegEx.create_from_string("[а-яіїєґ]")
 	var names: Dictionary[String, Key] = {}
 	var codes: Array = range(32, 256) + range(KEY_ESCAPE, KEY_KP_9 + 1)
 	for code: int in codes:
@@ -223,6 +275,9 @@ func test_every_key_that_can_be_chosen_has_a_name_of_its_own() -> void:
 			continue
 		var name: String = Settings.name_of(_key(code as Key))
 		assert_ne(name.strip_edges(), "", "key %d" % code)
+		assert_false(name.begins_with("KEY_"), "\"%s\" is not translated" % name)
+		if language == "en":
+			assert_null(ukrainian.search(name.to_lower()), name)
 		assert_false(names.has(name), "\"%s\" is key %d and %d" % [name, code, names.get(name, 0)])
 		names[name] = code as Key
 	assert_gt(names.size(), 100)
@@ -236,7 +291,7 @@ func test_values_survive_a_restart() -> void:
 		&"mouse_sensitivity": 1.7, &"invert_y": true, &"run_press": Settings.Press.TOGGLE,
 		&"crouch_press": Settings.Press.HOLD, &"volume_master": 0.35, &"volume_voice": 0.0,
 		&"volume_effects": 0.7, &"volume_music": 0.45, &"captions_on": true, &"subtitles_on": false, &"text_scale": 1.25, &"fullscreen": true,
-		&"brightness": 1.15, &"head_bob": false,
+		&"brightness": 1.15, &"head_bob": false, &"language": "en",
 	}
 	assert_eq(values.size(), Settings.VALUES.size(), "all of them")
 	var usual: Dictionary[StringName, Variant] = {}
@@ -246,6 +301,8 @@ func test_values_survive_a_restart() -> void:
 		Settings.set(value, values[value])
 	Settings.save()
 	Settings.reset()
+	assert_eq(Settings.language, "en", "only the language stays, see below")
+	Settings.language = usual[&"language"]
 	for value: StringName in values:
 		assert_eq(Settings.get(value), usual[value], "%s after the reset" % value)
 	Settings.load_file()
@@ -270,17 +327,7 @@ func test_the_next_start_of_the_game_finds_the_settings() -> void:
 	Settings.subtitles_on = false
 	Settings.text_scale = 1.5
 	Settings.save()
-	var script: String = ScratchFiles.path_of("settings.gd")
-	FileAccess.open(script, FileAccess.WRITE).store_string(SECOND_START)
-	var output: Array[String] = []
-	var code: int = OS.execute(OS.get_executable_path(), [
-		"--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"-s", script, "--", _file,
-	], output, true)
-	DirAccess.remove_absolute(script)
-	assert_eq(code, 0)
-	assert_string_contains(output[0], "FOUND F L false 1.5 false true")
-	assert_false(output[0].contains("ERROR"), output[0])
+	assert_string_contains(_start_again(SECOND_START, [_file]), "FOUND F L false 1.5 false true")
 
 
 func test_without_a_file_nothing_is_written() -> void:
@@ -292,6 +339,111 @@ func test_without_a_file_nothing_is_written() -> void:
 	assert_true(Settings.subtitles_on, "nothing to read either")
 
 
+# The language
+
+
+func test_every_language_has_its_name_and_its_texts() -> void:
+	assert_eq(Settings.LANGUAGES, ["uk", "en"] as Array[String])
+	assert_eq(Settings.LANGUAGE_NAMES, {"uk": "Українська", "en": "English"} as Dictionary[String, String])
+	for language: String in Settings.LANGUAGES:
+		assert_has(TranslationServer.get_loaded_locales(), language)
+
+
+func test_a_system_gets_its_own_language_or_english() -> void:
+	var languages: Dictionary[String, String] = {
+		"uk": "uk", "en": "en", "de": "en", "pl": "en", "ru": "en", "be": "en", "zh": "en", "": "en",
+	}
+	for system: String in languages:
+		assert_eq(Settings.language_for(system), languages[system], "a system that speaks \"%s\"" % system)
+
+
+## The app itself, each time as a new process, on systems that speak different languages.
+func test_the_first_start_speaks_the_language_of_the_system() -> void:
+	for system: String in ["uk-UA", "uk", "en-US", "pl-PL"]:
+		var start: String = UKRAINIAN_START if system.begins_with("uk") else ENGLISH_START
+		assert_string_contains(_start_on(system), "SYSTEM %s %s" % [system.left(2), start])
+		assert_string_contains(_start_on("en-US" if system.begins_with("uk") else "uk-UA"), start, "it is kept from then on")
+		DirAccess.remove_absolute(_file)
+
+
+## Version 1.0.0 wrote no file before a setting was changed. Whoever has played it goes on in Ukrainian.
+func test_somebody_with_a_saved_game_and_no_file_goes_on_in_ukrainian() -> void:
+	var said: String = _start_on("en-US", "saved")
+	assert_string_contains(said, "SYSTEM en " + UKRAINIAN_START)
+	assert_string_contains(_start_on("en-US"), "SYSTEM en " + UKRAINIAN_START, "also after that")
+
+
+## The argument --english is for one run.
+func test_a_language_for_now_does_not_get_into_the_file() -> void:
+	Settings.speak_for_now("en")
+	assert_eq([Settings.language, TranslationServer.get_locale()], ["en", "en"])
+	Settings.brightness = 1.2
+	Settings.save()
+	assert_eq(Settings.language, "en", "it goes on")
+	assert_string_contains(FileAccess.get_file_as_string(_file), "language=\"uk\"")
+	assert_string_contains(FileAccess.get_file_as_string(_file), "brightness=1.2")
+	# What the player chooses counts, also if it is the same language in the end.
+	_speak("uk")
+	_speak("en")
+	assert_string_contains(FileAccess.get_file_as_string(_file), "language=\"en\"")
+	Settings.load_file()
+	assert_eq(Settings.language, "en")
+
+
+## Whatever the system speaks.
+func test_the_language_that_was_chosen_survives_a_restart() -> void:
+	_speak("en")
+	assert_string_contains(FileAccess.get_file_as_string(_file), "language=\"en\"")
+	assert_string_contains(_start_on("uk-UA"), "SYSTEM uk " + ENGLISH_START)
+	_speak("uk")
+	assert_string_contains(_start_on("en-US"), "SYSTEM en " + UKRAINIAN_START)
+
+
+## That of version 1.0.0 has everything else.
+func test_a_file_without_a_language_is_ukrainian() -> void:
+	Settings.subtitles_on = false
+	Settings.save()
+	var lines: PackedStringArray = FileAccess.get_file_as_string(_file).split("\n")
+	var old_lines: Array = Array(lines).filter(func(line: String) -> bool: return not line.begins_with("language="))
+	assert_eq(old_lines.size(), lines.size() - 1)
+	_write("\n".join(old_lines).to_utf8_buffer())
+	assert_string_contains(_start_on("en-US"), "SYSTEM en " + UKRAINIAN_START)
+	Settings.language = "en"
+	Settings.load_file()
+	assert_eq([Settings.language, Settings.subtitles_on], ["uk", false])
+
+
+func test_a_language_that_the_game_does_not_know_is_ignored() -> void:
+	for wrong: String in ["\"fr\"", "\"EN\"", "\"\"", "\"en uk\"", "\"english\"", "\"0\"", "en", "1", "true", "null", "[\"en\"]", "&\"en\""]:
+		_write(("[values]\nlanguage=%s\nsubtitles_on=false\n" % wrong).to_utf8_buffer())
+		Settings.load_file()
+		assert_eq([Settings.language, TranslationServer.get_locale()], ["uk", "uk"], wrong)
+		assert_eq(Settings.key_name(&"shoot"), "ліва кнопка миші", wrong)
+		assert_false(Settings.subtitles_on, "the line after %s counts" % wrong)
+
+
+## Whoever resets everything can go on reading.
+func test_the_reset_leaves_the_language() -> void:
+	_speak("en")
+	Settings.brightness = 1.2
+	Settings.set_key(&"interact", _key(KEY_COMMA))
+	Settings.reset()
+	Settings.save()
+	assert_eq([Settings.language, TranslationServer.get_locale(), Settings.brightness], ["en", "en", 1.0])
+	for index: int in ACTIONS.size():
+		assert_eq(Settings.key_name(ACTIONS[index]), USUAL_ENGLISH_NAMES[index], ACTIONS[index])
+	Settings.load_file()
+	_assert_usual("the file after the reset", "en")
+
+
+## They have no file, and what they check must not depend on the Mac on which they run.
+func test_tests_and_tools_speak_ukrainian() -> void:
+	Settings.file = ""
+	Settings.language = "en"
+	Settings.load_file()
+	_assert_usual("no file", "uk", "")
+
+
 # Broken files
 
 
@@ -299,7 +451,7 @@ func test_a_missing_file_leaves_the_usual_values() -> void:
 	Settings.subtitles_on = false
 	Settings.set_key(&"interact", _key(KEY_G))
 	Settings.load_file()
-	_assert_usual("missing")
+	_assert_usual("missing", "uk" if OS.get_locale_language() == "uk" else "en")
 
 
 func test_nonsense_leaves_the_usual_values() -> void:
@@ -316,9 +468,11 @@ func test_nonsense_leaves_the_usual_values() -> void:
 		"[keys]\ninteract=\"key 4194305\"", "[keys]\ninteract=\"key 4194332\"", "[keys]\ninteract=\"key 999999999\"",
 		"[keys]\ninteract=\"key 4194400\"", "[keys]\ninteract=\"key 71 72\"", "[keys]\ninteract=\"mouse 4\"",
 		"[keys]\ninteract=\"mouse 77\"", "[keys]\ninteract=\"pad 1\"", "[keys]\npause=\"key 71\"",
+		"[values]\nlanguage=\"fr\"", "[values]\nlanguage=en", "[keys]\nlanguage=\"en\"", "[language]\nlanguage=\"en\"",
 		"[keys]\nui_accept=\"key 71\"", "[keys]\ninteract=\"key 71", "[keys]\ninteract=\"ключ 71\"",
 	]
 	for text: String in texts:
+		Settings.language = "en"
 		_write((text + "\n").to_utf8_buffer())
 		Settings.load_file()
 		_assert_usual(text)
@@ -631,15 +785,43 @@ func _assert_all_have_other_keys(when: String) -> void:
 		assert_false(_moves(ACTIONS[index], _usual_event(index)), "%s, the old key, %s" % [ACTIONS[index], when])
 
 
-func _assert_usual(text: String) -> void:
+func _assert_usual(text: String, language: String = "uk", file: String = _file) -> void:
+	assert_eq([Settings.language, TranslationServer.get_locale()], [language, language], text)
+	var names: PackedStringArray = USUAL_NAMES if language == "uk" else USUAL_ENGLISH_NAMES
 	for index: int in ACTIONS.size():
-		if Settings.key_name(ACTIONS[index]) != USUAL_NAMES[index]:
+		if Settings.key_name(ACTIONS[index]) != names[index]:
 			fail_test("%s has %s after: %s" % [ACTIONS[index], Settings.key_name(ACTIONS[index]), text])
 	assert_eq([Settings.mouse_sensitivity, Settings.invert_y, Settings.run_press, Settings.crouch_press,
 			Settings.volume_master, Settings.volume_voice, Settings.volume_effects, Settings.volume_music,
 			Settings.subtitles_on, Settings.captions_on, Settings.text_scale, Settings.fullscreen, Settings.brightness, Settings.head_bob],
 			[1.0, false, Settings.Press.HOLD, Settings.Press.TOGGLE, 1.0, 1.0, 1.0, 1.0, true, false, 1.0, false, 1.0, true], text)
-	assert_eq(Settings.file, _file)
+	assert_eq(Settings.file, file)
+
+
+## Chooses a language as the menu does.
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.save()
+
+
+## Starts the game once more, with the file of this test, on a system that speaks this language. macOS takes
+## its language from this argument, for this one process.
+func _start_on(system_language: String, has_played: String = "") -> String:
+	return _start_again(START_ON_A_SYSTEM, [_file, "-AppleLanguages", "(%s)" % system_language, has_played])
+
+
+## What a second process of the game writes when it runs this script.
+func _start_again(text: String, arguments: PackedStringArray) -> String:
+	var script: String = ScratchFiles.path_of("settings.gd")
+	FileAccess.open(script, FileAccess.WRITE).store_string(text)
+	var output: Array[String] = []
+	var code: int = OS.execute(OS.get_executable_path(), PackedStringArray([
+		"--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", script, "--",
+	]) + arguments, output, true)
+	DirAccess.remove_absolute(script)
+	assert_eq(code, 0)
+	assert_false(output[0].contains("ERROR"), output[0])
+	return output[0]
 
 
 func _is_mute(bus: StringName) -> bool:

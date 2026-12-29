@@ -20,19 +20,19 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 script = ExtResource("2")
 size = Vector3(1.2, 2, 4.3)
-prompt = "Переправитися"
+prompt = "PROMPT_FERRY_CROSS"
 enabled = false
 
 [node name="CallToFirstBerth" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 script = ExtResource("2")
 size = Vector3(1.5, 2, 1.4)
-prompt = "Покликати човен"
+prompt = "PROMPT_FERRY_CALL"
 enabled = false
 
 [node name="CallToSecondBerth" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 script = ExtResource("2")
 size = Vector3(1.5, 2, 1.4)
-prompt = "Покликати човен"
+prompt = "PROMPT_FERRY_CALL"
 enabled = false

@@ -67,9 +67,9 @@ const SKIP_ACTIONS: Array[StringName] = [&"interact", &"pause"]
 const SKIP_HELD_S: float = 1.0
 const SKIP_CLOSES_S: float = 0.2
 const SKIP_OPENS_S: float = 0.25
-## How long the text that explains it stands after any key.
+## How long the text that explains it stands after any key. The text is a key of texts/.
 const HINT_S: float = 3.0
-const HINT: String = "Утримуйте %s, щоб пропустити"
+const HINT: String = "HINT_HOLD_TO_SKIP"
 
 var _shots: Array[Shot] = [
 	# Down from the street: the evening sky and the burnt-out front of a house, through the grating over
@@ -130,6 +130,8 @@ func _ready() -> void:
 	set_physics_process(false)
 	set_process(false)
 	set_process_input(false)
+	Settings.changed.connect(_write_hint)
+	_write_hint()
 	if QuestState.begin_intro():
 		_begin()
 
@@ -177,7 +179,6 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed() and not event.is_echo():
-		_hint.text = HINT % Settings.key_name(SKIP_ACTIONS[0])
 		_hint_left_s = HINT_S
 
 
@@ -350,6 +351,10 @@ func _leads_away(event: InputEvent) -> bool:
 	if not DebugKeys.are_on or key == null or not key.pressed or key.echo:
 		return false
 	return key.physical_keycode == KEY_F4 or DebugKeys.find_zone(get_tree(), key) != null
+
+
+func _write_hint() -> void:
+	_hint.text = tr(HINT) % Settings.key_name(SKIP_ACTIONS[0])
 
 
 func _listen_for_skip(delta: float) -> void:

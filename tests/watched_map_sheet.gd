@@ -5,6 +5,8 @@ extends MapSheet
 var ways: Array[StringName] = []
 var crosses: Array[Vector2] = []
 var words: Array[String] = []
+## Every name as it is written: the text, its place, its height, its colour and the strokes of its letters.
+var written: Array[Array] = []
 ## The lines of the paper, each with its colour. Those of names and signs are not among them.
 var lines: Array[PackedVector2Array] = []
 var colors: Array[Color] = []
@@ -20,11 +22,17 @@ func forget() -> void:
 	ways.clear()
 	crosses.clear()
 	words.clear()
+	written.clear()
 	lines.clear()
 	colors.clear()
 	signs.clear()
 	waves.clear()
 	earth.clear()
+
+
+## All that is drawn with its colours, as one number. The random numbers that the lines take are in it as well.
+func get_fingerprint() -> int:
+	return hash([lines, colors, signs, waves, earth, crosses, written, _random.state])
 
 
 ## The places of all red lines.
@@ -63,6 +71,14 @@ func _draw_sign(sign_name: StringName, middle: Vector2, size: float, color: Colo
 
 func _write(text: String, place: Vector2, height: float, color: Color) -> void:
 	words.append(text)
+	# The same random numbers as the ones with which it is drawn.
+	var same: RandomNumberGenerator = RandomNumberGenerator.new()
+	same.seed = _random.seed
+	same.state = _random.state
+	var strokes: Array[PackedVector2Array] = MapLetters.write(text, height, same)
+	for index: int in strokes.size():
+		strokes[index] = Transform2D(0.0, place) * strokes[index]
+	written.append([text, place, height, color, strokes])
 	super(text, place, height, color)
 
 

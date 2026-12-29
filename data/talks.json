@@ -42,16 +42,19 @@
     "answers": [
       {
         "text_uk": "Біла",
+        "text_en": "White",
         "line": "myroslava_mark_03",
         "then": "guard_wrong"
       },
       {
         "text_uk": "Помаранчева",
+        "text_en": "Orange",
         "line": "myroslava_mark_02",
         "then": "guard_right"
       },
       {
         "text_uk": "Синя",
+        "text_en": "Blue",
         "line": "myroslava_mark_04",
         "then": "guard_wrong"
       }
@@ -75,16 +78,19 @@
     "answers": [
       {
         "text_uk": "Синя",
+        "text_en": "Blue",
         "line": "myroslava_mark_04",
         "then": "guard_wrong_again"
       },
       {
         "text_uk": "Біла",
+        "text_en": "White",
         "line": "myroslava_mark_03",
         "then": "guard_wrong_again"
       },
       {
         "text_uk": "Помаранчева",
+        "text_en": "Orange",
         "line": "myroslava_mark_02",
         "then": "guard_right"
       }

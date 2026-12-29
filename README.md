@@ -3,14 +3,16 @@
 ![Myroslava looks back over her shoulder, a harpoon gun in her hand. Beside her stands an old rusty sluice with the name of the game, ПОЛТВА, in cast letters](tools/poster/title.jpg)
 
 > [!IMPORTANT]
-> ## 🇺🇦 The game is in Ukrainian. An English adaptation is coming soon!
-> Voices, subtitles and menus are in Ukrainian for now.
+> ## 🇺🇦 🇬🇧 The game is in Ukrainian and in English
+> From version 1.1.0 on, voices, subtitles and menus are in both languages. Choose yours in the main menu or in the settings. At the first start the game takes the language of the system: Ukrainian if the system is in Ukrainian, otherwise English.
+>
+> The English voices have a Ukrainian accent on purpose, because the story takes place in Lviv.
 >
 > **Dry Ford is only the first location of the game. To be continued!**
 
 **A story-driven first-person game about the people who live under Lviv, and about the river that can drown them.**
 
-**Download:** [for Mac](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-mac.dmg) · [for Windows](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-windows-setup.exe)
+**Download:** [for Mac](https://github.com/ichMaster/poltva/releases/download/v1.1.0/Poltva-1.1.0-mac.dmg) · [for Windows](https://github.com/ichMaster/poltva/releases/download/v1.1.0/Poltva-1.1.0-windows-setup.exe)
 
 https://github.com/user-attachments/assets/ef47a1d2-f018-4123-9a23-2271f1b6ca34
 
@@ -37,8 +39,8 @@ A click on the name of the file downloads it. Both are also on the page of the [
 
 | System | File | Needs |
 | --- | --- | --- |
-| Mac | [Poltva-1.0.0-mac.dmg](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-mac.dmg) | Apple Silicon (M1 or later), macOS 14 or later |
-| Windows | [Poltva-1.0.0-windows-setup.exe](https://github.com/ichMaster/poltva/releases/download/v1.0.0/Poltva-1.0.0-windows-setup.exe) | 64-bit Windows 10 or later, a graphics card with Vulkan |
+| Mac | [Poltva-1.1.0-mac.dmg](https://github.com/ichMaster/poltva/releases/download/v1.1.0/Poltva-1.1.0-mac.dmg) | Apple Silicon (M1 or later), macOS 14 or later |
+| Windows | [Poltva-1.1.0-windows-setup.exe](https://github.com/ichMaster/poltva/releases/download/v1.1.0/Poltva-1.1.0-windows-setup.exe) | 64-bit Windows 10 or later, a graphics card with Vulkan |
 
 Neither file is signed by an author whom Apple or Microsoft has checked, so both systems warn before the first start. What to do then: [on a Mac](#opening-the-app-on-another-mac), [on Windows](#installing-it-on-windows).
 
@@ -70,9 +72,9 @@ tools/test.sh           # all tests, without a window; only the one of the music
 tools/test.sh menus     # one file, tests/test_menus.gd
 ```
 
-To give the game to somebody else, `tools/make_installers.sh` makes `build/installers/Poltva-1.0.0-mac.dmg` and `build/installers/Poltva-1.0.0-windows-setup.exe`. The second needs NSIS (`brew install makensis`); `--mac` or `--windows` makes only one of them.
+To give the game to somebody else, `tools/make_installers.sh` makes `build/installers/Poltva-1.1.0-mac.dmg` and `build/installers/Poltva-1.1.0-windows-setup.exe`. The second needs NSIS (`brew install makensis`); `--mac` or `--windows` makes only one of them.
 
-For checking the level, the argument `--debug-keys` adds keys for the water, the zones and the bell. The game shows the list of them:
+For checking the level, the argument `--debug-keys` adds keys for the water, the zones and the bell. The game shows the list of them, in Ukrainian:
 
 ```
 open build/Poltva.app --args --debug-keys
@@ -93,7 +95,7 @@ On macOS 14 it is enough to click the app with the right button, choose Open and
 
 ## Installing it on Windows
 
-1. Start `Poltva-1.0.0-windows-setup.exe`. The installer has no signature of a known publisher, so Windows may say that it protected your PC. Click "More info", then "Run anyway", and only if the file comes from somebody you trust.
+1. Start `Poltva-1.1.0-windows-setup.exe`. The installer has no signature of a known publisher, so Windows may say that it protected your PC. Click "More info", then "Run anyway", and only if the file comes from somebody you trust.
 2. Follow the installer. It needs no administrator and puts the game into `%LOCALAPPDATA%\Programs\Poltva`.
 3. Start Poltva from the Start menu. The game needs a graphics card with a driver for Vulkan.
 
@@ -111,7 +113,7 @@ There are no models, textures or sounds from third parties.
 
 ### In numbers
 
-The game was made with Claude Code and Claude Opus 5.6 from December 24 to 28, 2026.
+Version 1.0.0, in Ukrainian, was made with Claude Code and Claude Opus 5.6 from December 24 to 28, 2026. The numbers are those of that version, without the English one.
 
 | | |
 | --- | --- |
@@ -119,7 +121,7 @@ The game was made with Claude Code and Claude Opus 5.6 from December 24 to 28, 2
 | Human time | About 30 hours, 6 to 7 hours a day |
 | Tokens | About 3.7 billion: 30 million written by the model, 160 million of new context, the rest context read again from the cache |
 
-The time of Claude Code is the sum of the [Roadmap](specification/Roadmap.md#status), without the pauses in which the work waited for the owner. The human time is the owner's own estimate. The tokens come from the logs of Claude Code, without ElevenLabs, Suno and the image generator.
+The time of Claude Code is the sum of Phases 0 to 5 in the [Roadmap](specification/Roadmap.md#status), without the pauses in which the work waited for the owner. The human time is the owner's own estimate. The tokens come from the logs of Claude Code, without ElevenLabs, Suno and the image generator.
 
 ## Licence
 

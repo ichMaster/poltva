@@ -427,7 +427,7 @@ func guard_talk() -> Interactable:
 	var place: Marker3D = level.get_node("GuardFootbridge/Markers/GuardPlace")
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		var thing: Interactable = node as Interactable
-		if thing.prompt == "Поговорити" and thing.global_position.distance_to(place.global_position) < 3.0:
+		if tr(thing.prompt) == "Поговорити" and thing.global_position.distance_to(place.global_position) < 3.0:
 			return thing
 	return null
 

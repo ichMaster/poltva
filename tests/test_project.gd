@@ -37,7 +37,7 @@ func test_the_build_holds_what_the_game_reads_and_no_tests_or_generators() -> vo
 	var json: PackedStringArray = _files("res://", ".json")
 	assert_has(json, "res://level/hall_layout.json")
 	for path: String in json:
-		if path.begins_with("res://tools/"):
+		if path.begins_with("res://tools/") or path.begins_with("res://tests/"):
 			assert_true(_matches(path, left_out), "%s is left out" % path)
 		else:
 			assert_true(_matches(path, included), "%s is taken along" % path)

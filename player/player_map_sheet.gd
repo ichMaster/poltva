@@ -9,18 +9,20 @@ extends MapTunnelsDrawing
 ## In both of them no way leads there, and behind the end wall of the hall there is nothing at the canal. What
 ## the player finds there never comes on the map.
 ##
+## The names here and in MapPlaces and MapTunnels are keys of texts/, and they are translated while it is drawn.
+##
 ## This node draws what the boy has drawn. shaders/hands_ink.gdshader gives the lines the grain of the
 ## paper, and shaders/hands_paper.gdshader is the paper below them.
 
 const WATER_NAMES: Dictionary[WaterSystem.State, String] = {
-	DROUGHT: "МАЛА ВОДА", WORKING: "ЗВИЧАЙНА ВОДА", SURGE: "ВЕЛИКА ВОДА",
+	DROUGHT: "MAP_LOW_WATER", WORKING: "MAP_USUAL_WATER", SURGE: "MAP_HIGH_WATER",
 }
 const WIDTH: float = 1590.0
 const HEIGHT: float = 860.0
 
-const TITLE: Array = ["СУХИЙ БРІД", Vector2(170.0, 60.0), 34.0]
+const TITLE: Array = ["MAP_TITLE", Vector2(170.0, 60.0), 34.0]
 ## Under the title: from whom she has it. The key goes from one map to the other.
-const WHOSE: Dictionary[bool, String] = {true: "МАПА СИЧА", false: "МАПА ЮРЧИКА"}
+const WHOSE: Dictionary[bool, String] = {true: "MAP_OF_SYCH", false: "MAP_OF_YURCHYK"}
 const WHOSE_AT: Vector2 = Vector2(170.0, 99.0)
 const WHOSE_HEIGHT: float = 18.0
 const WATER_NAME: Vector2 = Vector2(1428.0, 62.0)
@@ -31,13 +33,13 @@ const WATER_LINE_GAP: float = 40.0
 ## sign, or none for the first two.
 const LEGEND_TEXT: float = 34.0
 const LEGEND: Array[Array] = [
-	["Є ХІД", Vector2(1352.0, 556.0), &""],
-	["НЕМА ХОДУ", Vector2(1352.0, 592.0), &""],
-	["СХОДИ", Vector2(1352.0, 628.0), &"stairs"],
-	["ДРАБИНА", Vector2(1352.0, 664.0), &"ladder"],
-	["НАРИ", Vector2(1352.0, 700.0), &"bunk"],
-	["ЛАВКА", Vector2(1352.0, 736.0), &"bench"],
-	["САДОК НА РИБУ", Vector2(1352.0, 772.0), &"cage"],
+	["MAP_WAY_OPEN", Vector2(1352.0, 556.0), &""],
+	["MAP_WAY_CLOSED", Vector2(1352.0, 592.0), &""],
+	["MAP_STAIRS", Vector2(1352.0, 628.0), &"stairs"],
+	["MAP_LADDER", Vector2(1352.0, 664.0), &"ladder"],
+	["MAP_BUNK", Vector2(1352.0, 700.0), &"bunk"],
+	["MAP_BENCH", Vector2(1352.0, 736.0), &"bench"],
+	["MAP_CAGE", Vector2(1352.0, 772.0), &"cage"],
 ]
 
 var _state: WaterSystem.State = WORKING
@@ -59,23 +61,27 @@ func is_true_one() -> bool:
 	return _is_true
 
 
-## The names that are on it: the text, the box that it fills and the height of its letters.
+## The names that are on it, in the language of this moment: the text, the box that it fills and the height of its
+## letters.
 func get_names() -> Array[Array]:
-	var names: Array[Array] = [_name_at(TITLE[0] as String, TITLE[1] as Vector2, TITLE[2] as float)]
-	names.append(_name_at(WHOSE[_is_true], WHOSE_AT, WHOSE_HEIGHT))
-	names.append(_name_at(WATER_NAMES[_state], WATER_NAME, WATER_NAME_HEIGHT))
+	var names: Array[Array] = [_name_at(tr(TITLE[0] as String), TITLE[1] as Vector2, TITLE[2] as float)]
+	names.append(_name_at(tr(WHOSE[_is_true]), WHOSE_AT, WHOSE_HEIGHT))
+	names.append(_name_at(tr(WATER_NAMES[_state]), WATER_NAME, WATER_NAME_HEIGHT))
 	for entry: Array in MapPlaces.NAMES:
-		names.append(_name_at(entry[0] as String, MapPlaces.at(entry[1] as StringName, entry[2] as Vector2), entry[3] as float))
+		var there: Array = MapPlaces.place_and_height(entry)
+		names.append(_name_at(tr(entry[0] as String), MapPlaces.at(entry[1] as StringName, there[0] as Vector2), there[1] as float))
 	for thing: MapPlaces.Thing in MapPlaces.get_things(_state):
 		if thing.text != "":
-			names.append(_name_at(thing.text, get_sign_place(thing) + thing.text_at, thing.height))
+			names.append(_name_at(tr(thing.text), get_sign_place(thing) + thing.get_text_at(), thing.height))
 	for entry: Array in LEGEND:
-		var size: Vector2 = Vector2(MapLetters.measure(entry[0] as String, MapPlaces.SMALL), MapPlaces.SMALL)
+		var text: String = tr(entry[0] as String)
+		var size: Vector2 = Vector2(MapLetters.measure(text, MapPlaces.SMALL), MapPlaces.SMALL)
 		var start: Vector2 = (entry[1] as Vector2) + Vector2(LEGEND_TEXT, -size.y * 0.5)
-		names.append([entry[0], Rect2(start, size), MapPlaces.SMALL])
+		names.append([text, Rect2(start, size), MapPlaces.SMALL])
 	if _is_true:
 		for entry: Array in MapTunnels.get_names():
-			names.append(_name_at(entry[0] as String, entry[1] as Vector2, entry[2] as float))
+			var there: Array = MapPlaces.place_and_height(entry)
+			names.append(_name_at(tr(entry[0] as String), there[0] as Vector2, there[1] as float))
 	return names
 
 
@@ -83,15 +89,19 @@ static func get_sign_place(thing: MapPlaces.Thing) -> Vector2:
 	return MapPlaces.at(thing.plan, thing.place)
 
 
-## All words of all sheets, for the test of the letters.
+## All words of all sheets in the language of this moment, for the test of the letters.
 static func get_words() -> PackedStringArray:
-	var words: PackedStringArray = [TITLE[0] as String]
+	var keys: PackedStringArray = [TITLE[0] as String]
 	for entry: Array in MapPlaces.NAMES + LEGEND + MapTunnels.get_names():
-		words.append(entry[0] as String)
+		keys.append(entry[0] as String)
 	for thing: MapPlaces.Thing in MapPlaces.THINGS:
-		words.append(thing.text)
-	words.append_array(WATER_NAMES.values())
-	words.append_array(WHOSE.values())
+		if thing.text != "":
+			keys.append(thing.text)
+	keys.append_array(WATER_NAMES.values())
+	keys.append_array(WHOSE.values())
+	var words: PackedStringArray = []
+	for key: String in keys:
+		words.append(TranslationServer.translate(key))
 	return words
 
 
@@ -117,7 +127,7 @@ func _draw() -> void:
 	if _is_true:
 		_draw_tunnels(_state)
 	for entry: Array in get_names():
-		var is_water: bool = entry[0] == WATER_NAMES[_state]
+		var is_water: bool = entry[0] == tr(WATER_NAMES[_state])
 		_write(entry[0] as String, (entry[1] as Rect2).position, entry[2] as float, BLUE if is_water else PENCIL)
 
 
@@ -134,7 +144,7 @@ func _find_what_is_taken() -> void:
 
 
 func _draw_water() -> void:
-	var name_box: Rect2 = _name_at(WATER_NAMES[_state], WATER_NAME, WATER_NAME_HEIGHT)[1]
+	var name_box: Rect2 = _name_at(tr(WATER_NAMES[_state]), WATER_NAME, WATER_NAME_HEIGHT)[1]
 	var line_y: float = name_box.position.y + WATER_LINE_GAP
 	_line([Vector2(name_box.position.x - 4.0, line_y + 2.0), Vector2(name_box.end.x, line_y)], BLUE, 3.0)
 	var quays: MapPlaces.Plan = MapPlaces.PLANS[MapPlaces.QUAYS]

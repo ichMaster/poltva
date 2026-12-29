@@ -13,6 +13,10 @@ extends CanvasLayer
 ## The time of a line is counted in physics steps and not taken from the sound, so everything
 ## goes the same way without a sound card and in a test that runs faster than the clock.
 ##
+## A line that sounds goes on to its end in the language in which it has begun, and so does its
+## subtitle, because the recording sets how long both take. The next one is in the new language. Names,
+## answers and the hint change at once.
+##
 ## The texts and the two players are in voice_player.tscn, because the project starts this
 ## script and not a scene. How far they are heard is in data/balance.tres. A voice gets the echo
 ## of the zone in which its speaker stands when the line begins; see ZoneEcho. Only what Myroslava
@@ -45,13 +49,16 @@ class Turn:
 	var follows_skipped: bool = false
 	var length_s: float = 0.0
 	var left_s: float = 0.0
+	## What it says, in the language in which it began. Empty while it waits.
+	var text: String = ""
+	var language: String = ""
 	## Who speaks, as the subtitle says it, and the text in parts that fit the subtitle.
 	var name: String = ""
 	var parts: PackedStringArray = []
 
 	## The part for this moment. Each stands for its share of the letters.
 	func get_part() -> String:
-		var letters: float = line.text.length() * (1.0 - left_s / length_s)
+		var letters: float = text.length() * (1.0 - left_s / length_s)
 		for part: String in parts:
 			letters -= part.length() + 1
 			if letters < 0.0:
@@ -87,8 +94,9 @@ const DRY_BUS: StringName = &"Voice"
 ## for Settings.text_scale 1. Larger letters mean fewer of them in a row, so the subtitle always
 ## takes the same width and leaves the corners to other texts.
 const ROW_LETTERS: int = 45
-## If a row had more letters than this, the text is shown in parts, one after the other.
-const MOST_ROW_LETTERS: int = 51
+## If a row had more letters than this, the text is shown in parts, one after the other. Latin letters are narrower,
+## so more of them make a row of the same width.
+const MOST_ROW_LETTERS: Dictionary[String, int] = {"uk": 51, "en": 55}
 const TALK_LETTER_SIZE: int = 32
 const RUMOUR_LETTER_SIZE: int = 27
 const ANSWER_LETTER_SIZE: int = 30
@@ -108,8 +116,9 @@ const COMMA_COST: int = 10
 const CLAUSE_COST: int = 30
 const RUMOUR_TINT: Color = Color(1.0, 1.0, 1.0, 0.82)
 
-## What the key does while a line can be skipped. It stands below the subtitle and below the hint about the lamp.
-const HINT: String = "%s – далі"
+## What the key does while a line can be skipped, as a key of texts/. It stands below the subtitle and below the
+## hint about the lamp.
+const HINT: String = "HINT_NEXT"
 const HINT_LETTER_SIZE: int = 23
 ## The hint stands for so long at the beginning of a conversation, and comes and goes softly.
 const HINT_S: float = 3.5
@@ -366,9 +375,10 @@ static func rows_of(text: String, before: int, text_scale: float = 1.0) -> Packe
 
 ## The text in as few parts as it needs so that each of them fits two rows. They are about the
 ## same length and end with a sentence or a clause where that is possible.
-static func parts_of(text: String, before: int, text_scale: float = 1.0) -> PackedStringArray:
+static func parts_of(text: String, before: int, text_scale: float = 1.0,
+		language: String = Settings.language) -> PackedStringArray:
 	var rows: PackedStringArray = rows_of(text, before, text_scale)
-	var most: float = MOST_ROW_LETTERS / text_scale
+	var most: float = MOST_ROW_LETTERS[language] / text_scale
 	if before + rows[0].length() <= most and rows[-1].length() <= most:
 		return PackedStringArray([text])
 	var end: int = -1
@@ -382,15 +392,16 @@ static func parts_of(text: String, before: int, text_scale: float = 1.0) -> Pack
 			end = at
 	if end < 0:
 		return PackedStringArray([text])
-	return parts_of(text.left(end), before, text_scale) + parts_of(text.substr(end + 1), before, text_scale)
+	return (parts_of(text.left(end), before, text_scale, language)
+			+ parts_of(text.substr(end + 1), before, text_scale, language))
 
 
 ## The spaces at which a text can go on in another row. No row begins with a dash or ends with
-## a word of one letter, such as "і" or "з". A dash may stand at the end of a row.
+## a word of one letter, such as "і" or "a", also after a quotation mark. A dash may stand at the end of a row.
 static func _breaks_of(text: String) -> PackedInt32Array:
 	var breaks: PackedInt32Array = []
 	for at: int in range(2, text.length() - 1):
-		if text[at] == " " and text[at + 1] != "—" and (text[at - 2] != " " or text[at - 1] == "—"):
+		if text[at] == " " and text[at + 1] != "—" and (not text[at - 2] in " “" or text[at - 1] == "—"):
 			breaks.append(at)
 	return breaks
 
@@ -481,6 +492,8 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 	# Her own voice is at her ears, where the smallest step would throw it from side to side.
 	var is_own: bool = is_there and turn.speaker.is_in_group(PLAYER_GROUP)
 	turn.sound = sound
+	turn.text = turn.line.text
+	turn.language = Settings.language
 	_follow(turn)
 	sound.panning_strength = 0.0 if is_own else 1.0
 	# The echo of the room where the speaker is, also of somebody whose voice comes from nearer, see OstapCalls.
@@ -491,9 +504,8 @@ func _say(turn: Turn, sound: AudioStreamPlayer3D) -> void:
 		turn.left_s = maxf(sound.stream.get_length() + PAUSE_S, SHORTEST_S)
 		sound.play()
 	else:
-		turn.left_s = 1.0 + turn.line.text.length() / LETTERS_PER_S
+		turn.left_s = 1.0 + turn.text.length() / LETTERS_PER_S
 	turn.length_s = turn.left_s
-	turn.name = Lines.name_for(turn.line.speaker) + ":"
 	_divide(turn)
 	_update_subtitle()
 
@@ -522,7 +534,8 @@ func _ears() -> Vector3:
 
 
 func _divide(turn: Turn) -> void:
-	turn.parts = parts_of(turn.line.text, turn.name.length() + 1, Settings.text_scale)
+	turn.name = Lines.name_for(turn.line.speaker) + ":"
+	turn.parts = parts_of(turn.text, turn.name.length() + 1, Settings.text_scale, turn.language)
 
 
 func _write_subtitle(turn: Turn) -> void:
@@ -579,7 +592,7 @@ func _on_settings_changed() -> void:
 		row.add_theme_font_size_override(&"font_size", mini(
 				roundi(ANSWER_LETTER_SIZE * Settings.text_scale), MOST_ANSWER_LETTER_SIZE))
 	_hint.add_theme_font_size_override(&"font_size", roundi(HINT_LETTER_SIZE * Settings.text_scale))
-	_hint.text = HINT % Settings.key_name(&"interact")
+	_hint.text = tr(HINT) % Settings.key_name(&"interact")
 	ask(_options)
 	for turn: Turn in _sounding():
 		_divide(turn)

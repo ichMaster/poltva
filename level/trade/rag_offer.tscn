@@ -6,6 +6,6 @@
 script = ExtResource("script")
 size = Vector3(0.8, 1.4, 0.8)
 middle = Vector3(0, 1, 0)
-prompt = "Промаслена ганчірка"
+prompt = "PROMPT_BUY_RAG"
 gives = &"rag"
 enabled = false

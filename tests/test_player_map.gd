@@ -1,21 +1,35 @@
 extends LevelWalkTest
 ## What is drawn on the two maps, held against the level: every thing stands where it is, in every water, and
 ## neither of them tells what the people of the station would not tell her. Which ways are open in which water,
-## how she gets a map and how it is held are in tests/test_trade.gd, and the abandoned tunnels, which are only on
-## the true one, in tests/test_player_map_tunnels.gd.
+## how she gets a map and how it is held are in tests/test_trade.gd, the abandoned tunnels, which are only on the
+## true one, in tests/test_player_map_tunnels.gd, and what differs from language to language in
+## tests/test_player_map_languages.gd.
 
 const STATES: Array[WaterSystem.State] = [DROUGHT, WORKING, SURGE]
+## The true map and the other one, each in both languages.
+const MAPS_AND_LANGUAGES: Array[Array] = [[true, "uk"], [false, "uk"], [true, "en"], [false, "en"]]
 ## So far a thing may stand from its place in the level, and so far the name from the thing, on the sheet.
 const NEAR_M: float = 1.0
 const NAME_NEAR: float = 40.0
 ## No smaller letters: on a screen that is 720 pixels high they are about 12 pixels.
 const LEAST_LETTERS: float = 15.0
-## What must not stand on it. She finds it out herself.
-const FORBIDDEN: Array[String] = [
-	"ШЛЮЗ", "ОСТАП", "ЦЕГЛ", "ОБХІД", "ДВЕРІ", "ГРЕБЛ", "ВОРОТА", "ВУСАТ", "ЗАСУВ", "ЗСЕРЕДИНИ",
-]
+## What must not stand on it, in each language. She finds it out herself.
+const FORBIDDEN: Dictionary[String, Array] = {
+	"uk": ["ШЛЮЗ", "ОСТАП", "ЦЕГЛ", "ОБХІД", "ДВЕРІ", "ГРЕБЛ", "ВОРОТА", "ВУСАТ", "ЗАСУВ", "ЗСЕРЕДИНИ"],
+	"en": [
+		"SLUICE", "OSTAP", "BRICK", "WALKER", "WALKWAY", "BYPASS", "DOOR", "GATE", "WHISKER", "FEELER", "BOLT", "VALVE",
+		"INSIDE", "HIDDEN", "SECRET",
+	],
+}
 ## Short words that are also a part of others, like "СЕРЕДНІЙ".
-const FORBIDDEN_WORDS: Array[String] = ["ДНО", "ДНА", "ДНІ", "ДНОМ"]
+const FORBIDDEN_WORDS: Dictionary[String, Array] = {
+	"uk": ["ДНО", "ДНА", "ДНІ", "ДНОМ"], "en": ["BED", "BOTTOM", "DAM", "KEEPER"],
+}
+## The words that make the difference between the two maps, in each language.
+const TUNNELS: Dictionary[String, Array] = {"uk": ["ЗАКИНУТІ", "ТУНЕЛІ"], "en": ["ABANDONED", "TUNNELS"]}
+const OF_SYCH: Dictionary[String, String] = {"uk": "МАПА СИЧА", "en": "SYCH'S MAP"}
+const OF_YURCHYK: Dictionary[String, String] = {"uk": "МАПА ЮРЧИКА", "en": "YURCHYK'S MAP"}
+const KEEP_OUT: Dictionary[String, String] = {"uk": "НЕ ХОДИ!", "en": "KEEP OUT!"}
 ## The solid parts in level/zones/zone_3_hall.tscn that stand for a thing on the map.
 const BODIES: Dictionary[StringName, String] = {
 	&"oil": "Stall1", &"fish_stall": "Stall2", &"cloth": "Stall3", &"matches": "Stall4", &"pots": "Stall5",
@@ -33,6 +47,11 @@ const FLOORS: Dictionary[StringName, float] = {
 const LEADS_TO: Dictionary[String, float] = {
 	"ВНИЗ": QUAY_Y, "НА НИЖНІЙ": LOWEST_TIER_Y, "НА СЕРЕДНІЙ": MIDDLE_TIER_Y, "НА ВЕРХНІЙ": TOP_TIER_Y,
 }
+
+
+func after_each() -> void:
+	_speak(Settings.FIRST_LANGUAGE)
+	super()
 
 
 func test_every_thing_stands_where_it_is_in_the_level() -> void:
@@ -59,7 +78,7 @@ func test_every_ladder_and_stair_leads_where_its_name_says() -> void:
 		for thing: MapPlaces.Thing in MapPlaces.get_things(state):
 			if thing.way == &"":
 				continue
-			var ends: Array[float] = [FLOORS[thing.plan], LEADS_TO[thing.text]]
+			var ends: Array[float] = [FLOORS[thing.plan], LEADS_TO[tr(thing.text)]]
 			ends.sort()
 			var nearest: Rungs = _rungs_between(thing.place, ends[0], ends[1])
 			if nearest == null:
@@ -119,15 +138,17 @@ func test_the_plans_have_the_measures_of_the_level() -> void:
 
 ## On the true map something is boarded up at the end of the middle tier, and there are abandoned tunnels
 ## behind it. In every water the same. Nobody has told the boy how to get in.
-func test_the_boarded_door_has_its_name_and_no_way_leads_through_it() -> void:
+func test_the_boarded_door_has_its_name_and_no_way_leads_through_it(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
+	var tunnels: Array[String] = Array(TUNNELS[language], TYPE_STRING, &"", null)
 	var boarded: Vector2 = MapPlaces.at(MapPlaces.MIDDLE, MapPlaces.BOARDED_DOOR)
 	for state: WaterSystem.State in STATES:
 		var sheet: WatchedMapSheet = await _drawn(state)
 		var title: String = _name(state)
-		for word: String in ["ЗАКИНУТІ", "ТУНЕЛІ", "МАПА СИЧА"]:
+		for word: String in tunnels + [OF_SYCH[language]]:
 			assert_eq(sheet.words.count(word), 1, "%s: %s" % [title, word])
 		assert_gt(sheet.words.count("?"), 0, "%s: he does not know all of it" % title)
-		var name_box: Rect2 = _box_of(sheet, "ЗАКИНУТІ").merge(_box_of(sheet, "ТУНЕЛІ"))
+		var name_box: Rect2 = _box_of(sheet, tunnels[0]).merge(_box_of(sheet, tunnels[1]))
 		assert_lt(_distance_to(name_box, boarded), 110.0, "%s: the name stands beside the door" % title)
 		assert_gt(name_box.position.x, boarded.x, "%s: behind the end wall of the hall" % title)
 		var boards: int = 0
@@ -144,7 +165,8 @@ func test_the_boarded_door_has_its_name_and_no_way_leads_through_it() -> void:
 
 
 ## Yurchyk hands out what he is told to draw: a wall with the earth behind it, as everywhere.
-func test_the_map_of_yurchyk_leaves_the_tunnels_out() -> void:
+func test_the_map_of_yurchyk_leaves_the_tunnels_out(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
 	var boarded: Vector2 = MapPlaces.at(MapPlaces.MIDDLE, MapPlaces.BOARDED_DOOR)
 	var middle: MapPlaces.Plan = MapPlaces.PLANS[MapPlaces.MIDDLE]
 	var end_of_gallery: Vector2 = middle.at(Vector2(2.7, -MapPlaces.TIER_END_Z))
@@ -153,8 +175,8 @@ func test_the_map_of_yurchyk_leaves_the_tunnels_out() -> void:
 	for state: WaterSystem.State in STATES:
 		var sheet: WatchedMapSheet = await _drawn(state, false)
 		var title: String = _name(state)
-		assert_has(sheet.words, "МАПА ЮРЧИКА", title)
-		for word: String in ["ЗАКИНУТІ", "ТУНЕЛІ", "?", "НЕ ХОДИ!", "МАПА СИЧА"]:
+		assert_has(sheet.words, OF_YURCHYK[language], title)
+		for word: String in TUNNELS[language] + ["?", KEEP_OUT[language], OF_SYCH[language]]:
 			assert_does_not_have(sheet.words, word, title)
 		var drawn: PackedVector2Array = sheet.waves.duplicate()
 		drawn.append_array(sheet.crosses)
@@ -175,15 +197,18 @@ func test_the_map_of_yurchyk_leaves_the_tunnels_out() -> void:
 		# Everything else is the same.
 		var other_words: Array[String] = on_the_true_one.words.duplicate()
 		for entry: Array in MapTunnels.get_names():
-			other_words.erase(entry[0] as String)
-		other_words[other_words.find("МАПА СИЧА")] = "МАПА ЮРЧИКА"
+			other_words.erase(tr(entry[0] as String))
+		other_words[other_words.find(OF_SYCH[language])] = OF_YURCHYK[language]
 		assert_eq(_sorted(sheet.words), _sorted(other_words), title)
 		assert_eq(sheet.ways, on_the_true_one.ways, title)
 		assert_eq(sheet.get_red_points().size(), on_the_true_one.get_red_points().size(), title)
 
 
 ## The people know what is in their station, and each of them would keep quiet about the rest.
-func test_neither_map_tells_what_she_has_to_find_out(is_true: bool = use_parameters([true, false])) -> void:
+func test_neither_map_tells_what_she_has_to_find_out(case: Array = use_parameters(MAPS_AND_LANGUAGES)) -> void:
+	var is_true: bool = case[0]
+	var language: String = case[1]
+	_speak(language)
 	var quays: MapPlaces.Plan = MapPlaces.PLANS[MapPlaces.QUAYS]
 	var bed: Rect2 = quays.space(Vector2(-2.6, 20.0), Vector2(2.6, -22.4))
 	var basins: Array[Rect2] = [
@@ -193,10 +218,10 @@ func test_neither_map_tells_what_she_has_to_find_out(is_true: bool = use_paramet
 		var sheet: WatchedMapSheet = await _drawn(state, is_true)
 		var title: String = _name(state)
 		for word: String in sheet.words:
-			for part: String in FORBIDDEN:
+			for part: String in FORBIDDEN[language]:
 				assert_false(word.contains(part), "%s: %s" % [title, word])
 			for part: String in word.split(" "):
-				assert_does_not_have(FORBIDDEN_WORDS, part, "%s: %s" % [title, word])
+				assert_does_not_have(FORBIDDEN_WORDS[language], part, "%s: %s" % [title, word])
 		for index: int in sheet.lines.size():
 			for point: Vector2 in sheet.lines[index]:
 				if sheet.colors[index] == MapSheet.RED and bed.has_point(point):
@@ -253,23 +278,36 @@ func test_the_tunnels_give_none_of_their_secrets_away() -> void:
 
 
 ## The names of the floors and the banks, of the ways in and of the most important things.
-func test_what_a_newcomer_looks_for_is_on_it(is_true: bool = use_parameters([true, false])) -> void:
+func test_what_a_newcomer_looks_for_is_on_it(case: Array = use_parameters(MAPS_AND_LANGUAGES)) -> void:
+	var is_true: bool = case[0]
+	var is_english: bool = case[1] == "en"
+	_speak(case[1] as String)
 	var always: Array[String] = [
 		"СУХИЙ БРІД", "ВЕРХНІЙ ЯРУС", "СЕРЕДНІЙ ЯРУС", "НИЖНІЙ ЯРУС", "ЛІВИЙ БЕРІГ", "ПРАВИЙ БЕРІГ", "ВХІД", "МІСТОК", "ВАРТА",
 		"ДЗВІН", "ТЕОФІЛА", "СТАРШИНА ГНАТ", "ОЛІЯ", "КОЛЕСО", "ЧОВЕН", "НАРИ", "СХОДИ", "ДРАБИНА", "РИНОК", "Є ХІД",
 		"НЕМА ХОДУ", "ПЕРЕВІЗ",
 	]
+	var only_dry: Array[String] = ["ПІЧ", "ЇЖА", "РИБА", "КРЕС-САЛАТ", "ПОЗНАЧКИ"]
+	if is_english:
+		always = [
+			"DRY FORD", "TOP TIER", "MIDDLE TIER", "LOWEST TIER", "LEFT BANK", "RIGHT BANK", "WAY IN", "BRIDGE", "GUARD",
+			"BELL", "TEOFILA", "HNAT, THE HEAD", "OIL", "WATER WHEEL", "BOAT", "BUNKS", "STAIRS", "LADDER", "MARKET", "WAY OPEN",
+			"NO WAY THROUGH", "FERRY",
+		]
+		only_dry = ["STOVE", "FOOD", "FISH", "CRESS", "MARKS"]
 	for state: WaterSystem.State in STATES:
 		var sheet: WatchedMapSheet = await _drawn(state, is_true)
 		for word: String in always:
 			assert_has(sheet.words, word, _name(state))
-		for word: String in ["ПІЧ", "ЇЖА", "РИБА", "КРЕС-САЛАТ", "ПОЗНАЧКИ"]:
+		for word: String in only_dry:
 			assert_eq(sheet.words.has(word), state != SURGE, "%s, %s: it is under water in a surge" % [word, _name(state)])
-		assert_true(sheet.words.any(func(word: String) -> bool: return word.begins_with("ЮРЧИК")), _name(state))
+		assert_true(sheet.words.any(func(word: String) -> bool: return word.begins_with("YURCHYK" if is_english else "ЮРЧИК")), _name(state))
 		assert_gt(sheet.signs.filter(func(entry: Array) -> bool: return entry[0] == &"bunk").size(), 20, "the homes on the tiers")
 
 
-func test_every_name_can_be_read(is_true: bool = use_parameters([true, false])) -> void:
+func test_every_name_can_be_read(case: Array = use_parameters(MAPS_AND_LANGUAGES)) -> void:
+	var is_true: bool = case[0]
+	_speak(case[1] as String)
 	for state: WaterSystem.State in STATES:
 		var sheet: WatchedMapSheet = await _drawn(state, is_true)
 		var paper: Rect2 = Rect2(Vector2.ZERO, Vector2(MapSheet.WIDTH, MapSheet.HEIGHT)).grow(-18.0)
@@ -289,9 +327,9 @@ func test_every_name_can_be_read(is_true: bool = use_parameters([true, false])) 
 			var sign_box: Rect2 = Rect2(sign_place, Vector2.ZERO).grow(thing.get_sign_size() * 0.5 - 2.0)
 			var title: String = "%s: %s" % [_name(state), thing.id]
 			if thing.text != "" and thing.sign_name != &"":
-				var box: Rect2 = Rect2(sign_place + thing.text_at, Vector2.ZERO).grow_individual(
-					MapLetters.measure(thing.text, thing.height) * 0.5, thing.height * 0.5,
-					MapLetters.measure(thing.text, thing.height) * 0.5, thing.height * 0.5)
+				var long: float = MapLetters.measure(tr(thing.text), thing.height)
+				var box: Rect2 = Rect2(sign_place + thing.get_text_at(), Vector2.ZERO).grow_individual(
+					long * 0.5, thing.height * 0.5, long * 0.5, thing.height * 0.5)
 				assert_lt(_gap(box, sign_box), NAME_NEAR, "%s: the name is beside its sign" % title)
 			if thing.sign_name == &"":
 				continue
@@ -332,6 +370,11 @@ func test_her_own_map_is_the_same_wherever_she_has_been(kind: StringName = use_p
 
 # --- Helpers ------------------------------------------------------------------------------
 
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.apply()
+
+
 func _drawn(state: WaterSystem.State, is_true: bool = true) -> WatchedMapSheet:
 	var sheet: WatchedMapSheet = WatchedMapSheet.new()
 	add_child_autofree(sheet)
@@ -358,7 +401,7 @@ func _sorted(words: Array[String]) -> Array[String]:
 
 
 func _name(state: WaterSystem.State) -> String:
-	return MapSheet.WATER_NAMES[state]
+	return tr(MapSheet.WATER_NAMES[state])
 
 
 ## Where the thing is in the level now.

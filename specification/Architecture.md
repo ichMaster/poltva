@@ -25,10 +25,10 @@ Strict typing is enforced by setting `debug/gdscript/warnings/untyped_declaratio
 
 1. **One owner for the water.** WaterSystem alone holds the water level. Every other module learns about it from WaterSystem's signals.
 2. **Signals between modules.** Modules talk through signals and never call each other directly.
-3. **Numbers and lines in data.** Every gameplay number lives in `data/balance.tres`, every line in `data/lines.json`, and how lines form conversations in `data/talks.json`.
+3. **Numbers and texts in data.** Every gameplay number lives in `data/balance.tres`, every line that somebody says in `data/lines.json`, how lines form conversations in `data/talks.json`, and every text of the screen in `texts/`, each in Ukrainian and in English.
 4. **Everything can be rebuilt.** Every model is produced by a Blender Python script kept in the repository.
 
-How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer and Settings are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. The same holds for the static functions of helpers that belong to nobody, such as `Sounds`, `MaterialLibrary`, `Lines` and `MousePointer`, which holds the mouse for the game and frees it for the menus. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Twelve exceptions: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier; the debug keys may call the player's `place_at()`; Ambience finds CrowdDirector by its group, reads the moods of the residents and asks whether they whisper, and reads how the water wheel turns; Ambience and Asides find ThinBrickwork and read how much of it is gone; Story finds the named characters by their group, asks whether one of them talks and where they are, and passes them to VoicePlayer as the speakers of its lines; MusicPlayer finds the enemies by their group, listens to them and reads where they are and whether they live; Captions finds the sound players of the enemies, the zones, LevelSounds and the player, and reads what they play; LevelSounds asks whether a thing that has been used belongs to a OneWayDoor or the Ferry; the loading screen asks PauseMenu whether it is open before it lets the level go on; Rescue finds the player, Hnat and LevelNavigation by their groups and reads where they are and how long her way to him is; and PlayerRescue finds Rescue by its group and listens to it.
+How principle 2 applies to autoloads: the autoloads WaterSystem, NoiseBus, QuestState, VoicePlayer, MusicPlayer and Settings are shared channels. Any module may call an autoload's request method, such as `NoiseBus.emit_noise()`, `WaterSystem.request_state()` or `VoicePlayer.play()`, and connect to its signals. The same holds for the static functions of helpers that belong to nobody, such as `Sounds`, `MaterialLibrary`, `Lines` and `MousePointer`, which holds the mouse for the game and frees it for the menus. No module holds a reference to another non-autoload module such as Player, EnemyAI or CrowdDirector. Thirteen exceptions: a scene may start the modules that are its own children, as Hall does with Ferry and LowestTier; the debug keys may call the player's `place_at()`; Ambience finds CrowdDirector by its group, reads the moods of the residents and asks whether they whisper, and reads how the water wheel turns; Ambience and Asides find ThinBrickwork and read how much of it is gone; Story finds the named characters by their group, asks whether one of them talks and where they are, and passes them to VoicePlayer as the speakers of its lines; MusicPlayer finds the enemies by their group, listens to them and reads where they are and whether they live; Captions finds the sound players of the enemies, the zones, LevelSounds and the player, and reads what they play; LevelSounds asks whether a thing that has been used belongs to a OneWayDoor or the Ferry; the loading screen asks PauseMenu whether it is open before it lets the level go on; Rescue finds the player, Hnat and LevelNavigation by their groups and reads where they are and how long her way to him is; PlayerRescue finds Rescue by its group and listens to it; and SignReader finds the lamps by their groups and reads how much light falls on a sign.
 
 ## Project structure
 
@@ -45,6 +45,7 @@ poltva/
   level/footbridge_gate/  materials of the gate, the water marks on the tunnel wall
   level/story/    the events of the five stages
   level/asides/   what Myroslava says to herself
+  level/signs/    what the signs of the station mean, for the other language
   level/intro/    the introduction of a new game
   level/ending/   the final shots
   level/zones/    seven zones as separate scenes
@@ -52,9 +53,10 @@ poltva/
   level/navigation/  baked navigation meshes, one per water state
   menu/           main menu, pause menu, settings, quick settings, credits and the ways between them
   data/           balance.tres, lines.json, talks.json, crowd.json, the saved game as a class
+  texts/          uk.po and en.po: every text of the screen in both languages
   audio/          the script that finds sounds by name
   audio/effects/  generated sounds
-  audio/voice/    recorded lines
+  audio/voice/    recorded lines; the English ones are in audio/voice/en/
   audio/music/    the pieces of music; the recordings themselves are not in the repository
   shaders/        water, surfaces, atmosphere, figures, the edge of the player's view
   materials/      one material per surface name, with generated textures
@@ -77,7 +79,7 @@ poltva/
 | --- | --- | --- | --- | --- |
 | WaterSystem | autoload, `autoload/` | Single source of truth for the water level and state. After the choice the sluice hall fills further. After the silence it has a height of its own, so whoever can be there asks `get_height_at(place)`; after the truth the whole level fills with it, and `let_flood_rush()` makes it fast. Whoever needs the height at which the water will come to rest asks `get_goal()`, not `level_of(state)` | `water_state_changed`, `water_level_changed`, `sluice_level_changed` | `stage_changed`, `choice_made` |
 | NoiseBus | autoload, `autoload/` | Sound events with a radius; masks them while the bell rings | `noise_emitted` | `bell_rang` |
-| Settings | autoload, `autoload/` | Keys, mouse, volumes, subtitles, display, and their file | `changed` | none |
+| Settings | autoload, `autoload/` | Language, keys, mouse, volumes, subtitles, display, and their file | `changed` | none |
 | QuestState | autoload, `autoload/` | Stages, the choice and its time, checkpoints, known facts, lines heard, the bell's timing (`end_ringing()` lets the rings that are still to come fall silent), saving and loading | `stage_changed`, `choice_made`, `choice_missed`, `level_ended`, `bell_rang`, `fact_learned`, `intro_began`, `intro_ended`, `checkpoint_reached`, `checkpoint_restored`, `saving`, `loaded` | `water_state_changed`, `player_failed` |
 | VoicePlayer | autoload, `autoload/` | Plays lines with subtitles, one at a time except for two whispers, and asks for answers | `line_began`, `line_ended`, `answered` | `bell_rang`, `changed` |
 | LightGrid | `level/` | Lamp brightness driven by the water, choice of the lamps that cast shadows. Shows lamps that a harpoon has broken, with sparks, splinters and a sound | none | `water_state_changed`, `water_level_changed`, `sluice_level_changed`, `glass_changed` |
@@ -86,11 +88,12 @@ poltva/
 | LowestTier | `level/` | Raises the lowest tier in a surge and shuts the lids over its stairs and the ladders from the quay. After the truth it breaks away | `lost` | `water_state_changed`, `water_level_changed`, `choice_made`, `checkpoint_restored` |
 | Story | `level/story/` | The events of the five stages: when stages 3 and 5 begin (`FloorsVisited` keeps on which floors she has been before the drought), the bell in the tunnel and the one that rings by itself, the hum of the dam, lines of events, what Ostap says when he leaves after the truth | none | `bell_rang`, `choice_made`, `checkpoint_restored`, `line_ended`, `saving`, `loaded` |
 | OstapCalls | `level/story/` | After the silence: Ostap calls for help from the flood, what she answers, and that she gives him up. It stands where his hut was and is the place of his voice | none | `checkpoint_restored`, `line_ended`, `saw_her` |
-| Intro | `level/intro/` | The introduction of a new game: its own camera, six shots that follow the recordings, skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored` |
+| Intro | `level/intro/` | The introduction of a new game: its own camera, six shots that follow the recordings, skipping. It takes all input until it is over; only the debug keys that lead to another place end it and go on | none | `intro_ended`, `checkpoint_restored`, `changed` |
 | Rescue | `level/ending/` | The end of the story in the hall, and the only one who ends the level. After the truth Hnat meets her behind the door of the upper walkway and tells how it has ended; while she is on the walkway it asks WaterSystem to let the flood rush. After the silence he calls her, takes her out of the water and asks | `saw_her`, `spared_her`, `took_her` | `bell_rang`, `checkpoint_restored` |
 | PlayerRescue | `player/` | Part of the player: leads her body and her view when Hnat takes her out or meets her, lets water run off her if she was in it, and spares her from everything before that | none | `spared_her`, `took_her`, `checkpoint_restored` |
-| Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began` |
+| Ending | `level/ending/` | The final shots and the way to the credits | none | `level_ended`, `line_began`, `changed` |
 | Captions | `level/` | Texts for important sounds while `Settings.captions_on`, from the sound players of the enemies, the zones, `LevelSounds`, LightGrid, the hanging loads and the player | none | `noise_emitted`, `checkpoint_restored`, `intro_began`, `intro_ended`, `level_ended`, `changed` |
+| SignReader | `level/signs/` | The English meaning of ten signs of the station. A text appears while she is near, in front, looks at the sign, nothing stands between and enough light of a lamp falls on it. In Ukrainian it does nothing | none | `changed`, `intro_began`, `intro_ended`, `level_ended` |
 | MusicPlayer | autoload, `autoload/` | Chooses the music by scene, water, stage, choice and zone; steps back for voices, the bell, hunting enemies and the pause | none | `bell_rang`, `checkpoint_restored`, `intro_ended`, `level_ended`, `line_began`, `line_ended`, `state_changed` |
 | GateControl | `level/` | The red wheel in zone 6, which is jammed: it jerks when it is used or struck, and asks for no water | none | `stage_changed`, `checkpoint_restored`, `struck` |
 | OldSluice | `level/` | The old sluice in the settling chamber and its wheel on the balcony, the choice of the silence | none | `stage_changed`, `choice_made`, `choice_missed`, `checkpoint_restored`, `sluice_level_changed`, `level_ended` |
@@ -125,10 +128,10 @@ poltva/
 | WetWalls | `level/` | Tells the surface shaders where the water stands and what it has left wet | none | `water_level_changed` |
 | HallAtmosphere | `level/` | Haze, mist, dust, dripping and the grading of the picture, by the height of the water, and the brightness of the settings | none | `water_level_changed`, `changed` |
 | CrowdDirector | `actors/crowd/` | Schedule, ways, reactions, rumours, whispers and the quarrel of 30 residents, and the call that sends her to Hnat | none | `water_state_changed`, `bell_rang`, `choice_made`, `checkpoint_restored`, `line_began`, `line_ended`, `fell` |
-| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place. `MapSeller` is a character with a MapOffer who sells maps or hands them out, and `Sych` a MapSeller who calls her | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered` |
+| Character | `actors/characters/` | One named character: talks from `talks.json`, what they do meanwhile, their way to a dry place. `MapSeller` is a character with a MapOffer who sells maps or hands them out, and `Sych` a MapSeller who calls her | none | `water_state_changed`, `bell_rang`, `choice_made`, `level_ended`, `checkpoint_restored`, `line_began`, `line_ended`, `answered`, `changed` |
 | EnemyAI | `actors/` | States idle, search, attack, retreat; navigation. `Enemy` is the base of `Feeler` and `MasonGuard` | `state_changed` | `water_state_changed`, `water_level_changed`, `noise_emitted`, `bell_rang`, `stage_changed`, `level_ended`, `checkpoint_restored` |
 | Player | `player/` | Movement, lamp, weapons, damp, steps, hits and air, matches, rags and the map | `weapon_drawn`, `player_failed` (noise goes through NoiseBus) | `water_state_changed`, `water_level_changed`, `checkpoint_reached`, `checkpoint_restored`, `stage_changed`, `choice_missed`, `intro_began`, `intro_ended`, `level_ended`, `saving`, `loaded`, `changed` |
-| App, MainMenu, PauseMenu, SettingsMenu, Credits | `menu/` | The ways between the menus and the game, loading, the pause | SettingsMenu: `closed` | SettingsMenu, PauseMenu: `changed`. PauseMenu asks QuestState whether the level has ended and whether there is a saved game, and begins again from the checkpoint with `QuestState.report_failure()` |
+| App, MainMenu, PauseMenu, SettingsMenu, Credits | `menu/` | The ways between the menus and the game, loading, the pause | SettingsMenu: `closed` | SettingsMenu, PauseMenu, MainMenu, Credits and the loading curtain: `changed`. PauseMenu asks QuestState whether the level has ended and whether there is a saved game, and begins again from the checkpoint with `QuestState.report_failure()` |
 | DebugKeys | `level/` | Keys for whoever checks the level: the water, the zones, stage 5, the bell. Only in an app started with `--debug-keys` | none | `level_ended` |
 | QuickSettings | `menu/` | Keys that change settings during the game, their display, the list of keys and the line about it. Asks QuestState about the introduction, the end and the time played | none | `changed`, `level_ended`, `names_changed` |
 | KeyList | `menu/` | All keys with their present names, for QuickSettings and PauseMenu | `names_changed` | `changed` |
@@ -150,10 +153,10 @@ poltva/
 | `stage_changed(stage)` | QuestState | WaterSystem, Dam, GateControl, BellPull, EnemyAI, Player, OldSluice, KeeperDoor |
 | `choice_made(choice)` | QuestState | Story, BellPull, LowestTier, CrowdDirector, Character, WaterSystem, Dam, OldSluice, WalkwayCollapse |
 | `choice_missed` | QuestState | Player, BellPull, OldSluice |
-| `intro_began`, `intro_ended` | QuestState | Player, Captions; Intro and MusicPlayer only `intro_ended` |
-| `level_ended(choice)` | QuestState | Ending, Dam, OldSluice, Player, EnemyAI, Character, DebugKeys, Captions, MusicPlayer, Overflow, QuickSettings |
+| `intro_began`, `intro_ended` | QuestState | Player, Captions, SignReader; Intro and MusicPlayer only `intro_ended` |
+| `level_ended(choice)` | QuestState | Ending, Dam, OldSluice, Player, EnemyAI, Character, DebugKeys, Captions, SignReader, MusicPlayer, Overflow, QuickSettings |
 | `saving(save)`, `loaded(save)` | QuestState | Player, HarpoonPickup, Matches, OneWayDoor, Story, ThinBrickwork, HangingLoad, ZoneLamp; Asides only `loaded` |
-| `changed` | Settings | Player, VoicePlayer, HallAtmosphere, SettingsMenu, Captions, QuickSettings, KeyList, PauseMenu |
+| `changed` | Settings | Player, VoicePlayer, HallAtmosphere, SettingsMenu, Captions, SignReader, QuickSettings, KeyList, PauseMenu, MainMenu, Credits, LoadingCurtain, Intro, Ending, Character |
 | `names_changed` | KeyList | QuickSettings |
 | `fact_learned(fact)` | QuestState | Asides, KeeperDoor; others ask `QuestState.knows()` |
 | `checkpoint_reached(stage)` | QuestState | Player, HangingLoad, ZoneLamp |
@@ -203,14 +206,14 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 
 ## Level
 
-- `level/dry_ford.tscn` holds the whole level: the seven zones, the long tunnel `way_back.tscn`, the hall with its models, the water, the lamps, the people and the navigation. `level/game.tscn` adds the player, the debug keys, the captions, the introduction, the quick settings and the pause menu, in this order: QuickSettings stands after the introduction, so that it gets a key first; `level/probe.tscn` holds the level with a free camera for pictures and measurements. The app starts with `level/start.tscn`, which goes on to the main menu, to a new game that is not saved if it was started with `--game`, or to the probe if it was started with `--probe`, `--capture` or `--measure`.
+- `level/dry_ford.tscn` holds the whole level: the seven zones, the long tunnel `way_back.tscn`, the hall with its models, the water, the lamps, the people and the navigation. `level/game.tscn` adds the player, the debug keys, the captions, the signs, the introduction, the quick settings and the pause menu, in this order: QuickSettings stands after the introduction, so that it gets a key first; `level/probe.tscn` holds the level with a free camera for pictures and measurements. The app starts with `level/start.tscn`, which goes on to the main menu, to a new game that is not saved if it was started with `--game`, or to the probe if it was started with `--probe`, `--capture` or `--measure`.
 - All zones are drawn in the coordinates of the hall and stand at the origin: x across the canal, y up from the working water level, z along the canal, with the route toward −z. Numbers of connections are in the [plan of Phase 1](../phases/phase-1/plan.md).
 - Every zone has the script `level/zones/zone.gd` and the same children: `Floor`, `Walls`, `Props`, `Lights`, `Connections` and `Markers`. The outline of `Floor` is the size of the zone in Design.md. Markers say where the route enters, also per water state, and where the exits lead.
 - The solid ground of the zones except the hall consists of `Block` nodes, boxes and ramps with a size. They have the kind `HIDDEN`, so they are not drawn, and `heard_as` says what they sound like under a step. What is drawn is the node `Model` of the zone, a glTF scene from `tools/blender/zone_<number>.py` with the script `ZoneModel`, which gives the surfaces their materials. The Blender scripts read the blocks from the scene of the zone, so whoever moves a block builds the model again and bakes the navigation, which is made from the blocks. `test_final_look` fails if a block or a grey material is seen. The hall has its models, and its solid ground is built by `level/hall_ground.gd` from `level/hall_layout.json`. Some sizes in that script and the solids of single things in `zone_3_hall.tscn` repeat numbers of the Blender scripts, so a change there needs one here too; `test_hall_body` compares the models with the solids.
 - Five things connect or serve modules without a reference between them:
   - `Rungs` are rungs or a ladder that the player climbs.
   - `RouteLink` is a way that a navigation mesh cannot show: a hole, a door, a drop. The baker reads it, and LevelNavigation finds a door again by its path in the tree. `only_player` marks a way that nobody else takes. A door sets `one_way` of its link to false and emits `opened`; a door with another signal would not change the paths.
-  - `Interactable` is something to use with E. The player calls its `use()`, or `refuse()` if she cannot pay; the owner of the node listens to its signals `used` and `refused`. `price` is what it costs in matches, `amount` how much of a thing she gets. With `only_tells` it only shows a text, without the key. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key.
+  - `Interactable` is something to use with E. The player calls its `use()`, or `refuse()` if she cannot pay; the owner of the node listens to its signals `used` and `refused`. `price` is what it costs in matches, `amount` how much of a thing she gets. With `only_tells` it only shows a text, without the key. `gives` names what the player gets, such as `&"harpoon"` or `&"dry_gun"`; the player's own parts take it from the signal `Player.used(thing)`, and tell with `Player.set_need()` whether she needs it now. If not, the thing shows its `prompt_without_need`, without the key. Its prompts are keys of `texts/`, and `PlayerReach` translates them.
   - `Target`, in `actors/`, is somebody who can be noticed and hit. The player, every enemy, the named characters and the residents carry one. The owner keeps its values up to date (speed, crouching, lamp, depth, eyes, whether it stands on ground, whether it stands in the dark of a broken lamp) and listens to `was_hit`; others find it by its group or by physics layer 6, read the values and call only `hit()`.
   - Ground that moves is an `AnimatableBody3D` moved in `_physics_process`, so that it carries the player.
 - Node groups are part of the contracts between scripts:
@@ -275,6 +278,7 @@ Stages 2 and 4 begin at a checkpoint on the way, stages 3 and 5 with an event of
 - The named characters in `actors/characters/` use the same figures, but each moves by itself on a way of a few markers. They are in the node group `characters`, and the residents walk round them. A solid thing that belongs to a character, such as the crate of Sych, counts as a bystander at its own position.
 - `CharacterTalk.call_out()` says a line to somebody who is too far away for a conversation.
 - `PlayerPurse.set_map(state, kind)` is the only place where the player gets a map. She keeps one of each kind, `true_map` and `free_map`. Only `true_map` teaches the fact `tunnels_are_on_the_map`, also in a loaded game. `map_changed(kind)` and `map_taken(kind)` tell PlayerMap.
+- The words on both maps are keys of `texts/` with `MAP_` in front. `MapLetters` draws every letter of both alphabets that they need. An English word that would touch something at the place of the Ukrainian one has a place of its own beside it. `PlayerMap` draws the sheet anew when the language changes.
 - The sheet is drawn by `MapSheet` with `MapPlaces` and `MapWays`. The tunnels are in `MapTunnels` (places) and `MapTunnelsDrawing` (drawing), and `MapPen` holds the strokes that all of them share. A test holds `MapTunnels` against the walls of the level.
 
 ## Enemy AI
@@ -315,28 +319,30 @@ A custom `Resource` class, `data/balance.gd`, declares one typed `@export` field
   "kind": "talk",
   "text_uk": "Дзвін старий. Старі речі розмовляють самі.",
   "spoken_uk": "Дзвін стари́й. Старі́ ре́чі розмовля́ють самі́.",
+  "text_en": "The bell is old. Old things talk to themselves.",
   "audio": "audio/voice/teofila_bell_01.ogg",
+  "audio_en": "audio/voice/en/teofila_bell_01.ogg",
   "stage": 2,
   "water": "any",
   "requires": []
 }
 ```
 
-The sample line means "The bell is old. Old things talk by themselves."
-
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique line id, in the form `<speaker>_<topic>_<nn>` |
 | `speaker` | Lowercase character id: `myroslava`, `teofila`, `hnat`, `yurchyk`, `ostap`, `sych`, `guard` for the guard of the footbridge, or `resident_1` to `resident_4` for the shared resident voices |
 | `kind` | `talk` for a line of a conversation, `rumour` for one that a resident tells near the player, `event` for one that Story, Intro, Ending, Summons or the quarrel plays, `whisper` for one that a resident whispers when the water falls in stage 3, `aside` for what Myroslava says to herself: the id names the moment |
-| `text_uk` | Ukrainian text, also shown as the subtitle |
-| `spoken_uk` | Optional: the same text with stress marks, for the recording |
-| `audio` | Path of the recording |
+| `text_uk`, `text_en` | The text in both languages, also shown as the subtitle |
+| `spoken_uk`, `spoken_en` | Optional: what is sent to the voice when it differs from the subtitle. The same words in both languages: in Ukrainian with stress marks, and a star before the strongest word. Stress marks in English have no effect, because the sounds of the words are in `tools/voices/sounds_en.txt` |
+| `audio`, `audio_en` | Paths of the two recordings |
 | `stage` | The first story stage in which the line can be heard. A note for whoever records it: the game does not look at it, because the water and the facts decide. A test checks that they agree |
 | `water` | `any` or a water state name |
 | `requires`, `unless` | Facts the player must know, and facts she must not know because they have made the line untrue, for rumours. For a conversation the conditions are in `talks.json` |
 
 Recordings are OGG Vorbis, mono, 48 kHz. `tools/make_voices.sh` records every line whose text, direction or voice has changed and compares the recording with the text. A file recorded by a person is noted with `--by-hand` and is then never replaced unless its line is named. `--draft` computes a draft without a key; a draft fails the test of criterion 5.2.
+
+The English recordings are made by the same tool with `--english` and have their own lists, `tools/voices/built_en.json` and `recordings_check_en.tsv`. The voices get the sounds of the words instead of English letters, as a Ukrainian says them, except in the lines named in `WITHOUT_ACCENT`, which have no accent. `tools/voices/sounds_en.txt` holds these sounds, so a new English word needs a row there; `--check` names the words that have none. A recording may be at most 40 % longer than the Ukrainian one, or 1 second for a short line, because the scenes were cut for these lengths, and all whispers together at most 5 %, because half of them are true only for a while. How the accent is made and how it gets weaker or stronger is in [tools/voices/README.md](../tools/voices/README.md#the-english-voices).
 
 ### talks.json
 
@@ -351,10 +357,18 @@ How lines form conversations. For each character the first talk in the file that
 | `lines` | Ids of the lines in order, also those of Myroslava |
 | `teaches` | Facts the player knows once the talk has ended. One that was broken off teaches only what came with the lines that were over |
 | `teaches_with` | Optional: facts she knows as soon as a certain line is over, also if the talk is broken off afterwards. An object of line ids, each with a list of facts |
-| `answers` | Optional: up to three answers of the player, each with `text_uk` for the option, the `line` she says then, and the talk that follows, `then` |
+| `answers` | Optional: up to three answers of the player, each with `text_uk` and `text_en` for the option, the `line` she says then, and the talk that follows, `then` |
 | `leads_to` | Optional: the talk that goes on by itself when this one has ended, if it is allowed then |
 | `only_after` | The talk can be reached only through an answer, or because another one leads to it |
 | `turns` | Talks with the same conditions take turns |
+
+### texts/uk.po and texts/en.po
+
+- Two gettext files with the same keys, such as `MENU_CONTINUE`, in the same order. The engine reads them itself: they are listed in `project.godot` under `internationalization`, with Ukrainian as the language that stands in for a missing text.
+- A `Label` or `Button` whose whole text is a key translates it by itself, also when the language changes. Whoever puts a text together with a key name or a number calls `tr()`, in static functions `TranslationServer.translate()`, and does it again on `Settings.changed`. Numbers with a noun use `tr_n()`, in static functions `TranslationServer.translate_plural()`, with the plural forms of each language.
+- In code and scenes stands the key, never the text. The help of `--debug-keys` and `--probe` is the exception, because no player sees it. «Українська» in the choice of the language is written in itself on purpose.
+- A new text is added to both files. Tests compare the keys and the places for numbers and names, and look for Cyrillic letters on the English screen.
+- `python3 tools/voices/side_by_side.py` writes all lines and texts of both languages beside each other, to be read by a person.
 
 ### crowd.json
 
@@ -399,21 +413,24 @@ A file with an unknown `version` is treated as corrupted.
 
 ## VoicePlayer
 
-- Plays a line by its id and shows the subtitle.
+- Plays a line by its id and shows the subtitle, both in the language of the settings. `Lines` gives `text` and `audio` in that language, and `Talks` the answers. VoicePlayer asks which language it is only for the length of the rows.
 - Never lets two story lines sound at once; a new story line waits until the current one ends.
 - If a recording does not exist yet, shows the text only.
 - Plays each voice from the speaker's position through `AudioStreamPlayer3D`. The zone in which the speaker stands when a line begins chooses the reverb bus (`ZoneEcho.bus_at()`). What Myroslava tells in the introduction and at the end goes to `Voice` without an echo. Lines of Myroslava have no direction.
-- How far a voice is heard and has subtitles are `voice_heard_m` and `rumour_heard_m` in the balance. A speaker in `Lines.KNOWN_BY` is «Незнайомець» in the subtitle until its fact is known.
+- How far a voice is heard and has subtitles are `voice_heard_m` and `rumour_heard_m` in the balance. A speaker in `Lines.KNOWN_BY` is «Незнайомець», in English "Stranger", in the subtitle until its fact is known.
 - On `bell_rang` residents' lines pause and resume after the bell.
 - `play()` takes `can_be_skipped`. The player asks `can_skip()` and calls `skip()`: the line then ends in the next physics tick with `line_ended`, as if its time was over, so whoever waits for it goes on without knowing. `was_skipped()` tells the difference to whoever wants to shorten the pause after it. The player also tells with `offer_skip()` whether E is free for it, and the hint is shown only then.
 - Three kinds of lines: `play()` for a conversation, in which each line waits for the one before it; `play_rumour()` for a resident and for what Myroslava says to herself, which is refused while anybody speaks, while an answer is awaited and while the bell rings; and `play_whisper()`, which is refused like a rumour but lets two different residents sound at once. A conversation breaks off rumours and whispers.
 - `ask()` shows up to three short answers, chosen with the keys 1 to 3.
 - The subtitle shows only as long as the speaker can be heard: 25 metres for a conversation and a whisper that is called out, 14 metres for a rumour and the other whispers.
 - With larger subtitles a line that no longer fits in two rows is shown in parts, each for its share of the time.
+- A row holds up to 51 letters in Ukrainian and 55 in English, which are narrower.
+- A line that sounds while the language changes is said to its end as it began. The next one is in the new language. Names, answers and hints change at once.
 
 ## Settings
 
 - `user://settings.cfg` holds what differs from the project: values in `[values]`, keys in `[keys]` as physical key codes, so that they work with every layout. A wrong value in the file is left out without a message; only lines of a strict form are read at all, because a `ConfigFile` can contain objects.
+- `language` is `uk` or `en`. At the first start the game is Ukrainian if the system is, and English otherwise, and the file is written. Whoever has played version 1.0.0 goes on in Ukrainian: their file names no language, or they have a saved game and no file. The button for the default values keeps the language. `--english` starts in English for one run and leaves the language in the file as it was; tests and `--game` begin in Ukrainian.
 - Whoever changes a value calls `Settings.save()` afterwards, which writes the file and sends `changed`. Texts that name a key ask `Settings.key_name()`.
 - `Settings.apply()` applies a value and sends `changed` without writing the file. It serves a held key; `save()` follows when the key is let go.
 - `PLAY_ACTIONS` are the actions of the game, `QUICK_ACTIONS` those that change settings, and `ACTIONS` is both. If a file does not know a quick action and has given its key away, the action gets the first free key of `SPARE_KEYS`.
@@ -425,6 +442,7 @@ A file with an unknown `version` is treated as corrupted.
 - `App` in `menu/app.gd` is the only script that knows the ways between the main menu, the game and the credits. The level is loaded in a thread behind a moving picture (`LoadingCurtain`). `LevelPreparation` in `menu/level_preparation.gd` does slow work ahead in portions of 12 ms, and `FirstDraw` in `menu/first_draw.gd` draws every material of the level once before the game is seen. The level stands paused until then. `LoadingScreen` serves the reading thread many times in each picture, because that thread waits for the main thread with every mesh and texture; once per picture would make each start several times as long. The first start of a build on a Mac finishes all shaders, which takes about 7 seconds more. FirstDraw waits for that without a picture of the level, so that the loading screen goes on moving.
 - **Loading.** A script of the level must not `preload` a scene or resource that brings a script of its own; it takes it through an `@export` variable that its scene sets. The engine compiles scripts on worker threads behind the loading picture. A preload there hands the scene to another thread, that thread waits for the compiler, and now and then the loading never ended (9 of 146 starts in Phase 5). Only what the autoloads have read before, such as `data/balance.tres`, may be preloaded. `test_project` checks it.
 - The pause menu is a part of `level/game.tscn` and stops the scene tree. Whoever ends a pause does it in `_process()`, because the engine reports errors if bodies that move with the water go on in a physics tick.
+- `App.is_new_game` tells the loading screen whether a new game begins. Only then, and only in English, `LoadingCurtain` shows the text about the accent, and the game waits at least `reading_s` for whoever reads it.
 - `--game` starts the level without a menu, without saving and without the settings of the player.
 
 ## Asset pipeline
@@ -459,7 +477,8 @@ The crowd, with its rumours, reports the time that it has used so far as the mon
 - The scripted walker, `tests/scripted_walker.gd`, walks the real player along a route with simulated keys. Tests of the whole level use it, with physics running faster than the clock.
 - Tests of sneaking use a careful form of that walker, `tests/sneaking_walker.gd`: it stops while one more step would give the player away, and knows only what she can see or hear. They begin at different moments of the patrols, because a way may be free by chance.
 - One test counts the omni lights that reach each wall and floor behind the brickwork while the guards carry their lanterns around.
-- One test checks `lines.json` against the recordings present.
+- Three tests watch over the two languages. `test_texts.gd` compares the files of `texts/` with each other and with what scripts and scenes use. `test_english.gd` opens every screen in English, looks for Ukrainian letters and measures whether a text is cut off or covered; a new text needs a screen in `tests/game_screens.gd`. `test_first_release.gd` compares the Ukrainian version with release 1.0.0, whose texts and checksums are in `tests/data/`. `tools/capture_texts.sh` takes pictures of all these screens for a person to look at.
+- One test checks `lines.json` against the recordings present, in both languages. Tests begin in Ukrainian, and one that changes the language puts it back.
 - Automated playthroughs walk the whole level with real keys, once for each ending and once without an attack. Others begin with games saved at several places, also after the silence at the beginning of the long tunnel, or go unusual ways.
 - Phase 0 captures the scene from five fixed viewpoints. Headless mode does not render, so this runs in a normal window: `tools/capture.sh` moves the camera through the five viewpoints of `level/hall_layout.json` and saves a PNG from each.
 

@@ -240,7 +240,7 @@ The other market stalls are scenery.
 
 ## Voice-over content
 
-Every line on the level is voiced in Ukrainian: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 24 resident rumours, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 67 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
+Every line on the level is voiced twice, in Ukrainian and in English: the conversations of Myroslava, Teofila, Hnat, Yurchyk and Ostap, of the guard at the footbridge and of Sych, 24 resident rumours, 12 whispers for the moment in which the water runs away, one call that sends her to Hnat, what the seller of the rags says, a quarrel at the fish cages, and 67 lines that Myroslava says to herself. Each of the five characters, Myroslava included, has their own voice, and so have the guard and Sych; the rumours are shared among four resident voices. That makes eleven voices.
 
 **How people speak.** Nobody speaks like a book. Everybody has a manner of their own, in the words and in the voice, and people laugh, sigh, cough, stammer and lose their temper:
 
@@ -258,7 +258,7 @@ Every line on the level is voiced in Ukrainian: the conversations of Myroslava, 
 | Resident 3 | A grumbling old man, "ге", "тьху", "холера" |
 | Resident 4 | A frightened girl, breathless, giggles from nerves |
 
-They are all native speakers of Ukrainian without a foreign accent; the difference lies in the words, the pace and the temper.
+In Ukrainian they are all native speakers without a foreign accent; the difference lies in the words, the pace and the temper. In English the same voices speak as native speakers would put it, with colloquial words, but with a Ukrainian accent that can be heard in every line and is easy to understand. Only the introduction and Myroslava's last monologue are in correct English without an accent: there she tells her story to the player, and not to the people of the station. The manners stay, told with English means: Teofila says "dearie" and "yoi", Hnat "in accordance with procedure", Yurchyk "cross my heart", the old man "bah". The names and words of the English texts, and the manner of everybody in them, are in [the glossary of Phase 6](../phases/phase-6/glossary.md).
 
 **What she says to herself.** Myroslava comments on what happens to her: a map held upside down, a missed shot, a bite, a stove, a guard who runs away. On the way in, in the hall and while she waits, several such lines follow each other. She does not speak over anybody, over the bell or when an enemy is about to strike, does not say the same again before all lines for a moment have been heard, and never tells where to go. What happens again and again she comments on only every third time. What she reads on the gate of the sluice, on the wall of the long tunnel and at its end she remarks on without the usual pause between two remarks. The inscription on the sluice she reads from the walkway before it, once in a game, in five lines that belong together. After the silence she says that it is deep and that she is afraid as soon as she stands at the edge of the flood in the sluice hall, and later whenever she goes into deep water there. From the talk with Ostap on she makes no jokes, except in pain and at the wall that closes the way back. Once she quarrels with a woman who tends the fish cages; the player can walk away.
 
@@ -464,6 +464,10 @@ Every number in this document's mechanics lives in `data/balance.tres`, so balan
 | `sych_calls_at_m` | 7.5 | Distance at which Sych calls her when she comes near for the first time |
 | `sych_calls_again_after_s` | 3 | He calls once more so long after that if she has not come to him |
 | `sych_calls_again_at_m` | 18 | The second call comes only while she is not farther away than this |
+| `sign_read_at_letters` | 30 | In another language than Ukrainian: a sign is read from so many heights of its letters away |
+| `sign_read_aside_deg` | 70 | and from so far to the side of the straight view |
+| `sign_looked_at_deg` | 10 | and when she looks past it by no more than this |
+| `sign_read_light` | 0.005 | So much light from lamps has to fall on it; a white lamp of energy 1 gives 1 at 1 metre |
 | `matches_at_start` | 5 | Matches that she has at the beginning of a new game |
 | `matches_in_tube` | 2 | Matches in one tube |
 | `map_price_matches` | 3 | Price of a map from Sych, in matches. Yurchyk's cost nothing |

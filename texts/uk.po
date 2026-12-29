@@ -1,0 +1,1102 @@
+# All texts of the screen in Ukrainian. The lines that people say are in data/lines.json.
+# The other language has the same keys: tests/test_texts.gd compares them.
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+# --- Who speaks, in front of a subtitle
+msgid "NAME_MYROSLAVA"
+msgstr "Мирослава"
+
+msgid "NAME_TEOFILA"
+msgstr "Теофіла"
+
+msgid "NAME_HNAT"
+msgstr "Гнат Цеголка"
+
+msgid "NAME_YURCHYK"
+msgstr "Юрчик"
+
+msgid "NAME_OSTAP"
+msgstr "Остап"
+
+msgid "NAME_GUARD"
+msgstr "Вартовий"
+
+msgid "NAME_SYCH"
+msgstr "Сич"
+
+msgid "NAME_RESIDENT_1"
+msgstr "Мешканка"
+
+msgid "NAME_RESIDENT_2"
+msgstr "Мешканець"
+
+msgid "NAME_RESIDENT_3"
+msgstr "Старий мешканець"
+
+msgid "NAME_RESIDENT_4"
+msgstr "Молода мешканка"
+
+msgid "NAME_STRANGER"
+msgstr "Незнайомець"
+
+# --- The names of keys and mouse buttons. The other keys are called as on the keyboard
+msgid "KEY_MOUSE_LEFT"
+msgstr "ліва кнопка миші"
+
+msgid "KEY_MOUSE_RIGHT"
+msgstr "права кнопка миші"
+
+msgid "KEY_MOUSE_MIDDLE"
+msgstr "середня кнопка миші"
+
+msgid "KEY_MOUSE_SIDE_1"
+msgstr "бічна кнопка миші 1"
+
+msgid "KEY_MOUSE_SIDE_2"
+msgstr "бічна кнопка миші 2"
+
+msgid "KEY_NAME_SPACE"
+msgstr "Пробіл"
+
+msgid "KEY_NAME_COMMA"
+msgstr "кома"
+
+msgid "KEY_NAME_PERIOD"
+msgstr "крапка"
+
+msgid "KEY_NAME_SEMICOLON"
+msgstr "крапка з комою"
+
+msgid "KEY_NAME_APOSTROPHE"
+msgstr "апостроф"
+
+msgid "KEY_NAME_MINUS"
+msgstr "мінус"
+
+# --- Hints with the name of a key in front or inside
+msgid "HINT_NEXT"
+msgstr "%s – далі"
+
+msgid "HINT_HOLD_TO_SKIP"
+msgstr "Утримуйте %s, щоб пропустити"
+
+msgid "HINT_KEYS"
+msgstr "%s – клавіші"
+
+msgid "HINT_KEYS_DURING_GAME"
+msgstr "%s – клавіші під час гри"
+
+msgid "HINT_LAMP"
+msgstr "%s – лампа"
+
+msgid "HINT_CRANK"
+msgstr "%s – крутити ручку (тримати)"
+
+msgid "HINT_FOLD_MAP"
+msgstr "%s – скласти"
+
+msgid "HINT_NEXT_MAP"
+msgstr "%s – мапа Юрчика"
+
+msgid "HINT_MAP"
+msgstr "%s – мапа"
+
+msgid "HINT_WIPE_GUN"
+msgstr "%s – протерти рушницю"
+
+# --- What can be done with a thing in reach. The key and a dash stand in front of it
+msgid "PROMPT_TALK"
+msgstr "Поговорити"
+
+msgid "PROMPT_TALK_ARMED"
+msgstr "Сховайте зброю, щоб поговорити"
+
+msgid "PROMPT_BUY_MAP_ARMED"
+msgstr "Сховайте зброю, щоб купити мапу"
+
+msgid "PROMPT_TAKE_MAP_ARMED"
+msgstr "Сховайте зброю, щоб узяти мапу"
+
+msgid "PROMPT_BUY_MAP"
+msgstr "Мапа"
+
+msgid "PROMPT_TAKE_MAP"
+msgstr "Узяти мапу"
+
+msgid "PROMPT_HAS_MAP"
+msgstr "Мапа на цю воду вже є"
+
+msgid "PROMPT_BUY_RAG"
+msgstr "Промаслена ганчірка"
+
+msgid "PROMPT_TAKE_MATCHES"
+msgstr "Узяти сірники"
+
+msgid "PROMPT_TAKE_HARPOON"
+msgstr "Узяти гарпун"
+
+msgid "PROMPT_TAKE_HARPOONS_2"
+msgstr "Узяти 2 гарпуни"
+
+msgid "PROMPT_TAKE_HARPOONS_3"
+msgstr "Узяти 3 гарпуни"
+
+msgid "PROMPT_PULL_HARPOON"
+msgstr "Витягти гарпун"
+
+msgid "PROMPT_LIFT_HARPOON"
+msgstr "Підняти гарпун"
+
+msgid "PROMPT_DRY_GUN"
+msgstr "Висушити рушницю"
+
+msgid "PROMPT_STOVE"
+msgstr "Тут можна висушити рушницю"
+
+msgid "PROMPT_FERRY_CROSS"
+msgstr "Переправитися"
+
+msgid "PROMPT_FERRY_CALL"
+msgstr "Покликати човен"
+
+msgid "PROMPT_BELL_CABLE"
+msgstr "Трос дзвона"
+
+msgid "PROMPT_BELL_RING"
+msgstr "Ударити в дзвін"
+
+msgid "PROMPT_BELL_RUNG"
+msgstr "Дзвін уже бив"
+
+msgid "PROMPT_BELL_TORN"
+msgstr "Трос обірвано"
+
+msgid "PROMPT_WHEEL_JAMMED"
+msgstr "Заклинило"
+
+msgid "PROMPT_SLUICE_REST"
+msgstr "Вентиль. Приржавів"
+
+msgid "PROMPT_SLUICE_OPEN"
+msgstr "Відкрити шлюз"
+
+msgid "PROMPT_SLUICE_OPENED"
+msgstr "Шлюз відкрито"
+
+msgid "PROMPT_DOOR_UNBOLT"
+msgstr "Відсунути засув"
+
+msgid "PROMPT_DOOR_BOLTED_THERE"
+msgstr "Засунуто з того боку"
+
+msgid "PROMPT_DOOR_BOLT_STUCK"
+msgstr "Засув. Не піддається"
+
+msgid "PROMPT_DOOR_BOLTED_INSIDE"
+msgstr "Засунуто зсередини"
+
+msgid "PROMPT_DOOR_LOCKED_INSIDE"
+msgstr "Зачинено зсередини"
+
+msgid "PROMPT_TOO_FEW_MATCHES"
+msgstr "(є лише %d)"
+
+msgid "PROMPT_NO_MATCHES"
+msgstr "(немає жодного)"
+
+# --- What the player has
+msgid "COUNT_MATCHES"
+msgid_plural "COUNT_MATCHES"
+msgstr[0] "%d сірник"
+msgstr[1] "%d сірники"
+msgstr[2] "%d сірників"
+
+msgid "NOTE_MATCHES"
+msgstr "Сірники: %d"
+
+msgid "NOTE_RAGS"
+msgstr "Ганчірки: %d"
+
+# --- The inscriptions of the station that the screen translates. The Ukrainian version never shows these texts
+msgid "SIGN_TODAY"
+msgstr "Сьогодні"
+
+msgid "SIGN_TO_DRY_FORD"
+msgstr "На Сухий Брід"
+
+msgid "SIGN_DRY_FORD"
+msgstr "Сухий Брід"
+
+msgid "SIGN_DRY_FORD_50_M"
+msgstr "Сухий Брід, 50 м"
+
+msgid "SIGN_HIGHEST_WATER"
+msgstr "Найвища вода"
+
+msgid "SIGN_TO_SLUICE_VALVE"
+msgstr "До вентиля шлюзу"
+
+# --- Captions for sounds, in square brackets, with a direction after a comma
+msgid "CAPTION_FEELER_STRIKES"
+msgstr "мацак нападає"
+
+msgid "CAPTION_FEELER_COMES_OUT"
+msgstr "мацак вискочив"
+
+msgid "CAPTION_GUARD_ALERT"
+msgstr "охоронець насторожився"
+
+msgid "CAPTION_FEELER_ALERT"
+msgstr "мацак щось почув"
+
+msgid "CAPTION_BREATHLESS"
+msgstr "Мирослава задихається"
+
+msgid "CAPTION_DAM_CRACKS"
+msgstr "гребля тріщить"
+
+msgid "CAPTION_BELL"
+msgstr "дзвін"
+
+msgid "CAPTION_WATER_RISES"
+msgstr "вода прибуває"
+
+msgid "CAPTION_SLUICE_TURNS"
+msgstr "старий шлюз підіймається"
+
+msgid "CAPTION_SLUICE_GROANS"
+msgstr "старий шлюз стогне"
+
+msgid "CAPTION_VAULT_FALLS"
+msgstr "склепіння обвалюється"
+
+msgid "CAPTION_HUT_BREAKS"
+msgstr "хатина ламається"
+
+msgid "CAPTION_GANGWAY_BREAKS"
+msgstr "місток ламається"
+
+msgid "CAPTION_TIER_BREAKS"
+msgstr "нижній ярус ламається"
+
+msgid "CAPTION_LOAD_FALLS"
+msgstr "вантаж падає"
+
+msgid "CAPTION_GUARD_STEPS"
+msgstr "кроки охоронця"
+
+msgid "CAPTION_FEELER_CRAWLS"
+msgstr "мацак повзе"
+
+msgid "CAPTION_SWARM"
+msgstr "мацаки кишать"
+
+msgid "CAPTION_FEELER_NEAR"
+msgstr "мацак поруч"
+
+msgid "CAPTION_FEELER_DIES"
+msgstr "мацак конає"
+
+msgid "CAPTION_FEELER_HURT"
+msgstr "мацака поранено"
+
+msgid "CAPTION_GUARD_HURT"
+msgstr "охоронця поранено"
+
+msgid "CAPTION_LAMPS_FAIL"
+msgstr "лампи потріскують і гаснуть"
+
+msgid "CAPTION_WATER_FALLS"
+msgstr "вода спадає"
+
+msgid "CAPTION_LAMP_BREAKS"
+msgstr "лампа розбивається"
+
+msgid "CAPTION_MISFIRE"
+msgstr "осічка"
+
+msgid "CAPTION_OWN_STRIKE"
+msgstr "удар гарпуна чути далеко"
+
+msgid "CAPTION_OWN_SHOT"
+msgstr "ваш постріл чути далеко"
+
+msgid "CAPTION_OWN_WATER"
+msgstr "ваш плескіт чути далеко"
+
+msgid "CAPTION_OWN_RUN"
+msgstr "ваші кроки чути далеко"
+
+msgid "CAPTION_OWN_CRANK"
+msgstr "ручку лампи чути далеко"
+
+msgid "CAPTION_ROPE_CREAKS"
+msgstr "мотузка скрипить"
+
+msgid "SIDE_AHEAD"
+msgstr "попереду"
+
+msgid "SIDE_RIGHT"
+msgstr "праворуч"
+
+msgid "SIDE_BEHIND"
+msgstr "позаду"
+
+msgid "SIDE_LEFT"
+msgstr "ліворуч"
+
+# --- The menus
+msgid "TITLE_GAME"
+msgstr "Полтва"
+
+msgid "TITLE_LEVEL"
+msgstr "Сухий Брід"
+
+msgid "MENU_CONTINUE"
+msgstr "Продовжити"
+
+msgid "MENU_NEW_GAME"
+msgstr "Нова гра"
+
+msgid "MENU_SETTINGS"
+msgstr "Налаштування"
+
+msgid "MENU_CREDITS"
+msgstr "Титри"
+
+msgid "MENU_QUIT"
+msgstr "Вийти"
+
+msgid "MENU_YES"
+msgstr "Так"
+
+msgid "MENU_BACK"
+msgstr "Назад"
+
+msgid "MENU_LOADING"
+msgstr "Завантаження…"
+
+msgid "MENU_ACCENT"
+msgstr "Тут усі говорять англійською з українським акцентом. Так задумано: дія відбувається у Львові."
+
+msgid "MENU_SAVE_UNREADABLE"
+msgstr "Збережену гру не вдалося прочитати"
+
+msgid "MENU_SAVE_BROKEN_TEXT"
+msgstr "Файл пошкоджено, або його записала інша версія гри. Продовжити не вдасться, але можна почати рівень спочатку."
+
+msgid "MENU_SAVE_BROKEN_YES"
+msgstr "Почати рівень спочатку"
+
+msgid "MENU_NEW_GAME_ASK"
+msgstr "Почати нову гру?"
+
+msgid "MENU_NEW_GAME_TEXT"
+msgstr "%s. Цю збережену гру буде втрачено."
+
+msgid "MENU_NEW_GAME_YES"
+msgstr "Почати нову гру"
+
+msgid "MENU_SAVE_STATE"
+msgstr "Етап %d з %d: «%s», зіграно %s"
+
+msgid "MENU_MINUTES"
+msgstr "%d хв"
+
+msgid "MENU_UNDER_A_MINUTE"
+msgstr "менше хвилини"
+
+msgid "STAGE_1"
+msgstr "Вхід"
+
+msgid "STAGE_2"
+msgstr "Станція"
+
+msgid "STAGE_3"
+msgstr "Посуха"
+
+msgid "STAGE_4"
+msgstr "Закинуті тунелі"
+
+msgid "STAGE_5"
+msgstr "Великий приплив"
+
+msgid "PAUSE_TITLE"
+msgstr "Пауза"
+
+msgid "PAUSE_CHECKPOINT"
+msgstr "Повернутися до контрольної точки"
+
+msgid "PAUSE_QUIT"
+msgstr "Вийти до головного меню"
+
+msgid "PAUSE_CHECKPOINT_ASK"
+msgstr "Повернутися до контрольної точки?"
+
+msgid "PAUSE_CHECKPOINT_TEXT"
+msgstr "Шлях, пройдений після неї, доведеться пройти ще раз."
+
+msgid "PAUSE_CHECKPOINT_YES"
+msgstr "Повернутися"
+
+msgid "PAUSE_QUIT_ASK"
+msgstr "Вийти до головного меню?"
+
+msgid "PAUSE_QUIT_SAVED"
+msgstr "Гра продовжиться з останньої контрольної точки."
+
+msgid "PAUSE_QUIT_UNSAVED"
+msgstr "Цю гру не збережено, тож продовжити її не вдасться."
+
+msgid "PAUSE_QUIT_YES"
+msgstr "Вийти"
+
+# --- The settings
+msgid "SETTINGS_TITLE"
+msgstr "Налаштування"
+
+msgid "SETTINGS_TAB_CONTROLS"
+msgstr "Керування"
+
+msgid "SETTINGS_TAB_QUICK_KEYS"
+msgstr "Швидкі клавіші"
+
+msgid "SETTINGS_TAB_SOUND"
+msgstr "Звук"
+
+msgid "SETTINGS_TAB_SUBTITLES"
+msgstr "Субтитри"
+
+msgid "SETTINGS_TAB_DISPLAY"
+msgstr "Екран"
+
+msgid "SETTINGS_LANGUAGE"
+msgstr "Мова"
+
+msgid "SETTINGS_BRIGHTNESS_TEST"
+msgstr "Яскравість добра, коли лівий квадрат ледь видно, а правий видно добре."
+
+msgid "SETTINGS_RESET"
+msgstr "Скинути все"
+
+msgid "SETTINGS_DONE"
+msgstr "Готово (Esc)"
+
+msgid "SETTINGS_RESET_ASK"
+msgstr "Скинути всі налаштування й клавіші?"
+
+msgid "SETTINGS_RESET_YES"
+msgstr "Так, скинути"
+
+msgid "SETTINGS_RESET_NO"
+msgstr "Ні"
+
+msgid "SETTINGS_YES"
+msgstr "Так"
+
+msgid "SETTINGS_NO"
+msgstr "Ні"
+
+msgid "SETTINGS_ON"
+msgstr "Увімкнено"
+
+msgid "SETTINGS_OFF"
+msgstr "Вимкнено"
+
+msgid "SETTINGS_HOLD"
+msgstr "Утримувати"
+
+msgid "SETTINGS_TOGGLE"
+msgstr "Перемикати"
+
+msgid "SETTINGS_TEXT_USUAL"
+msgstr "Звичайний"
+
+msgid "SETTINGS_TEXT_LARGER"
+msgstr "Більший"
+
+msgid "SETTINGS_TEXT_LARGEST"
+msgstr "Найбільший"
+
+msgid "SETTINGS_WINDOWED"
+msgstr "У вікні"
+
+msgid "SETTINGS_FULLSCREEN"
+msgstr "На весь екран"
+
+msgid "SETTINGS_NOTE_CONTROLS"
+msgstr "Щоб змінити клавішу, оберіть її та натисніть іншу. Кнопки миші теж підходять."
+
+msgid "SETTINGS_NOTE_QUICK_KEYS"
+msgstr "Ці клавіші міняють налаштування просто під час гри. Кожній можна дати іншу."
+
+msgid "SETTINGS_NOTE_SOUND"
+msgstr "Коли відпустити повзунок, прозвучить приклад. Музика грає й без нього."
+
+msgid "SETTINGS_NOTE_SUBTITLES"
+msgstr "Відповіді в розмовах видно завжди, навіть без субтитрів."
+
+msgid "SETTINGS_NOTE_SILENT"
+msgstr "Звук вимкнено, тож нічого не чути. Увімкніть його або змініть загальну гучність."
+
+msgid "SETTINGS_PRESS_A_KEY"
+msgstr "Натисніть клавішу…"
+
+msgid "SETTINGS_NOTE_WAITING"
+msgstr "Натисніть клавішу або кнопку миші. Esc – залишити, як було."
+
+msgid "SETTINGS_NOTE_REFUSED"
+msgstr "Клавіші F1–F4 зайняті. Натисніть іншу. Esc – залишити, як було."
+
+msgid "SETTINGS_NOTE_RESET"
+msgstr "Усі налаштування й клавіші знову такі, як на початку."
+
+msgid "SETTINGS_KEYS_SWAPPED"
+msgstr "Клавіші помінялися місцями: «%s» – %s, «%s» – %s."
+
+msgid "SETTINGS_KEY_SET"
+msgstr "«%s» – %s."
+
+msgid "SETTINGS_MOUSE_SENSITIVITY"
+msgstr "Чутливість миші"
+
+msgid "SETTINGS_INVERT_Y"
+msgstr "Інвертувати вертикаль миші"
+
+msgid "SETTINGS_RUN_KEY"
+msgstr "Клавіша бігу"
+
+msgid "SETTINGS_CROUCH_KEY"
+msgstr "Клавіша присідання"
+
+msgid "SETTINGS_SOUND"
+msgstr "Звук"
+
+msgid "SETTINGS_VOLUME_MASTER"
+msgstr "Загальна гучність"
+
+msgid "SETTINGS_VOLUME_VOICE"
+msgstr "Голоси"
+
+msgid "SETTINGS_VOLUME_MUSIC"
+msgstr "Музика"
+
+msgid "SETTINGS_VOLUME_EFFECTS"
+msgstr "Інші звуки"
+
+msgid "SETTINGS_SUBTITLES"
+msgstr "Субтитри"
+
+msgid "SETTINGS_CAPTIONS"
+msgstr "Підписи до звуків"
+
+msgid "SETTINGS_TEXT_SIZE"
+msgstr "Розмір тексту"
+
+msgid "SETTINGS_WINDOW"
+msgstr "Гра"
+
+msgid "SETTINGS_HEAD_BOB"
+msgstr "Погойдування під час ходьби"
+
+msgid "SETTINGS_BRIGHTNESS"
+msgstr "Яскравість"
+
+# --- The actions in the settings
+msgid "ACTION_MOVE_FORWARD"
+msgstr "Іти вперед"
+
+msgid "ACTION_MOVE_BACK"
+msgstr "Іти назад"
+
+msgid "ACTION_MOVE_LEFT"
+msgstr "Крок ліворуч"
+
+msgid "ACTION_MOVE_RIGHT"
+msgstr "Крок праворуч"
+
+msgid "ACTION_RUN"
+msgstr "Бігти"
+
+msgid "ACTION_CROUCH"
+msgstr "Присісти"
+
+msgid "ACTION_INTERACT"
+msgstr "Говорити, брати, відчиняти"
+
+msgid "ACTION_LAMP"
+msgstr "Лампа"
+
+msgid "ACTION_CRANK"
+msgstr "Крутити ручку лампи"
+
+msgid "ACTION_SHOOT"
+msgstr "Стріляти"
+
+msgid "ACTION_STRIKE"
+msgstr "Ударити ключем"
+
+msgid "ACTION_HOLSTER"
+msgstr "Дістати чи сховати зброю"
+
+msgid "ACTION_MAP"
+msgstr "Мапа"
+
+msgid "ACTION_ANSWER_1"
+msgstr "Перша відповідь"
+
+msgid "ACTION_ANSWER_2"
+msgstr "Друга відповідь"
+
+msgid "ACTION_ANSWER_3"
+msgstr "Третя відповідь"
+
+msgid "ACTION_VOLUME_DOWN"
+msgstr "Гучність: тихіше"
+
+msgid "ACTION_VOLUME_UP"
+msgstr "Гучність: гучніше"
+
+msgid "ACTION_MUSIC_DOWN"
+msgstr "Музика: тихіше"
+
+msgid "ACTION_MUSIC_UP"
+msgstr "Музика: гучніше"
+
+msgid "ACTION_VOICE_DOWN"
+msgstr "Голоси: тихіше"
+
+msgid "ACTION_VOICE_UP"
+msgstr "Голоси: гучніше"
+
+msgid "ACTION_BRIGHTNESS_DOWN"
+msgstr "Яскравість: темніше"
+
+msgid "ACTION_BRIGHTNESS_UP"
+msgstr "Яскравість: світліше"
+
+msgid "ACTION_MOUSE_SLOWER"
+msgstr "Чутливість миші: менша"
+
+msgid "ACTION_MOUSE_FASTER"
+msgstr "Чутливість миші: більша"
+
+msgid "ACTION_SOUND_SWITCH"
+msgstr "Вимкнути чи увімкнути звук"
+
+msgid "ACTION_FULLSCREEN_SWITCH"
+msgstr "На весь екран чи у вікні"
+
+msgid "ACTION_SUBTITLES_SWITCH"
+msgstr "Субтитри"
+
+msgid "ACTION_CAPTIONS_SWITCH"
+msgstr "Підписи до звуків"
+
+msgid "ACTION_KEY_LIST"
+msgstr "Список клавіш"
+
+# --- The settings that a key changes during the game
+msgid "QUICK_ON"
+msgstr "увімкнено"
+
+msgid "QUICK_OFF"
+msgstr "вимкнено"
+
+msgid "QUICK_TURN_ON"
+msgstr "увімкнути"
+
+msgid "QUICK_TURN_OFF"
+msgstr "вимкнути"
+
+msgid "QUICK_TURN_SOUND_ON"
+msgstr "увімкнути звук"
+
+msgid "QUICK_VOLUME"
+msgstr "Гучність"
+
+msgid "QUICK_MUSIC"
+msgstr "Музика"
+
+msgid "QUICK_VOICES"
+msgstr "Голоси"
+
+msgid "QUICK_BRIGHTNESS"
+msgstr "Яскравість"
+
+msgid "QUICK_MOUSE"
+msgstr "Чутливість миші"
+
+msgid "QUICK_QUIETER"
+msgstr "тихіше"
+
+msgid "QUICK_LOUDER"
+msgstr "гучніше"
+
+msgid "QUICK_DARKER"
+msgstr "темніше"
+
+msgid "QUICK_BRIGHTER"
+msgstr "світліше"
+
+msgid "QUICK_SLOWER"
+msgstr "повільніше"
+
+msgid "QUICK_FASTER"
+msgstr "швидше"
+
+msgid "QUICK_SOUND"
+msgstr "Звук"
+
+msgid "QUICK_SUBTITLES"
+msgstr "Субтитри"
+
+msgid "QUICK_CAPTIONS"
+msgstr "Підписи до звуків"
+
+msgid "QUICK_GAME"
+msgstr "Гра"
+
+msgid "QUICK_IS_FULLSCREEN"
+msgstr "на весь екран"
+
+msgid "QUICK_IS_WINDOWED"
+msgstr "у вікні"
+
+msgid "QUICK_TO_FULLSCREEN"
+msgstr "на весь екран"
+
+msgid "QUICK_TO_WINDOW"
+msgstr "у вікно"
+
+# --- The list of all keys
+msgid "LIST_GAME"
+msgstr "Гра"
+
+msgid "LIST_SETTINGS"
+msgstr "Налаштування"
+
+msgid "LIST_WALK"
+msgstr "Іти"
+
+msgid "LIST_RUN"
+msgstr "Бігти"
+
+msgid "LIST_CROUCH"
+msgstr "Присісти"
+
+msgid "LIST_INTERACT"
+msgstr "Говорити, брати, відчиняти"
+
+msgid "LIST_LAMP"
+msgstr "Лампа"
+
+msgid "LIST_CRANK"
+msgstr "Крутити ручку (тримати)"
+
+msgid "LIST_SHOOT"
+msgstr "Стріляти"
+
+msgid "LIST_STRIKE"
+msgstr "Ударити ключем"
+
+msgid "LIST_HOLSTER"
+msgstr "Дістати чи сховати зброю"
+
+msgid "LIST_MAP"
+msgstr "Мапа"
+
+msgid "LIST_ANSWERS"
+msgstr "Відповіді в розмові"
+
+msgid "LIST_PAUSE"
+msgstr "Пауза"
+
+msgid "LIST_VOLUME"
+msgstr "Гучність"
+
+msgid "LIST_MUSIC"
+msgstr "Музика"
+
+msgid "LIST_VOICES"
+msgstr "Голоси"
+
+msgid "LIST_BRIGHTNESS"
+msgstr "Яскравість"
+
+msgid "LIST_MOUSE"
+msgstr "Чутливість миші"
+
+msgid "LIST_SOUND"
+msgstr "Вимкнути чи увімкнути звук"
+
+msgid "LIST_SUBTITLES"
+msgstr "Субтитри"
+
+msgid "LIST_CAPTIONS"
+msgstr "Підписи до звуків"
+
+msgid "LIST_WINDOW"
+msgstr "На весь екран чи у вікні"
+
+msgid "LIST_THIS"
+msgstr "Цей список"
+
+# --- The introduction
+msgid "INTRO_PLACE"
+msgstr "Львів, 2091"
+
+# --- The credits
+msgid "CREDITS_AUTHOR"
+msgstr "Автор гри"
+
+msgid "CREDITS_CLAUDE_CODE"
+msgstr "Гру згенеровано в Claude Code"
+
+msgid "CREDITS_CLAUDE_MODEL"
+msgstr "Модель Claude Opus 5.6"
+
+msgid "CREDITS_MADE_WITH"
+msgstr "Гру зроблено за допомогою"
+
+msgid "CREDITS_ENGINE"
+msgstr "Рушій гри"
+
+msgid "CREDITS_MODELS"
+msgstr "Моделі"
+
+msgid "CREDITS_SCRIPTS"
+msgstr "Скрипти моделей і звуків"
+
+msgid "CREDITS_TESTS"
+msgstr "Автоматичні перевірки"
+
+msgid "CREDITS_VOICES"
+msgstr "Голоси й музика"
+
+msgid "CREDITS_VOICES_TEXT"
+msgstr "Голоси персонажів синтезовано, а музику згенеровано в ElevenLabs. Пісню «Тихо, Полтво» створено в Suno."
+
+msgid "CREDITS_ACCENT"
+msgstr "Український акцент англійських голосів – навмисний."
+
+msgid "CREDITS_MATERIAL"
+msgstr "Моделі, текстури й звуки"
+
+msgid "CREDITS_MATERIAL_TEXT"
+msgstr "Усе інше, що видно й чути, створили скрипти цього проєкту. Чужих моделей, текстур і записів у грі немає. Картинку головного меню згенеровано за описом."
+
+msgid "CREDITS_GODOT_LICENCE"
+msgstr "Ліцензія Godot Engine"
+
+msgid "CREDITS_THANKS"
+msgstr "Дякуємо за гру"
+
+msgid "CREDITS_KEYS"
+msgstr "↓ швидше   ↑ назад   Esc – до головного меню"
+
+msgid "CREDITS_ALL_LICENCES"
+msgstr "Усі ліцензії"
+
+msgid "CREDITS_TO_MENU"
+msgstr "До головного меню"
+
+msgid "CREDITS_LICENCES_TITLE"
+msgstr "Ліцензії складових рушія"
+
+msgid "CREDITS_LICENCES_KEYS"
+msgstr "↑ ↓ PageUp PageDown – гортати   Esc – назад"
+
+msgid "CREDITS_BACK"
+msgstr "Назад"
+
+# --- The two maps, in capitals. MapLetters needs a letter for each sign
+msgid "MAP_TITLE"
+msgstr "СУХИЙ БРІД"
+
+msgid "MAP_OF_SYCH"
+msgstr "МАПА СИЧА"
+
+msgid "MAP_OF_YURCHYK"
+msgstr "МАПА ЮРЧИКА"
+
+msgid "MAP_LOW_WATER"
+msgstr "МАЛА ВОДА"
+
+msgid "MAP_USUAL_WATER"
+msgstr "ЗВИЧАЙНА ВОДА"
+
+msgid "MAP_HIGH_WATER"
+msgstr "ВЕЛИКА ВОДА"
+
+msgid "MAP_WAY_OPEN"
+msgstr "Є ХІД"
+
+msgid "MAP_WAY_CLOSED"
+msgstr "НЕМА ХОДУ"
+
+msgid "MAP_STAIRS"
+msgstr "СХОДИ"
+
+msgid "MAP_LADDER"
+msgstr "ДРАБИНА"
+
+msgid "MAP_BUNK"
+msgstr "НАРИ"
+
+msgid "MAP_BENCH"
+msgstr "ЛАВКА"
+
+msgid "MAP_CAGE"
+msgstr "САДОК НА РИБУ"
+
+msgid "MAP_ENTRANCE"
+msgstr "ВХІД"
+
+msgid "MAP_MARKS"
+msgstr "ПОЗНАЧКИ"
+
+msgid "MAP_GUARD"
+msgstr "ВАРТА"
+
+msgid "MAP_OIL"
+msgstr "ОЛІЯ"
+
+msgid "MAP_FISH"
+msgstr "РИБА"
+
+msgid "MAP_CRESS"
+msgstr "КРЕС-САЛАТ"
+
+msgid "MAP_STOVE"
+msgstr "ПІЧ"
+
+msgid "MAP_FOOD"
+msgstr "ЇЖА"
+
+msgid "MAP_LAMPS"
+msgstr "ЛАМПИ"
+
+msgid "MAP_SOAP"
+msgstr "МИЛО"
+
+msgid "MAP_DYNAMO"
+msgstr "ДИНАМО"
+
+msgid "MAP_CLOTHES"
+msgstr "ОДЯГ"
+
+msgid "MAP_MATCHES"
+msgstr "СІРНИКИ"
+
+msgid "MAP_POTS"
+msgstr "ПОСУД"
+
+msgid "MAP_NETS"
+msgstr "СІТІ"
+
+msgid "MAP_HNAT"
+msgstr "СТАРШИНА ГНАТ"
+
+msgid "MAP_FLOODED"
+msgstr "УСЕ ПІД ВОДОЮ"
+
+msgid "MAP_WHEEL"
+msgstr "КОЛЕСО"
+
+msgid "MAP_BOAT"
+msgstr "ЧОВЕН"
+
+msgid "MAP_FERRY"
+msgstr "ПЕРЕВІЗ"
+
+msgid "MAP_TO_LOWEST"
+msgstr "НА НИЖНІЙ"
+
+msgid "MAP_TO_MIDDLE"
+msgstr "НА СЕРЕДНІЙ"
+
+msgid "MAP_TO_TOP"
+msgstr "НА ВЕРХНІЙ"
+
+msgid "MAP_DOWN"
+msgstr "ВНИЗ"
+
+msgid "MAP_UP"
+msgstr "ВГОРУ"
+
+msgid "MAP_YURCHYK_MAPS"
+msgstr "ЮРЧИК З МАПАМИ"
+
+msgid "MAP_YURCHYK"
+msgstr "ЮРЧИК"
+
+msgid "MAP_BELL"
+msgstr "ДЗВІН"
+
+msgid "MAP_TEOFILA"
+msgstr "ТЕОФІЛА"
+
+msgid "MAP_TIER_TOP"
+msgstr "ВЕРХНІЙ ЯРУС"
+
+msgid "MAP_TIER_MIDDLE"
+msgstr "СЕРЕДНІЙ ЯРУС"
+
+msgid "MAP_TIER_LOWEST"
+msgstr "НИЖНІЙ ЯРУС"
+
+msgid "MAP_LEFT_BANK"
+msgstr "ЛІВИЙ БЕРІГ"
+
+msgid "MAP_RIGHT_BANK"
+msgstr "ПРАВИЙ БЕРІГ"
+
+msgid "MAP_CANAL"
+msgstr "КАНАЛ"
+
+msgid "MAP_MARKET"
+msgstr "РИНОК"
+
+msgid "MAP_TUNNEL"
+msgstr "ТУНЕЛЬ"
+
+msgid "MAP_FOOTBRIDGE"
+msgstr "МІСТОК"
+
+msgid "MAP_ABANDONED"
+msgstr "ЗАКИНУТІ"
+
+msgid "MAP_TUNNELS"
+msgstr "ТУНЕЛІ"
+
+msgid "MAP_KEEP_OUT"
+msgstr "НЕ ХОДИ!"
+
+msgid "MAP_LONG"
+msgstr "ДОВГИЙ"
+
+msgid "MAP_LONG_TUNNEL"
+msgstr "ТУНЕЛЬ"
+
+msgid "MAP_OLD"
+msgstr "СТАРІ"
+
+msgid "MAP_ROOMS"
+msgstr "КІМНАТИ"
+
+msgid "MAP_OLD_HALL"
+msgstr "ЗАЛА"
+
+msgid "MAP_BASIN"
+msgstr "ВЕЛИКИЙ БАСЕЙН"
+
+msgid "MAP_LOWER"
+msgstr "НИЖНІ"
+
+msgid "MAP_FROM_HALL"
+msgstr "ІЗ ЗАЛИ"

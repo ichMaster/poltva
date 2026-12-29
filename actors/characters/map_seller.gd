@@ -4,8 +4,8 @@ extends Character
 ## matches. The seller only says something about it, and nobody gets a map where the seller is not.
 
 @export_group("Trade")
-## The text beside the maps while she has a weapon in her hands.
-@export var offer_with_weapon: String = "Сховайте зброю, щоб купити мапу"
+## The key in texts/ of the text beside the maps while she has a weapon in her hands.
+@export var offer_with_weapon: String = "PROMPT_BUY_MAP_ARMED"
 ## What is said by turns when she has got a map, and when she has too few matches. Whoever takes no matches needs
 ## no line for the second.
 @export var sold_lines: Array[StringName] = []

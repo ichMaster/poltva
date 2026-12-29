@@ -1,6 +1,7 @@
 extends PlayerTest
 ## Criterion 4.7 where it concerns the player: the mouse, the ways to press the keys for running
 ## and crouching, the head bob, and texts that name a key. The keys and the mouse are real events.
+## Criterion 6.3: the names of the keys follow the language, also in a text that is seen already.
 
 ## Enough for her to come to her speed.
 const START_TICKS: int = 30
@@ -15,6 +16,7 @@ func after_each() -> void:
 	Settings.run_press = Settings.Press.HOLD
 	Settings.crouch_press = Settings.Press.TOGGLE
 	Settings.head_bob = true
+	Settings.language = Settings.FIRST_LANGUAGE
 	Settings.reset()
 	super()
 
@@ -287,18 +289,25 @@ func test_the_bob_is_smooth_from_the_first_step_to_the_last() -> void:
 	# On a busy Mac several ticks would come before one picture, and the jump would be theirs.
 	var most_steps: int = Engine.max_physics_steps_per_frame
 	Engine.max_physics_steps_per_frame = 1
+	# What the last picture shows, in ticks: up to one tick more or less than one can lie between two pictures.
+	var shown: Array[float] = [0.0]
+	var note: Callable = func() -> void:
+		shown[0] = Engine.get_physics_frames() + Engine.get_physics_interpolation_fraction()
+	get_tree().process_frame.connect(note)
+	await ticks(2)
+	var shown_before: float = shown[0]
 	# Her eyes stay at one height, so the difference is the bob alone.
 	for change: Callable in [press.bind(KEY_W), press.bind(KEY_SHIFT), release.bind(KEY_SHIFT), release.bind(KEY_W)]:
 		change.call()
 		for index: int in 60:
 			await ticks(1)
 			var off: float = camera.global_position.y - player.get_eyes().y
-			greatest_jump = maxf(greatest_jump, absf(off - before))
+			greatest_jump = maxf(greatest_jump, absf(off - before) / maxf(shown[0] - shown_before, 1.0))
 			before = off
+			shown_before = shown[0]
+	get_tree().process_frame.disconnect(note)
 	Engine.max_physics_steps_per_frame = most_steps
-	# A picture shows her up to one tick late, so two ticks can lie between two looks. That is less
-	# than half of the way between the highest and the lowest picture of a run.
-	assert_between(greatest_jump, 0.0005, 0.4 * camera.bob_down_m * camera.most_bob, "metres in one look")
+	assert_between(greatest_jump, 0.0005, 0.4 * camera.bob_down_m * camera.most_bob, "metres in one tick")
 
 
 func test_no_bob_while_she_swims_and_climbs() -> void:
@@ -389,6 +398,33 @@ func test_a_prompt_names_the_key_of_the_settings() -> void:
 	(player.get_node("Purse") as PlayerPurse).add_matches(1)
 	await ticks(3)
 	assert_eq(label.text, "T – Відчинити – 1 сірник")
+
+
+## The words beside the names are tested where they belong.
+func test_the_names_of_the_keys_follow_the_language() -> void:
+	await _begin()
+	var thing: Interactable = Interactable.new()
+	thing.position = Vector3(0.0, 1.5, -1.2)
+	thing.prompt = "…"
+	add_child_autofree(thing)
+	var hint: Label = player.get_node("Camera/Lamp/Hints/Hint")
+	var label: Label = player.get_node("Screen/Reach")
+	_give_key(&"interact", KEY_SPACE)
+	var button: InputEventMouseButton = InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_MIDDLE
+	Settings.set_key(&"lamp", button)
+	assert_true(await until(func() -> bool: return hint.visible, 10.0), "she stands in the dark")
+	var names: Dictionary[String, Array] = {
+		"en": ["Space – …", "middle mouse button – "], "uk": ["Пробіл – …", "середня кнопка миші – "],
+	}
+	assert_eq(label.text, names["uk"][0])
+	assert_string_starts_with(hint.text, names["uk"][1] as String)
+	for language: String in names:
+		Settings.language = language
+		Settings.apply()
+		await ticks(3)
+		assert_eq(label.text, names[language][0])
+		assert_string_starts_with(hint.text, names[language][1] as String)
 
 
 ## Also if the key changes while the hint is seen.

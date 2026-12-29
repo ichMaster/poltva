@@ -61,14 +61,14 @@ script = ExtResource("model")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.0, 0)
 script = ExtResource("interactable")
 size = Vector3(0.1, 1.7, 0.8)
-prompt = "Засув. Не піддається"
+prompt = "PROMPT_DOOR_BOLT_STUCK"
 only_tells = true
 
 [node name="BoltedInside" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.0, 0)
 script = ExtResource("interactable")
 size = Vector3(0.1, 1.7, 0.8)
-prompt = "Засунуто зсередини"
+prompt = "PROMPT_DOOR_BOLTED_INSIDE"
 only_tells = true
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]

@@ -47,13 +47,13 @@ heard_as = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.21)
 script = ExtResource("interactable")
 size = Vector3(1.2, 2.1, 0.1)
-prompt = "Відсунути засув"
+prompt = "PROMPT_DOOR_UNBOLT"
 
 [node name="ShutFromOutside" type="Area3D" parent="Leaf"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.199, 0.17)
 script = ExtResource("interactable")
 size = Vector3(1.9, 2.5, 0.1)
-prompt = "Зачинено зсередини"
+prompt = "PROMPT_DOOR_LOCKED_INSIDE"
 only_tells = true
 
 [node name="AsideDoor" type="Marker3D" parent="Leaf"]

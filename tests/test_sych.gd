@@ -309,7 +309,7 @@ class TestAlone:
 		assert_false(purse.has_map())
 		assert_eq(purse.get_matches(), BALANCE.matches_at_start)
 		await _come_to_him()
-		assert_eq(_prompt(), Character.PROMPT_WITH_WEAPON)
+		assert_eq(_prompt(), "Сховайте зброю, щоб поговорити")
 		await tap(KEY_E)
 		await ticks(30)
 		assert_eq(_heard, [] as Array[StringName])

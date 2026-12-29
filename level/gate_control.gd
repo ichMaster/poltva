@@ -11,7 +11,8 @@ extends Node3D
 ## through at their edges until it stands as high before them as behind them. The flood after the choice
 ## presses on them once more, until it has gone over them.
 
-const JAMMED_TEXT: String = "Заклинило"
+## A key in texts/, as in Interactable.prompt.
+const JAMMED_TEXT: String = "PROMPT_WHEEL_JAMMED"
 const JAM_SOUND: StringName = &"gates_jam"
 const SHAKE_SOUND: StringName = &"wheel_rattle"
 const BALANCE: Balance = preload("res://data/balance.tres")

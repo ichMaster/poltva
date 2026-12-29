@@ -70,11 +70,11 @@ def _ask(path, data, kind):
         time.sleep(2.0 * 2 ** at)
 
 
-def speak(voice, text, seed, before, settings):
+def speak(voice, text, seed, before, settings, language):
     """The samples and the credits. The line before gives the melody its place in the talk. The line
     after it is not sent: with it the model leaves out the end of the last word."""
     body = {
-        "text": text, "model_id": SPEECH, "language_code": "uk", "seed": seed, "voice_settings": settings,
+        "text": text, "model_id": SPEECH, "language_code": language, "seed": seed, "voice_settings": settings,
         "previous_text": before,
     }
     sound, credits = _ask(
@@ -85,6 +85,17 @@ def speak(voice, text, seed, before, settings):
 
 def heard(sound):
     """What the recording says. Noises that are not speech come in round brackets."""
+    return _listened(sound, {"language_code": "ukr"})["text"].strip()
+
+
+def heard_english(sound):
+    """What the recording says, and each of its letters with the seconds where it begins and ends."""
+    answer = _listened(sound, {"language_code": "eng", "timestamps_granularity": "character"})
+    letters = [letter for word in answer["words"] if word["type"] == "word" for letter in word.get("characters") or ()]
+    return answer["text"].strip(), [(letter["text"], letter["start"], letter["end"]) for letter in letters]
+
+
+def _listened(sound, wishes):
     file = io.BytesIO()
     with wave.open(file, "wb") as out:
         out.setnchannels(1)
@@ -92,7 +103,7 @@ def heard(sound):
         out.setframerate(RATE)
         out.writeframes((np.clip(sound, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
     line = uuid.uuid4().hex
-    fields = {"model_id": LISTENER, "language_code": "ukr", "numbers_format": "words", "tag_audio_events": "true"}
+    fields = {"model_id": LISTENER, "numbers_format": "words", "tag_audio_events": "true"} | wishes
     parts = [
         f'--{line}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
         for name, value in fields.items()
@@ -103,4 +114,4 @@ def heard(sound):
     )
     parts += [file.getvalue(), f"\r\n--{line}--\r\n".encode()]
     answer, _ = _ask("speech-to-text", b"".join(parts), f"multipart/form-data; boundary={line}")
-    return json.loads(answer)["text"].strip()
+    return json.loads(answer)

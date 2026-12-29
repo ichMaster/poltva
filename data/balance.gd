@@ -343,6 +343,17 @@ extends Resource
 @export var sych_calls_again_after_s: float
 @export var sych_calls_again_at_m: float
 
+@export_group("Signs")
+## In another language than Ukrainian the screen tells what a sign of the station means. She reads it from so many
+## heights of its letters away, from so far to the side of the straight view, and when she looks past it by no more
+## than this.
+@export var sign_read_at_letters: float
+@export var sign_read_aside_deg: float
+@export var sign_looked_at_deg: float
+## So much light has to fall on it from the lamps. A white lamp of energy 1 gives 1 to a wall that is 1 metre in
+## front of it.
+@export var sign_read_light: float
+
 @export_group("Trade")
 ## What she brings along at the beginning of a new game.
 @export var matches_at_start: int

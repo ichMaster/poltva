@@ -1,5 +1,5 @@
 extends GutTest
-## Proves criterion 5.2, that every line has a final recording and a subtitle, criterion 3.8, that
+## Proves criteria 5.2 and 6.5, that every line has a final recording and a subtitle in both languages, criterion 3.8, that
 ## every line in lines.json has all fields and a recording of the right format, and the half of 3.6
 ## that lies in the data: the rumours, of which each can be heard. Also that every character always
 ## has something to say and that nothing in the files leads nowhere.
@@ -9,7 +9,16 @@ extends GutTest
 
 const TALKS: String = "res://data/talks.json"
 const FIELDS: Array[String] = [
-	"id", "speaker", "kind", "text_uk", "spoken_uk", "audio", "stage", "water", "requires"]
+	"id", "speaker", "kind", "text_uk", "spoken_uk", "text_en", "audio", "audio_en", "stage", "water", "requires"]
+## Those that only some lines have: the facts that make a rumour untrue, and an English text with the stress marked.
+const SOMETIMES: Array[String] = ["unless", "spoken_en"]
+const ENGLISH: String = "en"
+const LANGUAGES: Array[String] = ["uk", ENGLISH]
+## By the language: the fields of an entry, the folder of the recordings, and what is noted about them, see BUILT
+## and HEARD.
+const TEXT_IN: Dictionary[String, String] = {"uk": "text_uk", ENGLISH: "text_en"}
+const AUDIO_IN: Dictionary[String, String] = {"uk": "audio", ENGLISH: "audio_en"}
+const FOLDER_OF: Dictionary[String, String] = {"uk": "audio/voice", ENGLISH: "audio/voice/en"}
 const KINDS: Array[String] = ["talk", "rumour", "event", "whisper", "aside"]
 ## What Myroslava says to herself: the id names the moment, and several for one moment are counted.
 const ASIDES: String = "^myroslava_aside_[a-z]+(_[a-z]+)*_[0-9]{2}$"
@@ -82,12 +91,18 @@ const AFTER_THE_CRACK: Array[StringName] = [&"ostap_now_01", &"ostap_now_02"]
 ## What Ostap must have said before the dam cracks, each with the words that say it, in this order. She has only
 ## a short time for the choice then, and nobody else tells her of it.
 const TELLS_BEFORE_THE_CHOICE: Array[Array] = [
-	["he has shut the water off with the red wheel", &"ostap_water_01", ["я й перекрив", "червоним"]],
-	["that was a mistake", &"ostap_water_02", ["колесо заклинило", "Помилився"]],
-	["the dam breaks this night", &"ostap_dam_01", ["Гребля", "Цю ніч не вдержить"]],
-	["the bell wakes the people", &"ostap_dam_02", ["дзвін", "прокинуться"]],
-	["the old sluice is the other way, and may not work", &"ostap_dam_03", ["Або", "старий шлюз", "Чи працює", "не знаю"]],
-	["she is to look at the dam from the gangway", &"ostap_dam_04", ["Іди глянь на греблю", "з містка"]],
+	["he has shut the water off with the red wheel", &"ostap_water_01", {
+		"uk": ["я й перекрив", "червоним"], "en": ["shut", "red wheel"]}],
+	["that was a mistake", &"ostap_water_02", {
+		"uk": ["колесо заклинило", "Помилився"], "en": ["wheel", "jammed", "wrong"]}],
+	["the dam breaks this night", &"ostap_dam_01", {
+		"uk": ["Гребля", "Цю ніч не вдержить"], "en": ["dam", "night"]}],
+	["the bell wakes the people", &"ostap_dam_02", {
+		"uk": ["дзвін", "прокинуться"], "en": ["bell", "wake"]}],
+	["the old sluice is the other way, and may not work", &"ostap_dam_03", {
+		"uk": ["Або", "старий шлюз", "Чи працює", "не знаю"], "en": ["Or", "old sluice", "work", "might not"]}],
+	["she is to look at the dam from the gangway", &"ostap_dam_04", {
+		"uk": ["Іди глянь на греблю", "з містка"], "en": ["look at the dam", "gangway"]}],
 ]
 ## A talk is short, so that she can listen standing.
 const MOST_LINES: int = 6
@@ -105,14 +120,24 @@ const ACT_LETTERS: int = 15
 ## not in a talk.
 const OUTSIDE_TALKS: String = "^((yurchyk|sych|resident_2)_sold|(sych|resident_2)_poor|sych_call|guard_weapon)_"
 ## How each recording was made, the text it says and the checksum of the file.
-const BUILT: String = "res://tools/voices/built.json"
+const BUILT: Dictionary[String, String] = {
+	"uk": "res://tools/voices/built.json", ENGLISH: "res://tools/voices/built_en.json"}
 ## Made with the designed voices, or by a person and noted with tools/make_voices.sh --by-hand.
 ## Whatever else is there, a computed draft above all, is not final.
 const FINAL: Array[String] = ["voice", "by hand"]
 ## What was heard in each recording when it was made, with tabs between the columns.
-const HEARD: String = "res://tools/voices/recordings_check.tsv"
+const HEARD: Dictionary[String, String] = {
+	"uk": "res://tools/voices/recordings_check.tsv", ENGLISH: "res://tools/voices/recordings_check_en.tsv"}
 ## The part of the letters that must agree. Rare words and names are heard with a letter wrong.
 const AGREES: float = 0.9
+## These recordings were listened to by nobody but a program, which wrote down a letter or a cry differently. The
+## words are the same, and the owner is told of them. In every other recording all letters must agree.
+const HEARD_DIFFERENTLY: Dictionary[String, Array] = {
+	"uk": [&"guard_wrong_01", &"myroslava_aside_bricked_01", &"myroslava_mark_01", &"myroslava_ostap_04",
+			&"myroslava_tunnels_08", &"resident_1_whisper_01", &"resident_1_whisper_03", &"resident_2_poor_01",
+			&"resident_2_whisper_01", &"sych_sold_01", &"teofila_food_03", &"yurchyk_drought_01"],
+	ENGLISH: [&"hnat_rescue_04", &"myroslava_aside_wayback_01", &"myroslava_story_01", &"ostap_now_02"],
+}
 ## The beginning of the ids of the introduction, and how far the voice may move in it: the range of its
 ## notes in semitones and half that of its strength in decibels. The lines before had 21 on average.
 const INTRODUCTION: String = "myroslava_intro_"
@@ -239,10 +264,16 @@ const UNTRUE_AFTER: Dictionary[StringName, Array] = {
 const NOT_THE_GAME: Array[String] = ["addons", "tests", "tools", "teaser", "build"]
 ## Kept free of the borders between the two rows of a subtitle.
 const LONGEST_TEXT: int = 90
+## An English recording may be longer than the Ukrainian one by this part of it, or by this many seconds if the line
+## is short. The scenes were cut to the Ukrainian ones and tried with others that were longer by as much, see
+## test_speech_in_english.gd.
+const LONGER: float = 0.4
+const LONGER_SHORT_S: float = 1.0
 const STRESS: String = "\u0301"
 
 
 func after_each() -> void:
+	_speak("uk")
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 	QuestState.start_level(Transform3D.IDENTITY)
 
@@ -302,9 +333,42 @@ func _entries(file: String) -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string(file))
 
 
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.apply()
+
+
+## The text that is given to the voice. English marks a stress only where it could be read in two ways.
+func _spoken(entry: Dictionary, language: String) -> String:
+	return entry.get("spoken_" + language, entry[TEXT_IN[language]])
+
+
+## Empty as long as nothing is recorded in a language.
+func _built(language: String) -> Dictionary:
+	assert_file_exists(BUILT[language])
+	if not FileAccess.file_exists(BUILT[language]):
+		return {}
+	return JSON.parse_string(FileAccess.get_file_as_string(BUILT[language]))
+
+
+## What was heard in the recordings, by the id: the fields of the row by the names of their columns.
+func _heard(language: String) -> Dictionary[String, Dictionary]:
+	assert_file_exists(HEARD[language])
+	var rows: PackedStringArray = FileAccess.get_file_as_string(HEARD[language]).strip_edges().split("\n")
+	var columns: PackedStringArray = rows[0].split("\t")
+	var heard: Dictionary[String, Dictionary] = {}
+	for row: String in rows.slice(1):
+		var fields: PackedStringArray = row.split("\t")
+		var found: Dictionary = {}
+		for index: int in columns.size():
+			found[columns[index]] = fields[index]
+		heard[found["id"]] = found
+	return heard
+
+
 ## Why a line has no final recording of its present text, or an empty text.
-func _why_not_final(entry: Dictionary, built: Dictionary) -> String:
-	var path: String = "res://" + (entry["audio"] as String)
+func _why_not_final(entry: Dictionary, built: Dictionary, language: String = "uk") -> String:
+	var path: String = "res://" + (entry[AUDIO_IN[language]] as String)
 	if not FileAccess.file_exists(path):
 		return "the recording is missing"
 	if not built.has(entry["id"]):
@@ -314,9 +378,14 @@ func _why_not_final(entry: Dictionary, built: Dictionary) -> String:
 		return "this is not the file that was recorded"
 	if known["made_by"] not in FINAL:
 		return "the recording is only a draft"
-	if known["text"] != entry["spoken_uk"]:
+	if known["text"] != _spoken(entry, language):
 		return "the text has changed since the recording"
 	return ""
+
+
+## Whether a line says these words in English, as words of their own. The words are a pattern.
+func _says(id: StringName, words: String) -> bool:
+	return RegEx.create_from_string("(?i)\\b(%s)\\b" % words).search(Lines.find(id).texts[ENGLISH]) != null
 
 
 func _of_kind(kind: String) -> Array[StringName]:
@@ -344,10 +413,18 @@ func _table(name: String) -> String:
 	return FileAccess.get_file_as_string(CAST).get_slice("\n%s = {\n" % name, 1).get_slice("\n}", 0)
 
 
-## For each line the words before which the voice changes, each with how it goes on.
-func _turns() -> Dictionary[StringName, Array]:
+## For each line the words before which the voice changes, each with how it goes on. Those of the English lines stand
+## in files of their own.
+func _turns(language: String = "uk") -> Dictionary[StringName, Array]:
+	var table: String = _table("TURNS")
+	if language == ENGLISH:
+		table = ""
+		for file: String in DirAccess.get_files_at(CAST.get_base_dir()):
+			if file.begins_with("turns_en") and file.ends_with(".py"):
+				var python: String = FileAccess.get_file_as_string(CAST.get_base_dir().path_join(file))
+				table += python.get_slice("\nTURNS = {\n", 1).get_slice("\n}", 0) + "\n"
 	var found: Dictionary[StringName, Array] = {}
-	for entry: RegExMatch in RegEx.create_from_string("(?s)\"([a-z0-9_]+)\": \\((.*?\\),?\\s*)\\),(?=\n|$)").search_all(_table("TURNS")):
+	for entry: RegExMatch in RegEx.create_from_string("(?s)\"([a-z0-9_]+)\": \\((.*?\\),?\\s*)\\),(?=\n|$)").search_all(table):
 		var turns: Array = []
 		for turn: RegExMatch in RegEx.create_from_string("\\(\"([^\"]+)\", \"([^\"]+)\"\\)").search_all(entry.get_string(2)):
 			turns.append([turn.get_string(1), turn.get_string(2)])
@@ -356,7 +433,7 @@ func _turns() -> Dictionary[StringName, Array]:
 
 
 ## For each line how many times somebody laughs, sighs or coughs in it.
-func _acts() -> Dictionary[StringName, int]:
+func _acts(language: String = "uk") -> Dictionary[StringName, int]:
 	var python: String = FileAccess.get_file_as_string(CAST)
 	var sounds: Array = RegEx.create_from_string("\"([a-z]+)\"").search_all(
 			python.get_slice("\nHEARD = (", 1).get_slice(")", 0)).map(
@@ -367,7 +444,7 @@ func _acts() -> Dictionary[StringName, int]:
 	for entry: RegExMatch in RegEx.create_from_string("\"([a-z0-9_]+)\": \"([^\"]+)\"").search_all(_table("DIRECTIONS")):
 		if is_heard.call(entry.get_string(2)):
 			count[StringName(entry.get_string(1))] = 1
-	var turns: Dictionary[StringName, Array] = _turns()
+	var turns: Dictionary[StringName, Array] = _turns(language)
 	for id: StringName in turns:
 		for turn: Array in turns[id]:
 			if is_heard.call(turn[1]):
@@ -389,7 +466,8 @@ func test_every_line_has_all_fields() -> void:
 	var ids: Array[String] = []
 	for entry: Dictionary in _entries(Lines.FILE):
 		var id: String = entry["id"]
-		assert_eq(entry.keys().size(), FIELDS.size() + int(entry.has("unless")), "%s: number of fields" % id)
+		var more: int = SOMETIMES.filter(func(field: String) -> bool: return entry.has(field)).size()
+		assert_eq(entry.keys().size(), FIELDS.size() + more, "%s: number of fields" % id)
 		assert_true(entry.has_all(FIELDS), "%s: all fields" % id)
 		# A talk has its conditions in talks.json, and an event happens once.
 		assert_true(entry["kind"] == "rumour" or not entry.has("unless"), "%s: only a rumour asks for it" % id)
@@ -401,24 +479,43 @@ func test_every_line_has_all_fields() -> void:
 		assert_between(entry["stage"] as float, 1.0, 5.0, "%s: stage" % id)
 		assert_true(entry["water"] == "any" or StringName(entry["water"] as String) in WATERS,
 				"%s: water" % id)
-		assert_eq(entry["audio"], "audio/voice/%s.ogg" % id, "%s: audio" % id)
+		for language: String in LANGUAGES:
+			assert_eq(entry[AUDIO_IN[language]], "%s/%s.ogg" % [FOLDER_OF[language], id], "%s: audio" % id)
 	assert_gt(ids.size(), 100, "the file was read")
+	assert_eq(LANGUAGES, Settings.LANGUAGES, "a new language needs these checks too")
 
 
-func test_a_subtitle_is_short_and_the_voice_says_the_same() -> void:
+func test_a_subtitle_is_short_and_the_voice_says_the_same(language: String = use_parameters(LANGUAGES)) -> void:
 	for entry: Dictionary in _entries(Lines.FILE):
-		var text: String = entry["text_uk"]
-		var spoken: String = entry["spoken_uk"]
+		var text: String = entry[TEXT_IN[language]]
 		assert_between(text.length(), 1, LONGEST_TEXT, "%s: length" % entry["id"])
 		for sign: String in [STRESS, "*", "'", "\"", "...", "  "]:
 			assert_false(text.contains(sign), "%s: no \"%s\" on the screen" % [entry["id"], sign])
-		assert_eq(spoken.replace(STRESS, "").replace("*", ""), text, "%s: spoken text" % entry["id"])
+		assert_eq(_spoken(entry, language).replace(STRESS, "").replace("*", ""), text, "%s: spoken text" % entry["id"])
 
 
-func test_every_line_has_a_recording() -> void:
+## Whoever has chosen English cannot read a Cyrillic letter, and many of them look like Latin ones. The other way
+## round the voice would say a Latin letter in another way.
+func test_the_letters_are_those_of_the_language() -> void:
+	var cyrillic: RegEx = RegEx.create_from_string("[\\x{0400}-\\x{04FF}]")
+	var latin: RegEx = RegEx.create_from_string("[A-Za-z]")
+	assert_not_null(cyrillic.search("Мlyny"), "it finds one among others")
 	for entry: Dictionary in _entries(Lines.FILE):
-		var path: String = "res://" + (entry["audio"] as String)
+		assert_null(cyrillic.search(entry["text_en"] as String), "%s: %s" % [entry["id"], entry["text_en"]])
+		assert_null(cyrillic.search(_spoken(entry, ENGLISH)), "%s: as it is spoken" % entry["id"])
+		assert_null(latin.search(entry["text_uk"] as String), "%s: %s" % [entry["id"], entry["text_uk"]])
+	for talk: Talks.Talk in Talks.get_all():
+		for answer: Talks.Answer in talk.answers:
+			assert_ne(answer.texts[ENGLISH], "", "%s: an answer in English" % talk.id)
+			assert_null(cyrillic.search(answer.texts[ENGLISH]), "%s: %s" % [talk.id, answer.texts[ENGLISH]])
+
+
+func test_every_line_has_a_recording(language: String = use_parameters(LANGUAGES)) -> void:
+	for entry: Dictionary in _entries(Lines.FILE):
+		var path: String = "res://" + (entry[AUDIO_IN[language]] as String)
 		assert_true(ResourceLoader.exists(path), "%s can be loaded" % path)
+		if not FileAccess.file_exists(path):
+			continue
 		var head: PackedByteArray = FileAccess.get_file_as_bytes(path).slice(0, 64)
 		assert_eq(head.slice(0, 4).get_string_from_ascii(), "OggS", "%s is OGG" % path)
 		# The first packet of Vorbis: its name at 29, then the version, channels and the rate.
@@ -427,73 +524,89 @@ func test_every_line_has_a_recording() -> void:
 		assert_eq(head.decode_u32(40), 48000, "%s has 48 kHz" % path)
 
 
-func test_no_recording_is_cut_off_or_stretched() -> void:
-	var acts: Dictionary[StringName, int] = _acts()
+func test_no_recording_is_cut_off_or_stretched(language: String = use_parameters(LANGUAGES)) -> void:
+	_speak(language)
+	var acts: Dictionary[StringName, int] = _acts(language)
+	var recorded: int = 0
 	for id: StringName in Lines.get_ids():
 		var line: Lines.Line = Lines.find(id)
+		if not ResourceLoader.exists(line.audio):
+			continue
+		recorded += 1
 		var length_s: float = (load(line.audio) as AudioStream).get_length()
 		var letters: int = line.text.length() + ACT_LETTERS * acts.get(id, 0)
 		assert_between(letters / length_s, SLOWEST if letters > SHORT_LETTERS else SLOWEST_SHORT, FASTEST,
 				"%s: %d letters in %.2f s" % [id, letters, length_s])
+	assert_eq(recorded, Lines.get_ids().size(), "every line was measured")
 
 
-## Criterion 5.2. What a recording says is compared with its subtitle when it is made
+## The introduction, the endings, the way to the bell and to the sluice and what Hnat says at the door were cut to
+## the Ukrainian recordings.
+func test_no_english_recording_takes_much_longer_than_the_ukrainian_one() -> void:
+	var recorded: int = 0
+	for id: StringName in Lines.get_ids():
+		var audios: Dictionary[String, String] = Lines.find(id).audios
+		if not ResourceLoader.exists(audios[ENGLISH]):
+			continue
+		recorded += 1
+		var usual_s: float = (load(audios["uk"]) as AudioStream).get_length()
+		var length_s: float = (load(audios[ENGLISH]) as AudioStream).get_length()
+		assert_lte(length_s, usual_s + maxf(usual_s * LONGER, LONGER_SHORT_S), "%s: %.2f s, in Ukrainian %.2f s" % [id, length_s, usual_s])
+	assert_eq(recorded, Lines.get_ids().size(), "every line was measured")
+
+
+## Criteria 5.2 and 6.5. What a recording says is compared with its subtitle when it is made
 ## (tools/voices/recordings_check.tsv); here it must be that recording and still that text.
-func test_every_line_has_its_final_recording() -> void:
-	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
+func test_every_line_has_its_final_recording(language: String = use_parameters(LANGUAGES)) -> void:
+	var built: Dictionary = _built(language)
 	var lines: int = 0
 	for entry: Dictionary in _entries(Lines.FILE):
 		lines += 1
-		assert_ne((entry["text_uk"] as String).strip_edges(), "", "%s: subtitle" % entry["id"])
-		assert_eq(_why_not_final(entry, built), "", "%s: tools/make_voices.sh records it" % entry["id"])
+		assert_ne((entry[TEXT_IN[language]] as String).strip_edges(), "", "%s: subtitle" % entry["id"])
+		assert_eq(_why_not_final(entry, built, language), "", "%s: tools/make_voices.sh records it" % entry["id"])
 	assert_gt(lines, 100, "the file was read")
 
 
 ## Whether the words are really the same is for a listener to say (criterion 5.3).
-func test_every_recording_was_heard_and_says_its_line() -> void:
-	var rows: PackedStringArray = FileAccess.get_file_as_string(HEARD).strip_edges().split("\n")
-	var columns: PackedStringArray = rows[0].split("\t")
-	var heard: Dictionary[String, PackedStringArray] = {}
-	for row: String in rows.slice(1):
-		var fields: PackedStringArray = row.split("\t")
-		heard[fields[columns.find("id")]] = fields
-	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
+func test_every_recording_was_heard_and_says_its_line(language: String = use_parameters(LANGUAGES)) -> void:
+	var heard: Dictionary[String, Dictionary] = _heard(language)
+	var built: Dictionary = _built(language)
 	for entry: Dictionary in _entries(Lines.FILE):
 		var id: String = entry["id"]
 		if built.has(id) and built[id]["made_by"] != "voice":
 			continue
 		assert_true(heard.has(id), "%s was heard" % id)
 		if heard.has(id):
-			assert_eq(heard[id][columns.find("text")], entry["text_uk"], "%s: heard with this text" % id)
-			assert_gte(heard[id][columns.find("agreement")].to_float(), AGREES,
-					"%s: heard as \"%s\"" % [id, heard[id][columns.find("transcript")]])
+			assert_eq(heard[id]["text"], entry[TEXT_IN[language]], "%s: heard with this text" % id)
+			assert_eq(heard[id]["file"], built[id]["file"], "%s: this file was heard" % id)
+			var agrees: float = (heard[id]["agreement"] as String).to_float()
+			assert_gte(agrees, AGREES, "%s: heard as \"%s\"" % [id, heard[id]["transcript"]])
+			assert_eq(agrees < 1.0, StringName(id) in HEARD_DIFFERENTLY[language],
+					"%s: heard as \"%s\"" % [id, heard[id]["transcript"]])
 
 
 ## The owner's wish of Dec 27, 2026: in the introduction she thinks aloud, sad and quiet. One mood from
 ## the first line to the last, no laugh, no sigh, and a voice that moves little.
-func test_the_introduction_is_said_calmly() -> void:
-	var rows: PackedStringArray = FileAccess.get_file_as_string(HEARD).strip_edges().split("\n")
-	var columns: PackedStringArray = rows[0].split("\t")
-	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
-	var turns: Dictionary[StringName, Array] = _turns()
-	var acts: Dictionary[StringName, int] = _acts()
+func test_the_introduction_is_said_calmly(language: String = use_parameters(LANGUAGES)) -> void:
+	var heard: Dictionary[String, Dictionary] = _heard(language)
+	var built: Dictionary = _built(language)
+	var turns: Dictionary[StringName, Array] = _turns(language)
+	var acts: Dictionary[StringName, int] = _acts(language)
 	var count: int = 0
-	for row: String in rows.slice(1):
-		var fields: PackedStringArray = row.split("\t")
-		var id: String = fields[columns.find("id")]
+	for id: String in heard:
 		if not id.begins_with(INTRODUCTION):
 			continue
 		count += 1
 		assert_false(turns.has(StringName(id)) or acts.has(StringName(id)), "%s: one calm direction" % id)
 		if built[id]["made_by"] != "voice":
 			continue
-		assert_lt(fields[columns.find("liveliness")].to_float(), CALM, "%s: the voice moves" % id)
-		assert_null(RegEx.create_from_string("[(\\[]").search(fields[columns.find("transcript")]), "%s: only words are heard" % id)
+		assert_lt((heard[id]["liveliness"] as String).to_float(), CALM, "%s: the voice moves" % id)
+		assert_null(RegEx.create_from_string("[(\\[]").search(heard[id]["transcript"] as String), "%s: only words are heard" % id)
 	assert_eq(count, 11)
 
 
 func test_a_recording_that_is_not_final_is_found() -> void:
-	var built: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILT))
+	var built: Dictionary = _built("uk")
 	var entry: Dictionary = _entries(Lines.FILE)[0]
 	var id: String = entry["id"]
 	var changed: Dictionary = entry.duplicate()
@@ -513,6 +626,24 @@ func test_a_recording_that_is_not_final_is_found() -> void:
 	assert_eq(_why_not_final(other, built), "this is not the file that was recorded")
 
 
+## The same of the English ones, with the Ukrainian file in the place of one, so that it does not wait for them.
+func test_an_english_recording_that_is_not_final_is_found() -> void:
+	var entry: Dictionary = _entries(Lines.FILE)[0].duplicate()
+	var id: String = entry["id"]
+	entry["audio_en"] = entry["audio"]
+	entry["text_en"] = "The footbridge is under water."
+	var known: Dictionary = _built("uk")[id]
+	known["text"] = entry["text_en"]
+	var built: Dictionary = {id: known}
+	assert_eq(_why_not_final(entry, built, ENGLISH), "", "it says the subtitle")
+	entry["spoken_en"] = "The *footbridge is under water."
+	assert_eq(_why_not_final(entry, built, ENGLISH), "the text has changed since the recording", "a stress counts")
+	known["text"] = entry["spoken_en"]
+	assert_eq(_why_not_final(entry, built, ENGLISH), "")
+	entry["audio_en"] = "audio/voice/en/nobody_has_recorded_this.ogg"
+	assert_eq(_why_not_final(entry, built, ENGLISH), "the recording is missing")
+
+
 ## Whether a voice really has no accent is for a listener to say (criterion 5.3).
 func test_every_voice_is_designed_as_a_native_speaker_without_an_accent() -> void:
 	var cast: String = FileAccess.get_file_as_string(CAST)
@@ -529,21 +660,31 @@ func test_every_voice_is_designed_as_a_native_speaker_without_an_accent() -> voi
 		var begins: RegEx = RegEx.create_from_string(
 				"\"%s\": Voice\\(\\s*(\"[^\"]*\", ){3}[0-9., ]+\\s*f\"\\{_NATIVE\\} " % speaker)
 		assert_not_null(begins.search(voices), "%s: the description begins with that sentence" % speaker)
-	# Nor does anything else that goes to the model speak of an accent or of another language.
+	# Nor does anything else in that file speak of an accent or of another language. What gives the English lines their
+	# accent stands in english.py.
 	var rest: String = _quoted(cast.get_slice("\n_NATIVE = (", 1)).replace(native, "").to_lower()
 	assert_gt(rest.length(), 1000, "the descriptions and the directions were read")
 	for word: String in ["accent", "dialect", "foreign", "russian", "english", "polish"]:
 		assert_false(rest.contains(word), "\"%s\" stands only in that sentence" % word)
 
 
-func test_the_request_for_speech_names_ukrainian() -> void:
+func test_the_request_for_speech_names_the_language_of_the_line() -> void:
 	var speak: String = FileAccess.get_file_as_string(REQUESTS).get_slice("\ndef speak(", 1).get_slice("\ndef ", 0)
-	assert_string_contains(speak, "\"language_code\": \"uk\"")
+	var parameters: Array = Array(speak.get_slice("):", 0).split(",")).map(
+			func(parameter: String) -> String: return parameter.get_slice("=", 0).strip_edges())
+	var named: RegExMatch = RegEx.create_from_string("\"language_code\": ([a-z_]+)[,}\n]").search(speak)
+	assert_not_null(named, "it takes the language from whoever calls it")
+	if named != null:
+		assert_has(parameters, named.get_string(1), "and does not set it by itself")
 	assert_eq(speak.count("language_code"), 1, "and no other language")
 
 
-func test_no_recording_is_without_a_line() -> void:
-	for file: String in DirAccess.get_files_at("res://audio/voice"):
+func test_no_recording_is_without_a_line(language: String = use_parameters(LANGUAGES)) -> void:
+	var folder: String = "res://" + FOLDER_OF[language]
+	assert_true(DirAccess.dir_exists_absolute(folder), folder)
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file: String in DirAccess.get_files_at(folder):
 		if file.ends_with(".ogg"):
 			assert_not_null(Lines.find(StringName(file.get_basename())), "%s has a line" % file)
 
@@ -578,7 +719,10 @@ func test_nobody_asks_matches_for_the_maps_of_yurchyk() -> void:
 		if Lines.find(id).speaker == &"yurchyk":
 			for word: String in ["сірник", "дешев", "купи", "борг", "плат"]:
 				assert_false(Lines.find(id).text.to_lower().contains(word), "%s: %s" % [id, Lines.find(id).text])
+			for word: String in ["match(es)?", "cheap(er)?", "buy", "bought", "owe", "debt", "pay", "price", "cost"]:
+				assert_false(_says(id, word), "%s: %s" % [id, Lines.find(id).texts[ENGLISH]])
 	assert_string_contains(Lines.find(&"sych_offer_01").text, "В Юрчика задурно, а в Сича три сірники")
+	assert_true(_says(&"sych_offer_01", "three matches"), Lines.find(&"sych_offer_01").texts[ENGLISH])
 	assert_eq((load("res://data/balance.tres") as Balance).map_price_matches, 3, "as he says")
 
 
@@ -775,7 +919,8 @@ func test_ostap_tells_all_whatever_the_water_does() -> void:
 
 ## Since Dec 28, 2026 he says it in few words. What she needs in order to go on is still all there, and the last
 ## thing that he says sends her to where the dam cracks.
-func test_ostap_says_in_few_words_all_that_she_needs_for_the_choice() -> void:
+func test_ostap_says_in_few_words_all_that_she_needs_for_the_choice(language: String = use_parameters(LANGUAGES)) -> void:
+	_speak(language)
 	var said: Array[StringName] = []
 	for id: StringName in [&"ostap_bell", &"ostap_water", &"ostap_dam"] as Array[StringName]:
 		said.append_array(Talks.find(id).lines)
@@ -784,7 +929,7 @@ func test_ostap_says_in_few_words_all_that_she_needs_for_the_choice() -> void:
 		var id: StringName = what[1]
 		assert_gte(said.find(id), maxi(at, 0), "%s: %s comes after the one before" % [what[0], id])
 		at = said.find(id)
-		for words: String in what[2] as Array[String]:
+		for words: String in what[2][language]:
 			assert_string_contains(Lines.find(id).text, words)
 	assert_eq(at, said.size() - 1, "and nothing after it")
 	assert_eq(Talks.find(&"ostap_dam").leads_to, &"", "he lets her go")
@@ -985,16 +1130,19 @@ func test_nobody_tells_where_the_way_goes() -> void:
 		for words: String in ["дно", "дном", "пішки", "обхід на", "верхній обхід", "двері", "у шлюзі"]:
 			assert_false(RegEx.create_from_string("(^|[^а-яґєії])%s([^а-яґєії]|$)" % words).search(text) != null,
 					"%s gives the way away: %s" % [id, line.text])
+		for words: String in ["bottom", "(river)?bed", "on foot", "walk (across|over|under)", "way round", "(upper )?walkway",
+				"doors?", "in the sluice"]:
+			assert_false(_says(id, words), "%s gives the way away: %s" % [id, line.texts[ENGLISH]])
 
 
-func test_the_voice_changes_before_words_of_its_line() -> void:
-	var turns: Dictionary[StringName, Array] = _turns()
+func test_the_voice_changes_before_words_of_its_line(language: String = use_parameters(LANGUAGES)) -> void:
+	var turns: Dictionary[StringName, Array] = _turns(language)
 	assert_gt(turns.size(), 250, "the feeling changes within most lines")
-	assert_gt(_acts().size(), 50, "people laugh, sigh and cough")
+	assert_gt(_acts(language).size(), 50, "people laugh, sigh and cough")
 	for id: StringName in Lines.get_ids():
 		var at: int = 0
 		for turn: Array in turns.get(id, []):
-			var found: int = Lines.find(id).text.find(turn[0] as String, at)
+			var found: int = Lines.find(id).texts[language].find(turn[0] as String, at)
 			assert_gt(found, 0, "%s: \"%s\" stands after its beginning" % [id, turn[0]])
 			at = found + 1
 		turns.erase(id)
@@ -1009,11 +1157,14 @@ func test_nobody_admits_that_there_is_a_sluice() -> void:
 		var line: Lines.Line = Lines.find(id)
 		if line.speaker != &"ostap" and line.stage < 4:
 			assert_false(line.text.to_lower().contains("шлюз"), "%s: %s" % [id, line.text])
+			assert_false(_says(id, "(sluice|shluza|floodgate)s?"), "%s: %s" % [id, line.texts[ENGLISH]])
 		if String(id).begins_with(Asides.PREFIX) and not id in READS_THE_WORD:
 			for word: String in ["шлюз", "сьлюз"]:
 				assert_false(line.text.to_lower().contains(word), "%s: %s" % [id, line.text])
+			assert_false(_says(id, "sluices?|shluza"), "%s: %s" % [id, line.texts[ENGLISH]])
 	for id: StringName in READS_THE_WORD:
 		assert_eq(Lines.find(id).stage, 4, "%s: she is there already" % id)
+		assert_true(_says(id, "sluice|shluza"), "%s: %s" % [id, Lines.find(id).texts[ENGLISH]])
 	for who: StringName in [&"sych", &"guard", &"teofila", &"hnat", &"yurchyk"] as Array[StringName]:
 		var talk: Talks.Talk = Talks.find(StringName("%s_tunnels" % who))
 		assert_not_null(talk, "%s is asked" % who)

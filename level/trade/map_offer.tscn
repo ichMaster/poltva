@@ -10,8 +10,8 @@ size = Vector3(0.7, 1, 0.42)
 script = ExtResource("script")
 size = Vector3(0.8, 1.2, 0.56)
 middle = Vector3(0, 0.6, 0)
-prompt = "Узяти мапу"
-prompt_without_need = "Мапа на цю воду вже є"
+prompt = "PROMPT_TAKE_MAP"
+prompt_without_need = "PROMPT_HAS_MAP"
 gives = &"free_map"
 
 [node name="View" type="MeshInstance3D" parent="."]

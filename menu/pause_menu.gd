@@ -11,7 +11,7 @@ extends CanvasLayer
 ## can tell whether the player is there.
 const FOCUS_CHECK_TICKS: int = 30
 ## Under the entries, the key that shows the same list during the game.
-const KEY_HINT: String = "%s – клавіші під час гри"
+const KEY_HINT: String = "HINT_KEYS_DURING_GAME"
 ## The picture comes back within this time after the return to a checkpoint.
 const CLEARING_S: float = 0.6
 
@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 
 
 func _write_key_hint() -> void:
-	_key_hint.text = KEY_HINT % Settings.key_name(QuickSettings.LIST_ACTION)
+	_key_hint.text = tr(KEY_HINT) % Settings.key_name(QuickSettings.LIST_ACTION)
 
 
 func is_open() -> bool:
@@ -134,10 +134,7 @@ func _let_play() -> void:
 
 
 func _on_restart_pressed() -> void:
-	_screen.ask(
-		"Повернутися до контрольної точки?",
-		"Шлях, пройдений після неї, доведеться пройти ще раз.",
-		"Повернутися", _go_back)
+	_screen.ask("PAUSE_CHECKPOINT_ASK", "PAUSE_CHECKPOINT_TEXT", "PAUSE_CHECKPOINT_YES", _go_back)
 
 
 func _go_back() -> void:
@@ -149,7 +146,5 @@ func _go_back() -> void:
 
 func _on_leave_pressed() -> void:
 	_screen.ask(
-		"Вийти до головного меню?",
-		"Гра продовжиться з останньої контрольної точки." if QuestState.has_save()
-				else "Цю гру не збережено, тож продовжити її не вдасться.",
-		"Вийти", func() -> void: App.open_menu(get_tree()))
+		"PAUSE_QUIT_ASK", "PAUSE_QUIT_SAVED" if QuestState.has_save() else "PAUSE_QUIT_UNSAVED",
+		"PAUSE_QUIT_YES", func() -> void: App.open_menu(get_tree()))

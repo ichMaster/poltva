@@ -24,8 +24,9 @@ const HELD_BY_THE_GAME: Dictionary[String, int] = {
 ## What an earlier start has left: L is the key of the lamp, and there are no subtitles.
 const SETTINGS_LEFT: String = "[values]\nsubtitles_on=false\n[keys]\nlamp=\"key 76\"\n"
 ## Opens the first scene in another process as the app does, says which files are in use, what was
-## loaded and whether there are debug keys, and saves the settings and the game. It stops at once if the folder is not the one
-## of this test. The menu is waited for; the other scenes would take long to load.
+## loaded, whether there are debug keys and which language is spoken, and saves the settings and the
+## game. It stops at once if the folder is not the one of this test. The menu is waited for; the other
+## scenes would take long to load.
 const LOOK_AT_FILES: String = """extends SceneTree
 func _initialize() -> void:
 	_run.call_deferred()
@@ -45,11 +46,32 @@ func _run() -> void:
 	else:
 		start.free()
 	print("DEBUG KEYS ", (load("res://level/debug_keys.gd") as GDScript).get("are_on"))
+	print("LANGUAGE ", settings.language, " ", TranslationServer.get_locale())
 	print("FILES [", quest.save_file, "] [", settings.file, "] ", settings.key_name(&"lamp"), " ", settings.subtitles_on)
 	settings.brightness = 1.2
 	settings.save()
 	quest.save_game()
 	quit()
+"""
+## Opens the main menu in another process, presses the button of the other language and quits. Says which
+## language is spoken before and after, and what the entry for a new game says.
+const CHANGE_LANGUAGE: String = """extends SceneTree
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	if OS.get_user_data_dir() != "%s":
+		print("WRONG FOLDER ", OS.get_user_data_dir())
+		quit()
+		return
+	change_scene_to_file("res://level/start.tscn")
+	while current_scene == null or current_scene.scene_file_path != "res://menu/main_menu.tscn":
+		await process_frame
+	_tell("BEFORE")
+	current_scene.get_node("%%Language").pressed.emit()
+	_tell("AFTER")
+	quit()
+func _tell(when: String) -> void:
+	print(when, " ", root.get_node("Settings").language, " ", tr(current_scene.get_node("%%NewGame").text))
 """
 ## Goes from the first scene to the running game in another process, as the app does: through the
 ## main menu with Enter, or straight on with --game. Says which scenes have run, whether the
@@ -191,6 +213,35 @@ func test_the_debug_keys_are_there_if_they_are_asked_for() -> void:
 	assert_string_contains(said, "SCENE " + MENU)
 
 
+## Settings from before there was a choice of the language, so without the argument it is the Ukrainian version.
+func test_the_game_speaks_english_if_it_is_asked_for() -> void:
+	_leave_settings()
+	assert_string_contains(_look_at_files(["--probe"]), "LANGUAGE uk uk")
+	assert_string_contains(_look_at_files(["--game"]), "LANGUAGE uk uk")
+	assert_string_contains(_look_at_files(["--game", "--english"]), "LANGUAGE en en")
+	var said: String = _look_at_files([], ["--english"])
+	assert_string_contains(said, "SCENE " + MENU)
+	assert_string_contains(said, "LANGUAGE en en", "and it goes before the settings of the player")
+	assert_string_contains(_look_at_files([]), "LANGUAGE uk uk", "which it leaves as they were, although they were saved")
+
+
+## Somebody has played version 1.0.0 and never changed a setting. The Mac of this test speaks another language.
+func test_a_saved_game_without_settings_goes_on_in_ukrainian() -> void:
+	const ON_AN_ENGLISH_MAC: PackedStringArray = ["-AppleLanguages", "(en-US)"]
+	assert_string_contains(_look_at_files(ON_AN_ENGLISH_MAC), "LANGUAGE en en", "a first start")
+	assert_eq(DirAccess.remove_absolute(_user_folder() + "/settings.cfg"), OK)
+	assert_true(FileAccess.file_exists(_user_folder() + "/save.json"))
+	assert_string_contains(_look_at_files(ON_AN_ENGLISH_MAC), "LANGUAGE uk uk")
+
+
+## Three starts of the app one after the other: each finds the language that the one before has left.
+func test_the_language_chosen_in_the_main_menu_survives_a_restart() -> void:
+	_leave_settings()
+	assert_string_contains(_change_language(), "BEFORE uk Нова гра\nAFTER en New game\n")
+	assert_string_contains(_change_language(), "BEFORE en New game\nAFTER uk Нова гра\n")
+	assert_string_contains(_change_language(), "BEFORE uk Нова гра\nAFTER en New game\n")
+
+
 ## The only test that reads the level as the loading screen does in the app: on other threads, and
 ## nothing of it is there before. The other ones have read it beforehand.
 func test_a_new_game_from_the_menu_runs_without_an_error() -> void:
@@ -258,6 +309,12 @@ func _look_at_files(arguments: PackedStringArray, before: PackedStringArray = Pa
 	var script: String = _home.path_join("look_at_files.gd")
 	FileAccess.open(script, FileAccess.WRITE).store_string(LOOK_AT_FILES % _user_folder())
 	return _run_godot(PackedStringArray(["-s", script]) + before, arguments)
+
+
+func _change_language() -> String:
+	var script: String = _home.path_join("change_language.gd")
+	FileAccess.open(script, FileAccess.WRITE).store_string(CHANGE_LANGUAGE % _user_folder())
+	return _run_godot(["-s", script], [])
 
 
 ## Starts PLAY with the arguments of the app and returns what it writes, and with which code it ends.

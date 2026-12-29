@@ -7,6 +7,9 @@ extends RefCounted
 ## The station is drawn floor by floor, one plan for each, and the highest is on top. The way in is on
 ## the left, the end wall of the hall on the right, and the side +x of the level, the right bank, is
 ## below.
+##
+## The texts are keys of texts/. Each stands where the Ukrainian one has room. A text of another language that
+## has none there is followed by the place for that language.
 
 const DROUGHT: WaterSystem.State = WaterSystem.State.DROUGHT
 const WORKING: WaterSystem.State = WaterSystem.State.WORKING
@@ -78,6 +81,7 @@ class Plan:
 ## A thing on the map, with its sign, its name or both.
 class Thing:
 	var id: StringName
+	## A key of texts/, or empty.
 	var text: String
 	var plan: StringName
 	## Where it stands in the level, x and z.
@@ -90,6 +94,8 @@ class Thing:
 	var states: Array[WaterSystem.State]
 	## The way in MapWays that leads over it. It is red as long as the way is open, and then it has a cross.
 	var way: StringName
+	## By the language: from the sign to the middle of a text that has no room at "text_at".
+	var other_text_at: Dictionary[String, Vector2] = {}
 
 	func _init(
 		new_id: StringName, new_text: String, new_plan: StringName, new_place: Vector2, new_sign: StringName,
@@ -105,6 +111,15 @@ class Thing:
 		height = new_height
 		states = new_states
 		way = new_way
+
+	## In this language the text stands here.
+	func in_language(language: String, new_text_at: Vector2) -> Thing:
+		other_text_at[language] = new_text_at
+		return self
+
+	## In the language of this moment.
+	func get_text_at() -> Vector2:
+		return other_text_at.get(TranslationServer.get_locale(), text_at)
 
 	func get_sign_size() -> float:
 		return LARGE_SIGN if height >= LARGE else SIGN
@@ -134,70 +149,70 @@ const LEFT: Vector2 = Vector2(0.0, -21.0)
 const RIGHT: Vector2 = Vector2(0.0, 21.0)
 
 static var THINGS: Array[Thing] = [
-	Thing.new(&"entrance", "ВХІД", TUNNEL, Vector2(0.0, 95.0), &"entrance", Vector2(18.0, -59.0), LARGE),
-	Thing.new(&"marks", "ПОЗНАЧКИ", TUNNEL, Vector2(2.3, 39.0), &"marks", Vector2(-50.0, 24.0), SMALL, DRY),
-	Thing.new(&"guard", "ВАРТА", FOOTBRIDGE, Vector2(1.5, 30.55), &"gate", Vector2(16.0, 42.0), SMALL, DRY),
-	Thing.new(&"guard", "ВАРТА", TUNNEL, Vector2(1.45, 85.0), &"gate", Vector2(6.0, 34.0), SMALL, [SURGE]),
+	Thing.new(&"entrance", "MAP_ENTRANCE", TUNNEL, Vector2(0.0, 95.0), &"entrance", Vector2(18.0, -59.0), LARGE),
+	Thing.new(&"marks", "MAP_MARKS", TUNNEL, Vector2(2.3, 39.0), &"marks", Vector2(-50.0, 24.0), SMALL, DRY),
+	Thing.new(&"guard", "MAP_GUARD", FOOTBRIDGE, Vector2(1.5, 30.55), &"gate", Vector2(16.0, 42.0), SMALL, DRY),
+	Thing.new(&"guard", "MAP_GUARD", TUNNEL, Vector2(1.45, 85.0), &"gate", Vector2(6.0, 34.0), SMALL, [SURGE]),
 	# The right quay.
-	Thing.new(&"oil", "ОЛІЯ", QUAYS, Vector2(7.2, 16.2), &"bottle", RIGHT + Vector2(14.0, 0.0), SMALL, DRY),
-	Thing.new(&"fish_stall", "РИБА", QUAYS, Vector2(6.96, 12.4), &"fish", RIGHT + Vector2(0.0, 2.0), SMALL, DRY),
-	Thing.new(&"cress_right", "КРЕС-САЛАТ", QUAYS, Vector2(7.15, 8.0), &"cress", -RIGHT, SMALL, DRY),
-	Thing.new(&"stove", "ПІЧ", QUAYS, Vector2(7.16, 4.1), &"stove", RIGHT + Vector2(1.0, 0.0), SMALL, DRY),
-	Thing.new(&"food", "ЇЖА", QUAYS, Vector2(7.27, 2.7), &"bowl", Vector2(35.0, 4.0), SMALL, DRY),
-	Thing.new(&"lamps", "ЛАМПИ", QUAYS, Vector2(6.95, -0.9), &"lantern", -RIGHT, SMALL, DRY),
-	Thing.new(&"soap", "МИЛО", QUAYS, Vector2(7.11, -4.6), &"soap", RIGHT, SMALL, DRY),
-	Thing.new(&"marks_wall", "ПОЗНАЧКИ", QUAYS, Vector2(8.2, -14.5), &"marks", Vector2(-68.0, 0.0), SMALL, DRY),
-	Thing.new(&"dynamo", "ДИНАМО", QUAYS, Vector2(8.3, -21.4), &"dynamo", Vector2(-54.0, 2.0), SMALL, DRY),
+	Thing.new(&"oil", "MAP_OIL", QUAYS, Vector2(7.2, 16.2), &"bottle", RIGHT + Vector2(14.0, 0.0), SMALL, DRY),
+	Thing.new(&"fish_stall", "MAP_FISH", QUAYS, Vector2(6.96, 12.4), &"fish", RIGHT + Vector2(0.0, 2.0), SMALL, DRY),
+	Thing.new(&"cress_right", "MAP_CRESS", QUAYS, Vector2(7.15, 8.0), &"cress", -RIGHT, SMALL, DRY),
+	Thing.new(&"stove", "MAP_STOVE", QUAYS, Vector2(7.16, 4.1), &"stove", RIGHT + Vector2(1.0, 0.0), SMALL, DRY).in_language("en", -RIGHT + Vector2(4.0, 0.0)),
+	Thing.new(&"food", "MAP_FOOD", QUAYS, Vector2(7.27, 2.7), &"bowl", Vector2(35.0, 4.0), SMALL, DRY).in_language("en", RIGHT),
+	Thing.new(&"lamps", "MAP_LAMPS", QUAYS, Vector2(6.95, -0.9), &"lantern", -RIGHT, SMALL, DRY).in_language("en", -RIGHT + Vector2(-6.0, 0.0)),
+	Thing.new(&"soap", "MAP_SOAP", QUAYS, Vector2(7.11, -4.6), &"soap", RIGHT, SMALL, DRY),
+	Thing.new(&"marks_wall", "MAP_MARKS", QUAYS, Vector2(8.2, -14.5), &"marks", Vector2(-68.0, 0.0), SMALL, DRY),
+	Thing.new(&"dynamo", "MAP_DYNAMO", QUAYS, Vector2(8.3, -21.4), &"dynamo", Vector2(-54.0, 2.0), SMALL, DRY),
 	# The left quay.
-	Thing.new(&"cress_left", "КРЕС-САЛАТ", QUAYS, Vector2(-7.15, 15.0), &"cress", LEFT, SMALL, DRY),
-	Thing.new(&"fish_rack_near", "РИБА", QUAYS, Vector2(-6.9, 11.3), &"fish", -LEFT, SMALL, DRY),
-	Thing.new(&"cloth", "ОДЯГ", QUAYS, Vector2(-7.2, 6.6), &"shirt", LEFT, SMALL, DRY),
-	Thing.new(&"matches", "СІРНИКИ", QUAYS, Vector2(-6.99, 3.2), &"matches", LEFT + Vector2(2.0, -3.0), SMALL, DRY),
-	Thing.new(&"cress_far", "КРЕС-САЛАТ", QUAYS, Vector2(-7.15, -5.9), &"cress", LEFT, SMALL, DRY),
-	Thing.new(&"fish_rack_far", "РИБА", QUAYS, Vector2(-6.9, -9.3), &"fish", -LEFT, SMALL, DRY),
-	Thing.new(&"pots", "ПОСУД", QUAYS, Vector2(-6.96, -13.4), &"pot", LEFT + Vector2(4.0, -3.0), SMALL, DRY),
-	Thing.new(&"nets", "СІТІ", QUAYS, Vector2(-6.95, -16.6), &"net", LEFT + Vector2(6.0, -3.0), SMALL, DRY),
-	Thing.new(&"hnat", "СТАРШИНА ГНАТ", QUAYS, Vector2(-3.75, -19.0), &"key", Vector2(-103.0, -2.0), SMALL, DRY),
+	Thing.new(&"cress_left", "MAP_CRESS", QUAYS, Vector2(-7.15, 15.0), &"cress", LEFT, SMALL, DRY),
+	Thing.new(&"fish_rack_near", "MAP_FISH", QUAYS, Vector2(-6.9, 11.3), &"fish", -LEFT, SMALL, DRY),
+	Thing.new(&"cloth", "MAP_CLOTHES", QUAYS, Vector2(-7.2, 6.6), &"shirt", LEFT, SMALL, DRY).in_language("en", -LEFT),
+	Thing.new(&"matches", "MAP_MATCHES", QUAYS, Vector2(-6.99, 3.2), &"matches", LEFT + Vector2(2.0, -3.0), SMALL, DRY),
+	Thing.new(&"cress_far", "MAP_CRESS", QUAYS, Vector2(-7.15, -5.9), &"cress", LEFT, SMALL, DRY),
+	Thing.new(&"fish_rack_far", "MAP_FISH", QUAYS, Vector2(-6.9, -9.3), &"fish", -LEFT, SMALL, DRY),
+	Thing.new(&"pots", "MAP_POTS", QUAYS, Vector2(-6.96, -13.4), &"pot", LEFT + Vector2(4.0, -3.0), SMALL, DRY),
+	Thing.new(&"nets", "MAP_NETS", QUAYS, Vector2(-6.95, -16.6), &"net", LEFT + Vector2(6.0, -3.0), SMALL, DRY),
+	Thing.new(&"hnat", "MAP_HNAT", QUAYS, Vector2(-3.75, -19.0), &"key", Vector2(-103.0, -2.0), SMALL, DRY),
 	# In a surge the water stands 2.2 m above both quays.
-	Thing.new(&"market_flooded", "УСЕ ПІД ВОДОЮ", QUAYS, Vector2(7.4, 2.0), &"", Vector2.ZERO, LARGE, [SURGE]),
+	Thing.new(&"market_flooded", "MAP_FLOODED", QUAYS, Vector2(7.4, 2.0), &"", Vector2.ZERO, LARGE, [SURGE]),
 	# In the canal.
-	Thing.new(&"cages", "РИБА", QUAYS, Vector2(0.4, -10.8), &"", Vector2.ZERO, SMALL, DRY),
-	Thing.new(&"wheel", "КОЛЕСО", QUAYS, Vector2(0.0, -20.1), &"wheel", Vector2(-68.0, 0.0), MIDDLING),
-	Thing.new(&"boat", "ЧОВЕН", QUAYS, Vector2(-0.7, -2.0), &"", Vector2(96.0, 2.0), LARGE - 2.0),
-	Thing.new(&"ferry", "ПЕРЕВІЗ", QUAYS, Vector2(0.1, 1.8), &"", Vector2(10.0, 32.0)),
+	Thing.new(&"cages", "MAP_FISH", QUAYS, Vector2(0.4, -10.8), &"", Vector2.ZERO, SMALL, DRY).in_language("en", Vector2(-20.0, 0.0)),
+	Thing.new(&"wheel", "MAP_WHEEL", QUAYS, Vector2(0.0, -20.1), &"wheel", Vector2(-68.0, 0.0), MIDDLING).in_language("en", Vector2(-103.0, 0.0)),
+	Thing.new(&"boat", "MAP_BOAT", QUAYS, Vector2(-0.7, -2.0), &"", Vector2(96.0, 2.0), LARGE - 2.0),
+	Thing.new(&"ferry", "MAP_FERRY", QUAYS, Vector2(0.1, 1.8), &"", Vector2(10.0, 32.0)),
 	# The ladders and the stairs, each with the floor to which it leads.
-	Thing.new(&"quay_ladder_near", "НА НИЖНІЙ", QUAYS, Vector2(7.0, 19.6), &"ladder", Vector2(0.0, 23.0), SMALL, DRY, &"quay_ladders"),
-	Thing.new(&"quay_ladder_far", "НА НИЖНІЙ", QUAYS, Vector2(7.0, -19.6), &"ladder", Vector2(-74.0, -4.0), SMALL, DRY, &"quay_ladders"),
-	Thing.new(&"quay_ladder_left", "НА НИЖНІЙ", QUAYS, Vector2(-7.42, -0.8), &"ladder", Vector2(0.0, 25.0), SMALL, DRY, &"quay_ladders"),
-	Thing.new(&"long_ladder_near", "НА СЕРЕДНІЙ", QUAYS, Vector2(-3.4, 21.12), &"ladder", Vector2(56.0, -26.0), SMALL, ALWAYS, &"long_ladders"),
-	Thing.new(&"long_ladder_far", "НА СЕРЕДНІЙ", QUAYS, Vector2(-3.4, -21.12), &"ladder", Vector2(-48.0, -32.0), SMALL, ALWAYS, &"long_ladders"),
+	Thing.new(&"quay_ladder_near", "MAP_TO_LOWEST", QUAYS, Vector2(7.0, 19.6), &"ladder", Vector2(0.0, 23.0), SMALL, DRY, &"quay_ladders"),
+	Thing.new(&"quay_ladder_far", "MAP_TO_LOWEST", QUAYS, Vector2(7.0, -19.6), &"ladder", Vector2(-74.0, -4.0), SMALL, DRY, &"quay_ladders"),
+	Thing.new(&"quay_ladder_left", "MAP_TO_LOWEST", QUAYS, Vector2(-7.42, -0.8), &"ladder", Vector2(0.0, 25.0), SMALL, DRY, &"quay_ladders"),
+	Thing.new(&"long_ladder_near", "MAP_TO_MIDDLE", QUAYS, Vector2(-3.4, 21.12), &"ladder", Vector2(56.0, -26.0), SMALL, ALWAYS, &"long_ladders"),
+	Thing.new(&"long_ladder_far", "MAP_TO_MIDDLE", QUAYS, Vector2(-3.4, -21.12), &"ladder", Vector2(-48.0, -32.0), SMALL, ALWAYS, &"long_ladders"),
 	# The lowest tier.
-	Thing.new(&"ladder_down_near", "ВНИЗ", LOWEST, Vector2(7.42, 19.6), &"ladder", Vector2(42.0, 4.0), SMALL, DRY, &"quay_ladders"),
-	Thing.new(&"ladder_down_far", "ВНИЗ", LOWEST, Vector2(7.42, -19.6), &"ladder", Vector2(-42.0, 4.0), SMALL, DRY, &"quay_ladders"),
-	Thing.new(&"ladder_down_left", "ВНИЗ", LOWEST, Vector2(-7.42, -0.8), &"ladder", Vector2(42.0, -4.0), SMALL, DRY, &"quay_ladders"),
-	Thing.new(&"stairs_1_near", "НА СЕРЕДНІЙ", LOWEST, Vector2(4.875, 19.9), &"stairs", Vector2(52.0, -22.0), SMALL, ALWAYS, &"lower_stairs_up"),
-	Thing.new(&"stairs_1_far", "НА СЕРЕДНІЙ", LOWEST, Vector2(-4.875, -19.9), &"stairs", Vector2(-52.0, 22.0), SMALL, ALWAYS, &"lower_stairs_up"),
-	Thing.new(&"stairs_1_middle", "НА СЕРЕДНІЙ", LOWEST, Vector2(-4.875, 0.75), &"stairs", Vector2(-10.0, 22.0), SMALL, ALWAYS, &"lower_stairs_up"),
+	Thing.new(&"ladder_down_near", "MAP_DOWN", LOWEST, Vector2(7.42, 19.6), &"ladder", Vector2(42.0, 4.0), SMALL, DRY, &"quay_ladders"),
+	Thing.new(&"ladder_down_far", "MAP_DOWN", LOWEST, Vector2(7.42, -19.6), &"ladder", Vector2(-42.0, 4.0), SMALL, DRY, &"quay_ladders"),
+	Thing.new(&"ladder_down_left", "MAP_DOWN", LOWEST, Vector2(-7.42, -0.8), &"ladder", Vector2(42.0, -4.0), SMALL, DRY, &"quay_ladders"),
+	Thing.new(&"stairs_1_near", "MAP_TO_MIDDLE", LOWEST, Vector2(4.875, 19.9), &"stairs", Vector2(52.0, -22.0), SMALL, ALWAYS, &"lower_stairs_up"),
+	Thing.new(&"stairs_1_far", "MAP_TO_MIDDLE", LOWEST, Vector2(-4.875, -19.9), &"stairs", Vector2(-52.0, 22.0), SMALL, ALWAYS, &"lower_stairs_up"),
+	Thing.new(&"stairs_1_middle", "MAP_TO_MIDDLE", LOWEST, Vector2(-4.875, 0.75), &"stairs", Vector2(-10.0, 22.0), SMALL, ALWAYS, &"lower_stairs_up"),
 	# The middle tier.
-	Thing.new(&"yurchyk", "ЮРЧИК З МАПАМИ", MIDDLE, Vector2(1.87, 16.6), &"map", Vector2(113.0, 5.0), SMALL, DRY),
-	Thing.new(&"yurchyk", "ЮРЧИК", MIDDLE, Vector2(1.87, 16.6), &"map", Vector2(52.0, -17.0), SMALL, [SURGE]),
-	Thing.new(&"hnat", "СТАРШИНА ГНАТ", MIDDLE, Vector2(-1.87, -20.2), &"key", Vector2(-86.0, 18.0), SMALL, [SURGE]),
-	Thing.new(&"oil", "ОЛІЯ", MIDDLE, Vector2(3.45, 14.3), &"bottle", Vector2(42.0, -5.0), SMALL, [SURGE]),
-	Thing.new(&"stairs_down_near", "НА НИЖНІЙ", MIDDLE, Vector2(4.875, 19.9), &"stairs", Vector2(24.0, 32.0), SMALL, ALWAYS, &"lower_stairs_down"),
-	Thing.new(&"stairs_down_far", "НА НИЖНІЙ", MIDDLE, Vector2(-4.875, -19.9), &"stairs", Vector2(-24.0, -32.0), SMALL, ALWAYS, &"lower_stairs_down"),
-	Thing.new(&"stairs_down_middle", "НА НИЖНІЙ", MIDDLE, Vector2(-4.875, 0.95), &"stairs", Vector2(-54.0, 22.0), SMALL, ALWAYS, &"lower_stairs_down"),
-	Thing.new(&"stairs_2_near", "НА ВЕРХНІЙ", MIDDLE, Vector2(-4.875, 19.9), &"stairs", Vector2(24.0, -32.0), SMALL, ALWAYS, &"upper_stairs"),
-	Thing.new(&"stairs_2_far", "НА ВЕРХНІЙ", MIDDLE, Vector2(4.875, -19.9), &"stairs", Vector2(-24.0, 32.0), SMALL, ALWAYS, &"upper_stairs"),
-	Thing.new(&"stairs_2_middle", "НА ВЕРХНІЙ", MIDDLE, Vector2(-4.875, -0.95), &"stairs", Vector2(54.0, 22.0), SMALL, ALWAYS, &"upper_stairs"),
-	Thing.new(&"ladder_quay_near", "ВНИЗ", MIDDLE, Vector2(-3.4, 21.12), &"ladder", Vector2(42.0, 7.0), SMALL, ALWAYS, &"long_ladders"),
-	Thing.new(&"ladder_quay_far", "ВНИЗ", MIDDLE, Vector2(-3.4, -21.12), &"ladder", Vector2(-62.0, 6.0), SMALL, ALWAYS, &"long_ladders"),
+	Thing.new(&"yurchyk", "MAP_YURCHYK_MAPS", MIDDLE, Vector2(1.87, 16.6), &"map", Vector2(113.0, 5.0), SMALL, DRY),
+	Thing.new(&"yurchyk", "MAP_YURCHYK", MIDDLE, Vector2(1.87, 16.6), &"map", Vector2(52.0, -17.0), SMALL, [SURGE]).in_language("en", Vector2(55.0, -18.0)),
+	Thing.new(&"hnat", "MAP_HNAT", MIDDLE, Vector2(-1.87, -20.2), &"key", Vector2(-86.0, 18.0), SMALL, [SURGE]),
+	Thing.new(&"oil", "MAP_OIL", MIDDLE, Vector2(3.45, 14.3), &"bottle", Vector2(42.0, -5.0), SMALL, [SURGE]),
+	Thing.new(&"stairs_down_near", "MAP_TO_LOWEST", MIDDLE, Vector2(4.875, 19.9), &"stairs", Vector2(24.0, 32.0), SMALL, ALWAYS, &"lower_stairs_down"),
+	Thing.new(&"stairs_down_far", "MAP_TO_LOWEST", MIDDLE, Vector2(-4.875, -19.9), &"stairs", Vector2(-24.0, -32.0), SMALL, ALWAYS, &"lower_stairs_down"),
+	Thing.new(&"stairs_down_middle", "MAP_TO_LOWEST", MIDDLE, Vector2(-4.875, 0.95), &"stairs", Vector2(-54.0, 22.0), SMALL, ALWAYS, &"lower_stairs_down"),
+	Thing.new(&"stairs_2_near", "MAP_TO_TOP", MIDDLE, Vector2(-4.875, 19.9), &"stairs", Vector2(24.0, -32.0), SMALL, ALWAYS, &"upper_stairs"),
+	Thing.new(&"stairs_2_far", "MAP_TO_TOP", MIDDLE, Vector2(4.875, -19.9), &"stairs", Vector2(-24.0, 32.0), SMALL, ALWAYS, &"upper_stairs"),
+	Thing.new(&"stairs_2_middle", "MAP_TO_TOP", MIDDLE, Vector2(-4.875, -0.95), &"stairs", Vector2(54.0, 22.0), SMALL, ALWAYS, &"upper_stairs"),
+	Thing.new(&"ladder_quay_near", "MAP_DOWN", MIDDLE, Vector2(-3.4, 21.12), &"ladder", Vector2(42.0, 7.0), SMALL, ALWAYS, &"long_ladders"),
+	Thing.new(&"ladder_quay_far", "MAP_DOWN", MIDDLE, Vector2(-3.4, -21.12), &"ladder", Vector2(-62.0, 6.0), SMALL, ALWAYS, &"long_ladders"),
 	# The bell room.
-	Thing.new(&"bell", "ДЗВІН", BELL_ROOM, Vector2(2.7, 26.5), &"bell", Vector2(-2.0, -34.0), LARGE),
-	Thing.new(&"teofila", "ТЕОФІЛА", BELL_ROOM, Vector2(4.5, 27.0), &"book", Vector2(6.0, 40.0)),
+	Thing.new(&"bell", "MAP_BELL", BELL_ROOM, Vector2(2.7, 26.5), &"bell", Vector2(-2.0, -34.0), LARGE),
+	Thing.new(&"teofila", "MAP_TEOFILA", BELL_ROOM, Vector2(4.5, 27.0), &"book", Vector2(6.0, 40.0)),
 	# The top tier.
-	Thing.new(&"stairs_from_top_near", "НА СЕРЕДНІЙ", TOP, Vector2(-4.875, 19.9), &"stairs", Vector2(52.0, 22.0), SMALL, ALWAYS, &"upper_stairs"),
-	Thing.new(&"stairs_from_top_far", "НА СЕРЕДНІЙ", TOP, Vector2(4.875, -19.9), &"stairs", Vector2(-52.0, -22.0), SMALL, ALWAYS, &"upper_stairs"),
-	Thing.new(&"stairs_from_top_middle", "НА СЕРЕДНІЙ", TOP, Vector2(-4.875, -0.75), &"stairs", Vector2(-20.0, 22.0), SMALL, ALWAYS, &"upper_stairs"),
+	Thing.new(&"stairs_from_top_near", "MAP_TO_MIDDLE", TOP, Vector2(-4.875, 19.9), &"stairs", Vector2(52.0, 22.0), SMALL, ALWAYS, &"upper_stairs"),
+	Thing.new(&"stairs_from_top_far", "MAP_TO_MIDDLE", TOP, Vector2(4.875, -19.9), &"stairs", Vector2(-52.0, -22.0), SMALL, ALWAYS, &"upper_stairs"),
+	Thing.new(&"stairs_from_top_middle", "MAP_TO_MIDDLE", TOP, Vector2(-4.875, -0.75), &"stairs", Vector2(-20.0, 22.0), SMALL, ALWAYS, &"upper_stairs"),
 	Thing.new(&"bench", "", TOP, Vector2(3.4, -3.94), &"bench", Vector2.ZERO),
 	Thing.new(&"bench", "", TOP, Vector2(3.4, 8.98), &"bench", Vector2.ZERO),
 	Thing.new(&"bench", "", TOP, Vector2(-3.4, -12.43), &"bench", Vector2.ZERO),
@@ -217,17 +232,18 @@ const JETTY_END_X: float = 1.42
 const END_BRIDGE_Z: float = 21.4
 const END_BRIDGE_HALF: float = 0.9
 
-## The names of the floors, the banks and the ways in: the plan, the place of their middle and their height.
+## The names of the floors, the banks and the ways in: the plan, the place of their middle and their height, see
+## place_and_height().
 const NAMES: Array[Array] = [
-	["ВЕРХНІЙ ЯРУС", TOP, Vector2(0.0, 0.0), LARGE],
-	["СЕРЕДНІЙ ЯРУС", MIDDLE, Vector2(0.0, 0.0), LARGE],
-	["НИЖНІЙ ЯРУС", LOWEST, Vector2(0.0, 0.0), LARGE],
-	["ЛІВИЙ БЕРІГ", QUAYS, Vector2(-4.4, 5.2), LARGE],
-	["ПРАВИЙ БЕРІГ", QUAYS, Vector2(4.5, -6.5), LARGE],
-	["КАНАЛ", QUAYS, Vector2(0.0, 16.4), MIDDLING],
-	["РИНОК", QUAYS, Vector2(5.5, 14.2), LARGE],
-	["ТУНЕЛЬ", TUNNEL, Vector2(-3.55, 55.0), MIDDLING],
-	["МІСТОК", FOOTBRIDGE, Vector2(-4.2, 29.7), MIDDLING],
+	["MAP_TIER_TOP", TOP, Vector2(0.0, 0.0), LARGE],
+	["MAP_TIER_MIDDLE", MIDDLE, Vector2(0.0, 0.0), LARGE],
+	["MAP_TIER_LOWEST", LOWEST, Vector2(0.0, 0.0), LARGE],
+	["MAP_LEFT_BANK", QUAYS, Vector2(-4.4, 5.2), LARGE],
+	["MAP_RIGHT_BANK", QUAYS, Vector2(4.5, -6.5), LARGE],
+	["MAP_CANAL", QUAYS, Vector2(0.0, 16.4), MIDDLING],
+	["MAP_MARKET", QUAYS, Vector2(5.5, 14.2), LARGE],
+	["MAP_TUNNEL", TUNNEL, Vector2(-3.55, 55.0), MIDDLING, {"en": [Vector2(-1.25, 60.0), MIDDLING]}],
+	["MAP_FOOTBRIDGE", FOOTBRIDGE, Vector2(-4.2, 29.7), MIDDLING],
 ]
 
 ## These end in an arrow. The others lead along a floor in both directions.
@@ -265,6 +281,14 @@ const CROSSES: Dictionary[StringName, Array] = {
 
 static func at(plan: StringName, place: Vector2) -> Vector2:
 	return PLANS[plan].at(place)
+
+
+## The place and the height of a name of one of the lists here and in MapTunnels, in the language of this moment.
+## They are the last two values of its entry. A dictionary behind them has both for a language in which they differ.
+static func place_and_height(entry: Array) -> Array:
+	if not entry[-1] is Dictionary:
+		return entry.slice(-2)
+	return (entry[-1] as Dictionary).get(TranslationServer.get_locale(), entry.slice(-3, -1))
 
 
 ## What is on the map of this water.

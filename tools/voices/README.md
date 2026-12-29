@@ -1,24 +1,25 @@
 # Voices
 
-Every line in `data/lines.json` has a recording in `audio/voice/`, made with ElevenLabs. Eleven voices were designed for this game from written descriptions. No real person was recorded or imitated. All of them speak Ukrainian without an accent: every description begins with a sentence that says so, every request names the language, and `tests/test_lines.gd` checks both.
+Every line in `data/lines.json` has a Ukrainian recording in `audio/voice/` and an English one in `audio/voice/en/`, made with ElevenLabs. Eleven voices were designed for this game from written descriptions. No real person was recorded or imitated. They speak Ukrainian without an accent: every description begins with a sentence that says so, every request names the language, and `tests/test_lines.gd` checks both. The same voices speak English with a Ukrainian accent, see [The English voices](#the-english-voices).
 
 ```
 tools/make_voices.sh                      # every line whose recording is missing or out of date, and the import
 tools/make_voices.sh teofila_bell_01      # these once more, also if nothing has changed: a new take
 tools/make_voices.sh --check [id ...]     # tells which recordings are out of date; needs no key
 tools/make_voices.sh --by-hand id ...     # notes that a file copied there by hand says its line
-tools/make_voices.sh --draft [id ...]     # computed drafts instead of recordings; needs no key
+tools/make_voices.sh --draft [id ...]     # computed drafts instead of recordings; needs no key; only Ukrainian
+tools/make_voices.sh --english ...        # the same for the English recordings: alone, with ids, --check or --by-hand
 ```
 
 The scripts run in the Python of Blender, which has numpy and can write OGG Vorbis. The files are mono, 48 kHz.
 
-**After texts have changed** in `data/lines.json`, `tools/make_voices.sh` without any argument records exactly the lines whose text, direction or voice is no longer that of the recording, and leaves all others as they are. `tools/make_voices.sh --check` lists them before. Then commit `audio/voice/`, `tools/voices/built.json` and `tools/voices/recordings_check.tsv` together.
+**After texts have changed** in `data/lines.json`, `tools/make_voices.sh` without any argument records exactly the lines whose text, direction or voice is no longer that of the recording, and leaves all others as they are. `tools/make_voices.sh --check` lists them before. Then commit `audio/voice/`, `tools/voices/built.json` and `tools/voices/recordings_check.tsv` together. With `--english` the same holds for the English texts, `audio/voice/en/`, `built_en.json` and `recordings_check_en.tsv`. Neither call touches the recordings of the other language.
 
 ## The key
 
 Recording needs a key of an ElevenLabs account that has the voices, in a plan that allows sound with 48 kHz (Pro or higher). The script takes it from the environment variable `ELEVENLABS_API_KEY`. If that is not set, it reads a YAML file: `ELEVENLABS_KEY_FILE` is its path and `ELEVENLABS_KEY_FIELD` the name of the field, `elevenlabs_api_key` if not set. The key is never printed and belongs in no file of this repository.
 
-Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four. All 396 lines together would cost about 53,000 credits, and writing the recordings down again is included in that.
+Only the texts of the lines, the directions and the finished recordings are sent. A take costs half a credit for each character that is sent, which is the text with its stress signs and the directions. Every line gets at least three takes, to choose from, and a calm one at least four. All 358 lines together cost about 50,000 credits in Ukrainian and about 100,000 in English: the accent is sent with every direction. Writing the recordings down again is included in that.
 
 ## What is where
 
@@ -26,10 +27,15 @@ Only the texts of the lines, the directions and the finished recordings are sent
 | --- | --- |
 | `cast.py` | The eleven voices with their ids and descriptions, how each line is said and where it changes, and how loud it is |
 | `record.py` | Finds what is out of date, records it, compares it with the text |
+| `english.py` | The accent of the English lines, which of them have none, and the comparison of English words by their sound |
+| `sounds_en.txt` | The sounds of every English word in the lines |
+| `turns_en_talks.py`, `turns_en_others.py` | Where the feeling changes in the English lines, like `TURNS` in `cast.py` |
 | `eleven.py` | The three requests: the key, speaking, writing down what was said |
 | `hearing.py` | Cuts and levels a recording, compares the words, measures faults |
 | `built.json` | How each recording was made (`voice`, `by hand` or `draft`), the text it says and its checksum. Committed with the recordings, and `tests/test_lines.gd` compares it with the lines |
 | `recordings_check.tsv` | What was heard in each recording, next to the text of the line |
+| `built_en.json`, `recordings_check_en.tsv` | The same two for the English recordings |
+| `test_english.py` | Tests of `english.py` and of the choice between takes, run by `tests/test_voice_tools.gd`. They ask nobody |
 | `draft.py`, `letters.py`, `melody.py`, `phones.py`, `tract.py`, `speak.py`, `speakers.py` | The computed drafts |
 | `ogg.py` | Writes and reads OGG Vorbis with Blender's module `aud` |
 
@@ -62,6 +68,47 @@ What was tried, with what it brought:
 
 A change of the text, the direction or the voice makes the recording out of date.
 
+## The English voices
+
+At the owner's wish of Dec 29, 2026 the voices have a Ukrainian accent in English: noticeable in every line, and every word easy to understand. Only the introduction and Myroslava's last monologue have none. The English text is `text_en`, or `spoken_en` where a line has it. The directions of `cast.py` hold for both languages.
+
+**How the accent is made.** The model does not get English letters but the sounds of the words in the International Phonetic Alphabet, as a Ukrainian says them, and every direction begins with `strong Ukrainian accent`:
+
+```
+Stop! This is Dry Ford.
+[strong Ukrainian accent, gruff, stern, speaking firmly] stɔp! [strong Ukrainian accent, proud, gruff] zɪs ɪz draɪ fɔrd.
+```
+
+- `sounds_en.txt` holds the sounds of each word, with Ukrainian vowels, none of them swallowed, and with every r. The endings of "lamps" and "Ostap’s" follow by rule. If a text has a word that is not there, `--check` names it, and nothing is recorded or paid for until it has a row. Numbers are written in words. The names have rows of their own (`sych`, `sɪtʃ`), so that nothing in `spoken_en` needs to be spelled for the voice. The stress stands in this file too, and signs for it in the text are left out.
+- `ACCENT` in `english.py` holds what becomes of the sounds that Ukrainian does not have: th becomes z or t, w becomes v, the a of "map" an e, ng gets its g, and h has a voice. **With fewer rows the accent is weaker.** A change makes the recordings out of date that hold one of the sounds.
+- `SOUNDS` in `english.py` is for a word that sounds different in one line, such as "wind" for what one does with a clock. At present it holds words that the accent made too much like others, "sleeps" like "slips": in these lines they are said more as in English.
+- A starred word goes in capitals of the phonetic letters. In a trial with two takes that made it the strongest, a longer vowel did not.
+- What the accent makes too much like another word the listener writes down as that word: "walk" as "work", "Ford" at the end as "fort". Often another wording helps more than another sound.
+
+**Lines without an accent.** `WITHOUT_ACCENT` in `english.py` holds the beginnings of their ids: the introduction and what Myroslava tells at the end. They are sent in English letters, and no direction says a word about an accent. Only the names in them have their sounds, because nobody can read "Hnat" or "Mlyny" from English letters. In a trial of 36 takes of six lines the r fell by 4.8 dB on average when nothing was said about an accent, by 5.1 dB with `native English speaker` and by 6.6 dB with `no accent` in the direction. Such a take is made again if its r falls by 8 dB or more, and the one that rolls it least is preferred.
+
+**What is required of a take**, besides what holds for Ukrainian:
+
+- The words are compared by their sound, because the listener writes "Your chicks" for "Yurchyk’s" and "63" for "sixty-three". For the names and the cries `SPELLED` says how they may be written. Any other word that differs is a fault.
+- It may be longer than the Ukrainian recording by 38 % or by 0.95 s, whichever is more, because the scenes were cut to that one. The twelve whispers together may be 3 % longer. After a take that is too long the voice is asked to speak fast, and if all are, the shortest is kept and the line is named.
+- From 7.8 to 17.5 letters a second, from 4 if the line is short. English had 1.2 times as many as Ukrainian in the trial.
+- The r has to be rolled: at it the strength between 400 and 4000 Hz falls for some hundredths of a second while the voice goes on. A take with two or more r and a mean of less than 5 dB is made again, and of the takes without a fault the one is kept that is lively and rolls its r most.
+
+**The trial** of Dec 29, 2026: 12 lines, all eleven voices, one or two takes each. The Ukrainian recordings of the same voices are the measure.
+
+| Way | Fall at the r before a vowel | Share of r over 5 dB | Hiss at a voiced th | Hiss at a w |
+| --- | --- | --- | --- | --- |
+| Ukrainian recordings (р, з, в) | 13.1 dB | 0.96 | -15.1 dB | -15.8 dB |
+| English text, nothing said about an accent | 4.7 | 0.38 | -20.9 | -19.7 |
+| English text, `[strong Ukrainian accent]` before it | 5.2 | 0.50 | -21.2 | -20.4 |
+| English words in Ukrainian letters, `uk` as the language | 6.4 | 0.50 | -21.5 | -20.9 |
+| Phonetic letters with fewer sounds of `ACCENT` | 9.4 | 0.69 | -21.1 | -14.8 |
+| **Phonetic letters and the accent in every direction** | **11.1** | **0.88** | **-13.5** | **-16.0** |
+
+Without phonetic letters the voices speak English nearly without an accent, although they were designed from Ukrainian speech. A direction alone, a long description of the accent, another language code, a Ukrainian line before it, a higher similarity and respelled words ("Zis is") changed little. The listener understood nearly every word of the chosen way.
+
+**How far this can be trusted.** The numbers show that the sounds were made as in Ukrainian. They do not show how an accent sounds to a person, whether it seems natural, or whether it is too strong. The measure of the r is unreliable in shouts, in whispers and for Teofila. The sounds of vowels and the melody were measured too, but these measures did not tell the ways apart. Nobody had listened when this was written.
+
 ## Calm lines
 
 The way above looks for movement. The introduction is the opposite, at the owner's wish of Dec 27, 2026: Myroslava thinks aloud, sad and quiet, without jokes, sighs or whispers. `CALM` in `cast.py` holds the beginnings of the ids of such lines, at present `myroslava_intro_`. For them:
@@ -82,15 +129,15 @@ Only the calm lines have these settings in what makes a recording out of date. I
 
 1. `eleven_v4` speaks the line with 48 kHz, three times, a calm one four times.
 2. The silence at the ends is cut to 0.06 and 0.09 s, what lies below 50 Hz is taken away, and the loudness is set: -18 dB in the parts with a voice, 2 dB more for a shout, 2.5 dB less for a whisper (`LEVELS` in `cast.py`).
-3. `scribe_v3` writes down what it hears. The words are compared without case, punctuation, stress and spaces. The old spelling «сьлюза» on the sluice counts as «слюза», which sounds the same.
+3. `scribe_v3` writes down what it hears. The Ukrainian words are compared without case, punctuation, stress and spaces. The old spelling «сьлюза» on the sluice counts as «слюза», which sounds the same.
 4. The length, the pauses, the noise, cut ends, the level and the movement of the voice are measured.
 5. While all takes have other words or something out of its limits, there is another one, up to eight in all. Of those without a fault the liveliest is kept, or the calmest of a calm line, and its row in `recordings_check.tsv` says what is still wrong.
 
 The comparison finds missing, added and misread words. It does not hear a wrong stress or whether a line is well played. For that someone has to listen.
 
-## The language
+## The Ukrainian language
 
-Every description in `cast.py` begins with the same sentence: a native Ukrainian speaker, born and raised in Ukraine, who speaks only Ukrainian, in clear standard pronunciation, without a foreign, English or Russian accent. No description and no direction names an accent, and every request for speech states `"language_code": "uk"`.
+Every description in `cast.py` begins with the same sentence: a native Ukrainian speaker, born and raised in Ukraine, who speaks only Ukrainian, in clear standard pronunciation, without a foreign, English or Russian accent. No description and no direction in `cast.py` names an accent, and every request for a Ukrainian line states `"language_code": "uk"`. Only `english.py` adds an accent, and only to English lines, which are sent with `"en"`.
 
 **The measurements below were made with the ten voices of Dec 26 that came before the present ones, and have not been repeated.** The present descriptions begin with the same sentence, and come from the same model.
 
@@ -132,8 +179,8 @@ The recordings were made with a paid plan of ElevenLabs. Its [terms](https://ele
 
 ## Recordings of people
 
-Copy the file (OGG Vorbis, mono, 48 kHz) over the one in `audio/voice/` and run `tools/make_voices.sh --by-hand <id>`. From then on it counts as final and is never replaced, unless its line is named in a call. If the text of the line changes, the test and `--check` say so.
+Copy the file (OGG Vorbis, mono, 48 kHz) over the one in `audio/voice/` and run `tools/make_voices.sh --by-hand <id>`, or over the one in `audio/voice/en/` and add `--english`. From then on it counts as final and is never replaced, unless its line is named in a call. If the text of the line changes, the test and `--check` say so.
 
 ## Drafts
 
-`--draft` computes a recording from the text with a synthesizer written for this project. It asks nobody and costs nothing, and the words are right, but it sounds like a machine. It is there for new lines: with a draft the length of a scene can be tried before the line is recorded. A draft fails `tests/test_lines.gd` until it is replaced.
+`--draft` computes a recording from the text with a synthesizer written for this project, for lines that have no recording of their present text. It refuses the others. It asks nobody and costs nothing, and the words are right, but it sounds like a machine. It is there for new lines: with a draft the length of a scene can be tried before the line is recorded. A draft fails `tests/test_lines.gd` until it is replaced. The synthesizer speaks only Ukrainian.

@@ -41,15 +41,22 @@ MOUNTED=
 trap '[ -z "$MOUNTED" ] || hdiutil detach -quiet "$MOUNTED"; rm -rf "$WORK"' EXIT
 mkdir -p "$TO"
 
+# add_help <file in tools/installer> <its name in the disk image>
+add_help() {
+	cp "tools/installer/$1" "$WORK/image/$2"
+	# TextEdit would guess another encoding.
+	xattr -w com.apple.TextEncoding 'utf-8;134217984' "$WORK/image/$2"
+}
+
 if [ -n "$MAC" ]; then
 	[ -d build/Poltva.app ] && [ -f "$BUILT" ] && [ -z "$(why_build_is_old)" ] || tools/build.sh $MUSIC
 	IMAGE=$TO/Poltva-$VERSION-mac.dmg
 	mkdir "$WORK/image"
 	ditto build/Poltva.app "$WORK/image/Poltva.app"
 	ln -s /Applications "$WORK/image/Applications"
-	HELP="$WORK/image/Як встановити.txt"
-	cp tools/installer/how_to_open_on_mac.txt "$HELP"
-	xattr -w com.apple.TextEncoding 'utf-8;134217984' "$HELP"
+	# The image tells Finder no places for its icons, so Finder puts them in rows without an overlap.
+	add_help how_to_open_on_mac.txt "Як встановити.txt"
+	add_help how_to_open_on_mac_en.txt "How to install.txt"
 	rm -f "$IMAGE"
 	hdiutil create -quiet -volname Poltva -srcfolder "$WORK/image" -fs HFS+ -format ULMO "$IMAGE"
 	# What comes out of it has to be the build, with its signature.

@@ -24,7 +24,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_answer(false)
 
 
-## "yes" is what the player reads on the button that does it.
+## "yes" is what the player reads on the button that does it. Each of the three can be a key of texts/.
 func ask(title: String, text: String, yes: String) -> void:
 	_title.text = title
 	_text.text = text

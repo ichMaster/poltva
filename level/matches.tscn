@@ -17,5 +17,5 @@ thing = &"MatchTube"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 script = ExtResource("interactable")
 size = Vector3(0.36, 0.24, 0.36)
-prompt = "Узяти сірники"
+prompt = "PROMPT_TAKE_MATCHES"
 gives = &"matches"

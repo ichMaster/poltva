@@ -5,37 +5,38 @@ extends GridContainer
 ##
 ## The keys have the names of this moment, also after the player has given an action another one.
 
-## Some keys have other names now, so the list can have another size.
+## Some keys have other names now, or all words are in another language, so the list can have another
+## size.
 signal names_changed
 
-## What the keys do, and their actions. Two keys that change one value stand together, first the one
-## for less.
+## What the keys do, as keys of texts/, and their actions. Two keys that change one value stand
+## together, first the one for less.
 const GROUPS: Dictionary[String, Array] = {
-	"Гра": [
-		["Іти", &"move_forward", &"move_left", &"move_back", &"move_right"],
-		["Бігти", &"run"],
-		["Присісти", &"crouch"],
-		["Говорити, брати, відчиняти", &"interact"],
-		["Лампа", &"lamp"],
-		["Крутити ручку (тримати)", &"crank"],
-		["Стріляти", &"shoot"],
-		["Ударити ключем", &"strike"],
-		["Дістати чи сховати зброю", &"holster"],
-		["Мапа", &"map"],
-		["Відповіді в розмові", &"answer_1", &"answer_2", &"answer_3"],
-		["Пауза", &"pause"],
+	"LIST_GAME": [
+		["LIST_WALK", &"move_forward", &"move_left", &"move_back", &"move_right"],
+		["LIST_RUN", &"run"],
+		["LIST_CROUCH", &"crouch"],
+		["LIST_INTERACT", &"interact"],
+		["LIST_LAMP", &"lamp"],
+		["LIST_CRANK", &"crank"],
+		["LIST_SHOOT", &"shoot"],
+		["LIST_STRIKE", &"strike"],
+		["LIST_HOLSTER", &"holster"],
+		["LIST_MAP", &"map"],
+		["LIST_ANSWERS", &"answer_1", &"answer_2", &"answer_3"],
+		["LIST_PAUSE", &"pause"],
 	],
-	"Налаштування": [
-		["Гучність", &"volume_down", &"volume_up"],
-		["Музика", &"music_down", &"music_up"],
-		["Голоси", &"voice_down", &"voice_up"],
-		["Яскравість", &"brightness_down", &"brightness_up"],
-		["Чутливість миші", &"mouse_slower", &"mouse_faster"],
-		["Вимкнути чи увімкнути звук", &"sound_switch"],
-		["Субтитри", &"subtitles_switch"],
-		["Підписи до звуків", &"captions_switch"],
-		["На весь екран чи у вікні", &"fullscreen_switch"],
-		["Цей список", &"key_list"],
+	"LIST_SETTINGS": [
+		["LIST_VOLUME", &"volume_down", &"volume_up"],
+		["LIST_MUSIC", &"music_down", &"music_up"],
+		["LIST_VOICES", &"voice_down", &"voice_up"],
+		["LIST_BRIGHTNESS", &"brightness_down", &"brightness_up"],
+		["LIST_MOUSE", &"mouse_slower", &"mouse_faster"],
+		["LIST_SOUND", &"sound_switch"],
+		["LIST_SUBTITLES", &"subtitles_switch"],
+		["LIST_CAPTIONS", &"captions_switch"],
+		["LIST_WINDOW", &"fullscreen_switch"],
+		["LIST_THIS", &"key_list"],
 	],
 }
 ## So many letters of names stand in one line. The name of a mouse button has a line of its own.
@@ -57,6 +58,8 @@ var _titles: Array[Label] = []
 var _keys: Dictionary[VBoxContainer, Array] = {}
 ## The names as they are written.
 var _written: Dictionary[VBoxContainer, PackedStringArray] = {}
+## The language in which the list is written.
+var _language: String = ""
 
 
 func _ready() -> void:
@@ -100,7 +103,9 @@ func _add(parent: Node, control: Control) -> void:
 
 ## Only the rows that have changed: the value of a held key changes ten times a second.
 func _write_names() -> void:
-	var has_changed: bool = false
+	# The words beside the keys translate themselves.
+	var has_changed: bool = _language != Settings.language
+	_language = Settings.language
 	for lines: VBoxContainer in _keys:
 		var names: PackedStringArray = []
 		for action: StringName in _keys[lines]:

@@ -8,9 +8,9 @@ extends Node3D
 ## The harpoon lies along z with its point at -z, and the origin is in the middle of it. The others
 ## lie beside it along x.
 
-## What the player reads, by the number of harpoons.
+## The keys in texts/ of what the player reads, by the number of harpoons.
 const PROMPTS: Dictionary[int, String] = {
-	1: "Узяти гарпун", 2: "Узяти 2 гарпуни", 3: "Узяти 3 гарпуни",
+	1: "PROMPT_TAKE_HARPOON", 2: "PROMPT_TAKE_HARPOONS_2", 3: "PROMPT_TAKE_HARPOONS_3",
 }
 
 @export_range(1, 3) var amount: int = 1

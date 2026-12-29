@@ -7,7 +7,10 @@ extends LevelWalkTest
 const TRUTH: StringName = QuestState.TRUTH
 const SILENCE: StringName = QuestState.SILENCE
 const RING: String = "E – Ударити в дзвін"
-const OPEN: String = "E – " + OldSluice.OPEN_TEXT
+const OPEN: String = "E – Відкрити шлюз"
+const OPENED: String = "Шлюз відкрито"
+const REST: String = "Вентиль. Приржавів"
+const JAMMED: String = "Заклинило"
 ## Where one stands before the handle.
 const AT_HANDLE: Vector3 = Vector3(5.1, PLATFORM_Y, -84.0)
 const GANGWAY_Z: float = -94.85
@@ -60,14 +63,14 @@ func test_before_the_crack_the_handle_only_swings() -> void:
 ## She looks at the thing already when the dam cracks.
 func test_the_prompts_change_the_moment_the_dam_cracks() -> void:
 	await _stand_at(_red_wheel())
-	assert_eq(_prompt(), GateControl.JAMMED_TEXT)
+	assert_eq(_prompt(), JAMMED)
 	await _stand_at(_old_wheel())
-	assert_eq(_prompt(), OldSluice.REST_TEXT, "without a key")
+	assert_eq(_prompt(), REST, "without a key")
 	QuestState.begin_stage(5)
 	await wait_physics_frames(2)
 	assert_eq(_prompt(), OPEN, "without looking away")
 	await _stand_at(_red_wheel())
-	assert_eq(_prompt(), GateControl.JAMMED_TEXT, "this one stays jammed")
+	assert_eq(_prompt(), JAMMED, "this one stays jammed")
 	await _stand(AT_HANDLE, _handle())
 	assert_eq(_prompt(), RING)
 
@@ -88,7 +91,7 @@ func test_who_rings_the_bell_cannot_open_the_old_sluice() -> void:
 	_assert_sounds(_pull(), &"cable_pull")
 	assert_eq(_prompt(), "Дзвін уже бив")
 	await _stand_at(_old_wheel())
-	assert_eq(_prompt(), GateControl.JAMMED_TEXT)
+	assert_eq(_prompt(), JAMMED)
 	await _hold_e(BALANCE.old_wheel_turn_s + 0.5)
 	assert_eq(_sluice().get_lift(), 0.0)
 	await _stand_at(_red_wheel())
@@ -143,7 +146,7 @@ func test_who_opens_the_old_sluice_cannot_ring_the_bell() -> void:
 	await _hold_e(BALANCE.old_wheel_turn_s + 0.5)
 	assert_eq(QuestState.get_choice(), SILENCE)
 	assert_eq(_sluice().get_lift(), 1.0)
-	assert_eq(_prompt(), OldSluice.OPENED_TEXT)
+	assert_eq(_prompt(), OPENED)
 	await _stand(AT_HANDLE, _handle())
 	assert_false(_prompt().begins_with("E"), "the cable may still hang: '%s'" % _prompt())
 	await _press_e()
@@ -220,7 +223,7 @@ func test_after_the_time_neither_can_be_done_until_the_dam_cracks_again() -> voi
 	assert_true(QuestState.can_choose())
 	for thing: Interactable in things:
 		assert_true(thing.enabled and not thing.only_tells and not thing.is_stuck)
-		assert_eq("E – " + thing.prompt, RING if thing == _handle() else OPEN)
+		assert_eq("E – " + tr(thing.prompt), RING if thing == _handle() else OPEN)
 
 
 ## The time goes on while she is on her way to the wheel, but not while she turns it.
@@ -388,10 +391,10 @@ func _assert_as_after(choice: StringName) -> void:
 	assert_eq(_solid_places(), 0)
 	assert_false(_sound_of(_gangway()).playing)
 	await _assert_broken()
-	assert_eq(_handle().prompt, "Трос обірвано")
+	assert_eq(tr(_handle().prompt), "Трос обірвано")
 	assert_true(_handle().only_tells)
 	assert_eq(_sluice().get_lift(), 1.0 if is_silence else 0.0)
-	assert_eq(_thing(_old_wheel()).prompt, OldSluice.OPENED_TEXT if is_silence else GateControl.JAMMED_TEXT)
+	assert_eq(tr(_thing(_old_wheel()).prompt), OPENED if is_silence else JAMMED)
 	assert_eq(_thing(_old_wheel()).only_tells, is_silence)
 	assert_eq(_thing(_old_wheel()).is_stuck, not is_silence)
 

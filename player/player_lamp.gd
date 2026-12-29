@@ -36,9 +36,9 @@ const NEAREST_LAMP_M: float = 2.0
 @export_range(0.0, 1.0) var last_dip_depth: float = 0.95
 
 @export_group("Key hints")
-## With the key in front.
-@export var lamp_hint: String = "%s – лампа"
-@export var crank_hint: String = "%s – крутити ручку (тримати)"
+## Keys in texts/ of hints with the name of a key in front.
+@export var lamp_hint: String = "HINT_LAMP"
+@export var crank_hint: String = "HINT_CRANK"
 @export var hint_shown_s: float = 8.0
 ## She stands in darkness for so long before the key of the lamp is shown.
 @export var dark_before_hint_s: float = 4.0
@@ -286,11 +286,11 @@ func _show_hint(action: StringName) -> void:
 	_hint_left_s = hint_shown_s
 
 
-## The key can get another one while the hint is seen.
+## The key can get another one while the hint is seen, and the game another language.
 func _write_hint() -> void:
 	if not _hint_action.is_empty():
-		var text: String = lamp_hint if _hint_action == &"lamp" else crank_hint
-		_hint.text = text % Settings.key_name(_hint_action)
+		var hint: String = lamp_hint if _hint_action == &"lamp" else crank_hint
+		_hint.text = tr(hint) % Settings.key_name(_hint_action)
 
 
 func _take_back(action: StringName) -> void:

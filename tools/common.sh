@@ -27,7 +27,7 @@ import_project() {
 # after import_project, because Godot adds what is missing in the .import files.
 source_sums() {
 	find project.godot default_bus_layout.tres export_presets.cfg tools/build.sh tools/common.sh actors audio autoload \
-		data level materials menu models player shaders tools/probe tools/icon/icon.icns tools/icon/icon.png -type f \
+		data level materials menu models player shaders texts tools/probe tools/icon/icon.icns tools/icon/icon.png -type f \
 		! -name '*.m' ! -name '*.uid' ! -name '.DS_Store' -print0 |
 		LC_ALL=C sort -z | xargs -0 shasum
 }

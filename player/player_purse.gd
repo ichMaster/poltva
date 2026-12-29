@@ -23,17 +23,20 @@ const FREE_MAP: StringName = &"free_map"
 const MAPS: Array[StringName] = [TRUE_MAP, FREE_MAP]
 ## The abandoned tunnels are drawn only on a true map, and she can ask about them from now on.
 const ON_THE_MAP: StringName = &"tunnels_are_on_the_map"
+## The keys in texts/ of the lines of a note that tell a number.
+const NOTE_MATCHES: String = "NOTE_MATCHES"
+const NOTE_RAGS: String = "NOTE_RAGS"
 
 ## How long a note about a number is seen.
 @export var note_shown_s: float = 2.0
 ## The same for a note that tells a key.
 @export var hint_shown_s: float = 6.0
-## With the key in front. The first one is for the map in her hands.
-@export var fold_hint: String = "%s – скласти"
+## Keys in texts/ of hints with the name of a key in front. The first one is for the map in her hands.
+@export var fold_hint: String = "HINT_FOLD_MAP"
 ## While she looks at the first of two maps. The other one is always the one of Yurchyk.
-@export var next_map_hint: String = "%s – мапа Юрчика"
-@export var map_hint: String = "%s – мапа"
-@export var rag_hint: String = "%s – протерти рушницю"
+@export var next_map_hint: String = "HINT_NEXT_MAP"
+@export var map_hint: String = "HINT_MAP"
+@export var rag_hint: String = "HINT_WIPE_GUN"
 ## So far the note stands from the lower edge of the screen while she looks at a map: below its last word, and
 ## no higher, because then the note stays there.
 @export var edge_over_map: float = 10.0
@@ -44,8 +47,9 @@ var _rags: int = 0
 var _maps: Dictionary[StringName, WaterSystem.State] = {}
 var _newest_map: StringName = &""
 var _note_left_s: float = 0.0
-## What the note tells, and the action whose key its last line tells, or empty.
-var _note_lines: PackedStringArray = []
+## The numbers that the note tells, by the key of each line, and the action whose key its last line tells, or
+## empty.
+var _note_counts: Dictionary[String, int] = {}
 var _note_action: StringName = &""
 
 @onready var _player: Player = get_parent()
@@ -139,22 +143,13 @@ func wipe_gun() -> bool:
 		return false
 	_weapons.wipe_dry()
 	add_rags(-1)
-	_show_note([_describe_rags()])
+	_show_note({NOTE_RAGS: _rags})
 	return true
 
 
-## "1 сірник", "3 сірники", "5 сірників".
+## "1 match", "3 matches": the number with the form of the noun that the language of the moment needs for it.
 static func name_matches(count: int) -> String:
-	var last: int = count % 10
-	if count % 100 in [11, 12, 13, 14]:
-		last = 0
-	match last:
-		1:
-			return "%d сірник" % count
-		2, 3, 4:
-			return "%d сірники" % count
-		_:
-			return "%d сірників" % count
+	return TranslationServer.translate_plural(&"COUNT_MATCHES", &"COUNT_MATCHES", count) % count
 
 
 func _can_wipe() -> bool:
@@ -171,12 +166,12 @@ func _on_used(thing: Interactable) -> void:
 	match thing.gives:
 		&"matches":
 			add_matches(thing.amount)
-			_show_note([_describe_matches()])
+			_show_note({NOTE_MATCHES: _matches})
 		TRUE_MAP, FREE_MAP:
 			_take_map(thing)
 		&"rag":
 			add_rags(thing.amount)
-			_show_note([_describe_matches(), _describe_rags()], &"interact" if _can_wipe() else &"")
+			_show_note({NOTE_MATCHES: _matches, NOTE_RAGS: _rags}, &"interact" if _can_wipe() else &"")
 		_:
 			return
 	if thing.gives == &"matches":
@@ -189,7 +184,9 @@ func _on_used(thing: Interactable) -> void:
 func _take_map(offer: Interactable) -> void:
 	var is_first: bool = not has_map()
 	set_map(WaterSystem.get_state(), offer.gives)
-	var paid: PackedStringArray = [_describe_matches()] if offer.price > 0 else []
+	var paid: Dictionary[String, int] = {}
+	if offer.price > 0:
+		paid[NOTE_MATCHES] = _matches
 	if is_first or not paid.is_empty():
 		_show_note(paid, &"map" if is_first else &"")
 	map_taken.emit(offer.gives)
@@ -198,7 +195,7 @@ func _take_map(offer: Interactable) -> void:
 ## The key is told each time the wet gun comes out, because she seldom needs it.
 func _on_weapon_drawn(_is_drawn: bool) -> void:
 	if _can_wipe():
-		_show_note([], &"interact")
+		_show_note({}, &"interact")
 
 
 func _on_saving(save: SaveGame) -> void:
@@ -230,17 +227,9 @@ func _note_need_for_maps() -> void:
 		_player.set_need(kind, not _maps.has(kind) or get_map_state(kind) != WaterSystem.get_state())
 
 
-func _describe_matches() -> String:
-	return "Сірники: %d" % _matches
-
-
-func _describe_rags() -> String:
-	return "Ганчірки: %d" % _rags
-
-
 ## "action" is &"map" or &"interact" if the note also tells the key for it.
-func _show_note(lines: PackedStringArray, action: StringName = &"") -> void:
-	_note_lines = lines
+func _show_note(counts: Dictionary[String, int], action: StringName = &"") -> void:
+	_note_counts = counts
 	_note_action = action
 	_write_note()
 	_note.visible = true
@@ -251,23 +240,27 @@ func _show_note(lines: PackedStringArray, action: StringName = &"") -> void:
 ## As long as she looks at one of two maps the note tells what the key does next. It goes away with the map.
 func _on_map_turned(is_unfolded: bool) -> void:
 	if is_unfolded and _maps.size() > 1:
-		_show_note(_note_lines if _note.visible else PackedStringArray(), &"map")
+		if not _note.visible:
+			_note_counts = {}
+		_show_note(_note_counts, &"map")
 		_note_left_s = 0.0
 	elif not is_unfolded and _note_left_s <= 0.0:
 		_note.visible = false
 	_write_note()
 
 
-## The key can get another one while the note is seen.
+## The key can get another one while the note is seen, and the game another language.
 func _write_note() -> void:
-	var lines: PackedStringArray = _note_lines.duplicate()
+	var lines: PackedStringArray = []
+	for text_key: String in _note_counts:
+		lines.append(tr(text_key) % _note_counts[text_key])
 	if not _note_action.is_empty():
 		var hint: String = rag_hint
 		if _note_action == &"map":
 			hint = map_hint
 			if _map.is_unfolded():
 				hint = fold_hint if _map.get_next().is_empty() else next_map_hint
-		lines.append(hint % Settings.key_name(_note_action))
+		lines.append(tr(hint) % Settings.key_name(_note_action))
 	_note.text = "\n".join(lines)
 	var height: float = _note.offset_bottom - _note.offset_top
 	_note.offset_bottom = -(edge_over_map if _map.is_unfolded() else _usual_edge)

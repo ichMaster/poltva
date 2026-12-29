@@ -35,8 +35,8 @@ thing = &"SpillHall"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
 script = ExtResource("interactable")
 size = Vector3(0.84, 1.3, 0.84)
-prompt = "Висушити рушницю"
-prompt_without_need = "Тут можна висушити рушницю"
+prompt = "PROMPT_DRY_GUN"
+prompt_without_need = "PROMPT_STOVE"
 gives = &"dry_gun"
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]

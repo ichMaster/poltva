@@ -18,9 +18,10 @@ extends Node3D
 ## The leaf, the shafts and the wheel are nodes of their own, because each of them moves. The blocks in this
 ## scene are solid. What is seen of them comes from models/old_sluice.glb.
 
-const REST_TEXT: String = "Вентиль. Приржавів"
-const OPEN_TEXT: String = "Відкрити шлюз"
-const OPENED_TEXT: String = "Шлюз відкрито"
+## The prompts, as keys in texts/.
+const REST_TEXT: String = "PROMPT_SLUICE_REST"
+const OPEN_TEXT: String = "PROMPT_SLUICE_OPEN"
+const OPENED_TEXT: String = "PROMPT_SLUICE_OPENED"
 const BALANCE: Balance = preload("res://data/balance.tres")
 const RUST_SOUND: StringName = &"wheel_rusted"
 const TURN_SOUND: StringName = &"sluice_turn"

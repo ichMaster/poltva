@@ -17,14 +17,12 @@ script = ExtResource("script")
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
 theme_type_variation = &"MenuTitle"
-text = "Запитання?"
 autowrap_mode = 3
 
 [node name="Text" type="Label" parent="."]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Що буде далі."
 autowrap_mode = 3
 
 [node name="Entries" type="VBoxContainer" parent="."]
@@ -35,11 +33,11 @@ script = ExtResource("entries")
 [node name="Yes" type="Button" parent="Entries"]
 layout_mode = 2
 theme_type_variation = &"MenuEntry"
-text = "Так"
+text = "MENU_YES"
 alignment = 0
 
 [node name="No" type="Button" parent="Entries"]
 layout_mode = 2
 theme_type_variation = &"MenuEntry"
-text = "Назад"
+text = "MENU_BACK"
 alignment = 0

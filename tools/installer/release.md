@@ -5,12 +5,18 @@
 ![Myroslava looks back over her shoulder, a harpoon gun in her hand. Beside her stands an old rusty sluice with the name of the game, ПОЛТВА, in cast letters](https://raw.githubusercontent.com/ichMaster/poltva/main/tools/poster/title.jpg)
 
 > [!IMPORTANT]
-> ## 🇺🇦 The game is in Ukrainian. An English adaptation is coming soon!
-> Voices, subtitles and menus are in Ukrainian for now.
+> ## 🇺🇦 🇬🇧 The game is in Ukrainian and in English
+> From version 1.1.0 on, voices, subtitles and menus are in both languages. Choose yours in the main menu or in the settings. At the first start the game takes the language of the system: Ukrainian if the system is in Ukrainian, otherwise English.
+>
+> The English voices have a Ukrainian accent on purpose, because the story takes place in Lviv.
 >
 > **Dry Ford is only the first location of the game. To be continued!**
 >
-> **Гра українською мовою. Англійська адаптація скоро буде!**
+> **Гра українською та англійською**
+>
+> Від версії 1.1.0 озвучення, субтитри й меню є обома мовами. Мову можна вибрати в головному меню або в налаштуваннях. Під час першого запуску гра бере мову системи: українську, якщо система українською, інакше англійську.
+>
+> Англійські голоси навмисно мають український акцент, бо дія відбувається у Львові.
 >
 > **«Сухий Брід» — лише перша локація гри. Далі буде!**
 

@@ -17,9 +17,16 @@ const EYES: Vector3 = Vector3(0.0, 1.6, 0.0)
 const AROUND: Dictionary[String, Vector3] = {
 	"попереду": Vector3.FORWARD, "праворуч": Vector3.RIGHT, "позаду": Vector3.BACK, "ліворуч": Vector3.LEFT,
 }
+## The keys of texts/ behind these words, and the English words.
+const SIDES: Dictionary[String, Array] = {
+	"попереду": ["SIDE_AHEAD", "ahead"], "праворуч": ["SIDE_RIGHT", "right"],
+	"позаду": ["SIDE_BEHIND", "behind"], "ліворуч": ["SIDE_LEFT", "left"],
+}
 ## The sounds of enemies that say nothing which another one does not say better: the hammer has
 ## already fallen when it is heard.
 const WITHOUT_CAPTION: Array[StringName] = [&"guard_strike"]
+## The width of a text in the middle of the screen beside the display of the settings, whatever stands on the other side.
+const ROOM: float = 2.0 * (960.0 - 56.0 - 450.0 - 16.0)
 ## In seconds: longer than all sounds of the last stage together.
 const PATIENCE_S: float = 20.0
 
@@ -39,6 +46,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.language = Settings.FIRST_LANGUAGE
 	Settings.reset()
 	WaterSystem.set_state_immediately(WaterSystem.State.WORKING)
 	NoiseBus._physics_process(60.0)
@@ -143,7 +151,7 @@ func test_a_feeler_is_told_with_its_side_and_only_when_it_is_near() -> void:
 	for side: String in AROUND:
 		feeler.global_position = AROUND[side] * 5.0
 		assert_eq(_read_after(), ["[мацак поруч, %s]" % side])
-		assert_eq(Array(_captions.get_texts()), [Captions.text_of(&"feeler_near", side)])
+		assert_eq(Array(_captions.get_texts()), [Captions.text_of(&"feeler_near", SIDES[side][0])])
 	# Its clicks are still played there, but nobody would hear them.
 	feeler.global_position = Vector3(0.0, 0.0, -10.0)
 	assert_true((feeler.get_node("IdleSound") as AudioStreamPlayer3D).playing)
@@ -484,6 +492,53 @@ func test_the_texts_themselves() -> void:
 			assert_false(text in seen, "%s is there once" % text)
 			seen.append(text)
 	assert_eq(Captions.text_of(&"bell"), "[дзвін]")
+
+
+## English letters only, all of them different, and no longer than the rows have room for beside the display
+## of the settings in the corner.
+func test_the_texts_themselves_in_english() -> void:
+	_begin()
+	_speak("en")
+	var label: Label = _captions.get_node("Rows/First/Text")
+	var largest: int = roundi(Captions.LETTER_SIZE * float(Settings.TEXT_SCALES.max()))
+	var allowed: RegEx = RegEx.create_from_string("^\\[[A-Za-z’' ,]+\\]$")
+	var seen: PackedStringArray = []
+	for kind: StringName in Captions.KINDS:
+		for side: String in Captions.SIDES:
+			var text: String = Captions.text_of(kind, side)
+			assert_not_null(allowed.search(text), text)
+			assert_false("SIDE" in text or "CAPTION" in text, text)
+			assert_lt(label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, largest).x, ROOM, text)
+			assert_false(text in seen, "%s is there once" % text)
+			seen.append(text)
+	assert_eq(Captions.text_of(&"bell"), "[bell]")
+	assert_eq(Captions.text_of(&"feeler_near", "SIDE_LEFT"), "[feeler nearby, left]", "the sample of the settings")
+
+
+# In both languages
+
+
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.save()
+
+
+## The feeler clicks all the time, so its text stands there when the player changes the language.
+func test_a_text_that_stands_there_changes_with_the_language() -> void:
+	var feeler: Enemy = _add_enemy(FEELER, Vector3(0.0, 0.0, -5.0))
+	_begin()
+	assert_eq(_read_after(), ["[мацак поруч, попереду]"])
+	_speak("en")
+	assert_eq(_read_after(), ["[feeler nearby, ahead]"])
+	assert_eq(_captions._count, 1, "it is the same one")
+	for side: String in AROUND:
+		feeler.global_position = AROUND[side] * 5.0
+		assert_eq(_read_after(), ["[feeler nearby, %s]" % SIDES[side][1]])
+	QuestState.ring_bell()
+	WaterSystem.request_state(WaterSystem.State.SURGE)
+	assert_eq(_read_after(BALANCE.bell_mask_s - 1.0), ["[bell]", "[water is rising]"])
+	_speak("uk")
+	assert_eq(_read_after(), ["[дзвін]", "[вода прибуває]"])
 
 
 # In the game

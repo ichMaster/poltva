@@ -10,6 +10,9 @@ extends CanvasLayer
 ## and in the final shots only the display is there.
 ##
 ## The time is counted in physics steps, as in the other hints.
+##
+## All texts here are keys of texts/. They are written anew with every change of the settings, so also
+## when the language changes.
 
 
 ## A number that two keys change.
@@ -59,10 +62,10 @@ class Switch:
 const SCREEN_LAYER: int = 2
 const LIST_ACTION: StringName = &"key_list"
 const SOUND: StringName = &"sound_on"
-const HINT: String = "%s – клавіші"
-const ON_OFF: PackedStringArray = ["увімкнено", "вимкнено"]
-const TURN_ON_OFF: PackedStringArray = ["увімкнути", "вимкнути"]
-const TURN_SOUND_ON: String = "увімкнути звук"
+const HINT: String = "HINT_KEYS"
+const ON_OFF: PackedStringArray = ["QUICK_ON", "QUICK_OFF"]
+const TURN_ON_OFF: PackedStringArray = ["QUICK_TURN_ON", "QUICK_TURN_OFF"]
+const TURN_SOUND_ON: String = "QUICK_TURN_SOUND_ON"
 
 ## The sizes of the letters for Settings.text_scale 1.
 const DISPLAY_LETTER_SIZE: int = 24
@@ -97,17 +100,17 @@ const LIST_TOP_BELOW_DEBUG_KEYS: float = 216.0
 @export var hint_shown_s: float = 60.0
 
 var _dials: Array[Dial] = [
-	Dial.new(&"volume_master", "Гучність", 0.1, &"volume_down", "тихіше", &"volume_up", "гучніше"),
-	Dial.new(&"volume_music", "Музика", 0.1, &"music_down", "тихіше", &"music_up", "гучніше"),
-	Dial.new(&"volume_voice", "Голоси", 0.1, &"voice_down", "тихіше", &"voice_up", "гучніше"),
-	Dial.new(&"brightness", "Яскравість", 0.1, &"brightness_down", "темніше", &"brightness_up", "світліше"),
-	Dial.new(&"mouse_sensitivity", "Чутливість миші", 0.1, &"mouse_slower", "повільніше", &"mouse_faster", "швидше"),
+	Dial.new(&"volume_master", "QUICK_VOLUME", 0.1, &"volume_down", "QUICK_QUIETER", &"volume_up", "QUICK_LOUDER"),
+	Dial.new(&"volume_music", "QUICK_MUSIC", 0.1, &"music_down", "QUICK_QUIETER", &"music_up", "QUICK_LOUDER"),
+	Dial.new(&"volume_voice", "QUICK_VOICES", 0.1, &"voice_down", "QUICK_QUIETER", &"voice_up", "QUICK_LOUDER"),
+	Dial.new(&"brightness", "QUICK_BRIGHTNESS", 0.1, &"brightness_down", "QUICK_DARKER", &"brightness_up", "QUICK_BRIGHTER"),
+	Dial.new(&"mouse_sensitivity", "QUICK_MOUSE", 0.1, &"mouse_slower", "QUICK_SLOWER", &"mouse_faster", "QUICK_FASTER"),
 ]
 var _switches: Array[Switch] = [
-	Switch.new(SOUND, "Звук", &"sound_switch", ON_OFF, TURN_ON_OFF),
-	Switch.new(&"subtitles_on", "Субтитри", &"subtitles_switch", ON_OFF, TURN_ON_OFF),
-	Switch.new(&"captions_on", "Підписи до звуків", &"captions_switch", ON_OFF, TURN_ON_OFF),
-	Switch.new(&"fullscreen", "Гра", &"fullscreen_switch", ["на весь екран", "у вікні"], ["на весь екран", "у вікно"]),
+	Switch.new(SOUND, "QUICK_SOUND", &"sound_switch", ON_OFF, TURN_ON_OFF),
+	Switch.new(&"subtitles_on", "QUICK_SUBTITLES", &"subtitles_switch", ON_OFF, TURN_ON_OFF),
+	Switch.new(&"captions_on", "QUICK_CAPTIONS", &"captions_switch", ON_OFF, TURN_ON_OFF),
+	Switch.new(&"fullscreen", "QUICK_GAME", &"fullscreen_switch", ["QUICK_IS_FULLSCREEN", "QUICK_IS_WINDOWED"], ["QUICK_TO_FULLSCREEN", "QUICK_TO_WINDOW"]),
 ]
 
 ## The action whose key is down, its dial, and up or down.
@@ -270,14 +273,14 @@ func _write_display() -> void:
 		_write_dial(_shown_dial)
 	elif _shown_switch != null:
 		var is_on: bool = Settings.get(_shown_switch.setting)
-		_title.text = _shown_switch.title
-		_value.text = _shown_switch.on_text if is_on else _shown_switch.off_text
+		_title.text = tr(_shown_switch.title)
+		_value.text = tr(_shown_switch.on_text if is_on else _shown_switch.off_text)
 		_write_keys([_shown_switch.action], [_shown_switch.turn_off_text if is_on else _shown_switch.turn_on_text])
 
 
 func _write_dial(dial: Dial) -> void:
 	var value: float = Settings.get(dial.setting)
-	_title.text = dial.title
+	_title.text = tr(dial.title)
 	_value.text = "%d %%" % roundi(value * 100.0)
 	_bar.min_value = Settings.RANGES[dial.setting][0]
 	_bar.max_value = Settings.RANGES[dial.setting][1]
@@ -294,7 +297,7 @@ func _write_keys(actions: Array[StringName], texts: PackedStringArray) -> void:
 		(_caps[index].get_parent() as Control).visible = index < actions.size()
 		if index < actions.size():
 			_caps[index].text = Settings.key_name(actions[index])
-			_words[index].text = texts[index]
+			_words[index].text = tr(texts[index])
 	_fit_keys()
 
 
@@ -376,7 +379,7 @@ func _on_level_ended(_choice: StringName) -> void:
 
 
 func _on_settings_changed() -> void:
-	_hint.text = HINT % Settings.key_name(LIST_ACTION)
+	_hint.text = tr(HINT) % Settings.key_name(LIST_ACTION)
 	_fit_hint()
 	_display.custom_minimum_size.x = DISPLAY_WIDTH + DISPLAY_GROWS * (Settings.text_scale - 1.0)
 	for label: Label in [_title, _value]:

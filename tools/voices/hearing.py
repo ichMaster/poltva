@@ -15,6 +15,7 @@ RUMBLE = 50.0  # hertz
 # Letters a second, pauses included. A few words are said slowly.
 PACE = (6.5, 16.5)
 PACE_SHORT = (3.3, 16.5)
+PACES = (PACE, PACE_SHORT)
 SHORT_LETTERS = 25
 LONGEST_PAUSE = 1.2
 NOISE = -45.0  # in the pauses, below the loud parts
@@ -53,10 +54,10 @@ def finished(raw, level=0.0):
     return sound
 
 
-def faults(raw, sound, letters):
+def faults(raw, sound, letters, paces=PACES):
     """What can be measured: length, pauses, noise, cut ends, a level over the limit."""
     pace = letters / (len(sound) / RATE)
-    slowest, fastest = PACE if letters > SHORT_LETTERS else PACE_SHORT
+    slowest, fastest = paces[0] if letters > SHORT_LETTERS else paces[1]
     if not slowest < pace < fastest:
         yield f"{pace:.1f} letters a second"
     strength = _strength(sound)
@@ -116,6 +117,28 @@ def liveliness(sound, with_creaks=True):
     if not with_creaks:
         notes = np.where(notes < np.median(notes) - CREAK, notes + 12.0, notes)
     return float(np.ptp(np.percentile(notes, (10, 90))) + 0.5 * np.ptp(np.percentile(strength, (10, 90))))
+
+
+def rolled(sound, places):
+    """How far the strength falls, in decibels, at an r that is rolled: the tongue closes the mouth for some
+    hundredths of a second while the voice goes on. The mean of the places, each with the seconds where it begins
+    and ends."""
+    step, piece, near = RATE // 400, RATE // 160, 14
+    f = np.fft.rfftfreq(1024, 1.0 / RATE)
+    pieces = np.lib.stride_tricks.sliding_window_view(np.pad(sound, piece), piece)[::step] * np.hanning(piece)
+    power = np.abs(np.fft.rfft(pieces, 1024)) ** 2
+    mouth, voice = (10.0 * np.log10(power[:, part].sum(axis=1) + 1e-9) for part in ((f > 400) & (f < 4000), f < 400))
+    mouth = np.convolve(mouth, np.ones(3) / 3.0, "same")
+    loud, low = loud_of(mouth) - 22.0, loud_of(voice) - 26.0
+    depths = []
+    for begins, ends in places:
+        deepest = 0.0
+        for at in range(max(int((begins - 0.05) * 400), near), min(int((ends + 0.05) * 400), len(mouth) - near - 1)):
+            around = min(mouth[at - near:at].max(), mouth[at + 1:at + 1 + near].max())
+            if around > loud and voice[at - 2:at + 3].max() > low:
+                deepest = max(deepest, around - mouth[at])
+        depths.append(deepest)
+    return float(np.mean(depths))
 
 
 def _plain(text):

@@ -12,13 +12,19 @@ const QUICK: PackedScene = preload("res://menu/quick_settings.tscn")
 const WINDOWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1600)]
 ## So far from the edge of the screen every letter stays.
 const EDGE: float = 8.0
-const COLOURS: PackedStringArray = ["Біла", "Помаранчева", "Синя"]
+const LANGUAGES: Array[String] = ["uk", "en"]
+const COLOURS: Dictionary[String, Array] = {
+	"uk": ["Біла", "Помаранчева", "Синя"], "en": ["White", "Orange", "Blue"]}
 ## The labels of the player, and what they say with a key. The offer of the rag is the longest prompt.
 const REACH: String = "Screen/Reach"
 const LAMP_HINT: String = "Camera/Lamp/Hints/Hint"
 const COUNT: String = "Camera/Weapons/Screen/Count"
 const NOTE: String = "Purse/Screen/Note"
-const OFFER: String = "%s – Промаслена ганчірка – 4 сірники"
+const OFFER: Dictionary[String, String] = {
+	"uk": "%s – Промаслена ганчірка – 4 сірники", "en": "%s – Oiled rag – 4 matches"}
+## The note about what she has, above the hint with a key.
+const HAS: Dictionary[String, Array] = {
+	"uk": ["Сірники: 12", "Ганчірки: 3"], "en": ["Matches: 12", "Rags: 3"]}
 
 var _player: Player
 var _captions: Captions
@@ -41,11 +47,14 @@ func before_each() -> void:
 func after_each() -> void:
 	VoicePlayer.break_off()
 	VoicePlayer.offer_skip(false)
+	Settings.language = "uk"
 	Settings.reset()
 	get_window().size = _usual_size
 
 
-func test_every_name_of_a_key_fits_in_every_window_and_size() -> void:
+func test_every_name_of_a_key_fits_in_every_window_and_size(language: String = use_parameters(LANGUAGES)) -> void:
+	Settings.language = language
+	Settings.save()
 	var events: Array[InputEvent] = _all_events()
 	for screen: Vector2i in WINDOWS:
 		get_window().size = screen
@@ -55,30 +64,34 @@ func test_every_name_of_a_key_fits_in_every_window_and_size() -> void:
 			VoicePlayer.break_off()
 			VoicePlayer.play(_widest_line(text_scale), _player, 0.0, true)
 			VoicePlayer.offer_skip(true)
-			VoicePlayer.ask(COLOURS)
+			VoicePlayer.ask(PackedStringArray(COLOURS[language]))
 			_show_captions()
 			_show_longest_setting()
 			await wait_process_frames(3)
 			for event: InputEvent in events:
 				_write_key(Settings.name_of(event))
 				await get_tree().process_frame
-				_check_all("%s in %s at %s" % [Settings.name_of(event), screen, text_scale])
+				_check_all("%s in %s at %s, %s" % [Settings.name_of(event), screen, text_scale, language])
 			VoicePlayer.break_off()
 
 
 ## The keys of the settings really come into the hints in this form. The first test writes them there
 ## by itself, because an action keeps its key and three actions cannot have the same one.
-func test_the_hints_say_what_the_first_test_writes() -> void:
+func test_the_hints_say_what_the_first_test_writes(language: String = use_parameters(LANGUAGES)) -> void:
+	Settings.language = language
+	Settings.save()
+	var named: String = "середня кнопка миші" if language == "uk" else "middle mouse button"
 	var button: InputEventMouseButton = InputEventMouseButton.new()
 	button.button_index = MOUSE_BUTTON_MIDDLE
 	var purse: PlayerPurse = _player.get_node("Purse")
 	var lamp: PlayerLamp = _player.get_node("Camera/Lamp")
 	Settings.set_key(&"interact", button)
-	purse._show_note(["Сірники: 12", "Ганчірки: 3"], &"interact")
-	assert_eq(_label(NOTE).text, _note_with("середня кнопка миші", purse.rag_hint))
+	purse._show_note({PlayerPurse.NOTE_MATCHES: 12, PlayerPurse.NOTE_RAGS: 3}, &"interact")
+	assert_eq(_label(NOTE).text, _note_with(named, "%s – протерти рушницю" if language == "uk" else "%s – wipe the gun dry"))
 	Settings.set_key(&"crank", button)
 	lamp._show_hint(&"crank")
-	assert_eq(_label(LAMP_HINT).text, lamp.crank_hint % "середня кнопка миші")
+	assert_eq(_label(LAMP_HINT).text,
+			"середня кнопка миші – крутити ручку (тримати)" if language == "uk" else "middle mouse button – turn the crank (hold)")
 
 
 ## The whole name is written and nothing of it is cut off, although the note keeps its width.
@@ -122,7 +135,9 @@ func test_the_display_lies_over_a_corner_of_the_map_and_leaves_the_text_about_sk
 
 
 ## With two maps, and with a new one, the note about the key stands there as long as she looks at it.
-func test_the_note_over_a_map_covers_none_of_its_words() -> void:
+func test_the_note_over_a_map_covers_none_of_its_words(language: String = use_parameters(Settings.LANGUAGES)) -> void:
+	Settings.language = language
+	Settings.apply()
 	var purse: PlayerPurse = _player.get_node("Purse")
 	var map: PlayerMap = _player.get_node("Map")
 	var sheet: MapSheet = map.get_node("Paper/Sheet")
@@ -138,7 +153,10 @@ func test_the_note_over_a_map_covers_none_of_its_words() -> void:
 		for kind: StringName in PlayerPurse.MAPS:
 			map._kind = kind
 			map._draw(kind)
-			for paid: PackedStringArray in [[], ["Сірники: 12"]] as Array[PackedStringArray]:
+			for is_paid: bool in [false, true]:
+				var paid: Dictionary[String, int] = {}
+				if is_paid:
+					paid[PlayerPurse.NOTE_MATCHES] = 12
 				purse._show_note(paid, &"map")
 				await wait_process_frames(2)
 				map._show()
@@ -151,9 +169,11 @@ func test_the_note_over_a_map_covers_none_of_its_words() -> void:
 					box = Rect2(picture.get_global_rect().position + box.position * enlarged, box.size * enlarged)
 					assert_false(written.intersects(box), "%s %s over %s %s in %s" % [note.text, written, entry[0], box, screen])
 	map._is_unfolded = false
-	purse._show_note([], &"map")
+	purse._show_note({}, &"map")
 	await wait_process_frames(2)
 	assert_almost_eq(note.get_global_rect().end.y, get_viewport().get_visible_rect().size.y - 120.0, 0.5, "back at its usual place")
+	Settings.language = Settings.FIRST_LANGUAGE
+	Settings.apply()
 
 
 ## In the right lower corner of the note, without the empty strip over the letters of the first row.
@@ -197,10 +217,10 @@ func _key(code: Key) -> InputEventKey:
 func _write_key(key: String) -> void:
 	var purse: PlayerPurse = _player.get_node("Purse")
 	var texts: Dictionary[String, String] = {
-		REACH: OFFER % key,
-		LAMP_HINT: (_player.get_node("Camera/Lamp") as PlayerLamp).crank_hint % key,
+		REACH: OFFER[Settings.language] % key,
+		LAMP_HINT: tr((_player.get_node("Camera/Lamp") as PlayerLamp).crank_hint) % key,
 		COUNT: "12",
-		NOTE: _note_with(key, purse.rag_hint),
+		NOTE: _note_with(key, tr(purse.rag_hint)),
 	}
 	for path: String in texts:
 		_label(path).text = texts[path]
@@ -208,24 +228,24 @@ func _write_key(key: String) -> void:
 	for cap: Label in _quick._caps:
 		cap.text = key
 	_quick._fit_keys()
-	(_quick.get_node("%Hint") as Label).text = QuickSettings.HINT % key
+	(_quick.get_node("%Hint") as Label).text = tr(QuickSettings.HINT) % key
 	_quick._fit_hint()
 	(_quick.get_node("%Hint") as Label).show()
-	(VoicePlayer.get_node("Parts/SkipHint") as Label).text = VoicePlayer.HINT % key
+	(VoicePlayer.get_node("Parts/SkipHint") as Label).text = tr(VoicePlayer.HINT) % key
 	var rows: Array[Node] = VoicePlayer.get_node("Parts/Answers/Rows").get_children()
 	for index: int in rows.size():
-		(rows[index] as Label).text = "%s – %s" % [key, COLOURS[index]]
+		(rows[index] as Label).text = "%s – %s" % [key, COLOURS[Settings.language][index]]
 
 
 func _note_with(key: String, hint: String) -> String:
-	return "Сірники: 12\nГанчірки: 3\n" + hint % key
+	return "\n".join(PackedStringArray(HAS[Settings.language])) + "\n" + tr(hint) % key
 
 
 ## The three longest ones, with a direction.
 func _show_captions() -> void:
 	var texts: Array[String] = []
 	for kind: StringName in Captions.KINDS:
-		texts.append(Captions.text_of(kind, "праворуч"))
+		texts.append(Captions.text_of(kind, "SIDE_RIGHT"))
 	texts.sort_custom(func(one: String, other: String) -> bool: return one.length() > other.length())
 	var rows: Array[Node] = _captions.get_node("Rows").get_children()
 	for index: int in rows.size():

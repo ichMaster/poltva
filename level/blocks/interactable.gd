@@ -20,12 +20,12 @@ const PHYSICS_LAYER: int = 1 << 3
 	set(value):
 		middle = value
 		_rebuild()
-## The short text beside the thing, in Ukrainian. Empty: it shows no text.
+## The key in texts/ of the short text beside the thing. Empty: it shows no text.
 @export var prompt: String = ""
 ## The text only tells something, and E does nothing here. It is shown without the key.
 @export var only_tells: bool = false
-## The text without the key for as long as the player has no need for what the thing gives.
-## Empty: it always shows the prompt.
+## The key in texts/ of the text that stands there, without E, for as long as the player has no need for what the
+## thing gives. Empty: it always shows the prompt.
 @export var prompt_without_need: String = ""
 ## It is stuck: its text stands without the key, because E achieves nothing here. A try still
 ## reaches the owner, who lets it jerk.
@@ -69,10 +69,10 @@ func is_needless(needless: Array[StringName]) -> bool:
 	return is_stuck or (gives in needless and prompt_without_need != "")
 
 
-## Shows this text, for something that is stuck without the key.
-func say(text: String, stuck: bool = false) -> void:
-	prompt = text
-	prompt_without_need = text if stuck else ""
+## Shows the text of this key in texts/, for something that is stuck without E.
+func say(text_key: String, stuck: bool = false) -> void:
+	prompt = text_key
+	prompt_without_need = text_key if stuck else ""
 	is_stuck = stuck
 
 

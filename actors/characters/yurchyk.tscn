@@ -21,7 +21,7 @@ build = "Yurchyk"
 rest_clips = Array[StringName]([&"trade", &"work_low", &"idle"])
 rest_turns_deg = Array[float]([45.0, 20.0, -60.0])
 sold_lines = Array[StringName]([&"yurchyk_sold_01", &"yurchyk_sold_02"])
-offer_with_weapon = "Сховайте зброю, щоб узяти мапу"
+offer_with_weapon = "PROMPT_TAKE_MAP_ARMED"
 
 [node name="MapOffer" parent="." instance=ExtResource("offer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, 0)

@@ -50,7 +50,7 @@ theme_override_constants/separation = 20
 [node name="Title" type="Label" parent="Frame/Rows"]
 layout_mode = 2
 theme_type_variation = &"MenuTitle"
-text = "Налаштування"
+text = "SETTINGS_TITLE"
 
 [node name="Tabs" type="HBoxContainer" parent="Frame/Rows"]
 unique_name_in_owner = true
@@ -60,27 +60,27 @@ theme_override_constants/separation = 14
 [node name="Controls" type="Button" parent="Frame/Rows/Tabs"]
 layout_mode = 2
 toggle_mode = true
-text = "Керування"
+text = "SETTINGS_TAB_CONTROLS"
 
 [node name="QuickKeys" type="Button" parent="Frame/Rows/Tabs"]
 layout_mode = 2
 toggle_mode = true
-text = "Швидкі клавіші"
+text = "SETTINGS_TAB_QUICK_KEYS"
 
 [node name="Sound" type="Button" parent="Frame/Rows/Tabs"]
 layout_mode = 2
 toggle_mode = true
-text = "Звук"
+text = "SETTINGS_TAB_SOUND"
 
 [node name="Subtitles" type="Button" parent="Frame/Rows/Tabs"]
 layout_mode = 2
 toggle_mode = true
-text = "Субтитри"
+text = "SETTINGS_TAB_SUBTITLES"
 
 [node name="Display" type="Button" parent="Frame/Rows/Tabs"]
 layout_mode = 2
 toggle_mode = true
-text = "Екран"
+text = "SETTINGS_TAB_DISPLAY"
 
 [node name="Pages" type="PanelContainer" parent="Frame/Rows"]
 unique_name_in_owner = true
@@ -225,7 +225,7 @@ layout_mode = 2
 [node name="Explained" type="Label" parent="Frame/Rows/Pages/Display"]
 layout_mode = 2
 theme_type_variation = &"MenuNote"
-text = "Яскравість добра, коли лівий квадрат ледь видно, а правий видно добре."
+text = "SETTINGS_BRIGHTNESS_TEST"
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="Frame/Rows"]
@@ -240,7 +240,7 @@ layout_mode = 2
 [node name="Reset" type="Button" parent="Frame/Rows/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Скинути все"
+text = "SETTINGS_RESET"
 
 [node name="Space" type="Control" parent="Frame/Rows/Footer"]
 layout_mode = 2
@@ -249,7 +249,7 @@ size_flags_horizontal = 3
 [node name="Done" type="Button" parent="Frame/Rows/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Готово (Esc)"
+text = "SETTINGS_DONE"
 
 [node name="Question" type="HBoxContainer" parent="Frame/Rows"]
 unique_name_in_owner = true
@@ -259,17 +259,17 @@ theme_override_constants/separation = 20
 
 [node name="Text" type="Label" parent="Frame/Rows/Question"]
 layout_mode = 2
-text = "Скинути всі налаштування й клавіші?"
+text = "SETTINGS_RESET_ASK"
 
 [node name="Yes" type="Button" parent="Frame/Rows/Question"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Так, скинути"
+text = "SETTINGS_RESET_YES"
 
 [node name="No" type="Button" parent="Frame/Rows/Question"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ні"
+text = "SETTINGS_RESET_NO"
 
 [node name="MenuSound" type="AudioStreamPlayer" parent="."]
 bus = &"Own"

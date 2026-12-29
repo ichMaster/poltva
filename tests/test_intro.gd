@@ -76,6 +76,7 @@ func after_each() -> void:
 	VoicePlayer.line_began.disconnect(_on_line_began)
 	QuestState.bell_rang.disconnect(_on_bell_rang)
 	NoiseBus.noise_emitted.disconnect(_on_noise)
+	Settings.language = "uk"
 	Settings.reset()
 	VoicePlayer.break_off()
 	VoicePlayer.break_off_rumour()
@@ -180,7 +181,7 @@ func test_the_words_the_shots_and_the_dark_between_them() -> void:
 			number += 1
 		darkness = _darkness()
 		brightest[number] = maxf(brightest[number], 1.0 - darkness)
-		if VoicePlayer.is_talking() and not _reads_subtitle(Lines.NAMES[&"myroslava"]):
+		if VoicePlayer.is_talking() and not _reads_subtitle(Lines.name_for(&"myroslava")):
 			unread += 1
 		await get_tree().physics_frame
 		seconds += STEP_S
@@ -205,7 +206,7 @@ func test_the_words_the_shots_and_the_dark_between_them() -> void:
 func test_the_place_and_the_year_are_read_first() -> void:
 	_add_intro()
 	var caption: Label = intro.get_node("Screen/Caption")
-	assert_eq(caption.text, "Львів, 2091")
+	assert_eq(caption.atr(caption.text), "Львів, 2091")
 	assert_eq(caption.modulate.a, 0.0)
 	assert_true(await _until(func() -> bool: return caption.modulate.a == 1.0, 3.0))
 	assert_eq(_darkness(), 1.0)
@@ -259,6 +260,9 @@ func test_the_threat_and_the_bell_are_neither_told_nor_seen() -> void:
 	for id: StringName in WORDS:
 		for word: String in ["завел", "дзвін", "дзвон"]:
 			assert_false(word in Lines.find(id).text.to_lower(), "%s says \"%s\"" % [id, word])
+		var english: String = Lines.find(id).texts["en"]
+		for word: String in ["bell", "ring", "feeler", "whisker", "creature", "monster", "beast", "something in the water", "in the river"]:
+			assert_null(RegEx.create_from_string("(?i)\\b%ss?\\b" % word).search(english), "%s says \"%s\"" % [id, word])
 	await _add_game()
 	var bell: Node3D = game.find_child("Bell", true, false)
 	assert_not_null(bell)
@@ -330,6 +334,30 @@ func test_it_brings_one_light_and_no_shadow() -> void:
 	assert_true(_light().is_visible_in_tree())
 	assert_false(rain.visible)
 	assert_false(rain.emitting)
+
+
+## Whoever has chosen English reads the place, the subtitle and the way to skip it all in English. When the language
+## changes meanwhile, which is possible in the pause menu, the texts of the scene follow at once.
+func test_its_texts_are_in_the_chosen_language() -> void:
+	Settings.language = "en"
+	Settings.save()
+	_add_intro()
+	var caption: Label = intro.get_node("Screen/Caption")
+	assert_eq(caption.atr(caption.text), "Lviv, 2091")
+	assert_true(await _until(VoicePlayer.is_talking))
+	await _wait(1.0)
+	assert_true(_reads_subtitle("Myroslava"))
+	_send(KEY_E, true)
+	await _wait(0.5)
+	_send(KEY_E, false)
+	await _wait(0.5)
+	assert_true(_hint().is_visible_in_tree())
+	assert_eq(_hint().text, "Hold E to skip")
+	Settings.language = "uk"
+	Settings.save()
+	assert_eq(_hint().text, "Утримуйте E, щоб пропустити")
+	assert_eq(caption.atr(caption.text), "Львів, 2091")
+	assert_true(_reads_subtitle("Мирослава"))
 
 
 # Cutting it short

@@ -21,6 +21,7 @@ extends Node3D
 ## BETWEEN is every shot between the one of the hall and the one of the wall.
 enum Part { WAITING, GOING_DARK, HALL, BETWEEN, WALL, LEAVING, OVER }
 
+const BALANCE: Balance = preload("res://data/balance.tres")
 ## What she says in each shot, in this order: the hall, those of BETWEEN_WAYS and the wall. A line
 ## that is not in data/lines.json is left out.
 const LINES: Dictionary[StringName, Array] = {
@@ -41,6 +42,9 @@ const LINES: Dictionary[StringName, Array] = {
 ## the wall the highest old line comes out of it as the picture opens, only its letters are seen before. While she
 ## says where she will go when the water is down, it still stands on the quay.
 const FALLS_FROM_M: Array[float] = [1.9, 2.75]
+## In the end the camera is so near the outlet that lower water is below the picture. If the words take longer than in
+## Ukrainian, so does the shot, and the water begins to fall so much higher that it is still seen then.
+const OUTLET_SEES_DOWN_TO_M: float = 0.67
 ## The way of the camera in the hall: where it stands and what it looks at, at the beginning and
 ## at the end. It goes through the opening between the decks, where nothing hangs and nobody walks. It sinks from
 ## the people on the middle tier to the black water, on which the boat floats as high as the boards.
@@ -134,9 +138,9 @@ const WITHOUT_WORDS_S: float = 7.0
 const SKIP_ACTIONS: Array[StringName] = [&"interact", &"pause"]
 const SKIP_HELD_S: float = 1.0
 const SKIP_CLOSES_S: float = 0.4
-## How long the text that explains it stands after any key.
+## How long the text that explains it stands after any key. The text is a key of texts/.
 const HINT_S: float = 3.0
-const HINT: String = "Утримуйте %s, щоб пропустити"
+const HINT: String = "HINT_HOLD_TO_SKIP"
 
 ## Where it leads. Tests put something else here, because the scene of the test runner must stay.
 var open_credits: Callable = App.open_credits
@@ -180,6 +184,8 @@ func _ready() -> void:
 	_screen.hide()
 	QuestState.level_ended.connect(_on_level_ended)
 	VoicePlayer.line_began.connect(_on_line_began)
+	Settings.changed.connect(_write_hint)
+	_write_hint()
 
 
 ## The VoicePlayer outlives the level, and would go on with the line.
@@ -217,7 +223,6 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed() and not event.is_echo():
-		_hint.text = HINT % Settings.key_name(SKIP_ACTIONS[0])
 		_hint_left_s = HINT_S
 
 
@@ -266,7 +271,7 @@ func _begin_hall() -> void:
 func _begin_next() -> void:
 	_shot += 1
 	if _choice == QuestState.TRUTH:
-		WaterSystem.let_fall_from(FALLS_FROM_M[_shot - 1])
+		WaterSystem.let_fall_from(_get_height_before())
 	else:
 		_put_water_at(WaterSystem.State.WORKING)
 	_shine_on_water(_choice == QuestState.TRUTH)
@@ -278,6 +283,16 @@ func _begin_next() -> void:
 	_begin_shot(Part.BETWEEN)
 	var index: int = _shot - 1
 	_take(ways[index], _get_length(BETWEEN_S), BETWEEN_VIEWS_DEG[_choice][index], BETWEEN_LIGHTS[_choice][index])
+
+
+## From where the water falls in this shot.
+func _get_height_before() -> float:
+	var usual_m: float = FALLS_FROM_M[_shot - 1]
+	if _shot > BETWEEN_WAYS[_choice].size():
+		return usual_m
+	var way_m: float = BALANCE.sluice_flood_full_m - WaterSystem.level_of(WaterSystem.State.WORKING)
+	var falls_m: float = way_m / BALANCE.water_transition_s * _get_length(BETWEEN_S)
+	return maxf(usual_m, OUTLET_SEES_DOWN_TO_M + falls_m)
 
 
 ## Only while the picture is dark. A surge that stands already is left alone: put there once more, it would let
@@ -442,6 +457,10 @@ func _on_line_began(id: StringName) -> void:
 
 
 # Going on to the credits
+
+
+func _write_hint() -> void:
+	_hint.text = tr(HINT) % Settings.key_name(SKIP_ACTIONS[0])
 
 
 func _listen_for_skip(delta: float) -> void:

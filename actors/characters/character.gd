@@ -17,8 +17,8 @@ extends Node3D
 
 const GROUP: StringName = &"characters"
 const BALANCE: Balance = preload("res://data/balance.tres")
-## Instead of the prompt of the Interactable while she holds a weapon.
-const PROMPT_WITH_WEAPON: String = "Сховайте зброю, щоб поговорити"
+## Instead of the prompt of the Interactable while she holds a weapon, a key in texts/ like that one.
+const PROMPT_WITH_WEAPON: String = "PROMPT_TALK_ARMED"
 ## Where the mouth is, as a share of the height.
 const MOUTH_SHARE: float = 0.9
 ## Her eyes are above the head of a child, and looking straight ahead is enough all the same.

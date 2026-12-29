@@ -6,8 +6,9 @@ extends Node
 ##
 ## A map shows the water state in which she got it and does not follow the water. It is drawn once, into a
 ## texture, when she gets it or takes it out instead of the other one. What she finds out herself never comes on
-## it: the boy has drawn it. Her hands on its edges are a picture as well, from
-## tools/blender/player_map_hands.py: a model would be behind the paper, also with its thumb.
+## it: the boy has drawn it. When the player chooses another language it is drawn anew, also while she holds it.
+## Her hands on its edges are a picture as well, from tools/blender/player_map_hands.py: a model would be behind
+## the paper, also with its thumb.
 
 ## It has been unfolded or folded, or she takes out another one.
 signal turned(is_unfolded: bool)
@@ -44,6 +45,8 @@ var _is_unfolded: bool = false
 ## down and takes up the other.
 var _kind: StringName = &""
 var _drawn: StringName = &""
+## The language in which that one is written.
+var _drawn_language: String = ""
 ## From 0, below the edge of the screen, to 1.
 var _shown: float = 0.0
 var _brightness: float = 0.0
@@ -71,6 +74,7 @@ func _ready() -> void:
 	_player.weapon_drawn.connect(_on_weapon_drawn)
 	_purse.map_changed.connect(_on_map_changed)
 	_purse.map_taken.connect(unfold)
+	Settings.changed.connect(_on_settings_changed)
 	Sounds.load_early([&"map_unfold", &"map_fold"])
 
 
@@ -200,10 +204,18 @@ func _on_map_changed(kind: StringName) -> void:
 		_draw(get_next())
 
 
+## Also the one that she holds now.
+func _on_settings_changed() -> void:
+	if not _drawn.is_empty() and _drawn_language != TranslationServer.get_locale():
+		_draw(_drawn)
+
+
 func _draw(kind: StringName) -> void:
-	if kind == _drawn:
+	var language: String = TranslationServer.get_locale()
+	if kind == _drawn and language == _drawn_language:
 		return
 	_drawn = kind
+	_drawn_language = language
 	var state: WaterSystem.State = _purse.get_map_state(kind)
 	_sheet.show_map(state, kind == PlayerPurse.TRUE_MAP)
 	# Each of the two has stains of its own.

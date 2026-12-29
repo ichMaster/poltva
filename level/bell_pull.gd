@@ -8,10 +8,11 @@ extends Node3D
 ## drawn down and up again. When the water takes Ostap's hut the cable tears: the scene of the zone
 ## joins Gangway.cable_torn to tear().
 
-const NAME_TEXT: String = "Трос дзвона"
-const RING_TEXT: String = "Ударити в дзвін"
-const RUNG_TEXT: String = "Дзвін уже бив"
-const TORN_TEXT: String = "Трос обірвано"
+## The prompts, as keys in texts/.
+const NAME_TEXT: String = "PROMPT_BELL_CABLE"
+const RING_TEXT: String = "PROMPT_BELL_RING"
+const RUNG_TEXT: String = "PROMPT_BELL_RUNG"
+const TORN_TEXT: String = "PROMPT_BELL_TORN"
 const PULL_SOUND: StringName = &"cable_pull"
 const PARTS: PackedScene = preload("res://models/sluice_works_pull.glb")
 ## The parts of the model, and the nodes below which they hang.

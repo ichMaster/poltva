@@ -1,7 +1,7 @@
 extends GutTest
 ## The settings menu, moved with real mouse and key events, while the tree is paused as in the
 ## pause menu. What the settings do is tested where they are read, and the file in
-## test_settings.gd.
+## test_settings.gd. Criterion 6.3: the language can be changed here, and the menu follows at once.
 
 const MENU: PackedScene = preload("res://menu/settings_menu.tscn")
 ## What stands beside the key of each action, written down once more on purpose.
@@ -20,9 +20,38 @@ const LABELS: Dictionary[StringName, String] = {
 	&"sound_switch": "Вимкнути чи увімкнути звук", &"fullscreen_switch": "На весь екран чи у вікні",
 	&"subtitles_switch": "Субтитри", &"captions_switch": "Підписи до звуків", &"key_list": "Список клавіш",
 }
+const ENGLISH_LABELS: Dictionary[StringName, String] = {
+	&"move_forward": "Walk forward", &"move_back": "Walk back", &"move_left": "Step left",
+	&"move_right": "Step right", &"run": "Run", &"crouch": "Crouch",
+	&"interact": "Talk, take, open", &"lamp": "Lamp", &"crank": "Turn the lamp’s crank",
+	&"shoot": "Shoot", &"strike": "Strike with the wrench", &"holster": "Draw or put away the weapon",
+	&"map": "Map", &"answer_1": "First answer", &"answer_2": "Second answer",
+	&"answer_3": "Third answer",
+	&"volume_down": "Volume: down", &"volume_up": "Volume: up",
+	&"music_down": "Music: down", &"music_up": "Music: up",
+	&"voice_down": "Voices: down", &"voice_up": "Voices: up",
+	&"brightness_down": "Brightness: darker", &"brightness_up": "Brightness: brighter",
+	&"mouse_slower": "Mouse sensitivity: lower", &"mouse_faster": "Mouse sensitivity: higher",
+	&"sound_switch": "Turn the sound off or on", &"fullscreen_switch": "Full screen or window",
+	&"subtitles_switch": "Subtitles", &"captions_switch": "Sound captions", &"key_list": "Show controls",
+}
 ## The longest time in which a timer of the menu must have run out, on a busy machine too.
 const PATIENCE_MS: int = 10000
 const TABS: PackedStringArray = ["Керування", "Швидкі клавіші", "Звук", "Субтитри", "Екран"]
+const ENGLISH_TABS: PackedStringArray = ["Controls", "Quick keys", "Sound", "Subtitles", "Display"]
+## What stands in front of the rows of each page but those for the keys, from top to bottom.
+const ROWS: Array[Array] = [
+	["Чутливість миші", "Інвертувати вертикаль миші", "Клавіша бігу", "Клавіша присідання"], [],
+	["Звук", "Загальна гучність", "Голоси", "Музика", "Інші звуки"],
+	["Мова", "Субтитри", "Підписи до звуків", "Розмір тексту"],
+	["Гра", "Погойдування під час ходьби", "Яскравість"],
+]
+const ENGLISH_ROWS: Array[Array] = [
+	["Mouse sensitivity", "Invert mouse Y axis", "Run key", "Crouch key"], [],
+	["Sound", "Master volume", "Voices", "Music", "Sound effects"],
+	["Language", "Subtitles", "Sound captions", "Text size"],
+	["Display mode", "Head bob while walking", "Brightness"],
+]
 const QUICK_KEYS: int = 1
 const SOUND: int = 2
 const SUBTITLES: int = 3
@@ -47,6 +76,8 @@ class Opener:
 
 
 var _file: String = ScratchFiles.path_of("settings_menu.cfg")
+## The English words of the sample line, which a test replaces.
+var _sample_text: String = Lines.find(SettingsMenu.SAMPLE_LINE).texts["en"]
 var _opener: Opener
 var _menu: SettingsMenu
 
@@ -68,7 +99,9 @@ func before_each() -> void:
 func after_each() -> void:
 	get_tree().paused = false
 	Settings.file = ""
+	Settings.language = Settings.FIRST_LANGUAGE
 	Settings.reset()
+	Lines.find(SettingsMenu.SAMPLE_LINE).texts["en"] = _sample_text
 	if FileAccess.file_exists(_file):
 		DirAccess.remove_absolute(_file)
 
@@ -77,7 +110,7 @@ func after_each() -> void:
 
 
 func test_it_opens_on_the_first_page_with_the_keyboard_ready() -> void:
-	assert_eq(_tabs().map(func(tab: Button) -> String: return tab.text), Array(TABS))
+	assert_eq(_tabs().map(_read), Array(TABS))
 	assert_eq(_page_number(), 0)
 	assert_eq(_focus(), _tabs()[0])
 	_menu.visible = false
@@ -171,10 +204,10 @@ func test_a_click_chooses_each_value() -> void:
 	var values: Dictionary[StringName, Array] = {
 		&"invert_y": [false, true], &"run_press": [Settings.Press.HOLD, Settings.Press.TOGGLE],
 		&"crouch_press": [Settings.Press.HOLD, Settings.Press.TOGGLE], &"subtitles_on": [false, true],
-		&"text_scale": Settings.TEXT_SCALES, &"fullscreen": [false, true], &"head_bob": [false, true],
+		&"text_scale": Settings.TEXT_SCALES, &"language": Settings.LANGUAGES, &"fullscreen": [false, true], &"head_bob": [false, true],
 	}
 	var pages: Dictionary[StringName, int] = {
-		&"subtitles_on": SUBTITLES, &"text_scale": SUBTITLES, &"fullscreen": DISPLAY, &"head_bob": DISPLAY,
+		&"subtitles_on": SUBTITLES, &"text_scale": SUBTITLES, &"language": SUBTITLES, &"fullscreen": DISPLAY, &"head_bob": DISPLAY,
 	}
 	watch_signals(Settings)
 	for setting: StringName in values:
@@ -261,7 +294,7 @@ func test_the_page_of_the_sound_says_when_it_is_off() -> void:
 	Settings.save()
 	await _click(_tabs()[SOUND])
 	var choices: Array[Node] = _menu.find_child("sound_on", true, false).get_children()
-	assert_eq(choices.map(func(button: Button) -> String: return button.text), ["Увімкнено", "Вимкнено"])
+	assert_eq(choices.map(_read), ["Увімкнено", "Вимкнено"])
 	assert_eq(choices.map(func(button: Button) -> bool: return button.button_pressed), [false, true])
 	assert_string_contains(_note(), "Звук вимкнено")
 	assert_eq(_number(&"volume_master"), "60 %", "as it will be again")
@@ -346,7 +379,7 @@ func test_every_action_can_be_given_a_key() -> void:
 		assert_true(button.is_visible_in_tree(), "%s is on the page %s" % [action, TABS[page]])
 		assert_eq(button.text, Settings.key_name(action))
 		await _click(button)
-		assert_eq(button.text, "Натисніть клавішу…")
+		assert_eq(_read(button), "Натисніть клавішу…")
 		await _press(keys[index])
 		assert_eq(button.text, Settings.name_of(_key(keys[index])), action)
 		assert_eq(str(_saved_key(action)), "key %d" % keys[index], "saved at once")
@@ -356,14 +389,16 @@ func test_every_action_can_be_given_a_key() -> void:
 
 
 ## With a wrong word beside it she would change another action than the one she reads.
-func test_every_key_stands_beside_the_name_of_its_action() -> void:
-	assert_eq(LABELS.size(), _key_buttons().size())
-	for action: StringName in LABELS:
+func test_every_key_stands_beside_the_name_of_its_action(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
+	var labels: Dictionary[StringName, String] = LABELS if language == "uk" else ENGLISH_LABELS
+	assert_eq(labels.size(), _key_buttons().size())
+	for action: StringName in labels:
 		if action == Settings.QUICK_ACTIONS[0]:
 			await _click(_tabs()[QUICK_KEYS])
 		var row: Control = _key_button(action).get_parent()
 		var label: Label = row.get_parent().get_child(row.get_index() - 1) as Label
-		assert_eq(label.text, LABELS[action], action)
+		assert_eq(_read(label), labels[action], action)
 		assert_almost_eq(label.get_global_rect().get_center().y, row.get_global_rect().get_center().y, 1.0, "in one line")
 		assert_lte(label.get_global_rect().end.x, row.get_global_rect().position.x, "%s is on its left" % action)
 
@@ -371,7 +406,7 @@ func test_every_key_stands_beside_the_name_of_its_action() -> void:
 func test_the_keyboard_alone_can_change_a_key() -> void:
 	_key_button(&"lamp").grab_focus()
 	await _press(KEY_ENTER)
-	assert_eq(_key_button(&"lamp").text, "Натисніть клавішу…")
+	assert_eq(_read(_key_button(&"lamp")), "Натисніть клавішу…")
 	await _press(KEY_ENTER)
 	assert_eq(Settings.key_name(&"lamp"), "Enter")
 	assert_eq(_key_button(&"lamp").text, "Enter", "it does not begin again")
@@ -391,7 +426,7 @@ func test_the_quick_keys_have_a_page_of_their_own() -> void:
 	await _press(KEY_RIGHT)
 	assert_eq(_focus(), _key_button(&"volume_up"))
 	await _press(KEY_ENTER)
-	assert_eq(_key_button(&"volume_up").text, "Натисніть клавішу…")
+	assert_eq(_read(_key_button(&"volume_up")), "Натисніть клавішу…")
 	await _press(KEY_ESCAPE)
 	assert_eq(_key_button(&"volume_up").text, "=")
 	assert_string_contains(_note(), "під час гри")
@@ -428,13 +463,154 @@ func test_esc_leaves_the_key_and_the_menu_as_they_are() -> void:
 func test_a_taken_key_is_refused_and_the_next_one_counts() -> void:
 	await _click(_key_button(&"map"))
 	await _press(KEY_F2)
-	assert_eq(_key_button(&"map").text, "Натисніть клавішу…")
+	assert_eq(_read(_key_button(&"map")), "Натисніть клавішу…")
 	assert_string_contains(_note(), "F1–F4")
 	_send_mouse(MOUSE_BUTTON_WHEEL_UP, Vector2(500, 500), true)
 	await _frames(1)
-	assert_eq(_key_button(&"map").text, "Натисніть клавішу…", "a wheel is no key")
+	assert_eq(_read(_key_button(&"map")), "Натисніть клавішу…", "a wheel is no key")
 	await _press(KEY_N)
 	assert_eq(_key_button(&"map").text, "N")
+
+
+# The language
+
+
+## Both names are the same in both languages, so whoever sees the wrong one finds the own one.
+func test_the_language_is_chosen_on_the_page_of_the_subtitles() -> void:
+	await _click(_tabs()[SUBTITLES])
+	var row: Node = _menu.find_child("language", true, false)
+	assert_eq(row.get_index(), 1, "the first row of the page, behind its name")
+	var choices: Array[Node] = row.get_children()
+	assert_eq(choices.map(_read), ["Українська", "English"])
+	assert_eq(choices.map(func(button: Button) -> bool: return button.button_pressed), [true, false])
+	assert_eq(_titles_of(SUBTITLES)[0], "Мова")
+	await _click(choices[1] as Button)
+	assert_eq([Settings.language, _saved("language"), TranslationServer.get_locale()], ["en", "en", "en"])
+	assert_eq(choices.map(_read), ["Українська", "English"])
+	assert_eq(choices.map(func(button: Button) -> bool: return button.button_pressed), [false, true])
+	assert_eq(_titles_of(SUBTITLES)[0], "Language")
+	assert_eq(_page_number(), SUBTITLES, "the page stays")
+	assert_eq(_note(), "Answers in conversations are always shown, even without subtitles.")
+	await _click(choices[0] as Button)
+	assert_eq([Settings.language, _saved("language"), TranslationServer.get_locale()], ["uk", "uk", "uk"])
+	assert_eq(_titles_of(SUBTITLES)[0], "Мова")
+	assert_eq(_note(), "Відповіді в розмовах видно завжди, навіть без субтитрів.")
+
+
+func test_the_keyboard_alone_can_choose_the_language() -> void:
+	for tab: int in SUBTITLES:
+		await _press(KEY_RIGHT)
+	await _press(KEY_ENTER)
+	await _press(KEY_DOWN)
+	assert_eq(_read(_focus()), "Українська")
+	await _press(KEY_RIGHT)
+	await _press(KEY_ENTER)
+	assert_eq(Settings.language, "en")
+	assert_eq(_read(_focus()), "English", "the keyboard stays where it was")
+
+
+## The open menu after the change says the same as one that is opened afterwards, on all of its pages.
+func test_every_page_follows_the_language_at_once() -> void:
+	var ukrainian: Array = _read_all(_menu)
+	_speak("en")
+	var english: Array = _read_all(_menu)
+	assert_eq(_tabs().map(_read), Array(ENGLISH_TABS))
+	for page: int in TABS.size():
+		assert_eq(_titles_of(page), ENGLISH_ROWS[page], ENGLISH_TABS[page])
+	var opened_later: SettingsMenu = MENU.instantiate()
+	_opener.add_child(opened_later)
+	await _frames(1)
+	assert_eq(english, _read_all(opened_later))
+	opened_later.free()
+	var letters: RegEx = RegEx.create_from_string("[А-Яа-яІіЇїЄєҐґ]")
+	var own_name: Node = _menu.find_child("language", true, false).get_child(0)
+	for node: Node in _menu.find_children("*", "Control", true, false):
+		# The two samples have a test of their own.
+		if (node is Label or node is Button) and node != own_name and not node.name in [&"SubtitleText", &"CaptionText"]:
+			assert_null(letters.search(_read(node as Control)), _describe(node as Control))
+			assert_false(_read(node as Control).begins_with("SETTINGS_"), _describe(node as Control))
+	_speak("uk")
+	assert_eq(_read_all(_menu), ukrainian, "and back")
+	assert_eq(_tabs().map(_read), Array(TABS))
+	for page: int in TABS.size():
+		assert_eq(_titles_of(page), ROWS[page], TABS[page])
+
+
+## Also those that are put together from a text and the names of the keys.
+func test_every_note_follows_the_language() -> void:
+	var notes: Array[PackedStringArray] = [
+		["Щоб змінити клавішу, оберіть її та натисніть іншу. Кнопки миші теж підходять.",
+			"To change a key, choose it and press another one. Mouse buttons work too."],
+		["Ці клавіші міняють налаштування просто під час гри. Кожній можна дати іншу.",
+			"These keys adjust settings while you play. You can remap each of them."],
+		["Коли відпустити повзунок, прозвучить приклад. Музика грає й без нього.",
+			"Let go of a slider to hear a sample. The music plays all the time."],
+		["Відповіді в розмовах видно завжди, навіть без субтитрів.",
+			"Answers in conversations are always shown, even without subtitles."],
+		["", ""],
+	]
+	for page: int in TABS.size():
+		await _click(_tabs()[page])
+		_assert_note(notes[page][0], notes[page][1])
+	await _click(_tabs()[SOUND])
+	Settings.sound_on = false
+	await _click(_menu.find_child("sound_on", true, false).get_child(1))
+	_assert_note("Звук вимкнено, тож нічого не чути. Увімкніть його або змініть загальну гучність.",
+			"The sound is off, so nothing can be heard. Turn it on or change the master volume.")
+	await _click(_tabs()[0])
+	await _click(_key_button(&"interact"))
+	_assert_note("Натисніть клавішу або кнопку миші. Esc – залишити, як було.",
+			"Press a key or a mouse button. Esc – leave it as it was.")
+	_speak("en")
+	assert_eq(_read(_key_button(&"interact")), "Press a key…")
+	assert_eq(_key_button(&"shoot").text, "left mouse button")
+	_speak("uk")
+	await _press(KEY_F1)
+	_assert_note("Клавіші F1–F4 зайняті. Натисніть іншу. Esc – залишити, як було.",
+			"The keys F1–F4 are taken. Press another one. Esc – leave it as it was.")
+	await _click(_menu.get_node("%Done"))
+	_assert_note("Клавіші помінялися місцями: «Говорити, брати, відчиняти» – ліва кнопка миші, «Стріляти» – E.",
+			"The keys have changed places: “Talk, take, open” – left mouse button, “Shoot” – E.")
+	await _click(_key_button(&"lamp"))
+	await _press(KEY_SPACE)
+	_assert_note("«Лампа» – Пробіл.", "“Lamp” – Space.")
+	await _click(_menu.get_node("%Reset"))
+	await _click(_menu.get_node("%Yes"))
+	_assert_note("Усі налаштування й клавіші знову такі, як на початку.",
+			"All settings and keys are back to their defaults.")
+
+
+## The volume of the voices plays the recording of the same language, see Lines.
+func test_the_samples_follow_the_language() -> void:
+	Lines.find(SettingsMenu.SAMPLE_LINE).texts["en"] = "What's it to me? It's painted on the wall."
+	Settings.captions_on = true
+	Settings.save()
+	var subtitle: Array[Node] = [_menu.get_node("%SubtitleName"), _menu.get_node("%SubtitleText")]
+	assert_eq(subtitle.map(_read), ["Вартовий:", "А мені що до того? На стіні намальовано."])
+	assert_eq(_read(_menu.get_node("%CaptionText") as Label), "[мацак поруч, ліворуч]")
+	_speak("en")
+	assert_eq(subtitle.map(_read), ["Guard:", "What's it to me? It's painted on the wall."])
+	assert_eq(_read(_menu.get_node("%CaptionText") as Label), "[feeler nearby, left]")
+
+
+func test_the_reset_leaves_the_language() -> void:
+	await _click(_tabs()[SUBTITLES])
+	await _click(_menu.find_child("language", true, false).get_child(1))
+	await _click(_menu.find_child("text_scale", true, false).get_child(1))
+	await _click(_menu.get_node("%Reset"))
+	assert_eq(_read(_menu.get_node("%Question").get_child(0) as Label), "Reset all settings and keys?")
+	await _click(_menu.get_node("%Yes"))
+	assert_eq([Settings.text_scale, Settings.language, _saved("language")], [1.0, "en", "en"])
+	assert_true((_menu.find_child("language", true, false).get_child(1) as Button).button_pressed)
+
+
+## What the note says now, in both languages. The menu is Ukrainian before and afterwards.
+func _assert_note(ukrainian: String, english: String) -> void:
+	assert_eq(_note(), ukrainian)
+	_speak("en")
+	assert_eq(_note(), english)
+	_speak("uk")
+	assert_eq(_note(), ukrainian)
 
 
 # Everything as it was
@@ -465,7 +641,8 @@ func test_the_reset_asks_once() -> void:
 # The look
 
 
-func test_everything_fits_the_screen_and_can_be_read() -> void:
+func test_everything_fits_the_screen_and_can_be_read(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
 	var window: Window = get_window()
 	var size: Vector2i = window.size
 	for screen: Vector2i in SIZES:
@@ -492,18 +669,47 @@ func test_everything_fits_the_screen_and_can_be_read() -> void:
 
 
 ## A name that is longer than the usual ones must not move the other column.
-func test_long_names_of_keys_fit_their_buttons() -> void:
+func test_long_names_of_keys_fit_their_buttons(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
 	await _frames(1)
 	var width: float = _key_button(&"map").size.x
-	for button: MouseButton in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]:
+	assert_eq(width, SettingsMenu.KEY_WIDTH)
+	for button: MouseButton in Settings.MOUSE_NAMES:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
 		event.button_index = button
 		Settings.set_key(&"map", event)
 		await _frames(2)
 		assert_eq(_key_button(&"map").size.x, width, _key_button(&"map").text)
+	for key: Key in Settings.KEY_NAMES:
+		Settings.set_key(&"map", _key(key))
+		await _frames(1)
+		assert_eq(_key_button(&"map").size.x, width, _key_button(&"map").text)
 	await _click(_key_button(&"map"))
 	await _frames(1)
-	assert_eq(_key_button(&"map").size.x, width, _key_button(&"map").text)
+	assert_eq(_key_button(&"map").size.x, width, _read(_key_button(&"map")))
+
+
+## The note about two keys that have changed places is the longest text. It must not make the menu wider.
+func test_the_longest_note_fits_below_the_page(language: String = use_parameters(["uk", "en"])) -> void:
+	_speak(language)
+	var note: Label = _menu.get_node("%Note")
+	var frame: Rect2 = (_menu.get_node("Frame") as Control).get_global_rect()
+	var actions: Array[StringName] = Settings.ACTIONS.duplicate()
+	var font: Font = note.get_theme_font(&"font")
+	var width_of: Callable = func(action: StringName) -> float:
+		return font.get_string_size(note.tr(SettingsMenu.ACTION_NAMES[action]), HORIZONTAL_ALIGNMENT_LEFT, -1.0, note.get_theme_font_size(&"font_size")).x
+	actions.sort_custom(func(one: StringName, other: StringName) -> bool: return width_of.call(one) > width_of.call(other))
+	Settings.set_key(actions[0], _mouse(MOUSE_BUTTON_XBUTTON1))
+	Settings.set_key(actions[1], _mouse(MOUSE_BUTTON_XBUTTON2))
+	_menu._wait_for_key(actions[0])
+	_send_mouse(MOUSE_BUTTON_XBUTTON2, Vector2(500, 500), true)
+	_send_mouse(MOUSE_BUTTON_XBUTTON2, Vector2(500, 500), false)
+	await _frames(2)
+	for action: StringName in [actions[0], actions[1]]:
+		assert_string_contains(_note(), note.tr(SettingsMenu.ACTION_NAMES[action]))
+		assert_string_contains(_note(), Settings.key_name(action))
+	assert_lte(note.get_minimum_size().x, frame.size.x, _note())
+	assert_eq((_menu.get_node("Frame") as Control).get_global_rect(), frame)
 
 
 func _tabs() -> Array[Node]:
@@ -527,7 +733,7 @@ func _focus() -> Control:
 
 
 func _note() -> String:
-	return (_menu.get_node("%Note") as Label).text
+	return _read(_menu.get_node("%Note") as Label)
 
 
 func _slider(setting: StringName) -> HSlider:
@@ -571,7 +777,34 @@ func _texts() -> Array[Control]:
 
 
 func _describe(control: Control) -> String:
-	return "%s \"%s\"" % [control.name, control.get("text")]
+	return "%s \"%s\"" % [control.name, _read(control) if control is Label or control is Button else ""]
+
+
+## What the player reads on a label or button. Most of them hold a key of texts/ and translate it.
+func _read(control: Control) -> String:
+	return control.atr(control.get("text") as String)
+
+
+## Every text of the menu from top to bottom, also on the pages that are not seen now.
+func _read_all(menu: SettingsMenu) -> Array:
+	return menu.find_children("*", "Control", true, false).filter(
+			func(node: Node) -> bool: return node is Label or node is Button).map(_read)
+
+
+## What stands in front of the rows of a page, without the keys.
+func _titles_of(page: int) -> Array:
+	var titles: Array = []
+	for row: Node in _menu.get_node("%Pages").get_child(page).get_children():
+		if row is GridContainer:
+			for label: Node in row.get_children().filter(func(node: Node) -> bool: return node is Label):
+				titles.append(_read(label as Control))
+	return titles
+
+
+## Chooses a language as the menu does.
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.save()
 
 
 func _saved(setting: String) -> Variant:
@@ -638,6 +871,12 @@ func _key(code: Key) -> InputEventKey:
 	var event: InputEventKey = InputEventKey.new()
 	event.physical_keycode = code
 	event.keycode = code
+	return event
+
+
+func _mouse(button: MouseButton) -> InputEventMouseButton:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
 	return event
 
 

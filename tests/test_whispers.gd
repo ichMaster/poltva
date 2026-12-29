@@ -75,6 +75,8 @@ func after_each() -> void:
 	VoicePlayer.break_off_rumour()
 	# The end of a bell that still rings.
 	VoicePlayer._physics_process(60.0)
+	Settings.language = "uk"
+	Settings.apply()
 	WaterSystem.set_state_immediately(WORKING)
 	QuestState.save_file = ""
 	QuestState.start_level(Transform3D.IDENTITY)
@@ -136,6 +138,17 @@ func test_the_people_around_her_whisper_that_the_water_leaves(visit: Array = use
 	assert_lt(_mean_pause(4, 8), _mean_pause(1, 3), "denser in the middle than at the beginning")
 	assert_lt(_mean_pause(4, 8), _mean_pause(9, 11), "and than at the end")
 	assert_false(_director.is_whispering())
+
+
+## Half of them are true only while the water runs, and a little longer. If the English recordings together took more
+## than about a twentieth longer than the Ukrainian ones, it would stand before the last of them is said.
+func test_in_english_none_of_them_comes_too_late() -> void:
+	Settings.language = "en"
+	Settings.apply()
+	await _begin(VISITS[0][0] as Vector3, VISITS[0][1] as float)
+	assert_true(await _until(QuestState.knows.bind(Whispers.TOLD), LONG_S))
+	var ids: Array = _said.map(func(whisper: Whisper) -> StringName: return whisper.id)
+	assert_eq(_sorted(ids), _sorted(_ids(Lines.get_whispers())), "each of them, and each once")
 
 
 func test_the_hall_falls_silent_one_after_the_other() -> void:

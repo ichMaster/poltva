@@ -1,5 +1,5 @@
 extends Node
-## What the player has set in the settings menu: keys, mouse, sound, subtitles, display. Whoever
+## What the player has set in the settings menu: language, keys, mouse, sound, subtitles, display. Whoever
 ## needs a value reads it here and listens to "changed". Nothing here belongs to the game that is
 ## being played, so it is kept in a file of its own.
 ##
@@ -33,6 +33,13 @@ const SPARE_KEYS: Array[Key] = [
 	KEY_K, KEY_L, KEY_J, KEY_G, KEY_P, KEY_O, KEY_I, KEY_V, KEY_X, KEY_Z, KEY_SLASH, KEY_BACKSLASH,
 	KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12,
 ]
+## The languages of the texts and of the voices. Each has its file in texts/ and its fields in data/lines.json.
+const LANGUAGES: Array[String] = ["uk", "en"]
+## The language in which the game was made, and the only one before version 1.1.0.
+const FIRST_LANGUAGE: String = "uk"
+## What each language is called in itself. These names are the same whichever language is chosen, so
+## that everybody finds the own one.
+const LANGUAGE_NAMES: Dictionary[String, String] = {"uk": "Українська", "en": "English"}
 ## The sizes of the subtitles to choose from.
 const TEXT_SCALES: Array[float] = [1.0, 1.25, 1.5]
 ## The smallest and the largest value of each number, and the step between two of them.
@@ -49,7 +56,7 @@ const RANGES: Dictionary[StringName, Array] = {
 const VALUES: Array[StringName] = [
 	&"mouse_sensitivity", &"invert_y", &"run_press", &"crouch_press", &"volume_master",
 	&"volume_voice", &"volume_effects", &"volume_music", &"subtitles_on", &"captions_on",
-	&"text_scale", &"fullscreen", &"brightness", &"head_bob",
+	&"text_scale", &"fullscreen", &"brightness", &"head_bob", &"language",
 ]
 const VALUES_SECTION: String = "values"
 ## Here an action has "key" and the code of the place on the keyboard, so that it works with a
@@ -74,19 +81,19 @@ const KEY_GROUPS: Array[Array] = [
 ]
 ## Esc is the pause menu, and the others are for whoever checks the level.
 const TAKEN_KEYS: Array[Key] = [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F3, KEY_F4]
-## The wheel is missing: it cannot be held.
+## The wheel is missing: it cannot be held. The names are keys of texts/.
 const MOUSE_NAMES: Dictionary[MouseButton, String] = {
-	MOUSE_BUTTON_LEFT: "ліва кнопка миші", MOUSE_BUTTON_RIGHT: "права кнопка миші",
-	MOUSE_BUTTON_MIDDLE: "середня кнопка миші", MOUSE_BUTTON_XBUTTON1: "бічна кнопка миші 1",
-	MOUSE_BUTTON_XBUTTON2: "бічна кнопка миші 2",
+	MOUSE_BUTTON_LEFT: "KEY_MOUSE_LEFT", MOUSE_BUTTON_RIGHT: "KEY_MOUSE_RIGHT",
+	MOUSE_BUTTON_MIDDLE: "KEY_MOUSE_MIDDLE", MOUSE_BUTTON_XBUTTON1: "KEY_MOUSE_SIDE_1",
+	MOUSE_BUTTON_XBUTTON2: "KEY_MOUSE_SIDE_2",
 }
-## Keys whose name in the engine is not what a Ukrainian player reads. A sign that is easily
-## overlooked in "… – Взяти" has its name.
+## Keys whose name in the engine is not what a player reads. A sign that is easily overlooked in
+## "… – Взяти" has its name, as a key of texts/.
 const KEY_NAMES: Dictionary[Key, String] = {
-	KEY_SPACE: "Пробіл", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→",
+	KEY_SPACE: "KEY_NAME_SPACE", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→",
 	KEY_ESCAPE: "Esc", KEY_CAPSLOCK: "Caps Lock", KEY_PAGEUP: "Page Up", KEY_PAGEDOWN: "Page Down",
-	KEY_COMMA: "кома", KEY_PERIOD: "крапка", KEY_SEMICOLON: "крапка з комою",
-	KEY_APOSTROPHE: "апостроф", KEY_MINUS: "мінус", KEY_EQUAL: "=", KEY_SLASH: "/",
+	KEY_COMMA: "KEY_NAME_COMMA", KEY_PERIOD: "KEY_NAME_PERIOD", KEY_SEMICOLON: "KEY_NAME_SEMICOLON",
+	KEY_APOSTROPHE: "KEY_NAME_APOSTROPHE", KEY_MINUS: "KEY_NAME_MINUS", KEY_EQUAL: "=", KEY_SLASH: "/",
 	KEY_BACKSLASH: "\\", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_QUOTELEFT: "`",
 	KEY_SECTION: "§", KEY_YEN: "¥", KEY_KP_ENTER: "Num Enter", KEY_KP_ADD: "Num +",
 	KEY_KP_SUBTRACT: "Num −", KEY_KP_MULTIPLY: "Num *", KEY_KP_DIVIDE: "Num /", KEY_KP_PERIOD: "Num .",
@@ -121,6 +128,9 @@ var fullscreen: bool = OS.has_feature("windows")
 ## 1 is as the pictures are made.
 var brightness: float = 1.0
 var head_bob: bool = true
+## One of LANGUAGES. Tests and tools have the first one. The app takes the one of the system when it starts
+## for the first time, see load_file().
+var language: String = FIRST_LANGUAGE
 
 ## What the project has: the values above, the keys, and the loudness of the buses.
 var _usual_values: Dictionary[StringName, Variant] = {}
@@ -128,6 +138,9 @@ var _usual_keys: Dictionary[StringName, Array] = {}
 var _usual_volumes_db: Dictionary[StringName, float] = {}
 ## The names of the keys as they are now. Hints ask for them all the time.
 var _key_names: Dictionary[StringName, String] = {}
+## The language of this run only and the one that the file keeps meanwhile, see speak_for_now(). Empty: there is none.
+var _language_for_now: String = ""
+var _kept_language: String = ""
 ## What this script has made of the window last. The player can change it past the settings.
 var _is_fullscreen: bool = false
 ## The window of the game. Without a screen it does not tell its mode, so tests put another here.
@@ -141,11 +154,19 @@ func _ready() -> void:
 		_usual_keys[action] = InputMap.action_get_events(action)
 	for bus: StringName in BUSES:
 		_usual_volumes_db[bus] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
+	TranslationServer.set_locale(language)
 
 
-## Reads the file and applies everything. A missing or broken file leaves the usual values.
-func load_file() -> void:
+## Reads the file and applies everything. A missing or broken file leaves the usual values. Without a
+## file this is the first start: the language is that of the system, and the file is written. A file that
+## names no language comes from version 1.0.0, which spoke only the first one. That version wrote the file only
+## when a setting was changed, so without a file somebody who has a saved game comes from there too.
+func load_file(has_saved_game: bool = false) -> void:
 	_put_usual_back()
+	_language_for_now = ""
+	var is_first_start: bool = not file.is_empty() and not FileAccess.file_exists(file)
+	if is_first_start and not has_saved_game:
+		language = language_for(OS.get_locale_language())
 	var content: ConfigFile = _read_file()
 	for value: StringName in VALUES:
 		if content.has_section_key(VALUES_SECTION, value):
@@ -162,11 +183,15 @@ func load_file() -> void:
 		if not content.has_section_key(KEYS_SECTION, action):
 			_keep_off_old_keys(action)
 	_apply()
+	if is_first_start:
+		_write_file()
 	changed.emit()
 
 
 ## Applies what has been set and writes the file. The menu calls it after each change.
 func save() -> void:
+	if language != _language_for_now:
+		_language_for_now = ""
 	_apply()
 	if not file.is_empty():
 		_write_file()
@@ -180,6 +205,15 @@ func apply() -> void:
 	changed.emit()
 
 
+## Speaks this language until the app is closed. The file keeps the one from before until the player chooses
+## another.
+func speak_for_now(spoken: String) -> void:
+	_kept_language = language
+	_language_for_now = spoken
+	language = spoken
+	apply()
+
+
 ## From the window to the whole screen, or back. What counts is how the window is now: the player can
 ## have changed it past the settings.
 func switch_fullscreen() -> void:
@@ -188,11 +222,18 @@ func switch_fullscreen() -> void:
 	save()
 
 
-## All values and keys as the project has them. save() writes that to the file.
+## All values and keys as the project has them, but the language stays. save() writes that to the file.
 func reset() -> void:
+	var spoken: String = language
 	_put_usual_back()
+	language = spoken
 	_apply()
 	changed.emit()
+
+
+## The language for a system that has this one: its own if the game knows it, and otherwise English.
+static func language_for(system_language: String) -> String:
+	return system_language if system_language in LANGUAGES else "en"
 
 
 ## The key or button of an action as the player reads it: "E", "Shift", "ліва кнопка миші".
@@ -223,16 +264,17 @@ static func can_be_key(event: InputEvent) -> bool:
 			func(group: Array) -> bool: return code >= group[0] and code <= group[1])
 
 
-## The name of a key or mouse button for the player. Letters are Latin, as on the key itself.
+## The name of a key or mouse button for the player, in the language of this moment. Letters are Latin, as on
+## the key itself.
 static func name_of(event: InputEvent) -> String:
 	if event is InputEventMouseButton:
-		return MOUSE_NAMES.get((event as InputEventMouseButton).button_index, "")
+		return TranslationServer.translate(MOUSE_NAMES.get((event as InputEventMouseButton).button_index, ""))
 	if not event is InputEventKey:
 		return ""
 	var code: Key = _code_of(event as InputEventKey)
 	if code >= KEY_KP_0 and code <= KEY_KP_9:
 		return "Num %d" % (code - KEY_KP_0)
-	return KEY_NAMES.get(code, OS.get_keycode_string(code))
+	return TranslationServer.translate(KEY_NAMES[code]) if KEY_NAMES.has(code) else OS.get_keycode_string(code)
 
 
 ## The place of the key on the keyboard. What is typed there depends on the layout.
@@ -288,6 +330,9 @@ func _put_usual_back() -> void:
 
 
 func _apply() -> void:
+	if TranslationServer.get_locale() != language:
+		_key_names.clear()
+		TranslationServer.set_locale(language)
 	for bus: StringName in BUSES:
 		var volume: float = get(BUSES[bus])
 		var index: int = AudioServer.get_bus_index(bus)
@@ -306,6 +351,8 @@ func _write_file() -> void:
 	var content: ConfigFile = ConfigFile.new()
 	for value: StringName in VALUES:
 		content.set_value(VALUES_SECTION, value, get(value))
+	if language == _language_for_now:
+		content.set_value(VALUES_SECTION, &"language", _kept_language)
 	for action: StringName in ACTIONS:
 		var event: InputEvent = InputMap.action_get_events(action)[0]
 		if event is InputEventMouseButton:
@@ -339,6 +386,8 @@ func _read_file() -> ConfigFile:
 
 ## Whether the value read from the file is one that the menu could have set.
 func _is_possible(value: StringName, read: Variant) -> bool:
+	if value == &"language":
+		return read is String and read in LANGUAGES
 	if _usual_values[value] is bool:
 		return read is bool
 	if not (read is float or read is int):

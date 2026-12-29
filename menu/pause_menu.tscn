@@ -60,7 +60,7 @@ alignment = 1
 [node name="Title" type="Label" parent="Screen/Column/Menu"]
 layout_mode = 2
 theme_type_variation = &"MenuTitle"
-text = "Пауза"
+text = "PAUSE_TITLE"
 
 [node name="Entries" type="VBoxContainer" parent="Screen/Column/Menu"]
 unique_name_in_owner = true
@@ -72,35 +72,34 @@ script = ExtResource("entries")
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MenuEntry"
-text = "Продовжити"
+text = "MENU_CONTINUE"
 alignment = 0
 
 [node name="Restart" type="Button" parent="Screen/Column/Menu/Entries"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MenuEntry"
-text = "Повернутися до контрольної точки"
+text = "PAUSE_CHECKPOINT"
 alignment = 0
 
 [node name="Settings" type="Button" parent="Screen/Column/Menu/Entries"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MenuEntry"
-text = "Налаштування"
+text = "MENU_SETTINGS"
 alignment = 0
 
 [node name="Leave" type="Button" parent="Screen/Column/Menu/Entries"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MenuEntry"
-text = "Вийти до головного меню"
+text = "PAUSE_QUIT"
 alignment = 0
 
 [node name="KeyHint" type="Label" parent="Screen/Column/Menu"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MenuNote"
-text = "Tab – клавіші під час гри"
 
 [node name="KeyList" parent="Screen/Column" instance=ExtResource("keys")]
 unique_name_in_owner = true

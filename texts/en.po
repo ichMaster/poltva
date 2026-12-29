@@ -1,0 +1,1101 @@
+# All texts of the screen in English. The lines that people say are in data/lines.json.
+# The other language has the same keys: tests/test_texts.gd compares them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# --- Who speaks, in front of a subtitle
+msgid "NAME_MYROSLAVA"
+msgstr "Myroslava"
+
+msgid "NAME_TEOFILA"
+msgstr "Teofila"
+
+msgid "NAME_HNAT"
+msgstr "Hnat Tseholka"
+
+msgid "NAME_YURCHYK"
+msgstr "Yurchyk"
+
+msgid "NAME_OSTAP"
+msgstr "Ostap"
+
+msgid "NAME_GUARD"
+msgstr "Guard"
+
+msgid "NAME_SYCH"
+msgstr "Sych"
+
+msgid "NAME_RESIDENT_1"
+msgstr "Woman"
+
+msgid "NAME_RESIDENT_2"
+msgstr "Man"
+
+msgid "NAME_RESIDENT_3"
+msgstr "Old man"
+
+msgid "NAME_RESIDENT_4"
+msgstr "Young woman"
+
+msgid "NAME_STRANGER"
+msgstr "Stranger"
+
+# --- The names of keys and mouse buttons. The other keys are called as on the keyboard
+msgid "KEY_MOUSE_LEFT"
+msgstr "left mouse button"
+
+msgid "KEY_MOUSE_RIGHT"
+msgstr "right mouse button"
+
+msgid "KEY_MOUSE_MIDDLE"
+msgstr "middle mouse button"
+
+msgid "KEY_MOUSE_SIDE_1"
+msgstr "side mouse button 1"
+
+msgid "KEY_MOUSE_SIDE_2"
+msgstr "side mouse button 2"
+
+msgid "KEY_NAME_SPACE"
+msgstr "Space"
+
+msgid "KEY_NAME_COMMA"
+msgstr "comma"
+
+msgid "KEY_NAME_PERIOD"
+msgstr "full stop"
+
+msgid "KEY_NAME_SEMICOLON"
+msgstr "semicolon"
+
+msgid "KEY_NAME_APOSTROPHE"
+msgstr "apostrophe"
+
+msgid "KEY_NAME_MINUS"
+msgstr "minus"
+
+# --- Hints with the name of a key in front or inside
+msgid "HINT_NEXT"
+msgstr "%s – next"
+
+msgid "HINT_HOLD_TO_SKIP"
+msgstr "Hold %s to skip"
+
+msgid "HINT_KEYS"
+msgstr "%s – controls"
+
+msgid "HINT_KEYS_DURING_GAME"
+msgstr "%s – controls during the game"
+
+msgid "HINT_LAMP"
+msgstr "%s – lamp"
+
+msgid "HINT_CRANK"
+msgstr "%s – turn the crank (hold)"
+
+msgid "HINT_FOLD_MAP"
+msgstr "%s – fold the map"
+
+msgid "HINT_NEXT_MAP"
+msgstr "%s – Yurchyk’s map"
+
+msgid "HINT_MAP"
+msgstr "%s – map"
+
+msgid "HINT_WIPE_GUN"
+msgstr "%s – wipe the gun dry"
+
+# --- What can be done with a thing in reach. The key and a dash stand in front of it
+msgid "PROMPT_TALK"
+msgstr "Talk"
+
+msgid "PROMPT_TALK_ARMED"
+msgstr "Put your weapon away to talk"
+
+msgid "PROMPT_BUY_MAP_ARMED"
+msgstr "Put your weapon away to buy a map"
+
+msgid "PROMPT_TAKE_MAP_ARMED"
+msgstr "Put your weapon away to take a map"
+
+msgid "PROMPT_BUY_MAP"
+msgstr "Map"
+
+msgid "PROMPT_TAKE_MAP"
+msgstr "Take a map"
+
+msgid "PROMPT_HAS_MAP"
+msgstr "You already have a map for this water level"
+
+msgid "PROMPT_BUY_RAG"
+msgstr "Oiled rag"
+
+msgid "PROMPT_TAKE_MATCHES"
+msgstr "Take the matches"
+
+msgid "PROMPT_TAKE_HARPOON"
+msgstr "Take the harpoon"
+
+msgid "PROMPT_TAKE_HARPOONS_2"
+msgstr "Take 2 harpoons"
+
+msgid "PROMPT_TAKE_HARPOONS_3"
+msgstr "Take 3 harpoons"
+
+msgid "PROMPT_PULL_HARPOON"
+msgstr "Pull out the harpoon"
+
+msgid "PROMPT_LIFT_HARPOON"
+msgstr "Pick up the harpoon"
+
+msgid "PROMPT_DRY_GUN"
+msgstr "Dry the gun"
+
+msgid "PROMPT_STOVE"
+msgstr "You can dry the gun here"
+
+msgid "PROMPT_FERRY_CROSS"
+msgstr "Take the boat across"
+
+msgid "PROMPT_FERRY_CALL"
+msgstr "Call the boat"
+
+msgid "PROMPT_BELL_CABLE"
+msgstr "Bell cable"
+
+msgid "PROMPT_BELL_RING"
+msgstr "Ring the bell"
+
+msgid "PROMPT_BELL_RUNG"
+msgstr "The bell has already rung"
+
+msgid "PROMPT_BELL_TORN"
+msgstr "The cable has snapped"
+
+msgid "PROMPT_WHEEL_JAMMED"
+msgstr "Jammed"
+
+msgid "PROMPT_SLUICE_REST"
+msgstr "Valve wheel. Rusted solid"
+
+msgid "PROMPT_SLUICE_OPEN"
+msgstr "Open the sluice"
+
+msgid "PROMPT_SLUICE_OPENED"
+msgstr "The sluice is open"
+
+msgid "PROMPT_DOOR_UNBOLT"
+msgstr "Slide the bolt back"
+
+msgid "PROMPT_DOOR_BOLTED_THERE"
+msgstr "Bolted from the other side"
+
+msgid "PROMPT_DOOR_BOLT_STUCK"
+msgstr "The bolt won’t budge"
+
+msgid "PROMPT_DOOR_BOLTED_INSIDE"
+msgstr "Bolted from the inside"
+
+msgid "PROMPT_DOOR_LOCKED_INSIDE"
+msgstr "Locked from the inside"
+
+msgid "PROMPT_TOO_FEW_MATCHES"
+msgstr "(you only have %d)"
+
+msgid "PROMPT_NO_MATCHES"
+msgstr "(you have none)"
+
+# --- What the player has
+msgid "COUNT_MATCHES"
+msgid_plural "COUNT_MATCHES"
+msgstr[0] "%d match"
+msgstr[1] "%d matches"
+
+msgid "NOTE_MATCHES"
+msgstr "Matches: %d"
+
+msgid "NOTE_RAGS"
+msgstr "Rags: %d"
+
+# --- The inscriptions of the station that the screen translates. The Ukrainian version never shows these texts
+msgid "SIGN_TODAY"
+msgstr "“Today”"
+
+msgid "SIGN_TO_DRY_FORD"
+msgstr "“To Dry Ford”"
+
+msgid "SIGN_DRY_FORD"
+msgstr "“Dry Ford”"
+
+msgid "SIGN_DRY_FORD_50_M"
+msgstr "“Dry Ford, 50 m”"
+
+msgid "SIGN_HIGHEST_WATER"
+msgstr "“Highest water”"
+
+msgid "SIGN_TO_SLUICE_VALVE"
+msgstr "“To the sluice valve”"
+
+# --- Captions for sounds, in square brackets, with a direction after a comma
+msgid "CAPTION_FEELER_STRIKES"
+msgstr "feeler attacks"
+
+msgid "CAPTION_FEELER_COMES_OUT"
+msgstr "feeler leaps out"
+
+msgid "CAPTION_GUARD_ALERT"
+msgstr "guard is suspicious"
+
+msgid "CAPTION_FEELER_ALERT"
+msgstr "feeler has heard something"
+
+msgid "CAPTION_BREATHLESS"
+msgstr "Myroslava is out of breath"
+
+msgid "CAPTION_DAM_CRACKS"
+msgstr "dam is cracking"
+
+msgid "CAPTION_BELL"
+msgstr "bell"
+
+msgid "CAPTION_WATER_RISES"
+msgstr "water is rising"
+
+msgid "CAPTION_SLUICE_TURNS"
+msgstr "old sluice is opening"
+
+msgid "CAPTION_SLUICE_GROANS"
+msgstr "old sluice is groaning"
+
+msgid "CAPTION_VAULT_FALLS"
+msgstr "vault is caving in"
+
+msgid "CAPTION_HUT_BREAKS"
+msgstr "hut is breaking"
+
+msgid "CAPTION_GANGWAY_BREAKS"
+msgstr "gangway is breaking"
+
+msgid "CAPTION_TIER_BREAKS"
+msgstr "lowest tier is breaking"
+
+msgid "CAPTION_LOAD_FALLS"
+msgstr "load is falling"
+
+msgid "CAPTION_GUARD_STEPS"
+msgstr "guard’s footsteps"
+
+msgid "CAPTION_FEELER_CRAWLS"
+msgstr "feeler is crawling"
+
+msgid "CAPTION_SWARM"
+msgstr "feelers are swarming"
+
+msgid "CAPTION_FEELER_NEAR"
+msgstr "feeler nearby"
+
+msgid "CAPTION_FEELER_DIES"
+msgstr "feeler is dying"
+
+msgid "CAPTION_FEELER_HURT"
+msgstr "feeler is hurt"
+
+msgid "CAPTION_GUARD_HURT"
+msgstr "guard is hurt"
+
+msgid "CAPTION_LAMPS_FAIL"
+msgstr "lamps crackle and go out"
+
+msgid "CAPTION_WATER_FALLS"
+msgstr "water is falling"
+
+msgid "CAPTION_LAMP_BREAKS"
+msgstr "lamp shatters"
+
+msgid "CAPTION_MISFIRE"
+msgstr "misfire"
+
+msgid "CAPTION_OWN_STRIKE"
+msgstr "harpoon’s blow carries far"
+
+msgid "CAPTION_OWN_SHOT"
+msgstr "your shot carries far"
+
+msgid "CAPTION_OWN_WATER"
+msgstr "your splashing carries far"
+
+msgid "CAPTION_OWN_RUN"
+msgstr "your footsteps carry far"
+
+msgid "CAPTION_OWN_CRANK"
+msgstr "lamp crank carries far"
+
+msgid "CAPTION_ROPE_CREAKS"
+msgstr "rope is creaking"
+
+msgid "SIDE_AHEAD"
+msgstr "ahead"
+
+msgid "SIDE_RIGHT"
+msgstr "right"
+
+msgid "SIDE_BEHIND"
+msgstr "behind"
+
+msgid "SIDE_LEFT"
+msgstr "left"
+
+# --- The menus
+msgid "TITLE_GAME"
+msgstr "Poltva"
+
+msgid "TITLE_LEVEL"
+msgstr "Dry Ford"
+
+msgid "MENU_CONTINUE"
+msgstr "Continue"
+
+msgid "MENU_NEW_GAME"
+msgstr "New game"
+
+msgid "MENU_SETTINGS"
+msgstr "Settings"
+
+msgid "MENU_CREDITS"
+msgstr "Credits"
+
+msgid "MENU_QUIT"
+msgstr "Quit"
+
+msgid "MENU_YES"
+msgstr "Yes"
+
+msgid "MENU_BACK"
+msgstr "Back"
+
+msgid "MENU_LOADING"
+msgstr "Loading…"
+
+msgid "MENU_ACCENT"
+msgstr "Everyone here speaks English with a Ukrainian accent.\nThis is intentional: the story takes place in Lviv."
+
+msgid "MENU_SAVE_UNREADABLE"
+msgstr "The saved game could not be read"
+
+msgid "MENU_SAVE_BROKEN_TEXT"
+msgstr "The file is damaged or comes from another version of the game. You cannot continue it, but you can start the level from the beginning."
+
+msgid "MENU_SAVE_BROKEN_YES"
+msgstr "Start the level from the beginning"
+
+msgid "MENU_NEW_GAME_ASK"
+msgstr "Start a new game?"
+
+msgid "MENU_NEW_GAME_TEXT"
+msgstr "%s. This saved game will be lost."
+
+msgid "MENU_NEW_GAME_YES"
+msgstr "Start a new game"
+
+msgid "MENU_SAVE_STATE"
+msgstr "Stage %d of %d: “%s”, played for %s"
+
+msgid "MENU_MINUTES"
+msgstr "%d min"
+
+msgid "MENU_UNDER_A_MINUTE"
+msgstr "less than a minute"
+
+msgid "STAGE_1"
+msgstr "Entrance"
+
+msgid "STAGE_2"
+msgstr "Station"
+
+msgid "STAGE_3"
+msgstr "Drought"
+
+msgid "STAGE_4"
+msgstr "Abandoned tunnels"
+
+msgid "STAGE_5"
+msgstr "Great surge"
+
+msgid "PAUSE_TITLE"
+msgstr "Paused"
+
+msgid "PAUSE_CHECKPOINT"
+msgstr "Restart from checkpoint"
+
+msgid "PAUSE_QUIT"
+msgstr "Quit to the main menu"
+
+msgid "PAUSE_CHECKPOINT_ASK"
+msgstr "Restart from the last checkpoint?"
+
+msgid "PAUSE_CHECKPOINT_TEXT"
+msgstr "You will have to replay everything since then."
+
+msgid "PAUSE_CHECKPOINT_YES"
+msgstr "Restart"
+
+msgid "PAUSE_QUIT_ASK"
+msgstr "Quit to the main menu?"
+
+msgid "PAUSE_QUIT_SAVED"
+msgstr "The game will continue from the last checkpoint."
+
+msgid "PAUSE_QUIT_UNSAVED"
+msgstr "This game is not saved, so you cannot continue it."
+
+msgid "PAUSE_QUIT_YES"
+msgstr "Quit"
+
+# --- The settings
+msgid "SETTINGS_TITLE"
+msgstr "Settings"
+
+msgid "SETTINGS_TAB_CONTROLS"
+msgstr "Controls"
+
+msgid "SETTINGS_TAB_QUICK_KEYS"
+msgstr "Quick keys"
+
+msgid "SETTINGS_TAB_SOUND"
+msgstr "Sound"
+
+msgid "SETTINGS_TAB_SUBTITLES"
+msgstr "Subtitles"
+
+msgid "SETTINGS_TAB_DISPLAY"
+msgstr "Display"
+
+msgid "SETTINGS_LANGUAGE"
+msgstr "Language"
+
+msgid "SETTINGS_BRIGHTNESS_TEST"
+msgstr "Adjust the brightness until the left square is barely visible and the right one is clear."
+
+msgid "SETTINGS_RESET"
+msgstr "Reset all"
+
+msgid "SETTINGS_DONE"
+msgstr "Done (Esc)"
+
+msgid "SETTINGS_RESET_ASK"
+msgstr "Reset all settings and keys?"
+
+msgid "SETTINGS_RESET_YES"
+msgstr "Yes, reset"
+
+msgid "SETTINGS_RESET_NO"
+msgstr "No"
+
+msgid "SETTINGS_YES"
+msgstr "Yes"
+
+msgid "SETTINGS_NO"
+msgstr "No"
+
+msgid "SETTINGS_ON"
+msgstr "On"
+
+msgid "SETTINGS_OFF"
+msgstr "Off"
+
+msgid "SETTINGS_HOLD"
+msgstr "Hold"
+
+msgid "SETTINGS_TOGGLE"
+msgstr "Toggle"
+
+msgid "SETTINGS_TEXT_USUAL"
+msgstr "Normal"
+
+msgid "SETTINGS_TEXT_LARGER"
+msgstr "Larger"
+
+msgid "SETTINGS_TEXT_LARGEST"
+msgstr "Largest"
+
+msgid "SETTINGS_WINDOWED"
+msgstr "Windowed"
+
+msgid "SETTINGS_FULLSCREEN"
+msgstr "Full screen"
+
+msgid "SETTINGS_NOTE_CONTROLS"
+msgstr "To change a key, choose it and press another one. Mouse buttons work too."
+
+msgid "SETTINGS_NOTE_QUICK_KEYS"
+msgstr "These keys adjust settings while you play. You can remap each of them."
+
+msgid "SETTINGS_NOTE_SOUND"
+msgstr "Let go of a slider to hear a sample. The music plays all the time."
+
+msgid "SETTINGS_NOTE_SUBTITLES"
+msgstr "Answers in conversations are always shown, even without subtitles."
+
+msgid "SETTINGS_NOTE_SILENT"
+msgstr "The sound is off, so nothing can be heard. Turn it on or change the master volume."
+
+msgid "SETTINGS_PRESS_A_KEY"
+msgstr "Press a key…"
+
+msgid "SETTINGS_NOTE_WAITING"
+msgstr "Press a key or a mouse button. Esc – leave it as it was."
+
+msgid "SETTINGS_NOTE_REFUSED"
+msgstr "The keys F1–F4 are taken. Press another one. Esc – leave it as it was."
+
+msgid "SETTINGS_NOTE_RESET"
+msgstr "All settings and keys are back to their defaults."
+
+msgid "SETTINGS_KEYS_SWAPPED"
+msgstr "The keys have changed places: “%s” – %s, “%s” – %s."
+
+msgid "SETTINGS_KEY_SET"
+msgstr "“%s” – %s."
+
+msgid "SETTINGS_MOUSE_SENSITIVITY"
+msgstr "Mouse sensitivity"
+
+msgid "SETTINGS_INVERT_Y"
+msgstr "Invert mouse Y axis"
+
+msgid "SETTINGS_RUN_KEY"
+msgstr "Run key"
+
+msgid "SETTINGS_CROUCH_KEY"
+msgstr "Crouch key"
+
+msgid "SETTINGS_SOUND"
+msgstr "Sound"
+
+msgid "SETTINGS_VOLUME_MASTER"
+msgstr "Master volume"
+
+msgid "SETTINGS_VOLUME_VOICE"
+msgstr "Voices"
+
+msgid "SETTINGS_VOLUME_MUSIC"
+msgstr "Music"
+
+msgid "SETTINGS_VOLUME_EFFECTS"
+msgstr "Sound effects"
+
+msgid "SETTINGS_SUBTITLES"
+msgstr "Subtitles"
+
+msgid "SETTINGS_CAPTIONS"
+msgstr "Sound captions"
+
+msgid "SETTINGS_TEXT_SIZE"
+msgstr "Text size"
+
+msgid "SETTINGS_WINDOW"
+msgstr "Display mode"
+
+msgid "SETTINGS_HEAD_BOB"
+msgstr "Head bob while walking"
+
+msgid "SETTINGS_BRIGHTNESS"
+msgstr "Brightness"
+
+# --- The actions in the settings
+msgid "ACTION_MOVE_FORWARD"
+msgstr "Walk forward"
+
+msgid "ACTION_MOVE_BACK"
+msgstr "Walk back"
+
+msgid "ACTION_MOVE_LEFT"
+msgstr "Step left"
+
+msgid "ACTION_MOVE_RIGHT"
+msgstr "Step right"
+
+msgid "ACTION_RUN"
+msgstr "Run"
+
+msgid "ACTION_CROUCH"
+msgstr "Crouch"
+
+msgid "ACTION_INTERACT"
+msgstr "Talk, take, open"
+
+msgid "ACTION_LAMP"
+msgstr "Lamp"
+
+msgid "ACTION_CRANK"
+msgstr "Turn the lamp’s crank"
+
+msgid "ACTION_SHOOT"
+msgstr "Shoot"
+
+msgid "ACTION_STRIKE"
+msgstr "Strike with the wrench"
+
+msgid "ACTION_HOLSTER"
+msgstr "Draw or put away the weapon"
+
+msgid "ACTION_MAP"
+msgstr "Map"
+
+msgid "ACTION_ANSWER_1"
+msgstr "First answer"
+
+msgid "ACTION_ANSWER_2"
+msgstr "Second answer"
+
+msgid "ACTION_ANSWER_3"
+msgstr "Third answer"
+
+msgid "ACTION_VOLUME_DOWN"
+msgstr "Volume: down"
+
+msgid "ACTION_VOLUME_UP"
+msgstr "Volume: up"
+
+msgid "ACTION_MUSIC_DOWN"
+msgstr "Music: down"
+
+msgid "ACTION_MUSIC_UP"
+msgstr "Music: up"
+
+msgid "ACTION_VOICE_DOWN"
+msgstr "Voices: down"
+
+msgid "ACTION_VOICE_UP"
+msgstr "Voices: up"
+
+msgid "ACTION_BRIGHTNESS_DOWN"
+msgstr "Brightness: darker"
+
+msgid "ACTION_BRIGHTNESS_UP"
+msgstr "Brightness: brighter"
+
+msgid "ACTION_MOUSE_SLOWER"
+msgstr "Mouse sensitivity: lower"
+
+msgid "ACTION_MOUSE_FASTER"
+msgstr "Mouse sensitivity: higher"
+
+msgid "ACTION_SOUND_SWITCH"
+msgstr "Turn the sound off or on"
+
+msgid "ACTION_FULLSCREEN_SWITCH"
+msgstr "Full screen or window"
+
+msgid "ACTION_SUBTITLES_SWITCH"
+msgstr "Subtitles"
+
+msgid "ACTION_CAPTIONS_SWITCH"
+msgstr "Sound captions"
+
+msgid "ACTION_KEY_LIST"
+msgstr "Show controls"
+
+# --- The settings that a key changes during the game
+msgid "QUICK_ON"
+msgstr "on"
+
+msgid "QUICK_OFF"
+msgstr "off"
+
+msgid "QUICK_TURN_ON"
+msgstr "turn on"
+
+msgid "QUICK_TURN_OFF"
+msgstr "turn off"
+
+msgid "QUICK_TURN_SOUND_ON"
+msgstr "turn the sound on"
+
+msgid "QUICK_VOLUME"
+msgstr "Volume"
+
+msgid "QUICK_MUSIC"
+msgstr "Music"
+
+msgid "QUICK_VOICES"
+msgstr "Voices"
+
+msgid "QUICK_BRIGHTNESS"
+msgstr "Brightness"
+
+msgid "QUICK_MOUSE"
+msgstr "Mouse sensitivity"
+
+msgid "QUICK_QUIETER"
+msgstr "quieter"
+
+msgid "QUICK_LOUDER"
+msgstr "louder"
+
+msgid "QUICK_DARKER"
+msgstr "darker"
+
+msgid "QUICK_BRIGHTER"
+msgstr "brighter"
+
+msgid "QUICK_SLOWER"
+msgstr "slower"
+
+msgid "QUICK_FASTER"
+msgstr "faster"
+
+msgid "QUICK_SOUND"
+msgstr "Sound"
+
+msgid "QUICK_SUBTITLES"
+msgstr "Subtitles"
+
+msgid "QUICK_CAPTIONS"
+msgstr "Sound captions"
+
+msgid "QUICK_GAME"
+msgstr "Display mode"
+
+msgid "QUICK_IS_FULLSCREEN"
+msgstr "full screen"
+
+msgid "QUICK_IS_WINDOWED"
+msgstr "windowed"
+
+msgid "QUICK_TO_FULLSCREEN"
+msgstr "full screen"
+
+msgid "QUICK_TO_WINDOW"
+msgstr "window"
+
+# --- The list of all keys
+msgid "LIST_GAME"
+msgstr "Game"
+
+msgid "LIST_SETTINGS"
+msgstr "Settings"
+
+msgid "LIST_WALK"
+msgstr "Walk"
+
+msgid "LIST_RUN"
+msgstr "Run"
+
+msgid "LIST_CROUCH"
+msgstr "Crouch"
+
+msgid "LIST_INTERACT"
+msgstr "Talk, take, open"
+
+msgid "LIST_LAMP"
+msgstr "Lamp"
+
+msgid "LIST_CRANK"
+msgstr "Turn the crank (hold)"
+
+msgid "LIST_SHOOT"
+msgstr "Shoot"
+
+msgid "LIST_STRIKE"
+msgstr "Strike with the wrench"
+
+msgid "LIST_HOLSTER"
+msgstr "Draw or put away the weapon"
+
+msgid "LIST_MAP"
+msgstr "Map"
+
+msgid "LIST_ANSWERS"
+msgstr "Answers in a conversation"
+
+msgid "LIST_PAUSE"
+msgstr "Pause"
+
+msgid "LIST_VOLUME"
+msgstr "Volume"
+
+msgid "LIST_MUSIC"
+msgstr "Music"
+
+msgid "LIST_VOICES"
+msgstr "Voices"
+
+msgid "LIST_BRIGHTNESS"
+msgstr "Brightness"
+
+msgid "LIST_MOUSE"
+msgstr "Mouse sensitivity"
+
+msgid "LIST_SOUND"
+msgstr "Turn the sound off or on"
+
+msgid "LIST_SUBTITLES"
+msgstr "Subtitles"
+
+msgid "LIST_CAPTIONS"
+msgstr "Sound captions"
+
+msgid "LIST_WINDOW"
+msgstr "Full screen or window"
+
+msgid "LIST_THIS"
+msgstr "This list"
+
+# --- The introduction
+msgid "INTRO_PLACE"
+msgstr "Lviv, 2091"
+
+# --- The credits
+msgid "CREDITS_AUTHOR"
+msgstr "Author of the game"
+
+msgid "CREDITS_CLAUDE_CODE"
+msgstr "The game was generated in Claude Code"
+
+msgid "CREDITS_CLAUDE_MODEL"
+msgstr "Model: Claude Opus 5.6"
+
+msgid "CREDITS_MADE_WITH"
+msgstr "The game was made with"
+
+msgid "CREDITS_ENGINE"
+msgstr "Game engine"
+
+msgid "CREDITS_MODELS"
+msgstr "Models"
+
+msgid "CREDITS_SCRIPTS"
+msgstr "Scripts for models and sounds"
+
+msgid "CREDITS_TESTS"
+msgstr "Automatic tests"
+
+msgid "CREDITS_VOICES"
+msgstr "Voices and music"
+
+msgid "CREDITS_VOICES_TEXT"
+msgstr "The voices were synthesised and the music was generated with ElevenLabs. The song “Tykho, Poltvo” was made with Suno."
+
+msgid "CREDITS_ACCENT"
+msgstr "The Ukrainian accent of the English voices is intentional."
+
+msgid "CREDITS_MATERIAL"
+msgstr "Models, textures and sounds"
+
+msgid "CREDITS_MATERIAL_TEXT"
+msgstr "Everything else that can be seen and heard was made by the scripts of this project. There are no models, textures or recordings by others in the game. The picture of the main menu was generated from a description."
+
+msgid "CREDITS_GODOT_LICENCE"
+msgstr "Licence of the Godot Engine"
+
+msgid "CREDITS_THANKS"
+msgstr "Thank you for playing"
+
+msgid "CREDITS_KEYS"
+msgstr "↓ faster   ↑ back   Esc – main menu"
+
+msgid "CREDITS_ALL_LICENCES"
+msgstr "All licences"
+
+msgid "CREDITS_TO_MENU"
+msgstr "Main menu"
+
+msgid "CREDITS_LICENCES_TITLE"
+msgstr "Licences of the engine’s components"
+
+msgid "CREDITS_LICENCES_KEYS"
+msgstr "↑ ↓ PageUp PageDown – scroll   Esc – back"
+
+msgid "CREDITS_BACK"
+msgstr "Back"
+
+# --- The two maps, in capitals. MapLetters needs a letter for each sign
+msgid "MAP_TITLE"
+msgstr "DRY FORD"
+
+msgid "MAP_OF_SYCH"
+msgstr "SYCH'S MAP"
+
+msgid "MAP_OF_YURCHYK"
+msgstr "YURCHYK'S MAP"
+
+msgid "MAP_LOW_WATER"
+msgstr "LOW WATER"
+
+msgid "MAP_USUAL_WATER"
+msgstr "NORMAL WATER"
+
+msgid "MAP_HIGH_WATER"
+msgstr "HIGH WATER"
+
+msgid "MAP_WAY_OPEN"
+msgstr "WAY OPEN"
+
+msgid "MAP_WAY_CLOSED"
+msgstr "NO WAY THROUGH"
+
+msgid "MAP_STAIRS"
+msgstr "STAIRS"
+
+msgid "MAP_LADDER"
+msgstr "LADDER"
+
+msgid "MAP_BUNK"
+msgstr "BUNKS"
+
+msgid "MAP_BENCH"
+msgstr "BENCH"
+
+msgid "MAP_CAGE"
+msgstr "FISH CAGE"
+
+msgid "MAP_ENTRANCE"
+msgstr "WAY IN"
+
+msgid "MAP_MARKS"
+msgstr "MARKS"
+
+msgid "MAP_GUARD"
+msgstr "GUARD"
+
+msgid "MAP_OIL"
+msgstr "OIL"
+
+msgid "MAP_FISH"
+msgstr "FISH"
+
+msgid "MAP_CRESS"
+msgstr "CRESS"
+
+msgid "MAP_STOVE"
+msgstr "STOVE"
+
+msgid "MAP_FOOD"
+msgstr "FOOD"
+
+msgid "MAP_LAMPS"
+msgstr "LAMPS"
+
+msgid "MAP_SOAP"
+msgstr "SOAP"
+
+msgid "MAP_DYNAMO"
+msgstr "DYNAMO"
+
+msgid "MAP_CLOTHES"
+msgstr "CLOTHES"
+
+msgid "MAP_MATCHES"
+msgstr "MATCHES"
+
+msgid "MAP_POTS"
+msgstr "POTS"
+
+msgid "MAP_NETS"
+msgstr "NETS"
+
+msgid "MAP_HNAT"
+msgstr "HNAT, THE HEAD"
+
+msgid "MAP_FLOODED"
+msgstr "ALL UNDER WATER"
+
+msgid "MAP_WHEEL"
+msgstr "WATER WHEEL"
+
+msgid "MAP_BOAT"
+msgstr "BOAT"
+
+msgid "MAP_FERRY"
+msgstr "FERRY"
+
+msgid "MAP_TO_LOWEST"
+msgstr "TO LOWEST"
+
+msgid "MAP_TO_MIDDLE"
+msgstr "TO MIDDLE"
+
+msgid "MAP_TO_TOP"
+msgstr "TO TOP"
+
+msgid "MAP_DOWN"
+msgstr "DOWN"
+
+msgid "MAP_UP"
+msgstr "UP"
+
+msgid "MAP_YURCHYK_MAPS"
+msgstr "YURCHYK, MAPS"
+
+msgid "MAP_YURCHYK"
+msgstr "YURCHYK"
+
+msgid "MAP_BELL"
+msgstr "BELL"
+
+msgid "MAP_TEOFILA"
+msgstr "TEOFILA"
+
+msgid "MAP_TIER_TOP"
+msgstr "TOP TIER"
+
+msgid "MAP_TIER_MIDDLE"
+msgstr "MIDDLE TIER"
+
+msgid "MAP_TIER_LOWEST"
+msgstr "LOWEST TIER"
+
+msgid "MAP_LEFT_BANK"
+msgstr "LEFT BANK"
+
+msgid "MAP_RIGHT_BANK"
+msgstr "RIGHT BANK"
+
+msgid "MAP_CANAL"
+msgstr "CANAL"
+
+msgid "MAP_MARKET"
+msgstr "MARKET"
+
+msgid "MAP_TUNNEL"
+msgstr "TUNNEL"
+
+msgid "MAP_FOOTBRIDGE"
+msgstr "BRIDGE"
+
+msgid "MAP_ABANDONED"
+msgstr "ABANDONED"
+
+msgid "MAP_TUNNELS"
+msgstr "TUNNELS"
+
+msgid "MAP_KEEP_OUT"
+msgstr "KEEP OUT!"
+
+msgid "MAP_LONG"
+msgstr "LONG"
+
+msgid "MAP_LONG_TUNNEL"
+msgstr "TUNNEL"
+
+msgid "MAP_OLD"
+msgstr "OLD"
+
+msgid "MAP_ROOMS"
+msgstr "ROOMS"
+
+msgid "MAP_OLD_HALL"
+msgstr "HALL"
+
+msgid "MAP_BASIN"
+msgstr "LARGE BASIN"
+
+msgid "MAP_LOWER"
+msgstr "LOWER"
+
+msgid "MAP_FROM_HALL"
+msgstr "FROM HALL"

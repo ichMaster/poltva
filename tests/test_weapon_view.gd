@@ -289,7 +289,7 @@ func test_the_model_of_the_harpoon_is_as_long_as_the_harpoon() -> void:
 	assert_almost_eq(box.end.z, Harpoon.LENGTH_M, 0.005)
 
 
-## The thumbs lie on the paper. What is written there could not be read. In every water.
+## The thumbs lie on the paper. What is written there could not be read. In every water and in both languages.
 func test_her_thumbs_cover_no_word_of_the_map() -> void:
 	await begin()
 	var map: PlayerMap = player.get_node("Map")
@@ -300,11 +300,16 @@ func test_her_thumbs_cover_no_word_of_the_map() -> void:
 	var boxes: Dictionary[Rect2, String] = {}
 	var sheet: MapSheet = MapSheet.new()
 	add_child_autofree(sheet)
-	for state: WaterSystem.State in MapSheet.WATER_NAMES:
-		for is_true: bool in [true, false]:
-			sheet.show_map(state, is_true)
-			for entry: Array in sheet.get_names():
-				boxes[entry[1] as Rect2] = entry[0]
+	for language: String in Settings.LANGUAGES:
+		Settings.language = language
+		Settings.apply()
+		for state: WaterSystem.State in MapSheet.WATER_NAMES:
+			for is_true: bool in [true, false]:
+				sheet.show_map(state, is_true)
+				for entry: Array in sheet.get_names():
+					boxes[entry[1] as Rect2] = entry[0]
+	Settings.language = Settings.FIRST_LANGUAGE
+	Settings.apply()
 	# Everything else that is drawn is inside of the plans.
 	boxes[MapTunnels.space(MapTunnels.HALL)] = "old hall"
 	for room: StringName in MapTunnels.ROOMS:

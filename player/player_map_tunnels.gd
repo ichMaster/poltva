@@ -153,25 +153,25 @@ const BASIN_PLANKS_TO_DOOR: Rect2 = Rect2(-22.6, -100.65, 1.2, 2.35)
 const LOWER_FLOOR_Y: float = 0.3
 const BASIN_BOTTOM_Y: float = -2.0
 
-# The names, with their middle on the sheet and their height
+# The names as keys of texts/, with their middle on the sheet and their height, see MapPlaces.place_and_height()
 
 const SMALL: float = 15.0
 const LARGE: float = 21.0
 const NAMES: Array[Array] = [
-	["ЗАКИНУТІ", Vector2(1379.0, 350.0), LARGE],
-	["ТУНЕЛІ", Vector2(1515.0, 350.0), LARGE],
-	["НЕ ХОДИ!", Vector2(1356.0, 311.5), SMALL],
-	["ДОВГИЙ", Vector2(1376.0, 151.0), SMALL],
-	["ТУНЕЛЬ", Vector2(1376.0, 173.5), SMALL],
-	["СТАРІ", Vector2(1367.0, 219.0), SMALL],
-	["КІМНАТИ", Vector2(1370.0, 240.5), SMALL],
-	["ЗАЛА", Vector2(1461.5, 236.0), SMALL],
-	["ВНИЗ", Vector2(1543.0, 102.0), SMALL],
-	["ВЕЛИКИЙ БАСЕЙН", Vector2(1440.5, 396.0), SMALL],
-	["ВГОРУ", Vector2(1530.0, 433.0), SMALL],
-	["НИЖНІ", Vector2(1518.0, 474.0), SMALL],
-	["КІМНАТИ", Vector2(1518.0, 494.0), SMALL],
-	["ІЗ ЗАЛИ", Vector2(1417.0, 509.0), SMALL],
+	["MAP_ABANDONED", Vector2(1379.0, 350.0), LARGE, {"en": [Vector2(1375.0, 350.0), 18.5]}],
+	["MAP_TUNNELS", Vector2(1515.0, 350.0), LARGE, {"en": [Vector2(1512.5, 350.0), 18.5]}],
+	["MAP_KEEP_OUT", Vector2(1356.0, 311.5), SMALL, {"en": [Vector2(1358.0, 313.0), SMALL]}],
+	["MAP_LONG", Vector2(1376.0, 151.0), SMALL],
+	["MAP_LONG_TUNNEL", Vector2(1376.0, 173.5), SMALL],
+	["MAP_OLD", Vector2(1367.0, 219.0), SMALL],
+	["MAP_ROOMS", Vector2(1370.0, 240.5), SMALL],
+	["MAP_OLD_HALL", Vector2(1461.5, 236.0), SMALL],
+	["MAP_DOWN", Vector2(1543.0, 102.0), SMALL],
+	["MAP_BASIN", Vector2(1440.5, 396.0), SMALL],
+	["MAP_UP", Vector2(1530.0, 433.0), SMALL],
+	["MAP_LOWER", Vector2(1518.0, 474.0), SMALL],
+	["MAP_ROOMS", Vector2(1518.0, 494.0), SMALL],
+	["MAP_FROM_HALL", Vector2(1417.0, 509.0), SMALL, {"en": [Vector2(1423.0, 509.0), SMALL]}],
 ]
 const ARROW_TO_ROOMS: Array[Vector2] = [Vector2(1404.0, 212.0), Vector2(1420.0, 201.0)]
 ## What he does not know: how the old passage goes on, and where one of the drains leads.

@@ -23,11 +23,27 @@ const SILENT_TEXT: String = "Цього ще ніхто не записав."
 ## A bell of the test, in seconds, and how far the mixer goes on after a pause at most.
 const BELL_S: float = 1.5
 const MIXED_AHEAD_S: float = 0.05
+const COLOURS_EN: PackedStringArray = ["White", "Orange", "Blue"]
+const LANGUAGES: Array[String] = ["uk", "en"]
 ## The name that stands before the subtitle of each speaker.
 const NAMES: Dictionary[StringName, String] = {
 	&"myroslava": "Мирослава", &"teofila": "Теофіла", &"hnat": "Гнат Цеголка", &"yurchyk": "Юрчик",
 	&"ostap": "Остап", &"guard": "Вартовий", &"sych": "Сич", &"resident_1": "Мешканка", &"resident_2": "Мешканець",
 	&"resident_3": "Старий мешканець", &"resident_4": "Молода мешканка",
+}
+const NAMES_EN: Dictionary[StringName, String] = {
+	&"myroslava": "Myroslava", &"teofila": "Teofila", &"hnat": "Hnat Tseholka", &"yurchyk": "Yurchyk",
+	&"ostap": "Ostap", &"guard": "Guard", &"sych": "Sych", &"resident_1": "Woman", &"resident_2": "Man",
+	&"resident_3": "Old man", &"resident_4": "Young woman",
+}
+## Other texts of the player that can stand on the screen at the same time.
+const OTHERS: Dictionary[String, String] = {
+	"Camera/Lamp/Hints/Hint": "R – крутити ручку (тримати)", "Camera/Weapons/Screen/Count": "12",
+	"Screen/Reach": "E – Поговорити", "Purse/Screen/Note": "E – протерти гарпунник",
+}
+const OTHERS_EN: Dictionary[String, String] = {
+	"Camera/Lamp/Hints/Hint": "R – turn the crank (hold)", "Camera/Weapons/Screen/Count": "12",
+	"Screen/Reach": "E – Talk", "Purse/Screen/Note": "E – wipe the gun dry",
 }
 
 
@@ -77,6 +93,7 @@ func after_each() -> void:
 	VoicePlayer.break_off()
 	VoicePlayer.break_off_rumour()
 	VoicePlayer.offer_skip(false)
+	Settings.language = "uk"
 	Settings.reset()
 	# The end of a bell that still rings.
 	VoicePlayer._physics_process(60.0)
@@ -569,10 +586,17 @@ func test_ostap_is_a_stranger_until_she_knows_who_he_is() -> void:
 		assert_eq(_shown(), "Остап: " + Lines.find(id).text)
 		VoicePlayer.break_off()
 	QuestState.start_level(Transform3D.IDENTITY)
+	_speak("en")
+	VoicePlayer.play(&"ostap_first_01", _speaker)
+	await _ticks(2)
+	assert_eq((_part("Subtitle/Rows/First/Name") as Label).text, "Stranger:")
+	VoicePlayer.break_off()
 
 
 ## A line of each of them, so the names of two speakers cannot be mixed up.
-func test_every_speaker_is_called_by_name() -> void:
+func test_every_speaker_is_called_by_name(language: String = use_parameters(LANGUAGES)) -> void:
+	_speak(language)
+	var names: Dictionary[StringName, String] = NAMES if language == "uk" else NAMES_EN
 	QuestState.start_level(Transform3D.IDENTITY)
 	QuestState.learn(&"ostap_is_known")
 	var named: Dictionary[StringName, bool] = {}
@@ -586,14 +610,19 @@ func test_every_speaker_is_called_by_name() -> void:
 		else:
 			VoicePlayer.play(id, _speaker)
 		await _ticks(2)
-		assert_eq((_part("Subtitle/Rows/First/Name") as Label).text, NAMES.get(speaker, "") + ":", id)
+		assert_eq((_part("Subtitle/Rows/First/Name") as Label).text, names.get(speaker, "") + ":", id)
 		VoicePlayer.break_off()
 		VoicePlayer.break_off_rumour()
-	assert_eq(named.size(), NAMES.size())
+	assert_eq(named.size(), names.size())
 	QuestState.start_level(Transform3D.IDENTITY)
 
 
-func test_every_line_fits_two_rows() -> void:
+func test_every_line_fits_two_rows(language: String = use_parameters(LANGUAGES)) -> void:
+	_speak(language)
+	var most: int = 51 if language == "uk" else 55
+	var one_letter: RegEx = RegEx.create_from_string("(^|[ “])\\p{L}$")
+	assert_not_null(one_letter.search("Like a"))
+	assert_null(one_letter.search("Like us"))
 	for text_scale: float in Settings.TEXT_SCALES:
 		var in_parts: int = 0
 		for id: StringName in Lines.get_ids():
@@ -607,13 +636,32 @@ func test_every_line_fits_two_rows() -> void:
 				var rows: PackedStringArray = VoicePlayer.rows_of(part, before, text_scale)
 				assert_between(rows.size(), 1, 2, id)
 				assert_eq(" ".join(rows), part, id)
-				assert_lte(before + rows[0].length(), int(51 / text_scale), "first row of %s at %s" % [id, text_scale])
+				assert_lte(before + rows[0].length(), int(most / text_scale), "first row of %s at %s" % [id, text_scale])
 				if rows.size() == 2:
 					assert_gt(before + part.length(), int(45 / text_scale), "%s needs two rows" % id)
-					assert_lte(rows[1].length(), int(51 / text_scale), "second row of %s at %s" % [id, text_scale])
+					assert_lte(rows[1].length(), int(most / text_scale), "second row of %s at %s" % [id, text_scale])
 					assert_false(rows[1].begins_with("—"), id)
+					assert_null(one_letter.search(rows[0]), "a word of one letter ends the first row of %s: %s" % [id, rows[0]])
 		if text_scale == 1.0:
 			assert_eq(in_parts, 0, "at the usual size every line stands there whole")
+
+
+## An English row holds more letters, and is not wider for that than the widest Ukrainian one.
+func test_the_rows_are_as_wide_in_both_languages() -> void:
+	var font: Font = (_part("Subtitle/Rows/Second") as Label).get_theme_font(&"font")
+	var widest: Dictionary[String, float] = {}
+	for language: String in LANGUAGES:
+		_speak(language)
+		for id: StringName in Lines.get_ids():
+			var line: Lines.Line = Lines.find(id)
+			var name: String = _longest_name(line) + ": "
+			for text_scale: float in Settings.TEXT_SCALES:
+				for part: String in VoicePlayer.parts_of(line.text, name.length(), text_scale):
+					var rows: PackedStringArray = VoicePlayer.rows_of(part, name.length(), text_scale)
+					rows[0] = name + rows[0]
+					for row: String in rows:
+						widest[language] = maxf(widest.get(language, 0.0), font.get_string_size(row).x * text_scale)
+	assert_lt(widest["en"], widest["uk"] * 1.05, "%s" % widest)
 
 
 func test_a_text_is_divided_after_a_sentence_and_only_if_it_must_be() -> void:
@@ -625,21 +673,34 @@ func test_a_text_is_divided_after_a_sentence_and_only_if_it_must_be() -> void:
 	assert_eq(VoicePlayer.parts_of(endless, 14), PackedStringArray([endless]), "there is nowhere to divide it")
 
 
+## The article and the pronoun belong to the word after them, and a dash to the word before it.
+func test_an_english_text_is_divided_in_the_same_way() -> void:
+	var text: String = "You’re the walker, madam? I am Hnat Tseholka, a Head — of the Masons."
+	var rows: PackedStringArray = VoicePlayer.rows_of(text, 15)
+	assert_eq(rows, PackedStringArray(["You’re the walker, madam?", "I am Hnat Tseholka, a Head — of the Masons."]))
+	assert_eq(VoicePlayer.parts_of(text, 15, 1.5),
+			PackedStringArray(["You’re the walker, madam?", "I am Hnat Tseholka, a Head — of the Masons."]))
+	for words: String in ["They gave this map to a boy — or so.", "So here is what she and I saw today.",
+			"He told me: “I know nothing of it.” So."]:
+		for before: int in range(2, 40):
+			rows = VoicePlayer.rows_of(words, before)
+			assert_eq(" ".join(rows), words)
+			for end: String in [" a", " I", "“I"]:
+				assert_false(rows[0].ends_with(end), "\"%s\" ends a row" % rows[0])
+			assert_false(rows[-1].begins_with("—"), "\"%s\" begins a row" % rows[-1])
+
+
 ## At the size of the screen for which the texts are set, with the widest line and three answers,
 ## and all other texts of the player there at the same time.
-func test_no_text_covers_another() -> void:
+func test_no_text_covers_another(language: String = use_parameters(LANGUAGES)) -> void:
+	_speak(language)
 	var player: Player = add_child_autofree(PLAYER.instantiate())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	var window: Window = get_window()
 	var usual_size: Vector2i = window.size
 	window.size = SCREEN
-	var others: Dictionary[String, String] = {
-		"Camera/Lamp/Hints/Hint": "R – крутити ручку (тримати)",
-		"Camera/Weapons/Screen/Count": "12",
-		"Screen/Reach": "E – Поговорити",
-		"Purse/Screen/Note": "E – протерти гарпунник",
-	}
+	var others: Dictionary[String, String] = OTHERS if language == "uk" else OTHERS_EN
 	for path: String in others:
 		(player.get_node(path) as Label).text = others[path]
 		(player.get_node(path) as Label).visible = true
@@ -648,7 +709,7 @@ func test_no_text_covers_another() -> void:
 		Settings.save()
 		VoicePlayer.offer_skip(true)
 		VoicePlayer.play(_widest_line(text_scale), player, 0.0, true)
-		VoicePlayer.ask(COLOURS)
+		VoicePlayer.ask(COLOURS if language == "uk" else COLOURS_EN)
 		await _ticks(5)
 		await wait_process_frames(3)
 		var screen: Rect2 = get_viewport().get_visible_rect()
@@ -742,7 +803,7 @@ func test_a_line_that_does_not_fit_is_shown_in_parts() -> void:
 	Settings.text_scale = 1.5
 	Settings.save()
 	var line: Lines.Line = Lines.find(RUMOUR)
-	var parts: PackedStringArray = VoicePlayer.parts_of(line.text, Lines.NAMES[line.speaker].length() + 2, 1.5)
+	var parts: PackedStringArray = VoicePlayer.parts_of(line.text, NAMES[line.speaker].length() + 2, 1.5)
 	assert_gt(parts.size(), 1)
 	assert_true(VoicePlayer.play_rumour(RUMOUR, _speaker))
 	var ticks: Dictionary[String, int] = {}
@@ -1009,6 +1070,13 @@ func test_the_hint_follows_the_settings() -> void:
 	Settings.save()
 	assert_eq(_letter_size("SkipHint"), roundi(usual * 1.5))
 	assert_eq(_hint().text, "G – далі")
+	_speak("en")
+	assert_eq(_hint().text, "G – next", "at once")
+
+
+func _speak(language: String) -> void:
+	Settings.language = language
+	Settings.save()
 
 
 func _hint() -> Label:
@@ -1044,11 +1112,12 @@ func _letter_size(path: String) -> int:
 
 ## A stranger is one only until he has said who he is. After that he is known to be alive.
 func _longest_name(line: Lines.Line) -> String:
-	var name: String = Lines.NAMES[line.speaker]
+	var name: String = NAMES[line.speaker] if Settings.language == "uk" else NAMES_EN[line.speaker]
+	var stranger: String = "Незнайомець" if Settings.language == "uk" else "Stranger"
 	var talks: Array[Talks.Talk] = Talks.get_all().filter(func(talk: Talks.Talk) -> bool: return line.id in talk.lines)
 	var is_known: bool = not talks.is_empty() and talks.all(
 			func(talk: Talks.Talk) -> bool: return &"ostap_is_alive" in talk.requires)
-	return Lines.STRANGER if Lines.KNOWN_BY.has(line.speaker) and not is_known and Lines.STRANGER.length() > name.length() else name
+	return stranger if Lines.KNOWN_BY.has(line.speaker) and not is_known and stranger.length() > name.length() else name
 
 
 ## The line whose first part, which is shown first, has the longest row.

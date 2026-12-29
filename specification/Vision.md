@@ -57,7 +57,7 @@ Close quarters and a visible hierarchy: debtors live at the bottom, those with p
 | Enemies | 14: 11 feelers, 3 Mason guards |
 | Endings | 2 |
 | Platform | macOS on Apple Silicon; an installer for 64-bit Windows, whose frame rate nobody has measured |
-| Voice-over | Every line, in Ukrainian |
+| Voice-over | Every line, in Ukrainian and in English; the English has a Ukrainian accent, except in the monologues at the beginning and at the end |
 
 ## Non-goals
 

@@ -4,24 +4,24 @@ extends RefCounted
 
 const FILE: String = "res://data/lines.json"
 const ANY: StringName = &"any"
-## The name in front of a subtitle.
+## The name in front of a subtitle, as a key of texts/.
 const NAMES: Dictionary[StringName, String] = {
-	&"myroslava": "Мирослава",
-	&"teofila": "Теофіла",
-	&"hnat": "Гнат Цеголка",
-	&"yurchyk": "Юрчик",
-	&"ostap": "Остап",
-	&"guard": "Вартовий",
-	&"sych": "Сич",
-	&"resident_1": "Мешканка",
-	&"resident_2": "Мешканець",
-	&"resident_3": "Старий мешканець",
-	&"resident_4": "Молода мешканка",
+	&"myroslava": "NAME_MYROSLAVA",
+	&"teofila": "NAME_TEOFILA",
+	&"hnat": "NAME_HNAT",
+	&"yurchyk": "NAME_YURCHYK",
+	&"ostap": "NAME_OSTAP",
+	&"guard": "NAME_GUARD",
+	&"sych": "NAME_SYCH",
+	&"resident_1": "NAME_RESIDENT_1",
+	&"resident_2": "NAME_RESIDENT_2",
+	&"resident_3": "NAME_RESIDENT_3",
+	&"resident_4": "NAME_RESIDENT_4",
 }
 ## Whom the player does not know yet: the fact that changes it. Until then a subtitle begins
 ## with STRANGER.
 const KNOWN_BY: Dictionary[StringName, StringName] = {&"ostap": &"ostap_is_known"}
-const STRANGER: String = "Незнайомець"
+const STRANGER: String = "NAME_STRANGER"
 
 
 ## One line. A missing recording is no error: then only the subtitle is shown.
@@ -31,10 +31,22 @@ class Line:
 	var is_rumour: bool = false
 	## The residents say it to each other when the water runs away before their eyes, and never again.
 	var is_whisper: bool = false
-	## The subtitle, in Ukrainian.
-	var text: String = ""
-	## Path of the recording.
-	var audio: String = ""
+	## The subtitle and the path of the recording, for each of Settings.LANGUAGES.
+	var texts: Dictionary[String, String] = {}
+	var audios: Dictionary[String, String] = {}
+	## Both in the language of this moment. What is set here is the same in every language.
+	var text: String:
+		get:
+			return texts.get(Settings.language, "")
+		set(value):
+			for language: String in Settings.LANGUAGES:
+				texts[language] = value
+	var audio: String:
+		get:
+			return audios.get(Settings.language, "")
+		set(value):
+			for language: String in Settings.LANGUAGES:
+				audios[language] = value
 	## The first stage of the story in which it may be heard. A note for whoever reads the file:
 	## the water and the facts decide.
 	var stage: int = 1
@@ -67,11 +79,11 @@ static func get_whispers() -> Array[Line]:
 	return _all_that(func(line: Line) -> bool: return line.is_whisper)
 
 
-## The name of a speaker as far as the player knows it.
+## The name of a speaker as far as the player knows it, in the language of this moment.
 static func name_for(speaker: StringName) -> String:
 	if KNOWN_BY.has(speaker) and not QuestState.knows(KNOWN_BY[speaker]):
-		return STRANGER
-	return NAMES.get(speaker, String(speaker))
+		return TranslationServer.translate(STRANGER)
+	return TranslationServer.translate(NAMES.get(speaker, String(speaker)))
 
 
 ## Whether it fits the water of this moment and what the player knows.
@@ -116,8 +128,8 @@ static func _read(entry: Dictionary) -> Line:
 	line.speaker = StringName(entry["speaker"] as String)
 	line.is_rumour = entry.get("kind", "") == "rumour"
 	line.is_whisper = entry.get("kind", "") == "whisper"
-	line.text = entry["text_uk"]
-	line.audio = "res://" + (entry["audio"] as String)
+	line.texts = {"uk": entry["text_uk"], "en": entry["text_en"]}
+	line.audios = {"uk": "res://" + (entry["audio"] as String), "en": "res://" + (entry["audio_en"] as String)}
 	line.stage = int(entry["stage"])
 	line.water = StringName(entry["water"] as String)
 	for fact: String in entry.get("requires", []):

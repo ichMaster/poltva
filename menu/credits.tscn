@@ -52,13 +52,13 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 132
-text = "Полтва"
+text = "TITLE_GAME"
 
 [node name="Level" type="Label" parent="Roll"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
 theme_override_font_sizes/font_size = 46
-text = "Сухий Брід"
+text = "TITLE_LEVEL"
 
 [node name="SpaceAuthor" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 110)
@@ -69,7 +69,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Автор гри"
+text = "CREDITS_AUTHOR"
 
 [node name="Author" type="Label" parent="Roll"]
 unique_name_in_owner = true
@@ -86,13 +86,13 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Гру згенеровано в Claude Code"
+text = "CREDITS_CLAUDE_CODE"
 
 [node name="Maker" type="Label" parent="Roll"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 46
-text = "Модель Claude Opus 5.6"
+text = "CREDITS_CLAUDE_MODEL"
 
 [node name="Space1" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 150)
@@ -103,7 +103,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Гру зроблено за допомогою"
+text = "CREDITS_MADE_WITH"
 
 [node name="Space2" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 6)
@@ -122,7 +122,7 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_type_variation = &"MenuNote"
 theme_override_font_sizes/font_size = 30
-text = "Рушій гри"
+text = "CREDITS_ENGINE"
 
 [node name="Engine" type="Label" parent="Roll/Tools"]
 layout_mode = 2
@@ -134,7 +134,7 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_type_variation = &"MenuNote"
 theme_override_font_sizes/font_size = 30
-text = "Моделі"
+text = "CREDITS_MODELS"
 
 [node name="Blender" type="Label" parent="Roll/Tools"]
 layout_mode = 2
@@ -146,7 +146,7 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_type_variation = &"MenuNote"
 theme_override_font_sizes/font_size = 30
-text = "Скрипти моделей і звуків"
+text = "CREDITS_SCRIPTS"
 
 [node name="Python" type="Label" parent="Roll/Tools"]
 layout_mode = 2
@@ -158,7 +158,7 @@ custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_type_variation = &"MenuNote"
 theme_override_font_sizes/font_size = 30
-text = "Автоматичні перевірки"
+text = "CREDITS_TESTS"
 
 [node name="Gut" type="Label" parent="Roll/Tools"]
 layout_mode = 2
@@ -174,7 +174,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Голоси й музика"
+text = "CREDITS_VOICES"
 
 [node name="Space4" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 6)
@@ -185,7 +185,15 @@ mouse_filter = 2
 custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Голоси персонажів синтезовано, а музику згенеровано в ElevenLabs. Пісню «Тихо, Полтво» створено в Suno."
+text = "CREDITS_VOICES_TEXT"
+autowrap_mode = 3
+
+[node name="Accent" type="Label" parent="Roll"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(960, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "CREDITS_ACCENT"
 autowrap_mode = 3
 
 [node name="Space5" type="Control" parent="Roll"]
@@ -197,7 +205,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Моделі, текстури й звуки"
+text = "CREDITS_MATERIAL"
 
 [node name="Space6" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 6)
@@ -208,7 +216,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Усе інше, що видно й чути, створили скрипти цього проєкту. Чужих моделей, текстур і записів у грі немає. Картинку головного меню згенеровано за описом."
+text = "CREDITS_MATERIAL_TEXT"
 autowrap_mode = 3
 
 [node name="Space7" type="Control" parent="Roll"]
@@ -220,7 +228,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 34
-text = "Ліцензія Godot Engine"
+text = "CREDITS_GODOT_LICENCE"
 
 [node name="Space8" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 6)
@@ -244,7 +252,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.38, 1)
 theme_override_font_sizes/font_size = 46
-text = "Дякуємо за гру"
+text = "CREDITS_THANKS"
 
 [node name="Space10" type="Control" parent="Roll"]
 custom_minimum_size = Vector2(0, 420)
@@ -291,17 +299,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MenuNote"
 theme_override_font_sizes/font_size = 26
-text = "↓ швидше   ↑ назад   Esc – до головного меню"
+text = "CREDITS_KEYS"
 
 [node name="ToLicences" type="Button" parent="Bar/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Усі ліцензії"
+text = "CREDITS_ALL_LICENCES"
 
 [node name="ToMenu" type="Button" parent="Bar/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "До головного меню"
+text = "CREDITS_TO_MENU"
 
 [node name="Page" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -320,13 +328,13 @@ theme_override_constants/separation = 16
 [node name="Title" type="Label" parent="Page/Rows"]
 layout_mode = 2
 theme_type_variation = &"MenuTitle"
-text = "Ліцензії складових рушія"
+text = "CREDITS_LICENCES_TITLE"
 
 [node name="Hint" type="Label" parent="Page/Rows"]
 layout_mode = 2
 theme_type_variation = &"MenuNote"
 theme_override_font_sizes/font_size = 26
-text = "↑ ↓ PageUp PageDown – гортати   Esc – назад"
+text = "CREDITS_LICENCES_KEYS"
 
 [node name="PageText" type="RichTextLabel" parent="Page/Rows"]
 unique_name_in_owner = true
@@ -341,4 +349,4 @@ threaded = true
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-text = "Назад"
+text = "CREDITS_BACK"

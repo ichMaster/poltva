@@ -149,7 +149,7 @@ func _wait_until_calm(picture_s: float) -> void:
 	var compiled: int = FirstDraw.count_compiled()
 	_calm_pictures = _calm_pictures + 1 if compiled == _compiled and picture_s <= CALM_PICTURE_S else 0
 	_compiled = compiled
-	if _calm_pictures >= CALM_PICTURES or _drawing_s >= LONGEST_DRAWING_S:
+	if (_calm_pictures >= CALM_PICTURES or _drawing_s >= LONGEST_DRAWING_S) and _curtain.is_read():
 		_open_level()
 
 

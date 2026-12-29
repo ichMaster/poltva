@@ -16,7 +16,7 @@ is_friend = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 script = ExtResource("interactable")
 size = Vector3(0.6, 1.7, 0.6)
-prompt = "Поговорити"
+prompt = "PROMPT_TALK"
 
 [node name="Mouth" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)

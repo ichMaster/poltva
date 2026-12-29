@@ -1,7 +1,8 @@
 """Computes drafts for lines that have no recording of their present text, without asking anybody:
     tools/make_voices.sh --draft [id ...]
-A draft can be understood and has the right words, but sounds like a machine. It fails
-tests/test_lines.gd until the line is recorded. The same text always gives the same file.
+A recording that says the present text of its line is never replaced. A draft can be understood and has the
+right words, but sounds like a machine. It fails tests/test_lines.gd until the line is recorded. The same text
+always gives the same file.
 """
 
 import multiprocessing
@@ -40,6 +41,10 @@ def main(names):
     lines, built = record.read_lines(), record.read_built()
     for unknown in set(names) - set(lines):
         sys.exit(f"there is no line {unknown}")
+    for name in names:
+        why = record.why_old(lines[name], built)
+        if why not in (record.MISSING, record.NEW_TEXT, record.ONLY_DRAFT):
+            sys.exit(f"{name}: no draft, because {why or 'its recording is up to date'}. The recording stays")
     waiting = []
     # A recording that says the present text stays, also if its voice or direction has changed.
     old = [name for name, why in record.out_of_date(lines, built).items() if why in (record.MISSING, record.NEW_TEXT)]

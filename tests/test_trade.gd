@@ -759,7 +759,7 @@ class TestPurchases:
 	func test_every_letter_and_every_way_can_be_drawn() -> void:
 		var words: PackedStringArray = MapSheet.get_words()
 		for state: WaterSystem.State in [DROUGHT, WORKING, SURGE]:
-			assert_has(words, MapSheet.WATER_NAMES[state])
+			assert_has(words, tr(MapSheet.WATER_NAMES[state]))
 		for letter: String in "".join(words).replace(" ", ""):
 			assert_true(MapLetters.STROKES.has(letter), "the letter " + letter)
 		var random: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -798,7 +798,8 @@ class TestPurchases:
 					assert_eq(sheet.crosses.has(place), not is_open, "%s is crossed out, %s" % [thing.id, title])
 					assert_has(sheet.signs, [thing.sign_name, place, MapSheet.RED if is_open else MapSheet.PENCIL], "%s, %s" % [thing.id, title])
 			for other: WaterSystem.State in MapSheet.WATER_NAMES:
-				assert_eq(sheet.words.has(MapSheet.WATER_NAMES[other]), other == state, "%s, %s" % [MapSheet.WATER_NAMES[other], title])
+				var water_name: String = tr(MapSheet.WATER_NAMES[other])
+				assert_eq(sheet.words.has(water_name), other == state, "%s, %s" % [water_name, title])
 
 
 ## What the map says about each state of the water, against the navigation of the level.

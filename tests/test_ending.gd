@@ -95,6 +95,7 @@ var ending: Ending
 var level: Node3D
 
 var _clock: WalkClock = WalkClock.new()
+var _voices: LongerVoices
 var _opened: int = 0
 var _usual_lines: Dictionary[StringName, Lines.Line] = {}
 var _held: Array[Key] = []
@@ -134,6 +135,10 @@ func after_each() -> void:
 	_clock.restore()
 	for key: Key in _held.duplicate():
 		_send(key, false)
+	if _voices != null:
+		_voices.end()
+		_voices = null
+	Settings.language = "uk"
 	Settings.reset()
 	VoicePlayer.break_off()
 	VoicePlayer.break_off_rumour()
@@ -430,6 +435,9 @@ func test_with_another_key_for_the_action_that_key_goes_on_and_e_does_not() -> v
 	assert_eq(ending.get_part(), Ending.Part.HALL, "E is held in vain")
 	assert_eq(_hint().text, "Утримуйте K, щоб пропустити")
 	assert_true(_hint().is_visible_in_tree())
+	Settings.language = "en"
+	Settings.save()
+	assert_eq(_hint().text, "Hold K to skip")
 	_send(KEY_E, false)
 	await _wait(0.1)
 	_send(KEY_K, true)
@@ -622,7 +630,8 @@ func test_after_the_truth_the_last_shot_begins_at_the_old_line() -> void:
 
 
 ## Her last words are about the day on which the water will be down, so it still stands on the quay when she begins.
-func test_after_the_truth_the_quay_is_under_water_when_she_speaks_of_going() -> void:
+func test_after_the_truth_the_quay_is_under_water_when_she_speaks_of_going(are_longer: bool = use_parameters([false, true])) -> void:
+	_let_her_speak(are_longer)
 	await _add_level(TRUTH)
 	var said_at_m: Array[float] = []
 	var note: Callable = func(id: StringName) -> void:
@@ -952,7 +961,8 @@ func test_after_the_truth_the_water_falls_after_the_shot_of_the_hall() -> void:
 ## Where the water has gone: it runs through the arch in the side wall into the drain. The opening is seen in the whole
 ## shot, in windows of every shape, and its crown until the camera is near. At first it is nearly under water, and
 ## then it opens more and more.
-func test_after_the_truth_the_water_is_seen_running_into_the_outlet() -> void:
+func test_after_the_truth_the_water_is_seen_running_into_the_outlet(are_longer: bool = use_parameters([false, true])) -> void:
+	_let_her_speak(are_longer)
 	await _add_level(TRUTH)
 	await _go_to_the_outlet()
 	var open_m: PackedFloat32Array = []
@@ -974,7 +984,7 @@ func test_after_the_truth_the_water_is_seen_running_into_the_outlet() -> void:
 		ending._look_as_wide_as(Ending.BETWEEN_VIEW_DEG, SHAPES[0])
 		await _wait(0.4)
 	assert_gt(open_m.size(), 15)
-	assert_between(open_m[0], 0.25, 0.6, "metres of the arch over the water at first")
+	assert_between(open_m[0], 0.0 if are_longer else 0.25, 0.6, "metres of the arch over the water at first")
 	assert_gt(open_m[-1], 1.0, "and in the end")
 
 
@@ -1406,7 +1416,7 @@ func _watch_shots(choice: StringName) -> Array[Shot]:
 func _look_at_subtitle(id: StringName) -> void:
 	var subtitle: Control = VoicePlayer.find_child("Subtitle", true, false)
 	assert_true(subtitle.is_visible_in_tree(), id)
-	assert_string_contains((subtitle.find_child("Name", true, false) as Label).text, Lines.NAMES[&"myroslava"])
+	assert_string_contains((subtitle.find_child("Name", true, false) as Label).text, Lines.name_for(&"myroslava"))
 	var second: Label = subtitle.find_child("Second", true, false)
 	var text: String = (subtitle.find_child("Text", true, false) as Label).text
 	if second.visible:
@@ -1446,6 +1456,14 @@ func _go_to_the_outlet() -> void:
 	QuestState.end_level()
 	assert_true(await _until(_is_outlet_shown))
 	_find_solids()
+
+
+## With the Ukrainian recordings, or in English with longer ones.
+func _let_her_speak(are_longer: bool) -> void:
+	if are_longer:
+		_voices = LongerVoices.new()
+		for lines: Array in WORDS[TRUTH]:
+			_voices.begin(Array(lines, TYPE_STRING_NAME, &"", null))
 
 
 func _is_outlet_shown() -> bool:
