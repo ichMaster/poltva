@@ -18,7 +18,7 @@ Items marked *(proposed)* are new in these documents and await approval. Everyth
 | 3. Station life | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 05:20 | Dec 25, 2026, 10:08 | 4 h 26 min |
 | 4. Story | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 11:01 | Dec 25, 2026, 22:13 | 7 h 57 min |
 | 5. Atmosphere | Validated, with [exceptions](#accepted-without-a-check) | Dec 25, 2026, 22:13 | Dec 29, 2026, 00:12 | 40 h 18 min |
-| 6. English adaptation | Awaiting validation | Dec 29, 2026, 04:55 | Dec 29, 2026, 15:59 | 4 h 20 min |
+| 6. English adaptation | Validated, with [exceptions](#accepted-without-a-check) | Dec 29, 2026, 04:55 | Dec 29, 2026, 17:41 | 4 h 43 min |
 
 Working time is by the clock: from the owner's message that starts the work until everything has stopped. Pauses in which the work waits for the owner do not count. The single stretches are in the decisions file of each phase, for example [Phase 0](../phases/phase-0/decisions.md#working-time).
 
@@ -26,11 +26,15 @@ A phase moves through four statuses: Not started, In progress, Awaiting validati
 
 ### Accepted without a check
 
-The owner closed Phases 1 to 4 on Dec 25, 2026 and Phase 5 on Dec 28, 2026, and decided to skip the checks that were still open. All Test and Agent criteria had passed. Not checked are:
+The owner closed Phases 1 to 4 on Dec 25, 2026, Phase 5 on Dec 28, 2026 and Phase 6 on Dec 29, 2026, and decided to skip the checks that were still open. All Test and Agent criteria had passed. Not checked are:
 
 - **The four Owner criteria** 1.9, 2.11, 3.11 and 4.8. Nobody has confirmed yet that the route is clear, that sneaking is fair, that the lines sound natural and that a playthrough takes 15 to 20 minutes. The trial with new players in Phase 5 was to answer the same questions, but it has not taken place either.
 - **The recordings by ear** (5.3). Programs have recognised the words of all 358 recordings and checked their language, length and loudness. Nobody has listened to all of them with the subtitles on.
 - **The trial with three new players** (5.8). How long people need who do not know the level, and whether they find their way without help, is unknown. A program that knows the way and stops nowhere needs 13 to 17 minutes.
+- **The English by ear** (6.7). The owner said that everything done is good, but not whether they had listened to all of it. Programs have recognised every word of the 358 English recordings. Whether the five speakers without an accent really have none, only a listener can say.
+- **The trial with a player who knows no Ukrainian** (6.8). It has not taken place.
+- **Performance after Phase 6.** The frame time has not been measured since. The phase added a check, a few times a second, of whether the player looks at one of ten signs.
+- **Version 1.1.0 on Windows.** The owner tried the installer of version 1.0.0. That of 1.1.0 was made in the same way, and nobody has started it.
 - **Performance on a MacBook M1.** All measurements come from an M1 Pro with its stricter limit for graphics, which the owner accepted for 5.4.
 - **Performance between Phase 3 and Phase 5.** The last measurement before Phase 5, on a GPU that other programs used at 61 %, missed two limits: graphics 4.55 ms of 4.5 ms, and late pictures 1.50 % of 1 % ([numbers](../phases/phase-3/evidence/measurements.md)). What Phase 4 added was never measured ([notes](../phases/phase-4/evidence/measurements.md)). Phase 5 began with this measurement, and on Dec 26 all limits were kept in every zone. The builds of the evenings of Dec 27 and Dec 28 kept them too, the last one in the second of two runs over all zones ([numbers](../phases/phase-5/evidence/measurements.md)). After it only the time at which the gangway falls after the bell and the icon have changed, and nothing was measured again.
 

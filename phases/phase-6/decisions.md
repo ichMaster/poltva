@@ -6,25 +6,25 @@ To change a decision, name its number and say what you want instead.
 
 | No. | Decision | Cost to change | Status |
 | --- | --- | --- | --- |
-| D1 | All texts of the screen stand in two translation files, `texts/uk.po` and `texts/en.po`, under the same keys | Medium | Open |
+| D1 | All texts of the screen stand in two translation files, `texts/uk.po` and `texts/en.po`, under the same keys | Medium | Confirmed |
 | D2 | The game starts in Ukrainian on every computer, whatever the system speaks, until the player chooses English | Low | Changed on Dec 29, 2026 |
-| D3 | The language is changed with one press in the main menu, and in the settings on the page of the subtitles. One setting for texts and voices together | Low | Open |
-| D4 | «Українська» stands in Ukrainian on the English screen, as the name of the language in the menus | Low | Open |
-| D5 | «Reset all» in the settings keeps the language | Low | Open |
-| D6 | Names of people, and Stari Mlyny, are written in Latin letters and not translated. Dry Ford is translated, as in the documents | Medium | Open |
-| D7 | English texts use British spelling | Medium | Open |
-| D8 | The two rusty Polish plates that point to the wheel get a translation on the English screen too, «ŚLUZA 1889» does not: Myroslava reads it aloud and guesses | Low | Open |
-| D9 | `--english` starts the game in English without changing the settings | Low | Open |
-| D10 | The copyright line of the app holds both languages: "© 2026. Усі права захищено. All rights reserved." It replaces D29 of Phase 5 | Low | Open |
-| D11 | Teofila mishears English words in English: "ringing / Bringing?", "right / Tight?", "abandoned / A bandage?". The jokes are new, what she says beside them stays | Medium | Open |
-| D12 | The loading screen of a new game stands at least 5 seconds in English, so that the text about the accent can be read. In Ukrainian and for a saved game nothing waits | Low | Open |
-| D13 | The word «Завантаження…» on the loading screen no longer loses its last two letters while its dots move. This is a small change of the Ukrainian version | Low | Open |
+| D3 | The language is changed with one press in the main menu, and in the settings on the page of the subtitles. One setting for texts and voices together | Low | Confirmed |
+| D4 | «Українська» stands in Ukrainian on the English screen, as the name of the language in the menus | Low | Confirmed |
+| D5 | «Reset all» in the settings keeps the language | Low | Confirmed |
+| D6 | Names of people, and Stari Mlyny, are written in Latin letters and not translated. Dry Ford is translated, as in the documents | Medium | Confirmed |
+| D7 | English texts use British spelling | Medium | Confirmed |
+| D8 | The two rusty Polish plates that point to the wheel get a translation on the English screen too, «ŚLUZA 1889» does not: Myroslava reads it aloud and guesses | Low | Confirmed |
+| D9 | `--english` starts the game in English without changing the settings | Low | Confirmed |
+| D10 | The copyright line of the app holds both languages: "© 2026. Усі права захищено. All rights reserved." It replaces D29 of Phase 5 | Low | Confirmed |
+| D11 | Teofila mishears English words in English: "ringing / Bringing?", "right / Tight?", "abandoned / A bandage?". The jokes are new, what she says beside them stays | Medium | Confirmed |
+| D12 | The loading screen of a new game stands at least 5 seconds in English, so that the text about the accent can be read. In Ukrainian and for a saved game nothing waits | Low | Confirmed |
+| D13 | The word «Завантаження…» on the loading screen no longer loses its last two letters while its dots move. This is a small change of the Ukrainian version | Low | Confirmed |
 | D14 | The accent is made with phonetic letters: "th" is said as "z" or "t", "w" as "v", and every "r" is rolled. Only Yurchyk, Sych and the four residents have it. Myroslava, Hnat, Ostap, Teofila and the guard get English letters and have none | Medium: some thousand credits for each speaker, most for Myroslava | Changed on Dec 29, 2026 |
-| D15 | An English recording may be at most 40 % longer than the Ukrainian one, because the scenes stay as they were cut | Medium | Open |
-| D16 | Ten signs have a translation. It appears only while she is near, looks at the sign and lamp light falls on it | Low | Open |
-| D17 | On the English maps some places have shorter or other words: BRIDGE, WATER WHEEL, HNAT, THE HEAD, NO WAY THROUGH | Low | Open |
-| D18 | A line that sounds while the language changes is said to its end as it began. An open question is asked again in the new language | Low | Open |
-| D19 | An English subtitle has rows of up to 55 letters instead of 51 | Low | Open |
+| D15 | An English recording may be at most 40 % longer than the Ukrainian one, because the scenes stay as they were cut | Medium | Confirmed |
+| D16 | Ten signs have a translation. It appears only while she is near, looks at the sign and lamp light falls on it | Low | Confirmed |
+| D17 | On the English maps some places have shorter or other words: BRIDGE, WATER WHEEL, HNAT, THE HEAD, NO WAY THROUGH | Low | Confirmed |
+| D18 | A line that sounds while the language changes is said to its end as it began. An open question is asked again in the new language | Low | Confirmed |
+| D19 | An English subtitle has rows of up to 55 letters instead of 51 | Low | Confirmed |
 
 ## Working time
 
@@ -34,6 +34,7 @@ By the clock, from the owner's message until everything stopped.
 | --- | --- | --- | --- |
 | Dec 29, 2026, 04:55 | Dec 29, 2026, 08:40 | 3 h 45 min | The phase, up to its commit |
 | Dec 29, 2026, 15:24 | Dec 29, 2026, 15:59 | 35 min | Five speakers without an accent |
+| Dec 29, 2026, 17:18 | Dec 29, 2026, 17:41 | 23 min | Ukrainian at the first start, new installers, the end of the phase |
 
 ## Answers before the start
 
@@ -60,8 +61,9 @@ The lines with new words were recorded again. The text about the accent (7) stay
 ## The owner's changes after the phase
 
 11. **Those who talk at length have no accent** (Dec 29, 2026): «не має бути акцентів у Мирослави, Гната, Остапа і Теофіли, там де довгі розмови. може ще хтось?», and a little later «ще охоронця на вході». See [D14](#d14-how-the-accent-is-made). This replaces the answers 1 and 2 for these five, and what the wish 8 says about Myroslava in the station.
-
 12. **Ukrainian is the language of the first start** (Dec 29, 2026): «по замовченю зроби укр версію і заапдейть істалятори». See [D2](#d2-the-language-at-the-first-start). This replaces what the Roadmap said about the language of the system.
+13. **The end of the phase** (Dec 29, 2026): «все що зроблено - добре», and after Claude had written that the commits and release 1.1.0 wait for the approval of the whole phase: «пушай». So all decisions are confirmed, and Yurchyk keeps his accent. The owner did not say whether they had listened to all English recordings, and nobody without Ukrainian has played the level (6.7 and 6.8, see [Accepted without a check](../../specification/Roadmap.md#accepted-without-a-check)).
+14. **No page says any more that the English version is still to come** (Dec 29, 2026): «в рідмі забери меседж що англ версіх ще нема», «в обох». The README and the page of release 1.1.0 say how to switch to English, and the page of release 1.0.0 leads to 1.1.0.
 
 ## Decisions
 
